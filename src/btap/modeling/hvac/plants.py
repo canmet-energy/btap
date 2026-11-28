@@ -3,11 +3,12 @@
 A template stands for exactly the catalogue-row keys `build_system` reads to
 build one hot-water or chilled-water plant. Three things use it:
 
-- **The loader shim** (`expand`). A catalogue row MAY write ``hw_plant`` /
-  ``chw_plant`` instead of the raw keys. `catalog.rows()` expands each
-  reference into its template's keys, so every reader of a row — the builder,
-  the taxonomy, classify, the stock identifier — still sees raw keys and
-  nothing downstream learns that references exist.
+- **The loader shim** (`expand`). A catalogue row, a composite part's
+  ``config`` or an ``alias_config`` entry MAY write ``hw_plant`` /
+  ``chw_plant`` instead of the raw keys. `catalog` expands every reference
+  AT LOAD, so every reader — the builder, the taxonomy, classify, the stock
+  identifier — still sees raw keys, and a reference that cannot be expanded
+  refuses the catalogue load, long before any model is touched.
 - **The inventory** (`plant_of`). Which template a config's raw keys build,
   derived from the keys themselves, so no existing row had to be edited.
 - **Compatibility** (`check_requirements`). What a plant needs from the FULLY
@@ -21,20 +22,30 @@ model.
 
 Precedence, lowest first:
 
-1. a reference's template keys;
-2. the same layer's explicit keys, which may only AGREE with the reference's
-   plant identity — restating a key is accepted, changing what the plant is
-   is refused (`expand`);
-3. ``alias_config`` (carried by a retired name), expanded the same way;
+1. a row's own reference, which expands to its template's keys;
+2. the row's explicit keys, which may only AGREE with that reference's plant
+   identity — restating a key is accepted, changing what the plant is is
+   refused;
+3. a composite part's ``config`` over its part row, or ``alias_config`` over
+   the row a retired name resolves to. A reference HERE expands to its
+   template's DEFAULT-FILLED identity — every identity key the plant reads,
+   at the builder's default where the template states none — so it replaces
+   whatever plant the layer below built. After merging, the result must build
+   exactly the referenced plant, and a lower-layer key the referenced plant
+   cannot take (``hw_supply`` or ``hw_controls`` on a non-heat-pump plant, a
+   profile or part-load class on a heat pump) is refused rather than dropped;
 4. caller ``config`` overrides, as before — a caller may override any plant
    key, so the merged config's plant is derived again from its keys and its
    requirements, not the row's, are the ones checked. A caller may not pass a
    reference itself: it is a catalogue authoring form.
 
+A row's own reference is NOT default-filled, so a row authored with one
+resolves exactly as its raw-key twin; it has no lower layer to replace.
+
 Identity is construction only. ``hw_controls`` is control, not identity
 (#261's table), so it never selects a template; it is what a requirement may
-constrain. Stdlib only, except `check_requirements`, which resolves controls
-through the plant builder's own validator.
+constrain. Stdlib only, except `check_requirements`, which asks the plant and
+fan-coil builders their own questions.
 """
 
 from __future__ import annotations
@@ -68,8 +79,13 @@ IDENTITY = {
 #: `plant_of` for a config that builds a plant no template describes.
 UNLISTED = 'unlisted'
 
+#: What a requirement's `serves` may name. Each is answered by the builder
+#: that builds the terminals, so the requirement can never disagree with it.
+SERVES = ('four_pipe_fan_coils',)
+
 _TEMPLATE_KEYS = frozenset({'id', 'loop', 'display', 'config', 'requires'})
-_REQUIREMENT_KEYS = frozenset({'when', 'when_defaults', 'hw_controls', 'reason', 'source'})
+_REQUIREMENT_KEYS = frozenset({'serves', 'loop_reset_c', 'reason', 'source'})
+_RESET_BOUNDS = frozenset({'cold_equals_c', 'mild_at_least_c'})
 
 _plants = None
 _by_identity = None
@@ -93,16 +109,13 @@ def _canonical(value):
     return repr(value)
 
 
-def identity(config, loop):
-    """What plant `config` builds on `loop`, as a hashable tuple, or None when
-    it builds none. Defaults are filled exactly as the builder fills them, and
-    keys the builder ignores for the chosen source are dropped: a district
-    plant reads no boiler fuel or chiller kind, `hw_supply` applies only to a
-    heat pump, and a heat pump takes no profile or part-load class."""
-    flag, keys = IDENTITY[loop]
-    if not config.get(flag):
-        return None
-    values = {key: config.get(key, fallback) for key, fallback in keys.items()}
+def _relevant(config, loop):
+    """``{key: value}`` of the identity keys the builder READS for `config`'s
+    plant on `loop`, defaults filled. Keys it ignores for the chosen source
+    are dropped: a district plant reads no boiler fuel or chiller kind,
+    `hw_supply` applies only to a heat pump, and a heat pump takes no profile
+    or part-load class."""
+    values = {key: config.get(key, fallback) for key, fallback in IDENTITY[loop][1].items()}
     if loop == 'hot_water':
         source = values['hw_source']
         if source != 'awhp':
@@ -114,7 +127,23 @@ def identity(config, loop):
             values.pop('boiler_fuel')
     elif values['chw_source'] == 'district':
         values.pop('chiller_type')
-    return tuple(sorted((key, _canonical(value)) for key, value in values.items()))
+    return values
+
+
+def identity(config, loop):
+    """What plant `config` builds on `loop`, as a hashable tuple, or None when
+    it builds none."""
+    if not config.get(IDENTITY[loop][0]):
+        return None
+    return tuple(sorted((key, _canonical(value))
+                        for key, value in _relevant(config, loop).items()))
+
+
+def filled(plant):
+    """A template's DEFAULT-FILLED identity: its flag and every identity key
+    its plant reads, at the builder default where the template states none."""
+    flag = IDENTITY[plant['loop']][0]
+    return {flag: True, **_relevant(plant['config'], plant['loop'])}
 
 
 def _validate(plants):
@@ -148,8 +177,12 @@ def _validate(plants):
                 raise RuntimeError(
                     f'{where}: a requirement needs a reason and a source '
                     f'(unknown keys {odd})')
-            if requirement.get('hw_controls') and loop != 'hot_water':
-                raise RuntimeError(f'{where}: hw_controls applies to a hot-water plant')
+            if requirement.get('serves') not in SERVES:
+                raise RuntimeError(f'{where}: a requirement serves one of {list(SERVES)}')
+            bounds = requirement.get('loop_reset_c')
+            if not bounds or set(bounds) - _RESET_BOUNDS or loop != 'hot_water':
+                raise RuntimeError(
+                    f'{where}: loop_reset_c takes {sorted(_RESET_BOUNDS)} on a hot-water plant')
         by_id[plant['id']] = plant
         by_identity[key] = plant
     return by_id, by_identity
@@ -169,18 +202,39 @@ def _templates_by_identity():
     return _by_identity
 
 
-def expand(layer, where='a catalogue row'):
+def _inapplicable(merged, loop):
+    """Keys `merged` carries that its own plant cannot take — refused by
+    `plant_loops.validate_plant_config` at preflight, so refused here at load
+    instead, where a reference brought them together."""
+    if loop != 'hot_water' or not merged.get('needs_boiler'):
+        return []
+    source = merged.get('hw_source', default('hot_water', 'hw_source'))
+    if source != 'awhp':
+        return sorted(k for k in ('hw_supply', 'hw_controls')
+                      if k in merged and (k == 'hw_supply' or merged[k] is not None))
+    return sorted(k for k in ('boiler_part_load_curve_class', 'hot_water_profile')
+                  if merged.get(k) is not None)
+
+
+def expand(layer, where='a catalogue row', lower=None):
     """Replace a layer's ``hw_plant`` / ``chw_plant`` references with the keys
     they stand for. Returns `layer` itself when it carries none.
 
-    Refuses an unknown id, a reference on the wrong field, and explicit keys
-    in the same layer that would build a DIFFERENT plant than the reference
-    names. Explicit keys that agree are kept, so restating one is harmless.
+    With no `lower`, the layer is a ROW: a reference expands to its
+    template's keys. With `lower` — the config this layer is merged over — it
+    expands to the template's default-filled identity, so it replaces the
+    lower layer's plant, and the merged result must build exactly that plant.
+
+    Refuses an unknown id, a reference on the wrong field, explicit keys in
+    the same layer that would build a different plant than the reference
+    names, and (with `lower`) a merge that does not build the referenced plant
+    or keeps a lower key that plant cannot take.
     """
     refs = {field: layer[field] for field in REFERENCE_FIELDS if field in layer}
     if not refs:
         return layer
     out = {key: value for key, value in layer.items() if key not in REFERENCE_FIELDS}
+    explicit = dict(out)
     templates = plants()
     for field, plant_id in refs.items():
         plant = templates.get(plant_id)
@@ -193,15 +247,31 @@ def expand(layer, where='a catalogue row'):
             raise ValueError(
                 f'{where}: {field} must name a {loop} plant, and {plant_id!r} is '
                 f"a {plant['loop']} plant")
-        merged = {**plant['config'], **out}
+        base = plant['config'] if lower is None else filled(plant)
+        merged = {**base, **out}
         if identity(merged, loop) != identity(plant['config'], loop):
             flag, keys = IDENTITY[loop]
             clashing = sorted(k for k in (flag, *keys)
-                              if k in out and out[k] != plant['config'].get(k, keys.get(k)))
+                              if k in explicit and explicit[k] != base.get(k, keys.get(k)))
             raise ValueError(
                 f'{where}: {field} {plant_id!r} conflicts with its explicit keys '
                 f'{clashing}; a reference may be restated, never contradicted')
         out = merged
+    if lower is not None:
+        combined = {**lower, **out}
+        for field, plant_id in refs.items():
+            loop = REFERENCE_FIELDS[field]
+            built = plant_of(combined)[loop]
+            if built != plant_id:
+                raise ValueError(
+                    f'{where}: {field} {plant_id!r} merged over its lower layer '
+                    f'builds {built!r}, not the plant it names')
+            stray = _inapplicable(combined, loop)
+            if stray:
+                raise ValueError(
+                    f'{where}: {field} {plant_id!r} cannot take {stray} from the '
+                    'layer below; a layer cannot delete a key, so restate the '
+                    'raw plant keys instead')
     return out
 
 
@@ -222,10 +292,15 @@ def plant_of(config):
     return out
 
 
-def _applies(requirement, config):
-    defaults = requirement.get('when_defaults') or {}
-    return all(config.get(key, defaults.get(key)) == wanted
-               for key, wanted in (requirement.get('when') or {}).items())
+def _serves(what, config):
+    """Ask the builder of the served terminals. `four_pipe_fan_coils` is the
+    fan-coil family's own predicate: anything but 'TPFC' — None, lower case —
+    builds four-pipe coils."""
+    if what == 'four_pipe_fan_coils':
+        from btap.modeling.hvac.systems import fan_coils
+        return (config.get('family') == 'fan_coils' and not fan_coils.is_two_pipe(
+            config.get('fan_coil_type', fan_coils.DEFAULT_FAN_COIL_TYPE)))
+    raise ValueError(f'unknown requirement target {what!r}')
 
 
 def check_requirements(config):
@@ -235,23 +310,28 @@ def check_requirements(config):
         if plant_id in (None, UNLISTED):
             continue
         for requirement in plants()[plant_id]['requires']:
-            if not _applies(requirement, config):
-                continue
-            wanted = requirement.get('hw_controls')
-            if not wanted:
+            if not _serves(requirement['serves'], config):
                 continue
             from btap.modeling.hvac.systems import plant_loops
             supply = config.get('hw_supply', default('hot_water', 'hw_supply'))
-            actual = plant_loops.heat_pump_controls(supply, config.get('hw_controls'))
-            needed = plant_loops.heat_pump_controls(supply, wanted)
-            short = {key: list(actual[key]) if isinstance(actual[key], tuple) else actual[key]
-                     for key in wanted if actual[key] != needed[key]}
+            cold, mild = plant_loops.heat_pump_controls(
+                supply, config.get('hw_controls'))['loop_reset_c']
+            bounds = requirement['loop_reset_c']
+            short = []
+            if 'cold_equals_c' in bounds and cold != float(bounds['cold_equals_c']):
+                short.append(f"cold end {cold:g} C, not {bounds['cold_equals_c']:g} C")
+            if 'mild_at_least_c' in bounds and mild < float(bounds['mild_at_least_c']):
+                short.append(f"mild end {mild:g} C, below {bounds['mild_at_least_c']:g} C")
             if short:
                 raise ValueError(
-                    f"'{config.get('id')}': plant {plant_id!r} requires hw_controls "
-                    f'{wanted} here, and the merged config has {short}: '
-                    f"{requirement['reason']} ({requirement['source']}). "
-                    'Refused before any model change.')
+                    f"'{config.get('id')}': plant {plant_id!r} serving "
+                    f"{requirement['serves'].replace('_', ' ')} needs hw_controls "
+                    f'loop_reset_c with {bounds}, and the merged config gives '
+                    f"[{cold:g}, {mild:g}] ({'; '.join(short)}): "
+                    f"{requirement['reason']} ({requirement['source']}). An "
+                    'hw_controls override REPLACES the row\'s whole hw_controls '
+                    '(it is not merged key by key), so restate loop_reset_c with '
+                    'any other hw_controls key. Refused before any model change.')
 
 
 def refuse_caller_references(config, system_id):
