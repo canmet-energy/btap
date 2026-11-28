@@ -5,7 +5,7 @@ from __future__ import annotations
 import importlib
 from dataclasses import dataclass
 
-from btap.modeling.hvac import catalog, performance, teardown, validation
+from btap.modeling.hvac import catalog, performance, plants, teardown, validation
 
 # family -> (systems module basename, class name). Resolved LAZILY at build
 # time so an unported system module never blocks importing this module or
@@ -268,6 +268,9 @@ def _preflight_resolved(model, resolved, zones, control_zone, namer,
     from btap.modeling.hvac.systems import plant_loops
 
     plant_loops.validate_plant_config(resolved)
+    # On the FULLY MERGED config (row, alias_config, caller overrides), and
+    # before any teardown: a plant's declared needs (#261 step 3).
+    plants.check_requirements(resolved)
     system_class = _system_class(resolved['family'])
     if system_class is None:
         raise ValueError(f"no builder registered for family '{resolved['family']}'")
@@ -343,6 +346,8 @@ def _build_system(model, system_name, zones, control_zone=None, remove_existing=
     validation.require_control_zone(zones, control_zone)
 
     resolved = catalog.resolve(system_name)
+    if config:
+        plants.refuse_caller_references(config, resolved['id'])
     if config and resolved['family'] == 'composite':
         resolved = _route_composite_config(resolved, config)
     elif config:
@@ -392,12 +397,15 @@ def _build_system(model, system_name, zones, control_zone=None, remove_existing=
     hw_loop = None
     if resolved.get('needs_boiler'):
         hw_loop = plant_loops.hot_water(model,
-                                        fuel=resolved.get('boiler_fuel', 'NaturalGas'),
-                                        source=resolved.get('hw_source', 'boiler'),
+                                        fuel=resolved.get(
+                                            'boiler_fuel', plants.default('hot_water', 'boiler_fuel')),
+                                        source=resolved.get(
+                                            'hw_source', plants.default('hot_water', 'hw_source')),
                                         part_load_curve_class=resolved.get(
                                             'boiler_part_load_curve_class'),
                                         profile=resolved.get('hot_water_profile'),
-                                        supply=resolved.get('hw_supply', 'low_temperature'),
+                                        supply=resolved.get(
+                                            'hw_supply', plants.default('hot_water', 'hw_supply')),
                                         controls=resolved.get('hw_controls'),
                                         minimum_part_load_ratio=performance_profile[
                                             'plant_heating_heat_pump_minimum_part_load_ratio'],
@@ -405,8 +413,12 @@ def _build_system(model, system_name, zones, control_zone=None, remove_existing=
     chw_loop = None
     if resolved.get('needs_chiller'):
         chw_loop = plant_loops.chilled_water(model,
-                                             chiller_type=resolved.get('chiller_type', 'Scroll'),
-                                             source=resolved.get('chw_source', 'water_cooled'),
+                                             chiller_type=resolved.get(
+                                                 'chiller_type',
+                                                 plants.default('chilled_water', 'chiller_type')),
+                                             source=resolved.get(
+                                                 'chw_source',
+                                                 plants.default('chilled_water', 'chw_source')),
                                              profile=resolved.get('chilled_water_profile'),
                                              exclude=exclude_plants or ())
 

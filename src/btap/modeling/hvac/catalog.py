@@ -29,19 +29,27 @@ _alias_config = None
 
 
 def rows():
+    """The catalogue rows, each ``hw_plant`` / ``chw_plant`` reference already
+    expanded into the keys it stands for (`plants.expand`), so no reader of a
+    row ever sees a reference (#261 step 3)."""
     global _rows
     if _rows is None:
-        _rows = json.loads(SYSTEMS_PATH.read_text(encoding='utf-8'))['systems']
+        from btap.modeling.hvac import plants
+        raw = json.loads(SYSTEMS_PATH.read_text(encoding='utf-8'))['systems']
+        _rows = [plants.expand(row, f"systems.json row {row.get('id')!r}") for row in raw]
     return _rows
 
 
 def alias_config():
     """``{casefolded retired name: config}`` — overrides a RETIRED name carries,
-    so it builds what it built before (D-113)."""
+    so it builds what it built before (D-113). Plant references in it are
+    expanded exactly as a row's are."""
     global _alias_config
     if _alias_config is None:
+        from btap.modeling.hvac import plants
         data = json.loads(SYSTEMS_PATH.read_text(encoding='utf-8'))
-        _alias_config = {_key(k): v for k, v in (data.get('alias_config') or {}).items()}
+        _alias_config = {_key(k): plants.expand(v, f'alias_config {k!r}')
+                         for k, v in (data.get('alias_config') or {}).items()}
     return _alias_config
 
 
