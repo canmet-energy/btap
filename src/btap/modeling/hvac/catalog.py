@@ -29,19 +29,60 @@ _alias_config = None
 
 
 def rows():
+    """The catalogue rows, every ``hw_plant`` / ``chw_plant`` reference already
+    expanded into raw keys (`plants.expand`) — a row's own, and those in its
+    composite parts' ``config`` — so no reader of a row ever sees a reference,
+    and one that cannot be expanded refuses the load (#261 step 3)."""
     global _rows
     if _rows is None:
-        _rows = json.loads(SYSTEMS_PATH.read_text(encoding='utf-8'))['systems']
+        from btap.modeling.hvac import plants
+        raw = json.loads(SYSTEMS_PATH.read_text(encoding='utf-8'))['systems']
+        expanded = [plants.expand(row, f"systems.json row {row.get('id')!r}") for row in raw]
+        by_id = {row['id']: row for row in expanded}
+        for position, row in enumerate(expanded):
+            parts = row.get('parts') or ()
+            if not any(set(part.get('config') or {}) & set(plants.REFERENCE_FIELDS)
+                       for part in parts):
+                continue
+            new_parts = []
+            for part in parts:
+                own = part.get('config') or {}
+                if set(own) & set(plants.REFERENCE_FIELDS):
+                    lower = by_id.get(part.get('id'))
+                    if lower is None:
+                        raise ValueError(
+                            f"systems.json row {row['id']!r}: part {part.get('id')!r} "
+                            'names no row, so its plant reference cannot be expanded')
+                    part = {**part, 'config': plants.expand(
+                        own, f"systems.json row {row['id']!r} part {part['id']!r}",
+                        lower=lower)}
+                new_parts.append(part)
+            expanded[position] = {**row, 'parts': new_parts}
+        _rows = expanded
     return _rows
 
 
 def alias_config():
     """``{casefolded retired name: config}`` — overrides a RETIRED name carries,
-    so it builds what it built before (D-113)."""
+    so it builds what it built before (D-113). A plant reference in one is
+    expanded over the row the name resolves to (`plants.expand` with
+    `lower`), so it replaces that row's plant; one that cannot be expanded
+    refuses the load."""
     global _alias_config
     if _alias_config is None:
+        from btap.modeling.hvac import plants
         data = json.loads(SYSTEMS_PATH.read_text(encoding='utf-8'))
-        _alias_config = {_key(k): v for k, v in (data.get('alias_config') or {}).items()}
+        carried = {}
+        for name, value in (data.get('alias_config') or {}).items():
+            if set(value) & set(plants.REFERENCE_FIELDS):
+                lower = index().get(_key(name))
+                if lower is None:
+                    raise ValueError(
+                        f'alias_config {name!r} names no catalogue row, so its plant '
+                        'reference cannot be expanded')
+                value = plants.expand(value, f'alias_config {name!r}', lower=lower)
+            carried[_key(name)] = value
+        _alias_config = carried
     return _alias_config
 
 

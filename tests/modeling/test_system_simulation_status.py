@@ -132,6 +132,35 @@ class TestSystemSimulationStatus(unittest.TestCase):
             "re-run scripts/simulate_all_systems.py and commit the "
             "moved verdict with the change")
 
+    def test_the_verdict_describes_THIS_PLANT_TEMPLATE_FILE(self):
+        """`plants.json` is catalogue data too: a row may reference it, and
+        `catalog.rows()` expands it (#261 step 3). The producer records its
+        digest beside `catalogue_sha256`.
+
+        The committed verdict predates the field, and only a full sweep can
+        write it, so a verdict WITHOUT the field is accepted for now. Once a
+        sweep has sealed it, a plants.json edit fails here.
+        """
+        import hashlib
+
+        from btap.modeling.hvac import plants
+
+        produced_by = self.verdict["produced_by"]
+        if "plants_sha256" not in produced_by:
+            self.assertNotIn("plants", produced_by)
+            return
+        self.assertEqual(
+            hashlib.sha256(plants.PLANTS_PATH.read_bytes()).hexdigest(),
+            produced_by["plants_sha256"],
+            "plants.json has changed since this verdict was produced — re-run "
+            "scripts/simulate_all_systems.py and commit the moved verdict")
+
+    def test_the_producer_records_the_plant_template_digest(self):
+        source = (pathlib.Path(__file__).resolve().parents[2] / "scripts"
+                  / "simulate_all_systems.py").read_text(encoding="utf-8")
+        self.assertIn('"plants_sha256": _sha256(PLANTS)', source)
+        self.assertIn('PLANTS = CATALOGUE.with_name("plants.json")', source)
+
     def test_every_row_carries_RUN_EVIDENCE_OF_THE_RIGHT_TYPE(self):
         """Apply the producer's schema instead of maintaining a second one.
 

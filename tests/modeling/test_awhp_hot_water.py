@@ -14,6 +14,10 @@ import unittest
 
 from tests.support import needs_sdk
 
+#: What the low-temperature heat-pump plants require of four-pipe fan coils
+#: (btap/modeling/hvac/data/plants.json `requires`, cited from rows #252).
+FAN_COIL_RESET = {'hw_controls': {'loop_reset_c': [60, 55]}}
+
 
 def _loops_with_heat_pump(model):
     import openstudio
@@ -132,7 +136,10 @@ class TestTheHeatPumpPlant(unittest.TestCase):
                          'the existing system must survive a refused rebuild')
 
     def test_a_composite_passes_the_option_to_its_hot_water_part(self):
-        model = self.build('doas-fc4-elec-gasboiler-scrollchiller', {'hw_source': 'awhp'})
+        # Four-pipe fan coils on the heat-pump loop take the warmer reset the
+        # plant declares (plants.json, #261 step 3); without it, refused.
+        model = self.build('doas-fc4-elec-gasboiler-scrollchiller',
+                           {'hw_source': 'awhp', **FAN_COIL_RESET})
         self.assertEqual(1, len(_loops_with_heat_pump(model)))
         self.assertEqual(1, len(model.getBoilerHotWaters()), 'the one backup boiler')
 
@@ -151,7 +158,10 @@ class TestTheHeatPumpPlant(unittest.TestCase):
         for system in ('vav-hw-hwbb-gasboiler-scrollchiller', 'mau-fc4-gas-chw-gasboiler-scrollchiller',
                        'uh-hw-gasboiler', 'psz-hw-hwbb-gasboiler'):
             with self.subTest(system=system):
-                model = self.build(system, {'hw_source': 'awhp'})
+                config = {'hw_source': 'awhp'}
+                if system.startswith('mau-fc4'):
+                    config.update(FAN_COIL_RESET)
+                model = self.build(system, config)
                 self.assertEqual(1, len(_loops_with_heat_pump(model)))
                 for coil in model.getCoilHeatingWaters():
                     self.assertTrue(coil.plantLoop().is_initialized())
@@ -397,10 +407,13 @@ class TestTheControlsAreBuilt(unittest.TestCase):
                     taxonomy.display({**row, 'hw_controls': bad})
 
     def test_a_composite_routes_them_to_its_hot_water_part(self):
+        # The fan-coil part's plant requires the 60->55 C reset (plants.json),
+        # so it travels with the deadband; both reach the part.
         model = self.build('doas-fc4-elec-gasboiler-scrollchiller',
-                           {'hw_source': 'awhp', 'hw_controls': {'backup_deadband_k': 2}})
+                           {'hw_source': 'awhp', 'hw_controls': {
+                               'backup_deadband_k': 2, 'loop_reset_c': [60, 55]}})
         resets = _plant_resets(model, _loops_with_heat_pump(model)[0])
-        self.assertEqual((58.0, 43.0, -16.0, 0.0), resets['boiler'])
+        self.assertEqual((58.0, 53.0, -16.0, 0.0), resets['boiler'])
 
 
 if __name__ == "__main__":

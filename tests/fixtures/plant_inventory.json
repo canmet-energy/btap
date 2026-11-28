@@ -1,0 +1,621 @@
+{
+ "_comment": "The plant each catalogue row builds (#261 step 3), pinned independently of the derivation that checks it. `hot_water` / `chilled_water` name a plants.json template or null for no such plant; a composite lists its parts, each built with its own `config`. Reviewed by hand against systems.json when written: changing a row's plant keys, or a template, means editing this file in the same change.",
+ "systems": {
+  "psz-gas-hwbb-gasboiler": {
+   "hot_water": "hw-gas-boiler",
+   "chilled_water": null
+  },
+  "psz-gas-elecbb": {
+   "hot_water": null,
+   "chilled_water": null
+  },
+  "psz-elec-hwbb-gasboiler": {
+   "hot_water": "hw-gas-boiler",
+   "chilled_water": null
+  },
+  "psz-elec-elecbb": {
+   "hot_water": null,
+   "chilled_water": null
+  },
+  "vav-elec-elecbb-scrollchiller": {
+   "hot_water": null,
+   "chilled_water": "chw-scroll-water-cooled"
+  },
+  "vav-elec-hwbb-gasboiler-scrollchiller": {
+   "hot_water": "hw-gas-boiler",
+   "chilled_water": "chw-scroll-water-cooled"
+  },
+  "vav-elec-elecbb-centrifchiller": {
+   "hot_water": null,
+   "chilled_water": "chw-centrifugal-water-cooled"
+  },
+  "vav-elec-hwbb-gasboiler-centrifchiller": {
+   "hot_water": "hw-gas-boiler",
+   "chilled_water": "chw-centrifugal-water-cooled"
+  },
+  "vav-elec-elecbb-screwchiller": {
+   "hot_water": null,
+   "chilled_water": "chw-screw-water-cooled"
+  },
+  "vav-elec-hwbb-gasboiler-screwchiller": {
+   "hot_water": "hw-gas-boiler",
+   "chilled_water": "chw-screw-water-cooled"
+  },
+  "vav-elec-elecbb-recipchiller": {
+   "hot_water": null,
+   "chilled_water": "chw-reciprocating-water-cooled"
+  },
+  "vav-elec-hwbb-gasboiler-recipchiller": {
+   "hot_water": "hw-gas-boiler",
+   "chilled_water": "chw-reciprocating-water-cooled"
+  },
+  "vav-hw-elecbb-gasboiler-scrollchiller": {
+   "hot_water": "hw-gas-boiler",
+   "chilled_water": "chw-scroll-water-cooled"
+  },
+  "vav-hw-hwbb-gasboiler-scrollchiller": {
+   "hot_water": "hw-gas-boiler",
+   "chilled_water": "chw-scroll-water-cooled"
+  },
+  "vav-hw-elecbb-gasboiler-centrifchiller": {
+   "hot_water": "hw-gas-boiler",
+   "chilled_water": "chw-centrifugal-water-cooled"
+  },
+  "vav-hw-hwbb-gasboiler-centrifchiller": {
+   "hot_water": "hw-gas-boiler",
+   "chilled_water": "chw-centrifugal-water-cooled"
+  },
+  "vav-hw-elecbb-gasboiler-screwchiller": {
+   "hot_water": "hw-gas-boiler",
+   "chilled_water": "chw-screw-water-cooled"
+  },
+  "vav-hw-hwbb-gasboiler-screwchiller": {
+   "hot_water": "hw-gas-boiler",
+   "chilled_water": "chw-screw-water-cooled"
+  },
+  "vav-hw-elecbb-gasboiler-recipchiller": {
+   "hot_water": "hw-gas-boiler",
+   "chilled_water": "chw-reciprocating-water-cooled"
+  },
+  "vav-hw-hwbb-gasboiler-recipchiller": {
+   "hot_water": "hw-gas-boiler",
+   "chilled_water": "chw-reciprocating-water-cooled"
+  },
+  "mau-fc4-gas-gasboiler-scrollchiller": {
+   "hot_water": "hw-gas-boiler",
+   "chilled_water": "chw-scroll-water-cooled"
+  },
+  "mau-fc4-gas-gasboiler-centrifchiller": {
+   "hot_water": "hw-gas-boiler",
+   "chilled_water": "chw-centrifugal-water-cooled"
+  },
+  "mau-fc4-gas-gasboiler-screwchiller": {
+   "hot_water": "hw-gas-boiler",
+   "chilled_water": "chw-screw-water-cooled"
+  },
+  "mau-fc4-gas-gasboiler-recipchiller": {
+   "hot_water": "hw-gas-boiler",
+   "chilled_water": "chw-reciprocating-water-cooled"
+  },
+  "mau-fc4-gas-chw-gasboiler-scrollchiller": {
+   "hot_water": "hw-gas-boiler",
+   "chilled_water": "chw-scroll-water-cooled"
+  },
+  "mau-fc4-gas-chw-gasboiler-centrifchiller": {
+   "hot_water": "hw-gas-boiler",
+   "chilled_water": "chw-centrifugal-water-cooled"
+  },
+  "mau-fc4-gas-chw-gasboiler-screwchiller": {
+   "hot_water": "hw-gas-boiler",
+   "chilled_water": "chw-screw-water-cooled"
+  },
+  "mau-fc4-gas-chw-gasboiler-recipchiller": {
+   "hot_water": "hw-gas-boiler",
+   "chilled_water": "chw-reciprocating-water-cooled"
+  },
+  "mau-fc2-gas-gasboiler-scrollchiller": {
+   "hot_water": "hw-gas-boiler",
+   "chilled_water": "chw-scroll-water-cooled"
+  },
+  "mau-fc2-gas-gasboiler-centrifchiller": {
+   "hot_water": "hw-gas-boiler",
+   "chilled_water": "chw-centrifugal-water-cooled"
+  },
+  "mau-fc2-gas-gasboiler-screwchiller": {
+   "hot_water": "hw-gas-boiler",
+   "chilled_water": "chw-screw-water-cooled"
+  },
+  "mau-fc2-gas-gasboiler-recipchiller": {
+   "hot_water": "hw-gas-boiler",
+   "chilled_water": "chw-reciprocating-water-cooled"
+  },
+  "mau-fc2-gas-chw-gasboiler-scrollchiller": {
+   "hot_water": "hw-gas-boiler",
+   "chilled_water": "chw-scroll-water-cooled"
+  },
+  "mau-fc2-gas-chw-gasboiler-centrifchiller": {
+   "hot_water": "hw-gas-boiler",
+   "chilled_water": "chw-centrifugal-water-cooled"
+  },
+  "mau-fc2-gas-chw-gasboiler-screwchiller": {
+   "hot_water": "hw-gas-boiler",
+   "chilled_water": "chw-screw-water-cooled"
+  },
+  "mau-fc2-gas-chw-gasboiler-recipchiller": {
+   "hot_water": "hw-gas-boiler",
+   "chilled_water": "chw-reciprocating-water-cooled"
+  },
+  "mau-ptac-hw-hwbb-gasboiler": {
+   "hot_water": "hw-gas-boiler",
+   "chilled_water": null
+  },
+  "mau-ptac-hw-elecbb-gasboiler": {
+   "hot_water": "hw-gas-boiler",
+   "chilled_water": null
+  },
+  "mau-ptac-elec-hwbb-gasboiler": {
+   "hot_water": "hw-gas-boiler",
+   "chilled_water": null
+  },
+  "mau-ptac-elec-elecbb": {
+   "hot_water": null,
+   "chilled_water": null
+  },
+  "bb-elecbb": {
+   "hot_water": null,
+   "chilled_water": null
+  },
+  "bb-hwbb-gasboiler": {
+   "hot_water": "hw-gas-boiler",
+   "chilled_water": null
+  },
+  "psz-elec-perzone": {
+   "hot_water": null,
+   "chilled_water": null
+  },
+  "psz-gas-perzone": {
+   "hot_water": null,
+   "chilled_water": null
+  },
+  "doas-pthp-ashp-elecsupp": {
+   "hot_water": null,
+   "chilled_water": null
+  },
+  "doas-ptac-ccashp-elecsupp-elecbb": {
+   "hot_water": null,
+   "chilled_water": null
+  },
+  "doas-ptac-ashp-elecsupp-elecbb": {
+   "hot_water": null,
+   "chilled_water": null
+  },
+  "doas-vrf-ccashp-elecsupp": {
+   "hot_water": null,
+   "chilled_water": null
+  },
+  "doas-vrf-ashp-elecsupp": {
+   "hot_water": null,
+   "chilled_water": null
+  },
+  "doas-fc4-hw-chw-gshp-elecboiler": {
+   "hot_water": null,
+   "chilled_water": null
+  },
+  "doas-fc4-hw-chw-awhp-elecboiler": {
+   "hot_water": null,
+   "chilled_water": null
+  },
+  "doas-fc4-ashp-elecsupp-awhp-elecboiler": {
+   "hot_water": null,
+   "chilled_water": null
+  },
+  "ptac-elecbb": {
+   "hot_water": null,
+   "chilled_water": null
+  },
+  "ptac-hwbb-gasboiler": {
+   "hot_water": "hw-gas-boiler",
+   "chilled_water": null
+  },
+  "pthp": {
+   "hot_water": null,
+   "chilled_water": null
+  },
+  "windowac-elecbb": {
+   "hot_water": null,
+   "chilled_water": null
+  },
+  "uh-gas": {
+   "hot_water": null,
+   "chilled_water": null
+  },
+  "uh-elec": {
+   "hot_water": null,
+   "chilled_water": null
+  },
+  "uh-hw-gasboiler": {
+   "hot_water": "hw-gas-boiler",
+   "chilled_water": null
+  },
+  "psz-elec-elecbb-perzone": {
+   "hot_water": null,
+   "chilled_water": null
+  },
+  "psz-hw-gasboiler-perzone": {
+   "hot_water": "hw-gas-boiler",
+   "chilled_water": null
+  },
+  "psz-hw-hwbb-gasboiler": {
+   "hot_water": "hw-gas-boiler",
+   "chilled_water": null
+  },
+  "vav-hw-gasboiler-scrollchiller": {
+   "hot_water": "hw-gas-boiler",
+   "chilled_water": "chw-scroll-water-cooled"
+  },
+  "vav-hw-hwbb-erv-gasboiler-scrollchiller": {
+   "hot_water": "hw-gas-boiler",
+   "chilled_water": "chw-scroll-water-cooled"
+  },
+  "psz-ashp-gassupp-hwbb-gasboiler": {
+   "hot_water": "hw-gas-boiler",
+   "chilled_water": null
+  },
+  "psz-ashp-gassupp-elecbb": {
+   "hot_water": null,
+   "chilled_water": null
+  },
+  "psz-ashp-elecsupp-hwbb-gasboiler": {
+   "hot_water": "hw-gas-boiler",
+   "chilled_water": null
+  },
+  "psz-ashp-elecsupp-elecbb": {
+   "hot_water": null,
+   "chilled_water": null
+  },
+  "cvrh-ashp-gasrh-hwbb-gasboiler": {
+   "hot_water": "hw-gas-boiler",
+   "chilled_water": null
+  },
+  "cvrh-ashp-gasrh-elecbb": {
+   "hot_water": null,
+   "chilled_water": null
+  },
+  "cvrh-ashp-elecrh-hwbb-gasboiler": {
+   "hot_water": "hw-gas-boiler",
+   "chilled_water": null
+  },
+  "cvrh-ashp-elecrh-elecbb": {
+   "hot_water": null,
+   "chilled_water": null
+  },
+  "mau-ptac-hw-hwptac-gasboiler": {
+   "hot_water": "hw-gas-boiler",
+   "chilled_water": null
+  },
+  "furnace-gas": {
+   "hot_water": null,
+   "chilled_water": null
+  },
+  "hv-hw-gasboiler-shared": {
+   "hot_water": "hw-gas-boiler",
+   "chilled_water": null
+  },
+  "furnace-gas-dx-nooa-shared": {
+   "hot_water": null,
+   "chilled_water": null
+  },
+  "cvrh-hw-gasboiler": {
+   "hot_water": "hw-gas-boiler",
+   "chilled_water": null
+  },
+  "splitac-dx-elecbb-nooa": {
+   "parts": [
+    {
+     "id": "furnace-gas",
+     "hot_water": null,
+     "chilled_water": null
+    },
+    {
+     "id": "bb-elecbb",
+     "hot_water": null,
+     "chilled_water": null
+    }
+   ]
+  },
+  "bb-hwbb-district": {
+   "hot_water": "hw-district",
+   "chilled_water": null
+  },
+  "pvav-hw-gasboiler": {
+   "hot_water": "hw-gas-boiler",
+   "chilled_water": null
+  },
+  "pvav-hw-hwbb-hrv-gasboiler": {
+   "hot_water": "hw-gas-boiler",
+   "chilled_water": null
+  },
+  "pvav-hw-hwbb-gasboiler": {
+   "hot_water": "hw-gas-boiler",
+   "chilled_water": null
+  },
+  "evap-elecbb": {
+   "parts": [
+    {
+     "id": "evap",
+     "hot_water": null,
+     "chilled_water": null
+    },
+    {
+     "id": "bb-elecbb",
+     "hot_water": null,
+     "chilled_water": null
+    }
+   ]
+  },
+  "evap": {
+   "hot_water": null,
+   "chilled_water": null
+  },
+  "doas-elec": {
+   "hot_water": null,
+   "chilled_water": null
+  },
+  "wshp-gasboiler": {
+   "hot_water": null,
+   "chilled_water": null
+  },
+  "doas-wshp-elec-gasboiler-fluidcooler": {
+   "parts": [
+    {
+     "id": "doas-elec",
+     "hot_water": null,
+     "chilled_water": null
+    },
+    {
+     "id": "wshp-gasboiler",
+     "hot_water": null,
+     "chilled_water": null
+    }
+   ]
+  },
+  "doas-fc4-elec-gasboiler-scrollchiller": {
+   "parts": [
+    {
+     "id": "doas-elec",
+     "hot_water": null,
+     "chilled_water": null
+    },
+    {
+     "id": "mau-fc4-gas-gasboiler-scrollchiller",
+     "hot_water": "hw-gas-boiler",
+     "chilled_water": "chw-scroll-water-cooled"
+    }
+   ]
+  },
+  "doas-acb-elec-elecbb-acscrollchiller": {
+   "hot_water": null,
+   "chilled_water": "chw-scroll-air-cooled-tempered"
+  },
+  "doas-pcb-elec-elecbb-acscrollchiller": {
+   "hot_water": null,
+   "chilled_water": "chw-scroll-air-cooled-tempered"
+  },
+  "ddvav-hw-gasboiler-scrollchiller": {
+   "hot_water": "hw-gas-boiler",
+   "chilled_water": "chw-scroll-water-cooled"
+  },
+  "vrf": {
+   "hot_water": null,
+   "chilled_water": null
+  },
+  "zone-erv": {
+   "hot_water": null,
+   "chilled_water": null
+  },
+  "doas-vrf-elec": {
+   "parts": [
+    {
+     "id": "doas-elec",
+     "hot_water": null,
+     "chilled_water": null
+    },
+    {
+     "id": "vrf",
+     "hot_water": null,
+     "chilled_water": null
+    }
+   ]
+  },
+  "doas-wshp-elec-gasboiler-tower": {
+   "parts": [
+    {
+     "id": "doas-elec",
+     "hot_water": null,
+     "chilled_water": null
+    },
+    {
+     "id": "wshp-gasboiler",
+     "hot_water": null,
+     "chilled_water": null
+    }
+   ]
+  },
+  "doas-wshp-elec-groundloop": {
+   "parts": [
+    {
+     "id": "doas-elec",
+     "hot_water": null,
+     "chilled_water": null
+    },
+    {
+     "id": "wshp-gasboiler",
+     "hot_water": null,
+     "chilled_water": null
+    }
+   ]
+  },
+  "doas-fc4-elec-district-scrollchiller": {
+   "parts": [
+    {
+     "id": "doas-elec",
+     "hot_water": null,
+     "chilled_water": null
+    },
+    {
+     "id": "mau-fc4-gas-gasboiler-scrollchiller",
+     "hot_water": "hw-district",
+     "chilled_water": "chw-scroll-water-cooled"
+    }
+   ]
+  },
+  "doas-fc4-elec-gasboiler-acscrollchiller": {
+   "parts": [
+    {
+     "id": "doas-elec",
+     "hot_water": null,
+     "chilled_water": null
+    },
+    {
+     "id": "mau-fc4-gas-gasboiler-scrollchiller",
+     "hot_water": "hw-gas-boiler",
+     "chilled_water": "chw-scroll-air-cooled"
+    }
+   ]
+  },
+  "doas-fc4-elec-district-acscrollchiller": {
+   "parts": [
+    {
+     "id": "doas-elec",
+     "hot_water": null,
+     "chilled_water": null
+    },
+    {
+     "id": "mau-fc4-gas-gasboiler-scrollchiller",
+     "hot_water": "hw-district",
+     "chilled_water": "chw-scroll-air-cooled"
+    }
+   ]
+  },
+  "doas-fc4-elec-gasboiler-districtchw": {
+   "parts": [
+    {
+     "id": "doas-elec",
+     "hot_water": null,
+     "chilled_water": null
+    },
+    {
+     "id": "mau-fc4-gas-gasboiler-scrollchiller",
+     "hot_water": "hw-gas-boiler",
+     "chilled_water": "chw-district"
+    }
+   ]
+  },
+  "doas-fc4-elec-district-districtchw": {
+   "parts": [
+    {
+     "id": "doas-elec",
+     "hot_water": null,
+     "chilled_water": null
+    },
+    {
+     "id": "mau-fc4-gas-gasboiler-scrollchiller",
+     "hot_water": "hw-district",
+     "chilled_water": "chw-district"
+    }
+   ]
+  },
+  "crah-acscrollchiller": {
+   "hot_water": null,
+   "chilled_water": "chw-scroll-air-cooled"
+  },
+  "bb-hwbb-awhp-gasbu": {
+   "hot_water": "hw-awhp-gas-backup",
+   "chilled_water": null
+  },
+  "bb-hwbb-awhp-elecbu": {
+   "hot_water": "hw-awhp-elec-backup",
+   "chilled_water": null
+  },
+  "bb-hwbb-awhp-gasbu-lift": {
+   "hot_water": "hw-awhp-gas-backup-lift",
+   "chilled_water": null
+  },
+  "vav-hw-hwbb-awhp-gasbu-scrollchiller": {
+   "hot_water": "hw-awhp-gas-backup",
+   "chilled_water": "chw-scroll-water-cooled"
+  },
+  "vav-hw-hwbb-awhp-elecbu-scrollchiller": {
+   "hot_water": "hw-awhp-elec-backup",
+   "chilled_water": "chw-scroll-water-cooled"
+  },
+  "pvav-hw-hwbb-awhp-gasbu": {
+   "hot_water": "hw-awhp-gas-backup",
+   "chilled_water": null
+  },
+  "uh-hw-awhp-gasbu": {
+   "hot_water": "hw-awhp-gas-backup",
+   "chilled_water": null
+  },
+  "mau-fc4-gas-awhp-gasbu-scrollchiller": {
+   "hot_water": "hw-awhp-gas-backup",
+   "chilled_water": "chw-scroll-water-cooled"
+  },
+  "mau-fc4-elec-awhp-elecbu-scrollchiller": {
+   "hot_water": "hw-awhp-elec-backup",
+   "chilled_water": "chw-scroll-water-cooled"
+  },
+  "psz-hw-hwbb-awhp-gasbu": {
+   "hot_water": "hw-awhp-gas-backup",
+   "chilled_water": null
+  },
+  "pvav-hw-hwbb-awhp-elecbu": {
+   "hot_water": "hw-awhp-elec-backup",
+   "chilled_water": null
+  },
+  "uh-hw-awhp-elecbu": {
+   "hot_water": "hw-awhp-elec-backup",
+   "chilled_water": null
+  },
+  "bb-hwbb-awhp-elecbu-lift": {
+   "hot_water": "hw-awhp-elec-backup-lift",
+   "chilled_water": null
+  },
+  "ptac-hwptac-gasboiler": {
+   "hot_water": "hw-gas-boiler",
+   "chilled_water": null
+  },
+  "psz-ashp-elecsupp-perzone": {
+   "hot_water": null,
+   "chilled_water": null
+  },
+  "pvav-elec-pfp": {
+   "hot_water": null,
+   "chilled_water": null
+  },
+  "vav-elec-pfp-scrollchiller": {
+   "hot_water": null,
+   "chilled_water": "chw-scroll-water-cooled"
+  },
+  "hv-elec": {
+   "hot_water": null,
+   "chilled_water": null
+  },
+  "doas-untempered": {
+   "hot_water": null,
+   "chilled_water": null
+  },
+  "psz-gas-100oa-perzone": {
+   "hot_water": null,
+   "chilled_water": null
+  },
+  "hv-hw-100oa-gasboiler-shared": {
+   "hot_water": "hw-gas-boiler",
+   "chilled_water": null
+  },
+  "ddvav-gas-dx": {
+   "hot_water": null,
+   "chilled_water": null
+  }
+ }
+}

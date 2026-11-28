@@ -1,0 +1,120 @@
+{
+  "comment": "Named plant TEMPLATES (#261 step 3). Each entry stands for exactly the catalogue-row keys in its `config`, which `build_system` reads to build ONE hot-water or chilled-water plant. A row, a composite part's `config` or an `alias_config` entry MAY name one with `hw_plant` / `chw_plant`; the catalogue loader expands every reference AT LOAD (btap/modeling/hvac/plants.py), so every reader still sees raw keys. A row's own reference stands for exactly `config`; one in a higher layer stands for the template's default-filled identity, so it replaces the plant below it. A plant id is a DECLARATION, never a sharing key: it permits reuse and never forces it, and the reuse predicates in systems/plant_loops.py decide adoption exactly as before. Identity is the plant's construction keys only; controls such as `hw_controls` are not identity (#261, 'control, not identity'). `requires` lists what a plant needs from the fully merged config (row, alias_config and caller overrides) before any teardown; each entry cites where the need was measured.",
+  "plants": [
+    {
+      "id": "hw-gas-boiler",
+      "loop": "hot_water",
+      "display": "hot water from two natural-gas boilers (primary and secondary)",
+      "config": {"needs_boiler": true, "boiler_fuel": "NaturalGas"},
+      "requires": []
+    },
+    {
+      "id": "hw-district",
+      "loop": "hot_water",
+      "display": "district hot water",
+      "config": {"needs_boiler": true, "hw_source": "district"},
+      "requires": []
+    },
+    {
+      "id": "hw-awhp-gas-backup",
+      "loop": "hot_water",
+      "display": "air-to-water heat pump with a natural-gas backup boiler, low-temperature (60 C) loop",
+      "config": {"needs_boiler": true, "hw_source": "awhp", "boiler_fuel": "NaturalGas"},
+      "requires": [
+        {
+          "serves": "four_pipe_fan_coils",
+          "loop_reset_c": {"cold_equals_c": 60, "mild_at_least_c": 55},
+          "reason": "four-pipe fan coils on the 60 C heat-pump loop: the default 60->45 C reset left 239 occupied unmet heating hours and 60->55 C gave 80.5 h, so a warmer mild end is the safe direction; nothing warmer than 55 C was measured",
+          "source": "systems.json rows mau-fc4-gas-awhp-gasbu-scrollchiller and mau-fc4-elec-awhp-elecbu-scrollchiller (annual, five-zone fixture, Toronto CWEC 2020; phylroy 2026-11-27)"
+        }
+      ]
+    },
+    {
+      "id": "hw-awhp-elec-backup",
+      "loop": "hot_water",
+      "display": "air-to-water heat pump with an electric backup boiler, low-temperature (60 C) loop",
+      "config": {"needs_boiler": true, "hw_source": "awhp", "boiler_fuel": "Electricity"},
+      "requires": [
+        {
+          "serves": "four_pipe_fan_coils",
+          "loop_reset_c": {"cold_equals_c": 60, "mild_at_least_c": 55},
+          "reason": "four-pipe fan coils on the 60 C heat-pump loop: the default 60->45 C reset left 239 occupied unmet heating hours and 60->55 C gave 80.5 h, so a warmer mild end is the safe direction; nothing warmer than 55 C was measured",
+          "source": "systems.json rows mau-fc4-gas-awhp-gasbu-scrollchiller and mau-fc4-elec-awhp-elecbu-scrollchiller (annual, five-zone fixture, Toronto CWEC 2020; phylroy 2026-11-27)"
+        }
+      ]
+    },
+    {
+      "id": "hw-awhp-gas-backup-lift",
+      "loop": "hot_water",
+      "display": "air-to-water heat pump preheating an 82 C loop, a natural-gas boiler lifting the rest",
+      "config": {"needs_boiler": true, "hw_source": "awhp", "hw_supply": "boiler_lift", "boiler_fuel": "NaturalGas"},
+      "requires": []
+    },
+    {
+      "id": "hw-awhp-elec-backup-lift",
+      "loop": "hot_water",
+      "display": "air-to-water heat pump preheating an 82 C loop, an electric boiler lifting the rest",
+      "config": {"needs_boiler": true, "hw_source": "awhp", "hw_supply": "boiler_lift", "boiler_fuel": "Electricity"},
+      "requires": []
+    },
+    {
+      "id": "chw-scroll-water-cooled",
+      "loop": "chilled_water",
+      "display": "two water-cooled scroll chillers with a cooling tower",
+      "config": {"needs_chiller": true, "chiller_type": "Scroll"},
+      "requires": []
+    },
+    {
+      "id": "chw-centrifugal-water-cooled",
+      "loop": "chilled_water",
+      "display": "two water-cooled centrifugal chillers with a cooling tower",
+      "config": {"needs_chiller": true, "chiller_type": "Centrifugal"},
+      "requires": []
+    },
+    {
+      "id": "chw-screw-water-cooled",
+      "loop": "chilled_water",
+      "display": "two water-cooled rotary-screw chillers with a cooling tower",
+      "config": {"needs_chiller": true, "chiller_type": "Rotary Screw"},
+      "requires": []
+    },
+    {
+      "id": "chw-reciprocating-water-cooled",
+      "loop": "chilled_water",
+      "display": "two water-cooled reciprocating chillers with a cooling tower",
+      "config": {"needs_chiller": true, "chiller_type": "Reciprocating"},
+      "requires": []
+    },
+    {
+      "id": "chw-scroll-air-cooled",
+      "loop": "chilled_water",
+      "display": "one air-cooled scroll chiller",
+      "config": {"needs_chiller": true, "chiller_type": "Scroll", "chw_source": "air_cooled"},
+      "requires": []
+    },
+    {
+      "id": "chw-scroll-air-cooled-tempered",
+      "loop": "chilled_water",
+      "display": "one air-cooled scroll chiller on a tempered 15 C chilled-water loop",
+      "config": {
+        "needs_chiller": true,
+        "chiller_type": "Scroll",
+        "chw_source": "air_cooled",
+        "chilled_water_profile": {
+          "name": "tempered_chilled_water",
+          "design_exit_temperature": 15.0,
+          "design_temperature_difference": 3.0,
+          "setpoint_temperature": 15.0
+        }
+      },
+      "requires": []
+    },
+    {
+      "id": "chw-district",
+      "loop": "chilled_water",
+      "display": "district chilled water",
+      "config": {"needs_chiller": true, "chw_source": "district"},
+      "requires": []
+    }
+  ]
+}

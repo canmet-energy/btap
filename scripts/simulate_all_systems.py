@@ -70,6 +70,9 @@ sys.path.insert(0, str(REPO_ROOT / "src"))
 
 CATALOGUE = (REPO_ROOT / "src" / "btap" / "modeling" / "hvac" / "data"
              / "systems.json")
+#: The plant templates a row may reference (#261 step 3). Catalogue DATA as
+#: much as systems.json: `catalog.rows()` expands references from it.
+PLANTS = CATALOGUE.with_name("plants.json")
 FIXTURE = (REPO_ROOT / "src" / "btap" / "modeling" / "hvac" / "data"
            / "5ZoneNoHVAC.osm")
 WEATHER_DIR = REPO_ROOT / "tests" / "fixtures" / "weather"
@@ -248,6 +251,11 @@ def producer_identity(annual=False):
         # systems still simulate.
         "catalogue": CATALOGUE.name,
         "catalogue_sha256": _sha256(CATALOGUE),
+        # A separate field rather than a combined digest, so the committed
+        # verdict's catalogue_sha256 stays valid until the next sweep seals
+        # this one (there is no no-simulation re-seal path).
+        "plants": PLANTS.name,
+        "plants_sha256": _sha256(PLANTS),
         "fixture": FIXTURE.name,
         "fixture_sha256": _sha256(FIXTURE),
         "epw": EPW.name,

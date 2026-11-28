@@ -20,6 +20,16 @@ from btap.modeling.hvac import naming
 from btap.modeling.hvac.components import coils, schedules
 from btap.modeling.hvac.systems.base_system import BaseSystem
 
+#: `fan_coil_type` when the row leaves it out.
+DEFAULT_FAN_COIL_TYPE = 'FPFC'
+
+
+def is_two_pipe(fan_coil_type):
+    """True only for 'TPFC'. Every other value, None and lower case
+    included, builds the four-pipe (FPFC) coils below; the plant
+    requirement check (`plants.py`) asks this same question."""
+    return fan_coil_type == 'TPFC'
+
 
 class FanCoils(BaseSystem):
     def build(self, model, zones, control_zone=None, namer='default',
@@ -41,7 +51,7 @@ class FanCoils(BaseSystem):
             raise ValueError('FanCoils requires a chilled water loop (needs_chiller)')
 
         always_on = model.alwaysOnDiscreteSchedule()
-        fan_coil_type = self.config.get('fan_coil_type', 'FPFC')
+        fan_coil_type = self.config.get('fan_coil_type', DEFAULT_FAN_COIL_TYPE)
         mau_cooling_type = self.config.get('mau_cooling_type', 'DX')
         mau_heating_coil_type = ('None' if heating_none
                                  else self.config.get('mau_heating_coil_type', 'Gas'))
@@ -143,8 +153,8 @@ class FanCoils(BaseSystem):
                 model, model.alwaysOffDiscreteSchedule())
             fc_htg_coil.setNominalCapacity(0.0)
             fc_clg_coil = openstudio.model.CoilCoolingWater(
-                model, clg_avail_sch if fan_coil_type == 'TPFC' else always_on)
-        elif fan_coil_type == 'TPFC':
+                model, clg_avail_sch if is_two_pipe(fan_coil_type) else always_on)
+        elif is_two_pipe(fan_coil_type):
             fc_htg_coil = openstudio.model.CoilHeatingWater(model, htg_avail_sch)
             fc_clg_coil = openstudio.model.CoilCoolingWater(model, clg_avail_sch)
         else:  # FPFC
