@@ -68,6 +68,8 @@ ENGINE_CASES = (
     ('bb-hwbb-district', 'general_2storey'),
     ('bb-elecbb', 'residential'),
     ('zone-erv', 'general_2storey'),
+    # D-115: the unheated signature; the reference builds no heating.
+    ('evap', 'general_2storey'),
 )
 
 
