@@ -3624,6 +3624,10 @@ def _reference_energy_type(group, selection, facts, audit):
     if 'Electricity' in fuels:
         return 'electric', None
 
+    # The edition's own sentence, from the selection's subsection, as the
+    # auxiliary-fuel proxy does: a hardcoded '8.4.4.9.(4)' cited the 2020
+    # number on every necb2025 run (#266; found by #265's plant-pair test).
+    article = '.'.join(_selection_article_base(selection).split('.')[:3]) + '.9.(4)'
     audit.warn('selection', 'no proposed heating energy type detected — electric reference assumed',
-               target=','.join(group['zones']), article='8.4.4.9.(4)')
+               target=','.join(group['zones']), article=article)
     return 'electric', None

@@ -187,7 +187,7 @@
  "findings": {
   "F-1": {
    "kind": "selector-vs-Code contradiction (citation)",
-   "summary": "On a necb2025 run, `_reference_energy_type` (reference.py, the 'no proposed heating energy type detected - electric reference assumed' warning) cites article='8.4.4.9.(4)' as a literal. In NECB 2025 Subsection 8.4.4 is the archetype EUI path; the energy-type sentence is 8.4.5.9.(4) (fetched text: 'Except as provided in Sentence (5), the energy type of the reference building's heating system shall be modeled as being identical to the energy type of the proposed building's heating system.'). The shipped rows crah-acscrollchiller and evap emit the same citation (see shipped_findings); the D-58 golden does not see it because it pins no audit. Not pinned: a fix needs its own change."
+   "summary": "On a necb2025 run, `_reference_energy_type` (reference.py, the 'no proposed heating energy type detected - electric reference assumed' warning) cites article='8.4.4.9.(4)' as a literal. In NECB 2025 Subsection 8.4.4 is the archetype EUI path; the energy-type sentence is 8.4.5.9.(4) (fetched text: 'Except as provided in Sentence (5), the energy type of the reference building's heating system shall be modeled as being identical to the energy type of the proposed building's heating system.'). The shipped rows crah-acscrollchiller and evap emit the same citation (see shipped_findings); the D-58 golden does not see it because it pins no audit. Not pinned: a fix needs its own change. FIXED by #266: the warning now cites the edition's own sentence; its classes are adjudicated (CRAH, PP-19) or refiled (U-1)."
   },
   "F-2": {
    "kind": "selector-vs-Code contradiction (residential copy of a purchased-energy proposed)",
@@ -1298,6 +1298,58 @@
      "reasoning": "Selection reads no chiller kind: Table -A selects by space type, so every chilled-water substitution inside this class yields the same record. 8.4.x.10.(6)(f) makes the reference chiller TYPES identical to the proposed's at build time, which this selection record does not cover."
     }
    ]
+  },
+  "f0ad4e28faef": {
+   "id": "PP-19",
+   "label": "CRAH (cooling only): Table -A by space type; electric assumed; residential through_the_wall S1",
+   "parts": [
+    {
+     "aspect": "reference system type",
+     "basis": "code",
+     "quotes": [
+      "sel",
+      "general",
+      "res_copy"
+     ],
+     "rulings": [
+      "D-58",
+      "D-101"
+     ],
+     "reasoning": "Table -A General Area gives System 3 at 2 storeys and System 6 at 3. Residential: cooled by a loop (CRAH) that is not a cooling identity Table -A lists, so the \"otherwise\" clause gives through-the-wall System 1."
+    },
+    {
+     "aspect": "Data Processing: System 1",
+     "basis": "tool",
+     "quotes": [
+      "dp"
+     ],
+     "rulings": [
+      "D-58"
+     ],
+     "reasoning": "The Code decides by the proposed cooling capacity (> 20 kW: System 2). At selection time the model is NOT YET SIZED, so the tool assumes the smaller-system branch (System 1) and WARNS, as the D-58 golden records."
+    },
+    {
+     "aspect": "heating energy type",
+     "basis": "tool",
+     "quotes": [
+      "et"
+     ],
+     "rulings": [
+      "D-58"
+     ],
+     "reasoning": "The proposed CRAH has no heating system, so 8.4.x.9.(4) has no energy type to make identical. The tool assumes the electric variant and WARNS, citing the edition's own sentence (8.4.4.9.(4) / 8.4.5.9.(4), #266), as the D-58 golden records for crah-acscrollchiller. Not a reading of the Code."
+    },
+    {
+     "aspect": "chiller kind",
+     "basis": "code",
+     "quotes": [
+      "sel",
+      "chiller_types"
+     ],
+     "rulings": [],
+     "reasoning": "Selection reads no chiller kind: Table -A selects by space type, so every water-cooled chiller kind substituted here yields the same record. 8.4.x.10.(6)(f) makes the reference chiller types identical to the proposed's at build time, which this selection record does not cover."
+    }
+   ]
   }
  },
  "withheld": {
@@ -1337,10 +1389,6 @@
    "finding": "U-1",
    "note": "8 pairs, e.g. vav-elec-hwbb-gasboiler-scrollchiller|chilled_water=chw-district"
   },
-  "ae9095195f47": {
-   "finding": "F-1",
-   "note": "5 pairs, e.g. crah-acscrollchiller|chilled_water=chw-centrifugal-water-cooled"
-  },
   "c6ea1e9ebb17": {
    "finding": "U-1",
    "note": "5 pairs, e.g. vav-elec-elecbb-scrollchiller|chilled_water=chw-district"
@@ -1349,13 +1397,13 @@
    "finding": "F-2",
    "note": "3 pairs, e.g. ptac-hwbb-gasboiler|hot_water=hw-district"
   },
-  "029f22917fe8": {
-   "finding": "F-1",
-   "note": "1 pairs, e.g. crah-acscrollchiller|chilled_water=chw-district"
-  },
   "040d675e00cc": {
    "finding": "F-2",
    "note": "1 pairs, e.g. mau-fc4-elec-awhp-elecbu-scrollchiller|chilled_water=chw-district+hot_water=hw-gas-boiler"
+  },
+  "a3b8374e5bc4": {
+   "finding": "U-1",
+   "note": "1 pairs, e.g. crah-acscrollchiller|chilled_water=chw-district (purchased chilled water on the DX System 3/1 reference; was filed under F-1 until #266 fixed the citation)"
   }
  },
  "elections": {
