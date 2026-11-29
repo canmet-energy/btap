@@ -891,7 +891,7 @@ def _finalize(assignment, group, definitions, selection, facts, audit,
                 elected[scope] = assignment.energy_type
     if assignment.energy_type is None:
         assignment.energy_type, boiler_part_load_curve_class = \
-            _reference_energy_type(group, selection, facts, audit)
+            _reference_energy_type(group, selection, facts, audit, ruleset=ruleset)
     # The 8.4.x.9.(5) disclosure runs on EVERY election path, not only the
     # structural one. It used to live inside _reference_energy_type, which
     # `_finalize` skips whenever heat_pump_aux_energy_type elects a type —
@@ -3576,7 +3576,7 @@ def _disclose_multi_energy(group, selection, facts, audit, ruleset=None,
             ahj=_plant_cardinality_ahj())
 
 
-def _reference_energy_type(group, selection, facts, audit):
+def _reference_energy_type(group, selection, facts, audit, ruleset=None):
     """8.4.4.9.(4)/8.4.4.10.(3): reference energy type follows the proposed system;
     8.4.4.6.(1): purchased heating is represented by a gas-fired boiler.
 
@@ -3624,10 +3624,10 @@ def _reference_energy_type(group, selection, facts, audit):
     if 'Electricity' in fuels:
         return 'electric', None
 
-    # The edition's own sentence, from the selection's subsection, as the
-    # auxiliary-fuel proxy does: a hardcoded '8.4.4.9.(4)' cited the 2020
+    # The edition's own sentence: a hardcoded '8.4.4.9.(4)' cited the 2020
     # number on every necb2025 run (#266; found by #265's plant-pair test).
-    article = '.'.join(_selection_article_base(selection).split('.')[:3]) + '.9.(4)'
+    # `_subsection` is the form the coverage scanner resolves per edition.
+    prefix = _subsection(ruleset)
     audit.warn('selection', 'no proposed heating energy type detected — electric reference assumed',
-               target=','.join(group['zones']), article=article)
+               target=','.join(group['zones']), article=f'{prefix}.9.(4)')
     return 'electric', None
