@@ -276,6 +276,8 @@ def build_card(row, base, annotate=None):
         # Which other plants this row accepts, asked of the builder's own
         # pre-teardown checks on the untouched clone (#261 step 5).
         card['plant_options'] = builder.plant_options(model, row['id'], zones)
+        card['plant_combinations'] = builder.plant_combinations(
+            model, row['id'], zones, card['plant_options'])
         builder.build_system(model, row['id'], zones)
         card['topology'] = extract(model, zones)
     except Exception as e:
@@ -1977,11 +1979,24 @@ def detail_html(card, first):
 PLANT_LABELS = {'hw_plant': 'Hot-water plant', 'chw_plant': 'Chilled-water plant'}
 
 
+#: What each sizing status adds to an option's label. The catalogue sweep
+#: sized a shipped row and the plant-pair sweep a verified pair, so neither is
+#: marked (#261 step 5).
+STATUS_MARKS = {'row': '', 'verified': '', 'unverified': ' (not sizing-verified)',
+                'refused': ' (refused with the other choice)'}
+
+
 def plants_html(card):
     """The row's named plants, each with a `<select>` of the alternatives the
     builder accepts for it (`builder.plant_options`). Picking one rewrites the
     card's `build_system(...)` line with `hw_plant=` / `chw_plant=`; with
-    scripts off the select is inert and the line stays the row's default."""
+    scripts off the select is inert and the line stays the row's default.
+
+    An option is marked as its build would be (`builder.sizing_status`). The
+    static marks judge each loop with the other at the row's own plant; on a
+    two-loop row the page also embeds every combination's status
+    (`builder.plant_combinations`), and the script re-marks both selects
+    whenever one changes, so a two-loop choice is marked as its build warns."""
     options = card.get('plant_options') or {}
     if not options:
         return ''
@@ -1994,16 +2009,19 @@ def plants_html(card):
         if not choice['supported']:
             lines.append(f'<p class="plant">{label}: {current}</p>')
             continue
-        # A choice that reproduces no shipped row has not been through the
-        # catalogue sizing sweep, and says so (#261 step 5).
-        opts = (f'<option value="" selected>{current} (this row)</option>'
-                + ''.join(f'<option value="{esc(pid)}">{esc(templates[pid]["display"])}'
-                          + ('' if choice['rows'].get(pid) else ' (not sizing-verified)')
-                          + '</option>'
+        opts = (f'<option value="" selected data-label="{current} (this row)">'
+                f'{current} (this row)</option>'
+                + ''.join(f'<option value="{esc(pid)}" '
+                          f'data-label="{esc(templates[pid]["display"])}">'
+                          f'{esc(templates[pid]["display"])}'
+                          f'{STATUS_MARKS[choice["status"][pid]]}</option>'
                           for pid in choice['supported']))
         lines.append(f'<p class="plant"><label>{label}: <select class="plant-pick" '
                      f'data-keyword="{keyword}">{opts}</select></label></p>')
-    return f'<div class="plants">{"".join(lines)}</div>'
+    combos = card.get('plant_combinations') or {}
+    data = (f' data-combos="{esc(json.dumps(combos, sort_keys=True))}"'
+            f' data-marks="{esc(json.dumps(STATUS_MARKS, sort_keys=True))}"' if combos else '')
+    return f'<div class="plants"{data}>{"".join(lines)}</div>'
 
 
 def tabs_html(card):
@@ -2118,13 +2136,22 @@ SCRIPT_JS = r"""var BtapCatalog = (function(){
   }
   // The card's build line with the chosen plants: `call` is everything
   // before the closing parenthesis; `picks` is [[keyword, plant id], ...].
+  // A two-loop card's option labels: every option is marked with the status
+  // of ITS combination with the other select's current value. `combos` maps
+  // "<hw>|<chw>" ('' = the row's own plant) to a status; `marks` maps a
+  // status to its label suffix.
+  function comboMarks(combos, marks, hwOptions, chwOptions, hw, chw){
+    function mark(key){ return marks[combos[key]] || ''; }
+    return {hw: hwOptions.map(function(v){ return mark(v + '|' + chw); }),
+            chw: chwOptions.map(function(v){ return mark(hw + '|' + v); })};
+  }
   function buildCall(call, picks){
     var out = call;
     picks.forEach(function(p){ if (p[1]) out += ', ' + p[0] + '="' + p[1] + '"'; });
     return out + ')';
   }
   return {filterItems: filterItems, parseHash: parseHash, buildHash: buildHash,
-          buildCall: buildCall};
+          buildCall: buildCall, comboMarks: comboMarks};
 })();
 if (typeof module !== 'undefined' && module.exports){ module.exports = BtapCatalog; }
 if (typeof document !== 'undefined'){ (function(C){
@@ -2241,6 +2268,19 @@ if (typeof document !== 'undefined'){ (function(C){
       return [s.getAttribute('data-keyword'), s.value];
     });
     code.textContent = C.buildCall(code.getAttribute('data-call'), picks);
+    var box = e.target.closest('.plants');
+    if (!box || !box.getAttribute('data-combos')) return;
+    var hwSel = box.querySelector('[data-keyword="hw_plant"]'),
+        chwSel = box.querySelector('[data-keyword="chw_plant"]');
+    function values(sel){ return [].map.call(sel.options, function(o){ return o.value; }); }
+    var got = C.comboMarks(JSON.parse(box.getAttribute('data-combos')),
+                           JSON.parse(box.getAttribute('data-marks')),
+                           values(hwSel), values(chwSel), hwSel.value, chwSel.value);
+    [[hwSel, got.hw], [chwSel, got.chw]].forEach(function(pair){
+      [].forEach.call(pair[0].options, function(o, i){
+        o.textContent = o.getAttribute('data-label') + pair[1][i];
+      });
+    });
   });
   document.addEventListener('click', function(e){
     var tab = e.target.closest ? e.target.closest('.tab') : null;

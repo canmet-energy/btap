@@ -216,6 +216,25 @@ def _inapplicable(merged, loop):
                   if merged.get(k) is not None)
 
 
+def _remedy(stray):
+    """What a layer CAN do about lower-layer keys its plant cannot take.
+    `validate_plant_config` refuses only a non-None ``hw_controls``,
+    ``boiler_part_load_curve_class`` or ``hot_water_profile``, so setting one
+    to null in this layer works; it refuses ``hw_supply`` whenever the key is
+    PRESENT, so no layer can clear it."""
+    nullable = [k for k in stray if k != 'hw_supply']
+    parts = []
+    if nullable:
+        parts.append('Set ' + ', '.join(f'"{k}": null' for k in nullable)
+                     + ' in this layer to clear '
+                     + ('it' if len(nullable) == 1 else 'them') + '.')
+    if 'hw_supply' in stray:
+        parts.append('hw_supply cannot be cleared by any layer: author this '
+                     "plant's raw keys on a row of its own instead of a reference "
+                     'over the row below.')
+    return ' '.join(parts)
+
+
 def expand(layer, where='a catalogue row', lower=None):
     """Replace a layer's ``hw_plant`` / ``chw_plant`` references with the keys
     they stand for. Returns `layer` itself when it carries none.
@@ -237,7 +256,7 @@ def expand(layer, where='a catalogue row', lower=None):
     explicit = dict(out)
     templates = plants()
     for field, plant_id in refs.items():
-        plant = templates.get(plant_id)
+        plant = templates.get(plant_id) if isinstance(plant_id, str) else None
         if plant is None:
             raise ValueError(
                 f'{where}: {field} {plant_id!r} names no plant in plants.json; '
@@ -270,8 +289,7 @@ def expand(layer, where='a catalogue row', lower=None):
             if stray:
                 raise ValueError(
                     f'{where}: {field} {plant_id!r} cannot take {stray} from the '
-                    'layer below; a layer cannot delete a key, so restate the '
-                    'raw plant keys instead')
+                    f'layer below, and a layer cannot delete a key. {_remedy(stray)}')
     return out
 
 
@@ -400,7 +418,9 @@ def select(config, selection, where):
     for keyword, plant_id in selection.items():
         loop = SELECT_KEYWORDS[keyword]
         same_loop = sorted(pid for pid, p in templates.items() if p['loop'] == loop)
-        plant = templates.get(plant_id)
+        # Only a string can name a plant: a list or dict is unhashable and
+        # used to escape as a bare TypeError (Fable, review of #270).
+        plant = templates.get(plant_id) if isinstance(plant_id, str) else None
         if plant is None:
             raise ValueError(f'{where}: {keyword}={plant_id!r} names no plant; '
                              f'choose from {same_loop}')

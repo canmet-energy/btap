@@ -110,6 +110,20 @@ class TestTheShippedScript(unittest.TestCase):
         self.assertEqual(call + ', hw_plant="hw-awhp-gas-backup")', line)
         self.assertEqual(call + ")", self.ctx.eval("BtapCatalog.buildCall(%s, [])" % json.dumps(call)))
 
+    def test_a_two_loop_card_marks_each_option_with_its_combination(self):
+        # #261 review: an option's mark depends on the OTHER select's choice.
+        combos = {"|": "row", "hw-a|": "verified", "|chw-b": "row",
+                  "hw-a|chw-b": "unverified"}
+        marks = catalog_report.STATUS_MARKS
+        def run(hw, chw):
+            return json.loads(self.ctx.eval(
+                "JSON.stringify(BtapCatalog.comboMarks(%s, %s, ['', 'hw-a'], ['', 'chw-b'], %s, %s))"
+                % (json.dumps(combos), json.dumps(marks), json.dumps(hw), json.dumps(chw))))
+        self.assertEqual({"hw": ["", ""], "chw": ["", ""]}, run("", ""))
+        flagged = " (not sizing-verified)"
+        self.assertEqual({"hw": ["", flagged], "chw": ["", flagged]}, run("hw-a", "chw-b"))
+        self.assertEqual({"hw": ["", flagged], "chw": ["", ""]}, run("", "chw-b"))
+
 
 if __name__ == "__main__":
     unittest.main()

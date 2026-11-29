@@ -409,7 +409,10 @@ jobs:
       # real NECB selector, and every pair built (or refused) through
       # build_system(hw_plant=, chw_plant=) (no EnergyPlus). Dispatch-only so
       # PR and push runs keep the default subset, which covers every class.
+      # `always()`: a red frozen-scenarios step above must not silently skip
+      # this one (#261 review).
       - name: Topology x plant pair selection, every pair
+        if: always()
         run: |
           PYTHONPATH=/usr/local/openstudio-3.11.0/Python \
           BTAP_SDK_REQUIRED=1 FULL_PLANT_PAIRS=1 \

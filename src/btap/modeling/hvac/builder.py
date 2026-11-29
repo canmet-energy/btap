@@ -5,7 +5,7 @@ from __future__ import annotations
 import importlib
 from dataclasses import dataclass
 
-from btap.modeling.hvac import catalog, performance, plants, teardown, validation
+from btap.modeling.hvac import catalog, performance, plants, sizing_verified, teardown, validation
 
 # family -> (systems module basename, class name). Resolved LAZILY at build
 # time so an unported system module never blocks importing this module or
@@ -52,6 +52,10 @@ class Result:
     catalogue_row: object = None
     #: The plant keywords this build was given (empty without them).
     plant_selection: dict = None
+    #: With plant keywords: `sizing_status` — 'row', 'verified' (the
+    #: plant-pair sweep sized this exact pair clean) or 'unverified', which
+    #: the facade discloses.
+    sizing_status: object = None
 
 
 def _water_coil_handles(chw_loop):
@@ -379,31 +383,78 @@ def catalogue_row_of(resolved):
     return _shipped_signatures[1].get(_signature(resolved))
 
 
+def _current_plants(resolved):
+    """``{loop: plant id}`` for each loop the row builds with ONE listed plant
+    (a composite: through exactly one part)."""
+    configs = ([{**catalog.resolve(p['id']), **(p.get('config') or {})}
+                for p in resolved['parts']]
+               if resolved['family'] == 'composite' else [resolved])
+    out = {}
+    for loop in plants.IDENTITY:
+        found = [c for c in (plants.plant_of(config)[loop] for config in configs) if c]
+        if len(found) == 1 and found[0] != plants.UNLISTED:
+            out[loop] = found[0]
+    return out
+
+
+def sizing_pair_of(resolved, selection):
+    """The plant-pair sweep's id for a build, or None.
+
+    Only a build that is EXACTLY the bare pair — the row by its id, the
+    selection, nothing else from ``config`` or a retired name's carried
+    config — is the pair the sweep sized; anything else is a different build
+    and has no verdict.
+    """
+    base = catalog.resolve(resolved['id'])
+    current = _current_plants(base)
+    substitution = {}
+    for keyword, plant_id in selection.items():
+        loop = plants.SELECT_KEYWORDS[keyword]
+        if current.get(loop) != plant_id:
+            substitution[loop] = plant_id
+    if not substitution:
+        return None
+    try:
+        bare = _select_plants(base, None, selection)
+    except ValueError:
+        return None
+    if _signature(bare) != _signature(resolved):
+        return None
+    return sizing_verified.pair_id(base['id'], substitution)
+
+
+def sizing_status(resolved, selection):
+    """``'row'`` when the build reproduces a shipped catalogue row (the
+    catalogue sweep sized it), ``'verified'`` when it is a pair the plant-pair
+    sweep sized clean, else ``'unverified'``. One source for the build's
+    disclosure and the catalogue page's marks."""
+    if catalogue_row_of(resolved) is not None:
+        return 'row'
+    pair = sizing_pair_of(resolved, selection) if selection else None
+    if pair is not None and sizing_verified.is_verified(pair):
+        return 'verified'
+    return 'unverified'
+
+
 def plant_options(model, system_name, zones):
     """The plants a row builds and the alternatives `build_system` accepts
     for each, decided by the SAME pre-teardown checks a build runs
     (`_select_plants`, then `_preflight_resolved`) on `model` and `zones`,
     which are not changed. Each loop is varied with the other at its own
-    plant.
+    plant; `plant_combinations` judges both loops together.
 
     :return: ``{keyword: {'current': plant id, 'supported': [plant id, ...],
-        'rows': {plant id: the catalogue row it reproduces, or None}}}`` for
-        each loop the row builds with a listed plant; None means the
-        combination has not been sizing-verified by the catalogue sweep
+        'status': {plant id: `sizing_status`}}}`` for each loop the row
+        builds with a listed plant
     """
     resolved = catalog.resolve(system_name)
-    configs = ([{**catalog.resolve(p['id']), **(p.get('config') or {})}
-                for p in resolved['parts']]
-               if resolved['family'] == 'composite' else [resolved])
     profile = performance.resolve(None)
     out = {}
-    for keyword, loop in plants.SELECT_KEYWORDS.items():
-        current = [c for c in (plants.plant_of(config)[loop] for config in configs) if c]
-        if len(current) != 1 or current[0] == plants.UNLISTED:
-            continue
-        supported, reproduces = [], {}
+    for loop, current in _current_plants(resolved).items():
+        keyword = {v: k for k, v in plants.SELECT_KEYWORDS.items()}[loop]
+        supported, status = [], {}
         for plant_id, plant in plants.plants().items():
-            if plant['loop'] != loop or plant_id == current[0]:
+            if plant['loop'] != loop or plant_id == current:
                 continue
             try:
                 selected = _select_plants(resolved, None, {keyword: plant_id})
@@ -412,8 +463,38 @@ def plant_options(model, system_name, zones):
             except ValueError:
                 continue
             supported.append(plant_id)
-            reproduces[plant_id] = catalogue_row_of(selected)
-        out[keyword] = {'current': current[0], 'supported': supported, 'rows': reproduces}
+            status[plant_id] = sizing_status(selected, {keyword: plant_id})
+        out[keyword] = {'current': current, 'supported': supported, 'status': status}
+    return out
+
+
+def plant_combinations(model, system_name, zones, options):
+    """For a row with BOTH loops: ``{'<hw choice>|<chw choice>': status}`` over
+    every pair of `options` choices (``''`` is the row's own plant), status
+    being `sizing_status` or ``'refused'`` when the builder refuses the
+    combination — the same pre-teardown checks, both loops at once. The page
+    uses it so a two-loop choice is marked as its build would be."""
+    if set(options) != set(plants.SELECT_KEYWORDS):
+        return {}
+    resolved = catalog.resolve(system_name)
+    profile = performance.resolve(None)
+    out = {}
+    for hw in ['', *options['hw_plant']['supported']]:
+        for chw in ['', *options['chw_plant']['supported']]:
+            selection = {k: v for k, v in (('hw_plant', hw), ('chw_plant', chw)) if v}
+            key = f'{hw}|{chw}'
+            if len(selection) < 2:
+                out[key] = ('row' if not selection
+                            else options[next(iter(selection))]['status'][next(iter(selection.values()))])
+                continue
+            try:
+                selected = _select_plants(resolved, None, selection)
+                _preflight_resolved(model, selected, zones, zones[0], 'default', False,
+                                    profile)
+            except ValueError:
+                out[key] = 'refused'
+                continue
+            out[key] = sizing_status(selected, selection)
     return out
 
 
@@ -505,7 +586,8 @@ def _build_system(model, system_name, zones, control_zone=None, remove_existing=
         resolved = _select_plants(resolved, config, selection)
     # Decided from configuration alone, before anything is built.
     verdict = {'catalogue_row': catalogue_row_of(resolved) if selection else None,
-               'plant_selection': selection}
+               'plant_selection': selection,
+               'sizing_status': sizing_status(resolved, selection) if selection else None}
 
     _preflight_resolved(
         model, resolved, zones, control_zone, namer, remove_existing,
