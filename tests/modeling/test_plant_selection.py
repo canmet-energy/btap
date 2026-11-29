@@ -150,15 +150,51 @@ class TestTheSizingSweepDisclosure(unittest.TestCase):
         logged = [e['action'] for e in audit.warnings if 'sizing-verified' in e['action']]
         return result, said, logged
 
-    def test_a_new_combination_warns(self):
-        pair, _cls = SUPPORTED[0]
+    def test_a_pair_the_sweep_sized_clean_does_not_warn(self):
+        pair = SUPPORTED[0][0]
+        from btap.modeling.hvac import sizing_verified
+        self.assertTrue(sizing_verified.is_verified(pair))
         row, kwargs = keywords_of(pair)
         result, said, logged = self.build(row, **kwargs)
+        self.assertEqual('verified', result.sizing_status)
+        self.assertEqual([], said + logged)
+
+    def test_the_same_pair_with_other_config_is_another_build_and_warns(self):
+        # Only the BARE pair was sized; a caller override builds something
+        # else, which neither sweep sized. (Every supported pair is in the
+        # verdict and no pair is withheld today, so this is the case left.)
+        pair = next(p for p, _ in SUPPORTED if p.startswith('vav-'))
+        row, kwargs = keywords_of(pair)
+        result, said, logged = self.build(row, config={'sys_abbr': 'custom'}, **kwargs)
         self.assertIsNone(result.catalogue_row)
+        self.assertEqual('unverified', result.sizing_status)
         self.assertEqual(1, len(said))
         self.assertEqual(said, logged)
         self.assertIn(f"'{row} + ", said[0])
         self.assertIn('check unmet hours and Severe errors', said[0])
+
+    def test_a_stale_verified_list_suppresses_nothing(self):
+        # The list names pairs of ONE plant-template file; when plants.json
+        # no longer matches its digest, every non-row combination warns again.
+        import tempfile
+        from pathlib import Path
+
+        from btap.modeling.hvac import plants, sizing_verified
+        pair = SUPPORTED[0][0]
+        saved = plants.PLANTS_PATH
+        with tempfile.TemporaryDirectory() as tmp:
+            edited = Path(tmp) / 'plants.json'
+            edited.write_text(saved.read_text(encoding='utf-8') + '\n', encoding='utf-8')
+            plants.PLANTS_PATH = edited
+            try:
+                self.assertFalse(sizing_verified.is_verified(pair))
+                row, kwargs = keywords_of(pair)
+                result, said, _ = self.build(row, **kwargs)
+            finally:
+                plants.PLANTS_PATH = saved
+        self.assertEqual('unverified', result.sizing_status)
+        self.assertEqual(1, len(said))
+        self.assertTrue(sizing_verified.is_verified(pair))
 
     def test_a_combination_that_is_a_shipped_row_does_not_warn(self):
         for pair, value in MAPPED:
@@ -167,6 +203,60 @@ class TestTheSizingSweepDisclosure(unittest.TestCase):
                 result, said, logged = self.build(row, **kwargs)
                 self.assertEqual(value['row'], result.catalogue_row)
                 self.assertEqual([], said + logged)
+
+    def test_a_verified_pair_with_a_NON_DEFAULT_performance_profile_is_not_what_was_sized(self):
+        # #279 review (Fable): the verdict is decided from configuration, and
+        # the sweep sized the pair with the DEFAULT profile. Other curves or
+        # efficiencies build other equipment, which no sweep sized.
+        pair = SUPPORTED[0][0]
+        row, kwargs = keywords_of(pair)
+        result, said, logged = self.build(
+            row, performance_profile={'vrf_rated_heating_cop': 3.5}, **kwargs)
+        self.assertEqual('unverified', result.sizing_status)
+        self.assertIn('non-default performance_profile', result.sizing_reason)
+        self.assertEqual(1, len(said))
+        self.assertEqual(said, logged)
+        self.assertIn('AS BUILT', said[0])
+
+    def test_a_ROW_with_a_non_default_performance_profile_is_not_what_was_sized(self):
+        # The same gap applies to 'row': the catalogue sweep sized each row
+        # with the default profile.
+        pair, value = MAPPED[0]
+        row, kwargs = keywords_of(pair)
+        result, said, _ = self.build(row, performance_profile={'vrf_rated_heating_cop': 3.5},
+                                     **kwargs)
+        self.assertEqual(value['row'], result.catalogue_row, 'still the row by configuration')
+        self.assertEqual('unverified', result.sizing_status)
+        self.assertEqual(1, len(said))
+
+    def test_the_DEFAULT_profile_passed_explicitly_is_still_verified(self):
+        from btap.modeling.hvac import performance
+        pair = SUPPORTED[0][0]
+        row, kwargs = keywords_of(pair)
+        result, said, _ = self.build(
+            row, performance_profile=dict(performance.DEFAULT_PERFORMANCE_PROFILE), **kwargs)
+        self.assertEqual('verified', result.sizing_status)
+        self.assertEqual([], said)
+
+    def test_a_verified_pair_that_ADOPTS_an_existing_plant_loop_is_not_what_was_sized(self):
+        # The sweep built the pair on a model with no plant, so every plant it
+        # sized was its own. Built beside an earlier build of the same plant,
+        # the builder adopts that loop: a build no sweep sized.
+        import warnings
+
+        from btap._compat import sorted_by_name
+        from tests.support import load_fixture
+        pair = SUPPORTED[0][0]
+        row, kwargs = keywords_of(pair)
+        model = load_fixture()
+        zones = sorted_by_name(model.getThermalZones())
+        with warnings.catch_warnings():
+            warnings.simplefilter('ignore')
+            first = modeling.build_system(model, row, zones[:2], control_zone='heating', **kwargs)
+            second = modeling.build_system(model, row, zones[2:], control_zone='heating', **kwargs)
+        self.assertEqual('verified', first.sizing_status)
+        self.assertEqual('unverified', second.sizing_status)
+        self.assertIn('adopted plant loop(s)', second.sizing_reason)
 
     def test_no_plant_keyword_no_disclosure(self):
         result, said, logged = self.build('vav-elec-elecbb-scrollchiller')
@@ -204,6 +294,104 @@ class TestThePairFixture(unittest.TestCase):
                     modeling.build_system(model, row, zones, remove_existing=True, **kwargs)
                 self.assertIn(match, str(caught.exception))
                 self.assertEqual(before, str(model))
+
+
+class TestTheShippedVerifiedList(unittest.TestCase):
+    """The sizing-verified list ships; the verdict it comes from does not.
+    It must be exactly the projection of the committed verdict."""
+
+    def test_the_shipped_list_is_the_committed_verdict(self):
+        import importlib.util
+        import sys
+
+        from btap.modeling.hvac import sizing_verified
+        from tests.support import REPO_ROOT
+        spec = importlib.util.spec_from_file_location(
+            'plant_pair_sweep_for_list', REPO_ROOT / 'scripts' / 'simulate_plant_pairs.py')
+        script = importlib.util.module_from_spec(spec)
+        sys.modules['plant_pair_sweep_for_list'] = script
+        spec.loader.exec_module(script)
+        verdict = json.loads((FIXTURES / 'plant_pair_sizing_status.json').read_text(encoding='utf-8'))
+        shipped = json.loads(sizing_verified.VERIFIED_PATH.read_text(encoding='utf-8'))
+        self.assertEqual(script.verified_payload(verdict), shipped,
+                         'regenerate: python3 scripts/simulate_plant_pairs.py --export-verified')
+        self.assertTrue(shipped['pairs'])
+        self.assertLessEqual(set(shipped['pairs']), set(PAIRS['supported']))
+
+
+@needs_sdk
+class TestTwoLoopChoicesAreMarkedAsTheyBuild(unittest.TestCase):
+    """#261 review: the page judged each loop alone, so a two-loop choice the
+    build warned about showed no mark. `plant_combinations` now gives the
+    page every combination's status; each must equal the build's own."""
+
+    def test_every_combination_on_a_two_loop_row(self):
+        import warnings
+
+        from btap._compat import sorted_by_name
+        from btap.modeling.hvac import builder
+        from tests.support import load_fixture
+        row = 'vav-hw-hwbb-gasboiler-scrollchiller'
+        probe = load_fixture()
+        zones = sorted_by_name(probe.getThermalZones())[:2]
+        options = builder.plant_options(probe, row, zones)
+        combos = builder.plant_combinations(probe, row, zones, options)
+        self.assertEqual((1 + len(options['hw_plant']['supported']))
+                         * (1 + len(options['chw_plant']['supported'])), len(combos))
+        for key, status in sorted(combos.items()):
+            hw, chw = key.split('|')
+            kwargs = {k: v for k, v in (('hw_plant', hw), ('chw_plant', chw)) if v}
+            with self.subTest(combination=key):
+                model = load_fixture()
+                these = sorted_by_name(model.getThermalZones())[:2]
+                if status == 'refused':
+                    with self.assertRaises(ValueError):
+                        modeling.build_system(model, row, these, control_zone='heating', **kwargs)
+                    continue
+                with warnings.catch_warnings():
+                    warnings.simplefilter('ignore')
+                    result = modeling.build_system(model, row, these, control_zone='heating',
+                                                   **kwargs)
+                self.assertEqual(status, result.sizing_status or 'row')
+
+
+@needs_sdk
+class TestReviewNits(unittest.TestCase):
+
+    def model(self):
+        from btap._compat import sorted_by_name
+        from tests.support import load_fixture
+        model = load_fixture()
+        zones = sorted_by_name(model.getThermalZones())
+        modeling.build_system(model, 'bb-hwbb-gasboiler', zones)
+        return model, zones
+
+    def test_a_non_string_plant_id_names_no_plant(self):
+        model, zones = self.model()
+        before = str(model)
+        for bad in (['hw-district'], {'id': 'hw-district'}, 7):
+            with self.subTest(bad=bad), self.assertRaisesRegex(ValueError, 'names no plant'):
+                modeling.build_system(model, 'bb-hwbb-gasboiler', zones,
+                                      remove_existing=True, hw_plant=bad)
+            self.assertEqual(before, str(model))
+
+    def test_a_layer_reference_says_what_clears_a_key(self):
+        from btap.modeling.hvac import catalog, plants
+        from tests.modeling.test_plant_templates import RAW, catalogue
+        row = 'mau-fc4-gas-awhp-gasbu-scrollchiller'
+        document = {**RAW, 'alias_config': {**RAW['alias_config'],
+                                            row: {'hw_plant': 'hw-gas-boiler'}}}
+        with catalogue(document), self.assertRaisesRegex(ValueError, '"hw_controls": null'):
+            catalog.resolve(row)
+        # ...and the remedy it names works.
+        document['alias_config'][row] = {'hw_plant': 'hw-gas-boiler', 'hw_controls': None}
+        with catalogue(document):
+            self.assertEqual('hw-gas-boiler', plants.plant_of(catalog.resolve(row))['hot_water'])
+        lift = 'bb-hwbb-awhp-gasbu-lift'
+        document['alias_config'] = {**RAW['alias_config'], lift: {'hw_plant': 'hw-gas-boiler'}}
+        with catalogue(document), self.assertRaisesRegex(
+                ValueError, 'hw_supply cannot be cleared by any layer'):
+            catalog.resolve(lift)
 
 
 if __name__ == '__main__':

@@ -242,6 +242,11 @@ class TestTheEnumerationIsPinned(unittest.TestCase):
                  and any('tests/necb/test_plant_pair_selection.py' in later
                          for later in lines[i:i + 4])]
         self.assertTrue(wired, 'the FULL plant-pair lane has no CI executor in test.yml')
+        # It runs even when an earlier step of its job failed: without
+        # `if: always()`, a red frozen-scenarios step skipped it silently.
+        step = max(j for j in range(wired[0]) if lines[j].lstrip().startswith('- name:'))
+        self.assertIn('if: always()', [line.strip() for line in lines[step:wired[0]]],
+                      f'the FULL plant-pair step ({lines[step].strip()}) must run if: always()')
 
 
 @needs_sdk

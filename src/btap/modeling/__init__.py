@@ -585,17 +585,26 @@ def _control_zone_label(control_zone):
 
 
 def _unverified_combination(system_name, result):
-    """The #261 step 5 disclosure: a plant choice that reproduces no shipped
-    row has not been through the catalogue sizing sweep, which gates the
-    shipped rows only. Returns the warning text, or None."""
+    """The #261 step 5 disclosure: a plant choice that neither reproduces a
+    shipped row (the catalogue sizing sweep) nor is a pair the plant-pair
+    sweep sized clean (`hvac.sizing_verified`, ignored when stale). Returns
+    the warning text, or None."""
     selection = getattr(result, "plant_selection", None)
-    if not selection or getattr(result, "catalogue_row", None) is not None:
+    if not selection or getattr(result, "sizing_status", None) != "unverified":
         return None
     from btap.modeling.hvac import catalog
     chosen = " + ".join(selection[k] for k in ("hw_plant", "chw_plant") if k in selection)
+    reason = getattr(result, "sizing_reason", None)
+    if reason:
+        # A row or a swept pair by configuration, but not the build the
+        # sweep sized (#279 review).
+        return (f"topology x plant combination '{catalog.resolve(system_name)['id']} + "
+                f"{chosen}' has not been sizing-verified AS BUILT: {reason}, and the "
+                f"sizing sweeps sized it with the default performance profile and "
+                f"plants of its own; check unmet hours and Severe errors")
     return (f"topology x plant combination '{catalog.resolve(system_name)['id']} + "
-            f"{chosen}' has not been sizing-verified (the catalogue sizing sweep, "
-            f"scripts/simulate_all_systems.py, covers the shipped rows only); check "
+            f"{chosen}' has not been sizing-verified (it is no shipped catalogue row, "
+            f"and not a pair the current plant-pair sizing sweep sized clean); check "
             f"unmet hours and Severe errors")
 
 

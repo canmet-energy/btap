@@ -226,12 +226,18 @@ class TestCatalogReport(unittest.TestCase):
         # do not carry, so the builder refuses them and the page omits them.
         self.assertNotIn('hw-awhp-gas-backup"', card)
         self.assertIn('hw-district', options['hw_plant']['supported'])
-        # A choice that is no shipped row is marked; one that is, is not.
-        rows = options['chw_plant']['rows']
-        self.assertEqual('mau-fc4-gas-gasboiler-centrifchiller', rows['chw-centrifugal-water-cooled'])
-        self.assertIsNone(rows['chw-district'])
-        self.assertRegex(card, r'value="chw-district">[^<]*\(not sizing-verified\)</option>')
-        self.assertRegex(card, r'value="chw-centrifugal-water-cooled">[^<(]*</option>')
+        # The mark follows builder.sizing_status, the build's own disclosure:
+        # a shipped row and a pair the plant-pair sweep sized clean are not
+        # marked; anything else is.
+        from btap.modeling.hvac import catalog_report
+        status = options['chw_plant']['status']
+        self.assertEqual('row', status['chw-centrifugal-water-cooled'])
+        self.assertEqual('verified', status['chw-district'])
+        for choice in options.values():
+            for pid, state in choice['status'].items():
+                text = re.search(rf'value="{pid}" data-label="[^"]*">([^<]*)</option>', card).group(1)
+                self.assertEqual(self.esc(plants.plants()[pid]['display'])
+                                 + catalog_report.STATUS_MARKS[state], text)
         chw = sorted(p for p, t in plants.plants().items() if t['loop'] == 'chilled_water')
         self.assertEqual(sorted(set(chw) - {'chw-scroll-water-cooled'}),
                          sorted(options['chw_plant']['supported']),

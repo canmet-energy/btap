@@ -39,8 +39,7 @@ REMEDY = (
     "e.g. from .env). Never hand-edit the verdict.")
 
 
-# From the package, not defined here: xdist rebuilds a warning class in a
-# controller that cannot import `tests` (#279).
+# Defined in the package so pytest-xdist's controller can rebuild it (#279).
 from btap.modeling.hvac.sizing_verified import StaleVerdictWarning  # noqa: E402
 
 
