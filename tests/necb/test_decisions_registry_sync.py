@@ -69,7 +69,9 @@ MIGRATED_IDS = (
     "D-90", "D-91", "D-92", "D-93", "D-97", "D-99", "D-100", "D-101",
     "D-102",
 )
-NATIVE_STRUCTURED_IDS = ("D-104", "D-105", "D-106", "D-107", "D-108", "D-110", "D-111")
+NATIVE_STRUCTURED_IDS = (
+    "D-104", "D-105", "D-106", "D-107", "D-108", "D-110", "D-111", "D-114",
+)
 STRUCTURED_IDS = MIGRATED_IDS + NATIVE_STRUCTURED_IDS
 #: Phase D decisions moved from `unverified` to the structured form; the other
 #: 23 migrated decisions are Phase C's. D-104 through D-106 are native
@@ -163,6 +165,7 @@ STRUCTURED_RUNTIME_SHA256 = {
     "D-108": "8e367e940bb45cc1d181d9d3f0711071c21ef672825e5d362804d02592139f5a",
     "D-110": "67257ada64cd302ff528b4aa71414d644ea7364cee7e700f8a49a6cc8046b2bc",
     "D-111": "3549112359121d9db0a25dd715e3d762224309e762cc12db17228f308e08ca3c",
+    "D-114": "227282decc2329f38422cf09dfe98464e3e095a306b96a8cf59e3e2552936845",
 }
 #: Each structured decision's requirement keys in AUTHORED order, as the
 #: sources record them. Phase C's 23 had them in legacy front matter; Phase
@@ -348,6 +351,10 @@ STRUCTURED_KEYS = {
     "D-108": ("residential_compatible_cooling_identity",),
     "D-110": ("authored_api_fan_coil_sizing",),
     "D-111": ("make_up_air_terminal_dispatch",),
+    "D-114": (
+        "purchased_cooling_on_dx_reference",
+        "purchased_energy_in_copied_block",
+    ),
 }
 #: Each structured requirement as the sources record it: its label, then its
 #: NECB 2020 and NECB 2025 citations in authored order. A requirement the
@@ -359,6 +366,18 @@ STRUCTURED_KEYS = {
 #: provision grammar would otherwise refuse as an alias. A key shared by
 #: several decisions appears once: it is one requirement.
 STRUCTURED_REQUIREMENTS = {
+    "purchased_energy_in_copied_block": (
+        "Purchased energy serving a residential block the reference copies from the proposed",
+        ("8.4.4.6.(1)", "8.4.4.6.(2)", "Table 8.4.4.7.-A", "8.4.4.9.(1)",
+         "8.4.4.9.(2)", "8.4.4.10.(1)", "8.4.4.10.(2)"),
+        ("8.4.5.6.(1)", "8.4.5.6.(2)", "Table 8.4.5.7.-A", "8.4.5.9.(1)",
+         "8.4.5.9.(2)", "8.4.5.10.(1)", "8.4.5.10.(2)"),
+    ),
+    "purchased_cooling_on_dx_reference": (
+        "Purchased chilled water where the selected reference system cools by direct expansion",
+        ("8.4.4.6.(2)", "Table 8.4.4.7.-B", "8.4.4.10.(2)", "8.4.4.13.(2)"),
+        ("8.4.5.6.(2)", "Table 8.4.5.7.-B", "8.4.5.10.(2)", "8.4.5.13.(2)"),
+    ),
     "make_up_air_terminal_dispatch": (
         "How a zone's make-up-air terminal and its zone equipment share the zone load",
         ("8.4.2.10.(2)", "8.4.4.9.(3)"),
@@ -1698,10 +1717,12 @@ class TestTheCommittedProvisionView(unittest.TestCase):
     #: the provision view, taking that count from 35 to 36, and D-112 (the HVAC
     #: catalogue taxonomy, also `not_applicable`) from 36 to 37, and D-113 (the
     #: System 4 twins' retirement, also `not_applicable`) from 37 to 38.
-    STRUCTURED, ESTABLISHED, HELD, INCLUDED, OMITTED = 72, 0, 3, 75, 38
-    SOURCE_ROWS = 246
-    GOVERNING_ROWS = 245
-    REQUIREMENTS = 131
+    #: D-114 (purchased energy in a copied block / on a DX reference) is native
+    #: structured: two requirements, each governing both editions.
+    STRUCTURED, ESTABLISHED, HELD, INCLUDED, OMITTED = 73, 0, 3, 76, 38
+    SOURCE_ROWS = 250
+    GOVERNING_ROWS = 249
+    REQUIREMENTS = 133
 
     @classmethod
     def setUpClass(cls):

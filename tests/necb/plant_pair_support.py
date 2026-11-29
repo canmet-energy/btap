@@ -389,16 +389,27 @@ def _is_purchased_surrogate(assignment):
             or config.get('boiler_part_load_curve_class') == 'modulating')
 
 
+def _replaces_purchased(assignment):
+    """D-114 (1): the copied block carries the Article 8.4.x.6 replacement of
+    its purchased supply."""
+    config = assignment['config'] or {}
+    return bool(config.get('purchased_heating_plant')
+                or config.get('purchased_cooling_plant'))
+
+
 def _f2_copy_beside_purchased(records):
-    """F-2: the residential block is copied while the same proposed's
-    purchased energy is represented by an 8.4.x.6 surrogate elsewhere."""
+    """F-2: the residential block is copied WITHOUT the 8.4.x.6 replacement of
+    its purchased supply while the same proposed's purchased energy is
+    represented by an 8.4.x.6 surrogate elsewhere. D-114 keeps the copy and
+    replaces the supply, so a copy that carries the replacement is not the
+    finding; one that does not is the defect coming back."""
     for by_key in records.values():
         purchased = any(_is_purchased_surrogate(a)
                         for rec in by_key.values() for a in rec['assignments'])
-        copied = any(a['action'] == 'copy_proposed'
-                     for key in ('catalog_residential', 'scrubbed_residential')
-                     for a in by_key[key]['assignments'])
-        if purchased and copied:
+        bare_copy = any(a['action'] == 'copy_proposed' and not _replaces_purchased(a)
+                        for key in ('catalog_residential', 'scrubbed_residential')
+                        for a in by_key[key]['assignments'])
+        if purchased and bare_copy:
             return True
     return False
 

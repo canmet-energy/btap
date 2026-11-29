@@ -162,6 +162,7 @@ audit are drained and archived — see `docs/README.md`.
 - **D-111** — Make-up-air terminal before zone equipment: System 2/5 fan coils, and authored PSZ baseboards _(runtime)_
 - **D-112** — HVAC catalogue taxonomy: stable model ids, display names, legacy names as input _(process)_
 - **D-113** — Retire the eight NECB System 4 catalogue twins; System 4 is the System 3 row tagged sys_4 _(process)_
+- **D-114** — Purchased energy in a copied residential block is replaced by the Article 6 plant; a DX reference keeps its own cooling _(runtime)_
 
 <!-- TOC END -->
 
@@ -9008,3 +9009,141 @@ or indirect fuel-fired furnace. System 3 is a "packaged rooftop unit". The
 catalogue builds both as the same mixed-air unit, as the legacy did. Whether
 NECB intends System 4 to be outdoor-air-only is a Code question for its own
 decision. If it is, System 4 gets one real, distinct row.
+
+<a id="d-114"></a>
+
+## D-114 — Article 6 replaces purchased energy in a copied block; a DX reference keeps its own cooling
+
+phylroy (2026-11-29), ruling on #267, which #265's plant-pair sweep found
+(findings F-2 and U-1). Fable confirmed the reading against both editions'
+text through the codes MCP; the text below was fetched again for this
+decision on 2026-11-29.
+
+### The text
+
+NECB 2020 Article 8.4.4.9 (NECB 2025 8.4.5.9 is identical apart from its
+numbers):
+
+> (1) Except as provided in Sentence (2), the heating system serving each
+> thermal block of the reference building shall be determined in accordance
+> with Table 8.4.4.7.-A and this Article.
+>
+> (2) Where the proposed building uses purchased energy, Article 8.4.4.6.
+> shall apply to the reference building.
+
+Article 8.4.4.10.(1) and (2) (2025: 8.4.5.10) say the same of the cooling
+system. Article 8.4.4.6 (2025: 8.4.5.6), "Purchased Energy":
+
+> (1) Where a primary heating system of the proposed building uses purchased
+> energy, the reference building's corresponding system shall be modeled in
+> accordance with the requirements of Article 8.4.4.9. adjusted as follows:
+> a) one gas-fired modulating boiler complying with Section 5.2. shall be used
+> to represent the purchased energy equipment, and b) the total capacity of
+> the boiler, relative to the reference building's total heating capacity,
+> shall correspond to the ratio of the proposed building's purchased energy
+> capacity divided by its total heating capacity.
+>
+> (2) Where a primary cooling system of the proposed building uses purchased
+> energy, the reference building's corresponding system shall be modeled in
+> accordance with the requirements of Article 8.4.4.10. adjusted as follows:
+> a) one air-cooled electric chiller complying with Table 8.4.3.5. shall be
+> used to represent the purchased energy equipment, and b) the total capacity
+> of the chiller, relative to the reference building's total cooling
+> capacity, shall correspond to the ratio of the proposed building's purchased
+> energy capacity divided by its total cooling capacity.
+
+Table 8.4.4.7.-A, Residential/Accommodation Area (identical in Table
+8.4.5.7.-A):
+
+> Where the proposed building or space is heated as well as being cooled with
+> an air-cooled unitary, packaged terminal or room air conditioner (or heat
+> pumps), or fan coils, the reference building or space's HVAC system shall
+> be modeled as being identical to that of the proposed building or space;
+> otherwise, the reference building or space shall use through-the-wall
+> systems.
+
+### (1) A copied block keeps its system; its purchased supply is replaced
+
+**What the tool did.** `_residential_assignment` returned `copy_proposed`
+and `_finalize` returned that assignment before any purchased-energy
+handling. D-101's teardown reserves a plant a copied block retains, so the
+reference kept the district plant, and the 8.4.1.2 comparison for those
+blocks compared district energy with itself.
+
+**What was decided.** Table -A's identity cell fixes the reference
+*system*: the fan coils, terminals and air system stay as copied. It does
+not exempt the block from Sentence (2), which applies to the whole
+reference building wherever the proposed uses purchased energy. So Article
+6 still replaces "the purchased energy equipment": a gas-fired modulating
+boiler for purchased heating, and one air-cooled electric chiller for
+purchased cooling.
+
+**How it is built.** The selector keys the replacement on the copied block's
+OWN energy types and records it on the assignment's config
+(`purchased_heating_plant`, D-89's `boiler_part_load_curve_class`,
+`purchased_cooling_plant`, `purchased_cooling_reference_cop`). At build
+time, `_replace_copied_purchased_supply` finds the plant loops whose
+demand-side coils serve the copied block and swaps their district supply
+object for one boiler or one chiller
+(`plant_loops.replace_district_heating` / `replace_district_cooling`). The
+loop, its pumps, setpoint managers and the copied coils are untouched.
+
+This mechanism was chosen over re-homing the copied coils onto a newly built
+reference plant. Re-homing would also replace the copied distribution,
+which the identity cell keeps, and would leave a drained proposed loop to
+tear down. The swap changes only the equipment Article 6 names. The loop
+stays reserved to the copied block (D-101), so a replaced block still
+cannot adopt it. The boiler's part-load class and the chiller's Table 8.4.3.5
+COP are persisted as `additionalProperties`, because the efficiency pass
+runs again after reference sizing.
+
+Only heating loops (`SizingPlant` type Heating) and cooling loops (type
+Cooling) are swapped. A condenser loop modelled with a district object, such
+as a ground-loop surrogate, is not purchased heating or cooling of the
+building and is left alone.
+
+### (2) A DX reference keeps its own cooling
+
+**What the tool did.** For every reference system, purchased cooling
+appended 8.4.x.6.(2)'s `chw_source` and COP to the configuration and
+audited "purchased cooling energy -> represented by air-cooled electric
+chiller". On Systems 1, 3 and 4 and the Table 8.4.x.13 packaged heat pump,
+the build has no chiller. The keys had nothing to receive them, and the
+audit line described equipment the reference does not contain.
+
+**What was decided.** Article 6.(2) adjusts "the reference building's
+corresponding system", and the system Table -A or 8.4.x.13.(2) selected
+for the block cools by direct expansion. It has no chilled-water plant for
+a chiller to sit in, and the DX unit is the reference system's own cooling.
+So the reference keeps its DX cooling, the chiller keys are not added, and
+the audit says that the reference keeps its own direct-expansion cooling.
+Systems 2, 5 and 6, which have chilled-water plants, are unchanged and
+still take the air-cooled chiller.
+
+### What moved, and what did not
+
+- **The D-58 golden did not move.** It pins `system`, `action`,
+  `energy_type`, `catalog` and `blocks`. Under (1) the residential block is
+  still `copy_proposed` with no catalogue or variant, and the replacement
+  rides `config`, which the golden does not pin. Under (2) the DX reference's
+  system, catalogue and variant are unchanged. The records of
+  `doas-fc4-elec-district-{scrollchiller,acscrollchiller,districtchw}` and
+  `doas-fc4-elec-gasboiler-districtchw` are re-adjudicated by this decision
+  WITHOUT an edit: their `copy_proposed` residential records are correct
+  under (1). The golden was not regenerated or hand-edited.
+- **#265's plant-pair fixture.** The F-2 and U-1 withheld classes are
+  adjudicated under this decision (basis code). F-2's witness now detects a
+  copied block WITHOUT the replacement beside purchased energy elsewhere,
+  which is the defect coming back. U-1's witness, DX chiller keys, is
+  unchanged and no longer fires.
+
+### What is still open
+
+- Article 6.(1)(b) and (2)(b) set the replacement's capacity as a ratio of
+  the proposed's purchased capacity to its total. This is sizing-time and is
+  not enforced on any path, as the 8.4.x.6 coverage entries already declare.
+- Article 6 names "one" boiler and "one" chiller for the building. A copied
+  block's replacement sits on its own retained loop, while a built block's
+  purchased reference is built on a separate reference plant. A building
+  with both therefore has more than one representing unit. Merging them
+  would mean re-homing copied coils, which (1) rejects.

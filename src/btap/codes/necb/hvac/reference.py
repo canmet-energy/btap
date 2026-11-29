@@ -33,6 +33,7 @@ from btap.modeling.hvac import efficiency as _efficiency
 from btap.modeling.hvac import ventilation as _ventilation
 from btap.modeling.hvac.components import coils as _coils
 from btap.modeling.hvac.components import schedules as _schedules
+from btap.modeling.hvac.systems import plant_loops
 from btap.modeling.hvac.systems.plant_loops import BOILER_PART_LOAD_CLASS_FEATURE
 from btap.simulation import translation as _simulation_translation
 
@@ -799,11 +800,66 @@ def _audit_corner_block_grouping(result, assignment, prefix, audit):
         ahj='AHJ-10')
 
 
+#: The reference systems whose cooling is DIRECT EXPANSION in Table
+#: 8.4.x.7.-B (Systems 1, 3 and 4) or Table 8.4.x.13 (the packaged rooftop
+#: heat pump). None of them has a chilled-water plant, so 8.4.x.6.(2)'s
+#: air-cooled chiller has nowhere to sit (D-114).
+DX_COOLED_REFERENCE_SYSTEMS = (1, 3, 4, 'hp')
+
+
+def _copied_purchased_supply(assignment, group, selection, audit, ruleset=None):
+    """D-114 (1): a block Table 8.4.x.7.-A copies keeps its copied SYSTEM, but
+    the purchased energy that system draws on is still replaced. 8.4.x.9.(1)
+    and 10.(1) open "Except as provided in Sentence (2)", and (2) sends a
+    proposed building that uses purchased energy to Article 8.4.x.6 with no
+    space-type carve-out. The replacement rides the assignment's config, and
+    the build swaps the retained plant's district supply for it.
+
+    Keyed on THIS block's own energy types, not the building's: what is
+    replaced is the purchased supply of the plant the copied system draws on,
+    and a copied block on a boiler has none."""
+    prefix = _subsection(ruleset)
+    rules = selection['special_rules']
+    config = {}
+    if 'Purchased' in (group.get('heating_energy_types') or ()):
+        ph = rules['purchased_heating']
+        config['purchased_heating_plant'] = 'boiler'
+        config['boiler_part_load_curve_class'] = ph['part_load_curve_class']
+        assignment.articles.append(ph['article'])
+        audit.decision(
+            'selection',
+            'residential block copied, but its PURCHASED heating is replaced: '
+            'the copied system draws on a gas-fired modulating boiler',
+            target=','.join(group['zones']),
+            inputs={'heating_energy_types': group.get('heating_energy_types'),
+                    'part_load_curve_class': ph['part_load_curve_class']},
+            article=f"{prefix}.9.(2); {ph['article']}; Table {prefix}.7.-A",
+            ruling='D-114 D-89')
+    if 'Purchased' in (group.get('cooling_energy_types') or ()):
+        pc = rules['purchased_cooling']
+        config['purchased_cooling_plant'] = 'air_cooled_chiller'
+        config['purchased_cooling_reference_cop'] = pc['reference_cop']
+        assignment.articles.append(pc['article'])
+        audit.decision(
+            'selection',
+            'residential block copied, but its PURCHASED cooling is replaced: '
+            'the copied system draws on one air-cooled electric chiller',
+            target=','.join(group['zones']),
+            inputs={'cooling_energy_types': group.get('cooling_energy_types'),
+                    'reference_cop': pc['reference_cop']},
+            article=f"{prefix}.10.(2); {pc['article']}; Table {prefix}.7.-A",
+            ruling='D-114')
+    if config:
+        assignment.config = config
+    return assignment
+
+
 def _finalize(assignment, group, definitions, selection, facts, audit,
               hp_rules=None, proposed_annual=None, ruleset=None,
               disclosed=None, elected=None):
     if assignment.action == 'copy_proposed':
-        return assignment
+        return _copied_purchased_supply(assignment, group, selection, audit,
+                                        ruleset=ruleset)
 
     hp_rule = selection['special_rules']['heat_pump']
     hp_article = heat_pump_article_base(selection)
@@ -981,9 +1037,29 @@ def _finalize(assignment, group, definitions, selection, facts, audit,
                            article=f'Table {prefix}.7.-B; {prefix}.1.(5)', ruling='D-39')
 
     # 8.4.4.6.(2)/8.4.5.6.(2): purchased cooling is represented by an air-cooled
-    # electric chiller.
-    if ((facts.get('purchased_energy') or {}).get('cooling')
-            or 'Purchased' in group['cooling_energy_types']):
+    # electric chiller — on a reference system that HAS a chilled-water plant.
+    purchased_cooling = ((facts.get('purchased_energy') or {}).get('cooling')
+                         or 'Purchased' in group['cooling_energy_types'])
+    if purchased_cooling and assignment.reference_system in DX_COOLED_REFERENCE_SYSTEMS:
+        # D-114 (2), phylroy 2026-11-29. Article 6.(2) adjusts "the reference
+        # building's corresponding system", and the system Table -A (or
+        # 8.4.x.13.(2)(a)) selected for this block cools by direct expansion:
+        # there is no chilled-water loop for the chiller to sit on. The DX unit
+        # IS the reference's own cooling, so it stands. This used to append
+        # 8.4.x.6.(2)'s chw_source and COP to a DX build that has no chiller to
+        # receive them, and audit "represented by air-cooled electric
+        # chiller" for a reference that contains none.
+        prefix = _subsection(ruleset)
+        audit.decision(
+            'selection',
+            'purchased cooling energy -> the reference keeps its own DIRECT-EXPANSION '
+            'cooling; the selected system has no chilled-water plant for an '
+            'air-cooled chiller',
+            target=','.join(group['zones']),
+            inputs={'reference_system': assignment.reference_system,
+                    'cooling_energy_types': group.get('cooling_energy_types')},
+            article=f'{prefix}.10.(2); {prefix}.6.(2)', ruling='D-114')
+    elif purchased_cooling:
         pc = selection['special_rules']['purchased_cooling']
         merged = dict(assignment.config or {})
         merged['chw_source'] = pc['chiller_source']
@@ -1528,6 +1604,9 @@ def _reference_hvac(model, ruleset, building=None, audit=None, proposed_annual=N
             audit.info('build', 'proposed system retained in reference (residential rule)',
                        target=','.join(assignment.zones),
                        article='; '.join(a for a in assignment.articles if a is not None))
+            purchased_cooling_chillers.extend(_replace_copied_purchased_supply(
+                reference, assignment, [zones_by_name[n] for n in assignment.zones],
+                audit))
             continue
 
         zones = [zones_by_name[n] for n in assignment.zones]
@@ -1661,6 +1740,64 @@ def _reference_hvac(model, ruleset, building=None, audit=None, proposed_annual=N
     return ReferenceResult(
         model=reference, assignments=assignments, audit=audit,
         target_limitations=target_limitations)
+
+
+def _replace_copied_purchased_supply(reference, assignment, zones, audit):
+    """D-114 (1) at build time: swap the PURCHASED supply of the retained
+    proposed plant a copied block draws on for the Article 8.4.x.6 reference
+    equipment. Returns ``[(chiller, cop)]`` for the purchased-cooling COP pass.
+
+    THE SUPPLY OBJECT IS SWAPPED, NOT THE BLOCK RE-HOMED. The copied block's
+    terminals, coils, air system, pumps and loop controls are exactly what
+    Table 8.4.x.7.-A's identity cell keeps; Article 6 replaces only "the
+    purchased energy equipment". Swapping the district object on the loop the
+    copy already uses changes that one thing and nothing else. Re-homing the
+    coils onto a newly built reference plant would also replace the copied
+    distribution (pumps, setpoint managers, sizing), which the identity cell
+    protects, and would leave the drained proposed loop to tear down.
+
+    The loop stays RESERVED to the copied block (D-101): its handle was
+    captured before construction, so a replaced block still cannot adopt it.
+    Both persisted identities ride the new equipment as `additionalProperties`
+    because the efficiency pass runs again after reference sizing."""
+    config = assignment.config or {}
+    heating = config.get('purchased_heating_plant')
+    cooling = config.get('purchased_cooling_plant')
+    if not (heating or cooling):
+        return []
+    chillers = []
+    for loop in plant_loops.plant_loops_serving_zones(reference, zones):
+        replaced = []
+        if heating:
+            boiler = plant_loops.replace_district_heating(reference, loop)
+            if boiler is not None:
+                boiler.additionalProperties().setFeature(
+                    BOILER_PART_LOAD_CLASS_FEATURE,
+                    config['boiler_part_load_curve_class'])
+                replaced.append(('heating', boiler.nameString()))
+        if cooling:
+            chiller = plant_loops.replace_district_cooling(reference, loop)
+            if chiller is not None:
+                cop = config['purchased_cooling_reference_cop']
+                chiller.additionalProperties().setFeature(
+                    'btap_purchased_cooling_reference_cop', cop)
+                chillers.append((chiller, cop))
+                replaced.append(('cooling', chiller.nameString()))
+        if replaced:
+            audit.decision(
+                'build',
+                'purchased-energy supply of the COPIED system replaced on its own '
+                'plant: the terminals and loop are kept, the district equipment is not',
+                target=loop.nameString(),
+                inputs={'blocks': sorted(assignment.zones),
+                        'replaced': dict(replaced),
+                        'boiler_part_load_curve_class':
+                            config.get('boiler_part_load_curve_class'),
+                        'purchased_cooling_reference_cop':
+                            config.get('purchased_cooling_reference_cop')},
+                article='; '.join(_uniq([a for a in assignment.articles if a is not None])),
+                ruling='D-114')
+    return chillers
 
 
 def _audit_terminal_secondary_split(zones, reference_system, code, audit):

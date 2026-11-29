@@ -1323,6 +1323,98 @@ def plant_is_hvac_candidate(loop):
                 or chw_name_fallback)
 
 
+def _zones_reached(component):
+    """Handles of the thermal zones a plant DEMAND component conditions:
+    through the zone equipment that contains it, the component that contains
+    it (a terminal's reheat coil, a unitary's coil), or the air loop it sits
+    on. Empty when none of those exist."""
+    from btap._compat import opt
+    zone_equipment = opt(component.containingZoneHVACComponent())
+    if zone_equipment is not None:
+        zone = opt(zone_equipment.thermalZone())
+        return {str(zone.handle())} if zone is not None else set()
+    parent = opt(component.containingHVACComponent())
+    if parent is not None:
+        return _zones_reached(parent)
+    air_loop = opt(component.airLoopHVAC())
+    if air_loop is not None:
+        return {str(zone.handle()) for zone in air_loop.thermalZones()}
+    return set()
+
+
+def plant_loops_serving_zones(model, zones):
+    """The plant loops whose demand-side COILS condition any of `zones`, in
+    name order. Only coils are walked: a loop's nodes, pipes and connectors
+    reach no zone, and asking each of them for its container is a model-wide
+    search."""
+    from btap._compat import opt, sorted_by_name
+    wanted = {str(zone.handle()) for zone in zones}
+    out = []
+    for loop in sorted_by_name(model.getPlantLoops()):
+        for component in loop.demandComponents():
+            if not component.iddObjectType().valueName().startswith('OS_Coil'):
+                continue
+            hvac = opt(component.to_HVACComponent())
+            if hvac is not None and _zones_reached(hvac) & wanted:
+                out.append(loop)
+                break
+    return out
+
+
+def _remove_supply_component(loop, component):
+    """Take `component` off `loop`'s supply side, with its branch when it has
+    one to itself, and out of the model. `removeSupplyBranchWithComponent`
+    removes the branch's components as well as the branch; a component in
+    series on the supply path has no branch of its own and is removed
+    directly."""
+    from btap._compat import opt
+    hvac = opt(component.to_HVACComponent())
+    if hvac is not None and not loop.removeSupplyBranchWithComponent(hvac):
+        hvac.remove()
+
+
+def replace_district_heating(model, loop, fuel='NaturalGas'):
+    """Replace every district-heating object on a HEATING loop's supply side
+    with ONE hot-water boiler burning `fuel`, keeping the loop, its pumps,
+    setpoint managers and demand side as they are. Returns the boiler, or
+    None when the loop is not a heating loop or carries no district heating
+    (a condenser loop modelled with a district object is left alone).
+
+    The boiler carries no staged-plant role: it is a single boiler, not the
+    builder's primary/secondary pair."""
+    if loop.sizingPlant().loopType() != 'Heating' or not _district_heated(loop):
+        return None
+    for component in list(loop.supplyComponents()):
+        if component.iddObjectType().valueName() in DISTRICT_HEATING_TYPES:
+            _remove_supply_component(loop, component)
+    boiler = openstudio.model.BoilerHotWater(model)
+    boiler.setFuelType(fuel)
+    boiler.setName('Hot Water Boiler')
+    loop.addSupplyBranchForComponent(boiler)
+    return boiler
+
+
+def replace_district_cooling(model, loop, chiller_type='Scroll'):
+    """Replace every district-cooling object on a COOLING loop's supply side
+    with ONE air-cooled electric chiller, keeping the loop otherwise as it is.
+    Returns the chiller, or None when the loop is not a cooling loop or
+    carries no district cooling. An air-cooled chiller needs no condenser
+    loop, so none is built."""
+    if loop.sizingPlant().loopType() != 'Cooling' or not _district_cooled(loop):
+        return None
+    for component in list(loop.supplyComponents(
+            openstudio.model.DistrictCooling.iddObjectType())):
+        _remove_supply_component(loop, component)
+    chiller = openstudio.model.ChillerElectricEIR(model)
+    chiller.setCondenserType('AirCooled')
+    # NOT 'Primary': the efficiency pass halves a 'Primary'-named chiller
+    # above the two-chiller threshold, and this is one chiller.
+    chiller.setName(f'Chiller AirCooled {chiller_type}'.strip())
+    _declare_compressor(chiller, chiller_type)
+    loop.addSupplyBranchForComponent(chiller)
+    return chiller
+
+
 def reserve_plant(loop, system_id):
     """Mark `loop` as belonging to `system_id` alone (`PLANT_RESERVED_FEATURE`)."""
     loop.additionalProperties().setFeature(PLANT_RESERVED_FEATURE, system_id)

@@ -13,7 +13,7 @@
       "cited": 1
     },
     "'; '.join(_uniq([a for a in assignment.articles if a is not None]))": {
-      "cited": 2
+      "cited": 3
     },
     "'; '.join(a for a in assignment.articles if a is not None)": {
       "cited": 1
