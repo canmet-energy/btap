@@ -1406,6 +1406,44 @@ def district_objects_left(model):
     return out
 
 
+def district_reaches_zones(model, loop_name, zones, max_depth=4):
+    """Whether purchased energy on the loop named `loop_name` reaches a plain
+    water coil conditioning one of `zones`: directly on that loop, or through
+    fluid-to-fluid heat exchangers to the loop each one supplies.
+
+    A `WaterToWaterComponent` on a loop's DEMAND side supplies the loop its
+    `plantLoop()` returns (`secondaryPlantLoop()` is the demand-side loop, per
+    WaterToWaterComponent.hpp), so that is the step taken. Water-to-air
+    heat-pump coils are a source/sink, not delivered hot or chilled water, and
+    do not count (as in `district_loops_serving_zones`). A district loop that
+    feeds service water, a chiller condenser or a process load through an
+    exchanger never reaches a zone coil and returns False (#274 review)."""
+    from btap._compat import opt
+    wanted = {str(zone.handle()) for zone in zones}
+    frontier = [loop for loop in model.getPlantLoops() if loop.nameString() == loop_name]
+    seen = set()
+    for _ in range(max_depth + 1):
+        following = []
+        for loop in frontier:
+            handle = str(loop.handle())
+            if handle in seen:
+                continue
+            seen.add(handle)
+            if any('HeatPump' not in idd for idd in _serving_coils(loop, wanted)):
+                return True
+            for component in loop.demandComponents():
+                hx = opt(component.to_HeatExchangerFluidToFluid())
+                if hx is None:
+                    continue
+                supplied = opt(hx.plantLoop())
+                if supplied is not None:
+                    following.append(supplied)
+        if not following:
+            return False
+        frontier = following
+    return False
+
+
 def district_loops_serving_zones(model, zones, kind):
     """``(supply, source)`` loop lists, in name order, for the loops carrying
     a `kind` ('heating' or 'cooling') DISTRICT object on their supply side

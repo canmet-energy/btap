@@ -284,6 +284,31 @@ class TestTheSwapIsKeyedOnTheDistrictObjectAndVerified(unittest.TestCase):
                        'district_objects': [['District Primary Loop', 'OS_DistrictCooling']]},
                       result.target_limitations)
 
+    def test_service_water_behind_an_exchanger_warns_but_does_not_withhold(self):
+        """Control (#277 review): a district loop that feeds SERVICE water
+        through a heat exchanger reaches no copied block's coil, so it stays
+        a warning and the determination is not withheld."""
+        import openstudio
+
+        model = _proposed(DISTRICT_BOTH)
+        primary = openstudio.model.PlantLoop(model)
+        primary.setName('District SHW Primary')
+        openstudio.model.PumpVariableSpeed(model).addToNode(primary.supplyInletNode())
+        primary.addSupplyBranchForComponent(openstudio.model.DistrictHeating(model))
+        hx = openstudio.model.HeatExchangerFluidToFluid(model)
+        primary.addDemandBranchForComponent(hx)
+        shw = openstudio.model.PlantLoop(model)
+        shw.setName('Service Water Loop')
+        openstudio.model.PumpConstantSpeed(model).addToNode(shw.supplyInletNode())
+        shw.addSupplyBranchForComponent(hx)
+        shw.addDemandBranchForComponent(openstudio.model.WaterUseConnections(model))
+        result, audit = _reference_of(model)
+        left = [e for e in _d114(audit, 'warning') if 'REMAINS' in e['action']]
+        self.assertTrue(any(['District SHW Primary', 'OS_DistrictHeating_Water'] in e['inputs']['district_objects']
+                            for e in left), 'the leftover is still SHOUTED')
+        self.assertFalse(any(lim.get('reason') == 'purchased_energy_reference_not_established'
+                             for lim in result.target_limitations))
+
     def test_the_limitation_withholds_the_determination_and_cites_D114_AHJ29(self):
         """#274 (a), phylroy 2026-11-29: no pass/fail on a reference the
         tool knows still buys district energy (the GroundFCfactorMethod
