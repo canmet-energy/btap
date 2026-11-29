@@ -4539,6 +4539,82 @@
         "not_applicable"
       ],
       "summary": "Decided: phylroy, 2026-11-26 ('the duplication is confusing'). The eight '-necbs4' catalogue rows built exactly the equipment of their System 3 rows and differed only in names and sys_abbr, so they were retired: their ids and old names resolve to the System 3 row as aliases and are never reused. NECB System 4's reference definitions in both editions name the System 3 row with sys_abbr: sys_4 added to their config, which keeps the System 4 tag in the reference's object names. Sixteen builds proved the override identical to the twin it replaces, and the D-58 golden lost only duplicate records under a byte-level rebuild proof. Whether NECB's System 4 'make-up air unit' should differ physically from System 3 is a separate, open question."
+    },
+    {
+      "id": "D-114",
+      "title": "Purchased energy in a copied residential block is replaced by the Article 6 plant; a DX reference keeps its own cooling",
+      "kind": "runtime",
+      "editions": [
+        "necb2020",
+        "necb2025"
+      ],
+      "summary": "Decided: phylroy, 2026-11-29 (#267). (1) A residential block whose Table 8.4.x.7.-A cell makes the reference identical to the proposed keeps its copied terminals and air system, but a PURCHASED supply it draws on is replaced by the Article 8.4.x.6 reference equipment: one gas-fired modulating boiler (D-89) for district hot water and one air-cooled electric chiller complying with Table 8.4.3.5 for district chilled water. 8.4.x.9.(1) and 10.(1) open 'Except as provided in Sentence (2)', and (2) sends any proposed building that uses purchased energy to Article 6 with no space-type carve-out. The build swaps the district object on the retained loop and keeps everything else. (2) Where the selected reference system cools by direct expansion (Systems 1, 3 and 4, or the Table 8.4.x.13 heat pump) and the proposed buys chilled water, the reference keeps its own DX cooling: Article 6.(2) adjusts the reference's corresponding system, which has no chilled-water plant to carry a chiller. The audit says so, and no chiller keys are added to the DX build.",
+      "requirements": [
+        {
+          "id": "purchased_cooling_on_dx_reference",
+          "label": "Purchased chilled water where the selected reference system cools by direct expansion",
+          "decided": "The reference keeps the direct-expansion cooling of the system it selected; no air-cooled chiller is added, because that system has no chilled-water plant.",
+          "sources": [
+            {
+              "code": "necb",
+              "edition": "2020",
+              "role": "governing",
+              "references": [
+                "8.4.4.6.(2)",
+                "Table 8.4.4.7.-B",
+                "8.4.4.10.(2)",
+                "8.4.4.13.(2)"
+              ]
+            },
+            {
+              "code": "necb",
+              "edition": "2025",
+              "role": "governing",
+              "references": [
+                "8.4.5.6.(2)",
+                "Table 8.4.5.7.-B",
+                "8.4.5.10.(2)",
+                "8.4.5.13.(2)"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "purchased_energy_in_copied_block",
+          "label": "Purchased energy serving a residential block the reference copies from the proposed",
+          "decided": "The copied system is kept, and the purchased supply it draws on is replaced on its own loop by one gas-fired modulating boiler (purchased heating) or one air-cooled electric chiller (purchased cooling).",
+          "sources": [
+            {
+              "code": "necb",
+              "edition": "2020",
+              "role": "governing",
+              "references": [
+                "8.4.4.6.(1)",
+                "8.4.4.6.(2)",
+                "Table 8.4.4.7.-A",
+                "8.4.4.9.(1)",
+                "8.4.4.9.(2)",
+                "8.4.4.10.(1)",
+                "8.4.4.10.(2)"
+              ]
+            },
+            {
+              "code": "necb",
+              "edition": "2025",
+              "role": "governing",
+              "references": [
+                "8.4.5.6.(1)",
+                "8.4.5.6.(2)",
+                "Table 8.4.5.7.-A",
+                "8.4.5.9.(1)",
+                "8.4.5.9.(2)",
+                "8.4.5.10.(1)",
+                "8.4.5.10.(2)"
+              ]
+            }
+          ]
+        }
+      ]
     }
   ]
 }
