@@ -196,6 +196,28 @@ is audited as a guess.
 - **One build serves its zones uniformly**, so different equipment on
   different zones of one central system needs separate builds.
 
+### Choosing a plant
+
+A row that builds a hot-water or chilled-water plant can take a different
+one. `modeling.plants()` lists them, each with an `id`, its `loop`
+(`hot_water` or `chilled_water`) and a plain-English `display`:
+
+```python
+# VAV with reheat, hot water from an air-to-water heat pump (gas backup)
+# instead of the row's gas boilers, and an air-cooled chiller.
+modeling.build_system(model, "vav-hw-hwbb-gasboiler-scrollchiller", zones,
+                      hw_plant="hw-awhp-gas-backup",
+                      chw_plant="chw-scroll-air-cooled")
+```
+
+The choice replaces only that loop. A composite applies it to the part that
+builds the loop. These are refused before anything in the model changes: an
+unknown id, an id for the other loop, a row that builds no such loop, and a
+pairing the builder rejects. For example, four-pipe fan coils on a 60 C
+heat-pump loop need `config={"hw_controls": {"loop_reset_c": [60, 55]}}`. The
+catalogue page (`catalog_html`) lists the plants each row accepts and writes
+the matching `build_system` line.
+
 ## Heat-pump hot water for any hydronic system
 
 Any system with a hot-water plant (baseboards, VAV reheat, fan coils with a

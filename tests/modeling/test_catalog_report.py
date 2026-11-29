@@ -200,6 +200,43 @@ class TestCatalogReport(unittest.TestCase):
         self.assertNotRegex(html, r'(?i)https?://(?!www\.w3\.org)',
                             'no external URLs except the SVG xmlns namespace')
 
+    def test_a_card_offers_the_plants_its_row_accepts(self):
+        # #261 step 5: the options come from builder.plant_options, the
+        # builder's own pre-teardown checks, never from a test fixture.
+        from btap._compat import sorted_by_name
+        from btap.modeling.hvac import builder, plants
+        from btap.modeling.hvac.catalog_report import FIXTURE, prepared_base
+        html = self.html()
+        card = re.search(r'<article class="system-detail[^"]*" id="[^"]*">'
+                         r'<h2 class="display">[^<]*</h2><div class="detail-head">'
+                         r'<code class="sysid">mau-fc4-gas-gasboiler-scrollchiller</code>.*?</article>',
+                         html, re.S).group(0)
+        self.assertIn('modeling.build_system(model, &quot;mau-fc4-gas-gasboiler-scrollchiller'
+                      '&quot;, zones)</code>', card, 'the default line, shown with scripts off')
+        self.assertIn('data-call="modeling.build_system(model, &quot;mau-fc4-gas-gasboiler-'
+                      'scrollchiller&quot;, zones"', card)
+        model = prepared_base(FIXTURE).clone(True).to_Model()
+        zones = sorted_by_name(model.getThermalZones())[:2]
+        options = builder.plant_options(model, 'mau-fc4-gas-gasboiler-scrollchiller', zones)
+        for keyword, choice in options.items():
+            select = re.search(rf'<select class="plant-pick" data-keyword="{keyword}">(.*?)</select>',
+                               card, re.S).group(1)
+            self.assertEqual(['', *choice['supported']], re.findall(r'value="([^"]*)"', select))
+        # The low-temperature heat-pump plants need a reset these fan coils
+        # do not carry, so the builder refuses them and the page omits them.
+        self.assertNotIn('hw-awhp-gas-backup"', card)
+        self.assertIn('hw-district', options['hw_plant']['supported'])
+        # A choice that is no shipped row is marked; one that is, is not.
+        rows = options['chw_plant']['rows']
+        self.assertEqual('mau-fc4-gas-gasboiler-centrifchiller', rows['chw-centrifugal-water-cooled'])
+        self.assertIsNone(rows['chw-district'])
+        self.assertRegex(card, r'value="chw-district">[^<]*\(not sizing-verified\)</option>')
+        self.assertRegex(card, r'value="chw-centrifugal-water-cooled">[^<(]*</option>')
+        chw = sorted(p for p, t in plants.plants().items() if t['loop'] == 'chilled_water')
+        self.assertEqual(sorted(set(chw) - {'chw-scroll-water-cooled'}),
+                         sorted(options['chw_plant']['supported']),
+                         'every other chilled-water plant')
+
     def test_embedded_os_app_icons(self):
         html = self.html()
         # The real OpenStudio Application component icons are embedded as base64
