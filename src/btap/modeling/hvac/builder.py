@@ -54,6 +54,14 @@ class Result:
     plant_selection: dict = None
 
 
+def _water_coil_handles(chw_loop):
+    """Handles of the water cooling coils already on `chw_loop`, before a build."""
+    if chw_loop is None:
+        return set()
+    from btap.modeling.hvac.systems import water_coil_design
+    return {str(c.handle()) for c in water_coil_design.demand_coils(chw_loop)}
+
+
 def _system_class(family):
     """Import the family's system-builder class, lazily. Returns None for an
     unregistered family; raises a clear ImportError naming the module when the
@@ -567,6 +575,7 @@ def _build_system(model, system_name, zones, control_zone=None, remove_existing=
                                              profile=resolved.get('chilled_water_profile'),
                                              exclude=exclude_plants or ())
 
+    existing_coils = _water_coil_handles(chw_loop)
     # The INSTANCE is kept, not discarded: a builder may record structured
     # evidence about a decision only it can see.
     air_loops = system.build(model, zones,
@@ -574,6 +583,16 @@ def _build_system(model, system_name, zones, control_zone=None, remove_existing=
                              namer=namer,
                              hw_loop=hw_loop,
                              chw_loop=chw_loop)
+    # #269: a water coil THIS build put on a tempered chilled-water loop is
+    # designed for air its water can make. A no-op unless the loop declares a
+    # chilled-water profile too warm for the design supply humidity; coils a
+    # model already had are never touched.
+    if chw_loop is not None:
+        from btap.modeling.hvac.systems import water_coil_design
+        new_coils = [c for c in water_coil_design.demand_coils(chw_loop)
+                     if str(c.handle()) not in existing_coils]
+        if new_coils:
+            water_coil_design.bound_to_chilled_water(model, chw_loop, new_coils)
 
     # #217, phylroy: "we can apply an ERV to any system, right?" — nearly, and
     # it takes TWO devices. `BaseSystem.attach_oa_system` puts an exchanger on

@@ -243,8 +243,8 @@ class State:
             data = json.loads(self.path.read_text(encoding="utf-8"))
             if data.get("inputs") != digests:
                 sys.exit(f"{self.path} was recorded against different inputs "
-                         "(catalogue, plants, selection, fixture or weather "
-                         "moved). Re-run with --fresh to discard it.")
+                         "(catalogue, plants, selection, fixture, weather or "
+                         "commit moved). Re-run with --fresh to discard it.")
         self.data = data or {"inputs": digests, "weather_s3_key": None,
                              "bulks": {}, "pairs": {}}
 
@@ -613,6 +613,9 @@ def _load_env_file(path):
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    ap.add_argument("--only-failed", action="store_true",
+                    help="only the pairs the COMMITTED verdict records as not "
+                         "ok, to check a fix (no write)")
     ap.add_argument("--limit", type=int, default=None,
                     help="only the first N pairs, for a smoke run (no write)")
     ap.add_argument("--check", action="store_true",
@@ -664,6 +667,10 @@ def main():
     _, withheld, _ = selection_sets()
     pairs = pairs_to_size()
     total = len(pairs)
+    if args.only_failed:
+        failing = {r["id"] for r in json.loads(STATUS.read_text(encoding="utf-8"))["pairs"]
+                   if r["status"] != "ok"}
+        pairs = [p for p in pairs if p["id"] in failing]
     if args.limit:
         pairs = pairs[:args.limit]
     print(f"{len(pairs)} of {total} supported non-row pair(s); "
@@ -671,7 +678,12 @@ def main():
 
     remote = _remote()
     client = _mcp()
-    state = State(state_path, input_digests(), fresh=args.fresh)
+    # The revision rides in the state's key: a builder change moves what a
+    # pair builds without moving any data digest, so results gathered at
+    # another commit must not be resumed into this one.
+    state = State(state_path, {**input_digests(),
+                               "source_revision": _git("rev-parse", "HEAD").strip()},
+                  fresh=args.fresh)
     started = time.time()
     build_phase(state, pairs, args.jobs)
     upload_phase(state, remote)
@@ -704,7 +716,7 @@ def main():
         print("\nno verdict moved" if not (moved or stale) else "")
         sys.exit(1 if (moved or stale) else 0)
 
-    if args.limit:
+    if args.limit or args.only_failed:
         print("\npartial sweep — NOT writing the verdict file")
         sys.exit(1 if failed else 0)
 
