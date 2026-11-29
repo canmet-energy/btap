@@ -242,13 +242,24 @@ def _bound_zone_sizing(zone, t_min, w_min, exit_c, why):
 
 
 def _clamped_copy(model, schedule, t_min):
-    """A copy of `schedule` with every value below `t_min` raised to it."""
-    constant = schedule.to_ScheduleConstant()
-    if constant.is_initialized():
-        copy = constant.get().clone(model).to_ScheduleConstant().get()
+    """A copy of `schedule` with every value below `t_min` raised to it.
+
+    Only constant and ruleset schedules reach here (`schedule_values` reads no
+    other kind). Every cast goes through `opt`: an empty crash-family optional
+    SEGFAULTS on a bare `.get()` (D-79)."""
+    from btap._compat import opt
+    constant = opt(schedule.to_ScheduleConstant())
+    if constant is not None:
+        copy = opt(constant.clone(model).to_ScheduleConstant())
+        if copy is None:
+            raise RuntimeError(f'could not copy schedule {schedule.nameString()!r}')
         copy.setValue(max(copy.value(), t_min))
     else:
-        copy = schedule.to_ScheduleRuleset().get().clone(model).to_ScheduleRuleset().get()
+        ruleset = opt(schedule.to_ScheduleRuleset())
+        copy = opt(ruleset.clone(model).to_ScheduleRuleset()) if ruleset is not None else None
+        if copy is None:
+            raise RuntimeError(
+                f'schedule {schedule.nameString()!r} is neither constant nor ruleset')
         for day in _day_schedules(copy):
             for time, value in zip(day.times(), day.values()):
                 if value < t_min:
