@@ -100,6 +100,11 @@ class TestPlantPairSizingStatus(unittest.TestCase):
         }
         moved = [f"{field} ({path.name})" for field, path in inputs.items()
                  if self.produced_by.get(field) != _sha256(path)]
+        # The SOURCES that decide a build (#273 review): a builder edit moves
+        # what every pair builds without moving any data file above.
+        if self.produced_by.get("sources_sha256") != self.script.sources_digest():
+            moved.append("sources_sha256 (the build's source trees: "
+                         + ", ".join(self.script.SOURCE_TREES) + ", ...)")
         # A STALE verdict WARNS, it does not fail (phylroy, 2026-11-29): a
         # catalogue or plant-template edit must not turn every lane red until
         # someone with HBIX credentials re-runs a remote sweep. What FAILS is
@@ -110,7 +115,8 @@ class TestPlantPairSizingStatus(unittest.TestCase):
                 "different inputs (" + ", ".join(moved) + "). Its verdicts "
                 "describe the old inputs, not these.\n" + REMEDY), stacklevel=2)
         self.assertTrue(all(isinstance(self.produced_by.get(f), str)
-                            and len(self.produced_by[f]) == 64 for f in inputs),
+                            and len(self.produced_by[f]) == 64
+                            for f in (*inputs, "sources_sha256")),
                         "every input digest must be recorded")
 
     def test_it_was_sealed_from_a_CLEAN_tree_by_the_remote_sizing_sweep(self):
