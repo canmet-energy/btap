@@ -16,7 +16,7 @@ from __future__ import annotations
 import openstudio
 
 from btap.modeling.hvac import equipment_class, naming
-from btap.modeling.hvac.components import coils
+from btap.modeling.hvac.components import coils, schedules
 from btap.modeling.hvac.systems import baseboards
 from btap.modeling.hvac.systems.base_system import BaseSystem
 
@@ -62,10 +62,22 @@ class PSZ(BaseSystem):
         # rather than naming a heating coil — is still ACCEPTED as an alias so
         # out-of-tree configs keep working; internally it normalizes to 'DX' so the
         # build below is byte-for-byte the one the old catalog rows produced.
-        reference_hp = (config.get('heat_source') == 'ashp'
-                        or config.get('heating_coil_type') == 'DX')
-        heating_coil_type = 'DX' if reference_hp else config.get('heating_coil_type')
-        baseboard_type = config.get('baseboard_type')
+        # `heating: 'none'` / `cooling: 'none'` build the unit WITHOUT that
+        # service, for a caller whose zones must not have it (the codes layer's
+        # presence rule). No heating: no heating coil, supplemental coil or
+        # baseboard, so a heat-pump row degrades to a cooling-only DX unit. No
+        # cooling: no cooling coil, EXCEPT on a heat pump, whose DX heating coil
+        # cannot be hosted without its cooling coil; that coil is built
+        # always-off, so it delivers and consumes nothing.
+        heating_none = str(config.get('heating')) == 'none'
+        cooling_none = str(config.get('cooling')) == 'none'
+        reference_hp = ((config.get('heat_source') == 'ashp'
+                         or config.get('heating_coil_type') == 'DX')
+                        and not heating_none)
+        heating_coil_type = ('DX' if reference_hp
+                             else None if heating_none
+                             else config.get('heating_coil_type'))
+        baseboard_type = 'None' if heating_none else config.get('baseboard_type')
 
         # --- air handler ---
         air_loop = openstudio.model.AirLoopHVAC(model)
@@ -98,14 +110,18 @@ class PSZ(BaseSystem):
             supp_coil = coils.heating_coil(model, config.get('supp_htg_fuel', 'Electric'),
                                            always_on, hw_loop=hw_loop,
                                            performance_profile=self.performance_profile)
+            if cooling_none:
+                clg_coil.setAvailabilitySchedule(schedules.always_off(model))
         elif staged:
-            clg_coil = coils.dx_cooling_multi_speed(
+            clg_coil = None if cooling_none else coils.dx_cooling_multi_speed(
                 model, always_on,
                 performance_profile=self.performance_profile)
             # D-49: electric resistance is not a furnace — 8.4.4.9.(7) staging does
             # not reach it, so an electric-heat staged PSZ pairs the multispeed DX
             # cooling coil with a plain single-stage electric coil.
-            if heating_coil_type in ('Gas', 'NaturalGas'):
+            if heating_none:
+                htg_coil = None
+            elif heating_coil_type in ('Gas', 'NaturalGas'):
                 htg_coil = coils.gas_heating_multi_stage(model, always_on)
             else:
                 htg_coil = coils.heating_coil(model, heating_coil_type, always_on,
@@ -113,12 +129,12 @@ class PSZ(BaseSystem):
                                               performance_profile=self.performance_profile)
             supp_coil = None
         else:
-            clg_coil = coils.dx_cooling_single_speed(
+            clg_coil = None if cooling_none else coils.dx_cooling_single_speed(
                 model, always_on,
                 performance_profile=self.performance_profile)
-            htg_coil = coils.heating_coil(model, heating_coil_type, always_on,
-                                          hw_loop=hw_loop,
-                                          performance_profile=self.performance_profile)
+            htg_coil = None if heating_none else coils.heating_coil(
+                model, heating_coil_type, always_on, hw_loop=hw_loop,
+                performance_profile=self.performance_profile)
             supp_coil = None
 
         oa_system = self.build_oa_system(model)
@@ -145,8 +161,10 @@ class PSZ(BaseSystem):
             fan.addToNode(supply_inlet_node)
             if supp_coil is not None:
                 supp_coil.addToNode(supply_inlet_node)
-            htg_coil.addToNode(supply_inlet_node)
-            clg_coil.addToNode(supply_inlet_node)
+            if htg_coil is not None:
+                htg_coil.addToNode(supply_inlet_node)
+            if clg_coil is not None:
+                clg_coil.addToNode(supply_inlet_node)
         # #217: attach through BaseSystem so energy recovery reaches
         # the OA nodes, which only exist once attached.
         self.attach_oa_system(model, oa_system, supply_inlet_node)
@@ -207,8 +225,8 @@ class PSZ(BaseSystem):
         # No reheat terminal: the central coil is these zones' air-side heat.
         self.match_central_heating_to_zones(air_loop, zones)
 
-        htg_part = heating_coil_type
-        clg_part = 'dx'
+        htg_part = 'none' if heating_none else heating_coil_type
+        clg_part = 'none' if cooling_none else 'dx'
         if reference_hp:
             clg_part = 'ashp'
             supp = self.config.get('supp_htg_fuel', 'Electric')
@@ -266,8 +284,10 @@ class PSZ(BaseSystem):
         # cycling, or strictly positive).
         unitary.setAvailabilitySchedule(air_loop.availabilitySchedule())
         unitary.setSupplyAirFanOperatingModeSchedule(always_on)
-        unitary.setCoolingCoil(clg_coil)
-        unitary.setHeatingCoil(htg_coil)
+        if clg_coil is not None:
+            unitary.setCoolingCoil(clg_coil)
+        if htg_coil is not None:
+            unitary.setHeatingCoil(htg_coil)
         if self.sizing.get('setpoint_manager_single_zone_reheat_supply_temp_max') is not None:
             unitary.setMaximumSupplyAirTemperature(
                 self.sizing['setpoint_manager_single_zone_reheat_supply_temp_max'])

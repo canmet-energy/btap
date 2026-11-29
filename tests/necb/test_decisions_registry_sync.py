@@ -70,7 +70,7 @@ MIGRATED_IDS = (
     "D-102",
 )
 NATIVE_STRUCTURED_IDS = (
-    "D-104", "D-105", "D-106", "D-107", "D-108", "D-110", "D-111", "D-114",
+    "D-104", "D-105", "D-106", "D-107", "D-108", "D-110", "D-111", "D-114", "D-115",
 )
 STRUCTURED_IDS = MIGRATED_IDS + NATIVE_STRUCTURED_IDS
 #: Phase D decisions moved from `unverified` to the structured form; the other
@@ -166,6 +166,7 @@ STRUCTURED_RUNTIME_SHA256 = {
     "D-110": "67257ada64cd302ff528b4aa71414d644ea7364cee7e700f8a49a6cc8046b2bc",
     "D-111": "3549112359121d9db0a25dd715e3d762224309e762cc12db17228f308e08ca3c",
     "D-114": "227282decc2329f38422cf09dfe98464e3e095a306b96a8cf59e3e2552936845",
+    "D-115": "8fd9524aded240ef176d1cba9f21fe0fc59fdaa656a89727476095911d486a6f",
 }
 #: Each structured decision's requirement keys in AUTHORED order, as the
 #: sources record them. Phase C's 23 had them in legacy front matter; Phase
@@ -355,6 +356,7 @@ STRUCTURED_KEYS = {
         "purchased_cooling_on_dx_reference",
         "purchased_energy_in_copied_block",
     ),
+    "D-115": ("reference_heating_cooling_presence",),
 }
 #: Each structured requirement as the sources record it: its label, then its
 #: NECB 2020 and NECB 2025 citations in authored order. A requirement the
@@ -366,6 +368,11 @@ STRUCTURED_KEYS = {
 #: provision grammar would otherwise refuse as an alias. A key shared by
 #: several decisions appears once: it is one requirement.
 STRUCTURED_REQUIREMENTS = {
+    "reference_heating_cooling_presence": (
+        "Presence or absence of heating and cooling in each reference thermal block",
+        ("8.4.4.1.(5)",),
+        ("8.4.5.1.(5)",),
+    ),
     "purchased_energy_in_copied_block": (
         "Purchased energy serving a residential block the reference copies from the proposed",
         ("8.4.4.6.(1)", "8.4.4.6.(2)", "Table 8.4.4.7.-A", "8.4.4.9.(1)",
@@ -1719,10 +1726,12 @@ class TestTheCommittedProvisionView(unittest.TestCase):
     #: System 4 twins' retirement, also `not_applicable`) from 37 to 38.
     #: D-114 (purchased energy in a copied block / on a DX reference) is native
     #: structured: two requirements, each governing both editions.
-    STRUCTURED, ESTABLISHED, HELD, INCLUDED, OMITTED = 73, 0, 3, 76, 38
-    SOURCE_ROWS = 250
-    GOVERNING_ROWS = 249
-    REQUIREMENTS = 133
+    #: D-115 (8.4.x.1.(5) presence, every reference system) adds one
+    #: requirement governing both editions.
+    STRUCTURED, ESTABLISHED, HELD, INCLUDED, OMITTED = 74, 0, 3, 77, 38
+    SOURCE_ROWS = 252
+    GOVERNING_ROWS = 251
+    REQUIREMENTS = 134
 
     @classmethod
     def setUpClass(cls):

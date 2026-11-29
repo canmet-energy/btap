@@ -72,12 +72,18 @@ class VAVReheat(BaseSystem):
         (packaged VAV — the CBECS PVAV pattern: two-speed DX cooling, no chiller
         plant).
         """
+        # `heating: 'none'` builds no central heating coil, no baseboards and
+        # NO-REHEAT terminals; `cooling: 'none'` builds no cooling coil and needs
+        # no chilled-water loop. For a caller whose zones must not have that
+        # service (the codes layer's presence rule).
+        self.heating_none = str(self.config.get('heating')) == 'none'
+        self.cooling_none = str(self.config.get('cooling')) == 'none'
         dx_cooling = self.config.get('cooling_type', 'chilled_water') == 'dx'
-        if chw_loop is None and not dx_cooling:
+        if chw_loop is None and not dx_cooling and not self.cooling_none:
             raise ValueError('VAVReheat requires a chilled water loop (needs_chiller)')
 
-        heating_coil_type = self.config.get('heating_coil_type')
-        baseboard_type = self.config.get('baseboard_type')
+        heating_coil_type = None if self.heating_none else self.config.get('heating_coil_type')
+        baseboard_type = 'None' if self.heating_none else self.config.get('baseboard_type')
         air_loops = []
 
         for group in self._zone_groups(model, zones):
@@ -180,10 +186,12 @@ class VAVReheat(BaseSystem):
         return_fan = openstudio.model.FanVariableVolume(model, always_on)
         return_fan.setName('Sys6 Return Fan')   # for host fan rules
 
-        htg_coil = coils.heating_coil(
+        htg_coil = None if self.heating_none else coils.heating_coil(
             model, heating_coil_type, always_on, hw_loop=hw_loop,
             performance_profile=self.performance_profile)
-        if self.config.get('cooling_type', 'chilled_water') == 'dx':
+        if self.cooling_none:
+            clg_coil = None
+        elif self.config.get('cooling_type', 'chilled_water') == 'dx':
             clg_coil = openstudio.model.CoilCoolingDXTwoSpeed(model)
             clg_coil.setName('CoilCoolingDXTwoSpeed_PVAV')
         else:
@@ -194,8 +202,10 @@ class VAVReheat(BaseSystem):
 
         supply_inlet_node = air_loop.supplyInletNode()
         supply_fan.addToNode(supply_inlet_node)
-        htg_coil.addToNode(supply_inlet_node)
-        clg_coil.addToNode(supply_inlet_node)
+        if htg_coil is not None:
+            htg_coil.addToNode(supply_inlet_node)
+        if clg_coil is not None:
+            clg_coil.addToNode(supply_inlet_node)
         # #217: through BaseSystem now, so the nine other OA-bearing families
         # get the same recovery path. The name is passed explicitly because
         # this family qualifies it with the zone group, which the shared
@@ -216,6 +226,16 @@ class VAVReheat(BaseSystem):
             self.apply_zone_sizing(zone)
             baseboards.add(model, zone, baseboard_type, hw_loop=hw_loop)
 
+            if self.heating_none:
+                # No reheat: a VAV box without a coil. The NECB minimum-flow
+                # setting still applies; the reheat-only fields do not.
+                terminal = openstudio.model.AirTerminalSingleDuctVAVNoReheat(
+                    model, always_on)
+                air_loop.addBranchForZone(zone, terminal.to_StraightComponent())
+                if sizing.get('zone_vav_min_flow_factor_per_floor_area') is not None:
+                    terminal.setFixedMinimumAirFlowRate(
+                        sizing['zone_vav_min_flow_factor_per_floor_area'] * zone.floorArea())
+                continue
             reheat_coil = coils.heating_coil(model, heating_coil_type, always_on,
                                              hw_loop=hw_loop,
                                              performance_profile=self.performance_profile)
@@ -265,8 +285,9 @@ class VAVReheat(BaseSystem):
                      sys_oa='mixed',
                      parts={
                          'sys_hr': heat_recovery,
-                         'sys_htg': heating_coil_type,
-                         'sys_clg': ('dx'
+                         'sys_htg': 'none' if self.heating_none else heating_coil_type,
+                         'sys_clg': ('none' if self.cooling_none
+                                     else 'dx'
                                      if self.config.get('cooling_type', 'chilled_water') == 'dx'
                                      else 'Chilled Water'),
                          'sys_sf': 'vv',

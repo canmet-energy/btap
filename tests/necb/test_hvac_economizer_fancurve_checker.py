@@ -24,7 +24,9 @@ class TestEconomizerFancurveChecker(unittest.TestCase):
 
     def reference_for(self, system_zone_type, storeys=1, code='necb2020'):
         model = load_fixture()
-        modeling.build_system(model, 'Baseboard gas boiler', sorted_zones(model))
+        # D-115: a heated-AND-cooled proposed, so the reference cools and
+        # carries the economizers these tests are about.
+        modeling.build_system(model, 'psz-gas-hwbb-gasboiler', sorted_zones(model))
         audit = AuditLog()
         result = hvac.reference_hvac(
             model, code=code,

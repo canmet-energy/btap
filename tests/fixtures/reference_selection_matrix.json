@@ -29512,35 +29512,35 @@
       {
         "system": 3,
         "action": "build",
-        "energy_type": "electric",
+        "energy_type": null,
         "catalog": "psz-elec-elecbb",
         "blocks": 1
       },
       {
         "system": 3,
         "action": "build",
-        "energy_type": "electric",
+        "energy_type": null,
         "catalog": "psz-elec-elecbb",
         "blocks": 1
       },
       {
         "system": 3,
         "action": "build",
-        "energy_type": "electric",
+        "energy_type": null,
         "catalog": "psz-elec-elecbb",
         "blocks": 1
       },
       {
         "system": 3,
         "action": "build",
-        "energy_type": "electric",
+        "energy_type": null,
         "catalog": "psz-elec-elecbb",
         "blocks": 1
       },
       {
         "system": 3,
         "action": "build",
-        "energy_type": "electric",
+        "energy_type": null,
         "catalog": "psz-elec-elecbb",
         "blocks": 1
       }
@@ -29549,35 +29549,35 @@
       {
         "system": 6,
         "action": "build",
-        "energy_type": "electric",
+        "energy_type": null,
         "catalog": "vav-elec-elecbb-scrollchiller",
         "blocks": 1
       },
       {
         "system": 6,
         "action": "build",
-        "energy_type": "electric",
+        "energy_type": null,
         "catalog": "vav-elec-elecbb-scrollchiller",
         "blocks": 1
       },
       {
         "system": 6,
         "action": "build",
-        "energy_type": "electric",
+        "energy_type": null,
         "catalog": "vav-elec-elecbb-scrollchiller",
         "blocks": 1
       },
       {
         "system": 6,
         "action": "build",
-        "energy_type": "electric",
+        "energy_type": null,
         "catalog": "vav-elec-elecbb-scrollchiller",
         "blocks": 1
       },
       {
         "system": 6,
         "action": "build",
-        "energy_type": "electric",
+        "energy_type": null,
         "catalog": "vav-elec-elecbb-scrollchiller",
         "blocks": 1
       }
@@ -29586,35 +29586,35 @@
       {
         "system": 1,
         "action": "through_the_wall",
-        "energy_type": "electric",
+        "energy_type": null,
         "catalog": "mau-ptac-elec-elecbb",
         "blocks": 1
       },
       {
         "system": 1,
         "action": "through_the_wall",
-        "energy_type": "electric",
+        "energy_type": null,
         "catalog": "mau-ptac-elec-elecbb",
         "blocks": 1
       },
       {
         "system": 1,
         "action": "through_the_wall",
-        "energy_type": "electric",
+        "energy_type": null,
         "catalog": "mau-ptac-elec-elecbb",
         "blocks": 1
       },
       {
         "system": 1,
         "action": "through_the_wall",
-        "energy_type": "electric",
+        "energy_type": null,
         "catalog": "mau-ptac-elec-elecbb",
         "blocks": 1
       },
       {
         "system": 1,
         "action": "through_the_wall",
-        "energy_type": "electric",
+        "energy_type": null,
         "catalog": "mau-ptac-elec-elecbb",
         "blocks": 1
       }
@@ -29623,35 +29623,35 @@
       {
         "system": 1,
         "action": "build",
-        "energy_type": "electric",
+        "energy_type": null,
         "catalog": "mau-ptac-elec-elecbb",
         "blocks": 1
       },
       {
         "system": 1,
         "action": "build",
-        "energy_type": "electric",
+        "energy_type": null,
         "catalog": "mau-ptac-elec-elecbb",
         "blocks": 1
       },
       {
         "system": 1,
         "action": "build",
-        "energy_type": "electric",
+        "energy_type": null,
         "catalog": "mau-ptac-elec-elecbb",
         "blocks": 1
       },
       {
         "system": 1,
         "action": "build",
-        "energy_type": "electric",
+        "energy_type": null,
         "catalog": "mau-ptac-elec-elecbb",
         "blocks": 1
       },
       {
         "system": 1,
         "action": "build",
-        "energy_type": "electric",
+        "energy_type": null,
         "catalog": "mau-ptac-elec-elecbb",
         "blocks": 1
       }
@@ -29722,35 +29722,35 @@
       {
         "system": 3,
         "action": "build",
-        "energy_type": "electric",
+        "energy_type": null,
         "catalog": "psz-elec-elecbb",
         "blocks": 1
       },
       {
         "system": 3,
         "action": "build",
-        "energy_type": "electric",
+        "energy_type": null,
         "catalog": "psz-elec-elecbb",
         "blocks": 1
       },
       {
         "system": 3,
         "action": "build",
-        "energy_type": "electric",
+        "energy_type": null,
         "catalog": "psz-elec-elecbb",
         "blocks": 1
       },
       {
         "system": 3,
         "action": "build",
-        "energy_type": "electric",
+        "energy_type": null,
         "catalog": "psz-elec-elecbb",
         "blocks": 1
       },
       {
         "system": 3,
         "action": "build",
-        "energy_type": "electric",
+        "energy_type": null,
         "catalog": "psz-elec-elecbb",
         "blocks": 1
       }
@@ -29759,35 +29759,35 @@
       {
         "system": 6,
         "action": "build",
-        "energy_type": "electric",
+        "energy_type": null,
         "catalog": "vav-elec-elecbb-scrollchiller",
         "blocks": 1
       },
       {
         "system": 6,
         "action": "build",
-        "energy_type": "electric",
+        "energy_type": null,
         "catalog": "vav-elec-elecbb-scrollchiller",
         "blocks": 1
       },
       {
         "system": 6,
         "action": "build",
-        "energy_type": "electric",
+        "energy_type": null,
         "catalog": "vav-elec-elecbb-scrollchiller",
         "blocks": 1
       },
       {
         "system": 6,
         "action": "build",
-        "energy_type": "electric",
+        "energy_type": null,
         "catalog": "vav-elec-elecbb-scrollchiller",
         "blocks": 1
       },
       {
         "system": 6,
         "action": "build",
-        "energy_type": "electric",
+        "energy_type": null,
         "catalog": "vav-elec-elecbb-scrollchiller",
         "blocks": 1
       }
@@ -29796,35 +29796,35 @@
       {
         "system": 1,
         "action": "through_the_wall",
-        "energy_type": "electric",
+        "energy_type": null,
         "catalog": "mau-ptac-elec-elecbb",
         "blocks": 1
       },
       {
         "system": 1,
         "action": "through_the_wall",
-        "energy_type": "electric",
+        "energy_type": null,
         "catalog": "mau-ptac-elec-elecbb",
         "blocks": 1
       },
       {
         "system": 1,
         "action": "through_the_wall",
-        "energy_type": "electric",
+        "energy_type": null,
         "catalog": "mau-ptac-elec-elecbb",
         "blocks": 1
       },
       {
         "system": 1,
         "action": "through_the_wall",
-        "energy_type": "electric",
+        "energy_type": null,
         "catalog": "mau-ptac-elec-elecbb",
         "blocks": 1
       },
       {
         "system": 1,
         "action": "through_the_wall",
-        "energy_type": "electric",
+        "energy_type": null,
         "catalog": "mau-ptac-elec-elecbb",
         "blocks": 1
       }
@@ -29833,35 +29833,35 @@
       {
         "system": 1,
         "action": "build",
-        "energy_type": "electric",
+        "energy_type": null,
         "catalog": "mau-ptac-elec-elecbb",
         "blocks": 1
       },
       {
         "system": 1,
         "action": "build",
-        "energy_type": "electric",
+        "energy_type": null,
         "catalog": "mau-ptac-elec-elecbb",
         "blocks": 1
       },
       {
         "system": 1,
         "action": "build",
-        "energy_type": "electric",
+        "energy_type": null,
         "catalog": "mau-ptac-elec-elecbb",
         "blocks": 1
       },
       {
         "system": 1,
         "action": "build",
-        "energy_type": "electric",
+        "energy_type": null,
         "catalog": "mau-ptac-elec-elecbb",
         "blocks": 1
       },
       {
         "system": 1,
         "action": "build",
-        "energy_type": "electric",
+        "energy_type": null,
         "catalog": "mau-ptac-elec-elecbb",
         "blocks": 1
       }
@@ -35612,35 +35612,35 @@
       {
         "system": 3,
         "action": "build",
-        "energy_type": "electric",
+        "energy_type": null,
         "catalog": "psz-elec-elecbb",
         "blocks": 1
       },
       {
         "system": 3,
         "action": "build",
-        "energy_type": "electric",
+        "energy_type": null,
         "catalog": "psz-elec-elecbb",
         "blocks": 1
       },
       {
         "system": 3,
         "action": "build",
-        "energy_type": "electric",
+        "energy_type": null,
         "catalog": "psz-elec-elecbb",
         "blocks": 1
       },
       {
         "system": 3,
         "action": "build",
-        "energy_type": "electric",
+        "energy_type": null,
         "catalog": "psz-elec-elecbb",
         "blocks": 1
       },
       {
         "system": 3,
         "action": "build",
-        "energy_type": "electric",
+        "energy_type": null,
         "catalog": "psz-elec-elecbb",
         "blocks": 1
       }
@@ -35649,35 +35649,35 @@
       {
         "system": 6,
         "action": "build",
-        "energy_type": "electric",
+        "energy_type": null,
         "catalog": "vav-elec-elecbb-scrollchiller",
         "blocks": 1
       },
       {
         "system": 6,
         "action": "build",
-        "energy_type": "electric",
+        "energy_type": null,
         "catalog": "vav-elec-elecbb-scrollchiller",
         "blocks": 1
       },
       {
         "system": 6,
         "action": "build",
-        "energy_type": "electric",
+        "energy_type": null,
         "catalog": "vav-elec-elecbb-scrollchiller",
         "blocks": 1
       },
       {
         "system": 6,
         "action": "build",
-        "energy_type": "electric",
+        "energy_type": null,
         "catalog": "vav-elec-elecbb-scrollchiller",
         "blocks": 1
       },
       {
         "system": 6,
         "action": "build",
-        "energy_type": "electric",
+        "energy_type": null,
         "catalog": "vav-elec-elecbb-scrollchiller",
         "blocks": 1
       }
@@ -35686,35 +35686,35 @@
       {
         "system": 1,
         "action": "through_the_wall",
-        "energy_type": "electric",
+        "energy_type": null,
         "catalog": "mau-ptac-elec-elecbb",
         "blocks": 1
       },
       {
         "system": 1,
         "action": "through_the_wall",
-        "energy_type": "electric",
+        "energy_type": null,
         "catalog": "mau-ptac-elec-elecbb",
         "blocks": 1
       },
       {
         "system": 1,
         "action": "through_the_wall",
-        "energy_type": "electric",
+        "energy_type": null,
         "catalog": "mau-ptac-elec-elecbb",
         "blocks": 1
       },
       {
         "system": 1,
         "action": "through_the_wall",
-        "energy_type": "electric",
+        "energy_type": null,
         "catalog": "mau-ptac-elec-elecbb",
         "blocks": 1
       },
       {
         "system": 1,
         "action": "through_the_wall",
-        "energy_type": "electric",
+        "energy_type": null,
         "catalog": "mau-ptac-elec-elecbb",
         "blocks": 1
       }
@@ -35723,35 +35723,35 @@
       {
         "system": 1,
         "action": "build",
-        "energy_type": "electric",
+        "energy_type": null,
         "catalog": "mau-ptac-elec-elecbb",
         "blocks": 1
       },
       {
         "system": 1,
         "action": "build",
-        "energy_type": "electric",
+        "energy_type": null,
         "catalog": "mau-ptac-elec-elecbb",
         "blocks": 1
       },
       {
         "system": 1,
         "action": "build",
-        "energy_type": "electric",
+        "energy_type": null,
         "catalog": "mau-ptac-elec-elecbb",
         "blocks": 1
       },
       {
         "system": 1,
         "action": "build",
-        "energy_type": "electric",
+        "energy_type": null,
         "catalog": "mau-ptac-elec-elecbb",
         "blocks": 1
       },
       {
         "system": 1,
         "action": "build",
-        "energy_type": "electric",
+        "energy_type": null,
         "catalog": "mau-ptac-elec-elecbb",
         "blocks": 1
       }
@@ -35774,35 +35774,35 @@
       {
         "system": 3,
         "action": "build",
-        "energy_type": "electric",
+        "energy_type": null,
         "catalog": "psz-elec-elecbb",
         "blocks": 1
       },
       {
         "system": 3,
         "action": "build",
-        "energy_type": "electric",
+        "energy_type": null,
         "catalog": "psz-elec-elecbb",
         "blocks": 1
       },
       {
         "system": 3,
         "action": "build",
-        "energy_type": "electric",
+        "energy_type": null,
         "catalog": "psz-elec-elecbb",
         "blocks": 1
       },
       {
         "system": 3,
         "action": "build",
-        "energy_type": "electric",
+        "energy_type": null,
         "catalog": "psz-elec-elecbb",
         "blocks": 1
       },
       {
         "system": 3,
         "action": "build",
-        "energy_type": "electric",
+        "energy_type": null,
         "catalog": "psz-elec-elecbb",
         "blocks": 1
       }
@@ -35811,35 +35811,35 @@
       {
         "system": 6,
         "action": "build",
-        "energy_type": "electric",
+        "energy_type": null,
         "catalog": "vav-elec-elecbb-scrollchiller",
         "blocks": 1
       },
       {
         "system": 6,
         "action": "build",
-        "energy_type": "electric",
+        "energy_type": null,
         "catalog": "vav-elec-elecbb-scrollchiller",
         "blocks": 1
       },
       {
         "system": 6,
         "action": "build",
-        "energy_type": "electric",
+        "energy_type": null,
         "catalog": "vav-elec-elecbb-scrollchiller",
         "blocks": 1
       },
       {
         "system": 6,
         "action": "build",
-        "energy_type": "electric",
+        "energy_type": null,
         "catalog": "vav-elec-elecbb-scrollchiller",
         "blocks": 1
       },
       {
         "system": 6,
         "action": "build",
-        "energy_type": "electric",
+        "energy_type": null,
         "catalog": "vav-elec-elecbb-scrollchiller",
         "blocks": 1
       }
@@ -35848,35 +35848,35 @@
       {
         "system": 1,
         "action": "through_the_wall",
-        "energy_type": "electric",
+        "energy_type": null,
         "catalog": "mau-ptac-elec-elecbb",
         "blocks": 1
       },
       {
         "system": 1,
         "action": "through_the_wall",
-        "energy_type": "electric",
+        "energy_type": null,
         "catalog": "mau-ptac-elec-elecbb",
         "blocks": 1
       },
       {
         "system": 1,
         "action": "through_the_wall",
-        "energy_type": "electric",
+        "energy_type": null,
         "catalog": "mau-ptac-elec-elecbb",
         "blocks": 1
       },
       {
         "system": 1,
         "action": "through_the_wall",
-        "energy_type": "electric",
+        "energy_type": null,
         "catalog": "mau-ptac-elec-elecbb",
         "blocks": 1
       },
       {
         "system": 1,
         "action": "through_the_wall",
-        "energy_type": "electric",
+        "energy_type": null,
         "catalog": "mau-ptac-elec-elecbb",
         "blocks": 1
       }
@@ -35885,35 +35885,35 @@
       {
         "system": 1,
         "action": "build",
-        "energy_type": "electric",
+        "energy_type": null,
         "catalog": "mau-ptac-elec-elecbb",
         "blocks": 1
       },
       {
         "system": 1,
         "action": "build",
-        "energy_type": "electric",
+        "energy_type": null,
         "catalog": "mau-ptac-elec-elecbb",
         "blocks": 1
       },
       {
         "system": 1,
         "action": "build",
-        "energy_type": "electric",
+        "energy_type": null,
         "catalog": "mau-ptac-elec-elecbb",
         "blocks": 1
       },
       {
         "system": 1,
         "action": "build",
-        "energy_type": "electric",
+        "energy_type": null,
         "catalog": "mau-ptac-elec-elecbb",
         "blocks": 1
       },
       {
         "system": 1,
         "action": "build",
-        "energy_type": "electric",
+        "energy_type": null,
         "catalog": "mau-ptac-elec-elecbb",
         "blocks": 1
       }

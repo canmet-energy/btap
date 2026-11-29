@@ -78,7 +78,20 @@ class TestNecbMurbDwellingReference(unittest.TestCase):
         self.assertEqual([1], sorted({a.reference_system for a in result.assignments}))
         self.assertEqual(['build'], sorted({a.action for a in result.assignments}))
         ptacs = list(result.model.getZoneHVACPackagedTerminalAirConditioners())
-        self.assertEqual(5, len(ptacs), 'System 1 = MAU + PTAC per zone')
+        # D-115: the proposed is heated ONLY, so its System 1 reference has no
+        # cooling, and the PTACs (System 1's cooling) are not built.
+        self.assertEqual(0, len(ptacs), 'heated-only System 1 = MAU, no PTAC')
+
+        # The PTAC fan spec is checked on a COOLED dwelling: a VAV proposed is
+        # not on Table -A's identity list, so the reference is the
+        # through-the-wall System 1, whose PTACs cool.
+        model = self.tag_fixture_as_dwelling(load_fixture())
+        modeling.build_system(model, 'vav-hw-hwbb-gasboiler-scrollchiller', sorted_zones(model))
+        audit = AuditLog()
+        result = hvac.reference_hvac(model, code='necb2020', audit=audit)
+        self.assertEqual([1], sorted({a.reference_system for a in result.assignments}))
+        ptacs = list(result.model.getZoneHVACPackagedTerminalAirConditioners())
+        self.assertEqual(5, len(ptacs), 'through-the-wall System 1 = MAU + PTAC per zone')
         for ptac in ptacs:
             fan = ptac.supplyAirFan().to_FanOnOff()
             self.assertTrue(fan.is_initialized())

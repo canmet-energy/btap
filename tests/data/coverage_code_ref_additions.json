@@ -70,6 +70,12 @@
    "uses": 2,
    "authority": "D-32 (Sol, phylroy-approved method-neutral correction, 2026-10-23)",
    "reason": "Both editions' 3.2.3.3 coverage rows now name the phase-2b call site that measures the exposed perimeter before either model changes, gates only method-neutral input defects, applies symmetric Kiva where supported, and hands the same measurements to the reference equivalent-UA applier."
+  },
+  {
+   "ref": "src/btap/codes/necb/hvac/reference.py#_apply_presence",
+   "uses": 2,
+   "authority": "D-115 (phylroy, 2026-11-29, #278)",
+   "reason": "Both editions' 8.4.x.1 basis rows now name the selector step that applies sentence (5), presence or absence of heating and cooling per thermal block, to every reference system."
   }
  ]
 }

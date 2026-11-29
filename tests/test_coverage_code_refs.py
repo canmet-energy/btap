@@ -102,7 +102,10 @@ def test_manifest_inventory_and_every_code_ref_resolves():
 
     refs = code_refs(manifests)
     assert len(refs) > 60
-    assert len(refs) == 327
+    #
+    # 327 -> 329 under D-115: both editions' 8.4.x.1 rows gained
+    # `reference.py#_apply_presence`, where sentence (5) is applied.
+    assert len(refs) == 329
     assert all(not re.match(r"^btap-[^/]+/lib/", ref) for ref in refs)
 
     for manifest, articles in manifests:

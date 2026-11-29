@@ -27,7 +27,9 @@ MODERN_ROWS = (
 
 # One manually selected row from each distinct four-scenario D-58 assignment
 # signature. The five modern rows lead the two signatures they inhabit; seven
-# legacy representatives complete the nine-signature set.
+# legacy representatives complete the nine-signature set. D-115 made the
+# unheated rows (evap, crah-acscrollchiller) a tenth: they elect no heating
+# energy type, so their records' energy_type is null.
 SIGNATURE_REPRESENTATIVES = (
     'vav-hw-hwbb-erv-gasboiler-scrollchiller',
     'psz-gas-hwbb-gasboiler',
@@ -38,6 +40,7 @@ SIGNATURE_REPRESENTATIVES = (
     'bb-hwbb-district',
     'bb-elecbb',
     'zone-erv',
+    'evap',
 )
 
 # The EnergyPlus layer covers all five modern inputs plus one row from every

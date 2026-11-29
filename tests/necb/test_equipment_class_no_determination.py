@@ -431,6 +431,9 @@ class TestEveryRegisteredEditionHasARefusalCitation(unittest.TestCase):
             'purchased_energy_reference_not_established': {
                 'reason': 'purchased_energy_reference_not_established',
                 'district_objects': [['District Primary Loop', 'OS_DistrictCooling']]},
+            'presence_not_expressible': {
+                'reason': 'presence_not_expressible', 'blocks': ['Zone 1'],
+                'service': ['cooling'], 'reference_systems': ['5']},
             'absorption_chiller_reference_not_supported': {
                 'reason': 'absorption_chiller_reference_not_supported',
                 'plants': [{

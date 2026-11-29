@@ -3075,6 +3075,21 @@ _NO_DETERMINATION_CAUSES = {
         "necb2020": {"article": "8.4.4.6.(1)", "ruling": "D-114"},
         "necb2025": {"article": "8.4.5.6.(1)", "ruling": "D-114"},
     },
+    "presence_not_expressible": {
+        "reason": "reference system cannot omit a service the proposed lacks",
+        "what_would_fix_it": (
+            "BTAP needs a cooling-free realisation of the selected reference "
+            "fan-coil system (Table 8.4.x.7.-B System 2 or 5); the submitter "
+            "is not required to add cooling the building does not have"),
+        "warning": (
+            "NO DETERMINATION — a proposed thermal block has no cooling, and "
+            "{article_no} requires the reference block to have none either, but "
+            "the reference system selected for it cannot be built without its "
+            "chilled-water fan coils, so the building energy target is not "
+            "established"),
+        "necb2020": {"article": "8.4.4.1.(5)", "ruling": "D-115"},
+        "necb2025": {"article": "8.4.5.1.(5)", "ruling": "D-115"},
+    },
     "absorption_chiller_reference_not_supported": {
         "reason": "absorption-chiller reference target not established",
         "ahj": "AHJ-24",
@@ -3185,6 +3200,15 @@ def _refuse_determination(run, causes, code):
                 run.audit.warn("compliance", text + _DIAGNOSTIC_TAIL,
                                inputs=cause, article="8.4.4.6.(1)",
                                ruling="D-114", ahj="AHJ-29")
+        elif cause["reason"] == "presence_not_expressible":
+            if code == "necb2025":
+                run.audit.warn("compliance", text + _DIAGNOSTIC_TAIL,
+                               inputs=cause, article="8.4.5.1.(5)",
+                               ruling="D-115")
+            else:
+                run.audit.warn("compliance", text + _DIAGNOSTIC_TAIL,
+                               inputs=cause, article="8.4.4.1.(5)",
+                               ruling="D-115")
         elif cause["reason"] == "absorption_chiller_reference_not_supported":
             if code == "necb2025":
                 run.audit.warn("compliance", text + _DIAGNOSTIC_TAIL,

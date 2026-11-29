@@ -163,6 +163,7 @@ audit are drained and archived — see `docs/README.md`.
 - **D-112** — HVAC catalogue taxonomy: stable model ids, display names, legacy names as input _(process)_
 - **D-113** — Retire the eight NECB System 4 catalogue twins; System 4 is the System 3 row tagged sys_4 _(process)_
 - **D-114** — Purchased energy in a copied residential block is replaced by the Article 6 plant; a DX reference keeps its own cooling _(runtime)_
+- **D-115** — A reference block heats and cools only where the proposed block does (8.4.x.1.(5), every reference system) _(runtime)_
 
 <!-- TOC END -->
 
@@ -9176,3 +9177,92 @@ still take the air-cooled chiller.
   record only where a built block also represents that kind.
 - Ruling (2) is registered as AHJ-28 (`ruled`) and is cited on the DX
   selection record.
+
+<a id="d-115"></a>
+
+## D-115 — Presence of heating and cooling follows the proposed block, for every reference system
+
+phylroy (2026-11-29) on #278. The text, fetched from the codes MCP for both
+editions on 2026-11-29, is word-for-word the same in NECB 2020 8.4.4.1.(5)
+and NECB 2025 8.4.5.1.(5):
+
+> The presence or absence of heating and/or cooling systems in each
+> conditioned thermal block of the reference building shall be modeled as
+> being identical to those in the proposed building.
+
+### What the tool did
+
+It applied the sentence to System 5 only. D-39 builds System 5 cooling-only
+for an unheated block, honouring Table 8.4.x.7.-B's heating "None". Every
+other reference system was built with heating AND cooling, whatever the
+proposed block had. This was measured on the five-zone fixture, in
+necb2020:
+
+| proposed | reference | before | after |
+| --- | --- | --- | --- |
+| unheated (CRAH, evaporative cooler) | Systems 3, 4 and 6, and through-the-wall System 1 | electric heating coils and electric baseboards | no heating |
+| unheated | System 5 | cooling-only (D-39) | unchanged |
+| uncooled (baseboards, unit heaters, furnaces, heating-only air systems) | Systems 1, 3, 4 and 6 | DX cooling or a chiller plant | no cooling |
+| uncooled | Table 8.4.x.13 heat pump | active DX cooling | cooling section always-off |
+| uncooled | Systems 2 and 5 | chiller plant | no determination |
+| any | `copy_proposed` | the proposed's own presence | unchanged |
+
+Heating a block the proposed does not heat inflates the building energy
+target and flatters the proposed. It is non-conservative.
+
+### What is decided
+
+The sentence applies to every reference system, not only System 5. The
+selector records it on the assignment's configuration, through options the
+builders now accept:
+
+- **`heating: 'none'`** builds no central heating coil, supplemental coil,
+  reheat coil or baseboard, and `needs_boiler: False` builds no boiler.
+  - `psz` and `mau_ptac`: a heat-pump row becomes a cooling-only DX unit.
+  - `vav_reheat`: builds VAV terminals without reheat, keeping the NECB
+    minimum-flow setting.
+  - `fan_coils` already accepted the option (D-39).
+- **`cooling: 'none'`** builds no cooling coil, and `needs_chiller: False`
+  builds no chiller plant.
+  - `mau_ptac` builds no PTACs, whose only job in System 1 is cooling.
+- **An unheated block has no heating energy type.** Neither the
+  8.4.x.9.(4) election nor the 8.4.x.13.(2)(g) auxiliary election runs for
+  it. The selection record's `energy_type` is null, and the electric
+  catalogue variant is used because it carries no plant. The "no proposed
+  heating energy type detected — electric reference assumed" warning stays
+  only for a block that IS heated but whose energy type cannot be classified.
+
+**Placeholders that are already built always-off stay.** The PTAC's
+electric heating section and the cooling-only fan coil's heating coil
+(D-39) were always-off placeholders before this decision. The objects
+require them, and they deliver and use no energy. A reference heat pump
+(Table 8.4.x.13) for an uncooled block keeps its DX cooling coil
+always-off for the same reason: its DX heating coil is hosted with it.
+
+**Systems 2 and 5 cannot be uncooled.** They are fan coils on a chilled-water
+plant, and a four-pipe or two-pipe fan coil cannot be built without a
+chilled-water coil on a plant. An uncooled block assigned one of them is
+the no-determination cause `presence_not_expressible`. The run withholds
+its verdict (`compliant` null, exit 6), citing 8.4.x.1.(5), rather than
+comparing against a reference that cools.
+
+### Relationship to D-39
+
+D-39 stays. It settles System 5's specific tension, where Table -B says
+"None" while sentence (5) requires heating where the proposed heats; that
+tension is AHJ-11. This decision generalises sentence (5) to every other
+system. D-39's unheated System 5 branch keeps its own record, and this
+decision adds none there.
+
+### What moved
+
+- **The D-58 golden.** A record's `energy_type` becomes null where the
+  block is unheated: the `crah-acscrollchiller` and `evap` rows in every
+  scenario they build. It was hand-edited under this decision's authority,
+  only in that field; `system`, `action`, `catalog` and `blocks` are
+  unchanged.
+- **#265's plant-pair fixture** was re-enumerated and re-keyed. PP-19's
+  tool-basis "electric assumed" part is replaced by this decision's
+  code-basis part.
+- **Frozen scenarios** with an unheated or uncooled proposed block were
+  re-frozen, as listed in the change.

@@ -4615,6 +4615,41 @@
           ]
         }
       ]
+    },
+    {
+      "id": "D-115",
+      "title": "A reference block heats and cools only where the proposed block does (8.4.x.1.(5), every reference system)",
+      "kind": "runtime",
+      "editions": [
+        "necb2020",
+        "necb2025"
+      ],
+      "summary": "Decided: phylroy, 2026-11-29 (#278). 8.4.x.1.(5) makes the presence or absence of heating and of cooling in each conditioned thermal block of the reference identical to the proposed. The tool applied it to System 5 only (D-39) and built heating into every other reference for an unheated proposed block, and cooling into every reference for an uncooled one. It now builds every reference system without the service the proposed block lacks: no heating coil, supplemental coil, reheat, baseboard or boiler for an unheated block, and no cooling coil or chiller for an uncooled one. An unheated block also has no heating energy type to elect, so the 'electric reference assumed' warning no longer fires for it. Where a structural object needs a coil, the coil is built always-off: the PTAC and fan-coil heating sections, and a reference heat pump's cooling section. Systems 2 and 5 cannot be built without their chilled-water fan coils, so an uncooled block assigned one withholds the determination.",
+      "requirements": [
+        {
+          "id": "reference_heating_cooling_presence",
+          "label": "Presence or absence of heating and cooling in each reference thermal block",
+          "decided": "Every reference system is built without the heating or cooling the proposed block lacks; a system that cannot be built without cooling withholds the determination.",
+          "sources": [
+            {
+              "code": "necb",
+              "edition": "2020",
+              "role": "governing",
+              "references": [
+                "8.4.4.1.(5)"
+              ]
+            },
+            {
+              "code": "necb",
+              "edition": "2025",
+              "role": "governing",
+              "references": [
+                "8.4.5.1.(5)"
+              ]
+            }
+          ]
+        }
+      ]
     }
   ]
 }
