@@ -428,6 +428,9 @@ class TestEveryRegisteredEditionHasARefusalCitation(unittest.TestCase):
             'equipment_class_not_established': {
                 'reason': 'equipment_class_not_established',
                 'blocks': ['Zone 1'], 'action': 'copy_proposed'},
+            'purchased_energy_reference_not_established': {
+                'reason': 'purchased_energy_reference_not_established',
+                'district_objects': [['District Primary Loop', 'OS_DistrictCooling']]},
             'absorption_chiller_reference_not_supported': {
                 'reason': 'absorption_chiller_reference_not_supported',
                 'plants': [{

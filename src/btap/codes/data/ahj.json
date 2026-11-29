@@ -261,6 +261,15 @@
         "necb2020",
         "necb2025"
       ]
+    },
+    {
+      "id": "AHJ-29",
+      "title": "purchased energy behind a heat exchanger in a copied residential block",
+      "status": "tool-gap",
+      "editions": [
+        "necb2020",
+        "necb2025"
+      ]
     }
   ]
 }

@@ -1724,7 +1724,8 @@ def _reference_hvac(model, ruleset, building=None, audit=None, proposed_annual=N
         _apply_zone_dispatch(zones, assignment.reference_system, ruleset.id,
                              audit, priority_prescribed=prescribed)
 
-    _audit_purchased_equipment_left(reference, assignments, audit)
+    target_limitations = target_limitations + _audit_purchased_equipment_left(
+        reference, assignments, audit)
     _rebuild_humidification(reference, proposed_humidification, rules_data,
                             ruleset.id, audit)
     _purge_orphaned_ems(reference, audit)
@@ -1877,9 +1878,15 @@ def _audit_purchased_equipment_left(reference, assignments, audit):
     sweep finds it by the plant, whatever the selector saw. Built blocks need
     no sweep: their teardown removed their plants. Service water (8.4.x.6.(3),
     out of this scope) and heat-pump source loops are not purchased HVAC
-    supply and are not reported."""
+    supply and are not reported.
+
+    Returns the target limitations it found (#274, phylroy 2026-11-29: option
+    (a)). A reference that still buys district energy where D-114 says the
+    Article 6 plant represents it is not the reference the Code describes, so
+    the run withholds its determination rather than give a verdict the tool
+    knows rests on the wrong reference: the GroundFCfactorMethod precedent."""
     if not any(a.action == 'copy_proposed' for a in assignments):
-        return
+        return []
     left = plant_loops.district_objects_left(reference)
     if left:
         audit.warn(
@@ -1890,6 +1897,11 @@ def _audit_purchased_equipment_left(reference, assignments, audit):
             target=','.join(sorted({name for name, _ in left})),
             inputs={'district_objects': [list(item) for item in left]},
             ruling='D-114')
+        return [{
+            'reason': 'purchased_energy_reference_not_established',
+            'district_objects': [list(item) for item in left],
+        }]
+    return []
 
 
 def _built_purchased_kinds(assignments, purchased_class):
