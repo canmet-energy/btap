@@ -11,7 +11,7 @@
   "fixture": "5ZoneNoHVAC.osm",
   "epw": "CAN_ON_Toronto.Intl.AP.716240_CWEC2020.epw",
   "ddy": "CAN_ON_Toronto.Intl.AP.716240_CWEC2020.ddy",
-  "sources_sha256": "a427d7ac10541e767b7aec2e253dffd8be71e23e24c821c0eed5465cc6e872ae",
+  "sources_sha256": "f1168c772c41d58cfe0c8bf9510fb9b56f98352bfa9faa3ca7ade92253ab9028",
   "catalogue_sha256": "c0946630b19325e0d91053690c8b5dba4d704f6e111b35f16a246c6dd4948341",
   "plants_sha256": "993bb13bb711f858abd5db91b97110c01ac0d34a09f0fca4effc5de9a1a73a3a",
   "selection_sha256": "6b1af4c7ace6773152ab15aa747ce996ec14ac5bb783fb2c977e4acb7dfebc69",
@@ -20,9 +20,9 @@
   "ddy_sha256": "39a3a0bbcf759b36d2545d1348afa47f9bbbd74dce02f478cc68052634c75238",
   "withheld_skipped": 0,
   "withheld_reason": "withheld outcomes await adjudication (#267); they are not sized until they are supported",
-  "source_revision": "2fa047b151531d88a9c3cd337375a60e47427fd5",
+  "source_revision": "29d0489f7c15b3bee092b409416545ed87de6629",
   "source_dirty": false,
-  "generated_utc": "2026-11-29T12:36:52+00:00"
+  "generated_utc": "2026-11-29T14:47:20+00:00"
  },
  "pairs": [
   {
