@@ -14,6 +14,11 @@ D-113 later RETIRED eight duplicate rows (the NECB System 4 '-necbs4' twins).
 `system_retirements.json` keeps each verbatim with its positions, so these
 proofs first rebuild the pre-retirement catalogue and golden — byte-checked
 against the hashes recorded when they were retired — and then run unchanged.
+
+Later decisions may change a golden VALUE (D-115: `energy_type` on the unheated
+rows). Each such edit is recorded in `golden_readjudications.json` and reversed
+here before the proofs run, so they still reproduce their recorded bytes and
+any unrecorded change still fails them.
 """
 
 from __future__ import annotations
@@ -27,6 +32,8 @@ FIXTURES = Path(__file__).resolve().parents[1] / "fixtures"
 MIGRATION = json.loads((FIXTURES / "system_id_migration.json").read_text(encoding="utf-8"))
 MAPPING = MIGRATION["mapping"]
 RETIREMENTS = json.loads((FIXTURES / "system_retirements.json").read_text(encoding="utf-8"))
+READJUDICATIONS = json.loads(
+    (FIXTURES / "golden_readjudications.json").read_text(encoding="utf-8"))["edits"]
 #: Rows added AFTER the rename and the retirement; neither proof's "before"
 #: file contained them.
 ADDED = {a["id"] for a in json.loads(
@@ -65,6 +72,31 @@ def catalogue_before_retirement():
     return {**data, "systems": rows}
 
 
+def golden_before_readjudication(golden):
+    """The golden with every recorded value edit reversed, newest first. An
+    edited field must hold the recorded `to` value; anything else is an
+    unrecorded change and fails here rather than being reversed blindly."""
+    out = json.loads(json.dumps(golden))
+    for edit in reversed(READJUDICATIONS):
+        for row in out:
+            if row["id"] not in edit["rows"]:
+                continue
+            for key in SCENARIOS:
+                for assignment in row.get(key, []):
+                    if assignment[edit["field"]] != edit["to"]:
+                        raise AssertionError(
+                            f"{row['id']} {key}: {edit['field']} is "
+                            f"{assignment[edit['field']]!r}, not {edit['decision']}'s "
+                            f"{edit['to']!r}")
+                    assignment[edit["field"]] = edit["from"]
+    return out
+
+
+def committed_golden():
+    return golden_before_readjudication(
+        json.loads((FIXTURES / "reference_selection_matrix.json").read_text(encoding="utf-8")))
+
+
 def golden_before_retirement(golden):
     """The D-58 golden as it was before D-113: each retired row's record was
     its System 3 row's record under its own id."""
@@ -80,7 +112,7 @@ class TestTheRetirementIsLossless(unittest.TestCase):
     """D-113 removed only exact duplicates, and nothing else moved."""
 
     def test_the_rebuilt_files_are_the_pre_retirement_bytes(self):
-        golden = json.loads((FIXTURES / "reference_selection_matrix.json").read_text(encoding="utf-8"))
+        golden = committed_golden()
         self.assertEqual(RETIREMENTS["systems_json_before_sha256"], _sha(catalogue_before_retirement()))
         self.assertEqual(RETIREMENTS["d58_golden_before_sha256"], _sha(golden_before_retirement(golden)))
 
@@ -119,8 +151,7 @@ class TestTheGoldenRenameIsARelabelling(unittest.TestCase):
 
     @classmethod
     def setUpClass(cls):
-        cls.golden = golden_before_retirement(
-            json.loads((FIXTURES / "reference_selection_matrix.json").read_text(encoding="utf-8")))
+        cls.golden = golden_before_retirement(committed_golden())
 
     def test_the_mapping_is_a_bijection_over_the_catalogue(self):
         self.assertEqual(len(MAPPING), len(set(MAPPING.values())))

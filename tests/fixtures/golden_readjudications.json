@@ -1,0 +1,13 @@
+{
+  "_comment": "Value edits a decision authorised on the adjudicated D-58 golden (tests/fixtures/reference_selection_matrix.json), which D-79 forbids regenerating from Python. Each record names the decision, the rows, the one assignment field it changed, and the value before and after. tests/necb/test_reference_matrix_migration.py reverses them, newest first, before the D-112/D-113 byte-level proofs run, so those proofs still reproduce their recorded pre-edit bytes and nothing unrecorded can move.",
+  "edits": [
+    {
+      "decision": "D-115",
+      "rows": ["crah-acscrollchiller", "evap"],
+      "field": "energy_type",
+      "from": "electric",
+      "to": null,
+      "reason": "8.4.x.1.(5): these rows' proposed blocks are unheated, so the reference carries no heating and no heating energy type is elected. System, action, catalogue and blocks are unchanged."
+    }
+  ]
+}

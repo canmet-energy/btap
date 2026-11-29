@@ -179,14 +179,15 @@ FAMILY_CONFIG_KEYS = {
         'all_outdoor_air', 'cooling', 'equipment_class', 'heating', 'heating_type', 'per_zone',
         'reheat', 'sizing', 'ventilation'}) | _CENTRAL_ERV_KEYS,
     'mau_ptac': frozenset({
-        'baseboard_type', 'mau_heating_coil_type', 'ptac_heating_type',
+        'baseboard_type', 'cooling', 'heating', 'mau_heating_coil_type', 'ptac_heating_type',
         'reference_hp', 'sizing', 'supp_htg_fuel', 'sys_abbr'}) | _CENTRAL_ERV_KEYS,
     'psz': frozenset({
-        'all_outdoor_air', 'baseboard_type', 'heat_source', 'heating_coil_type', 'per_zone',
+        'all_outdoor_air', 'baseboard_type', 'cooling', 'heat_source', 'heating',
+        'heating_coil_type', 'per_zone',
         'sizing', 'staged_coils', 'supp_htg_fuel', 'sys_abbr'}) | _CENTRAL_ERV_KEYS,
     'unit_heaters': frozenset({'heating_type'}),
     'vav_reheat': frozenset({
-        'baseboard_type', 'cooling_type', 'heating_coil_type', 'sizing',
+        'baseboard_type', 'cooling', 'cooling_type', 'heating', 'heating_coil_type', 'sizing',
         'sys_abbr', 'terminal_type'}) | _CENTRAL_ERV_KEYS,
     'vrf': frozenset({'zone_ventilation'}),
     'wshp': frozenset({'boiler_fuel', 'heat_rejection', 'sizing', 'ventilation'}),

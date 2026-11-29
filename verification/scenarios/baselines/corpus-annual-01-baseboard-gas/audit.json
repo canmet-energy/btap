@@ -318,6 +318,23 @@
  {
   "step": "selection",
   "target": "Thermal Zone 1",
+  "action": "reference built WITHOUT cooling: the proposed block has no cooling, and its presence must be identical",
+  "inputs": {
+   "reference_system": 3,
+   "heated": true,
+   "cooled": false,
+   "absent": [
+    "cooling"
+   ]
+  },
+  "article": "8.4.4.1.(5)",
+  "ruling": "D-115",
+  "building": "reference building",
+  "level": "decision"
+ },
+ {
+  "step": "selection",
+  "target": "Thermal Zone 1",
   "action": "reference system selected",
   "inputs": {
    "category": "General Area",
@@ -329,6 +346,23 @@
   },
   "value": "System 3 -> 'psz-gas-hwbb-gasboiler'",
   "article": "8.4.4.7.(1)",
+  "building": "reference building",
+  "level": "decision"
+ },
+ {
+  "step": "selection",
+  "target": "Thermal Zone 2",
+  "action": "reference built WITHOUT cooling: the proposed block has no cooling, and its presence must be identical",
+  "inputs": {
+   "reference_system": 3,
+   "heated": true,
+   "cooled": false,
+   "absent": [
+    "cooling"
+   ]
+  },
+  "article": "8.4.4.1.(5)",
+  "ruling": "D-115",
   "building": "reference building",
   "level": "decision"
  },
@@ -352,6 +386,23 @@
  {
   "step": "selection",
   "target": "Thermal Zone 3",
+  "action": "reference built WITHOUT cooling: the proposed block has no cooling, and its presence must be identical",
+  "inputs": {
+   "reference_system": 3,
+   "heated": true,
+   "cooled": false,
+   "absent": [
+    "cooling"
+   ]
+  },
+  "article": "8.4.4.1.(5)",
+  "ruling": "D-115",
+  "building": "reference building",
+  "level": "decision"
+ },
+ {
+  "step": "selection",
+  "target": "Thermal Zone 3",
   "action": "reference system selected",
   "inputs": {
    "category": "General Area",
@@ -369,6 +420,23 @@
  {
   "step": "selection",
   "target": "Thermal Zone 4",
+  "action": "reference built WITHOUT cooling: the proposed block has no cooling, and its presence must be identical",
+  "inputs": {
+   "reference_system": 3,
+   "heated": true,
+   "cooled": false,
+   "absent": [
+    "cooling"
+   ]
+  },
+  "article": "8.4.4.1.(5)",
+  "ruling": "D-115",
+  "building": "reference building",
+  "level": "decision"
+ },
+ {
+  "step": "selection",
+  "target": "Thermal Zone 4",
   "action": "reference system selected",
   "inputs": {
    "category": "General Area",
@@ -380,6 +448,23 @@
   },
   "value": "System 3 -> 'psz-gas-hwbb-gasboiler'",
   "article": "8.4.4.7.(1)",
+  "building": "reference building",
+  "level": "decision"
+ },
+ {
+  "step": "selection",
+  "target": "Thermal Zone 5",
+  "action": "reference built WITHOUT cooling: the proposed block has no cooling, and its presence must be identical",
+  "inputs": {
+   "reference_system": 3,
+   "heated": true,
+   "cooled": false,
+   "absent": [
+    "cooling"
+   ]
+  },
+  "article": "8.4.4.1.(5)",
+  "ruling": "D-115",
   "building": "reference building",
   "level": "decision"
  },
@@ -436,15 +521,6 @@
   "action": "supply fan set to reference spec",
   "value": "640 Pa @ 40% combined fan-motor efficiency",
   "article": "8.4.4.18.(3)",
-  "building": "reference building",
-  "level": "decision"
- },
- {
-  "step": "build",
-  "target": "psz-gas-hwbb-gasboiler | Thermal Zone 1",
-  "action": "air economizer applied (5.2.2.8: up to 100% outdoor air, differential-enthalpy reversion)",
-  "article": "5.2.2.8.(1)",
-  "ruling": "D-20",
   "building": "reference building",
   "level": "decision"
  },
@@ -529,15 +605,6 @@
   "level": "decision"
  },
  {
-  "step": "build",
-  "target": "psz-gas-hwbb-gasboiler | Thermal Zone 2",
-  "action": "air economizer applied (5.2.2.8: up to 100% outdoor air, differential-enthalpy reversion)",
-  "article": "5.2.2.8.(1)",
-  "ruling": "D-20",
-  "building": "reference building",
-  "level": "decision"
- },
- {
   "step": "rules",
   "target": "psz-gas-hwbb-gasboiler | Thermal Zone 2",
   "action": "no demand-controlled ventilation on the proposed systems serving these thermal blocks \u2014 none modeled in the reference",
@@ -614,15 +681,6 @@
   "action": "supply fan set to reference spec",
   "value": "640 Pa @ 40% combined fan-motor efficiency",
   "article": "8.4.4.18.(3)",
-  "building": "reference building",
-  "level": "decision"
- },
- {
-  "step": "build",
-  "target": "psz-gas-hwbb-gasboiler | Thermal Zone 3",
-  "action": "air economizer applied (5.2.2.8: up to 100% outdoor air, differential-enthalpy reversion)",
-  "article": "5.2.2.8.(1)",
-  "ruling": "D-20",
   "building": "reference building",
   "level": "decision"
  },
@@ -707,15 +765,6 @@
   "level": "decision"
  },
  {
-  "step": "build",
-  "target": "psz-gas-hwbb-gasboiler | Thermal Zone 4",
-  "action": "air economizer applied (5.2.2.8: up to 100% outdoor air, differential-enthalpy reversion)",
-  "article": "5.2.2.8.(1)",
-  "ruling": "D-20",
-  "building": "reference building",
-  "level": "decision"
- },
- {
   "step": "rules",
   "target": "psz-gas-hwbb-gasboiler | Thermal Zone 4",
   "action": "no demand-controlled ventilation on the proposed systems serving these thermal blocks \u2014 none modeled in the reference",
@@ -792,15 +841,6 @@
   "action": "supply fan set to reference spec",
   "value": "640 Pa @ 40% combined fan-motor efficiency",
   "article": "8.4.4.18.(3)",
-  "building": "reference building",
-  "level": "decision"
- },
- {
-  "step": "build",
-  "target": "psz-gas-hwbb-gasboiler | Thermal Zone 5",
-  "action": "air economizer applied (5.2.2.8: up to 100% outdoor air, differential-enthalpy reversion)",
-  "article": "5.2.2.8.(1)",
-  "ruling": "D-20",
   "building": "reference building",
   "level": "decision"
  },
@@ -973,7 +1013,7 @@
    "boilers": 2,
    "chillers": 0,
    "dx_cooling": 0,
-   "dx_cooling_staged": 5,
+   "dx_cooling_staged": 0,
    "dx_heating": 0,
    "dx_heating_staged": 0,
    "gas_coils": 0,
@@ -984,12 +1024,13 @@
  },
  {
   "step": "coverage",
-  "action": "General \u2014 reference building basis (prescriptive components, all energy uses) \u2014 host scope: Whole-building modeling basis; the HVAC slice is governed by the articles below. Envelope/lighting/SHW conformance is composed by the umbrella from the sibling domain gems.",
+  "action": "General \u2014 reference building basis (prescriptive components, all energy uses) \u2014 host scope: Whole-building modeling basis; the HVAC slice is governed by the articles below. Envelope/lighting/SHW conformance is composed by the umbrella from the sibling domain gems. Sentence (8.4.4.1.(5)), presence or absence of heating and cooling per thermal block, IS applied by the HVAC slice for every reference system (D-115): an unheated proposed block's reference is built without heating and an uncooled one's without cooling; Systems 2 and 5, which cannot be built without cooling, withhold the determination for an uncooled block.",
   "inputs": {
    "status": "host_scope",
-   "decisions_citing": 0,
+   "decisions_citing": 5,
    "code": [
-    "src/btap/codes/compliance.py#_build_reference"
+    "src/btap/codes/compliance.py#_build_reference",
+    "src/btap/codes/necb/hvac/reference.py#_apply_presence"
    ]
   },
   "article": "8.4.4.1.",
@@ -2261,7 +2302,7 @@
   "action": "Reference building basis (envelope meets Section 3.2) \u2014 implemented: reference envelope meets prescriptive Section 3.2 (U-values at the building HDD; FDWR/SRR enforced via 8.4.4.3.(3) scaling)",
   "inputs": {
    "status": "implemented",
-   "decisions_citing": 2,
+   "decisions_citing": 7,
    "code": [
     "src/btap/codes/necb/envelope/reference.py#reference_envelope"
    ]
@@ -3125,23 +3166,6 @@
  },
  {
   "step": "efficiency",
-  "target": "CoilCoolingDXMultiSpeed_dx",
-  "action": "DX cooling modelled as 2 equal stages",
-  "inputs": {
-   "capacity_kw": 16.9,
-   "two_stage_max_kw": 66,
-   "stage_size_kw": 66,
-   "stages_required": 2,
-   "stages_before": 2
-  },
-  "value": "2 autosized stage(s), each sized to 50.0% increments of the total by the unitary flow ratios",
-  "article": "8.4.4.10.(8)",
-  "ruling": "D-46",
-  "building": "reference building",
-  "level": "decision"
- },
- {
-  "step": "efficiency",
   "target": "CoilHeatingGasMultiStage_gas",
   "action": "furnace modelled as 2 equal stages",
   "inputs": {
@@ -3153,23 +3177,6 @@
   },
   "value": "2 autosized stage(s), each sized to 50.0% increments of the total by the unitary flow ratios",
   "article": "8.4.4.9.(7)",
-  "ruling": "D-46",
-  "building": "reference building",
-  "level": "decision"
- },
- {
-  "step": "efficiency",
-  "target": "CoilCoolingDXMultiSpeed_dx 1",
-  "action": "DX cooling modelled as 2 equal stages",
-  "inputs": {
-   "capacity_kw": 7.2,
-   "two_stage_max_kw": 66,
-   "stage_size_kw": 66,
-   "stages_required": 2,
-   "stages_before": 2
-  },
-  "value": "2 autosized stage(s), each sized to 50.0% increments of the total by the unitary flow ratios",
-  "article": "8.4.4.10.(8)",
   "ruling": "D-46",
   "building": "reference building",
   "level": "decision"
@@ -3193,23 +3200,6 @@
  },
  {
   "step": "efficiency",
-  "target": "CoilCoolingDXMultiSpeed_dx 2",
-  "action": "DX cooling modelled as 2 equal stages",
-  "inputs": {
-   "capacity_kw": 20.1,
-   "two_stage_max_kw": 66,
-   "stage_size_kw": 66,
-   "stages_required": 2,
-   "stages_before": 2
-  },
-  "value": "2 autosized stage(s), each sized to 50.0% increments of the total by the unitary flow ratios",
-  "article": "8.4.4.10.(8)",
-  "ruling": "D-46",
-  "building": "reference building",
-  "level": "decision"
- },
- {
-  "step": "efficiency",
   "target": "CoilHeatingGasMultiStage_gas 2",
   "action": "furnace modelled as 2 equal stages",
   "inputs": {
@@ -3227,23 +3217,6 @@
  },
  {
   "step": "efficiency",
-  "target": "CoilCoolingDXMultiSpeed_dx 3",
-  "action": "DX cooling modelled as 2 equal stages",
-  "inputs": {
-   "capacity_kw": 7.4,
-   "two_stage_max_kw": 66,
-   "stage_size_kw": 66,
-   "stages_required": 2,
-   "stages_before": 2
-  },
-  "value": "2 autosized stage(s), each sized to 50.0% increments of the total by the unitary flow ratios",
-  "article": "8.4.4.10.(8)",
-  "ruling": "D-46",
-  "building": "reference building",
-  "level": "decision"
- },
- {
-  "step": "efficiency",
   "target": "CoilHeatingGasMultiStage_gas 3",
   "action": "furnace modelled as 2 equal stages",
   "inputs": {
@@ -3255,23 +3228,6 @@
   },
   "value": "2 autosized stage(s), each sized to 50.0% increments of the total by the unitary flow ratios",
   "article": "8.4.4.9.(7)",
-  "ruling": "D-46",
-  "building": "reference building",
-  "level": "decision"
- },
- {
-  "step": "efficiency",
-  "target": "CoilCoolingDXMultiSpeed_dx 4",
-  "action": "DX cooling modelled as 2 equal stages",
-  "inputs": {
-   "capacity_kw": 4.4,
-   "two_stage_max_kw": 66,
-   "stage_size_kw": 66,
-   "stages_required": 2,
-   "stages_before": 2
-  },
-  "value": "2 autosized stage(s), each sized to 50.0% increments of the total by the unitary flow ratios",
-  "article": "8.4.4.10.(8)",
   "ruling": "D-46",
   "building": "reference building",
   "level": "decision"
@@ -3306,138 +3262,6 @@
   "ruling": "D-46",
   "building": "reference building",
   "level": "info"
- },
- {
-  "step": "efficiency",
-  "target": "CoilCoolingDXMultiSpeed_dx",
-  "action": "model object named 'DXCOOL-REF-CAPFT' does not state this edition's BiQuadratic catalogue row \u2014 it is NOT adopted; the ruleset's own curve is applied as 'DXCOOL-REF-CAPFT (D-89)'",
-  "inputs": {
-   "curve": "DXCOOL-REF-CAPFT",
-   "form": "BiQuadratic",
-   "applied": "DXCOOL-REF-CAPFT (D-89)"
-  },
-  "ruling": "D-89",
-  "building": "reference building",
-  "level": "warning"
- },
- {
-  "step": "efficiency",
-  "target": "CoilCoolingDXMultiSpeed_dx",
-  "action": "model object named 'DXCOOL-REF-CAPFFLOW' does not state this edition's Quadratic catalogue row \u2014 it is NOT adopted; the ruleset's own curve is applied as 'DXCOOL-REF-CAPFFLOW (D-89)'",
-  "inputs": {
-   "curve": "DXCOOL-REF-CAPFFLOW",
-   "form": "Quadratic",
-   "applied": "DXCOOL-REF-CAPFFLOW (D-89)"
-  },
-  "ruling": "D-89",
-  "building": "reference building",
-  "level": "warning"
- },
- {
-  "step": "efficiency",
-  "target": "CoilCoolingDXMultiSpeed_dx",
-  "action": "model object named 'DXCOOL-REF-COOLEIRFT' does not state this edition's BiQuadratic catalogue row \u2014 it is NOT adopted; the ruleset's own curve is applied as 'DXCOOL-REF-COOLEIRFT (D-89)'",
-  "inputs": {
-   "curve": "DXCOOL-REF-COOLEIRFT",
-   "form": "BiQuadratic",
-   "applied": "DXCOOL-REF-COOLEIRFT (D-89)"
-  },
-  "ruling": "D-89",
-  "building": "reference building",
-  "level": "warning"
- },
- {
-  "step": "efficiency",
-  "target": "CoilCoolingDXMultiSpeed_dx",
-  "action": "model object named 'DXCOOL-REF-COOLPLFFPLR' does not state this edition's Cubic catalogue row \u2014 it is NOT adopted; the ruleset's own curve is applied as 'DXCOOL-REF-COOLPLFFPLR (D-89)'",
-  "inputs": {
-   "curve": "DXCOOL-REF-COOLPLFFPLR",
-   "form": "Cubic",
-   "applied": "DXCOOL-REF-COOLPLFFPLR (D-89)"
-  },
-  "ruling": "D-89",
-  "building": "reference building",
-  "level": "warning"
- },
- {
-  "step": "efficiency",
-  "target": "CoilCoolingDXMultiSpeed_dx",
-  "action": "staged DX cooling efficiency applied to every stage",
-  "inputs": {
-   "table": "unitary_acs",
-   "stages": 2,
-   "heating_type": "All Other",
-   "top_stage_kw": 16.9
-  },
-  "value": "COP 3.98 (15.0SEER) on all 2 stages, binned by total capacity",
-  "article": "NECB 2020 Table 5.2.12.1 (unitary equipment)",
-  "ruling": "D-46 D-102",
-  "building": "reference building",
-  "level": "decision"
- },
- {
-  "step": "efficiency",
-  "target": "CoilCoolingDXMultiSpeed_dx 1",
-  "action": "staged DX cooling efficiency applied to every stage",
-  "inputs": {
-   "table": "unitary_acs",
-   "stages": 2,
-   "heating_type": "All Other",
-   "top_stage_kw": 7.2
-  },
-  "value": "COP 3.98 (15.0SEER) on all 2 stages, binned by total capacity",
-  "article": "NECB 2020 Table 5.2.12.1 (unitary equipment)",
-  "ruling": "D-46 D-102",
-  "building": "reference building",
-  "level": "decision"
- },
- {
-  "step": "efficiency",
-  "target": "CoilCoolingDXMultiSpeed_dx 2",
-  "action": "staged DX cooling efficiency applied to every stage",
-  "inputs": {
-   "table": "unitary_acs",
-   "stages": 2,
-   "heating_type": "All Other",
-   "top_stage_kw": 20.1
-  },
-  "value": "COP 3.8 (11.0EER) on all 2 stages, binned by total capacity",
-  "article": "NECB 2020 Table 5.2.12.1 (unitary equipment)",
-  "ruling": "D-46 D-102",
-  "building": "reference building",
-  "level": "decision"
- },
- {
-  "step": "efficiency",
-  "target": "CoilCoolingDXMultiSpeed_dx 3",
-  "action": "staged DX cooling efficiency applied to every stage",
-  "inputs": {
-   "table": "unitary_acs",
-   "stages": 2,
-   "heating_type": "All Other",
-   "top_stage_kw": 7.4
-  },
-  "value": "COP 3.98 (15.0SEER) on all 2 stages, binned by total capacity",
-  "article": "NECB 2020 Table 5.2.12.1 (unitary equipment)",
-  "ruling": "D-46 D-102",
-  "building": "reference building",
-  "level": "decision"
- },
- {
-  "step": "efficiency",
-  "target": "CoilCoolingDXMultiSpeed_dx 4",
-  "action": "staged DX cooling efficiency applied to every stage",
-  "inputs": {
-   "table": "unitary_acs",
-   "stages": 2,
-   "heating_type": "All Other",
-   "top_stage_kw": 4.4
-  },
-  "value": "COP 3.98 (15.0SEER) on all 2 stages, binned by total capacity",
-  "article": "NECB 2020 Table 5.2.12.1 (unitary equipment)",
-  "ruling": "D-46 D-102",
-  "building": "reference building",
-  "level": "decision"
  },
  {
   "step": "efficiency",
@@ -3609,7 +3433,7 @@
    "boilers": 2,
    "chillers": 0,
    "dx_cooling": 0,
-   "dx_cooling_staged": 5,
+   "dx_cooling_staged": 0,
    "dx_heating": 0,
    "dx_heating_staged": 0,
    "gas_coils": 0,
@@ -3730,76 +3554,6 @@
   "level": "info"
  },
  {
-  "step": "rules",
-  "target": "psz-gas-hwbb-gasboiler | Thermal Zone 1",
-  "action": "economizer REMOVED \u2014 below the 5.2.2.7 trigger (<=1500 L/s and <=20 kW)",
-  "inputs": {
-   "supply_l_s": 809,
-   "cooling_kw": 0.0
-  },
-  "value": "NoEconomizer",
-  "article": "5.2.2.7.(1)",
-  "ruling": "D-22",
-  "building": "reference building",
-  "level": "decision"
- },
- {
-  "step": "rules",
-  "target": "psz-gas-hwbb-gasboiler | Thermal Zone 2",
-  "action": "economizer REMOVED \u2014 below the 5.2.2.7 trigger (<=1500 L/s and <=20 kW)",
-  "inputs": {
-   "supply_l_s": 405,
-   "cooling_kw": 0.0
-  },
-  "value": "NoEconomizer",
-  "article": "5.2.2.7.(1)",
-  "ruling": "D-22",
-  "building": "reference building",
-  "level": "decision"
- },
- {
-  "step": "rules",
-  "target": "psz-gas-hwbb-gasboiler | Thermal Zone 3",
-  "action": "economizer REMOVED \u2014 below the 5.2.2.7 trigger (<=1500 L/s and <=20 kW)",
-  "inputs": {
-   "supply_l_s": 811,
-   "cooling_kw": 0.0
-  },
-  "value": "NoEconomizer",
-  "article": "5.2.2.7.(1)",
-  "ruling": "D-22",
-  "building": "reference building",
-  "level": "decision"
- },
- {
-  "step": "rules",
-  "target": "psz-gas-hwbb-gasboiler | Thermal Zone 4",
-  "action": "economizer REMOVED \u2014 below the 5.2.2.7 trigger (<=1500 L/s and <=20 kW)",
-  "inputs": {
-   "supply_l_s": 405,
-   "cooling_kw": 0.0
-  },
-  "value": "NoEconomizer",
-  "article": "5.2.2.7.(1)",
-  "ruling": "D-22",
-  "building": "reference building",
-  "level": "decision"
- },
- {
-  "step": "rules",
-  "target": "psz-gas-hwbb-gasboiler | Thermal Zone 5",
-  "action": "economizer REMOVED \u2014 below the 5.2.2.7 trigger (<=1500 L/s and <=20 kW)",
-  "inputs": {
-   "supply_l_s": 178,
-   "cooling_kw": 0.0
-  },
-  "value": "NoEconomizer",
-  "article": "5.2.2.7.(1)",
-  "ruling": "D-22",
-  "building": "reference building",
-  "level": "decision"
- },
- {
   "step": "compliance",
   "target": "reference",
   "action": "reference sized; efficiencies re-applied and the 5.2.10.1 energy-recovery determination evaluated on sized flows",
@@ -3813,9 +3567,9 @@
   "inputs": {
    "run_period": "1/1-1/7 (SHORTENED)",
    "clean_run": true,
-   "total_site_kwh": 3242,
+   "total_site_kwh": 3197,
    "unmet_heating_h": 0.0,
-   "unmet_cooling_h": 0.0
+   "unmet_cooling_h": 16.75
   },
   "building": "reference building",
   "level": "info"
@@ -3825,9 +3579,9 @@
   "action": "proposed does not exceed the building energy target",
   "inputs": {
    "proposed_kwh": 2880.6,
-   "reference_building_energy_target_kwh": 3241.7
+   "reference_building_energy_target_kwh": 3197.2
   },
-  "value": "margin 361.1 kWh (11.1%)",
+  "value": "margin 316.6 kWh (9.9%)",
   "article": "8.4.1.2.(2)",
   "level": "decision"
  },
@@ -3835,8 +3589,8 @@
   "step": "compliance",
   "action": "energy performance Tier 1 achieved",
   "inputs": {
-   "percent_of_target": 88.9,
-   "improvement_percent": 11.1
+   "percent_of_target": 90.1,
+   "improvement_percent": 9.9
   },
   "article": "10.1.2.1. (Table verified identical 2020/2025)",
   "level": "decision"
@@ -3857,7 +3611,7 @@
   "action": "sentence (4) is vacuous \u2014 the proposed building has no mechanical cooling (the clause applies to thermal blocks \"for which mechanical cooling is provided\"; explicit in the 2025 wording, applied consistently for 2020)",
   "inputs": {
    "proposed_h": 11.75,
-   "reference_h": 0.0
+   "reference_h": 16.75
   },
   "article": "8.4.1.2.(4)",
   "level": "decision"

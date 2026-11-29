@@ -270,6 +270,24 @@
         "necb2020",
         "necb2025"
       ]
+    },
+    {
+      "id": "AHJ-30",
+      "title": "an uncooled block assigned reference System 2 or 5",
+      "status": "tool-gap",
+      "editions": [
+        "necb2020",
+        "necb2025"
+      ]
+    },
+    {
+      "id": "AHJ-31",
+      "title": "conditioning equipment the classifier does not recognise",
+      "status": "tool-gap",
+      "editions": [
+        "necb2020",
+        "necb2025"
+      ]
     }
   ]
 }

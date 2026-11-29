@@ -39,8 +39,9 @@ REMEDY = (
     "e.g. from .env). Never hand-edit the verdict.")
 
 
-class StaleVerdictWarning(UserWarning):
-    """The verdict covers the right pairs but was sealed against other inputs."""
+# From the package, not defined here: xdist rebuilds a warning class in a
+# controller that cannot import `tests` (#279).
+from btap.modeling.hvac.sizing_verified import StaleVerdictWarning  # noqa: E402
 
 
 def _load_script():

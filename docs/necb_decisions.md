@@ -163,6 +163,7 @@ audit are drained and archived — see `docs/README.md`.
 - **D-112** — HVAC catalogue taxonomy: stable model ids, display names, legacy names as input _(process)_
 - **D-113** — Retire the eight NECB System 4 catalogue twins; System 4 is the System 3 row tagged sys_4 _(process)_
 - **D-114** — Purchased energy in a copied residential block is replaced by the Article 6 plant; a DX reference keeps its own cooling _(runtime)_
+- **D-115** — A reference block heats and cools only where the proposed block does (8.4.x.1.(5), every reference system) _(runtime)_
 
 <!-- TOC END -->
 
@@ -9176,3 +9177,187 @@ still take the air-cooled chiller.
   record only where a built block also represents that kind.
 - Ruling (2) is registered as AHJ-28 (`ruled`) and is cited on the DX
   selection record.
+
+<a id="d-115"></a>
+
+## D-115 — Presence of heating and cooling follows the proposed block, for every reference system
+
+phylroy (2026-11-29) on #278. The text, fetched from the codes MCP for both
+editions on 2026-11-29, is word-for-word the same in NECB 2020 8.4.4.1.(5)
+and NECB 2025 8.4.5.1.(5):
+
+> The presence or absence of heating and/or cooling systems in each
+> conditioned thermal block of the reference building shall be modeled as
+> being identical to those in the proposed building.
+
+### What the tool did
+
+It applied the sentence to System 5 only. D-39 builds System 5 cooling-only
+for an unheated block, honouring Table 8.4.x.7.-B's heating "None". Every
+other reference system was built with heating AND cooling, whatever the
+proposed block had. This was measured on the five-zone fixture, in
+necb2020:
+
+| proposed | reference | before | after |
+| --- | --- | --- | --- |
+| unheated (CRAH, evaporative cooler) | Systems 3, 4 and 6, and through-the-wall System 1 | electric heating coils and electric baseboards | no heating |
+| unheated | System 5 | cooling-only (D-39) | unchanged |
+| uncooled (baseboards, unit heaters, furnaces, heating-only air systems) | Systems 1, 3, 4 and 6 | DX cooling or a chiller plant | no cooling |
+| uncooled | Table 8.4.x.13 heat pump | active DX cooling | cooling section always-off |
+| uncooled | Systems 2 and 5 | chiller plant | no determination |
+| any | `copy_proposed` | the proposed's own presence | unchanged |
+
+Heating a block the proposed does not heat inflates the building energy
+target and flatters the proposed. It is non-conservative.
+
+### What is decided
+
+The sentence applies to every reference system, not only System 5. The
+selector records it on the assignment's configuration, through options the
+builders now accept:
+
+- **`heating: 'none'`** builds no central heating coil, supplemental coil,
+  reheat coil or baseboard, and `needs_boiler: False` builds no boiler.
+  - `psz` and `mau_ptac`: a heat-pump row becomes a cooling-only DX unit.
+  - `vav_reheat`: builds VAV terminals without reheat, keeping the NECB
+    minimum-flow setting.
+  - `fan_coils` already accepted the option (D-39).
+- **`cooling: 'none'`** builds no cooling coil, and `needs_chiller: False`
+  builds no chiller plant.
+  - `mau_ptac` builds no PTACs, whose only job in System 1 is cooling.
+- **An unheated block has no heating energy type.** Neither the
+  8.4.x.9.(4) election nor the 8.4.x.13.(2)(g) auxiliary election runs for
+  it. The selection record's `energy_type` is null, and the electric
+  catalogue variant is used because it carries no plant. The "no proposed
+  heating energy type detected — electric reference assumed" warning stays
+  only for a block that IS heated but whose energy type cannot be classified.
+
+**Placeholders that are already built always-off stay.** The PTAC's
+electric heating section and the cooling-only fan coil's heating coil
+(D-39) were always-off placeholders before this decision. The objects
+require them, and they deliver and use no energy. A reference heat pump
+(Table 8.4.x.13) for an uncooled block keeps its DX cooling coil
+always-off for the same reason: its DX heating coil is hosted with it.
+
+**Systems 2 and 5 cannot be uncooled.** They are fan coils on a chilled-water
+plant, and a four-pipe or two-pipe fan coil cannot be built without a
+chilled-water coil on a plant. An uncooled block assigned one of them is
+the no-determination cause `presence_not_expressible`. The run withholds
+its verdict (`compliant` null, exit 6), citing 8.4.x.1.(5), rather than
+comparing against a reference that cools.
+
+### Absence must be a positive finding
+
+The classifier's `heated` and `cooled` flags only say whether a scanner
+recognised a heating or cooling component. Before this decision a miss was
+harmless. Now absence strips the reference's service, so a miss would lower
+the target (Fable, review of PR #280).
+
+Two changes close that gap:
+
+- **More types are recognised.** The SDK proxy files were used for the
+  complete class lists. The cooling scan now recognises:
+  - `EvaporativeCoolerIndirectResearchSpecial`;
+  - `CoilCoolingDX`, `CoilCoolingDXTwoStageWithHumidityControlMode` and
+    `CoilCoolingDXSingleSpeedThermalStorage`, as cooling whose capacity is not
+    read;
+  - the three `CoilSystemCooling*` wrappers, through the coil each holds.
+
+  Every heating coil class the SDK declares was already in `HEATING_COILS`.
+- **Anything else that could condition is recorded.** That means any other
+  component on a supply path or terminal whose IDD family can heat or cool
+  (`Coil_Heating*`, `Coil_Cooling*`, `CoilSystem*`, `Coil_UserDefined`,
+  `EvaporativeCooler*`, `AirLoopHVAC_Unitary*`), and any zone equipment of a
+  conditioning family not in the zonal table. These are recorded as
+  `unclassified_conditioning`. Zone exhaust, ventilation, energy recovery,
+  dehumidifiers and heat-pump water heaters are not counted.
+
+A block that reads as unheated or uncooled while carrying such a component
+has nothing stripped. The run withholds its determination as
+`presence_not_established`, naming the component types (AHJ-31, `tool-gap`).
+An uncooled block on System 2 or 5 withholds as `presence_not_expressible`
+(AHJ-30, `tool-gap`).
+
+**The outdoor-air stream counts.** The supply-path scan returns the
+outdoor-air system as one object. So a preheat or precool coil, or an
+evaporative cooler, in its stream (or in the dedicated outdoor-air system
+it is attached to) was neither recognised nor recorded (Fable, re-review of
+PR #280).
+
+These components are now scanned with the same heat, cool and unclassified
+triple. They count toward the block's presence of heating or cooling, which
+is a reading of the text. Sentence (5) speaks of the "heating and/or
+cooling systems in each conditioned thermal block". The block's system
+includes every component that heats or cools the air delivered to it, and an
+outdoor-air coil does exactly that. A block whose only heating is a preheat
+coil is therefore heated, and its reference keeps heating.
+
+The OA-stream components are scanned as NOT the loop's supply coil, so the
+supply-path identity facts (`supply_heating_media`,
+`loop_hydronic_cooling_supply`) are unchanged. All 124 shipped catalogue rows
+characterise identically before and after, and none carries unclassified
+conditioning. A test pins that.
+
+A group that reads as NEITHER heated nor cooled but carries an unrecognised
+component also withholds. The selector skips such a group as unconditioned,
+so it would otherwise drop out silently.
+
+### Consequences this decision does not settle
+
+**Sentence 8.4.1.2.(4)'s unmet-hours allowance.** The allowance is 10% of
+the reference's cooling-unmet hours, read from each building's Facility
+row; the 8.4.1.2 coverage entry already declares that zone rows are not
+evaluated per block. Uncooled reference zones now float, and their hours
+count in the Facility row. `determination-01-baseboard-gas-necb2025`'s
+reference went from 10.5 h to 2010 h. A building that mixes cooled and
+uncooled blocks therefore gets about 200 h of slack on its cooled blocks.
+The existing gap now errs toward a false PASS. This is declared here, and
+issue #281 tracks evaluating zone unmet hours over the zones conditioned for
+each mode.
+
+**Fan energy.** In `determination-01-baseboard-gas-necb2025` the reference
+fell 17,945 kWh:
+
+- fans fell 12,133 kWh (25,081 to 12,947);
+- cooling fell 4,467 kWh;
+- the design supply flow (`supply_l_s`) is unchanged.
+
+The staged unit no longer runs at cooling speed.
+
+**On 8.4.x.18.(2)(b).** NECB 2020 8.4.4.18.(2) and 2025 8.4.5.18.(2) model
+a block's supply airflow as the greatest of:
+
+- (a) the heating airflow, based on the peak heating load and a 21 °C
+  difference;
+- (b) the cooling airflow, based on the peak cooling load and an 11 °C
+  difference;
+- (c) the proposed ventilation rate.
+
+This decision's position is that an uncooled block has no cooling load for a
+reference system to serve, so (b) does not apply, and its airflow is the
+greater of (a) and (c). The tool does not yet apply that: EnergyPlus zone
+sizing still computes a cooling airflow for the block, which is why
+`supply_l_s` did not move. The design flow therefore still includes (b).
+The operating fan energy falls because the cooling stage no longer runs.
+Removing (b) from the design flow of an uncooled block is open work.
+
+### Relationship to D-39
+
+D-39 stays. It settles System 5's specific tension, where Table -B says
+"None" while sentence (5) requires heating where the proposed heats; that
+tension is AHJ-11. This decision generalises sentence (5) to every other
+system. D-39's unheated System 5 branch keeps its own record, and this
+decision adds none there.
+
+### What moved
+
+- **The D-58 golden.** A record's `energy_type` becomes null where the
+  block is unheated: the `crah-acscrollchiller` and `evap` rows in every
+  scenario they build. It was hand-edited under this decision's authority,
+  only in that field; `system`, `action`, `catalog` and `blocks` are
+  unchanged.
+- **#265's plant-pair fixture** was re-enumerated and re-keyed. PP-19's
+  tool-basis "electric assumed" part is replaced by this decision's
+  code-basis part.
+- **Frozen scenarios** with an unheated or uncooled proposed block were
+  re-frozen, as listed in the change.

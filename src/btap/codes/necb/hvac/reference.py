@@ -79,6 +79,13 @@ class Assignment:
     #: on the assignment because the verdict is withheld in `path.py`, which
     #: has no view of the group facts by then.
     equipment_class_inferred: bool = False
+    #: D-115: the service ('cooling') 8.4.x.1.(5) requires ABSENT that this
+    #: reference system cannot be built without; the run withholds its
+    #: determination rather than compare against a reference that has it.
+    presence_not_expressible: str | None = None
+    #: D-115: unrecognised conditioning component types that make this block's
+    #: absence of heating or cooling unestablished; the run withholds.
+    presence_not_established: list | None = None
     #: ``{block: action}`` for every selection assignment this one absorbed.
     #: The merge keys on ``[catalog_name, config]`` and NOT on ``action``,
     #: deliberately — adding action would split one Note (2) common ventilation
@@ -854,6 +861,81 @@ def _copied_purchased_supply(assignment, group, selection, audit, ruleset=None):
     return assignment
 
 
+#: Reference systems whose builder cannot omit COOLING: Table 8.4.x.7.-B's
+#: Systems 2 and 5 are fan coils on a water-cooled chiller, and a four-pipe or
+#: two-pipe fan coil cannot be built without a chilled-water coil on a
+#: chilled-water plant. An uncooled block assigned one is a no-determination
+#: cause (D-115), never a reference that cools anyway.
+COOLING_REQUIRED_SYSTEMS = (2, 5)
+
+
+def _apply_presence(assignment, group, audit, ruleset=None):
+    """D-115: 8.4.x.1.(5), "The presence or absence of heating and/or cooling
+    systems in each conditioned thermal block of the reference building shall
+    be modeled as being identical to those in the proposed building."
+
+    Applied to EVERY built reference system, through the catalogue options the
+    builders accept: `heating: 'none'` (no heating coil, supplemental coil,
+    reheat or baseboard, and no boiler) and `cooling: 'none'` (no cooling coil
+    and no chiller). System 5's unheated branch keeps its own D-39 record,
+    which also honours Table -B's "None"; this generalises the sentence
+    beyond it. A copied block copies presence already.
+    """
+    prefix = _subsection(ruleset)
+    # ABSENCE IS A POSITIVE FINDING, or it is not a finding. `heated`/`cooled`
+    # False means "no scanner recognised a heating/cooling component"; with a
+    # component that can condition but was NOT recognised, it does not mean
+    # the block lacks the service, and stripping the reference's would lower
+    # the target on a classifier miss (Fable, PR #280). Nothing is stripped,
+    # and the run withholds its determination naming the component types.
+    unclassified = sorted(group.get('unclassified_conditioning') or ())
+    if unclassified and (not group['heated'] or not group['cooled']):
+        assignment.presence_not_established = unclassified
+        audit.warn(
+            'selection',
+            'PRESENCE OF HEATING OR COOLING NOT ESTABLISHED: the proposed block '
+            'carries conditioning equipment this tool does not recognise, so '
+            'its absence of heating or cooling is not a finding and the '
+            'reference keeps both',
+            target=','.join(group['zones']),
+            inputs={'unclassified_conditioning': unclassified,
+                    'heated': group['heated'], 'cooled': group['cooled']},
+            article=f'{prefix}.1.(5)', ruling='D-115', ahj='AHJ-31')
+        return
+    merged = dict(assignment.config or {})
+    absent = []
+    if not group['heated'] and assignment.reference_system != 5:
+        merged.update({'heating': 'none', 'needs_boiler': False})
+        absent.append('heating')
+    if not group['cooled']:
+        if assignment.reference_system in COOLING_REQUIRED_SYSTEMS:
+            assignment.presence_not_expressible = 'cooling'
+            audit.warn(
+                'selection',
+                f'NO COOLING-FREE SYSTEM {assignment.reference_system}: the proposed '
+                'block is not cooled, but this reference system cannot be built '
+                'without its chilled-water fan coils, so the building energy target '
+                'is not established',
+                target=','.join(group['zones']),
+                inputs={'reference_system': assignment.reference_system},
+                article=f'{prefix}.1.(5)', ruling='D-115', ahj='AHJ-30')
+        else:
+            merged.update({'cooling': 'none', 'needs_chiller': False})
+            absent.append('cooling')
+    if not absent:
+        return
+    assignment.config = merged
+    audit.decision(
+        'selection',
+        f"reference built WITHOUT {' or '.join(absent)}: the proposed block has "
+        f"no {' or '.join(absent)}, and its presence must be identical",
+        target=','.join(group['zones']),
+        inputs={'reference_system': assignment.reference_system,
+                'heated': group['heated'], 'cooled': group['cooled'],
+                'absent': absent},
+        article=f'{prefix}.1.(5)', ruling='D-115')
+
+
 def _finalize(assignment, group, definitions, selection, facts, audit,
               hp_rules=None, proposed_annual=None, ruleset=None,
               disclosed=None, elected=None):
@@ -921,7 +1003,14 @@ def _finalize(assignment, group, definitions, selection, facts, audit,
 
     assignment.energy_type = None
     boiler_part_load_curve_class = None
-    if assignment.reference_system == 'hp':
+    # D-115: an UNHEATED proposed block has no heating energy type to make
+    # identical, because its reference carries no heating at all (8.4.x.1.(5),
+    # applied below). Neither election runs for it: the Article 13 auxiliary
+    # election would elect a fuel for heating that is not built, and
+    # `_reference_energy_type` used to warn "electric reference assumed" and
+    # pick the electric variant BECAUSE the reference was going to heat.
+    heated = bool(group['heated'])
+    if assignment.reference_system == 'hp' and heated:
         # ONE ELECTION PER HEAT PUMP OR SOURCE-LOOP SET, reused on every block
         # it serves. (2)(g) states its own comparison scope and it is not the
         # thermal block: see `_election_scope`. Without this, five blocks served
@@ -945,7 +1034,7 @@ def _finalize(assignment, group, definitions, selection, facts, audit,
                 proposed_annual, audit, article_base=hp_article)
             if elected is not None and scope is not None:
                 elected[scope] = assignment.energy_type
-    if assignment.energy_type is None:
+    if assignment.energy_type is None and heated:
         assignment.energy_type, boiler_part_load_curve_class = \
             _reference_energy_type(group, selection, facts, audit, ruleset=ruleset)
     # The 8.4.x.9.(5) disclosure runs on EVERY election path, not only the
@@ -966,7 +1055,9 @@ def _finalize(assignment, group, definitions, selection, facts, audit,
     _disclose_multi_energy(group, selection, facts, audit,
                            ruleset=ruleset, disclosed=disclosed)
     definition = definitions[str(assignment.reference_system)]
-    variant = definition[assignment.energy_type]
+    # An unheated block builds the variant with no heating plant of its own;
+    # its heating is then removed altogether below (D-115).
+    variant = definition[assignment.energy_type or 'electric']
     assignment.catalog_name = variant['name']
     assignment.config = variant.get('config')
 
@@ -1036,10 +1127,14 @@ def _finalize(assignment, group, definitions, selection, facts, audit,
                            target=','.join(group['zones']),
                            article=f'Table {prefix}.7.-B; {prefix}.1.(5)', ruling='D-39')
 
+    _apply_presence(assignment, group, audit, ruleset=ruleset)
+
     # 8.4.4.6.(2)/8.4.5.6.(2): purchased cooling is represented by an air-cooled
-    # electric chiller — on a reference system that HAS a chilled-water plant.
-    purchased_cooling = ((facts.get('purchased_energy') or {}).get('cooling')
-                         or 'Purchased' in group['cooling_energy_types'])
+    # electric chiller — on a reference system that HAS a chilled-water plant,
+    # and only for a block that is cooled at all (D-115).
+    purchased_cooling = bool(group['cooled']) and (
+        (facts.get('purchased_energy') or {}).get('cooling')
+        or 'Purchased' in group['cooling_energy_types'])
     if purchased_cooling and assignment.reference_system in DX_COOLED_REFERENCE_SYSTEMS:
         # D-114 (2), phylroy 2026-11-29. Article 6.(2) adjusts "the reference
         # building's corresponding system", and the system Table -A (or
@@ -1724,6 +1819,34 @@ def _reference_hvac(model, ruleset, building=None, audit=None, proposed_annual=N
         _apply_zone_dispatch(zones, assignment.reference_system, ruleset.id,
                              audit, priority_prescribed=prescribed)
 
+    # D-115: a block whose reference system cannot omit a service the
+    # proposed lacks withholds the determination instead of comparing against
+    # a reference that has it.
+    unexpressible = [a for a in assignments if a.presence_not_expressible]
+    if unexpressible:
+        target_limitations = target_limitations + [{
+            'reason': 'presence_not_expressible',
+            'blocks': sorted(z for a in unexpressible for z in a.zones),
+            'service': sorted({a.presence_not_expressible for a in unexpressible}),
+            'reference_systems': sorted({str(a.reference_system) for a in unexpressible}),
+        }]
+    unestablished = [a for a in assignments if a.presence_not_established]
+    # A group that reads as NEITHER heated nor cooled gets no assignment at
+    # all (the selector skips it as unconditioned), so an unrecognised
+    # conditioning component there would otherwise drop out silently: the
+    # block may be conditioned and its reference would then have nothing.
+    unconditioned = [g for g in facts['zone_groups']
+                     if not (g['heated'] or g['cooled'])
+                     and g.get('unclassified_conditioning')]
+    if unestablished or unconditioned:
+        target_limitations = target_limitations + [{
+            'reason': 'presence_not_established',
+            'blocks': sorted({z for a in unestablished for z in a.zones}
+                             | {z for g in unconditioned for z in g['zones']}),
+            'unclassified_conditioning': sorted(
+                {t for a in unestablished for t in a.presence_not_established}
+                | {t for g in unconditioned for t in g['unclassified_conditioning']}),
+        }]
     target_limitations = target_limitations + _audit_purchased_equipment_left(
         reference, assignments, audit)
     _rebuild_humidification(reference, proposed_humidification, rules_data,

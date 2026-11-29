@@ -49,7 +49,7 @@ class TestAuditFixes(unittest.TestCase):
 
     # T3: below the 5.2.2.7 trigger the economizer is REMOVED post-sizing.
     def test_economizer_removed_below_trigger(self):
-        result, _ = self.build_reference()  # sys3 PSZ with DX
+        result, _ = self.build_reference('psz-gas-hwbb-gasboiler')  # sys3 PSZ with DX
         ref = result.model
         for loop in ref.getAirLoopHVACs():
             loop.setDesignSupplyAirFlowRate(0.5)  # 500 L/s <= 1500
@@ -69,7 +69,7 @@ class TestAuditFixes(unittest.TestCase):
 
     # T3: above the trigger it stays.
     def test_economizer_retained_above_trigger(self):
-        result, _ = self.build_reference()
+        result, _ = self.build_reference('psz-gas-hwbb-gasboiler')  # D-115: the proposed must be COOLED for its reference to cool, and an economizer only exists on a cooled reference system.
         ref = result.model
         for loop in ref.getAirLoopHVACs():
             loop.setDesignSupplyAirFlowRate(2.0)  # 2000 L/s > 1500

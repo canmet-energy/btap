@@ -179,7 +179,8 @@ class TestNecbWaterEconomizer(unittest.TestCase):
     # Systems 1/3/4/6 + HP keep the 5.2.2.8 AIR economizer and gain no heat exchanger.
     def test_air_economizer_systems_are_untouched(self):
         model = load_fixture()
-        modeling.build_system(model, 'Baseboard gas boiler', sorted_zones(model))
+        # D-115: a cooled proposed, or the reference has no cooling to economize.
+        modeling.build_system(model, 'psz-gas-hwbb-gasboiler', sorted_zones(model))
         result, _ = self.reference(model, 'Office - enclosed')
         self.assertEqual([3], sorted({a.reference_system for a in result.assignments}))
         self.assertEqual(0, len(result.model.getHeatExchangerFluidToFluids()),

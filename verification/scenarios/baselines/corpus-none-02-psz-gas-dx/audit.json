@@ -1131,12 +1131,13 @@
  },
  {
   "step": "coverage",
-  "action": "General \u2014 reference building basis (prescriptive components, all energy uses) \u2014 host scope: Whole-building modeling basis; the HVAC slice is governed by the articles below. Envelope/lighting/SHW conformance is composed by the umbrella from the sibling domain gems.",
+  "action": "General \u2014 reference building basis (prescriptive components, all energy uses) \u2014 host scope: Whole-building modeling basis; the HVAC slice is governed by the articles below. Envelope/lighting/SHW conformance is composed by the umbrella from the sibling domain gems. Sentence (8.4.4.1.(5)), presence or absence of heating and cooling per thermal block, IS applied by the HVAC slice for every reference system (D-115): an unheated proposed block's reference is built without heating and an uncooled one's without cooling; Systems 2 and 5, which cannot be built without cooling, withhold the determination for an uncooled block.",
   "inputs": {
    "status": "host_scope",
    "decisions_citing": 0,
    "code": [
-    "src/btap/codes/compliance.py#_build_reference"
+    "src/btap/codes/compliance.py#_build_reference",
+    "src/btap/codes/necb/hvac/reference.py#_apply_presence"
    ]
   },
   "article": "8.4.4.1.",

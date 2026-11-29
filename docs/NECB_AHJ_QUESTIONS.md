@@ -110,6 +110,8 @@ nonconformity with 8.4.x.9.(6)(e).
 | AHJ-27 | 8.4.x.6.(1)(a)/(2)(a) "one" representing unit, copied plus built blocks | tool-gap | necb2020, necb2025 | no |
 | AHJ-28 | 8.4.x.6.(2) purchased chilled water on a DX reference | ruled | necb2020, necb2025 | no |
 | AHJ-29 | 8.4.x.6 purchased energy behind a heat exchanger in a copied block | tool-gap | necb2020, necb2025 | no |
+| AHJ-30 | 8.4.x.1.(5) an uncooled block on reference System 2 or 5 | tool-gap | necb2020, necb2025 | no |
+| AHJ-31 | 8.4.x.1.(5) conditioning equipment the classifier does not recognise | tool-gap | necb2020, necb2025 | no |
 
 ## AHJ-29 — purchased energy behind a heat exchanger in a copied residential block
 
@@ -1495,3 +1497,54 @@ reference keeps its own direct-expansion cooling.
 **What the tool does now.** The DX reference carries no `chw_source` or
 purchased-cooling COP, and its audit says it keeps its own DX cooling.
 Systems 2, 5 and 6 still take the air-cooled chiller.
+
+## AHJ-30 — an uncooled block assigned reference System 2 or 5
+
+**Article.** NECB 2020 8.4.4.1.(5); NECB 2025 8.4.5.1.(5), with the System 2
+and System 5 rows of Table 8.4.x.7.-B.
+
+**Status: `tool-gap`, NOT a referral.** The text decides it: the reference
+block has no cooling where the proposed block has none. The tool cannot build
+System 2 or 5 that way, because a four-pipe or two-pipe fan coil needs a
+chilled-water coil on a chilled-water plant. Closing it is implementable. It
+sets no run conditional.
+
+**Established by.** D-115 (#278), from the presence survey; Fable's review of
+PR #280 asked for the entry.
+
+**Runtime.** cited in `path.py` and `reference.py`: the selection warning in
+`reference.py`, and the `presence_not_expressible` no-determination warning in `path.py`.
+
+**What the tool does meanwhile.** It completes the diagnostic run but returns
+NO DETERMINATION (`compliant = null`, exit 6), rather than comparing against a
+reference that cools.
+
+**To close it.** Give the fan-coil builder a cooling-free realisation (no
+chilled-water coil, no chiller) for a block the proposed does not cool.
+
+## AHJ-31 — conditioning equipment the classifier does not recognise
+
+**Article.** NECB 2020 8.4.4.1.(5); NECB 2025 8.4.5.1.(5).
+
+**Status: `tool-gap`, NOT a referral.** The text decides it: presence is
+identical to the proposed. Whether the proposed block heats or cools can only
+be read where the classifier recognises its equipment. A component that can
+heat or cool but is not recognised (a CoilSystem the tool does not unwrap, a
+user-defined coil, an ideal-loads system, a changeover-bypass unitary) leaves
+that question open. Closing it is implementable: recognise the type. It sets
+no run conditional.
+
+**Established by.** Fable's review of PR #280 (2026-11-29). Before D-115 a
+classifier miss was harmless; once absence strips the reference's heating or
+cooling, a miss would lower the target.
+
+**Runtime.** cited in `path.py` and `reference.py`: the selection warning in
+`reference.py`, and the `presence_not_established` no-determination warning in `path.py`.
+
+**What the tool does meanwhile.** Where a block reads as unheated or uncooled
+AND carries an unrecognised conditioning component, nothing is stripped from
+its reference, and the run returns NO DETERMINATION (exit 6), naming the
+component types.
+
+**To close it.** Add the named types to `btap.modeling.hvac.classify`'s
+heating or cooling scan.

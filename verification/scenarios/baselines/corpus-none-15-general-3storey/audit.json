@@ -286,6 +286,23 @@
  {
   "step": "selection",
   "target": "Thermal Zone 1",
+  "action": "reference built WITHOUT cooling: the proposed block has no cooling, and its presence must be identical",
+  "inputs": {
+   "reference_system": 6,
+   "heated": true,
+   "cooled": false,
+   "absent": [
+    "cooling"
+   ]
+  },
+  "article": "8.4.4.1.(5)",
+  "ruling": "D-115",
+  "building": "reference building",
+  "level": "decision"
+ },
+ {
+  "step": "selection",
+  "target": "Thermal Zone 1",
   "action": "reference system selected",
   "inputs": {
    "category": "General Area",
@@ -297,6 +314,37 @@
   },
   "value": "System 6 -> 'vav-hw-hwbb-gasboiler-scrollchiller'",
   "article": "8.4.4.7.(1)",
+  "building": "reference building",
+  "level": "decision"
+ },
+ {
+  "step": "selection",
+  "target": "vav-hw-hwbb-gasboiler-scrollchiller",
+  "action": "'vav-hw-hwbb-gasboiler-scrollchiller' built with cooling=none, needs_chiller=False: VAV with reheat (VAV): hot water heat and reheat, chilled water cooling, hot water baseboards - gas boiler",
+  "inputs": {
+   "config": {
+    "cooling": "none",
+    "needs_chiller": false
+   },
+   "configured_as": "vav-hw-hwbb-gasboiler"
+  },
+  "building": "reference building",
+  "level": "info"
+ },
+ {
+  "step": "selection",
+  "target": "Thermal Zone 2",
+  "action": "reference built WITHOUT cooling: the proposed block has no cooling, and its presence must be identical",
+  "inputs": {
+   "reference_system": 6,
+   "heated": true,
+   "cooled": false,
+   "absent": [
+    "cooling"
+   ]
+  },
+  "article": "8.4.4.1.(5)",
+  "ruling": "D-115",
   "building": "reference building",
   "level": "decision"
  },
@@ -319,6 +367,37 @@
  },
  {
   "step": "selection",
+  "target": "vav-hw-hwbb-gasboiler-scrollchiller",
+  "action": "'vav-hw-hwbb-gasboiler-scrollchiller' built with cooling=none, needs_chiller=False: VAV with reheat (VAV): hot water heat and reheat, chilled water cooling, hot water baseboards - gas boiler",
+  "inputs": {
+   "config": {
+    "cooling": "none",
+    "needs_chiller": false
+   },
+   "configured_as": "vav-hw-hwbb-gasboiler"
+  },
+  "building": "reference building",
+  "level": "info"
+ },
+ {
+  "step": "selection",
+  "target": "Thermal Zone 3",
+  "action": "reference built WITHOUT cooling: the proposed block has no cooling, and its presence must be identical",
+  "inputs": {
+   "reference_system": 6,
+   "heated": true,
+   "cooled": false,
+   "absent": [
+    "cooling"
+   ]
+  },
+  "article": "8.4.4.1.(5)",
+  "ruling": "D-115",
+  "building": "reference building",
+  "level": "decision"
+ },
+ {
+  "step": "selection",
   "target": "Thermal Zone 3",
   "action": "reference system selected",
   "inputs": {
@@ -331,6 +410,37 @@
   },
   "value": "System 6 -> 'vav-hw-hwbb-gasboiler-scrollchiller'",
   "article": "8.4.4.7.(1)",
+  "building": "reference building",
+  "level": "decision"
+ },
+ {
+  "step": "selection",
+  "target": "vav-hw-hwbb-gasboiler-scrollchiller",
+  "action": "'vav-hw-hwbb-gasboiler-scrollchiller' built with cooling=none, needs_chiller=False: VAV with reheat (VAV): hot water heat and reheat, chilled water cooling, hot water baseboards - gas boiler",
+  "inputs": {
+   "config": {
+    "cooling": "none",
+    "needs_chiller": false
+   },
+   "configured_as": "vav-hw-hwbb-gasboiler"
+  },
+  "building": "reference building",
+  "level": "info"
+ },
+ {
+  "step": "selection",
+  "target": "Thermal Zone 4",
+  "action": "reference built WITHOUT cooling: the proposed block has no cooling, and its presence must be identical",
+  "inputs": {
+   "reference_system": 6,
+   "heated": true,
+   "cooled": false,
+   "absent": [
+    "cooling"
+   ]
+  },
+  "article": "8.4.4.1.(5)",
+  "ruling": "D-115",
   "building": "reference building",
   "level": "decision"
  },
@@ -353,6 +463,37 @@
  },
  {
   "step": "selection",
+  "target": "vav-hw-hwbb-gasboiler-scrollchiller",
+  "action": "'vav-hw-hwbb-gasboiler-scrollchiller' built with cooling=none, needs_chiller=False: VAV with reheat (VAV): hot water heat and reheat, chilled water cooling, hot water baseboards - gas boiler",
+  "inputs": {
+   "config": {
+    "cooling": "none",
+    "needs_chiller": false
+   },
+   "configured_as": "vav-hw-hwbb-gasboiler"
+  },
+  "building": "reference building",
+  "level": "info"
+ },
+ {
+  "step": "selection",
+  "target": "Thermal Zone 5",
+  "action": "reference built WITHOUT cooling: the proposed block has no cooling, and its presence must be identical",
+  "inputs": {
+   "reference_system": 6,
+   "heated": true,
+   "cooled": false,
+   "absent": [
+    "cooling"
+   ]
+  },
+  "article": "8.4.4.1.(5)",
+  "ruling": "D-115",
+  "building": "reference building",
+  "level": "decision"
+ },
+ {
+  "step": "selection",
   "target": "Thermal Zone 5",
   "action": "reference system selected",
   "inputs": {
@@ -369,12 +510,29 @@
   "level": "decision"
  },
  {
+  "step": "selection",
+  "target": "vav-hw-hwbb-gasboiler-scrollchiller",
+  "action": "'vav-hw-hwbb-gasboiler-scrollchiller' built with cooling=none, needs_chiller=False: VAV with reheat (VAV): hot water heat and reheat, chilled water cooling, hot water baseboards - gas boiler",
+  "inputs": {
+   "config": {
+    "cooling": "none",
+    "needs_chiller": false
+   },
+   "configured_as": "vav-hw-hwbb-gasboiler"
+  },
+  "building": "reference building",
+  "level": "info"
+ },
+ {
   "step": "build",
   "action": "multizone selection groups merged into ONE multizone system",
   "inputs": {
    "reference_system": 6,
    "catalogue": "vav-hw-hwbb-gasboiler-scrollchiller",
-   "config": null,
+   "config": {
+    "cooling": "none",
+    "needs_chiller": false
+   },
    "energy_type": "gas",
    "selection_assignments_absorbed": 5,
    "thermal_blocks_spanned": 5,
@@ -445,15 +603,6 @@
   "level": "decision"
  },
  {
-  "step": "build",
-  "target": "vav-hw-hwbb-gasboiler-scrollchiller | Thermal Zone 1",
-  "action": "air economizer applied (5.2.2.8: up to 100% outdoor air, differential-enthalpy reversion)",
-  "article": "5.2.2.8.(1)",
-  "ruling": "D-20",
-  "building": "reference building",
-  "level": "decision"
- },
- {
   "step": "rules",
   "target": "vav-hw-hwbb-gasboiler-scrollchiller | Thermal Zone 1",
   "action": "no demand-controlled ventilation on the proposed systems serving these thermal blocks \u2014 none modeled in the reference",
@@ -517,42 +666,6 @@
  },
  {
   "step": "efficiency",
-  "target": "Primary Chiller WaterCooled Scroll",
-  "action": "chiller capacity unavailable (model not sized?) \u2014 not set",
-  "building": "reference building",
-  "level": "warning"
- },
- {
-  "step": "efficiency",
-  "target": "Secondary Chiller WaterCooled Scroll",
-  "action": "chiller capacity unavailable (model not sized?) \u2014 not set",
-  "building": "reference building",
-  "level": "warning"
- },
- {
-  "step": "efficiency",
-  "target": "Cooling Tower Single Speed 1",
-  "action": "prescribed cooling-tower capacity equations are NOT installed \u2014 the engine Merkel effectiveness-NTU model is retained as an alternative solution",
-  "inputs": {
-   "engine_model": "CoolingTowerSingleSpeed Merkel effectiveness-NTU",
-   "prescribed_equations_installed": false
-  },
-  "article": "8.4.5.6.(1)",
-  "ruling": "D-07",
-  "ahj": "AHJ-22",
-  "building": "reference building",
-  "level": "warning"
- },
- {
-  "step": "efficiency",
-  "target": "Cooling Tower Single Speed 1",
-  "action": "condenser loop has a tower but no readable chiller capacity \u2014 tower rules not applied",
-  "ruling": "D-26",
-  "building": "reference building",
-  "level": "warning"
- },
- {
-  "step": "efficiency",
   "action": "Sys6 Return Fan: flow not sized \u2014 8.4.4.17 fan curve selection needs the rated power; run sizing first (curve not applied)",
   "building": "reference building",
   "level": "warning"
@@ -567,62 +680,6 @@
   "step": "efficiency",
   "action": "no proposed model supplied \u2014 8.4.4.14.(1)-(3) pump power transfer skipped (Table 8.4.4.14. curves still applied)",
   "ruling": "D-11 D-93",
-  "building": "reference building",
-  "level": "info"
- },
- {
-  "step": "efficiency",
-  "target": "Pump Variable Speed 2",
-  "action": "variable-flow pump modeled riding its curve",
-  "inputs": {
-   "coefficients": [
-    0.227143,
-    1.178929,
-    -0.41071
-   ],
-   "minimum_flow_fraction": 0.47,
-   "loop": "Chilled Water Loop"
-  },
-  "value": "coefficients set; min-flow clamp deferred (flow not sized)",
-  "article": "8.4.4.14.(4)-(5); Table 8.4.4.14.",
-  "ruling": "D-11",
-  "building": "reference building",
-  "level": "decision"
- },
- {
-  "step": "efficiency",
-  "target": "Chilled Water Loop",
-  "action": "5.2.6.3 pump-power cap not evaluable \u2014 loop's peak thermal demand unsized",
-  "article": "5.2.6.3.(1)",
-  "ruling": "D-38",
-  "building": "reference building",
-  "level": "info"
- },
- {
-  "step": "efficiency",
-  "target": "Pump Variable Speed 3",
-  "action": "variable-flow pump modeled riding its curve",
-  "inputs": {
-   "coefficients": [
-    0.227143,
-    1.178929,
-    -0.41071
-   ],
-   "minimum_flow_fraction": 0.47,
-   "loop": "Condenser Water Loop"
-  },
-  "value": "coefficients set; min-flow clamp deferred (flow not sized)",
-  "article": "8.4.4.14.(4)-(5); Table 8.4.4.14.",
-  "ruling": "D-11",
-  "building": "reference building",
-  "level": "decision"
- },
- {
-  "step": "efficiency",
-  "target": "Condenser Water Loop",
-  "action": "5.2.6.3 pump-power cap not evaluable \u2014 loop's peak thermal demand unsized",
-  "article": "5.2.6.3.(1)",
-  "ruling": "D-38",
   "building": "reference building",
   "level": "info"
  },
@@ -669,7 +726,7 @@
    "code": "necb2020",
    "edition": "2020",
    "boilers": 2,
-   "chillers": 2,
+   "chillers": 0,
    "dx_cooling": 0,
    "dx_cooling_staged": 0,
    "dx_heating": 0,
@@ -682,12 +739,13 @@
  },
  {
   "step": "coverage",
-  "action": "General \u2014 reference building basis (prescriptive components, all energy uses) \u2014 host scope: Whole-building modeling basis; the HVAC slice is governed by the articles below. Envelope/lighting/SHW conformance is composed by the umbrella from the sibling domain gems.",
+  "action": "General \u2014 reference building basis (prescriptive components, all energy uses) \u2014 host scope: Whole-building modeling basis; the HVAC slice is governed by the articles below. Envelope/lighting/SHW conformance is composed by the umbrella from the sibling domain gems. Sentence (8.4.4.1.(5)), presence or absence of heating and cooling per thermal block, IS applied by the HVAC slice for every reference system (D-115): an unheated proposed block's reference is built without heating and an uncooled one's without cooling; Systems 2 and 5, which cannot be built without cooling, withhold the determination for an uncooled block.",
   "inputs": {
    "status": "host_scope",
-   "decisions_citing": 0,
+   "decisions_citing": 5,
    "code": [
-    "src/btap/codes/compliance.py#_build_reference"
+    "src/btap/codes/compliance.py#_build_reference",
+    "src/btap/codes/necb/hvac/reference.py#_apply_presence"
    ]
   },
   "article": "8.4.4.1.",
@@ -1227,7 +1285,7 @@
   "action": "Hydronic Pumps \u2014 implemented: Table 8.4.4.14 riding-curve coefficients + below-D minimum-flow clamp on every reference PumpVariableSpeed ((4)-(5)), applied POST-SIZING by the efficiency pass. D-93 transfers pump power only where one-to-one proposed/reference correspondence is established and declines unmatched loops loudly. D-38 then applies the Table 5.2.6.3 combined-pump maximum.",
   "inputs": {
    "status": "implemented",
-   "decisions_citing": 3,
+   "decisions_citing": 1,
    "code": [
     "src/btap/codes/necb/hvac/efficiency.py#_apply_pump_rules"
    ]
@@ -1946,7 +2004,7 @@
   "action": "Reference building basis (envelope meets Section 3.2) \u2014 implemented: reference envelope meets prescriptive Section 3.2 (U-values at the building HDD; FDWR/SRR enforced via 8.4.4.3.(3) scaling)",
   "inputs": {
    "status": "implemented",
-   "decisions_citing": 2,
+   "decisions_citing": 7,
    "code": [
     "src/btap/codes/necb/envelope/reference.py#reference_envelope"
    ]

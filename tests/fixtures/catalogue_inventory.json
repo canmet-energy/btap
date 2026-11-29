@@ -696,7 +696,7 @@
    "aliases": [
     "per-zone direct evaporative coolers"
    ],
-   "d58_record_sha256": "1dfafd1fceaf88ee1059ba54757c09dc5dabd09470537549046610b096d00e1a"
+   "d58_record_sha256": "30d543c30e907654ae7fd3b24aeb39a3feea9128d0fae82b0e6736e8ef210231"
   },
   {
    "id": "doas-elec",
@@ -840,7 +840,7 @@
    "aliases": [
     "recirculating cooling-only chilled water computer-room air handler with humidity control (air-cooled scroll chiller)"
    ],
-   "d58_record_sha256": "d888b1581621ccd2fe8b2a0ef21b2e79f6e0ee837362cb3dc646e293aa449395"
+   "d58_record_sha256": "7136daf3f265c0df4aae5173b0aa40c7993054de6e70479cc63231202fd8e031"
   },
   {
    "id": "bb-hwbb-awhp-gasbu",
