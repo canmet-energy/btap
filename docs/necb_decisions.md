@@ -9246,6 +9246,77 @@ the no-determination cause `presence_not_expressible`. The run withholds
 its verdict (`compliant` null, exit 6), citing 8.4.x.1.(5), rather than
 comparing against a reference that cools.
 
+### Absence must be a positive finding
+
+The classifier's `heated` and `cooled` flags only say whether a scanner
+recognised a heating or cooling component. Before this decision a miss was
+harmless. Now absence strips the reference's service, so a miss would lower
+the target (Fable, review of PR #280).
+
+Two changes close that gap:
+
+- **More types are recognised.** The SDK proxy files were used for the
+  complete class lists. The cooling scan now recognises:
+  - `EvaporativeCoolerIndirectResearchSpecial`;
+  - `CoilCoolingDX`, `CoilCoolingDXTwoStageWithHumidityControlMode` and
+    `CoilCoolingDXSingleSpeedThermalStorage`, as cooling whose capacity is not
+    read;
+  - the three `CoilSystemCooling*` wrappers, through the coil each holds.
+
+  Every heating coil class the SDK declares was already in `HEATING_COILS`.
+- **Anything else that could condition is recorded.** That means any other
+  component on a supply path or terminal whose IDD family can heat or cool
+  (`Coil_Heating*`, `Coil_Cooling*`, `CoilSystem*`, `Coil_UserDefined`,
+  `EvaporativeCooler*`, `AirLoopHVAC_Unitary*`), and any zone equipment of a
+  conditioning family not in the zonal table. These are recorded as
+  `unclassified_conditioning`. Zone exhaust, ventilation, energy recovery,
+  dehumidifiers and heat-pump water heaters are not counted.
+
+A block that reads as unheated or uncooled while carrying such a component
+has nothing stripped. The run withholds its determination as
+`presence_not_established`, naming the component types (AHJ-31, `tool-gap`).
+An uncooled block on System 2 or 5 withholds as `presence_not_expressible`
+(AHJ-30, `tool-gap`).
+
+### Consequences this decision does not settle
+
+**Sentence 8.4.1.2.(4)'s unmet-hours allowance.** The allowance is 10% of
+the reference's cooling-unmet hours, read from each building's Facility
+row; the 8.4.1.2 coverage entry already declares that zone rows are not
+evaluated per block. Uncooled reference zones now float, and their hours
+count in the Facility row. `determination-01-baseboard-gas-necb2025`'s
+reference went from 10.5 h to 2010 h. A building that mixes cooled and
+uncooled blocks therefore gets about 200 h of slack on its cooled blocks.
+The existing gap now errs toward a false PASS. This is declared here, and
+issue #281 tracks evaluating zone unmet hours over the zones conditioned for
+each mode.
+
+**Fan energy.** In `determination-01-baseboard-gas-necb2025` the reference
+fell 17,945 kWh:
+
+- fans fell 12,133 kWh (25,081 to 12,947);
+- cooling fell 4,467 kWh;
+- the design supply flow (`supply_l_s`) is unchanged.
+
+The staged unit no longer runs at cooling speed.
+
+**On 8.4.x.18.(2)(b).** NECB 2020 8.4.4.18.(2) and 2025 8.4.5.18.(2) model
+a block's supply airflow as the greatest of:
+
+- (a) the heating airflow, based on the peak heating load and a 21 °C
+  difference;
+- (b) the cooling airflow, based on the peak cooling load and an 11 °C
+  difference;
+- (c) the proposed ventilation rate.
+
+This decision's position is that an uncooled block has no cooling load for a
+reference system to serve, so (b) does not apply, and its airflow is the
+greater of (a) and (c). The tool does not yet apply that: EnergyPlus zone
+sizing still computes a cooling airflow for the block, which is why
+`supply_l_s` did not move. The design flow therefore still includes (b).
+The operating fan energy falls because the cooling stage no longer runs.
+Removing (b) from the design flow of an uncooled block is open work.
+
 ### Relationship to D-39
 
 D-39 stays. It settles System 5's specific tension, where Table -B says

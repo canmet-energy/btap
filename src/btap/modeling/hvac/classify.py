@@ -510,10 +510,12 @@ def _air_loop_group(air_loop, plant_by_name, audit):
     # air loop with no coils at all.
     for comp in coils.supply_components(air_loop):
         evidence = f"{comp.iddObjectType().valueName()} on {air_loop.nameString()}"
-        _scan_heating_component(group, comp, plant_by_name, evidence,
-                                supply=True)
-        _scan_cooling_component(group, comp, plant_by_name, evidence,
-                                supply=True)
+        heats = _scan_heating_component(group, comp, plant_by_name, evidence,
+                                        supply=True)
+        cools = _scan_cooling_component(group, comp, plant_by_name, evidence,
+                                        supply=True)
+        if not (heats or cools):
+            _record_unclassified(group, comp)
 
     for zone in sorted_by_name(air_loop.thermalZones()):
         for eq in zone.equipment():
@@ -689,6 +691,10 @@ def _base_group(zone_names, air_loop_name):
             'family': None, 'catalog_name': None, 'family_guess': None,
             'heated': False, 'cooled': False,
             'heating_energy_types': [], 'cooling_energy_types': [],
+            # IDD types of components that can heat or cool but that no
+            # scanner recognised. `heated`/`cooled` False is a POSITIVE
+            # finding only while this is empty (8.4.x.1.(5), D-115).
+            'unclassified_conditioning': [],
             'heat_pump': False, 'heat_pump_sources': [], 'heat_pump_source_loops': [],
             'heat_pump_source_unclassified': False,
             'resolved_heat_pump': False, 'resolved_heat_pump_sources': [],
@@ -1135,6 +1141,71 @@ def _hydronic_cooling_kw(coil, capacity_kind):
     return None
 
 
+#: DX cooling coils the classifier recognises as COOLING without reading a
+#: capacity. Taken from the SDK's class list (`$SDK/Python/openstudio*.py`):
+#: every `CoilCoolingDX*` component class not read with a capacity above.
+DX_COOLING_CAPACITY_UNREAD = (
+    'to_CoilCoolingDX',
+    'to_CoilCoolingDXTwoStageWithHumidityControlMode',
+    'to_CoilCoolingDXSingleSpeedThermalStorage',
+)
+
+#: CoilSystem wrappers and the accessor of the cooling coil each holds. The
+#: SDK declares `coolingCoil()` non-optional on all three.
+COIL_SYSTEM_COOLING = (
+    'to_CoilSystemCoolingDXHeatExchangerAssisted',
+    'to_CoilSystemCoolingWaterHeatExchangerAssisted',
+    'to_CoilSystemCoolingWater',
+)
+
+
+def _coil_system_cooling_coil(comp):
+    for cast in COIL_SYSTEM_COOLING:
+        system = _try_cast(comp, cast)
+        if system is not None:
+            return system.coolingCoil()
+    return None
+
+
+#: A component of these IDD families can heat or cool. One the scanners do not
+#: recognise is recorded in `unclassified_conditioning`, because 8.4.x.1.(5)'s
+#: presence rule must not read an UNRECOGNISED coil as "no heating" or
+#: "no cooling" (Fable, PR #280).
+CONDITIONING_IDD = re.compile(
+    r'^OS_(Coil_(Heating|Cooling)|CoilSystem|Coil_UserDefined|EvaporativeCooler'
+    r'|AirLoopHVAC_Unitary)')
+
+#: Zone equipment that neither heats nor cools a zone, so an unmatched one is
+#: not a classifier miss: exhaust, ventilation, energy recovery, a
+#: dehumidifier and a heat-pump WATER heater (service water). Every other
+#: `ZoneHVACComponent` subclass the SDK declares is either in `ZONAL` or, when
+#: it appears, unclassified conditioning (an ideal-loads system, a zone-level
+#: unitary system, a refrigeration air chiller).
+NON_CONDITIONING_ZONE_EQUIPMENT = frozenset({
+    'OS_Fan_ZoneExhaust',
+    'OS_ZoneHVAC_EnergyRecoveryVentilator',
+    'OS_ZoneHVAC_Dehumidifier_DX',
+    'OS_ZoneVentilation_DesignFlowRate',
+    'OS_ZoneVentilation_WindandStackOpenArea',
+    'OS_WaterHeater_HeatPump',
+    'OS_WaterHeater_HeatPump_WrappedCondenser',
+})
+
+
+#: Zone equipment families that can condition a zone. Every air terminal the
+#: SDK declares is in `TERMINALS`, so an air terminal never reaches here.
+ZONE_CONDITIONING_IDD = re.compile(
+    r'^OS_(ZoneHVAC|AirLoopHVAC_UnitarySystem|Refrigeration_AirChiller)')
+
+
+def _record_unclassified(group, comp):
+    if comp is None:
+        return
+    idd = comp.iddObjectType().valueName()
+    if CONDITIONING_IDD.match(idd):
+        _union(group['unclassified_conditioning'], [idd])
+
+
 def _scan_cooling_component(group, comp, plant_by_name, evidence,
                             supply=False):
     kw = None
@@ -1216,6 +1287,19 @@ def _scan_cooling_component(group, comp, plant_by_name, evidence,
     elif comp.to_EvaporativeCoolerDirectResearchSpecial().is_initialized():
         fuels = 'Electricity'
         kw = 0.0
+    elif _try_cast(comp, 'to_EvaporativeCoolerIndirectResearchSpecial') is not None:
+        # Indirect evaporative cooling, like the direct one above: it cools,
+        # its fan and pump are electric, and it has no rated capacity to read.
+        fuels = 'Electricity'
+        kw = 0.0
+    elif any(_try_cast(comp, cast) is not None for cast in DX_COOLING_CAPACITY_UNREAD):
+        # DX cooling whose capacity this tool does not read: it cools, and the
+        # capacity is marked incomplete rather than guessed.
+        fuels = 'Electricity'
+    elif (inner := _coil_system_cooling_coil(comp)) is not None:
+        # A CoilSystem wrapper holds the coil that does the cooling.
+        return _scan_cooling_component(group, inner, plant_by_name, evidence,
+                                       supply=supply)
     else:
         return False
 
@@ -1544,9 +1628,11 @@ def _terminal_facts(group, eq, plant_by_name):
             }.get(accessor, accessor)
             evidence = f"{evidence_kind} on terminal {eq.nameString()}"
             if side == 'heat':
-                _scan_heating_component(group, coil, plant_by_name, evidence)
+                found = _scan_heating_component(group, coil, plant_by_name, evidence)
             else:
-                _scan_cooling_component(group, coil, plant_by_name, evidence)
+                found = _scan_cooling_component(group, coil, plant_by_name, evidence)
+            if not found:
+                _record_unclassified(group, coil)
         return True
     return False
 
@@ -1641,6 +1727,11 @@ def _merge_zonal_equipment(group, zone, plant_by_name, _audit):
                               _zonal_hp_kind(unit) if roles.get('hp') else None,
                               _zonal_hp_coil(unit))
             break
+        else:
+            idd = eq.iddObjectType().valueName()
+            if (idd not in NON_CONDITIONING_ZONE_EQUIPMENT
+                    and ZONE_CONDITIONING_IDD.match(idd)):
+                _union(group['unclassified_conditioning'], [idd])
     return group
 
 

@@ -431,6 +431,9 @@ class TestEveryRegisteredEditionHasARefusalCitation(unittest.TestCase):
             'purchased_energy_reference_not_established': {
                 'reason': 'purchased_energy_reference_not_established',
                 'district_objects': [['District Primary Loop', 'OS_DistrictCooling']]},
+            'presence_not_established': {
+                'reason': 'presence_not_established', 'blocks': ['Zone 1'],
+                'unclassified_conditioning': ['OS_ZoneHVAC_IdealLoadsAirSystem']},
             'presence_not_expressible': {
                 'reason': 'presence_not_expressible', 'blocks': ['Zone 1'],
                 'service': ['cooling'], 'reference_systems': ['5']},

@@ -83,6 +83,9 @@ class Assignment:
     #: reference system cannot be built without; the run withholds its
     #: determination rather than compare against a reference that has it.
     presence_not_expressible: str | None = None
+    #: D-115: unrecognised conditioning component types that make this block's
+    #: absence of heating or cooling unestablished; the run withholds.
+    presence_not_established: list | None = None
     #: ``{block: action}`` for every selection assignment this one absorbed.
     #: The merge keys on ``[catalog_name, config]`` and NOT on ``action``,
     #: deliberately — adding action would split one Note (2) common ventilation
@@ -879,6 +882,26 @@ def _apply_presence(assignment, group, audit, ruleset=None):
     beyond it. A copied block copies presence already.
     """
     prefix = _subsection(ruleset)
+    # ABSENCE IS A POSITIVE FINDING, or it is not a finding. `heated`/`cooled`
+    # False means "no scanner recognised a heating/cooling component"; with a
+    # component that can condition but was NOT recognised, it does not mean
+    # the block lacks the service, and stripping the reference's would lower
+    # the target on a classifier miss (Fable, PR #280). Nothing is stripped,
+    # and the run withholds its determination naming the component types.
+    unclassified = sorted(group.get('unclassified_conditioning') or ())
+    if unclassified and (not group['heated'] or not group['cooled']):
+        assignment.presence_not_established = unclassified
+        audit.warn(
+            'selection',
+            'PRESENCE OF HEATING OR COOLING NOT ESTABLISHED: the proposed block '
+            'carries conditioning equipment this tool does not recognise, so '
+            'its absence of heating or cooling is not a finding and the '
+            'reference keeps both',
+            target=','.join(group['zones']),
+            inputs={'unclassified_conditioning': unclassified,
+                    'heated': group['heated'], 'cooled': group['cooled']},
+            article=f'{prefix}.1.(5)', ruling='D-115', ahj='AHJ-31')
+        return
     merged = dict(assignment.config or {})
     absent = []
     if not group['heated'] and assignment.reference_system != 5:
@@ -895,7 +918,7 @@ def _apply_presence(assignment, group, audit, ruleset=None):
                 'is not established',
                 target=','.join(group['zones']),
                 inputs={'reference_system': assignment.reference_system},
-                article=f'{prefix}.1.(5)', ruling='D-115')
+                article=f'{prefix}.1.(5)', ruling='D-115', ahj='AHJ-30')
         else:
             merged.update({'cooling': 'none', 'needs_chiller': False})
             absent.append('cooling')
@@ -1806,6 +1829,14 @@ def _reference_hvac(model, ruleset, building=None, audit=None, proposed_annual=N
             'blocks': sorted(z for a in unexpressible for z in a.zones),
             'service': sorted({a.presence_not_expressible for a in unexpressible}),
             'reference_systems': sorted({str(a.reference_system) for a in unexpressible}),
+        }]
+    unestablished = [a for a in assignments if a.presence_not_established]
+    if unestablished:
+        target_limitations = target_limitations + [{
+            'reason': 'presence_not_established',
+            'blocks': sorted(z for a in unestablished for z in a.zones),
+            'unclassified_conditioning': sorted(
+                {t for a in unestablished for t in a.presence_not_established}),
         }]
     target_limitations = target_limitations + _audit_purchased_equipment_left(
         reference, assignments, audit)
