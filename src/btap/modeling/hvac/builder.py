@@ -56,6 +56,11 @@ class Result:
     #: plant-pair sweep sized this exact pair clean) or 'unverified', which
     #: the facade discloses.
     sizing_status: object = None
+    #: Why a build whose configuration is a row or a verified pair is still
+    #: 'unverified': the sweeps sized it with the default performance profile
+    #: and plants of its own, so a build that differs in either is not the
+    #: build they sized. None otherwise.
+    sizing_reason: object = None
 
 
 def _water_coil_handles(chw_loop):
@@ -436,6 +441,30 @@ def sizing_status(resolved, selection):
     return 'unverified'
 
 
+def _sizing_basis(verdict, performance_profile, adoption):
+    """Downgrade a 'row' or 'verified' verdict to 'unverified' when the build
+    is not what the sweep sized (#279 review, Fable).
+
+    `sizing_status` decides from CONFIGURATION, and both sweeps size that
+    configuration with the default performance profile on a model with no
+    plant of its own, so every plant the build uses is one it created. A
+    non-default `performance_profile` changes the equipment curves and
+    efficiencies; adopting a plant loop the model already had sizes the new
+    system against equipment no sweep built. Either way the verdict does not
+    cover this build."""
+    if verdict.get('sizing_status') not in ('row', 'verified'):
+        return verdict
+    reasons = []
+    if performance_profile != performance.DEFAULT_PERFORMANCE_PROFILE:
+        reasons.append('it was built with a non-default performance_profile')
+    if adoption and adoption['adopted']:
+        reasons.append('it adopted plant loop(s) the model already had: '
+                       + ', '.join(sorted(set(adoption['adopted']))))
+    if not reasons:
+        return verdict
+    return {**verdict, 'sizing_status': 'unverified', 'sizing_reason': '; '.join(reasons)}
+
+
 def plant_options(model, system_name, zones):
     """The plants a row builds and the alternatives `build_system` accepts
     for each, decided by the SAME pre-teardown checks a build runs
@@ -551,7 +580,8 @@ def build_system(model, system_name, zones, control_zone=None, remove_existing=F
 
 def _build_system(model, system_name, zones, control_zone=None, remove_existing=False,
                   namer='default', config=None, exclude_plants=None,
-                  performance_profile=None, hw_plant=None, chw_plant=None, _probe=False):
+                  performance_profile=None, hw_plant=None, chw_plant=None, _probe=False,
+                  _adoption=None):
     """`build_system`, with the private `_probe` switch the zone-ERV dry run
     uses. Kept off the public signature so no caller, through the facade's
     `**kwargs` included, can turn the dry run off (Fable, review of #253)."""
@@ -605,6 +635,14 @@ def _build_system(model, system_name, zones, control_zone=None, remove_existing=
     if remove_existing:
         teardown.remove_hvac_from_zones(model, zones)
 
+    # Which plant loops existed before THIS build (a composite's parts share
+    # the record), so a part adopting one is known. Only with plant keywords,
+    # the only builds that carry a sizing verdict.
+    top_level = _adoption is None
+    if top_level and selection:
+        _adoption = {'before': {str(loop.handle()) for loop in model.getPlantLoops()},
+                     'adopted': []}
+
     # Composite: a name that builds several catalog parts on the same zones
     # (e.g. 'DOAS with fan coil chiller with boiler' = DOAS part + no-MAU fan-coil part).
     if resolved['family'] == 'composite':
@@ -615,16 +653,19 @@ def _build_system(model, system_name, zones, control_zone=None, remove_existing=
             # dropping it here left the documented contract unmet for exactly
             # the systems that need it most (Sol, `145`).
             air_loops.extend(
-                build_system(model, part['id'], zones,
-                             control_zone=control_zone, namer=namer,
-                             config=part.get('config'),
-                             exclude_plants=exclude_plants,
-                             performance_profile=performance_profile,
-                             **part.get(_PART_PLANTS, {})).air_loops)
+                _build_system(model, part['id'], zones,
+                              control_zone=control_zone, namer=namer,
+                              config=part.get('config'),
+                              exclude_plants=exclude_plants,
+                              performance_profile=performance_profile,
+                              _adoption=_adoption or {'before': set(), 'adopted': []},
+                              **part.get(_PART_PLANTS, {})).air_loops)
         if resolved.get('needs_zone_erv'):
             _add_zone_ervs(model, system_name, zones, air_loops, resolved)
         if elect:
             _mark_shared_loops(air_loops, rule)
+        if top_level:
+            verdict = _sizing_basis(verdict, performance_profile, _adoption)
         return Result(system_name=system_name, family='composite',
                       air_loops=air_loops, control_zone=control_zone, **verdict)
 
@@ -663,6 +704,10 @@ def _build_system(model, system_name, zones, control_zone=None, remove_existing=
                                              profile=resolved.get('chilled_water_profile'),
                                              exclude=exclude_plants or ())
 
+    if _adoption is not None:
+        _adoption['adopted'].extend(
+            loop.nameString() for loop in (hw_loop, chw_loop)
+            if loop is not None and str(loop.handle()) in _adoption['before'])
     existing_coils = _water_coil_handles(chw_loop)
     # The INSTANCE is kept, not discarded: a builder may record structured
     # evidence about a decision only it can see.
@@ -702,6 +747,8 @@ def _build_system(model, system_name, zones, control_zone=None, remove_existing=
 
     if elect:
         _mark_shared_loops(air_loops, rule)
+    if top_level:
+        verdict = _sizing_basis(verdict, performance_profile, _adoption)
     return Result(system_name=system_name, family=resolved['family'],
                   air_loops=air_loops, control_zone=control_zone,
                   grouping_evidence=getattr(system, 'grouping_evidence', None),

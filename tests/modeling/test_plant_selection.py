@@ -204,6 +204,60 @@ class TestTheSizingSweepDisclosure(unittest.TestCase):
                 self.assertEqual(value['row'], result.catalogue_row)
                 self.assertEqual([], said + logged)
 
+    def test_a_verified_pair_with_a_NON_DEFAULT_performance_profile_is_not_what_was_sized(self):
+        # #279 review (Fable): the verdict is decided from configuration, and
+        # the sweep sized the pair with the DEFAULT profile. Other curves or
+        # efficiencies build other equipment, which no sweep sized.
+        pair = SUPPORTED[0][0]
+        row, kwargs = keywords_of(pair)
+        result, said, logged = self.build(
+            row, performance_profile={'vrf_rated_heating_cop': 3.5}, **kwargs)
+        self.assertEqual('unverified', result.sizing_status)
+        self.assertIn('non-default performance_profile', result.sizing_reason)
+        self.assertEqual(1, len(said))
+        self.assertEqual(said, logged)
+        self.assertIn('AS BUILT', said[0])
+
+    def test_a_ROW_with_a_non_default_performance_profile_is_not_what_was_sized(self):
+        # The same gap applies to 'row': the catalogue sweep sized each row
+        # with the default profile.
+        pair, value = MAPPED[0]
+        row, kwargs = keywords_of(pair)
+        result, said, _ = self.build(row, performance_profile={'vrf_rated_heating_cop': 3.5},
+                                     **kwargs)
+        self.assertEqual(value['row'], result.catalogue_row, 'still the row by configuration')
+        self.assertEqual('unverified', result.sizing_status)
+        self.assertEqual(1, len(said))
+
+    def test_the_DEFAULT_profile_passed_explicitly_is_still_verified(self):
+        from btap.modeling.hvac import performance
+        pair = SUPPORTED[0][0]
+        row, kwargs = keywords_of(pair)
+        result, said, _ = self.build(
+            row, performance_profile=dict(performance.DEFAULT_PERFORMANCE_PROFILE), **kwargs)
+        self.assertEqual('verified', result.sizing_status)
+        self.assertEqual([], said)
+
+    def test_a_verified_pair_that_ADOPTS_an_existing_plant_loop_is_not_what_was_sized(self):
+        # The sweep built the pair on a model with no plant, so every plant it
+        # sized was its own. Built beside an earlier build of the same plant,
+        # the builder adopts that loop: a build no sweep sized.
+        import warnings
+
+        from btap._compat import sorted_by_name
+        from tests.support import load_fixture
+        pair = SUPPORTED[0][0]
+        row, kwargs = keywords_of(pair)
+        model = load_fixture()
+        zones = sorted_by_name(model.getThermalZones())
+        with warnings.catch_warnings():
+            warnings.simplefilter('ignore')
+            first = modeling.build_system(model, row, zones[:2], control_zone='heating', **kwargs)
+            second = modeling.build_system(model, row, zones[2:], control_zone='heating', **kwargs)
+        self.assertEqual('verified', first.sizing_status)
+        self.assertEqual('unverified', second.sizing_status)
+        self.assertIn('adopted plant loop(s)', second.sizing_reason)
+
     def test_no_plant_keyword_no_disclosure(self):
         result, said, logged = self.build('vav-elec-elecbb-scrollchiller')
         self.assertEqual({}, result.plant_selection)

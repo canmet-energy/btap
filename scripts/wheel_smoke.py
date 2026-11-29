@@ -20,6 +20,7 @@ explicitly rather than assumed.
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
 import os
 import platform
@@ -94,6 +95,27 @@ def run_checks() -> int:
             f"unexpected {sorted(set(installed) - set(expected))[:5]}"
             + ("; same ids in a different ORDER" if sorted(installed) == sorted(expected) else ""))
     check("packaged data loads (necb rules + the inventoried catalog)", data_loads)
+
+    def sizing_verified_list_ships():
+        # #279 review (Fable): `sizing_verified.verified_pairs()` treats a
+        # MISSING or stale list as "nothing verified", which is the safe
+        # direction for the disclosure and exactly why a wheel built without
+        # the file would pass every other check while warning on every pair.
+        from btap.modeling.hvac import catalog, plants, sizing_verified
+        path = sizing_verified.VERIFIED_PATH
+        assert path.is_file(), f"{path.name} is not in the wheel"
+        data = json.loads(path.read_text(encoding="utf-8"))
+        assert isinstance(data.get("pairs"), list) and data["pairs"], (
+            f"{path.name} carries no pairs")
+        for field, source in (("catalogue_sha256", catalog.SYSTEMS_PATH),
+                              ("plants_sha256", plants.PLANTS_PATH)):
+            digest = hashlib.sha256(Path(source).read_bytes()).hexdigest()
+            assert data.get(field) == digest, (
+                f"{path.name} {field} does not match the wheel's {Path(source).name}, "
+                "so the list would be ignored")
+        assert sizing_verified.verified_pairs() == frozenset(data["pairs"])
+    check("the shipped sizing_verified_pairs.json is present, parses and matches "
+          "the wheel's catalogue", sizing_verified_list_ships)
 
     def coverage_reference_loads():
         from btap.codes import coverage

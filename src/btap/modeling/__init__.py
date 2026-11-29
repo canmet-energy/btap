@@ -594,6 +594,14 @@ def _unverified_combination(system_name, result):
         return None
     from btap.modeling.hvac import catalog
     chosen = " + ".join(selection[k] for k in ("hw_plant", "chw_plant") if k in selection)
+    reason = getattr(result, "sizing_reason", None)
+    if reason:
+        # A row or a swept pair by configuration, but not the build the
+        # sweep sized (#279 review).
+        return (f"topology x plant combination '{catalog.resolve(system_name)['id']} + "
+                f"{chosen}' has not been sizing-verified AS BUILT: {reason}, and the "
+                f"sizing sweeps sized it with the default performance profile and "
+                f"plants of its own; check unmet hours and Severe errors")
     return (f"topology x plant combination '{catalog.resolve(system_name)['id']} + "
             f"{chosen}' has not been sizing-verified (it is no shipped catalogue row, "
             f"and not a pair the current plant-pair sizing sweep sized clean); check "
