@@ -10,6 +10,10 @@ standard library only, so it runs in every lane, and it asks two things:
 - was it produced from THESE inputs — the catalogue, the plant templates,
   the selection fixture, the five-zone model and the weather, by digest.
 
+Only the first FAILS. A digest mismatch is a WARNING (phylroy, 2026-11-29):
+re-sealing needs a remote sweep with HBIX credentials, and a catalogue edit
+must not turn every lane red until someone runs one.
+
 It does not assert that every pair is `ok`. The sweep's first job is to
 report which pairs are not; what a non-ok pair becomes (refused, fixed, or a
 new compatibility requirement) is decided after the results are read.
@@ -20,6 +24,7 @@ import importlib.util
 import json
 import sys
 import unittest
+import warnings
 
 from tests.support import FIXTURES, REPO_ROOT
 
@@ -30,8 +35,12 @@ SCRIPT = REPO_ROOT / "scripts" / "simulate_plant_pairs.py"
 REMEDY = (
     "Re-run the sweep from a CLEAN tree and commit its output:\n"
     "    python3 scripts/simulate_plant_pairs.py --env-file .env --fresh\n"
-    "(remote; needs HBIX_API_KEY and HBIX_SIM_ENDPOINT). Never hand-edit the "
-    "verdict.")
+    "(remote, about 90 minutes; needs HBIX_API_KEY and HBIX_SIM_ENDPOINT, "
+    "e.g. from .env). Never hand-edit the verdict.")
+
+
+class StaleVerdictWarning(UserWarning):
+    """The verdict covers the right pairs but was sealed against other inputs."""
 
 
 def _load_script():
@@ -79,7 +88,7 @@ class TestPlantPairSizingStatus(unittest.TestCase):
         for row in self.rows:
             self.assertNotIn(row["id"], self.selection["withheld"])
 
-    def test_the_verdict_was_produced_from_THESE_inputs(self):
+    def test_a_STALE_verdict_WARNS_rather_than_fails(self):
         sweep = self.script.SWEEP
         inputs = {
             "catalogue_sha256": sweep.CATALOGUE,
@@ -91,9 +100,18 @@ class TestPlantPairSizingStatus(unittest.TestCase):
         }
         moved = [f"{field} ({path.name})" for field, path in inputs.items()
                  if self.produced_by.get(field) != _sha256(path)]
-        self.assertFalse(
-            moved, "the verdict was sealed against different inputs: "
-            + ", ".join(moved) + ".\n" + REMEDY)
+        # A STALE verdict WARNS, it does not fail (phylroy, 2026-11-29): a
+        # catalogue or plant-template edit must not turn every lane red until
+        # someone with HBIX credentials re-runs a remote sweep. What FAILS is
+        # coverage — a pair with no verdict at all — which the test above owns.
+        if moved:
+            warnings.warn(StaleVerdictWarning(
+                "plant_pair_sizing_status.json is STALE: sealed against "
+                "different inputs (" + ", ".join(moved) + "). Its verdicts "
+                "describe the old inputs, not these.\n" + REMEDY), stacklevel=2)
+        self.assertTrue(all(isinstance(self.produced_by.get(f), str)
+                            and len(self.produced_by[f]) == 64 for f in inputs),
+                        "every input digest must be recorded")
 
     def test_it_was_sealed_from_a_CLEAN_tree_by_the_remote_sizing_sweep(self):
         self.assertIs(self.produced_by.get("source_dirty"), False)
