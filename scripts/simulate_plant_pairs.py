@@ -768,11 +768,12 @@ def main():
     if identity["source_dirty"]:
         print("\nthe tree is DIRTY — NOT writing the verdict. It seals from a "
               "clean tree only, so its source_revision names what ran. The "
-              f"results are kept in {state_path}. Commit, then re-run this same "
-              "command with the same --state: the saved results are reused "
-              "without resubmitting, provided no file in sources_sha256 (and no "
-              "other input digest) changed since the run; if one did, the run "
-              "refuses the state and you need --fresh.")
+              f"results are kept in {state_path}. Commit, then re-run with the "
+              f"same --state and WITHOUT --fresh (--fresh discards them): the "
+              "saved results are reused without resubmitting, provided no file "
+              "in sources_sha256 (and no other input digest) changed since the "
+              "run; if one did, the run refuses the state and only a --fresh "
+              "sweep can seal.")
         sys.exit(1)
     payload = {"produced_by": identity,
                "pairs": sorted(rows, key=lambda r: r["id"])}
