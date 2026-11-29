@@ -171,6 +171,19 @@ class TestTheEnumerationIsPinned(unittest.TestCase):
                 self.assertIn(cls['finding'], support.findings_of(cls['unadjudicated_records']))
                 self.assertEqual(outcome, support.outcome_key(cls['unadjudicated_records']))
 
+    def test_no_pinned_necb2025_record_cites_a_2020_article(self):
+        """#266: a hardcoded '8.4.4.9.(4)' cited the 2020 sentence on every
+        necb2025 run. The live test holds the selector to these records, so a
+        2020 number here would be pinned as adjudicated. In NECB 2025 the
+        HVAC requirements are Subsection 8.4.5; 8.4.4 is the archetype path."""
+        import re
+        found = []
+        for cid, cls in PINNED['classes'].items():
+            text = json.dumps(cls['records'].get('necb2025', {}))
+            for match in sorted(set(re.findall(r'8\.4\.4\.\d+[^"]*', text))):
+                found.append(f'{cid}: {match}')
+        self.assertEqual([], found)
+
     def test_a_pinned_class_hash_is_its_records(self):
         for cid, cls in PINNED['classes'].items():
             with self.subTest(outcome_class=cid):

@@ -20644,6 +20644,1393 @@
     }
    ]
   },
+  "PP-19": {
+   "outcome": "f0ad4e28faef",
+   "label": "CRAH (cooling only): Table -A by space type; electric assumed; residential through_the_wall S1",
+   "pairs": 5,
+   "records": {
+    "necb2020": {
+     "catalog_general_2storey": {
+      "assignments": [
+       {
+        "system": 3,
+        "action": "build",
+        "energy_type": "electric",
+        "catalog": "psz-elec-elecbb",
+        "blocks": 1,
+        "config": {
+         "staged_coils": true
+        },
+        "articles": [
+         "8.4.4.7.(1)"
+        ],
+        "inferred": false
+       },
+       {
+        "system": 3,
+        "action": "build",
+        "energy_type": "electric",
+        "catalog": "psz-elec-elecbb",
+        "blocks": 1,
+        "config": {
+         "staged_coils": true
+        },
+        "articles": [
+         "8.4.4.7.(1)"
+        ],
+        "inferred": false
+       },
+       {
+        "system": 3,
+        "action": "build",
+        "energy_type": "electric",
+        "catalog": "psz-elec-elecbb",
+        "blocks": 1,
+        "config": {
+         "staged_coils": true
+        },
+        "articles": [
+         "8.4.4.7.(1)"
+        ],
+        "inferred": false
+       },
+       {
+        "system": 3,
+        "action": "build",
+        "energy_type": "electric",
+        "catalog": "psz-elec-elecbb",
+        "blocks": 1,
+        "config": {
+         "staged_coils": true
+        },
+        "articles": [
+         "8.4.4.7.(1)"
+        ],
+        "inferred": false
+       },
+       {
+        "system": 3,
+        "action": "build",
+        "energy_type": "electric",
+        "catalog": "psz-elec-elecbb",
+        "blocks": 1,
+        "config": {
+         "staged_coils": true
+        },
+        "articles": [
+         "8.4.4.7.(1)"
+        ],
+        "inferred": false
+       }
+      ],
+      "conditions": [
+       [
+        "warning",
+        null,
+        null,
+        "8.4.4.9.(4)",
+        5
+       ]
+      ],
+      "conditional": []
+     },
+     "catalog_general_3storey": {
+      "assignments": [
+       {
+        "system": 6,
+        "action": "build",
+        "energy_type": "electric",
+        "catalog": "vav-elec-elecbb-scrollchiller",
+        "blocks": 1,
+        "config": null,
+        "articles": [
+         "8.4.4.7.(1)"
+        ],
+        "inferred": false
+       },
+       {
+        "system": 6,
+        "action": "build",
+        "energy_type": "electric",
+        "catalog": "vav-elec-elecbb-scrollchiller",
+        "blocks": 1,
+        "config": null,
+        "articles": [
+         "8.4.4.7.(1)"
+        ],
+        "inferred": false
+       },
+       {
+        "system": 6,
+        "action": "build",
+        "energy_type": "electric",
+        "catalog": "vav-elec-elecbb-scrollchiller",
+        "blocks": 1,
+        "config": null,
+        "articles": [
+         "8.4.4.7.(1)"
+        ],
+        "inferred": false
+       },
+       {
+        "system": 6,
+        "action": "build",
+        "energy_type": "electric",
+        "catalog": "vav-elec-elecbb-scrollchiller",
+        "blocks": 1,
+        "config": null,
+        "articles": [
+         "8.4.4.7.(1)"
+        ],
+        "inferred": false
+       },
+       {
+        "system": 6,
+        "action": "build",
+        "energy_type": "electric",
+        "catalog": "vav-elec-elecbb-scrollchiller",
+        "blocks": 1,
+        "config": null,
+        "articles": [
+         "8.4.4.7.(1)"
+        ],
+        "inferred": false
+       }
+      ],
+      "conditions": [
+       [
+        "warning",
+        null,
+        null,
+        "8.4.4.9.(4)",
+        5
+       ]
+      ],
+      "conditional": []
+     },
+     "catalog_residential": {
+      "assignments": [
+       {
+        "system": 1,
+        "action": "through_the_wall",
+        "energy_type": "electric",
+        "catalog": "mau-ptac-elec-elecbb",
+        "blocks": 1,
+        "config": null,
+        "articles": [
+         "8.4.4.7.(1)",
+         "8.4.4.7.-A (Residential/Accommodation Area)"
+        ],
+        "inferred": false
+       },
+       {
+        "system": 1,
+        "action": "through_the_wall",
+        "energy_type": "electric",
+        "catalog": "mau-ptac-elec-elecbb",
+        "blocks": 1,
+        "config": null,
+        "articles": [
+         "8.4.4.7.(1)",
+         "8.4.4.7.-A (Residential/Accommodation Area)"
+        ],
+        "inferred": false
+       },
+       {
+        "system": 1,
+        "action": "through_the_wall",
+        "energy_type": "electric",
+        "catalog": "mau-ptac-elec-elecbb",
+        "blocks": 1,
+        "config": null,
+        "articles": [
+         "8.4.4.7.(1)",
+         "8.4.4.7.-A (Residential/Accommodation Area)"
+        ],
+        "inferred": false
+       },
+       {
+        "system": 1,
+        "action": "through_the_wall",
+        "energy_type": "electric",
+        "catalog": "mau-ptac-elec-elecbb",
+        "blocks": 1,
+        "config": null,
+        "articles": [
+         "8.4.4.7.(1)",
+         "8.4.4.7.-A (Residential/Accommodation Area)"
+        ],
+        "inferred": false
+       },
+       {
+        "system": 1,
+        "action": "through_the_wall",
+        "energy_type": "electric",
+        "catalog": "mau-ptac-elec-elecbb",
+        "blocks": 1,
+        "config": null,
+        "articles": [
+         "8.4.4.7.(1)",
+         "8.4.4.7.-A (Residential/Accommodation Area)"
+        ],
+        "inferred": false
+       }
+      ],
+      "conditions": [
+       [
+        "warning",
+        null,
+        null,
+        "8.4.4.9.(4)",
+        5
+       ]
+      ],
+      "conditional": []
+     },
+     "catalog_data_processing": {
+      "assignments": [
+       {
+        "system": 1,
+        "action": "build",
+        "energy_type": "electric",
+        "catalog": "mau-ptac-elec-elecbb",
+        "blocks": 1,
+        "config": null,
+        "articles": [
+         "8.4.4.7.(1)"
+        ],
+        "inferred": false
+       },
+       {
+        "system": 1,
+        "action": "build",
+        "energy_type": "electric",
+        "catalog": "mau-ptac-elec-elecbb",
+        "blocks": 1,
+        "config": null,
+        "articles": [
+         "8.4.4.7.(1)"
+        ],
+        "inferred": false
+       },
+       {
+        "system": 1,
+        "action": "build",
+        "energy_type": "electric",
+        "catalog": "mau-ptac-elec-elecbb",
+        "blocks": 1,
+        "config": null,
+        "articles": [
+         "8.4.4.7.(1)"
+        ],
+        "inferred": false
+       },
+       {
+        "system": 1,
+        "action": "build",
+        "energy_type": "electric",
+        "catalog": "mau-ptac-elec-elecbb",
+        "blocks": 1,
+        "config": null,
+        "articles": [
+         "8.4.4.7.(1)"
+        ],
+        "inferred": false
+       },
+       {
+        "system": 1,
+        "action": "build",
+        "energy_type": "electric",
+        "catalog": "mau-ptac-elec-elecbb",
+        "blocks": 1,
+        "config": null,
+        "articles": [
+         "8.4.4.7.(1)"
+        ],
+        "inferred": false
+       }
+      ],
+      "conditions": [
+       [
+        "warning",
+        null,
+        null,
+        "8.4.4.7.-A: 'Where the proposed building or space has a cooling capacity exceeding 20 kW, the reference building or space shall use System 2'",
+        1
+       ],
+       [
+        "warning",
+        null,
+        null,
+        "8.4.4.9.(4)",
+        5
+       ]
+      ],
+      "conditional": []
+     },
+     "scrubbed_general_2storey": {
+      "assignments": [
+       {
+        "system": 3,
+        "action": "build",
+        "energy_type": "electric",
+        "catalog": "psz-elec-elecbb",
+        "blocks": 1,
+        "config": {
+         "staged_coils": true
+        },
+        "articles": [
+         "8.4.4.7.(1)"
+        ],
+        "inferred": false
+       },
+       {
+        "system": 3,
+        "action": "build",
+        "energy_type": "electric",
+        "catalog": "psz-elec-elecbb",
+        "blocks": 1,
+        "config": {
+         "staged_coils": true
+        },
+        "articles": [
+         "8.4.4.7.(1)"
+        ],
+        "inferred": false
+       },
+       {
+        "system": 3,
+        "action": "build",
+        "energy_type": "electric",
+        "catalog": "psz-elec-elecbb",
+        "blocks": 1,
+        "config": {
+         "staged_coils": true
+        },
+        "articles": [
+         "8.4.4.7.(1)"
+        ],
+        "inferred": false
+       },
+       {
+        "system": 3,
+        "action": "build",
+        "energy_type": "electric",
+        "catalog": "psz-elec-elecbb",
+        "blocks": 1,
+        "config": {
+         "staged_coils": true
+        },
+        "articles": [
+         "8.4.4.7.(1)"
+        ],
+        "inferred": false
+       },
+       {
+        "system": 3,
+        "action": "build",
+        "energy_type": "electric",
+        "catalog": "psz-elec-elecbb",
+        "blocks": 1,
+        "config": {
+         "staged_coils": true
+        },
+        "articles": [
+         "8.4.4.7.(1)"
+        ],
+        "inferred": false
+       }
+      ],
+      "conditions": [
+       [
+        "warning",
+        null,
+        null,
+        "8.4.4.9.(4)",
+        5
+       ]
+      ],
+      "conditional": []
+     },
+     "scrubbed_general_3storey": {
+      "assignments": [
+       {
+        "system": 6,
+        "action": "build",
+        "energy_type": "electric",
+        "catalog": "vav-elec-elecbb-scrollchiller",
+        "blocks": 1,
+        "config": null,
+        "articles": [
+         "8.4.4.7.(1)"
+        ],
+        "inferred": false
+       },
+       {
+        "system": 6,
+        "action": "build",
+        "energy_type": "electric",
+        "catalog": "vav-elec-elecbb-scrollchiller",
+        "blocks": 1,
+        "config": null,
+        "articles": [
+         "8.4.4.7.(1)"
+        ],
+        "inferred": false
+       },
+       {
+        "system": 6,
+        "action": "build",
+        "energy_type": "electric",
+        "catalog": "vav-elec-elecbb-scrollchiller",
+        "blocks": 1,
+        "config": null,
+        "articles": [
+         "8.4.4.7.(1)"
+        ],
+        "inferred": false
+       },
+       {
+        "system": 6,
+        "action": "build",
+        "energy_type": "electric",
+        "catalog": "vav-elec-elecbb-scrollchiller",
+        "blocks": 1,
+        "config": null,
+        "articles": [
+         "8.4.4.7.(1)"
+        ],
+        "inferred": false
+       },
+       {
+        "system": 6,
+        "action": "build",
+        "energy_type": "electric",
+        "catalog": "vav-elec-elecbb-scrollchiller",
+        "blocks": 1,
+        "config": null,
+        "articles": [
+         "8.4.4.7.(1)"
+        ],
+        "inferred": false
+       }
+      ],
+      "conditions": [
+       [
+        "warning",
+        null,
+        null,
+        "8.4.4.9.(4)",
+        5
+       ]
+      ],
+      "conditional": []
+     },
+     "scrubbed_residential": {
+      "assignments": [
+       {
+        "system": 1,
+        "action": "through_the_wall",
+        "energy_type": "electric",
+        "catalog": "mau-ptac-elec-elecbb",
+        "blocks": 1,
+        "config": null,
+        "articles": [
+         "8.4.4.7.(1)",
+         "8.4.4.7.-A (Residential/Accommodation Area)"
+        ],
+        "inferred": false
+       },
+       {
+        "system": 1,
+        "action": "through_the_wall",
+        "energy_type": "electric",
+        "catalog": "mau-ptac-elec-elecbb",
+        "blocks": 1,
+        "config": null,
+        "articles": [
+         "8.4.4.7.(1)",
+         "8.4.4.7.-A (Residential/Accommodation Area)"
+        ],
+        "inferred": false
+       },
+       {
+        "system": 1,
+        "action": "through_the_wall",
+        "energy_type": "electric",
+        "catalog": "mau-ptac-elec-elecbb",
+        "blocks": 1,
+        "config": null,
+        "articles": [
+         "8.4.4.7.(1)",
+         "8.4.4.7.-A (Residential/Accommodation Area)"
+        ],
+        "inferred": false
+       },
+       {
+        "system": 1,
+        "action": "through_the_wall",
+        "energy_type": "electric",
+        "catalog": "mau-ptac-elec-elecbb",
+        "blocks": 1,
+        "config": null,
+        "articles": [
+         "8.4.4.7.(1)",
+         "8.4.4.7.-A (Residential/Accommodation Area)"
+        ],
+        "inferred": false
+       },
+       {
+        "system": 1,
+        "action": "through_the_wall",
+        "energy_type": "electric",
+        "catalog": "mau-ptac-elec-elecbb",
+        "blocks": 1,
+        "config": null,
+        "articles": [
+         "8.4.4.7.(1)",
+         "8.4.4.7.-A (Residential/Accommodation Area)"
+        ],
+        "inferred": false
+       }
+      ],
+      "conditions": [
+       [
+        "warning",
+        null,
+        null,
+        "8.4.4.9.(4)",
+        5
+       ]
+      ],
+      "conditional": []
+     },
+     "scrubbed_data_processing": {
+      "assignments": [
+       {
+        "system": 1,
+        "action": "build",
+        "energy_type": "electric",
+        "catalog": "mau-ptac-elec-elecbb",
+        "blocks": 1,
+        "config": null,
+        "articles": [
+         "8.4.4.7.(1)"
+        ],
+        "inferred": false
+       },
+       {
+        "system": 1,
+        "action": "build",
+        "energy_type": "electric",
+        "catalog": "mau-ptac-elec-elecbb",
+        "blocks": 1,
+        "config": null,
+        "articles": [
+         "8.4.4.7.(1)"
+        ],
+        "inferred": false
+       },
+       {
+        "system": 1,
+        "action": "build",
+        "energy_type": "electric",
+        "catalog": "mau-ptac-elec-elecbb",
+        "blocks": 1,
+        "config": null,
+        "articles": [
+         "8.4.4.7.(1)"
+        ],
+        "inferred": false
+       },
+       {
+        "system": 1,
+        "action": "build",
+        "energy_type": "electric",
+        "catalog": "mau-ptac-elec-elecbb",
+        "blocks": 1,
+        "config": null,
+        "articles": [
+         "8.4.4.7.(1)"
+        ],
+        "inferred": false
+       },
+       {
+        "system": 1,
+        "action": "build",
+        "energy_type": "electric",
+        "catalog": "mau-ptac-elec-elecbb",
+        "blocks": 1,
+        "config": null,
+        "articles": [
+         "8.4.4.7.(1)"
+        ],
+        "inferred": false
+       }
+      ],
+      "conditions": [
+       [
+        "warning",
+        null,
+        null,
+        "8.4.4.7.-A: 'Where the proposed building or space has a cooling capacity exceeding 20 kW, the reference building or space shall use System 2'",
+        1
+       ],
+       [
+        "warning",
+        null,
+        null,
+        "8.4.4.9.(4)",
+        5
+       ]
+      ],
+      "conditional": []
+     }
+    },
+    "necb2025": {
+     "catalog_general_2storey": {
+      "assignments": [
+       {
+        "system": 3,
+        "action": "build",
+        "energy_type": "electric",
+        "catalog": "psz-elec-elecbb",
+        "blocks": 1,
+        "config": {
+         "staged_coils": true
+        },
+        "articles": [
+         "8.4.5.7.(1)"
+        ],
+        "inferred": false
+       },
+       {
+        "system": 3,
+        "action": "build",
+        "energy_type": "electric",
+        "catalog": "psz-elec-elecbb",
+        "blocks": 1,
+        "config": {
+         "staged_coils": true
+        },
+        "articles": [
+         "8.4.5.7.(1)"
+        ],
+        "inferred": false
+       },
+       {
+        "system": 3,
+        "action": "build",
+        "energy_type": "electric",
+        "catalog": "psz-elec-elecbb",
+        "blocks": 1,
+        "config": {
+         "staged_coils": true
+        },
+        "articles": [
+         "8.4.5.7.(1)"
+        ],
+        "inferred": false
+       },
+       {
+        "system": 3,
+        "action": "build",
+        "energy_type": "electric",
+        "catalog": "psz-elec-elecbb",
+        "blocks": 1,
+        "config": {
+         "staged_coils": true
+        },
+        "articles": [
+         "8.4.5.7.(1)"
+        ],
+        "inferred": false
+       },
+       {
+        "system": 3,
+        "action": "build",
+        "energy_type": "electric",
+        "catalog": "psz-elec-elecbb",
+        "blocks": 1,
+        "config": {
+         "staged_coils": true
+        },
+        "articles": [
+         "8.4.5.7.(1)"
+        ],
+        "inferred": false
+       }
+      ],
+      "conditions": [
+       [
+        "warning",
+        null,
+        null,
+        "8.4.5.9.(4)",
+        5
+       ]
+      ],
+      "conditional": []
+     },
+     "catalog_general_3storey": {
+      "assignments": [
+       {
+        "system": 6,
+        "action": "build",
+        "energy_type": "electric",
+        "catalog": "vav-elec-elecbb-scrollchiller",
+        "blocks": 1,
+        "config": null,
+        "articles": [
+         "8.4.5.7.(1)"
+        ],
+        "inferred": false
+       },
+       {
+        "system": 6,
+        "action": "build",
+        "energy_type": "electric",
+        "catalog": "vav-elec-elecbb-scrollchiller",
+        "blocks": 1,
+        "config": null,
+        "articles": [
+         "8.4.5.7.(1)"
+        ],
+        "inferred": false
+       },
+       {
+        "system": 6,
+        "action": "build",
+        "energy_type": "electric",
+        "catalog": "vav-elec-elecbb-scrollchiller",
+        "blocks": 1,
+        "config": null,
+        "articles": [
+         "8.4.5.7.(1)"
+        ],
+        "inferred": false
+       },
+       {
+        "system": 6,
+        "action": "build",
+        "energy_type": "electric",
+        "catalog": "vav-elec-elecbb-scrollchiller",
+        "blocks": 1,
+        "config": null,
+        "articles": [
+         "8.4.5.7.(1)"
+        ],
+        "inferred": false
+       },
+       {
+        "system": 6,
+        "action": "build",
+        "energy_type": "electric",
+        "catalog": "vav-elec-elecbb-scrollchiller",
+        "blocks": 1,
+        "config": null,
+        "articles": [
+         "8.4.5.7.(1)"
+        ],
+        "inferred": false
+       }
+      ],
+      "conditions": [
+       [
+        "warning",
+        null,
+        null,
+        "8.4.5.9.(4)",
+        5
+       ]
+      ],
+      "conditional": []
+     },
+     "catalog_residential": {
+      "assignments": [
+       {
+        "system": 1,
+        "action": "through_the_wall",
+        "energy_type": "electric",
+        "catalog": "mau-ptac-elec-elecbb",
+        "blocks": 1,
+        "config": null,
+        "articles": [
+         "8.4.5.7.(1)",
+         "8.4.5.7.-A (Residential/Accommodation Area)"
+        ],
+        "inferred": false
+       },
+       {
+        "system": 1,
+        "action": "through_the_wall",
+        "energy_type": "electric",
+        "catalog": "mau-ptac-elec-elecbb",
+        "blocks": 1,
+        "config": null,
+        "articles": [
+         "8.4.5.7.(1)",
+         "8.4.5.7.-A (Residential/Accommodation Area)"
+        ],
+        "inferred": false
+       },
+       {
+        "system": 1,
+        "action": "through_the_wall",
+        "energy_type": "electric",
+        "catalog": "mau-ptac-elec-elecbb",
+        "blocks": 1,
+        "config": null,
+        "articles": [
+         "8.4.5.7.(1)",
+         "8.4.5.7.-A (Residential/Accommodation Area)"
+        ],
+        "inferred": false
+       },
+       {
+        "system": 1,
+        "action": "through_the_wall",
+        "energy_type": "electric",
+        "catalog": "mau-ptac-elec-elecbb",
+        "blocks": 1,
+        "config": null,
+        "articles": [
+         "8.4.5.7.(1)",
+         "8.4.5.7.-A (Residential/Accommodation Area)"
+        ],
+        "inferred": false
+       },
+       {
+        "system": 1,
+        "action": "through_the_wall",
+        "energy_type": "electric",
+        "catalog": "mau-ptac-elec-elecbb",
+        "blocks": 1,
+        "config": null,
+        "articles": [
+         "8.4.5.7.(1)",
+         "8.4.5.7.-A (Residential/Accommodation Area)"
+        ],
+        "inferred": false
+       }
+      ],
+      "conditions": [
+       [
+        "warning",
+        null,
+        null,
+        "8.4.5.9.(4)",
+        5
+       ]
+      ],
+      "conditional": []
+     },
+     "catalog_data_processing": {
+      "assignments": [
+       {
+        "system": 1,
+        "action": "build",
+        "energy_type": "electric",
+        "catalog": "mau-ptac-elec-elecbb",
+        "blocks": 1,
+        "config": null,
+        "articles": [
+         "8.4.5.7.(1)"
+        ],
+        "inferred": false
+       },
+       {
+        "system": 1,
+        "action": "build",
+        "energy_type": "electric",
+        "catalog": "mau-ptac-elec-elecbb",
+        "blocks": 1,
+        "config": null,
+        "articles": [
+         "8.4.5.7.(1)"
+        ],
+        "inferred": false
+       },
+       {
+        "system": 1,
+        "action": "build",
+        "energy_type": "electric",
+        "catalog": "mau-ptac-elec-elecbb",
+        "blocks": 1,
+        "config": null,
+        "articles": [
+         "8.4.5.7.(1)"
+        ],
+        "inferred": false
+       },
+       {
+        "system": 1,
+        "action": "build",
+        "energy_type": "electric",
+        "catalog": "mau-ptac-elec-elecbb",
+        "blocks": 1,
+        "config": null,
+        "articles": [
+         "8.4.5.7.(1)"
+        ],
+        "inferred": false
+       },
+       {
+        "system": 1,
+        "action": "build",
+        "energy_type": "electric",
+        "catalog": "mau-ptac-elec-elecbb",
+        "blocks": 1,
+        "config": null,
+        "articles": [
+         "8.4.5.7.(1)"
+        ],
+        "inferred": false
+       }
+      ],
+      "conditions": [
+       [
+        "warning",
+        null,
+        null,
+        "8.4.5.7.-A: 'Where the proposed building or space has a cooling capacity exceeding 20 kW, the reference building or space shall use System 2'",
+        1
+       ],
+       [
+        "warning",
+        null,
+        null,
+        "8.4.5.9.(4)",
+        5
+       ]
+      ],
+      "conditional": []
+     },
+     "scrubbed_general_2storey": {
+      "assignments": [
+       {
+        "system": 3,
+        "action": "build",
+        "energy_type": "electric",
+        "catalog": "psz-elec-elecbb",
+        "blocks": 1,
+        "config": {
+         "staged_coils": true
+        },
+        "articles": [
+         "8.4.5.7.(1)"
+        ],
+        "inferred": false
+       },
+       {
+        "system": 3,
+        "action": "build",
+        "energy_type": "electric",
+        "catalog": "psz-elec-elecbb",
+        "blocks": 1,
+        "config": {
+         "staged_coils": true
+        },
+        "articles": [
+         "8.4.5.7.(1)"
+        ],
+        "inferred": false
+       },
+       {
+        "system": 3,
+        "action": "build",
+        "energy_type": "electric",
+        "catalog": "psz-elec-elecbb",
+        "blocks": 1,
+        "config": {
+         "staged_coils": true
+        },
+        "articles": [
+         "8.4.5.7.(1)"
+        ],
+        "inferred": false
+       },
+       {
+        "system": 3,
+        "action": "build",
+        "energy_type": "electric",
+        "catalog": "psz-elec-elecbb",
+        "blocks": 1,
+        "config": {
+         "staged_coils": true
+        },
+        "articles": [
+         "8.4.5.7.(1)"
+        ],
+        "inferred": false
+       },
+       {
+        "system": 3,
+        "action": "build",
+        "energy_type": "electric",
+        "catalog": "psz-elec-elecbb",
+        "blocks": 1,
+        "config": {
+         "staged_coils": true
+        },
+        "articles": [
+         "8.4.5.7.(1)"
+        ],
+        "inferred": false
+       }
+      ],
+      "conditions": [
+       [
+        "warning",
+        null,
+        null,
+        "8.4.5.9.(4)",
+        5
+       ]
+      ],
+      "conditional": []
+     },
+     "scrubbed_general_3storey": {
+      "assignments": [
+       {
+        "system": 6,
+        "action": "build",
+        "energy_type": "electric",
+        "catalog": "vav-elec-elecbb-scrollchiller",
+        "blocks": 1,
+        "config": null,
+        "articles": [
+         "8.4.5.7.(1)"
+        ],
+        "inferred": false
+       },
+       {
+        "system": 6,
+        "action": "build",
+        "energy_type": "electric",
+        "catalog": "vav-elec-elecbb-scrollchiller",
+        "blocks": 1,
+        "config": null,
+        "articles": [
+         "8.4.5.7.(1)"
+        ],
+        "inferred": false
+       },
+       {
+        "system": 6,
+        "action": "build",
+        "energy_type": "electric",
+        "catalog": "vav-elec-elecbb-scrollchiller",
+        "blocks": 1,
+        "config": null,
+        "articles": [
+         "8.4.5.7.(1)"
+        ],
+        "inferred": false
+       },
+       {
+        "system": 6,
+        "action": "build",
+        "energy_type": "electric",
+        "catalog": "vav-elec-elecbb-scrollchiller",
+        "blocks": 1,
+        "config": null,
+        "articles": [
+         "8.4.5.7.(1)"
+        ],
+        "inferred": false
+       },
+       {
+        "system": 6,
+        "action": "build",
+        "energy_type": "electric",
+        "catalog": "vav-elec-elecbb-scrollchiller",
+        "blocks": 1,
+        "config": null,
+        "articles": [
+         "8.4.5.7.(1)"
+        ],
+        "inferred": false
+       }
+      ],
+      "conditions": [
+       [
+        "warning",
+        null,
+        null,
+        "8.4.5.9.(4)",
+        5
+       ]
+      ],
+      "conditional": []
+     },
+     "scrubbed_residential": {
+      "assignments": [
+       {
+        "system": 1,
+        "action": "through_the_wall",
+        "energy_type": "electric",
+        "catalog": "mau-ptac-elec-elecbb",
+        "blocks": 1,
+        "config": null,
+        "articles": [
+         "8.4.5.7.(1)",
+         "8.4.5.7.-A (Residential/Accommodation Area)"
+        ],
+        "inferred": false
+       },
+       {
+        "system": 1,
+        "action": "through_the_wall",
+        "energy_type": "electric",
+        "catalog": "mau-ptac-elec-elecbb",
+        "blocks": 1,
+        "config": null,
+        "articles": [
+         "8.4.5.7.(1)",
+         "8.4.5.7.-A (Residential/Accommodation Area)"
+        ],
+        "inferred": false
+       },
+       {
+        "system": 1,
+        "action": "through_the_wall",
+        "energy_type": "electric",
+        "catalog": "mau-ptac-elec-elecbb",
+        "blocks": 1,
+        "config": null,
+        "articles": [
+         "8.4.5.7.(1)",
+         "8.4.5.7.-A (Residential/Accommodation Area)"
+        ],
+        "inferred": false
+       },
+       {
+        "system": 1,
+        "action": "through_the_wall",
+        "energy_type": "electric",
+        "catalog": "mau-ptac-elec-elecbb",
+        "blocks": 1,
+        "config": null,
+        "articles": [
+         "8.4.5.7.(1)",
+         "8.4.5.7.-A (Residential/Accommodation Area)"
+        ],
+        "inferred": false
+       },
+       {
+        "system": 1,
+        "action": "through_the_wall",
+        "energy_type": "electric",
+        "catalog": "mau-ptac-elec-elecbb",
+        "blocks": 1,
+        "config": null,
+        "articles": [
+         "8.4.5.7.(1)",
+         "8.4.5.7.-A (Residential/Accommodation Area)"
+        ],
+        "inferred": false
+       }
+      ],
+      "conditions": [
+       [
+        "warning",
+        null,
+        null,
+        "8.4.5.9.(4)",
+        5
+       ]
+      ],
+      "conditional": []
+     },
+     "scrubbed_data_processing": {
+      "assignments": [
+       {
+        "system": 1,
+        "action": "build",
+        "energy_type": "electric",
+        "catalog": "mau-ptac-elec-elecbb",
+        "blocks": 1,
+        "config": null,
+        "articles": [
+         "8.4.5.7.(1)"
+        ],
+        "inferred": false
+       },
+       {
+        "system": 1,
+        "action": "build",
+        "energy_type": "electric",
+        "catalog": "mau-ptac-elec-elecbb",
+        "blocks": 1,
+        "config": null,
+        "articles": [
+         "8.4.5.7.(1)"
+        ],
+        "inferred": false
+       },
+       {
+        "system": 1,
+        "action": "build",
+        "energy_type": "electric",
+        "catalog": "mau-ptac-elec-elecbb",
+        "blocks": 1,
+        "config": null,
+        "articles": [
+         "8.4.5.7.(1)"
+        ],
+        "inferred": false
+       },
+       {
+        "system": 1,
+        "action": "build",
+        "energy_type": "electric",
+        "catalog": "mau-ptac-elec-elecbb",
+        "blocks": 1,
+        "config": null,
+        "articles": [
+         "8.4.5.7.(1)"
+        ],
+        "inferred": false
+       },
+       {
+        "system": 1,
+        "action": "build",
+        "energy_type": "electric",
+        "catalog": "mau-ptac-elec-elecbb",
+        "blocks": 1,
+        "config": null,
+        "articles": [
+         "8.4.5.7.(1)"
+        ],
+        "inferred": false
+       }
+      ],
+      "conditions": [
+       [
+        "warning",
+        null,
+        null,
+        "8.4.5.7.-A: 'Where the proposed building or space has a cooling capacity exceeding 20 kW, the reference building or space shall use System 2'",
+        1
+       ],
+       [
+        "warning",
+        null,
+        null,
+        "8.4.5.9.(4)",
+        5
+       ]
+      ],
+      "conditional": []
+     }
+    }
+   },
+   "adjudication": [
+    {
+     "aspect": "reference system type",
+     "basis": "code",
+     "necb2020": [
+      {
+       "article": "8.4.4.7.(1)",
+       "text": "Except as provided in Sentences (2) and (4), the type of HVAC system assigned to each thermal block of the reference building shall be determined based on each thermal block's building or space type using Table 8.4.4.7.-A with the corresponding descriptions in Table 8.4.4.7.-B."
+      },
+      {
+       "article": "Table 8.4.4.7.-A, General Area",
+       "text": "General Area: office, banking, healthcare clinic, library, retail/mall ... Maximum 2 storeys: System 3; More than 2 storeys: System 6"
+      },
+      {
+       "article": "Table 8.4.4.7.-A, Residential/Accommodation Area",
+       "text": "Where the proposed building or space is heated as well as being cooled with an air-cooled unitary, packaged terminal or room air conditioner (or heat pumps), or fan coils, the reference building or space's HVAC system shall be modeled as being identical to that of the proposed building or space; otherwise, the reference building or space shall use through-the-wall systems."
+      }
+     ],
+     "necb2025": [
+      {
+       "article": "8.4.5.7.(1)",
+       "text": "Except as provided in Sentences (2) and (4), the type of HVAC system assigned to each thermal block of the reference building shall be determined based on each thermal block's building or space type using Table 8.4.5.7.-A with the corresponding descriptions in Table 8.4.5.7.-B."
+      },
+      {
+       "article": "Table 8.4.5.7.-A, General Area",
+       "text": "General Area: office, banking, healthcare clinic, library, retail/mall ... Maximum 2 storeys: System 3; More than 2 storeys: System 6"
+      },
+      {
+       "article": "Table 8.4.5.7.-A, Residential/Accommodation Area",
+       "text": "Where the proposed building or space is heated as well as being cooled with an air-cooled unitary, packaged terminal or room air conditioner (or heat pumps), or fan coils, the reference building or space's HVAC system shall be modeled as being identical to that of the proposed building or space; otherwise, the reference building or space shall use through-the-wall systems."
+      }
+     ],
+     "rulings": [
+      "D-58",
+      "D-101"
+     ],
+     "reasoning": "Table -A General Area gives System 3 at 2 storeys and System 6 at 3. Residential: cooled by a loop (CRAH) that is not a cooling identity Table -A lists, so the \"otherwise\" clause gives through-the-wall System 1."
+    },
+    {
+     "aspect": "Data Processing: System 1",
+     "basis": "tool",
+     "necb2020": [
+      {
+       "article": "Table 8.4.4.7.-A, Data Processing Area",
+       "text": "Where the proposed building or space has a cooling capacity exceeding 20 kW, the reference building or space shall use System 2; otherwise, the reference building or space shall use System 1."
+      }
+     ],
+     "necb2025": [
+      {
+       "article": "Table 8.4.5.7.-A, Data Processing Area",
+       "text": "Where the proposed building or space has a cooling capacity exceeding 20 kW, the reference building or space shall use System 2; otherwise, the reference building or space shall use System 1."
+      }
+     ],
+     "rulings": [
+      "D-58"
+     ],
+     "reasoning": "The Code decides by the proposed cooling capacity (> 20 kW: System 2). At selection time the model is NOT YET SIZED, so the tool assumes the smaller-system branch (System 1) and WARNS, as the D-58 golden records."
+    },
+    {
+     "aspect": "heating energy type",
+     "basis": "tool",
+     "necb2020": [
+      {
+       "article": "8.4.4.9.(4)",
+       "text": "Except as provided in Sentence (5), the energy type of the reference building's heating system shall be modeled as being identical to the energy type of the proposed building's heating system."
+      }
+     ],
+     "necb2025": [
+      {
+       "article": "8.4.5.9.(4)",
+       "text": "Except as provided in Sentence (5), the energy type of the reference building's heating system shall be modeled as being identical to the energy type of the proposed building's heating system."
+      }
+     ],
+     "rulings": [
+      "D-58"
+     ],
+     "reasoning": "The proposed CRAH has no heating system, so 8.4.x.9.(4) has no energy type to make identical. The tool assumes the electric variant and WARNS, citing the edition's own sentence (8.4.4.9.(4) / 8.4.5.9.(4), #266), as the D-58 golden records for crah-acscrollchiller. Not a reading of the Code."
+    },
+    {
+     "aspect": "chiller kind",
+     "basis": "code",
+     "necb2020": [
+      {
+       "article": "8.4.4.7.(1)",
+       "text": "Except as provided in Sentences (2) and (4), the type of HVAC system assigned to each thermal block of the reference building shall be determined based on each thermal block's building or space type using Table 8.4.4.7.-A with the corresponding descriptions in Table 8.4.4.7.-B."
+      },
+      {
+       "article": "8.4.4.10.(6)(f)",
+       "text": "the types of water chillers shall be modeled as being identical to those of the proposed building,"
+      }
+     ],
+     "necb2025": [
+      {
+       "article": "8.4.5.7.(1)",
+       "text": "Except as provided in Sentences (2) and (4), the type of HVAC system assigned to each thermal block of the reference building shall be determined based on each thermal block's building or space type using Table 8.4.5.7.-A with the corresponding descriptions in Table 8.4.5.7.-B."
+      },
+      {
+       "article": "8.4.5.10.(6)(f)",
+       "text": "the types of water chillers shall be modeled as being identical to those of the proposed building,"
+      }
+     ],
+     "reasoning": "Selection reads no chiller kind: Table -A selects by space type, so every water-cooled chiller kind substituted here yields the same record. 8.4.x.10.(6)(f) makes the reference chiller types identical to the proposed's at build time, which this selection record does not cover."
+    }
+   ]
+  },
   "PP-14": {
    "outcome": "df3558fb58fc",
    "label": "heat pump -> Table 13 ASHP; gas; purchased heat; residential build",
@@ -43035,1289 +44422,6 @@
     }
    }
   },
-  "ae9095195f47": {
-   "finding": "F-1",
-   "note": "5 pairs, e.g. crah-acscrollchiller|chilled_water=chw-centrifugal-water-cooled",
-   "pairs": 5,
-   "unadjudicated_records": {
-    "necb2020": {
-     "catalog_general_2storey": {
-      "assignments": [
-       {
-        "system": 3,
-        "action": "build",
-        "energy_type": "electric",
-        "catalog": "psz-elec-elecbb",
-        "blocks": 1,
-        "config": {
-         "staged_coils": true
-        },
-        "articles": [
-         "8.4.4.7.(1)"
-        ],
-        "inferred": false
-       },
-       {
-        "system": 3,
-        "action": "build",
-        "energy_type": "electric",
-        "catalog": "psz-elec-elecbb",
-        "blocks": 1,
-        "config": {
-         "staged_coils": true
-        },
-        "articles": [
-         "8.4.4.7.(1)"
-        ],
-        "inferred": false
-       },
-       {
-        "system": 3,
-        "action": "build",
-        "energy_type": "electric",
-        "catalog": "psz-elec-elecbb",
-        "blocks": 1,
-        "config": {
-         "staged_coils": true
-        },
-        "articles": [
-         "8.4.4.7.(1)"
-        ],
-        "inferred": false
-       },
-       {
-        "system": 3,
-        "action": "build",
-        "energy_type": "electric",
-        "catalog": "psz-elec-elecbb",
-        "blocks": 1,
-        "config": {
-         "staged_coils": true
-        },
-        "articles": [
-         "8.4.4.7.(1)"
-        ],
-        "inferred": false
-       },
-       {
-        "system": 3,
-        "action": "build",
-        "energy_type": "electric",
-        "catalog": "psz-elec-elecbb",
-        "blocks": 1,
-        "config": {
-         "staged_coils": true
-        },
-        "articles": [
-         "8.4.4.7.(1)"
-        ],
-        "inferred": false
-       }
-      ],
-      "conditions": [
-       [
-        "warning",
-        null,
-        null,
-        "8.4.4.9.(4)",
-        5
-       ]
-      ],
-      "conditional": []
-     },
-     "catalog_general_3storey": {
-      "assignments": [
-       {
-        "system": 6,
-        "action": "build",
-        "energy_type": "electric",
-        "catalog": "vav-elec-elecbb-scrollchiller",
-        "blocks": 1,
-        "config": null,
-        "articles": [
-         "8.4.4.7.(1)"
-        ],
-        "inferred": false
-       },
-       {
-        "system": 6,
-        "action": "build",
-        "energy_type": "electric",
-        "catalog": "vav-elec-elecbb-scrollchiller",
-        "blocks": 1,
-        "config": null,
-        "articles": [
-         "8.4.4.7.(1)"
-        ],
-        "inferred": false
-       },
-       {
-        "system": 6,
-        "action": "build",
-        "energy_type": "electric",
-        "catalog": "vav-elec-elecbb-scrollchiller",
-        "blocks": 1,
-        "config": null,
-        "articles": [
-         "8.4.4.7.(1)"
-        ],
-        "inferred": false
-       },
-       {
-        "system": 6,
-        "action": "build",
-        "energy_type": "electric",
-        "catalog": "vav-elec-elecbb-scrollchiller",
-        "blocks": 1,
-        "config": null,
-        "articles": [
-         "8.4.4.7.(1)"
-        ],
-        "inferred": false
-       },
-       {
-        "system": 6,
-        "action": "build",
-        "energy_type": "electric",
-        "catalog": "vav-elec-elecbb-scrollchiller",
-        "blocks": 1,
-        "config": null,
-        "articles": [
-         "8.4.4.7.(1)"
-        ],
-        "inferred": false
-       }
-      ],
-      "conditions": [
-       [
-        "warning",
-        null,
-        null,
-        "8.4.4.9.(4)",
-        5
-       ]
-      ],
-      "conditional": []
-     },
-     "catalog_residential": {
-      "assignments": [
-       {
-        "system": 1,
-        "action": "through_the_wall",
-        "energy_type": "electric",
-        "catalog": "mau-ptac-elec-elecbb",
-        "blocks": 1,
-        "config": null,
-        "articles": [
-         "8.4.4.7.(1)",
-         "8.4.4.7.-A (Residential/Accommodation Area)"
-        ],
-        "inferred": false
-       },
-       {
-        "system": 1,
-        "action": "through_the_wall",
-        "energy_type": "electric",
-        "catalog": "mau-ptac-elec-elecbb",
-        "blocks": 1,
-        "config": null,
-        "articles": [
-         "8.4.4.7.(1)",
-         "8.4.4.7.-A (Residential/Accommodation Area)"
-        ],
-        "inferred": false
-       },
-       {
-        "system": 1,
-        "action": "through_the_wall",
-        "energy_type": "electric",
-        "catalog": "mau-ptac-elec-elecbb",
-        "blocks": 1,
-        "config": null,
-        "articles": [
-         "8.4.4.7.(1)",
-         "8.4.4.7.-A (Residential/Accommodation Area)"
-        ],
-        "inferred": false
-       },
-       {
-        "system": 1,
-        "action": "through_the_wall",
-        "energy_type": "electric",
-        "catalog": "mau-ptac-elec-elecbb",
-        "blocks": 1,
-        "config": null,
-        "articles": [
-         "8.4.4.7.(1)",
-         "8.4.4.7.-A (Residential/Accommodation Area)"
-        ],
-        "inferred": false
-       },
-       {
-        "system": 1,
-        "action": "through_the_wall",
-        "energy_type": "electric",
-        "catalog": "mau-ptac-elec-elecbb",
-        "blocks": 1,
-        "config": null,
-        "articles": [
-         "8.4.4.7.(1)",
-         "8.4.4.7.-A (Residential/Accommodation Area)"
-        ],
-        "inferred": false
-       }
-      ],
-      "conditions": [
-       [
-        "warning",
-        null,
-        null,
-        "8.4.4.9.(4)",
-        5
-       ]
-      ],
-      "conditional": []
-     },
-     "catalog_data_processing": {
-      "assignments": [
-       {
-        "system": 1,
-        "action": "build",
-        "energy_type": "electric",
-        "catalog": "mau-ptac-elec-elecbb",
-        "blocks": 1,
-        "config": null,
-        "articles": [
-         "8.4.4.7.(1)"
-        ],
-        "inferred": false
-       },
-       {
-        "system": 1,
-        "action": "build",
-        "energy_type": "electric",
-        "catalog": "mau-ptac-elec-elecbb",
-        "blocks": 1,
-        "config": null,
-        "articles": [
-         "8.4.4.7.(1)"
-        ],
-        "inferred": false
-       },
-       {
-        "system": 1,
-        "action": "build",
-        "energy_type": "electric",
-        "catalog": "mau-ptac-elec-elecbb",
-        "blocks": 1,
-        "config": null,
-        "articles": [
-         "8.4.4.7.(1)"
-        ],
-        "inferred": false
-       },
-       {
-        "system": 1,
-        "action": "build",
-        "energy_type": "electric",
-        "catalog": "mau-ptac-elec-elecbb",
-        "blocks": 1,
-        "config": null,
-        "articles": [
-         "8.4.4.7.(1)"
-        ],
-        "inferred": false
-       },
-       {
-        "system": 1,
-        "action": "build",
-        "energy_type": "electric",
-        "catalog": "mau-ptac-elec-elecbb",
-        "blocks": 1,
-        "config": null,
-        "articles": [
-         "8.4.4.7.(1)"
-        ],
-        "inferred": false
-       }
-      ],
-      "conditions": [
-       [
-        "warning",
-        null,
-        null,
-        "8.4.4.7.-A: 'Where the proposed building or space has a cooling capacity exceeding 20 kW, the reference building or space shall use System 2'",
-        1
-       ],
-       [
-        "warning",
-        null,
-        null,
-        "8.4.4.9.(4)",
-        5
-       ]
-      ],
-      "conditional": []
-     },
-     "scrubbed_general_2storey": {
-      "assignments": [
-       {
-        "system": 3,
-        "action": "build",
-        "energy_type": "electric",
-        "catalog": "psz-elec-elecbb",
-        "blocks": 1,
-        "config": {
-         "staged_coils": true
-        },
-        "articles": [
-         "8.4.4.7.(1)"
-        ],
-        "inferred": false
-       },
-       {
-        "system": 3,
-        "action": "build",
-        "energy_type": "electric",
-        "catalog": "psz-elec-elecbb",
-        "blocks": 1,
-        "config": {
-         "staged_coils": true
-        },
-        "articles": [
-         "8.4.4.7.(1)"
-        ],
-        "inferred": false
-       },
-       {
-        "system": 3,
-        "action": "build",
-        "energy_type": "electric",
-        "catalog": "psz-elec-elecbb",
-        "blocks": 1,
-        "config": {
-         "staged_coils": true
-        },
-        "articles": [
-         "8.4.4.7.(1)"
-        ],
-        "inferred": false
-       },
-       {
-        "system": 3,
-        "action": "build",
-        "energy_type": "electric",
-        "catalog": "psz-elec-elecbb",
-        "blocks": 1,
-        "config": {
-         "staged_coils": true
-        },
-        "articles": [
-         "8.4.4.7.(1)"
-        ],
-        "inferred": false
-       },
-       {
-        "system": 3,
-        "action": "build",
-        "energy_type": "electric",
-        "catalog": "psz-elec-elecbb",
-        "blocks": 1,
-        "config": {
-         "staged_coils": true
-        },
-        "articles": [
-         "8.4.4.7.(1)"
-        ],
-        "inferred": false
-       }
-      ],
-      "conditions": [
-       [
-        "warning",
-        null,
-        null,
-        "8.4.4.9.(4)",
-        5
-       ]
-      ],
-      "conditional": []
-     },
-     "scrubbed_general_3storey": {
-      "assignments": [
-       {
-        "system": 6,
-        "action": "build",
-        "energy_type": "electric",
-        "catalog": "vav-elec-elecbb-scrollchiller",
-        "blocks": 1,
-        "config": null,
-        "articles": [
-         "8.4.4.7.(1)"
-        ],
-        "inferred": false
-       },
-       {
-        "system": 6,
-        "action": "build",
-        "energy_type": "electric",
-        "catalog": "vav-elec-elecbb-scrollchiller",
-        "blocks": 1,
-        "config": null,
-        "articles": [
-         "8.4.4.7.(1)"
-        ],
-        "inferred": false
-       },
-       {
-        "system": 6,
-        "action": "build",
-        "energy_type": "electric",
-        "catalog": "vav-elec-elecbb-scrollchiller",
-        "blocks": 1,
-        "config": null,
-        "articles": [
-         "8.4.4.7.(1)"
-        ],
-        "inferred": false
-       },
-       {
-        "system": 6,
-        "action": "build",
-        "energy_type": "electric",
-        "catalog": "vav-elec-elecbb-scrollchiller",
-        "blocks": 1,
-        "config": null,
-        "articles": [
-         "8.4.4.7.(1)"
-        ],
-        "inferred": false
-       },
-       {
-        "system": 6,
-        "action": "build",
-        "energy_type": "electric",
-        "catalog": "vav-elec-elecbb-scrollchiller",
-        "blocks": 1,
-        "config": null,
-        "articles": [
-         "8.4.4.7.(1)"
-        ],
-        "inferred": false
-       }
-      ],
-      "conditions": [
-       [
-        "warning",
-        null,
-        null,
-        "8.4.4.9.(4)",
-        5
-       ]
-      ],
-      "conditional": []
-     },
-     "scrubbed_residential": {
-      "assignments": [
-       {
-        "system": 1,
-        "action": "through_the_wall",
-        "energy_type": "electric",
-        "catalog": "mau-ptac-elec-elecbb",
-        "blocks": 1,
-        "config": null,
-        "articles": [
-         "8.4.4.7.(1)",
-         "8.4.4.7.-A (Residential/Accommodation Area)"
-        ],
-        "inferred": false
-       },
-       {
-        "system": 1,
-        "action": "through_the_wall",
-        "energy_type": "electric",
-        "catalog": "mau-ptac-elec-elecbb",
-        "blocks": 1,
-        "config": null,
-        "articles": [
-         "8.4.4.7.(1)",
-         "8.4.4.7.-A (Residential/Accommodation Area)"
-        ],
-        "inferred": false
-       },
-       {
-        "system": 1,
-        "action": "through_the_wall",
-        "energy_type": "electric",
-        "catalog": "mau-ptac-elec-elecbb",
-        "blocks": 1,
-        "config": null,
-        "articles": [
-         "8.4.4.7.(1)",
-         "8.4.4.7.-A (Residential/Accommodation Area)"
-        ],
-        "inferred": false
-       },
-       {
-        "system": 1,
-        "action": "through_the_wall",
-        "energy_type": "electric",
-        "catalog": "mau-ptac-elec-elecbb",
-        "blocks": 1,
-        "config": null,
-        "articles": [
-         "8.4.4.7.(1)",
-         "8.4.4.7.-A (Residential/Accommodation Area)"
-        ],
-        "inferred": false
-       },
-       {
-        "system": 1,
-        "action": "through_the_wall",
-        "energy_type": "electric",
-        "catalog": "mau-ptac-elec-elecbb",
-        "blocks": 1,
-        "config": null,
-        "articles": [
-         "8.4.4.7.(1)",
-         "8.4.4.7.-A (Residential/Accommodation Area)"
-        ],
-        "inferred": false
-       }
-      ],
-      "conditions": [
-       [
-        "warning",
-        null,
-        null,
-        "8.4.4.9.(4)",
-        5
-       ]
-      ],
-      "conditional": []
-     },
-     "scrubbed_data_processing": {
-      "assignments": [
-       {
-        "system": 1,
-        "action": "build",
-        "energy_type": "electric",
-        "catalog": "mau-ptac-elec-elecbb",
-        "blocks": 1,
-        "config": null,
-        "articles": [
-         "8.4.4.7.(1)"
-        ],
-        "inferred": false
-       },
-       {
-        "system": 1,
-        "action": "build",
-        "energy_type": "electric",
-        "catalog": "mau-ptac-elec-elecbb",
-        "blocks": 1,
-        "config": null,
-        "articles": [
-         "8.4.4.7.(1)"
-        ],
-        "inferred": false
-       },
-       {
-        "system": 1,
-        "action": "build",
-        "energy_type": "electric",
-        "catalog": "mau-ptac-elec-elecbb",
-        "blocks": 1,
-        "config": null,
-        "articles": [
-         "8.4.4.7.(1)"
-        ],
-        "inferred": false
-       },
-       {
-        "system": 1,
-        "action": "build",
-        "energy_type": "electric",
-        "catalog": "mau-ptac-elec-elecbb",
-        "blocks": 1,
-        "config": null,
-        "articles": [
-         "8.4.4.7.(1)"
-        ],
-        "inferred": false
-       },
-       {
-        "system": 1,
-        "action": "build",
-        "energy_type": "electric",
-        "catalog": "mau-ptac-elec-elecbb",
-        "blocks": 1,
-        "config": null,
-        "articles": [
-         "8.4.4.7.(1)"
-        ],
-        "inferred": false
-       }
-      ],
-      "conditions": [
-       [
-        "warning",
-        null,
-        null,
-        "8.4.4.7.-A: 'Where the proposed building or space has a cooling capacity exceeding 20 kW, the reference building or space shall use System 2'",
-        1
-       ],
-       [
-        "warning",
-        null,
-        null,
-        "8.4.4.9.(4)",
-        5
-       ]
-      ],
-      "conditional": []
-     }
-    },
-    "necb2025": {
-     "catalog_general_2storey": {
-      "assignments": [
-       {
-        "system": 3,
-        "action": "build",
-        "energy_type": "electric",
-        "catalog": "psz-elec-elecbb",
-        "blocks": 1,
-        "config": {
-         "staged_coils": true
-        },
-        "articles": [
-         "8.4.5.7.(1)"
-        ],
-        "inferred": false
-       },
-       {
-        "system": 3,
-        "action": "build",
-        "energy_type": "electric",
-        "catalog": "psz-elec-elecbb",
-        "blocks": 1,
-        "config": {
-         "staged_coils": true
-        },
-        "articles": [
-         "8.4.5.7.(1)"
-        ],
-        "inferred": false
-       },
-       {
-        "system": 3,
-        "action": "build",
-        "energy_type": "electric",
-        "catalog": "psz-elec-elecbb",
-        "blocks": 1,
-        "config": {
-         "staged_coils": true
-        },
-        "articles": [
-         "8.4.5.7.(1)"
-        ],
-        "inferred": false
-       },
-       {
-        "system": 3,
-        "action": "build",
-        "energy_type": "electric",
-        "catalog": "psz-elec-elecbb",
-        "blocks": 1,
-        "config": {
-         "staged_coils": true
-        },
-        "articles": [
-         "8.4.5.7.(1)"
-        ],
-        "inferred": false
-       },
-       {
-        "system": 3,
-        "action": "build",
-        "energy_type": "electric",
-        "catalog": "psz-elec-elecbb",
-        "blocks": 1,
-        "config": {
-         "staged_coils": true
-        },
-        "articles": [
-         "8.4.5.7.(1)"
-        ],
-        "inferred": false
-       }
-      ],
-      "conditions": [
-       [
-        "warning",
-        null,
-        null,
-        "8.4.4.9.(4)",
-        5
-       ]
-      ],
-      "conditional": []
-     },
-     "catalog_general_3storey": {
-      "assignments": [
-       {
-        "system": 6,
-        "action": "build",
-        "energy_type": "electric",
-        "catalog": "vav-elec-elecbb-scrollchiller",
-        "blocks": 1,
-        "config": null,
-        "articles": [
-         "8.4.5.7.(1)"
-        ],
-        "inferred": false
-       },
-       {
-        "system": 6,
-        "action": "build",
-        "energy_type": "electric",
-        "catalog": "vav-elec-elecbb-scrollchiller",
-        "blocks": 1,
-        "config": null,
-        "articles": [
-         "8.4.5.7.(1)"
-        ],
-        "inferred": false
-       },
-       {
-        "system": 6,
-        "action": "build",
-        "energy_type": "electric",
-        "catalog": "vav-elec-elecbb-scrollchiller",
-        "blocks": 1,
-        "config": null,
-        "articles": [
-         "8.4.5.7.(1)"
-        ],
-        "inferred": false
-       },
-       {
-        "system": 6,
-        "action": "build",
-        "energy_type": "electric",
-        "catalog": "vav-elec-elecbb-scrollchiller",
-        "blocks": 1,
-        "config": null,
-        "articles": [
-         "8.4.5.7.(1)"
-        ],
-        "inferred": false
-       },
-       {
-        "system": 6,
-        "action": "build",
-        "energy_type": "electric",
-        "catalog": "vav-elec-elecbb-scrollchiller",
-        "blocks": 1,
-        "config": null,
-        "articles": [
-         "8.4.5.7.(1)"
-        ],
-        "inferred": false
-       }
-      ],
-      "conditions": [
-       [
-        "warning",
-        null,
-        null,
-        "8.4.4.9.(4)",
-        5
-       ]
-      ],
-      "conditional": []
-     },
-     "catalog_residential": {
-      "assignments": [
-       {
-        "system": 1,
-        "action": "through_the_wall",
-        "energy_type": "electric",
-        "catalog": "mau-ptac-elec-elecbb",
-        "blocks": 1,
-        "config": null,
-        "articles": [
-         "8.4.5.7.(1)",
-         "8.4.5.7.-A (Residential/Accommodation Area)"
-        ],
-        "inferred": false
-       },
-       {
-        "system": 1,
-        "action": "through_the_wall",
-        "energy_type": "electric",
-        "catalog": "mau-ptac-elec-elecbb",
-        "blocks": 1,
-        "config": null,
-        "articles": [
-         "8.4.5.7.(1)",
-         "8.4.5.7.-A (Residential/Accommodation Area)"
-        ],
-        "inferred": false
-       },
-       {
-        "system": 1,
-        "action": "through_the_wall",
-        "energy_type": "electric",
-        "catalog": "mau-ptac-elec-elecbb",
-        "blocks": 1,
-        "config": null,
-        "articles": [
-         "8.4.5.7.(1)",
-         "8.4.5.7.-A (Residential/Accommodation Area)"
-        ],
-        "inferred": false
-       },
-       {
-        "system": 1,
-        "action": "through_the_wall",
-        "energy_type": "electric",
-        "catalog": "mau-ptac-elec-elecbb",
-        "blocks": 1,
-        "config": null,
-        "articles": [
-         "8.4.5.7.(1)",
-         "8.4.5.7.-A (Residential/Accommodation Area)"
-        ],
-        "inferred": false
-       },
-       {
-        "system": 1,
-        "action": "through_the_wall",
-        "energy_type": "electric",
-        "catalog": "mau-ptac-elec-elecbb",
-        "blocks": 1,
-        "config": null,
-        "articles": [
-         "8.4.5.7.(1)",
-         "8.4.5.7.-A (Residential/Accommodation Area)"
-        ],
-        "inferred": false
-       }
-      ],
-      "conditions": [
-       [
-        "warning",
-        null,
-        null,
-        "8.4.4.9.(4)",
-        5
-       ]
-      ],
-      "conditional": []
-     },
-     "catalog_data_processing": {
-      "assignments": [
-       {
-        "system": 1,
-        "action": "build",
-        "energy_type": "electric",
-        "catalog": "mau-ptac-elec-elecbb",
-        "blocks": 1,
-        "config": null,
-        "articles": [
-         "8.4.5.7.(1)"
-        ],
-        "inferred": false
-       },
-       {
-        "system": 1,
-        "action": "build",
-        "energy_type": "electric",
-        "catalog": "mau-ptac-elec-elecbb",
-        "blocks": 1,
-        "config": null,
-        "articles": [
-         "8.4.5.7.(1)"
-        ],
-        "inferred": false
-       },
-       {
-        "system": 1,
-        "action": "build",
-        "energy_type": "electric",
-        "catalog": "mau-ptac-elec-elecbb",
-        "blocks": 1,
-        "config": null,
-        "articles": [
-         "8.4.5.7.(1)"
-        ],
-        "inferred": false
-       },
-       {
-        "system": 1,
-        "action": "build",
-        "energy_type": "electric",
-        "catalog": "mau-ptac-elec-elecbb",
-        "blocks": 1,
-        "config": null,
-        "articles": [
-         "8.4.5.7.(1)"
-        ],
-        "inferred": false
-       },
-       {
-        "system": 1,
-        "action": "build",
-        "energy_type": "electric",
-        "catalog": "mau-ptac-elec-elecbb",
-        "blocks": 1,
-        "config": null,
-        "articles": [
-         "8.4.5.7.(1)"
-        ],
-        "inferred": false
-       }
-      ],
-      "conditions": [
-       [
-        "warning",
-        null,
-        null,
-        "8.4.4.9.(4)",
-        5
-       ],
-       [
-        "warning",
-        null,
-        null,
-        "8.4.5.7.-A: 'Where the proposed building or space has a cooling capacity exceeding 20 kW, the reference building or space shall use System 2'",
-        1
-       ]
-      ],
-      "conditional": []
-     },
-     "scrubbed_general_2storey": {
-      "assignments": [
-       {
-        "system": 3,
-        "action": "build",
-        "energy_type": "electric",
-        "catalog": "psz-elec-elecbb",
-        "blocks": 1,
-        "config": {
-         "staged_coils": true
-        },
-        "articles": [
-         "8.4.5.7.(1)"
-        ],
-        "inferred": false
-       },
-       {
-        "system": 3,
-        "action": "build",
-        "energy_type": "electric",
-        "catalog": "psz-elec-elecbb",
-        "blocks": 1,
-        "config": {
-         "staged_coils": true
-        },
-        "articles": [
-         "8.4.5.7.(1)"
-        ],
-        "inferred": false
-       },
-       {
-        "system": 3,
-        "action": "build",
-        "energy_type": "electric",
-        "catalog": "psz-elec-elecbb",
-        "blocks": 1,
-        "config": {
-         "staged_coils": true
-        },
-        "articles": [
-         "8.4.5.7.(1)"
-        ],
-        "inferred": false
-       },
-       {
-        "system": 3,
-        "action": "build",
-        "energy_type": "electric",
-        "catalog": "psz-elec-elecbb",
-        "blocks": 1,
-        "config": {
-         "staged_coils": true
-        },
-        "articles": [
-         "8.4.5.7.(1)"
-        ],
-        "inferred": false
-       },
-       {
-        "system": 3,
-        "action": "build",
-        "energy_type": "electric",
-        "catalog": "psz-elec-elecbb",
-        "blocks": 1,
-        "config": {
-         "staged_coils": true
-        },
-        "articles": [
-         "8.4.5.7.(1)"
-        ],
-        "inferred": false
-       }
-      ],
-      "conditions": [
-       [
-        "warning",
-        null,
-        null,
-        "8.4.4.9.(4)",
-        5
-       ]
-      ],
-      "conditional": []
-     },
-     "scrubbed_general_3storey": {
-      "assignments": [
-       {
-        "system": 6,
-        "action": "build",
-        "energy_type": "electric",
-        "catalog": "vav-elec-elecbb-scrollchiller",
-        "blocks": 1,
-        "config": null,
-        "articles": [
-         "8.4.5.7.(1)"
-        ],
-        "inferred": false
-       },
-       {
-        "system": 6,
-        "action": "build",
-        "energy_type": "electric",
-        "catalog": "vav-elec-elecbb-scrollchiller",
-        "blocks": 1,
-        "config": null,
-        "articles": [
-         "8.4.5.7.(1)"
-        ],
-        "inferred": false
-       },
-       {
-        "system": 6,
-        "action": "build",
-        "energy_type": "electric",
-        "catalog": "vav-elec-elecbb-scrollchiller",
-        "blocks": 1,
-        "config": null,
-        "articles": [
-         "8.4.5.7.(1)"
-        ],
-        "inferred": false
-       },
-       {
-        "system": 6,
-        "action": "build",
-        "energy_type": "electric",
-        "catalog": "vav-elec-elecbb-scrollchiller",
-        "blocks": 1,
-        "config": null,
-        "articles": [
-         "8.4.5.7.(1)"
-        ],
-        "inferred": false
-       },
-       {
-        "system": 6,
-        "action": "build",
-        "energy_type": "electric",
-        "catalog": "vav-elec-elecbb-scrollchiller",
-        "blocks": 1,
-        "config": null,
-        "articles": [
-         "8.4.5.7.(1)"
-        ],
-        "inferred": false
-       }
-      ],
-      "conditions": [
-       [
-        "warning",
-        null,
-        null,
-        "8.4.4.9.(4)",
-        5
-       ]
-      ],
-      "conditional": []
-     },
-     "scrubbed_residential": {
-      "assignments": [
-       {
-        "system": 1,
-        "action": "through_the_wall",
-        "energy_type": "electric",
-        "catalog": "mau-ptac-elec-elecbb",
-        "blocks": 1,
-        "config": null,
-        "articles": [
-         "8.4.5.7.(1)",
-         "8.4.5.7.-A (Residential/Accommodation Area)"
-        ],
-        "inferred": false
-       },
-       {
-        "system": 1,
-        "action": "through_the_wall",
-        "energy_type": "electric",
-        "catalog": "mau-ptac-elec-elecbb",
-        "blocks": 1,
-        "config": null,
-        "articles": [
-         "8.4.5.7.(1)",
-         "8.4.5.7.-A (Residential/Accommodation Area)"
-        ],
-        "inferred": false
-       },
-       {
-        "system": 1,
-        "action": "through_the_wall",
-        "energy_type": "electric",
-        "catalog": "mau-ptac-elec-elecbb",
-        "blocks": 1,
-        "config": null,
-        "articles": [
-         "8.4.5.7.(1)",
-         "8.4.5.7.-A (Residential/Accommodation Area)"
-        ],
-        "inferred": false
-       },
-       {
-        "system": 1,
-        "action": "through_the_wall",
-        "energy_type": "electric",
-        "catalog": "mau-ptac-elec-elecbb",
-        "blocks": 1,
-        "config": null,
-        "articles": [
-         "8.4.5.7.(1)",
-         "8.4.5.7.-A (Residential/Accommodation Area)"
-        ],
-        "inferred": false
-       },
-       {
-        "system": 1,
-        "action": "through_the_wall",
-        "energy_type": "electric",
-        "catalog": "mau-ptac-elec-elecbb",
-        "blocks": 1,
-        "config": null,
-        "articles": [
-         "8.4.5.7.(1)",
-         "8.4.5.7.-A (Residential/Accommodation Area)"
-        ],
-        "inferred": false
-       }
-      ],
-      "conditions": [
-       [
-        "warning",
-        null,
-        null,
-        "8.4.4.9.(4)",
-        5
-       ]
-      ],
-      "conditional": []
-     },
-     "scrubbed_data_processing": {
-      "assignments": [
-       {
-        "system": 1,
-        "action": "build",
-        "energy_type": "electric",
-        "catalog": "mau-ptac-elec-elecbb",
-        "blocks": 1,
-        "config": null,
-        "articles": [
-         "8.4.5.7.(1)"
-        ],
-        "inferred": false
-       },
-       {
-        "system": 1,
-        "action": "build",
-        "energy_type": "electric",
-        "catalog": "mau-ptac-elec-elecbb",
-        "blocks": 1,
-        "config": null,
-        "articles": [
-         "8.4.5.7.(1)"
-        ],
-        "inferred": false
-       },
-       {
-        "system": 1,
-        "action": "build",
-        "energy_type": "electric",
-        "catalog": "mau-ptac-elec-elecbb",
-        "blocks": 1,
-        "config": null,
-        "articles": [
-         "8.4.5.7.(1)"
-        ],
-        "inferred": false
-       },
-       {
-        "system": 1,
-        "action": "build",
-        "energy_type": "electric",
-        "catalog": "mau-ptac-elec-elecbb",
-        "blocks": 1,
-        "config": null,
-        "articles": [
-         "8.4.5.7.(1)"
-        ],
-        "inferred": false
-       },
-       {
-        "system": 1,
-        "action": "build",
-        "energy_type": "electric",
-        "catalog": "mau-ptac-elec-elecbb",
-        "blocks": 1,
-        "config": null,
-        "articles": [
-         "8.4.5.7.(1)"
-        ],
-        "inferred": false
-       }
-      ],
-      "conditions": [
-       [
-        "warning",
-        null,
-        null,
-        "8.4.4.9.(4)",
-        5
-       ],
-       [
-        "warning",
-        null,
-        null,
-        "8.4.5.7.-A: 'Where the proposed building or space has a cooling capacity exceeding 20 kW, the reference building or space shall use System 2'",
-        1
-       ]
-      ],
-      "conditional": []
-     }
-    }
-   }
-  },
   "c6ea1e9ebb17": {
    "finding": "U-1",
    "note": "5 pairs, e.g. vav-elec-elecbb-scrollchiller|chilled_water=chw-district",
@@ -47036,1589 +47140,6 @@
     }
    }
   },
-  "029f22917fe8": {
-   "finding": "F-1",
-   "note": "1 pairs, e.g. crah-acscrollchiller|chilled_water=chw-district",
-   "pairs": 1,
-   "unadjudicated_records": {
-    "necb2020": {
-     "catalog_general_2storey": {
-      "assignments": [
-       {
-        "system": 3,
-        "action": "build",
-        "energy_type": "electric",
-        "catalog": "psz-elec-elecbb",
-        "blocks": 1,
-        "config": {
-         "staged_coils": true,
-         "chw_source": "air_cooled",
-         "purchased_cooling_reference_cop": 2.802
-        },
-        "articles": [
-         "8.4.4.7.(1)",
-         "8.4.4.6.(2)"
-        ],
-        "inferred": false
-       },
-       {
-        "system": 3,
-        "action": "build",
-        "energy_type": "electric",
-        "catalog": "psz-elec-elecbb",
-        "blocks": 1,
-        "config": {
-         "staged_coils": true,
-         "chw_source": "air_cooled",
-         "purchased_cooling_reference_cop": 2.802
-        },
-        "articles": [
-         "8.4.4.7.(1)",
-         "8.4.4.6.(2)"
-        ],
-        "inferred": false
-       },
-       {
-        "system": 3,
-        "action": "build",
-        "energy_type": "electric",
-        "catalog": "psz-elec-elecbb",
-        "blocks": 1,
-        "config": {
-         "staged_coils": true,
-         "chw_source": "air_cooled",
-         "purchased_cooling_reference_cop": 2.802
-        },
-        "articles": [
-         "8.4.4.7.(1)",
-         "8.4.4.6.(2)"
-        ],
-        "inferred": false
-       },
-       {
-        "system": 3,
-        "action": "build",
-        "energy_type": "electric",
-        "catalog": "psz-elec-elecbb",
-        "blocks": 1,
-        "config": {
-         "staged_coils": true,
-         "chw_source": "air_cooled",
-         "purchased_cooling_reference_cop": 2.802
-        },
-        "articles": [
-         "8.4.4.7.(1)",
-         "8.4.4.6.(2)"
-        ],
-        "inferred": false
-       },
-       {
-        "system": 3,
-        "action": "build",
-        "energy_type": "electric",
-        "catalog": "psz-elec-elecbb",
-        "blocks": 1,
-        "config": {
-         "staged_coils": true,
-         "chw_source": "air_cooled",
-         "purchased_cooling_reference_cop": 2.802
-        },
-        "articles": [
-         "8.4.4.7.(1)",
-         "8.4.4.6.(2)"
-        ],
-        "inferred": false
-       }
-      ],
-      "conditions": [
-       [
-        "warning",
-        null,
-        null,
-        "8.4.4.9.(4)",
-        5
-       ]
-      ],
-      "conditional": []
-     },
-     "catalog_general_3storey": {
-      "assignments": [
-       {
-        "system": 6,
-        "action": "build",
-        "energy_type": "electric",
-        "catalog": "vav-elec-elecbb-scrollchiller",
-        "blocks": 1,
-        "config": {
-         "chw_source": "air_cooled",
-         "purchased_cooling_reference_cop": 2.802
-        },
-        "articles": [
-         "8.4.4.7.(1)",
-         "8.4.4.6.(2)"
-        ],
-        "inferred": false
-       },
-       {
-        "system": 6,
-        "action": "build",
-        "energy_type": "electric",
-        "catalog": "vav-elec-elecbb-scrollchiller",
-        "blocks": 1,
-        "config": {
-         "chw_source": "air_cooled",
-         "purchased_cooling_reference_cop": 2.802
-        },
-        "articles": [
-         "8.4.4.7.(1)",
-         "8.4.4.6.(2)"
-        ],
-        "inferred": false
-       },
-       {
-        "system": 6,
-        "action": "build",
-        "energy_type": "electric",
-        "catalog": "vav-elec-elecbb-scrollchiller",
-        "blocks": 1,
-        "config": {
-         "chw_source": "air_cooled",
-         "purchased_cooling_reference_cop": 2.802
-        },
-        "articles": [
-         "8.4.4.7.(1)",
-         "8.4.4.6.(2)"
-        ],
-        "inferred": false
-       },
-       {
-        "system": 6,
-        "action": "build",
-        "energy_type": "electric",
-        "catalog": "vav-elec-elecbb-scrollchiller",
-        "blocks": 1,
-        "config": {
-         "chw_source": "air_cooled",
-         "purchased_cooling_reference_cop": 2.802
-        },
-        "articles": [
-         "8.4.4.7.(1)",
-         "8.4.4.6.(2)"
-        ],
-        "inferred": false
-       },
-       {
-        "system": 6,
-        "action": "build",
-        "energy_type": "electric",
-        "catalog": "vav-elec-elecbb-scrollchiller",
-        "blocks": 1,
-        "config": {
-         "chw_source": "air_cooled",
-         "purchased_cooling_reference_cop": 2.802
-        },
-        "articles": [
-         "8.4.4.7.(1)",
-         "8.4.4.6.(2)"
-        ],
-        "inferred": false
-       }
-      ],
-      "conditions": [
-       [
-        "warning",
-        null,
-        null,
-        "8.4.4.9.(4)",
-        5
-       ]
-      ],
-      "conditional": []
-     },
-     "catalog_residential": {
-      "assignments": [
-       {
-        "system": 1,
-        "action": "through_the_wall",
-        "energy_type": "electric",
-        "catalog": "mau-ptac-elec-elecbb",
-        "blocks": 1,
-        "config": {
-         "chw_source": "air_cooled",
-         "purchased_cooling_reference_cop": 2.802
-        },
-        "articles": [
-         "8.4.4.7.(1)",
-         "8.4.4.7.-A (Residential/Accommodation Area)",
-         "8.4.4.6.(2)"
-        ],
-        "inferred": false
-       },
-       {
-        "system": 1,
-        "action": "through_the_wall",
-        "energy_type": "electric",
-        "catalog": "mau-ptac-elec-elecbb",
-        "blocks": 1,
-        "config": {
-         "chw_source": "air_cooled",
-         "purchased_cooling_reference_cop": 2.802
-        },
-        "articles": [
-         "8.4.4.7.(1)",
-         "8.4.4.7.-A (Residential/Accommodation Area)",
-         "8.4.4.6.(2)"
-        ],
-        "inferred": false
-       },
-       {
-        "system": 1,
-        "action": "through_the_wall",
-        "energy_type": "electric",
-        "catalog": "mau-ptac-elec-elecbb",
-        "blocks": 1,
-        "config": {
-         "chw_source": "air_cooled",
-         "purchased_cooling_reference_cop": 2.802
-        },
-        "articles": [
-         "8.4.4.7.(1)",
-         "8.4.4.7.-A (Residential/Accommodation Area)",
-         "8.4.4.6.(2)"
-        ],
-        "inferred": false
-       },
-       {
-        "system": 1,
-        "action": "through_the_wall",
-        "energy_type": "electric",
-        "catalog": "mau-ptac-elec-elecbb",
-        "blocks": 1,
-        "config": {
-         "chw_source": "air_cooled",
-         "purchased_cooling_reference_cop": 2.802
-        },
-        "articles": [
-         "8.4.4.7.(1)",
-         "8.4.4.7.-A (Residential/Accommodation Area)",
-         "8.4.4.6.(2)"
-        ],
-        "inferred": false
-       },
-       {
-        "system": 1,
-        "action": "through_the_wall",
-        "energy_type": "electric",
-        "catalog": "mau-ptac-elec-elecbb",
-        "blocks": 1,
-        "config": {
-         "chw_source": "air_cooled",
-         "purchased_cooling_reference_cop": 2.802
-        },
-        "articles": [
-         "8.4.4.7.(1)",
-         "8.4.4.7.-A (Residential/Accommodation Area)",
-         "8.4.4.6.(2)"
-        ],
-        "inferred": false
-       }
-      ],
-      "conditions": [
-       [
-        "warning",
-        null,
-        null,
-        "8.4.4.9.(4)",
-        5
-       ]
-      ],
-      "conditional": []
-     },
-     "catalog_data_processing": {
-      "assignments": [
-       {
-        "system": 1,
-        "action": "build",
-        "energy_type": "electric",
-        "catalog": "mau-ptac-elec-elecbb",
-        "blocks": 1,
-        "config": {
-         "chw_source": "air_cooled",
-         "purchased_cooling_reference_cop": 2.802
-        },
-        "articles": [
-         "8.4.4.7.(1)",
-         "8.4.4.6.(2)"
-        ],
-        "inferred": false
-       },
-       {
-        "system": 1,
-        "action": "build",
-        "energy_type": "electric",
-        "catalog": "mau-ptac-elec-elecbb",
-        "blocks": 1,
-        "config": {
-         "chw_source": "air_cooled",
-         "purchased_cooling_reference_cop": 2.802
-        },
-        "articles": [
-         "8.4.4.7.(1)",
-         "8.4.4.6.(2)"
-        ],
-        "inferred": false
-       },
-       {
-        "system": 1,
-        "action": "build",
-        "energy_type": "electric",
-        "catalog": "mau-ptac-elec-elecbb",
-        "blocks": 1,
-        "config": {
-         "chw_source": "air_cooled",
-         "purchased_cooling_reference_cop": 2.802
-        },
-        "articles": [
-         "8.4.4.7.(1)",
-         "8.4.4.6.(2)"
-        ],
-        "inferred": false
-       },
-       {
-        "system": 1,
-        "action": "build",
-        "energy_type": "electric",
-        "catalog": "mau-ptac-elec-elecbb",
-        "blocks": 1,
-        "config": {
-         "chw_source": "air_cooled",
-         "purchased_cooling_reference_cop": 2.802
-        },
-        "articles": [
-         "8.4.4.7.(1)",
-         "8.4.4.6.(2)"
-        ],
-        "inferred": false
-       },
-       {
-        "system": 1,
-        "action": "build",
-        "energy_type": "electric",
-        "catalog": "mau-ptac-elec-elecbb",
-        "blocks": 1,
-        "config": {
-         "chw_source": "air_cooled",
-         "purchased_cooling_reference_cop": 2.802
-        },
-        "articles": [
-         "8.4.4.7.(1)",
-         "8.4.4.6.(2)"
-        ],
-        "inferred": false
-       }
-      ],
-      "conditions": [
-       [
-        "warning",
-        null,
-        null,
-        "8.4.4.7.-A: 'Where the proposed building or space has a cooling capacity exceeding 20 kW, the reference building or space shall use System 2'",
-        1
-       ],
-       [
-        "warning",
-        null,
-        null,
-        "8.4.4.9.(4)",
-        5
-       ]
-      ],
-      "conditional": []
-     },
-     "scrubbed_general_2storey": {
-      "assignments": [
-       {
-        "system": 3,
-        "action": "build",
-        "energy_type": "electric",
-        "catalog": "psz-elec-elecbb",
-        "blocks": 1,
-        "config": {
-         "staged_coils": true,
-         "chw_source": "air_cooled",
-         "purchased_cooling_reference_cop": 2.802
-        },
-        "articles": [
-         "8.4.4.7.(1)",
-         "8.4.4.6.(2)"
-        ],
-        "inferred": false
-       },
-       {
-        "system": 3,
-        "action": "build",
-        "energy_type": "electric",
-        "catalog": "psz-elec-elecbb",
-        "blocks": 1,
-        "config": {
-         "staged_coils": true,
-         "chw_source": "air_cooled",
-         "purchased_cooling_reference_cop": 2.802
-        },
-        "articles": [
-         "8.4.4.7.(1)",
-         "8.4.4.6.(2)"
-        ],
-        "inferred": false
-       },
-       {
-        "system": 3,
-        "action": "build",
-        "energy_type": "electric",
-        "catalog": "psz-elec-elecbb",
-        "blocks": 1,
-        "config": {
-         "staged_coils": true,
-         "chw_source": "air_cooled",
-         "purchased_cooling_reference_cop": 2.802
-        },
-        "articles": [
-         "8.4.4.7.(1)",
-         "8.4.4.6.(2)"
-        ],
-        "inferred": false
-       },
-       {
-        "system": 3,
-        "action": "build",
-        "energy_type": "electric",
-        "catalog": "psz-elec-elecbb",
-        "blocks": 1,
-        "config": {
-         "staged_coils": true,
-         "chw_source": "air_cooled",
-         "purchased_cooling_reference_cop": 2.802
-        },
-        "articles": [
-         "8.4.4.7.(1)",
-         "8.4.4.6.(2)"
-        ],
-        "inferred": false
-       },
-       {
-        "system": 3,
-        "action": "build",
-        "energy_type": "electric",
-        "catalog": "psz-elec-elecbb",
-        "blocks": 1,
-        "config": {
-         "staged_coils": true,
-         "chw_source": "air_cooled",
-         "purchased_cooling_reference_cop": 2.802
-        },
-        "articles": [
-         "8.4.4.7.(1)",
-         "8.4.4.6.(2)"
-        ],
-        "inferred": false
-       }
-      ],
-      "conditions": [
-       [
-        "warning",
-        null,
-        null,
-        "8.4.4.9.(4)",
-        5
-       ]
-      ],
-      "conditional": []
-     },
-     "scrubbed_general_3storey": {
-      "assignments": [
-       {
-        "system": 6,
-        "action": "build",
-        "energy_type": "electric",
-        "catalog": "vav-elec-elecbb-scrollchiller",
-        "blocks": 1,
-        "config": {
-         "chw_source": "air_cooled",
-         "purchased_cooling_reference_cop": 2.802
-        },
-        "articles": [
-         "8.4.4.7.(1)",
-         "8.4.4.6.(2)"
-        ],
-        "inferred": false
-       },
-       {
-        "system": 6,
-        "action": "build",
-        "energy_type": "electric",
-        "catalog": "vav-elec-elecbb-scrollchiller",
-        "blocks": 1,
-        "config": {
-         "chw_source": "air_cooled",
-         "purchased_cooling_reference_cop": 2.802
-        },
-        "articles": [
-         "8.4.4.7.(1)",
-         "8.4.4.6.(2)"
-        ],
-        "inferred": false
-       },
-       {
-        "system": 6,
-        "action": "build",
-        "energy_type": "electric",
-        "catalog": "vav-elec-elecbb-scrollchiller",
-        "blocks": 1,
-        "config": {
-         "chw_source": "air_cooled",
-         "purchased_cooling_reference_cop": 2.802
-        },
-        "articles": [
-         "8.4.4.7.(1)",
-         "8.4.4.6.(2)"
-        ],
-        "inferred": false
-       },
-       {
-        "system": 6,
-        "action": "build",
-        "energy_type": "electric",
-        "catalog": "vav-elec-elecbb-scrollchiller",
-        "blocks": 1,
-        "config": {
-         "chw_source": "air_cooled",
-         "purchased_cooling_reference_cop": 2.802
-        },
-        "articles": [
-         "8.4.4.7.(1)",
-         "8.4.4.6.(2)"
-        ],
-        "inferred": false
-       },
-       {
-        "system": 6,
-        "action": "build",
-        "energy_type": "electric",
-        "catalog": "vav-elec-elecbb-scrollchiller",
-        "blocks": 1,
-        "config": {
-         "chw_source": "air_cooled",
-         "purchased_cooling_reference_cop": 2.802
-        },
-        "articles": [
-         "8.4.4.7.(1)",
-         "8.4.4.6.(2)"
-        ],
-        "inferred": false
-       }
-      ],
-      "conditions": [
-       [
-        "warning",
-        null,
-        null,
-        "8.4.4.9.(4)",
-        5
-       ]
-      ],
-      "conditional": []
-     },
-     "scrubbed_residential": {
-      "assignments": [
-       {
-        "system": 1,
-        "action": "through_the_wall",
-        "energy_type": "electric",
-        "catalog": "mau-ptac-elec-elecbb",
-        "blocks": 1,
-        "config": {
-         "chw_source": "air_cooled",
-         "purchased_cooling_reference_cop": 2.802
-        },
-        "articles": [
-         "8.4.4.7.(1)",
-         "8.4.4.7.-A (Residential/Accommodation Area)",
-         "8.4.4.6.(2)"
-        ],
-        "inferred": false
-       },
-       {
-        "system": 1,
-        "action": "through_the_wall",
-        "energy_type": "electric",
-        "catalog": "mau-ptac-elec-elecbb",
-        "blocks": 1,
-        "config": {
-         "chw_source": "air_cooled",
-         "purchased_cooling_reference_cop": 2.802
-        },
-        "articles": [
-         "8.4.4.7.(1)",
-         "8.4.4.7.-A (Residential/Accommodation Area)",
-         "8.4.4.6.(2)"
-        ],
-        "inferred": false
-       },
-       {
-        "system": 1,
-        "action": "through_the_wall",
-        "energy_type": "electric",
-        "catalog": "mau-ptac-elec-elecbb",
-        "blocks": 1,
-        "config": {
-         "chw_source": "air_cooled",
-         "purchased_cooling_reference_cop": 2.802
-        },
-        "articles": [
-         "8.4.4.7.(1)",
-         "8.4.4.7.-A (Residential/Accommodation Area)",
-         "8.4.4.6.(2)"
-        ],
-        "inferred": false
-       },
-       {
-        "system": 1,
-        "action": "through_the_wall",
-        "energy_type": "electric",
-        "catalog": "mau-ptac-elec-elecbb",
-        "blocks": 1,
-        "config": {
-         "chw_source": "air_cooled",
-         "purchased_cooling_reference_cop": 2.802
-        },
-        "articles": [
-         "8.4.4.7.(1)",
-         "8.4.4.7.-A (Residential/Accommodation Area)",
-         "8.4.4.6.(2)"
-        ],
-        "inferred": false
-       },
-       {
-        "system": 1,
-        "action": "through_the_wall",
-        "energy_type": "electric",
-        "catalog": "mau-ptac-elec-elecbb",
-        "blocks": 1,
-        "config": {
-         "chw_source": "air_cooled",
-         "purchased_cooling_reference_cop": 2.802
-        },
-        "articles": [
-         "8.4.4.7.(1)",
-         "8.4.4.7.-A (Residential/Accommodation Area)",
-         "8.4.4.6.(2)"
-        ],
-        "inferred": false
-       }
-      ],
-      "conditions": [
-       [
-        "warning",
-        null,
-        null,
-        "8.4.4.9.(4)",
-        5
-       ]
-      ],
-      "conditional": []
-     },
-     "scrubbed_data_processing": {
-      "assignments": [
-       {
-        "system": 1,
-        "action": "build",
-        "energy_type": "electric",
-        "catalog": "mau-ptac-elec-elecbb",
-        "blocks": 1,
-        "config": {
-         "chw_source": "air_cooled",
-         "purchased_cooling_reference_cop": 2.802
-        },
-        "articles": [
-         "8.4.4.7.(1)",
-         "8.4.4.6.(2)"
-        ],
-        "inferred": false
-       },
-       {
-        "system": 1,
-        "action": "build",
-        "energy_type": "electric",
-        "catalog": "mau-ptac-elec-elecbb",
-        "blocks": 1,
-        "config": {
-         "chw_source": "air_cooled",
-         "purchased_cooling_reference_cop": 2.802
-        },
-        "articles": [
-         "8.4.4.7.(1)",
-         "8.4.4.6.(2)"
-        ],
-        "inferred": false
-       },
-       {
-        "system": 1,
-        "action": "build",
-        "energy_type": "electric",
-        "catalog": "mau-ptac-elec-elecbb",
-        "blocks": 1,
-        "config": {
-         "chw_source": "air_cooled",
-         "purchased_cooling_reference_cop": 2.802
-        },
-        "articles": [
-         "8.4.4.7.(1)",
-         "8.4.4.6.(2)"
-        ],
-        "inferred": false
-       },
-       {
-        "system": 1,
-        "action": "build",
-        "energy_type": "electric",
-        "catalog": "mau-ptac-elec-elecbb",
-        "blocks": 1,
-        "config": {
-         "chw_source": "air_cooled",
-         "purchased_cooling_reference_cop": 2.802
-        },
-        "articles": [
-         "8.4.4.7.(1)",
-         "8.4.4.6.(2)"
-        ],
-        "inferred": false
-       },
-       {
-        "system": 1,
-        "action": "build",
-        "energy_type": "electric",
-        "catalog": "mau-ptac-elec-elecbb",
-        "blocks": 1,
-        "config": {
-         "chw_source": "air_cooled",
-         "purchased_cooling_reference_cop": 2.802
-        },
-        "articles": [
-         "8.4.4.7.(1)",
-         "8.4.4.6.(2)"
-        ],
-        "inferred": false
-       }
-      ],
-      "conditions": [
-       [
-        "warning",
-        null,
-        null,
-        "8.4.4.7.-A: 'Where the proposed building or space has a cooling capacity exceeding 20 kW, the reference building or space shall use System 2'",
-        1
-       ],
-       [
-        "warning",
-        null,
-        null,
-        "8.4.4.9.(4)",
-        5
-       ]
-      ],
-      "conditional": []
-     }
-    },
-    "necb2025": {
-     "catalog_general_2storey": {
-      "assignments": [
-       {
-        "system": 3,
-        "action": "build",
-        "energy_type": "electric",
-        "catalog": "psz-elec-elecbb",
-        "blocks": 1,
-        "config": {
-         "staged_coils": true,
-         "chw_source": "air_cooled",
-         "purchased_cooling_reference_cop": 2.802
-        },
-        "articles": [
-         "8.4.5.7.(1)",
-         "8.4.5.6.(2)"
-        ],
-        "inferred": false
-       },
-       {
-        "system": 3,
-        "action": "build",
-        "energy_type": "electric",
-        "catalog": "psz-elec-elecbb",
-        "blocks": 1,
-        "config": {
-         "staged_coils": true,
-         "chw_source": "air_cooled",
-         "purchased_cooling_reference_cop": 2.802
-        },
-        "articles": [
-         "8.4.5.7.(1)",
-         "8.4.5.6.(2)"
-        ],
-        "inferred": false
-       },
-       {
-        "system": 3,
-        "action": "build",
-        "energy_type": "electric",
-        "catalog": "psz-elec-elecbb",
-        "blocks": 1,
-        "config": {
-         "staged_coils": true,
-         "chw_source": "air_cooled",
-         "purchased_cooling_reference_cop": 2.802
-        },
-        "articles": [
-         "8.4.5.7.(1)",
-         "8.4.5.6.(2)"
-        ],
-        "inferred": false
-       },
-       {
-        "system": 3,
-        "action": "build",
-        "energy_type": "electric",
-        "catalog": "psz-elec-elecbb",
-        "blocks": 1,
-        "config": {
-         "staged_coils": true,
-         "chw_source": "air_cooled",
-         "purchased_cooling_reference_cop": 2.802
-        },
-        "articles": [
-         "8.4.5.7.(1)",
-         "8.4.5.6.(2)"
-        ],
-        "inferred": false
-       },
-       {
-        "system": 3,
-        "action": "build",
-        "energy_type": "electric",
-        "catalog": "psz-elec-elecbb",
-        "blocks": 1,
-        "config": {
-         "staged_coils": true,
-         "chw_source": "air_cooled",
-         "purchased_cooling_reference_cop": 2.802
-        },
-        "articles": [
-         "8.4.5.7.(1)",
-         "8.4.5.6.(2)"
-        ],
-        "inferred": false
-       }
-      ],
-      "conditions": [
-       [
-        "warning",
-        null,
-        null,
-        "8.4.4.9.(4)",
-        5
-       ]
-      ],
-      "conditional": []
-     },
-     "catalog_general_3storey": {
-      "assignments": [
-       {
-        "system": 6,
-        "action": "build",
-        "energy_type": "electric",
-        "catalog": "vav-elec-elecbb-scrollchiller",
-        "blocks": 1,
-        "config": {
-         "chw_source": "air_cooled",
-         "purchased_cooling_reference_cop": 2.802
-        },
-        "articles": [
-         "8.4.5.7.(1)",
-         "8.4.5.6.(2)"
-        ],
-        "inferred": false
-       },
-       {
-        "system": 6,
-        "action": "build",
-        "energy_type": "electric",
-        "catalog": "vav-elec-elecbb-scrollchiller",
-        "blocks": 1,
-        "config": {
-         "chw_source": "air_cooled",
-         "purchased_cooling_reference_cop": 2.802
-        },
-        "articles": [
-         "8.4.5.7.(1)",
-         "8.4.5.6.(2)"
-        ],
-        "inferred": false
-       },
-       {
-        "system": 6,
-        "action": "build",
-        "energy_type": "electric",
-        "catalog": "vav-elec-elecbb-scrollchiller",
-        "blocks": 1,
-        "config": {
-         "chw_source": "air_cooled",
-         "purchased_cooling_reference_cop": 2.802
-        },
-        "articles": [
-         "8.4.5.7.(1)",
-         "8.4.5.6.(2)"
-        ],
-        "inferred": false
-       },
-       {
-        "system": 6,
-        "action": "build",
-        "energy_type": "electric",
-        "catalog": "vav-elec-elecbb-scrollchiller",
-        "blocks": 1,
-        "config": {
-         "chw_source": "air_cooled",
-         "purchased_cooling_reference_cop": 2.802
-        },
-        "articles": [
-         "8.4.5.7.(1)",
-         "8.4.5.6.(2)"
-        ],
-        "inferred": false
-       },
-       {
-        "system": 6,
-        "action": "build",
-        "energy_type": "electric",
-        "catalog": "vav-elec-elecbb-scrollchiller",
-        "blocks": 1,
-        "config": {
-         "chw_source": "air_cooled",
-         "purchased_cooling_reference_cop": 2.802
-        },
-        "articles": [
-         "8.4.5.7.(1)",
-         "8.4.5.6.(2)"
-        ],
-        "inferred": false
-       }
-      ],
-      "conditions": [
-       [
-        "warning",
-        null,
-        null,
-        "8.4.4.9.(4)",
-        5
-       ]
-      ],
-      "conditional": []
-     },
-     "catalog_residential": {
-      "assignments": [
-       {
-        "system": 1,
-        "action": "through_the_wall",
-        "energy_type": "electric",
-        "catalog": "mau-ptac-elec-elecbb",
-        "blocks": 1,
-        "config": {
-         "chw_source": "air_cooled",
-         "purchased_cooling_reference_cop": 2.802
-        },
-        "articles": [
-         "8.4.5.7.(1)",
-         "8.4.5.7.-A (Residential/Accommodation Area)",
-         "8.4.5.6.(2)"
-        ],
-        "inferred": false
-       },
-       {
-        "system": 1,
-        "action": "through_the_wall",
-        "energy_type": "electric",
-        "catalog": "mau-ptac-elec-elecbb",
-        "blocks": 1,
-        "config": {
-         "chw_source": "air_cooled",
-         "purchased_cooling_reference_cop": 2.802
-        },
-        "articles": [
-         "8.4.5.7.(1)",
-         "8.4.5.7.-A (Residential/Accommodation Area)",
-         "8.4.5.6.(2)"
-        ],
-        "inferred": false
-       },
-       {
-        "system": 1,
-        "action": "through_the_wall",
-        "energy_type": "electric",
-        "catalog": "mau-ptac-elec-elecbb",
-        "blocks": 1,
-        "config": {
-         "chw_source": "air_cooled",
-         "purchased_cooling_reference_cop": 2.802
-        },
-        "articles": [
-         "8.4.5.7.(1)",
-         "8.4.5.7.-A (Residential/Accommodation Area)",
-         "8.4.5.6.(2)"
-        ],
-        "inferred": false
-       },
-       {
-        "system": 1,
-        "action": "through_the_wall",
-        "energy_type": "electric",
-        "catalog": "mau-ptac-elec-elecbb",
-        "blocks": 1,
-        "config": {
-         "chw_source": "air_cooled",
-         "purchased_cooling_reference_cop": 2.802
-        },
-        "articles": [
-         "8.4.5.7.(1)",
-         "8.4.5.7.-A (Residential/Accommodation Area)",
-         "8.4.5.6.(2)"
-        ],
-        "inferred": false
-       },
-       {
-        "system": 1,
-        "action": "through_the_wall",
-        "energy_type": "electric",
-        "catalog": "mau-ptac-elec-elecbb",
-        "blocks": 1,
-        "config": {
-         "chw_source": "air_cooled",
-         "purchased_cooling_reference_cop": 2.802
-        },
-        "articles": [
-         "8.4.5.7.(1)",
-         "8.4.5.7.-A (Residential/Accommodation Area)",
-         "8.4.5.6.(2)"
-        ],
-        "inferred": false
-       }
-      ],
-      "conditions": [
-       [
-        "warning",
-        null,
-        null,
-        "8.4.4.9.(4)",
-        5
-       ]
-      ],
-      "conditional": []
-     },
-     "catalog_data_processing": {
-      "assignments": [
-       {
-        "system": 1,
-        "action": "build",
-        "energy_type": "electric",
-        "catalog": "mau-ptac-elec-elecbb",
-        "blocks": 1,
-        "config": {
-         "chw_source": "air_cooled",
-         "purchased_cooling_reference_cop": 2.802
-        },
-        "articles": [
-         "8.4.5.7.(1)",
-         "8.4.5.6.(2)"
-        ],
-        "inferred": false
-       },
-       {
-        "system": 1,
-        "action": "build",
-        "energy_type": "electric",
-        "catalog": "mau-ptac-elec-elecbb",
-        "blocks": 1,
-        "config": {
-         "chw_source": "air_cooled",
-         "purchased_cooling_reference_cop": 2.802
-        },
-        "articles": [
-         "8.4.5.7.(1)",
-         "8.4.5.6.(2)"
-        ],
-        "inferred": false
-       },
-       {
-        "system": 1,
-        "action": "build",
-        "energy_type": "electric",
-        "catalog": "mau-ptac-elec-elecbb",
-        "blocks": 1,
-        "config": {
-         "chw_source": "air_cooled",
-         "purchased_cooling_reference_cop": 2.802
-        },
-        "articles": [
-         "8.4.5.7.(1)",
-         "8.4.5.6.(2)"
-        ],
-        "inferred": false
-       },
-       {
-        "system": 1,
-        "action": "build",
-        "energy_type": "electric",
-        "catalog": "mau-ptac-elec-elecbb",
-        "blocks": 1,
-        "config": {
-         "chw_source": "air_cooled",
-         "purchased_cooling_reference_cop": 2.802
-        },
-        "articles": [
-         "8.4.5.7.(1)",
-         "8.4.5.6.(2)"
-        ],
-        "inferred": false
-       },
-       {
-        "system": 1,
-        "action": "build",
-        "energy_type": "electric",
-        "catalog": "mau-ptac-elec-elecbb",
-        "blocks": 1,
-        "config": {
-         "chw_source": "air_cooled",
-         "purchased_cooling_reference_cop": 2.802
-        },
-        "articles": [
-         "8.4.5.7.(1)",
-         "8.4.5.6.(2)"
-        ],
-        "inferred": false
-       }
-      ],
-      "conditions": [
-       [
-        "warning",
-        null,
-        null,
-        "8.4.4.9.(4)",
-        5
-       ],
-       [
-        "warning",
-        null,
-        null,
-        "8.4.5.7.-A: 'Where the proposed building or space has a cooling capacity exceeding 20 kW, the reference building or space shall use System 2'",
-        1
-       ]
-      ],
-      "conditional": []
-     },
-     "scrubbed_general_2storey": {
-      "assignments": [
-       {
-        "system": 3,
-        "action": "build",
-        "energy_type": "electric",
-        "catalog": "psz-elec-elecbb",
-        "blocks": 1,
-        "config": {
-         "staged_coils": true,
-         "chw_source": "air_cooled",
-         "purchased_cooling_reference_cop": 2.802
-        },
-        "articles": [
-         "8.4.5.7.(1)",
-         "8.4.5.6.(2)"
-        ],
-        "inferred": false
-       },
-       {
-        "system": 3,
-        "action": "build",
-        "energy_type": "electric",
-        "catalog": "psz-elec-elecbb",
-        "blocks": 1,
-        "config": {
-         "staged_coils": true,
-         "chw_source": "air_cooled",
-         "purchased_cooling_reference_cop": 2.802
-        },
-        "articles": [
-         "8.4.5.7.(1)",
-         "8.4.5.6.(2)"
-        ],
-        "inferred": false
-       },
-       {
-        "system": 3,
-        "action": "build",
-        "energy_type": "electric",
-        "catalog": "psz-elec-elecbb",
-        "blocks": 1,
-        "config": {
-         "staged_coils": true,
-         "chw_source": "air_cooled",
-         "purchased_cooling_reference_cop": 2.802
-        },
-        "articles": [
-         "8.4.5.7.(1)",
-         "8.4.5.6.(2)"
-        ],
-        "inferred": false
-       },
-       {
-        "system": 3,
-        "action": "build",
-        "energy_type": "electric",
-        "catalog": "psz-elec-elecbb",
-        "blocks": 1,
-        "config": {
-         "staged_coils": true,
-         "chw_source": "air_cooled",
-         "purchased_cooling_reference_cop": 2.802
-        },
-        "articles": [
-         "8.4.5.7.(1)",
-         "8.4.5.6.(2)"
-        ],
-        "inferred": false
-       },
-       {
-        "system": 3,
-        "action": "build",
-        "energy_type": "electric",
-        "catalog": "psz-elec-elecbb",
-        "blocks": 1,
-        "config": {
-         "staged_coils": true,
-         "chw_source": "air_cooled",
-         "purchased_cooling_reference_cop": 2.802
-        },
-        "articles": [
-         "8.4.5.7.(1)",
-         "8.4.5.6.(2)"
-        ],
-        "inferred": false
-       }
-      ],
-      "conditions": [
-       [
-        "warning",
-        null,
-        null,
-        "8.4.4.9.(4)",
-        5
-       ]
-      ],
-      "conditional": []
-     },
-     "scrubbed_general_3storey": {
-      "assignments": [
-       {
-        "system": 6,
-        "action": "build",
-        "energy_type": "electric",
-        "catalog": "vav-elec-elecbb-scrollchiller",
-        "blocks": 1,
-        "config": {
-         "chw_source": "air_cooled",
-         "purchased_cooling_reference_cop": 2.802
-        },
-        "articles": [
-         "8.4.5.7.(1)",
-         "8.4.5.6.(2)"
-        ],
-        "inferred": false
-       },
-       {
-        "system": 6,
-        "action": "build",
-        "energy_type": "electric",
-        "catalog": "vav-elec-elecbb-scrollchiller",
-        "blocks": 1,
-        "config": {
-         "chw_source": "air_cooled",
-         "purchased_cooling_reference_cop": 2.802
-        },
-        "articles": [
-         "8.4.5.7.(1)",
-         "8.4.5.6.(2)"
-        ],
-        "inferred": false
-       },
-       {
-        "system": 6,
-        "action": "build",
-        "energy_type": "electric",
-        "catalog": "vav-elec-elecbb-scrollchiller",
-        "blocks": 1,
-        "config": {
-         "chw_source": "air_cooled",
-         "purchased_cooling_reference_cop": 2.802
-        },
-        "articles": [
-         "8.4.5.7.(1)",
-         "8.4.5.6.(2)"
-        ],
-        "inferred": false
-       },
-       {
-        "system": 6,
-        "action": "build",
-        "energy_type": "electric",
-        "catalog": "vav-elec-elecbb-scrollchiller",
-        "blocks": 1,
-        "config": {
-         "chw_source": "air_cooled",
-         "purchased_cooling_reference_cop": 2.802
-        },
-        "articles": [
-         "8.4.5.7.(1)",
-         "8.4.5.6.(2)"
-        ],
-        "inferred": false
-       },
-       {
-        "system": 6,
-        "action": "build",
-        "energy_type": "electric",
-        "catalog": "vav-elec-elecbb-scrollchiller",
-        "blocks": 1,
-        "config": {
-         "chw_source": "air_cooled",
-         "purchased_cooling_reference_cop": 2.802
-        },
-        "articles": [
-         "8.4.5.7.(1)",
-         "8.4.5.6.(2)"
-        ],
-        "inferred": false
-       }
-      ],
-      "conditions": [
-       [
-        "warning",
-        null,
-        null,
-        "8.4.4.9.(4)",
-        5
-       ]
-      ],
-      "conditional": []
-     },
-     "scrubbed_residential": {
-      "assignments": [
-       {
-        "system": 1,
-        "action": "through_the_wall",
-        "energy_type": "electric",
-        "catalog": "mau-ptac-elec-elecbb",
-        "blocks": 1,
-        "config": {
-         "chw_source": "air_cooled",
-         "purchased_cooling_reference_cop": 2.802
-        },
-        "articles": [
-         "8.4.5.7.(1)",
-         "8.4.5.7.-A (Residential/Accommodation Area)",
-         "8.4.5.6.(2)"
-        ],
-        "inferred": false
-       },
-       {
-        "system": 1,
-        "action": "through_the_wall",
-        "energy_type": "electric",
-        "catalog": "mau-ptac-elec-elecbb",
-        "blocks": 1,
-        "config": {
-         "chw_source": "air_cooled",
-         "purchased_cooling_reference_cop": 2.802
-        },
-        "articles": [
-         "8.4.5.7.(1)",
-         "8.4.5.7.-A (Residential/Accommodation Area)",
-         "8.4.5.6.(2)"
-        ],
-        "inferred": false
-       },
-       {
-        "system": 1,
-        "action": "through_the_wall",
-        "energy_type": "electric",
-        "catalog": "mau-ptac-elec-elecbb",
-        "blocks": 1,
-        "config": {
-         "chw_source": "air_cooled",
-         "purchased_cooling_reference_cop": 2.802
-        },
-        "articles": [
-         "8.4.5.7.(1)",
-         "8.4.5.7.-A (Residential/Accommodation Area)",
-         "8.4.5.6.(2)"
-        ],
-        "inferred": false
-       },
-       {
-        "system": 1,
-        "action": "through_the_wall",
-        "energy_type": "electric",
-        "catalog": "mau-ptac-elec-elecbb",
-        "blocks": 1,
-        "config": {
-         "chw_source": "air_cooled",
-         "purchased_cooling_reference_cop": 2.802
-        },
-        "articles": [
-         "8.4.5.7.(1)",
-         "8.4.5.7.-A (Residential/Accommodation Area)",
-         "8.4.5.6.(2)"
-        ],
-        "inferred": false
-       },
-       {
-        "system": 1,
-        "action": "through_the_wall",
-        "energy_type": "electric",
-        "catalog": "mau-ptac-elec-elecbb",
-        "blocks": 1,
-        "config": {
-         "chw_source": "air_cooled",
-         "purchased_cooling_reference_cop": 2.802
-        },
-        "articles": [
-         "8.4.5.7.(1)",
-         "8.4.5.7.-A (Residential/Accommodation Area)",
-         "8.4.5.6.(2)"
-        ],
-        "inferred": false
-       }
-      ],
-      "conditions": [
-       [
-        "warning",
-        null,
-        null,
-        "8.4.4.9.(4)",
-        5
-       ]
-      ],
-      "conditional": []
-     },
-     "scrubbed_data_processing": {
-      "assignments": [
-       {
-        "system": 1,
-        "action": "build",
-        "energy_type": "electric",
-        "catalog": "mau-ptac-elec-elecbb",
-        "blocks": 1,
-        "config": {
-         "chw_source": "air_cooled",
-         "purchased_cooling_reference_cop": 2.802
-        },
-        "articles": [
-         "8.4.5.7.(1)",
-         "8.4.5.6.(2)"
-        ],
-        "inferred": false
-       },
-       {
-        "system": 1,
-        "action": "build",
-        "energy_type": "electric",
-        "catalog": "mau-ptac-elec-elecbb",
-        "blocks": 1,
-        "config": {
-         "chw_source": "air_cooled",
-         "purchased_cooling_reference_cop": 2.802
-        },
-        "articles": [
-         "8.4.5.7.(1)",
-         "8.4.5.6.(2)"
-        ],
-        "inferred": false
-       },
-       {
-        "system": 1,
-        "action": "build",
-        "energy_type": "electric",
-        "catalog": "mau-ptac-elec-elecbb",
-        "blocks": 1,
-        "config": {
-         "chw_source": "air_cooled",
-         "purchased_cooling_reference_cop": 2.802
-        },
-        "articles": [
-         "8.4.5.7.(1)",
-         "8.4.5.6.(2)"
-        ],
-        "inferred": false
-       },
-       {
-        "system": 1,
-        "action": "build",
-        "energy_type": "electric",
-        "catalog": "mau-ptac-elec-elecbb",
-        "blocks": 1,
-        "config": {
-         "chw_source": "air_cooled",
-         "purchased_cooling_reference_cop": 2.802
-        },
-        "articles": [
-         "8.4.5.7.(1)",
-         "8.4.5.6.(2)"
-        ],
-        "inferred": false
-       },
-       {
-        "system": 1,
-        "action": "build",
-        "energy_type": "electric",
-        "catalog": "mau-ptac-elec-elecbb",
-        "blocks": 1,
-        "config": {
-         "chw_source": "air_cooled",
-         "purchased_cooling_reference_cop": 2.802
-        },
-        "articles": [
-         "8.4.5.7.(1)",
-         "8.4.5.6.(2)"
-        ],
-        "inferred": false
-       }
-      ],
-      "conditions": [
-       [
-        "warning",
-        null,
-        null,
-        "8.4.4.9.(4)",
-        5
-       ],
-       [
-        "warning",
-        null,
-        null,
-        "8.4.5.7.-A: 'Where the proposed building or space has a cooling capacity exceeding 20 kW, the reference building or space shall use System 2'",
-        1
-       ]
-      ],
-      "conditional": []
-     }
-    }
-   }
-  },
   "040d675e00cc": {
    "finding": "F-2",
    "note": "1 pairs, e.g. mau-fc4-elec-awhp-elecbu-scrollchiller|chilled_water=chw-district+hot_water=hw-gas-boiler",
@@ -50113,6 +48634,1589 @@
      }
     }
    }
+  },
+  "a3b8374e5bc4": {
+   "finding": "U-1",
+   "note": "1 pairs, e.g. crah-acscrollchiller|chilled_water=chw-district (purchased chilled water on the DX System 3/1 reference; was filed under F-1 until #266 fixed the citation)",
+   "pairs": 1,
+   "unadjudicated_records": {
+    "necb2020": {
+     "catalog_general_2storey": {
+      "assignments": [
+       {
+        "system": 3,
+        "action": "build",
+        "energy_type": "electric",
+        "catalog": "psz-elec-elecbb",
+        "blocks": 1,
+        "config": {
+         "staged_coils": true,
+         "chw_source": "air_cooled",
+         "purchased_cooling_reference_cop": 2.802
+        },
+        "articles": [
+         "8.4.4.7.(1)",
+         "8.4.4.6.(2)"
+        ],
+        "inferred": false
+       },
+       {
+        "system": 3,
+        "action": "build",
+        "energy_type": "electric",
+        "catalog": "psz-elec-elecbb",
+        "blocks": 1,
+        "config": {
+         "staged_coils": true,
+         "chw_source": "air_cooled",
+         "purchased_cooling_reference_cop": 2.802
+        },
+        "articles": [
+         "8.4.4.7.(1)",
+         "8.4.4.6.(2)"
+        ],
+        "inferred": false
+       },
+       {
+        "system": 3,
+        "action": "build",
+        "energy_type": "electric",
+        "catalog": "psz-elec-elecbb",
+        "blocks": 1,
+        "config": {
+         "staged_coils": true,
+         "chw_source": "air_cooled",
+         "purchased_cooling_reference_cop": 2.802
+        },
+        "articles": [
+         "8.4.4.7.(1)",
+         "8.4.4.6.(2)"
+        ],
+        "inferred": false
+       },
+       {
+        "system": 3,
+        "action": "build",
+        "energy_type": "electric",
+        "catalog": "psz-elec-elecbb",
+        "blocks": 1,
+        "config": {
+         "staged_coils": true,
+         "chw_source": "air_cooled",
+         "purchased_cooling_reference_cop": 2.802
+        },
+        "articles": [
+         "8.4.4.7.(1)",
+         "8.4.4.6.(2)"
+        ],
+        "inferred": false
+       },
+       {
+        "system": 3,
+        "action": "build",
+        "energy_type": "electric",
+        "catalog": "psz-elec-elecbb",
+        "blocks": 1,
+        "config": {
+         "staged_coils": true,
+         "chw_source": "air_cooled",
+         "purchased_cooling_reference_cop": 2.802
+        },
+        "articles": [
+         "8.4.4.7.(1)",
+         "8.4.4.6.(2)"
+        ],
+        "inferred": false
+       }
+      ],
+      "conditions": [
+       [
+        "warning",
+        null,
+        null,
+        "8.4.4.9.(4)",
+        5
+       ]
+      ],
+      "conditional": []
+     },
+     "catalog_general_3storey": {
+      "assignments": [
+       {
+        "system": 6,
+        "action": "build",
+        "energy_type": "electric",
+        "catalog": "vav-elec-elecbb-scrollchiller",
+        "blocks": 1,
+        "config": {
+         "chw_source": "air_cooled",
+         "purchased_cooling_reference_cop": 2.802
+        },
+        "articles": [
+         "8.4.4.7.(1)",
+         "8.4.4.6.(2)"
+        ],
+        "inferred": false
+       },
+       {
+        "system": 6,
+        "action": "build",
+        "energy_type": "electric",
+        "catalog": "vav-elec-elecbb-scrollchiller",
+        "blocks": 1,
+        "config": {
+         "chw_source": "air_cooled",
+         "purchased_cooling_reference_cop": 2.802
+        },
+        "articles": [
+         "8.4.4.7.(1)",
+         "8.4.4.6.(2)"
+        ],
+        "inferred": false
+       },
+       {
+        "system": 6,
+        "action": "build",
+        "energy_type": "electric",
+        "catalog": "vav-elec-elecbb-scrollchiller",
+        "blocks": 1,
+        "config": {
+         "chw_source": "air_cooled",
+         "purchased_cooling_reference_cop": 2.802
+        },
+        "articles": [
+         "8.4.4.7.(1)",
+         "8.4.4.6.(2)"
+        ],
+        "inferred": false
+       },
+       {
+        "system": 6,
+        "action": "build",
+        "energy_type": "electric",
+        "catalog": "vav-elec-elecbb-scrollchiller",
+        "blocks": 1,
+        "config": {
+         "chw_source": "air_cooled",
+         "purchased_cooling_reference_cop": 2.802
+        },
+        "articles": [
+         "8.4.4.7.(1)",
+         "8.4.4.6.(2)"
+        ],
+        "inferred": false
+       },
+       {
+        "system": 6,
+        "action": "build",
+        "energy_type": "electric",
+        "catalog": "vav-elec-elecbb-scrollchiller",
+        "blocks": 1,
+        "config": {
+         "chw_source": "air_cooled",
+         "purchased_cooling_reference_cop": 2.802
+        },
+        "articles": [
+         "8.4.4.7.(1)",
+         "8.4.4.6.(2)"
+        ],
+        "inferred": false
+       }
+      ],
+      "conditions": [
+       [
+        "warning",
+        null,
+        null,
+        "8.4.4.9.(4)",
+        5
+       ]
+      ],
+      "conditional": []
+     },
+     "catalog_residential": {
+      "assignments": [
+       {
+        "system": 1,
+        "action": "through_the_wall",
+        "energy_type": "electric",
+        "catalog": "mau-ptac-elec-elecbb",
+        "blocks": 1,
+        "config": {
+         "chw_source": "air_cooled",
+         "purchased_cooling_reference_cop": 2.802
+        },
+        "articles": [
+         "8.4.4.7.(1)",
+         "8.4.4.7.-A (Residential/Accommodation Area)",
+         "8.4.4.6.(2)"
+        ],
+        "inferred": false
+       },
+       {
+        "system": 1,
+        "action": "through_the_wall",
+        "energy_type": "electric",
+        "catalog": "mau-ptac-elec-elecbb",
+        "blocks": 1,
+        "config": {
+         "chw_source": "air_cooled",
+         "purchased_cooling_reference_cop": 2.802
+        },
+        "articles": [
+         "8.4.4.7.(1)",
+         "8.4.4.7.-A (Residential/Accommodation Area)",
+         "8.4.4.6.(2)"
+        ],
+        "inferred": false
+       },
+       {
+        "system": 1,
+        "action": "through_the_wall",
+        "energy_type": "electric",
+        "catalog": "mau-ptac-elec-elecbb",
+        "blocks": 1,
+        "config": {
+         "chw_source": "air_cooled",
+         "purchased_cooling_reference_cop": 2.802
+        },
+        "articles": [
+         "8.4.4.7.(1)",
+         "8.4.4.7.-A (Residential/Accommodation Area)",
+         "8.4.4.6.(2)"
+        ],
+        "inferred": false
+       },
+       {
+        "system": 1,
+        "action": "through_the_wall",
+        "energy_type": "electric",
+        "catalog": "mau-ptac-elec-elecbb",
+        "blocks": 1,
+        "config": {
+         "chw_source": "air_cooled",
+         "purchased_cooling_reference_cop": 2.802
+        },
+        "articles": [
+         "8.4.4.7.(1)",
+         "8.4.4.7.-A (Residential/Accommodation Area)",
+         "8.4.4.6.(2)"
+        ],
+        "inferred": false
+       },
+       {
+        "system": 1,
+        "action": "through_the_wall",
+        "energy_type": "electric",
+        "catalog": "mau-ptac-elec-elecbb",
+        "blocks": 1,
+        "config": {
+         "chw_source": "air_cooled",
+         "purchased_cooling_reference_cop": 2.802
+        },
+        "articles": [
+         "8.4.4.7.(1)",
+         "8.4.4.7.-A (Residential/Accommodation Area)",
+         "8.4.4.6.(2)"
+        ],
+        "inferred": false
+       }
+      ],
+      "conditions": [
+       [
+        "warning",
+        null,
+        null,
+        "8.4.4.9.(4)",
+        5
+       ]
+      ],
+      "conditional": []
+     },
+     "catalog_data_processing": {
+      "assignments": [
+       {
+        "system": 1,
+        "action": "build",
+        "energy_type": "electric",
+        "catalog": "mau-ptac-elec-elecbb",
+        "blocks": 1,
+        "config": {
+         "chw_source": "air_cooled",
+         "purchased_cooling_reference_cop": 2.802
+        },
+        "articles": [
+         "8.4.4.7.(1)",
+         "8.4.4.6.(2)"
+        ],
+        "inferred": false
+       },
+       {
+        "system": 1,
+        "action": "build",
+        "energy_type": "electric",
+        "catalog": "mau-ptac-elec-elecbb",
+        "blocks": 1,
+        "config": {
+         "chw_source": "air_cooled",
+         "purchased_cooling_reference_cop": 2.802
+        },
+        "articles": [
+         "8.4.4.7.(1)",
+         "8.4.4.6.(2)"
+        ],
+        "inferred": false
+       },
+       {
+        "system": 1,
+        "action": "build",
+        "energy_type": "electric",
+        "catalog": "mau-ptac-elec-elecbb",
+        "blocks": 1,
+        "config": {
+         "chw_source": "air_cooled",
+         "purchased_cooling_reference_cop": 2.802
+        },
+        "articles": [
+         "8.4.4.7.(1)",
+         "8.4.4.6.(2)"
+        ],
+        "inferred": false
+       },
+       {
+        "system": 1,
+        "action": "build",
+        "energy_type": "electric",
+        "catalog": "mau-ptac-elec-elecbb",
+        "blocks": 1,
+        "config": {
+         "chw_source": "air_cooled",
+         "purchased_cooling_reference_cop": 2.802
+        },
+        "articles": [
+         "8.4.4.7.(1)",
+         "8.4.4.6.(2)"
+        ],
+        "inferred": false
+       },
+       {
+        "system": 1,
+        "action": "build",
+        "energy_type": "electric",
+        "catalog": "mau-ptac-elec-elecbb",
+        "blocks": 1,
+        "config": {
+         "chw_source": "air_cooled",
+         "purchased_cooling_reference_cop": 2.802
+        },
+        "articles": [
+         "8.4.4.7.(1)",
+         "8.4.4.6.(2)"
+        ],
+        "inferred": false
+       }
+      ],
+      "conditions": [
+       [
+        "warning",
+        null,
+        null,
+        "8.4.4.7.-A: 'Where the proposed building or space has a cooling capacity exceeding 20 kW, the reference building or space shall use System 2'",
+        1
+       ],
+       [
+        "warning",
+        null,
+        null,
+        "8.4.4.9.(4)",
+        5
+       ]
+      ],
+      "conditional": []
+     },
+     "scrubbed_general_2storey": {
+      "assignments": [
+       {
+        "system": 3,
+        "action": "build",
+        "energy_type": "electric",
+        "catalog": "psz-elec-elecbb",
+        "blocks": 1,
+        "config": {
+         "staged_coils": true,
+         "chw_source": "air_cooled",
+         "purchased_cooling_reference_cop": 2.802
+        },
+        "articles": [
+         "8.4.4.7.(1)",
+         "8.4.4.6.(2)"
+        ],
+        "inferred": false
+       },
+       {
+        "system": 3,
+        "action": "build",
+        "energy_type": "electric",
+        "catalog": "psz-elec-elecbb",
+        "blocks": 1,
+        "config": {
+         "staged_coils": true,
+         "chw_source": "air_cooled",
+         "purchased_cooling_reference_cop": 2.802
+        },
+        "articles": [
+         "8.4.4.7.(1)",
+         "8.4.4.6.(2)"
+        ],
+        "inferred": false
+       },
+       {
+        "system": 3,
+        "action": "build",
+        "energy_type": "electric",
+        "catalog": "psz-elec-elecbb",
+        "blocks": 1,
+        "config": {
+         "staged_coils": true,
+         "chw_source": "air_cooled",
+         "purchased_cooling_reference_cop": 2.802
+        },
+        "articles": [
+         "8.4.4.7.(1)",
+         "8.4.4.6.(2)"
+        ],
+        "inferred": false
+       },
+       {
+        "system": 3,
+        "action": "build",
+        "energy_type": "electric",
+        "catalog": "psz-elec-elecbb",
+        "blocks": 1,
+        "config": {
+         "staged_coils": true,
+         "chw_source": "air_cooled",
+         "purchased_cooling_reference_cop": 2.802
+        },
+        "articles": [
+         "8.4.4.7.(1)",
+         "8.4.4.6.(2)"
+        ],
+        "inferred": false
+       },
+       {
+        "system": 3,
+        "action": "build",
+        "energy_type": "electric",
+        "catalog": "psz-elec-elecbb",
+        "blocks": 1,
+        "config": {
+         "staged_coils": true,
+         "chw_source": "air_cooled",
+         "purchased_cooling_reference_cop": 2.802
+        },
+        "articles": [
+         "8.4.4.7.(1)",
+         "8.4.4.6.(2)"
+        ],
+        "inferred": false
+       }
+      ],
+      "conditions": [
+       [
+        "warning",
+        null,
+        null,
+        "8.4.4.9.(4)",
+        5
+       ]
+      ],
+      "conditional": []
+     },
+     "scrubbed_general_3storey": {
+      "assignments": [
+       {
+        "system": 6,
+        "action": "build",
+        "energy_type": "electric",
+        "catalog": "vav-elec-elecbb-scrollchiller",
+        "blocks": 1,
+        "config": {
+         "chw_source": "air_cooled",
+         "purchased_cooling_reference_cop": 2.802
+        },
+        "articles": [
+         "8.4.4.7.(1)",
+         "8.4.4.6.(2)"
+        ],
+        "inferred": false
+       },
+       {
+        "system": 6,
+        "action": "build",
+        "energy_type": "electric",
+        "catalog": "vav-elec-elecbb-scrollchiller",
+        "blocks": 1,
+        "config": {
+         "chw_source": "air_cooled",
+         "purchased_cooling_reference_cop": 2.802
+        },
+        "articles": [
+         "8.4.4.7.(1)",
+         "8.4.4.6.(2)"
+        ],
+        "inferred": false
+       },
+       {
+        "system": 6,
+        "action": "build",
+        "energy_type": "electric",
+        "catalog": "vav-elec-elecbb-scrollchiller",
+        "blocks": 1,
+        "config": {
+         "chw_source": "air_cooled",
+         "purchased_cooling_reference_cop": 2.802
+        },
+        "articles": [
+         "8.4.4.7.(1)",
+         "8.4.4.6.(2)"
+        ],
+        "inferred": false
+       },
+       {
+        "system": 6,
+        "action": "build",
+        "energy_type": "electric",
+        "catalog": "vav-elec-elecbb-scrollchiller",
+        "blocks": 1,
+        "config": {
+         "chw_source": "air_cooled",
+         "purchased_cooling_reference_cop": 2.802
+        },
+        "articles": [
+         "8.4.4.7.(1)",
+         "8.4.4.6.(2)"
+        ],
+        "inferred": false
+       },
+       {
+        "system": 6,
+        "action": "build",
+        "energy_type": "electric",
+        "catalog": "vav-elec-elecbb-scrollchiller",
+        "blocks": 1,
+        "config": {
+         "chw_source": "air_cooled",
+         "purchased_cooling_reference_cop": 2.802
+        },
+        "articles": [
+         "8.4.4.7.(1)",
+         "8.4.4.6.(2)"
+        ],
+        "inferred": false
+       }
+      ],
+      "conditions": [
+       [
+        "warning",
+        null,
+        null,
+        "8.4.4.9.(4)",
+        5
+       ]
+      ],
+      "conditional": []
+     },
+     "scrubbed_residential": {
+      "assignments": [
+       {
+        "system": 1,
+        "action": "through_the_wall",
+        "energy_type": "electric",
+        "catalog": "mau-ptac-elec-elecbb",
+        "blocks": 1,
+        "config": {
+         "chw_source": "air_cooled",
+         "purchased_cooling_reference_cop": 2.802
+        },
+        "articles": [
+         "8.4.4.7.(1)",
+         "8.4.4.7.-A (Residential/Accommodation Area)",
+         "8.4.4.6.(2)"
+        ],
+        "inferred": false
+       },
+       {
+        "system": 1,
+        "action": "through_the_wall",
+        "energy_type": "electric",
+        "catalog": "mau-ptac-elec-elecbb",
+        "blocks": 1,
+        "config": {
+         "chw_source": "air_cooled",
+         "purchased_cooling_reference_cop": 2.802
+        },
+        "articles": [
+         "8.4.4.7.(1)",
+         "8.4.4.7.-A (Residential/Accommodation Area)",
+         "8.4.4.6.(2)"
+        ],
+        "inferred": false
+       },
+       {
+        "system": 1,
+        "action": "through_the_wall",
+        "energy_type": "electric",
+        "catalog": "mau-ptac-elec-elecbb",
+        "blocks": 1,
+        "config": {
+         "chw_source": "air_cooled",
+         "purchased_cooling_reference_cop": 2.802
+        },
+        "articles": [
+         "8.4.4.7.(1)",
+         "8.4.4.7.-A (Residential/Accommodation Area)",
+         "8.4.4.6.(2)"
+        ],
+        "inferred": false
+       },
+       {
+        "system": 1,
+        "action": "through_the_wall",
+        "energy_type": "electric",
+        "catalog": "mau-ptac-elec-elecbb",
+        "blocks": 1,
+        "config": {
+         "chw_source": "air_cooled",
+         "purchased_cooling_reference_cop": 2.802
+        },
+        "articles": [
+         "8.4.4.7.(1)",
+         "8.4.4.7.-A (Residential/Accommodation Area)",
+         "8.4.4.6.(2)"
+        ],
+        "inferred": false
+       },
+       {
+        "system": 1,
+        "action": "through_the_wall",
+        "energy_type": "electric",
+        "catalog": "mau-ptac-elec-elecbb",
+        "blocks": 1,
+        "config": {
+         "chw_source": "air_cooled",
+         "purchased_cooling_reference_cop": 2.802
+        },
+        "articles": [
+         "8.4.4.7.(1)",
+         "8.4.4.7.-A (Residential/Accommodation Area)",
+         "8.4.4.6.(2)"
+        ],
+        "inferred": false
+       }
+      ],
+      "conditions": [
+       [
+        "warning",
+        null,
+        null,
+        "8.4.4.9.(4)",
+        5
+       ]
+      ],
+      "conditional": []
+     },
+     "scrubbed_data_processing": {
+      "assignments": [
+       {
+        "system": 1,
+        "action": "build",
+        "energy_type": "electric",
+        "catalog": "mau-ptac-elec-elecbb",
+        "blocks": 1,
+        "config": {
+         "chw_source": "air_cooled",
+         "purchased_cooling_reference_cop": 2.802
+        },
+        "articles": [
+         "8.4.4.7.(1)",
+         "8.4.4.6.(2)"
+        ],
+        "inferred": false
+       },
+       {
+        "system": 1,
+        "action": "build",
+        "energy_type": "electric",
+        "catalog": "mau-ptac-elec-elecbb",
+        "blocks": 1,
+        "config": {
+         "chw_source": "air_cooled",
+         "purchased_cooling_reference_cop": 2.802
+        },
+        "articles": [
+         "8.4.4.7.(1)",
+         "8.4.4.6.(2)"
+        ],
+        "inferred": false
+       },
+       {
+        "system": 1,
+        "action": "build",
+        "energy_type": "electric",
+        "catalog": "mau-ptac-elec-elecbb",
+        "blocks": 1,
+        "config": {
+         "chw_source": "air_cooled",
+         "purchased_cooling_reference_cop": 2.802
+        },
+        "articles": [
+         "8.4.4.7.(1)",
+         "8.4.4.6.(2)"
+        ],
+        "inferred": false
+       },
+       {
+        "system": 1,
+        "action": "build",
+        "energy_type": "electric",
+        "catalog": "mau-ptac-elec-elecbb",
+        "blocks": 1,
+        "config": {
+         "chw_source": "air_cooled",
+         "purchased_cooling_reference_cop": 2.802
+        },
+        "articles": [
+         "8.4.4.7.(1)",
+         "8.4.4.6.(2)"
+        ],
+        "inferred": false
+       },
+       {
+        "system": 1,
+        "action": "build",
+        "energy_type": "electric",
+        "catalog": "mau-ptac-elec-elecbb",
+        "blocks": 1,
+        "config": {
+         "chw_source": "air_cooled",
+         "purchased_cooling_reference_cop": 2.802
+        },
+        "articles": [
+         "8.4.4.7.(1)",
+         "8.4.4.6.(2)"
+        ],
+        "inferred": false
+       }
+      ],
+      "conditions": [
+       [
+        "warning",
+        null,
+        null,
+        "8.4.4.7.-A: 'Where the proposed building or space has a cooling capacity exceeding 20 kW, the reference building or space shall use System 2'",
+        1
+       ],
+       [
+        "warning",
+        null,
+        null,
+        "8.4.4.9.(4)",
+        5
+       ]
+      ],
+      "conditional": []
+     }
+    },
+    "necb2025": {
+     "catalog_general_2storey": {
+      "assignments": [
+       {
+        "system": 3,
+        "action": "build",
+        "energy_type": "electric",
+        "catalog": "psz-elec-elecbb",
+        "blocks": 1,
+        "config": {
+         "staged_coils": true,
+         "chw_source": "air_cooled",
+         "purchased_cooling_reference_cop": 2.802
+        },
+        "articles": [
+         "8.4.5.7.(1)",
+         "8.4.5.6.(2)"
+        ],
+        "inferred": false
+       },
+       {
+        "system": 3,
+        "action": "build",
+        "energy_type": "electric",
+        "catalog": "psz-elec-elecbb",
+        "blocks": 1,
+        "config": {
+         "staged_coils": true,
+         "chw_source": "air_cooled",
+         "purchased_cooling_reference_cop": 2.802
+        },
+        "articles": [
+         "8.4.5.7.(1)",
+         "8.4.5.6.(2)"
+        ],
+        "inferred": false
+       },
+       {
+        "system": 3,
+        "action": "build",
+        "energy_type": "electric",
+        "catalog": "psz-elec-elecbb",
+        "blocks": 1,
+        "config": {
+         "staged_coils": true,
+         "chw_source": "air_cooled",
+         "purchased_cooling_reference_cop": 2.802
+        },
+        "articles": [
+         "8.4.5.7.(1)",
+         "8.4.5.6.(2)"
+        ],
+        "inferred": false
+       },
+       {
+        "system": 3,
+        "action": "build",
+        "energy_type": "electric",
+        "catalog": "psz-elec-elecbb",
+        "blocks": 1,
+        "config": {
+         "staged_coils": true,
+         "chw_source": "air_cooled",
+         "purchased_cooling_reference_cop": 2.802
+        },
+        "articles": [
+         "8.4.5.7.(1)",
+         "8.4.5.6.(2)"
+        ],
+        "inferred": false
+       },
+       {
+        "system": 3,
+        "action": "build",
+        "energy_type": "electric",
+        "catalog": "psz-elec-elecbb",
+        "blocks": 1,
+        "config": {
+         "staged_coils": true,
+         "chw_source": "air_cooled",
+         "purchased_cooling_reference_cop": 2.802
+        },
+        "articles": [
+         "8.4.5.7.(1)",
+         "8.4.5.6.(2)"
+        ],
+        "inferred": false
+       }
+      ],
+      "conditions": [
+       [
+        "warning",
+        null,
+        null,
+        "8.4.5.9.(4)",
+        5
+       ]
+      ],
+      "conditional": []
+     },
+     "catalog_general_3storey": {
+      "assignments": [
+       {
+        "system": 6,
+        "action": "build",
+        "energy_type": "electric",
+        "catalog": "vav-elec-elecbb-scrollchiller",
+        "blocks": 1,
+        "config": {
+         "chw_source": "air_cooled",
+         "purchased_cooling_reference_cop": 2.802
+        },
+        "articles": [
+         "8.4.5.7.(1)",
+         "8.4.5.6.(2)"
+        ],
+        "inferred": false
+       },
+       {
+        "system": 6,
+        "action": "build",
+        "energy_type": "electric",
+        "catalog": "vav-elec-elecbb-scrollchiller",
+        "blocks": 1,
+        "config": {
+         "chw_source": "air_cooled",
+         "purchased_cooling_reference_cop": 2.802
+        },
+        "articles": [
+         "8.4.5.7.(1)",
+         "8.4.5.6.(2)"
+        ],
+        "inferred": false
+       },
+       {
+        "system": 6,
+        "action": "build",
+        "energy_type": "electric",
+        "catalog": "vav-elec-elecbb-scrollchiller",
+        "blocks": 1,
+        "config": {
+         "chw_source": "air_cooled",
+         "purchased_cooling_reference_cop": 2.802
+        },
+        "articles": [
+         "8.4.5.7.(1)",
+         "8.4.5.6.(2)"
+        ],
+        "inferred": false
+       },
+       {
+        "system": 6,
+        "action": "build",
+        "energy_type": "electric",
+        "catalog": "vav-elec-elecbb-scrollchiller",
+        "blocks": 1,
+        "config": {
+         "chw_source": "air_cooled",
+         "purchased_cooling_reference_cop": 2.802
+        },
+        "articles": [
+         "8.4.5.7.(1)",
+         "8.4.5.6.(2)"
+        ],
+        "inferred": false
+       },
+       {
+        "system": 6,
+        "action": "build",
+        "energy_type": "electric",
+        "catalog": "vav-elec-elecbb-scrollchiller",
+        "blocks": 1,
+        "config": {
+         "chw_source": "air_cooled",
+         "purchased_cooling_reference_cop": 2.802
+        },
+        "articles": [
+         "8.4.5.7.(1)",
+         "8.4.5.6.(2)"
+        ],
+        "inferred": false
+       }
+      ],
+      "conditions": [
+       [
+        "warning",
+        null,
+        null,
+        "8.4.5.9.(4)",
+        5
+       ]
+      ],
+      "conditional": []
+     },
+     "catalog_residential": {
+      "assignments": [
+       {
+        "system": 1,
+        "action": "through_the_wall",
+        "energy_type": "electric",
+        "catalog": "mau-ptac-elec-elecbb",
+        "blocks": 1,
+        "config": {
+         "chw_source": "air_cooled",
+         "purchased_cooling_reference_cop": 2.802
+        },
+        "articles": [
+         "8.4.5.7.(1)",
+         "8.4.5.7.-A (Residential/Accommodation Area)",
+         "8.4.5.6.(2)"
+        ],
+        "inferred": false
+       },
+       {
+        "system": 1,
+        "action": "through_the_wall",
+        "energy_type": "electric",
+        "catalog": "mau-ptac-elec-elecbb",
+        "blocks": 1,
+        "config": {
+         "chw_source": "air_cooled",
+         "purchased_cooling_reference_cop": 2.802
+        },
+        "articles": [
+         "8.4.5.7.(1)",
+         "8.4.5.7.-A (Residential/Accommodation Area)",
+         "8.4.5.6.(2)"
+        ],
+        "inferred": false
+       },
+       {
+        "system": 1,
+        "action": "through_the_wall",
+        "energy_type": "electric",
+        "catalog": "mau-ptac-elec-elecbb",
+        "blocks": 1,
+        "config": {
+         "chw_source": "air_cooled",
+         "purchased_cooling_reference_cop": 2.802
+        },
+        "articles": [
+         "8.4.5.7.(1)",
+         "8.4.5.7.-A (Residential/Accommodation Area)",
+         "8.4.5.6.(2)"
+        ],
+        "inferred": false
+       },
+       {
+        "system": 1,
+        "action": "through_the_wall",
+        "energy_type": "electric",
+        "catalog": "mau-ptac-elec-elecbb",
+        "blocks": 1,
+        "config": {
+         "chw_source": "air_cooled",
+         "purchased_cooling_reference_cop": 2.802
+        },
+        "articles": [
+         "8.4.5.7.(1)",
+         "8.4.5.7.-A (Residential/Accommodation Area)",
+         "8.4.5.6.(2)"
+        ],
+        "inferred": false
+       },
+       {
+        "system": 1,
+        "action": "through_the_wall",
+        "energy_type": "electric",
+        "catalog": "mau-ptac-elec-elecbb",
+        "blocks": 1,
+        "config": {
+         "chw_source": "air_cooled",
+         "purchased_cooling_reference_cop": 2.802
+        },
+        "articles": [
+         "8.4.5.7.(1)",
+         "8.4.5.7.-A (Residential/Accommodation Area)",
+         "8.4.5.6.(2)"
+        ],
+        "inferred": false
+       }
+      ],
+      "conditions": [
+       [
+        "warning",
+        null,
+        null,
+        "8.4.5.9.(4)",
+        5
+       ]
+      ],
+      "conditional": []
+     },
+     "catalog_data_processing": {
+      "assignments": [
+       {
+        "system": 1,
+        "action": "build",
+        "energy_type": "electric",
+        "catalog": "mau-ptac-elec-elecbb",
+        "blocks": 1,
+        "config": {
+         "chw_source": "air_cooled",
+         "purchased_cooling_reference_cop": 2.802
+        },
+        "articles": [
+         "8.4.5.7.(1)",
+         "8.4.5.6.(2)"
+        ],
+        "inferred": false
+       },
+       {
+        "system": 1,
+        "action": "build",
+        "energy_type": "electric",
+        "catalog": "mau-ptac-elec-elecbb",
+        "blocks": 1,
+        "config": {
+         "chw_source": "air_cooled",
+         "purchased_cooling_reference_cop": 2.802
+        },
+        "articles": [
+         "8.4.5.7.(1)",
+         "8.4.5.6.(2)"
+        ],
+        "inferred": false
+       },
+       {
+        "system": 1,
+        "action": "build",
+        "energy_type": "electric",
+        "catalog": "mau-ptac-elec-elecbb",
+        "blocks": 1,
+        "config": {
+         "chw_source": "air_cooled",
+         "purchased_cooling_reference_cop": 2.802
+        },
+        "articles": [
+         "8.4.5.7.(1)",
+         "8.4.5.6.(2)"
+        ],
+        "inferred": false
+       },
+       {
+        "system": 1,
+        "action": "build",
+        "energy_type": "electric",
+        "catalog": "mau-ptac-elec-elecbb",
+        "blocks": 1,
+        "config": {
+         "chw_source": "air_cooled",
+         "purchased_cooling_reference_cop": 2.802
+        },
+        "articles": [
+         "8.4.5.7.(1)",
+         "8.4.5.6.(2)"
+        ],
+        "inferred": false
+       },
+       {
+        "system": 1,
+        "action": "build",
+        "energy_type": "electric",
+        "catalog": "mau-ptac-elec-elecbb",
+        "blocks": 1,
+        "config": {
+         "chw_source": "air_cooled",
+         "purchased_cooling_reference_cop": 2.802
+        },
+        "articles": [
+         "8.4.5.7.(1)",
+         "8.4.5.6.(2)"
+        ],
+        "inferred": false
+       }
+      ],
+      "conditions": [
+       [
+        "warning",
+        null,
+        null,
+        "8.4.5.7.-A: 'Where the proposed building or space has a cooling capacity exceeding 20 kW, the reference building or space shall use System 2'",
+        1
+       ],
+       [
+        "warning",
+        null,
+        null,
+        "8.4.5.9.(4)",
+        5
+       ]
+      ],
+      "conditional": []
+     },
+     "scrubbed_general_2storey": {
+      "assignments": [
+       {
+        "system": 3,
+        "action": "build",
+        "energy_type": "electric",
+        "catalog": "psz-elec-elecbb",
+        "blocks": 1,
+        "config": {
+         "staged_coils": true,
+         "chw_source": "air_cooled",
+         "purchased_cooling_reference_cop": 2.802
+        },
+        "articles": [
+         "8.4.5.7.(1)",
+         "8.4.5.6.(2)"
+        ],
+        "inferred": false
+       },
+       {
+        "system": 3,
+        "action": "build",
+        "energy_type": "electric",
+        "catalog": "psz-elec-elecbb",
+        "blocks": 1,
+        "config": {
+         "staged_coils": true,
+         "chw_source": "air_cooled",
+         "purchased_cooling_reference_cop": 2.802
+        },
+        "articles": [
+         "8.4.5.7.(1)",
+         "8.4.5.6.(2)"
+        ],
+        "inferred": false
+       },
+       {
+        "system": 3,
+        "action": "build",
+        "energy_type": "electric",
+        "catalog": "psz-elec-elecbb",
+        "blocks": 1,
+        "config": {
+         "staged_coils": true,
+         "chw_source": "air_cooled",
+         "purchased_cooling_reference_cop": 2.802
+        },
+        "articles": [
+         "8.4.5.7.(1)",
+         "8.4.5.6.(2)"
+        ],
+        "inferred": false
+       },
+       {
+        "system": 3,
+        "action": "build",
+        "energy_type": "electric",
+        "catalog": "psz-elec-elecbb",
+        "blocks": 1,
+        "config": {
+         "staged_coils": true,
+         "chw_source": "air_cooled",
+         "purchased_cooling_reference_cop": 2.802
+        },
+        "articles": [
+         "8.4.5.7.(1)",
+         "8.4.5.6.(2)"
+        ],
+        "inferred": false
+       },
+       {
+        "system": 3,
+        "action": "build",
+        "energy_type": "electric",
+        "catalog": "psz-elec-elecbb",
+        "blocks": 1,
+        "config": {
+         "staged_coils": true,
+         "chw_source": "air_cooled",
+         "purchased_cooling_reference_cop": 2.802
+        },
+        "articles": [
+         "8.4.5.7.(1)",
+         "8.4.5.6.(2)"
+        ],
+        "inferred": false
+       }
+      ],
+      "conditions": [
+       [
+        "warning",
+        null,
+        null,
+        "8.4.5.9.(4)",
+        5
+       ]
+      ],
+      "conditional": []
+     },
+     "scrubbed_general_3storey": {
+      "assignments": [
+       {
+        "system": 6,
+        "action": "build",
+        "energy_type": "electric",
+        "catalog": "vav-elec-elecbb-scrollchiller",
+        "blocks": 1,
+        "config": {
+         "chw_source": "air_cooled",
+         "purchased_cooling_reference_cop": 2.802
+        },
+        "articles": [
+         "8.4.5.7.(1)",
+         "8.4.5.6.(2)"
+        ],
+        "inferred": false
+       },
+       {
+        "system": 6,
+        "action": "build",
+        "energy_type": "electric",
+        "catalog": "vav-elec-elecbb-scrollchiller",
+        "blocks": 1,
+        "config": {
+         "chw_source": "air_cooled",
+         "purchased_cooling_reference_cop": 2.802
+        },
+        "articles": [
+         "8.4.5.7.(1)",
+         "8.4.5.6.(2)"
+        ],
+        "inferred": false
+       },
+       {
+        "system": 6,
+        "action": "build",
+        "energy_type": "electric",
+        "catalog": "vav-elec-elecbb-scrollchiller",
+        "blocks": 1,
+        "config": {
+         "chw_source": "air_cooled",
+         "purchased_cooling_reference_cop": 2.802
+        },
+        "articles": [
+         "8.4.5.7.(1)",
+         "8.4.5.6.(2)"
+        ],
+        "inferred": false
+       },
+       {
+        "system": 6,
+        "action": "build",
+        "energy_type": "electric",
+        "catalog": "vav-elec-elecbb-scrollchiller",
+        "blocks": 1,
+        "config": {
+         "chw_source": "air_cooled",
+         "purchased_cooling_reference_cop": 2.802
+        },
+        "articles": [
+         "8.4.5.7.(1)",
+         "8.4.5.6.(2)"
+        ],
+        "inferred": false
+       },
+       {
+        "system": 6,
+        "action": "build",
+        "energy_type": "electric",
+        "catalog": "vav-elec-elecbb-scrollchiller",
+        "blocks": 1,
+        "config": {
+         "chw_source": "air_cooled",
+         "purchased_cooling_reference_cop": 2.802
+        },
+        "articles": [
+         "8.4.5.7.(1)",
+         "8.4.5.6.(2)"
+        ],
+        "inferred": false
+       }
+      ],
+      "conditions": [
+       [
+        "warning",
+        null,
+        null,
+        "8.4.5.9.(4)",
+        5
+       ]
+      ],
+      "conditional": []
+     },
+     "scrubbed_residential": {
+      "assignments": [
+       {
+        "system": 1,
+        "action": "through_the_wall",
+        "energy_type": "electric",
+        "catalog": "mau-ptac-elec-elecbb",
+        "blocks": 1,
+        "config": {
+         "chw_source": "air_cooled",
+         "purchased_cooling_reference_cop": 2.802
+        },
+        "articles": [
+         "8.4.5.7.(1)",
+         "8.4.5.7.-A (Residential/Accommodation Area)",
+         "8.4.5.6.(2)"
+        ],
+        "inferred": false
+       },
+       {
+        "system": 1,
+        "action": "through_the_wall",
+        "energy_type": "electric",
+        "catalog": "mau-ptac-elec-elecbb",
+        "blocks": 1,
+        "config": {
+         "chw_source": "air_cooled",
+         "purchased_cooling_reference_cop": 2.802
+        },
+        "articles": [
+         "8.4.5.7.(1)",
+         "8.4.5.7.-A (Residential/Accommodation Area)",
+         "8.4.5.6.(2)"
+        ],
+        "inferred": false
+       },
+       {
+        "system": 1,
+        "action": "through_the_wall",
+        "energy_type": "electric",
+        "catalog": "mau-ptac-elec-elecbb",
+        "blocks": 1,
+        "config": {
+         "chw_source": "air_cooled",
+         "purchased_cooling_reference_cop": 2.802
+        },
+        "articles": [
+         "8.4.5.7.(1)",
+         "8.4.5.7.-A (Residential/Accommodation Area)",
+         "8.4.5.6.(2)"
+        ],
+        "inferred": false
+       },
+       {
+        "system": 1,
+        "action": "through_the_wall",
+        "energy_type": "electric",
+        "catalog": "mau-ptac-elec-elecbb",
+        "blocks": 1,
+        "config": {
+         "chw_source": "air_cooled",
+         "purchased_cooling_reference_cop": 2.802
+        },
+        "articles": [
+         "8.4.5.7.(1)",
+         "8.4.5.7.-A (Residential/Accommodation Area)",
+         "8.4.5.6.(2)"
+        ],
+        "inferred": false
+       },
+       {
+        "system": 1,
+        "action": "through_the_wall",
+        "energy_type": "electric",
+        "catalog": "mau-ptac-elec-elecbb",
+        "blocks": 1,
+        "config": {
+         "chw_source": "air_cooled",
+         "purchased_cooling_reference_cop": 2.802
+        },
+        "articles": [
+         "8.4.5.7.(1)",
+         "8.4.5.7.-A (Residential/Accommodation Area)",
+         "8.4.5.6.(2)"
+        ],
+        "inferred": false
+       }
+      ],
+      "conditions": [
+       [
+        "warning",
+        null,
+        null,
+        "8.4.5.9.(4)",
+        5
+       ]
+      ],
+      "conditional": []
+     },
+     "scrubbed_data_processing": {
+      "assignments": [
+       {
+        "system": 1,
+        "action": "build",
+        "energy_type": "electric",
+        "catalog": "mau-ptac-elec-elecbb",
+        "blocks": 1,
+        "config": {
+         "chw_source": "air_cooled",
+         "purchased_cooling_reference_cop": 2.802
+        },
+        "articles": [
+         "8.4.5.7.(1)",
+         "8.4.5.6.(2)"
+        ],
+        "inferred": false
+       },
+       {
+        "system": 1,
+        "action": "build",
+        "energy_type": "electric",
+        "catalog": "mau-ptac-elec-elecbb",
+        "blocks": 1,
+        "config": {
+         "chw_source": "air_cooled",
+         "purchased_cooling_reference_cop": 2.802
+        },
+        "articles": [
+         "8.4.5.7.(1)",
+         "8.4.5.6.(2)"
+        ],
+        "inferred": false
+       },
+       {
+        "system": 1,
+        "action": "build",
+        "energy_type": "electric",
+        "catalog": "mau-ptac-elec-elecbb",
+        "blocks": 1,
+        "config": {
+         "chw_source": "air_cooled",
+         "purchased_cooling_reference_cop": 2.802
+        },
+        "articles": [
+         "8.4.5.7.(1)",
+         "8.4.5.6.(2)"
+        ],
+        "inferred": false
+       },
+       {
+        "system": 1,
+        "action": "build",
+        "energy_type": "electric",
+        "catalog": "mau-ptac-elec-elecbb",
+        "blocks": 1,
+        "config": {
+         "chw_source": "air_cooled",
+         "purchased_cooling_reference_cop": 2.802
+        },
+        "articles": [
+         "8.4.5.7.(1)",
+         "8.4.5.6.(2)"
+        ],
+        "inferred": false
+       },
+       {
+        "system": 1,
+        "action": "build",
+        "energy_type": "electric",
+        "catalog": "mau-ptac-elec-elecbb",
+        "blocks": 1,
+        "config": {
+         "chw_source": "air_cooled",
+         "purchased_cooling_reference_cop": 2.802
+        },
+        "articles": [
+         "8.4.5.7.(1)",
+         "8.4.5.6.(2)"
+        ],
+        "inferred": false
+       }
+      ],
+      "conditions": [
+       [
+        "warning",
+        null,
+        null,
+        "8.4.5.7.-A: 'Where the proposed building or space has a cooling capacity exceeding 20 kW, the reference building or space shall use System 2'",
+        1
+       ],
+       [
+        "warning",
+        null,
+        null,
+        "8.4.5.9.(4)",
+        5
+       ]
+      ],
+      "conditional": []
+     }
+    }
+   }
   }
  },
  "supported": {
@@ -51102,6 +51206,11 @@
   "doas-fc4-elec-district-districtchw|chilled_water=chw-reciprocating-water-cooled+hot_water=hw-gas-boiler": "PP-06",
   "doas-fc4-elec-district-districtchw|chilled_water=chw-screw-water-cooled+hot_water=hw-gas-boiler": "PP-06",
   "doas-fc4-elec-district-districtchw|chilled_water=chw-scroll-air-cooled-tempered+hot_water=hw-gas-boiler": "PP-06",
+  "crah-acscrollchiller|chilled_water=chw-centrifugal-water-cooled": "PP-19",
+  "crah-acscrollchiller|chilled_water=chw-reciprocating-water-cooled": "PP-19",
+  "crah-acscrollchiller|chilled_water=chw-screw-water-cooled": "PP-19",
+  "crah-acscrollchiller|chilled_water=chw-scroll-air-cooled-tempered": "PP-19",
+  "crah-acscrollchiller|chilled_water=chw-scroll-water-cooled": "PP-19",
   "vav-hw-hwbb-awhp-gasbu-scrollchiller|chilled_water=chw-centrifugal-water-cooled": "PP-01",
   "vav-hw-hwbb-awhp-gasbu-scrollchiller|chilled_water=chw-reciprocating-water-cooled": "PP-01",
   "vav-hw-hwbb-awhp-gasbu-scrollchiller|chilled_water=chw-screw-water-cooled": "PP-01",
@@ -51538,12 +51647,7 @@
   "doas-fc4-elec-district-districtchw|chilled_water=chw-scroll-air-cooled-tempered": "e302697cf32f",
   "doas-fc4-elec-district-districtchw|hot_water=hw-awhp-elec-backup-lift": "0d2d90403c7c",
   "doas-fc4-elec-district-districtchw|hot_water=hw-awhp-gas-backup-lift": "e74abcaa863f",
-  "crah-acscrollchiller|chilled_water=chw-centrifugal-water-cooled": "ae9095195f47",
-  "crah-acscrollchiller|chilled_water=chw-district": "029f22917fe8",
-  "crah-acscrollchiller|chilled_water=chw-reciprocating-water-cooled": "ae9095195f47",
-  "crah-acscrollchiller|chilled_water=chw-screw-water-cooled": "ae9095195f47",
-  "crah-acscrollchiller|chilled_water=chw-scroll-air-cooled-tempered": "ae9095195f47",
-  "crah-acscrollchiller|chilled_water=chw-scroll-water-cooled": "ae9095195f47",
+  "crah-acscrollchiller|chilled_water=chw-district": "a3b8374e5bc4",
   "vav-hw-hwbb-awhp-gasbu-scrollchiller|chilled_water=chw-district": "e74abcaa863f",
   "vav-hw-hwbb-awhp-gasbu-scrollchiller|chilled_water=chw-district+hot_water=hw-awhp-elec-backup": "0d2d90403c7c",
   "vav-hw-hwbb-awhp-gasbu-scrollchiller|chilled_water=chw-district+hot_water=hw-awhp-elec-backup-lift": "0d2d90403c7c",
@@ -54011,9 +54115,6 @@
   }
  },
  "shipped_findings": {
-  "crah-acscrollchiller": [
-   "F-1"
-  ],
   "doas-fc4-elec-district-acscrollchiller": [
    "F-2"
   ],
@@ -54027,15 +54128,12 @@
   "doas-fc4-elec-gasboiler-districtchw": [
    "F-2",
    "U-1"
-  ],
-  "evap": [
-   "F-1"
   ]
  },
  "findings": {
   "F-1": {
    "kind": "selector-vs-Code contradiction (citation)",
-   "summary": "On a necb2025 run, `_reference_energy_type` (reference.py, the 'no proposed heating energy type detected - electric reference assumed' warning) cites article='8.4.4.9.(4)' as a literal. In NECB 2025 Subsection 8.4.4 is the archetype EUI path; the energy-type sentence is 8.4.5.9.(4) (fetched text: 'Except as provided in Sentence (5), the energy type of the reference building's heating system shall be modeled as being identical to the energy type of the proposed building's heating system.'). The shipped rows crah-acscrollchiller and evap emit the same citation (see shipped_findings); the D-58 golden does not see it because it pins no audit. Not pinned: a fix needs its own change."
+   "summary": "On a necb2025 run, `_reference_energy_type` (reference.py, the 'no proposed heating energy type detected - electric reference assumed' warning) cites article='8.4.4.9.(4)' as a literal. In NECB 2025 Subsection 8.4.4 is the archetype EUI path; the energy-type sentence is 8.4.5.9.(4) (fetched text: 'Except as provided in Sentence (5), the energy type of the reference building's heating system shall be modeled as being identical to the energy type of the proposed building's heating system.'). The shipped rows crah-acscrollchiller and evap emit the same citation (see shipped_findings); the D-58 golden does not see it because it pins no audit. Not pinned: a fix needs its own change. FIXED by #266: the warning now cites the edition's own sentence; its classes are adjudicated (CRAH, PP-19) or refiled (U-1)."
   },
   "F-2": {
    "kind": "selector-vs-Code contradiction (residential copy of a purchased-energy proposed)",
