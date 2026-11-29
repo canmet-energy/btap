@@ -45,6 +45,13 @@ class Result:
     #: code layer interprets it. Sol's `127` required this handoff because the
     #: deciding method lives here and may not learn NECB ids.
     grouping_evidence: object = None
+    #: With ``hw_plant`` / ``chw_plant``: the catalogue row the build
+    #: reproduces, or None when the combination is no shipped row and so has
+    #: not been through the catalogue sizing sweep (#261 step 5). The facade
+    #: discloses the None case as a warning.
+    catalogue_row: object = None
+    #: The plant keywords this build was given (empty without them).
+    plant_selection: dict = None
 
 
 def _system_class(family):
@@ -254,12 +261,7 @@ def _preflight_resolved(model, resolved, zones, control_zone, namer,
     """Validate a resolved row, including every composite part, without mutation."""
     if resolved['family'] == 'composite':
         for part in resolved['parts']:
-            part_resolved = catalog.resolve(part['id'])
-            if part.get('config'):
-                part_resolved = {
-                    **part_resolved,
-                    **{str(k): v for k, v in part['config'].items()},
-                }
+            part_resolved = _part_config(resolved, part)
             _preflight_resolved(
                 model, part_resolved, zones, control_zone, namer,
                 remove_existing, performance_profile)
@@ -279,9 +281,136 @@ def _preflight_resolved(model, resolved, zones, control_zone, namer,
         remove_existing=remove_existing)
 
 
+#: The private key a composite part carries its routed plant selection under.
+_PART_PLANTS = '_selected_plants'
+
+
+def _select_plants(resolved, config, selection):
+    """Apply ``hw_plant`` / ``chw_plant`` (#261 step 5) to a merged config, or
+    refuse — before preflight, so before any teardown.
+
+    A plain row takes the selection itself (`plants.select`). A composite
+    routes each keyword to the ONE part that builds that loop, refusing when
+    no part or more than one does; the part carries it to its own preflight
+    and build. A caller who also passes that loop's identity keys in
+    ``config`` is refused: the two would contradict each other.
+    """
+    for keyword, plant_id in selection.items():
+        loop = plants.SELECT_KEYWORDS[keyword]
+        flag, keys = plants.IDENTITY[loop]
+        clash = sorted({flag, *keys} & set(map(str, config or {})))
+        if clash:
+            raise ValueError(f"'{resolved['id']}': {keyword}={plant_id!r} chooses the "
+                             f'{loop} plant, so config may not also set {clash}')
+    if resolved['family'] != 'composite':
+        return plants.select(resolved, selection, f"'{resolved['id']}'")
+    parts = [dict(part) for part in resolved['parts']]
+    for keyword, plant_id in selection.items():
+        loop = plants.SELECT_KEYWORDS[keyword]
+        bearing = [index for index, part in enumerate(parts)
+                   if plants.plant_of({**catalog.resolve(part['id']),
+                                       **(part.get('config') or {})})[loop]]
+        if len(bearing) != 1:
+            raise ValueError(
+                f"'{resolved['id']}' is a composite with {len(bearing)} parts that build a "
+                f'{loop} plant, so {keyword}= cannot choose one'
+                + ('' if bearing else '; choose a catalogue row that builds one'))
+        part = parts[bearing[0]]
+        part[_PART_PLANTS] = {**part.get(_PART_PLANTS, {}), keyword: plant_id}
+        # The part's own identity keys for this loop are a LOWER layer the
+        # selection replaces (e.g. a district part's `hw_source`); dropped
+        # here so the part's build does not read them as a caller clash.
+        flag, keys = plants.IDENTITY[loop]
+        if part.get('config'):
+            part['config'] = {k: v for k, v in part['config'].items()
+                              if k not in (flag, *keys)}
+    return {**resolved, 'parts': parts}
+
+
+def _part_config(resolved, part):
+    """A composite part's merged config, its routed plant selection applied."""
+    config = {**catalog.resolve(part['id']),
+              **{str(k): v for k, v in (part.get('config') or {}).items()}}
+    if part.get(_PART_PLANTS):
+        config = plants.select(config, part[_PART_PLANTS],
+                               f"'{resolved['id']}' part '{part['id']}'")
+    return config
+
+
+def _signature(resolved):
+    """What `resolved` builds, by configuration (`plants.effective`): the same
+    notion as the #265 pair harness's `build_signature`, over resolved
+    configs. A composite is its own keys plus each part's effective config."""
+    import json
+    if resolved['family'] != 'composite':
+        body = plants.effective(resolved)
+    else:
+        body = {k: v for k, v in resolved.items() if k not in plants.META_KEYS | {'parts'}}
+        body['parts'] = [{'id': p['id'], 'effective': plants.effective(_part_config(resolved, p))}
+                         for p in resolved['parts']]
+    return json.dumps(body, sort_keys=True, default=str)
+
+
+_shipped_signatures = None
+
+
+def catalogue_row_of(resolved):
+    """The shipped catalogue row `resolved` reproduces, or None. A plant
+    choice that lands on no row has not been through the catalogue sizing
+    sweep (scripts/simulate_all_systems.py gates the shipped rows only)."""
+    global _shipped_signatures
+    rows = catalog.rows()
+    # Keyed on the loaded rows, so a reloaded catalogue is never judged by
+    # the previous one's signatures.
+    if _shipped_signatures is None or _shipped_signatures[0] is not rows:
+        found = {}
+        for row in rows:
+            found.setdefault(_signature(catalog.resolve(row['id'])), row['id'])
+        _shipped_signatures = (rows, found)
+    return _shipped_signatures[1].get(_signature(resolved))
+
+
+def plant_options(model, system_name, zones):
+    """The plants a row builds and the alternatives `build_system` accepts
+    for each, decided by the SAME pre-teardown checks a build runs
+    (`_select_plants`, then `_preflight_resolved`) on `model` and `zones`,
+    which are not changed. Each loop is varied with the other at its own
+    plant.
+
+    :return: ``{keyword: {'current': plant id, 'supported': [plant id, ...],
+        'rows': {plant id: the catalogue row it reproduces, or None}}}`` for
+        each loop the row builds with a listed plant; None means the
+        combination has not been sizing-verified by the catalogue sweep
+    """
+    resolved = catalog.resolve(system_name)
+    configs = ([{**catalog.resolve(p['id']), **(p.get('config') or {})}
+                for p in resolved['parts']]
+               if resolved['family'] == 'composite' else [resolved])
+    profile = performance.resolve(None)
+    out = {}
+    for keyword, loop in plants.SELECT_KEYWORDS.items():
+        current = [c for c in (plants.plant_of(config)[loop] for config in configs) if c]
+        if len(current) != 1 or current[0] == plants.UNLISTED:
+            continue
+        supported, reproduces = [], {}
+        for plant_id, plant in plants.plants().items():
+            if plant['loop'] != loop or plant_id == current[0]:
+                continue
+            try:
+                selected = _select_plants(resolved, None, {keyword: plant_id})
+                _preflight_resolved(model, selected, zones, zones[0], 'default', False,
+                                    profile)
+            except ValueError:
+                continue
+            supported.append(plant_id)
+            reproduces[plant_id] = catalogue_row_of(selected)
+        out[keyword] = {'current': current[0], 'supported': supported, 'rows': reproduces}
+    return out
+
+
 def build_system(model, system_name, zones, control_zone=None, remove_existing=False,
                  namer='default', config=None, exclude_plants=None,
-                 performance_profile=None):
+                 performance_profile=None, hw_plant=None, chw_plant=None):
     """Build a complete HVAC system on a set of thermal zones by descriptive
     name.
 
@@ -314,17 +443,25 @@ def build_system(model, system_name, zones, control_zone=None, remove_existing=F
     :param config: per-call overrides merged over the catalog row (dict or None)
     :param performance_profile: partial mapping of performance overrides,
         merged over the current builder defaults
+    :param hw_plant: a plants.json id (``btap.modeling.plants()``) that
+        replaces the row's hot-water plant, applied over ``config``. The row
+        must build a hot-water plant; a composite applies it to the one part
+        that does. Refused before any teardown when unknown, of the other
+        loop, or incompatible with the row (the plant requirement check and
+        the family preflight decide, as for any build).
+    :param chw_plant: the same for the chilled-water plant
     :return: Result(system_name, family, air_loops, control_zone)
     """
     return _build_system(model, system_name, zones, control_zone=control_zone,
                          remove_existing=remove_existing, namer=namer, config=config,
                          exclude_plants=exclude_plants,
-                         performance_profile=performance_profile)
+                         performance_profile=performance_profile,
+                         hw_plant=hw_plant, chw_plant=chw_plant)
 
 
 def _build_system(model, system_name, zones, control_zone=None, remove_existing=False,
                   namer='default', config=None, exclude_plants=None,
-                  performance_profile=None, _probe=False):
+                  performance_profile=None, hw_plant=None, chw_plant=None, _probe=False):
     """`build_system`, with the private `_probe` switch the zone-ERV dry run
     uses. Kept off the public signature so no caller, through the facade's
     `**kwargs` included, can turn the dry run off (Fable, review of #253)."""
@@ -353,6 +490,13 @@ def _build_system(model, system_name, zones, control_zone=None, remove_existing=
     elif config:
         resolved = {**resolved, **{str(k): v for k, v in config.items()}}
         resolved = _route_plant_options(resolved, config)
+    selection = {keyword: plant_id for keyword, plant_id
+                 in (('hw_plant', hw_plant), ('chw_plant', chw_plant)) if plant_id is not None}
+    if selection:
+        resolved = _select_plants(resolved, config, selection)
+    # Decided from configuration alone, before anything is built.
+    verdict = {'catalogue_row': catalogue_row_of(resolved) if selection else None,
+               'plant_selection': selection}
 
     _preflight_resolved(
         model, resolved, zones, control_zone, namer, remove_existing,
@@ -360,7 +504,7 @@ def _build_system(model, system_name, zones, control_zone=None, remove_existing=
     if resolved.get('needs_zone_erv') and not _probe:
         _probe_zone_ervs(model, system_name, zones, None if elect else control_zone,
                          remove_existing, namer, config, exclude_plants,
-                         performance_profile)
+                         performance_profile, selection)
 
     if remove_existing:
         teardown.remove_hvac_from_zones(model, zones)
@@ -379,13 +523,14 @@ def _build_system(model, system_name, zones, control_zone=None, remove_existing=
                              control_zone=control_zone, namer=namer,
                              config=part.get('config'),
                              exclude_plants=exclude_plants,
-                             performance_profile=performance_profile).air_loops)
+                             performance_profile=performance_profile,
+                             **part.get(_PART_PLANTS, {})).air_loops)
         if resolved.get('needs_zone_erv'):
             _add_zone_ervs(model, system_name, zones, air_loops, resolved)
         if elect:
             _mark_shared_loops(air_loops, rule)
         return Result(system_name=system_name, family='composite',
-                      air_loops=air_loops, control_zone=control_zone)
+                      air_loops=air_loops, control_zone=control_zone, **verdict)
 
     system_class = _system_class(resolved['family'])
     if system_class is None:
@@ -452,11 +597,12 @@ def _build_system(model, system_name, zones, control_zone=None, remove_existing=
         _mark_shared_loops(air_loops, rule)
     return Result(system_name=system_name, family=resolved['family'],
                   air_loops=air_loops, control_zone=control_zone,
-                  grouping_evidence=getattr(system, 'grouping_evidence', None))
+                  grouping_evidence=getattr(system, 'grouping_evidence', None),
+                  **verdict)
 
 
 def _probe_zone_ervs(model, system_name, zones, control_zone, remove_existing,
-                     namer, config, exclude_plants, performance_profile):
+                     namer, config, exclude_plants, performance_profile, selection=None):
     """Refuse `needs_zone_erv` BEFORE the real model is touched (#244).
 
     Whether a system ventilates centrally is known only once its families
@@ -481,7 +627,8 @@ def _probe_zone_ervs(model, system_name, zones, control_zone, remove_existing,
     _build_system(probe, system_name, probe_zones, control_zone=probe_control,
                   remove_existing=remove_existing, namer=namer, config=config,
                   exclude_plants=exclude_plants,
-                  performance_profile=performance_profile, _probe=True)
+                  performance_profile=performance_profile, _probe=True,
+                  **(selection or {}))
 
 
 def _mark_shared_loops(air_loops, rule):

@@ -273,6 +273,9 @@ def build_card(row, base, annotate=None):
         # handler/plant genuinely serving many zones — TWO zones is enough to show
         # that (and to render two demand branches) without a busy 5-zone diagram.
         zones = zones[:1] if row['family'] in SINGLE_ZONE_FAMILIES else zones[:2]
+        # Which other plants this row accepts, asked of the builder's own
+        # pre-teardown checks on the untouched clone (#261 step 5).
+        card['plant_options'] = builder.plant_options(model, row['id'], zones)
         builder.build_system(model, row['id'], zones)
         card['topology'] = extract(model, zones)
     except Exception as e:
@@ -1956,17 +1959,51 @@ def detail_html(card, first):
     chip_html = ''.join(f'<span class="badge">{esc(c)}</span>' for c in chips)
     aliases = row.get('aliases') or []
     also = (f'<p class="aka">Also accepted: {esc(", ".join(aliases))}</p>' if aliases else '')
-    build = f'modeling.build_system(model, "{row["id"]}", zones)'
+    call = f'modeling.build_system(model, "{row["id"]}", zones'
+    build = call + ')'
     active = ' active' if first else ''
     return (f'<article class="system-detail{active}" id="{card["dom_id"]}">'
             f'<h2 class="display">{esc(card["display"])}</h2>'
             f'<div class="detail-head"><code class="sysid">{esc(row["id"])}</code>{chip_html}</div>'
             f'<p class="aka">Formerly: {esc(row["legacy_name"])}</p>{also}'
             f'<p class="desc">{esc(TYPE_BLURB[facets["system_type"]])}</p>'
-            f'<pre class="build"><code>{esc(build)}</code></pre>'
+            f'{plants_html(card)}'
+            f'<pre class="build"><code data-call="{esc(call)}">{esc(build)}</code></pre>'
             f'<details class="facts-wrap"><summary>What it builds</summary>'
             f'{_facet_table(facets)}</details>'
             f'{tabs_html(card)}</article>')
+
+
+PLANT_LABELS = {'hw_plant': 'Hot-water plant', 'chw_plant': 'Chilled-water plant'}
+
+
+def plants_html(card):
+    """The row's named plants, each with a `<select>` of the alternatives the
+    builder accepts for it (`builder.plant_options`). Picking one rewrites the
+    card's `build_system(...)` line with `hw_plant=` / `chw_plant=`; with
+    scripts off the select is inert and the line stays the row's default."""
+    options = card.get('plant_options') or {}
+    if not options:
+        return ''
+    from btap.modeling.hvac import plants
+    templates = plants.plants()
+    lines = []
+    for keyword, choice in options.items():
+        label = PLANT_LABELS[keyword]
+        current = esc(templates[choice['current']]['display'])
+        if not choice['supported']:
+            lines.append(f'<p class="plant">{label}: {current}</p>')
+            continue
+        # A choice that reproduces no shipped row has not been through the
+        # catalogue sizing sweep, and says so (#261 step 5).
+        opts = (f'<option value="" selected>{current} (this row)</option>'
+                + ''.join(f'<option value="{esc(pid)}">{esc(templates[pid]["display"])}'
+                          + ('' if choice['rows'].get(pid) else ' (not sizing-verified)')
+                          + '</option>'
+                          for pid in choice['supported']))
+        lines.append(f'<p class="plant"><label>{label}: <select class="plant-pick" '
+                     f'data-keyword="{keyword}">{opts}</select></label></p>')
+    return f'<div class="plants">{"".join(lines)}</div>'
 
 
 def tabs_html(card):
@@ -2079,7 +2116,15 @@ SCRIPT_JS = r"""var BtapCatalog = (function(){
     if (state.sys) parts.push('sys=' + encodeURIComponent(state.sys));
     return parts.length ? '#' + parts.join('&') : '';
   }
-  return {filterItems: filterItems, parseHash: parseHash, buildHash: buildHash};
+  // The card's build line with the chosen plants: `call` is everything
+  // before the closing parenthesis; `picks` is [[keyword, plant id], ...].
+  function buildCall(call, picks){
+    var out = call;
+    picks.forEach(function(p){ if (p[1]) out += ', ' + p[0] + '="' + p[1] + '"'; });
+    return out + ')';
+  }
+  return {filterItems: filterItems, parseHash: parseHash, buildHash: buildHash,
+          buildCall: buildCall};
 })();
 if (typeof module !== 'undefined' && module.exports){ module.exports = BtapCatalog; }
 if (typeof document !== 'undefined'){ (function(C){
@@ -2188,6 +2233,14 @@ if (typeof document !== 'undefined'){ (function(C){
   document.addEventListener('keydown', function(e){
     if (e.key === '/' && document.activeElement !== search){ e.preventDefault(); search.focus(); }
     else if (e.key === 'Escape' && document.activeElement === search){ search.value = ''; readControls(); render(); }
+  });
+  document.addEventListener('change', function(e){
+    if (!e.target.classList || !e.target.classList.contains('plant-pick')) return;
+    var card = e.target.closest('.system-detail'), code = card.querySelector('pre.build code');
+    var picks = [].map.call(card.querySelectorAll('.plant-pick'), function(s){
+      return [s.getAttribute('data-keyword'), s.value];
+    });
+    code.textContent = C.buildCall(code.getAttribute('data-call'), picks);
   });
   document.addEventListener('click', function(e){
     var tab = e.target.closest ? e.target.closest('.tab') : null;
@@ -2316,6 +2369,8 @@ h2.display { font-size: 1.1rem; color: #12344d; margin-bottom: .35rem; text-wrap
 code.sysid { font-size: .95rem; font-weight: 700; background: #eef2f5; padding: .15rem .45rem;
              border-radius: .3rem; }
 .badge { background: #e3ebf1; color: #1f3a4d; font-weight: 600; }
+.plants p.plant { margin: .2rem 0; font-size: .9rem; }
+.plants select { font: inherit; max-width: 100%; }
 .aka { font-size: .8rem; color: #55626e; }
 pre.build { background: #f6f8fa; border: 1px solid #e1e6ea; border-radius: .35rem;
             padding: .35rem .6rem; font-size: .8rem; overflow-x: auto; margin: .5rem 0; }

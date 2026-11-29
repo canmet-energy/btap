@@ -101,6 +101,15 @@ class TestTheShippedScript(unittest.TestCase):
         self.assertEqual("psz-gas-hwbb-gasboiler", back["sys"])
         self.assertEqual("", back["q"])
 
+    def test_a_chosen_plant_rewrites_the_build_line(self):
+        # #261 step 5: the card's <select> feeds this; an empty pick is the
+        # row's own plant and adds nothing.
+        call = 'modeling.build_system(model, "vav-hw-hwbb-gasboiler-scrollchiller", zones'
+        line = self.ctx.eval("BtapCatalog.buildCall(%s, %s)" % (json.dumps(call), json.dumps(
+            [["hw_plant", "hw-awhp-gas-backup"], ["chw_plant", ""]])))
+        self.assertEqual(call + ', hw_plant="hw-awhp-gas-backup")', line)
+        self.assertEqual(call + ")", self.ctx.eval("BtapCatalog.buildCall(%s, [])" % json.dumps(call)))
+
 
 if __name__ == "__main__":
     unittest.main()

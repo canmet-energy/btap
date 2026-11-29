@@ -335,11 +335,100 @@ def check_requirements(config):
 
 
 def refuse_caller_references(config, system_id):
-    """A caller passes raw plant keys, never a reference: a reference is a
-    catalogue authoring form, and accepting one per call would add a fifth
-    layer to the precedence above. Refused before preflight."""
+    """A caller does not pass a reference inside ``config``: there it is a
+    catalogue authoring form. A caller chooses a plant with
+    ``build_system(..., hw_plant=, chw_plant=)`` instead. Refused before
+    preflight."""
     passed = sorted(set(map(str, config)) & set(REFERENCE_FIELDS))
     if passed:
+        keywords = ', '.join(f'{k}={config[k]!r}' for k in passed)
         raise ValueError(
-            f"'{system_id}': {passed} are catalogue-row declarations; pass the "
-            "plant's keys (see btap/modeling/hvac/data/plants.json) instead")
+            f"'{system_id}': {passed} inside config are catalogue-row declarations; "
+            f'choose a plant with build_system(..., {keywords}) instead '
+            '(btap.modeling.plants() lists them)')
+
+
+#: `build_system`'s keyword for each loop (#261 step 5).
+SELECT_KEYWORDS = {'hw_plant': 'hot_water', 'chw_plant': 'chilled_water'}
+
+#: Row keys that NAME or DESCRIBE a row and build nothing. Two configs equal
+#: on everything else build the same system — "reproduces a catalogue row",
+#: judged by configuration, never by name (the #265 pair harness's notion,
+#: tests/necb/plant_pair_support.py, which uses this function).
+META_KEYS = frozenset({'id', 'legacy_name', 'aliases', 'display', 'comment', 'origin'})
+
+
+def effective(config):
+    """`config` as it builds: plant defaults filled, an unset ``hw_controls``
+    dropped, and the naming keys removed."""
+    out = dict(config)
+    for flag, keys in IDENTITY.values():
+        if out.get(flag):
+            for key, value in keys.items():
+                out.setdefault(key, value)
+    if out.get('hw_controls') is None:
+        out.pop('hw_controls', None)
+    return {k: v for k, v in out.items() if k not in META_KEYS}
+
+
+def listing():
+    """``[{'id', 'loop', 'display'}]`` for every template, in plants.json order."""
+    return [{'id': p['id'], 'loop': p['loop'], 'display': p['display']}
+            for p in plants().values()]
+
+
+def select(config, selection, where):
+    """`config` with each selected loop's plant replaced by a template
+    (`build_system(..., hw_plant=, chw_plant=)`, #261 step 5).
+
+    The selection is the TOP layer, applied over the fully merged config the
+    way a higher-layer reference expands (`expand` with `lower`): the
+    template's default-filled identity, then a check that the result builds
+    exactly that plant. Unlike a catalogue layer it REPLACES the loop rather
+    than refusing what it cannot delete: the loop's identity keys are removed
+    first, and ``hw_controls`` — heat-pump control — is kept only when the
+    target is a heat-pump plant. That is how the plant-pair enumeration
+    authors a pair (tests/necb/plant_pair_support.py `_strip_loop`).
+
+    Refuses, mutating nothing: an unknown id, an id of the other loop, and a
+    config that builds no such loop. A template never ADDS a loop: whether a
+    terminal is wired to a plant is the family builder's decision, so a plant
+    on a row whose terminals use none would be a loop nothing serves.
+    """
+    out = dict(config)
+    templates = plants()
+    for keyword, plant_id in selection.items():
+        loop = SELECT_KEYWORDS[keyword]
+        same_loop = sorted(pid for pid, p in templates.items() if p['loop'] == loop)
+        plant = templates.get(plant_id)
+        if plant is None:
+            raise ValueError(f'{where}: {keyword}={plant_id!r} names no plant; '
+                             f'choose from {same_loop}')
+        if plant['loop'] != loop:
+            raise ValueError(f'{where}: {keyword}= takes a {loop} plant, and '
+                             f"{plant_id!r} is a {plant['loop']} plant; choose from {same_loop}")
+        if plant_of(out)[loop] is None:
+            raise ValueError(f'{where} builds no {loop} plant, so {keyword}= has nothing '
+                             'to replace; choose a catalogue row that builds one')
+        flag, keys = IDENTITY[loop]
+        out = {k: v for k, v in out.items() if k not in (flag, *keys)}
+        heat_pump = plant['config'].get('hw_source') == 'awhp'
+        if loop == 'hot_water' and not heat_pump:
+            out.pop('hw_controls', None)
+        out.update(filled(plant))
+        if plant_of(out)[loop] != plant_id:
+            raise RuntimeError(f'{where}: {keyword}={plant_id!r} did not select its plant')
+        if heat_pump and out.get('hw_controls') is not None:
+            from btap.modeling.hvac.systems import plant_loops
+            supply = out['hw_supply']
+            try:
+                plant_loops.heat_pump_controls(supply, out['hw_controls'])
+            except ValueError as error:
+                fallback = list(plant_loops.HEAT_PUMP_LOOP_RESET_DEFAULTS[supply])
+                raise ValueError(
+                    f'{where}: {error}. The row\'s hw_controls {out["hw_controls"]} are '
+                    f'heat-pump control and travel to {plant_id!r}, whose hw_supply is '
+                    f"{supply!r}: pass config={{'hw_controls': None}} to take that plant's "
+                    f'default reset {fallback}, or an hw_controls valid for {supply!r}.'
+                ) from error
+    return out

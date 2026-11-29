@@ -33,6 +33,7 @@ __all__ = [
     "floor_plans",
     # the HVAC catalogue
     "systems",
+    "plants",
     "system_taxonomy",
     "build_system",
     "elect_control_zones",
@@ -463,6 +464,17 @@ def systems(filter=None, family=None, **facets):
     return catalog.list_systems(filter=filter, family=family, **facets)
 
 
+def plants():
+    """The named hot-water and chilled-water plants ``build_system`` can put
+    on a row (``hw_plant=`` / ``chw_plant=``).
+
+    :return: ``[{"id", "loop", "display"}, ...]``, ``loop`` being
+        ``"hot_water"`` or ``"chilled_water"``
+    """
+    from btap.modeling.hvac import plants as templates
+    return templates.listing()
+
+
 def system_taxonomy():
     """The catalogue's browsing tree and facet vocabularies.
 
@@ -507,6 +519,12 @@ def build_system(model, system_name, zones, *, performance_profile=None,
     explicit ``control_zone`` do not.
 
     ``audit``, when given, records the build and that warning.
+
+    **Choosing a plant.** ``hw_plant=`` / ``chw_plant=`` replace the row's
+    hot-water / chilled-water plant with one from :func:`plants`, e.g.
+    ``build_system(model, "vav-hw-hwbb-gasboiler-scrollchiller", zones,
+    hw_plant="hw-awhp-gas-backup")``. An unknown or incompatible choice is
+    refused before anything in the model changes.
     """
     from btap.modeling.hvac import builder
     zones = list(zones)
@@ -566,16 +584,37 @@ def _control_zone_label(control_zone):
     return control_zone.nameString()
 
 
+def _unverified_combination(system_name, result):
+    """The #261 step 5 disclosure: a plant choice that reproduces no shipped
+    row has not been through the catalogue sizing sweep, which gates the
+    shipped rows only. Returns the warning text, or None."""
+    selection = getattr(result, "plant_selection", None)
+    if not selection or getattr(result, "catalogue_row", None) is not None:
+        return None
+    from btap.modeling.hvac import catalog
+    chosen = " + ".join(selection[k] for k in ("hw_plant", "chw_plant") if k in selection)
+    return (f"topology x plant combination '{catalog.resolve(system_name)['id']} + "
+            f"{chosen}' has not been sizing-verified (the catalogue sizing sweep, "
+            f"scripts/simulate_all_systems.py, covers the shipped rows only); check "
+            f"unmet hours and Severe errors")
+
+
 def _record_hvac_build(system_name, zones, result, kwargs, audit, *, replaced):
+    import warnings
     message = _shared_by_default(system_name, zones, kwargs.get("config"),
                                  kwargs.get("control_zone"))
     if message:
-        import warnings
         warnings.warn(message, UserWarning, stacklevel=3)
+    unverified = _unverified_combination(system_name, result)
+    if unverified:
+        warnings.warn(unverified, UserWarning, stacklevel=3)
     if audit is None:
         return
     from btap.modeling.hvac import catalog
     system_id = catalog.resolve(system_name)["id"]
+    if unverified:
+        audit.warn("hvac", unverified, target=system_id,
+                   inputs={k: result.plant_selection[k] for k in sorted(result.plant_selection)})
     if catalog.is_legacy_key(system_name):
         # An old name is accepted as input and never emitted (D-112): the
         # trail says which id it meant, and names the id from here on. A
@@ -600,7 +639,9 @@ def _record_hvac_build(system_name, zones, result, kwargs, audit, *, replaced):
     audit.decision("hvac", f"{'replaced with' if replaced else 'built'} {system_id}",
                    target=system_id,
                    inputs={"zones": len(zones),
-                           "control_zone": _control_zone_label(kwargs.get("control_zone"))},
+                           "control_zone": _control_zone_label(kwargs.get("control_zone")),
+                           **{k: kwargs[k] for k in ("hw_plant", "chw_plant")
+                              if kwargs.get(k) is not None}},
                    value={"air_loops": len(list(air_loops)) if air_loops is not None
                           else None})
 

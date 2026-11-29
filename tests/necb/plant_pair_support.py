@@ -67,7 +67,7 @@ PINNED = FIXTURES / 'plant_pair_selection.json'
 #: Row keys that NAME or DESCRIBE a row and build nothing. Two rows equal on
 #: everything else build the same system, which is what "a pair reproduces an
 #: existing row" means — judged by configuration, never by name.
-META_KEYS = frozenset({'id', 'legacy_name', 'aliases', 'display', 'comment', 'origin'})
+META_KEYS = plants.META_KEYS
 
 FIELD_OF = {'hot_water': 'hw_plant', 'chilled_water': 'chw_plant'}
 PASSES = ('catalog', 'scrubbed')
@@ -189,26 +189,16 @@ def document_with(pair):
     return raw
 
 
-def _filled(config):
-    out = dict(config)
-    for flag, keys in plants.IDENTITY.values():
-        if out.get(flag):
-            for key, value in keys.items():
-                out.setdefault(key, value)
-    if out.get('hw_controls') is None:
-        out.pop('hw_controls', None)
-    return out
-
-
 def build_signature(row_id):
     """What the CURRENTLY LOADED catalogue builds for `row_id`, names and
     descriptions removed and plant defaults filled — a composite as each
-    part's effective merged config. Equal signatures build the same system."""
+    part's effective merged config. Equal signatures build the same system.
+    `plants.effective` is the product's own copy of this notion, which
+    `build_system(..., hw_plant=, chw_plant=)` uses to say whether a chosen
+    combination reproduces a shipped row (#261 step 5)."""
     by_id = {r['id']: r for r in catalog.rows()}
     row = by_id[row_id]
-
-    def effective(config):
-        return {k: v for k, v in _filled(config).items() if k not in META_KEYS}
+    effective = plants.effective
 
     if row['family'] != 'composite':
         body = effective(row)
