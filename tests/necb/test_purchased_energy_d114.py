@@ -278,6 +278,65 @@ class TestTheSwapIsKeyedOnTheDistrictObjectAndVerified(unittest.TestCase):
         self.assertEqual(1, len(left))
         self.assertEqual([['District Primary Loop', 'OS_DistrictCooling']],
                          left[0]['inputs']['district_objects'])
+        # #274 (a): the reference still buys district energy, so the run must
+        # withhold its determination rather than give a verdict.
+        self.assertIn({'reason': 'purchased_energy_reference_not_established',
+                       'district_objects': [['District Primary Loop', 'OS_DistrictCooling']]},
+                      result.target_limitations)
+
+    def test_service_water_behind_an_exchanger_warns_but_does_not_withhold(self):
+        """Control (#277 review): a district loop that feeds SERVICE water
+        through a heat exchanger reaches no copied block's coil, so it stays
+        a warning and the determination is not withheld."""
+        import openstudio
+
+        model = _proposed(DISTRICT_BOTH)
+        primary = openstudio.model.PlantLoop(model)
+        primary.setName('District SHW Primary')
+        openstudio.model.PumpVariableSpeed(model).addToNode(primary.supplyInletNode())
+        primary.addSupplyBranchForComponent(openstudio.model.DistrictHeating(model))
+        hx = openstudio.model.HeatExchangerFluidToFluid(model)
+        primary.addDemandBranchForComponent(hx)
+        shw = openstudio.model.PlantLoop(model)
+        shw.setName('Service Water Loop')
+        openstudio.model.PumpConstantSpeed(model).addToNode(shw.supplyInletNode())
+        shw.addSupplyBranchForComponent(hx)
+        shw.addDemandBranchForComponent(openstudio.model.WaterUseConnections(model))
+        result, audit = _reference_of(model)
+        left = [e for e in _d114(audit, 'warning') if 'REMAINS' in e['action']]
+        self.assertTrue(any(['District SHW Primary', 'OS_DistrictHeating_Water'] in e['inputs']['district_objects']
+                            for e in left), 'the leftover is still SHOUTED')
+        self.assertFalse(any(lim.get('reason') == 'purchased_energy_reference_not_established'
+                             for lim in result.target_limitations))
+
+    def test_the_limitation_withholds_the_determination_and_cites_D114_AHJ29(self):
+        """#274 (a), phylroy 2026-11-29: no pass/fail on a reference the
+        tool knows still buys district energy (the GroundFCfactorMethod
+        precedent). Per edition, the audit cites the edition's 8.4.x.6.(1),
+        D-114 and AHJ-29."""
+        from types import SimpleNamespace
+
+        from btap.audit import AuditLog
+        from btap.codes.necb import path as necb_path
+        cause = {'reason': 'purchased_energy_reference_not_established',
+                 'district_objects': [['District Primary Loop', 'OS_DistrictCooling']]}
+        for code, article in (('necb2020', '8.4.4.6.(1)'), ('necb2025', '8.4.5.6.(1)')):
+            with self.subTest(code=code):
+                run = SimpleNamespace(compliant=True, report={}, audit=AuditLog(),
+                                      state={})
+                necb_path._record_reference_limitations(run, [cause])
+                necb_path._refuse_determination(
+                    run, run.state['target_not_established'], code)
+                self.assertIsNone(run.compliant)
+                self.assertEqual('no_determination', run.report['compliance_determination'])
+                block = run.report['no_determination']
+                self.assertEqual(article, block['article'])
+                self.assertEqual('D-114', block['ruling'])
+                self.assertEqual('AHJ-29', block['ahj'])
+                warning = next(w for w in run.audit.warnings
+                               if 'NO DETERMINATION' in str(w.get('action')))
+                self.assertEqual((article, 'D-114', 'AHJ-29'),
+                                 (warning['article'], warning['ruling'], warning['ahj']))
 
 
 @needs_sdk

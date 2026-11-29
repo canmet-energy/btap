@@ -3057,6 +3057,24 @@ _NO_DETERMINATION_CAUSES = {
             "article": "8.4.5.7.(1)", "table": "Table 8.4.5.7.-A",
             "ruling": "D-108"},
     },
+    "purchased_energy_reference_not_established": {
+        "reason": "purchased-energy reference plant not established",
+        "ahj": "AHJ-29",
+        "what_would_fix_it": (
+            "BTAP needs to follow a purchased-energy supply through a "
+            "fluid-to-fluid heat exchanger to the loop that carries it and "
+            "replace it there; the submitter is not required to remodel a "
+            "valid district connection"),
+        "warning": (
+            "NO DETERMINATION — a copied residential block draws on purchased "
+            "energy that BTAP could not replace with the {article_no} reference "
+            "plant (the district supply is not on the loop the block's coils "
+            "use, e.g. it sits behind a heat exchanger), so the reference still "
+            "buys district energy and the building energy target is not "
+            "established"),
+        "necb2020": {"article": "8.4.4.6.(1)", "ruling": "D-114"},
+        "necb2025": {"article": "8.4.5.6.(1)", "ruling": "D-114"},
+    },
     "absorption_chiller_reference_not_supported": {
         "reason": "absorption-chiller reference target not established",
         "ahj": "AHJ-24",
@@ -3158,6 +3176,15 @@ def _refuse_determination(run, causes, code):
         if cause["reason"] == "ground_method_not_supported":
             run.audit.warn("compliance", text + _DIAGNOSTIC_TAIL,
                            inputs=cause, article="8.4.1.1.(1)", ruling="D-32")
+        elif cause["reason"] == "purchased_energy_reference_not_established":
+            if code == "necb2025":
+                run.audit.warn("compliance", text + _DIAGNOSTIC_TAIL,
+                               inputs=cause, article="8.4.5.6.(1)",
+                               ruling="D-114", ahj="AHJ-29")
+            else:
+                run.audit.warn("compliance", text + _DIAGNOSTIC_TAIL,
+                               inputs=cause, article="8.4.4.6.(1)",
+                               ruling="D-114", ahj="AHJ-29")
         elif cause["reason"] == "absorption_chiller_reference_not_supported":
             if code == "necb2025":
                 run.audit.warn("compliance", text + _DIAGNOSTIC_TAIL,

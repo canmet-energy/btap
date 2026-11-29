@@ -109,6 +109,36 @@ nonconformity with 8.4.x.9.(6)(e).
 | AHJ-26 | 8.4.x.9.(3) make-up-air terminal vs fan-coil dispatch priority (System 2/5) | referral | necb2020, necb2025 | yes, on the System 2/5 branch where a make-up-air terminal and a fan coil both serve a zone |
 | AHJ-27 | 8.4.x.6.(1)(a)/(2)(a) "one" representing unit, copied plus built blocks | tool-gap | necb2020, necb2025 | no |
 | AHJ-28 | 8.4.x.6.(2) purchased chilled water on a DX reference | ruled | necb2020, necb2025 | no |
+| AHJ-29 | 8.4.x.6 purchased energy behind a heat exchanger in a copied block | tool-gap | necb2020, necb2025 | no |
+
+## AHJ-29 — purchased energy behind a heat exchanger in a copied residential block
+
+**Article.** NECB 2020 8.4.4.6.(1) and (2); NECB 2025 8.4.5.6.(1) and (2),
+reached through 8.4.x.9.(2) and 10.(2), as D-114 (1) applies them to a
+residential block Table 8.4.x.7.-A copies.
+
+**Status: `tool-gap`, NOT a referral.** The text decides it: the purchased
+supply is represented by the Article 6 plant. The tool cannot do that when
+the district object is not on the loop the copied block's coils draw on, for
+example on a primary loop behind a fluid-to-fluid heat exchanger. Closing it
+is implementable. It sets no run conditional.
+
+**Established by.** Fable's review of PR #271 (2026-11-29); phylroy chose
+option (a), withholding the determination, in #274.
+
+**Runtime.** cited in `path.py` on the no-determination warning, recorded
+when `reference.py`'s end-of-build sweep finds district equipment left on a
+plant a copied block retained.
+
+**What the tool does meanwhile.** It completes the diagnostic run and reports
+energies, but returns NO DETERMINATION (`compliant = null`, exit 6), the
+GroundFCfactorMethod precedent: a verdict would rest on a reference that
+still buys district energy.
+
+**To close it.** Follow the supply through the heat exchanger to the loop
+that carries the district object, and replace it there, checking first that
+the primary loop serves nothing the reference keeps for another reason
+(another block, service water, process).
 
 ---
 
