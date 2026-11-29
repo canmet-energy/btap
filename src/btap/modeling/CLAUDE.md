@@ -20,6 +20,14 @@ authoring half — their "authoring" *was* applying NECB tables, so they live
 wholesale in `btap.codes`. Only geometry, hvac and envelope had generic
 machinery.
 
+**A new plant-bearing catalogue row or plants.json template trips a gate in
+`btap.codes`' tests.** `tests/necb/test_plant_pair_selection.py` enumerates
+every topology x plant pair (#261 step 4) and fails when the set moves. The
+fix is not to re-pin: run `python -m tests.necb.plant_pair_support enumerate`,
+adjudicate each new outcome class against the NECB text in
+`tests/fixtures/plant_pair_adjudications.json`, then `assemble` the generated
+fixture. The failure message spells out the commands.
+
 **No `article=` citation is permitted anywhere in this subpackage.** Rule
 application lives in `btap.codes`; there is no article-coverage manifest here
 because there is nothing to declare. `lint-imports` enforces the direction

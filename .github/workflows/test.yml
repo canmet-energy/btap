@@ -405,6 +405,14 @@ jobs:
           BTAP_ENERGYPLUS=/usr/local/openstudio-3.11.0/EnergyPlus/energyplus \
           BTAP_SCENARIO_LANES=parity BTAP_SCENARIOS_REQUIRED=1 \
             /opt/btap-ci/pytest/bin/python -m pytest -q tests/necb/test_frozen_scenarios.py -p no:cacheprovider
+      # #261 step 4's FULL lane: every topology x plant pair through the real
+      # NECB selector (no EnergyPlus; about 130 CPU-minutes). Dispatch-only so
+      # PR and push runs keep the default subset, which covers every class.
+      - name: Topology x plant pair selection, every pair
+        run: |
+          PYTHONPATH=/usr/local/openstudio-3.11.0/Python \
+          BTAP_SDK_REQUIRED=1 FULL_PLANT_PAIRS=1 \
+            /opt/btap-ci/venv/bin/pytest -n auto -q -p no:cacheprovider tests/necb/test_plant_pair_selection.py
 
   # D-94's stop condition requires the merged-main run to be green. D-103
   # retired D-95's ancestry-specific failure, but kept this incident lifecycle
