@@ -388,7 +388,7 @@ names what your authority must accept:
   (NECB 2020, Division B, Article 8.4.1.2; see docs/NECB_AHJ_QUESTIONS.md)
 ```
 
-**The other eleven do not change the verdict, and not all of them reach you
+**The other thirteen do not change the verdict, and not all of them reach you
 at all.** The register's status column says which: `no` where the question does
 not bear on a run's outcome, `not yet` where its runtime treatment is still
 being established. Read it rather than assuming a listed question surfaces.
@@ -397,8 +397,8 @@ One caution it states against itself: where an entry says the underlying
 decision is audited, that means the modelling action is recorded — it does NOT
 mean the audit tells you an authority's approval is wanted. AHJ-1, AHJ-2,
 AHJ-3, AHJ-5, AHJ-7, AHJ-10, AHJ-11, AHJ-12, AHJ-14, AHJ-15, AHJ-16,
-AHJ-22, AHJ-25 and AHJ-26 are cited in product output today, and AHJ-5 is a settled RULING that
-explains why a choice was made rather than a condition on it.
+AHJ-22, AHJ-25, AHJ-26, AHJ-27 and AHJ-28 are cited in product output today, and AHJ-5 and AHJ-28 are settled RULINGS that
+explain why a choice was made rather than a condition on it.
 
 The HTML report carries the same thing as a **CONDITIONAL — AHJ APPROVAL
 REQUIRED** badge beside the pass/fail badge, so it travels with the submission.

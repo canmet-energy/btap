@@ -107,6 +107,8 @@ nonconformity with 8.4.x.9.(6)(e).
 | AHJ-24 | no validated absorption-chiller reference catalog or efficiency applier | tool-gap | necb2020, necb2025 | no |
 | AHJ-25 | cooling-only plant object: Article 13 heat pump or packaged water chiller | referral | necb2020, necb2025 | yes, where the unresolved identity changes the reference to the Article 13 air-source heat pump |
 | AHJ-26 | 8.4.x.9.(3) make-up-air terminal vs fan-coil dispatch priority (System 2/5) | referral | necb2020, necb2025 | yes, on the System 2/5 branch where a make-up-air terminal and a fan coil both serve a zone |
+| AHJ-27 | 8.4.x.6.(1)(a)/(2)(a) "one" representing unit, copied plus built blocks | tool-gap | necb2020, necb2025 | no |
+| AHJ-28 | 8.4.x.6.(2) purchased chilled water on a DX reference | ruled | necb2020, necb2025 | no |
 
 ---
 
@@ -1401,3 +1403,65 @@ recording a choice that was not made.
 D-111, consistent with D-91's choice for System 3/4, and audits it. An annual
 result whose reference reaches this branch is `conditional` on the authority
 accepting that dispatch order.
+
+## AHJ-27 — two units represent purchased energy where Article 6 names one
+
+**Article.** NECB 2020 8.4.4.6.(1)(a) and (2)(a); NECB 2025 8.4.5.6.(1)(a)
+and (2)(a): "one gas-fired modulating boiler" and "one air-cooled electric
+chiller ... shall be used to represent the purchased energy equipment".
+
+**Status: `tool-gap`, NOT a referral.** The text decides it: one unit
+represents the building's purchased heating, and one its purchased cooling.
+The tool does not meet that when a building has both kinds of block. Closing
+it is implementable, so it is a defect to close and not an interpretation. It
+sets no run conditional.
+
+**The gap.** D-114 (1) replaces a copied residential block's purchased supply
+on the block's own retained loop, because Table 8.4.x.7.-A's identity cell
+keeps the copied distribution. A BUILT block on the same purchased supply gets
+its 8.4.x.6 equipment on a separate reference plant, because D-101 keeps a
+built block off a plant the copy retained. A building with both blocks
+therefore carries two representing boilers, or two chillers, where Article 6
+names one.
+
+**Established by.** Fable's review of PR #271 (2026-11-29), from the open
+item D-114 already recorded.
+
+**Runtime.** cited in `reference.py`, on the copied block's
+supply-replacement record. It is narrowed to a kind (heating or cooling) that
+a built block's reference ALSO represents. A copy on its own is one unit and
+cites nothing.
+
+**What the tool does meanwhile.** It builds both units, and each is sized to
+the loads on its own loop. Neither is the single plant Article 6 describes, so
+6.(1)(b) and (2)(b)'s capacity ratio has no single unit to apply to. That
+ratio is not enforced on any path in any case.
+
+**To close it.** The built blocks would join the copied block's swapped loop,
+which by then holds reference equipment, once a check establishes that the
+copied distribution can serve them. Alternatively, one plant would serve both
+without re-homing the copied coils.
+
+## AHJ-28 — purchased chilled water where the reference cools by direct expansion
+
+**Article.** NECB 2020 8.4.4.10.(2) and 8.4.4.6.(2); NECB 2025 8.4.5.10.(2)
+and 8.4.5.6.(2); the Systems 1, 3 and 4 rows of Table 8.4.x.7.-B, and the
+Table 8.4.x.13 packaged heat pump.
+
+**Status: `ruled`. Does not set a run conditional.**
+
+**RULED by phylroy, 2026-11-29 (D-114 (2), #267). No referral needed.**
+Article 6.(2) adjusts "the reference building's corresponding system", which
+is the system Table -A or 8.4.x.13.(2) selected. For Systems 1, 3 and 4 and
+the packaged heat pump, that system cools by air-cooled direct expansion and
+has no chilled-water plant. So the reference keeps its own DX cooling, and no
+air-cooled chiller is added. Fable had raised it as undecided in #265
+(finding U-1). It is recorded here because it was raised as a possible
+referral and is not one.
+
+**Runtime.** cited in `reference.py`, on the selection record stating that the
+reference keeps its own direct-expansion cooling.
+
+**What the tool does now.** The DX reference carries no `chw_source` or
+purchased-cooling COP, and its audit says it keeps its own DX cooling.
+Systems 2, 5 and 6 still take the air-cooled chiller.

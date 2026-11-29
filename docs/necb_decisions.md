@@ -9097,10 +9097,33 @@ cannot adopt it. The boiler's part-load class and the chiller's Table 8.4.3.5
 COP are persisted as `additionalProperties`, because the efficiency pass
 runs again after reference sizing.
 
-Only heating loops (`SizingPlant` type Heating) and cooling loops (type
-Cooling) are swapped. A condenser loop modelled with a district object, such
-as a ground-loop surrogate, is not purchased heating or cooling of the
-building and is left alone.
+**Which loops are swapped.** The build uses the same criterion as the
+selector's 'Purchased', which `classify` reads: a district object on the
+supply side of a loop that a plain water coil of the copied block draws on.
+It never reads the loop's `SizingPlant` type, which a model may leave at the
+SDK default. The first version keyed on that type, and Fable's review of
+PR #271 caught it: a chilled-water loop left at 'Heating' kept its district
+cooling while the audit said it was replaced. A loop on which only
+water-to-air heat-pump coils draw, such as a ground or condenser loop
+modelled with a district object, is a heat source or sink, not delivered hot
+or chilled water, and is never swapped.
+
+**Every requested swap is verified.** If no loop delivering water to the
+block carries the replacement afterwards, or a district object still
+delivers to it, a SHOUTED warning names the block, the loops left and any
+heat-pump source loops not swapped. It warns rather than refuses. The copied
+system is the submitter's own, which the reference does not police (the
+"proposed SEVERE does not stop" rule), and the reference is still built. The
+warning makes the partly self-referential comparison visible. Several
+copied blocks on one loop share a call-spanning record of swapped loops, so
+the second block does not warn about a swap the first already made.
+
+**A district object behind a heat exchanger** is not seen by `classify`. The
+coil's own loop carries the exchanger, so the block's energy type reads
+'Unknown' and no replacement is requested. An end-of-build sweep reports any
+district object still supplying a retained plant, other than service water
+and heat-pump source loops, in a SHOUTED warning. The equipment is not
+replaced.
 
 ### (2) A DX reference keeps its own cooling
 
@@ -9146,4 +9169,10 @@ still take the air-cooled chiller.
   block's replacement sits on its own retained loop, while a built block's
   purchased reference is built on a separate reference plant. A building
   with both therefore has more than one representing unit. Merging them
-  would mean re-homing copied coils, which (1) rejects.
+  would mean re-homing copied coils, which (1) rejects. This is registered
+  as AHJ-27 (`tool-gap`). The text decides it, and the gap can be closed:
+  built blocks could join the copied block's swapped loop once the copied
+  distribution is shown to serve them. It is cited on the copied block's swap
+  record only where a built block also represents that kind.
+- Ruling (2) is registered as AHJ-28 (`ruled`) and is cited on the DX
+  selection record.

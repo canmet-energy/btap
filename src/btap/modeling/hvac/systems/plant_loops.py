@@ -1342,23 +1342,97 @@ def _zones_reached(component):
     return set()
 
 
-def plant_loops_serving_zones(model, zones):
-    """The plant loops whose demand-side COILS condition any of `zones`, in
-    name order. Only coils are walked: a loop's nodes, pipes and connectors
-    reach no zone, and asking each of them for its container is a model-wide
-    search."""
-    from btap._compat import opt, sorted_by_name
+#: The district supply object of each purchased-energy kind, by the same IDD
+#: types `classify` reads when it calls a plant's energy type 'Purchased'.
+_DISTRICT_TYPES = {'heating': DISTRICT_HEATING_TYPES,
+                   'cooling': frozenset({'OS_DistrictCooling'})}
+
+
+def _carries_district(loop, kind):
+    return any(c.iddObjectType().valueName() in _DISTRICT_TYPES[kind]
+               for c in loop.supplyComponents())
+
+
+def _serving_coils(loop, wanted):
+    """IDD type names of `loop`'s demand-side coils that condition a zone in
+    `wanted` (zone handles). Only coils are walked: nodes, pipes and
+    connectors reach no zone, and asking each for its container is a
+    model-wide search."""
+    from btap._compat import opt
+    out = []
+    for component in loop.demandComponents():
+        idd = component.iddObjectType().valueName()
+        if not idd.startswith('OS_Coil'):
+            continue
+        hvac = opt(component.to_HVACComponent())
+        if hvac is not None and _zones_reached(hvac) & wanted:
+            out.append(idd)
+    return out
+
+
+def water_loops_serving_zones(model, zones):
+    """The loops, in name order, on which a plain water coil (not a
+    water-to-air heat-pump coil) conditions any of `zones`: the loops that
+    deliver hot or chilled water to them."""
+    from btap._compat import sorted_by_name
     wanted = {str(zone.handle()) for zone in zones}
+    return [loop for loop in sorted_by_name(model.getPlantLoops())
+            if any('HeatPump' not in idd for idd in _serving_coils(loop, wanted))]
+
+
+def district_objects_left(model):
+    """``[(loop name, district idd type)]`` for every district object on a
+    plant loop's supply side that delivers to something other than service
+    water or a water-to-air heat pump: purchased heating or cooling that a
+    reference model still carries. A district object behind a heat exchanger
+    is found here (its loop's demand is the exchanger), though no zone coil
+    sits on that loop."""
+    from btap._compat import sorted_by_name
     out = []
     for loop in sorted_by_name(model.getPlantLoops()):
-        for component in loop.demandComponents():
-            if not component.iddObjectType().valueName().startswith('OS_Coil'):
-                continue
-            hvac = opt(component.to_HVACComponent())
-            if hvac is not None and _zones_reached(hvac) & wanted:
-                out.append(loop)
-                break
+        kinds = [c.iddObjectType().valueName() for c in loop.supplyComponents()
+                 if any(c.iddObjectType().valueName() in t for t in _DISTRICT_TYPES.values())]
+        if not kinds:
+            continue
+        demand = [c.iddObjectType().valueName() for c in loop.demandComponents()]
+        if any(d in ('OS_WaterUse_Connections', 'OS_Coil_WaterHeating_Desuperheater')
+               for d in demand):
+            continue
+        consumers = [d for d in demand if d.startswith(('OS_Coil', 'OS_HeatExchanger',
+                                                         'OS_HeatPump', 'OS_Chiller'))]
+        if consumers and all('HeatPump' in d for d in consumers):
+            continue
+        out.extend((loop.nameString(), kind) for kind in kinds)
     return out
+
+
+def district_loops_serving_zones(model, zones, kind):
+    """``(supply, source)`` loop lists, in name order, for the loops carrying
+    a `kind` ('heating' or 'cooling') DISTRICT object on their supply side
+    with a coil conditioning any of `zones` on their demand side.
+
+    The criterion is the district object and what it supplies, which is what
+    `classify` reads to call the energy 'Purchased', and never the loop's
+    `SizingPlant` type, which a model may leave at the SDK default.
+
+    * ``supply``: a plain water coil draws on the loop, so the district
+      object IS the zones' hot or chilled water.
+    * ``source``: only water-to-air HEAT-PUMP coils draw on it, so the loop is
+      a heat source or sink (a ground or condenser loop modelled with a
+      district object), not hot or chilled water delivered to the zones.
+    """
+    from btap._compat import sorted_by_name
+    wanted = {str(zone.handle()) for zone in zones}
+    supply, source = [], []
+    for loop in sorted_by_name(model.getPlantLoops()):
+        if not _carries_district(loop, kind):
+            continue
+        coils = _serving_coils(loop, wanted)
+        if any('HeatPump' not in idd for idd in coils):
+            supply.append(loop)
+        elif coils:
+            source.append(loop)
+    return supply, source
 
 
 def _remove_supply_component(loop, component):
@@ -1374,15 +1448,15 @@ def _remove_supply_component(loop, component):
 
 
 def replace_district_heating(model, loop, fuel='NaturalGas'):
-    """Replace every district-heating object on a HEATING loop's supply side
-    with ONE hot-water boiler burning `fuel`, keeping the loop, its pumps,
-    setpoint managers and demand side as they are. Returns the boiler, or
-    None when the loop is not a heating loop or carries no district heating
-    (a condenser loop modelled with a district object is left alone).
+    """Replace every district-heating object on `loop`'s supply side with ONE
+    hot-water boiler burning `fuel`, keeping the loop, its pumps, setpoint
+    managers and demand side as they are. Returns the boiler, or None when the
+    loop carries no district heating. WHICH loops are purchased hot water is
+    the caller's question (`district_loops_serving_zones`), not this one's.
 
     The boiler carries no staged-plant role: it is a single boiler, not the
     builder's primary/secondary pair."""
-    if loop.sizingPlant().loopType() != 'Heating' or not _district_heated(loop):
+    if not _carries_district(loop, 'heating'):
         return None
     for component in list(loop.supplyComponents()):
         if component.iddObjectType().valueName() in DISTRICT_HEATING_TYPES:
@@ -1395,12 +1469,12 @@ def replace_district_heating(model, loop, fuel='NaturalGas'):
 
 
 def replace_district_cooling(model, loop, chiller_type='Scroll'):
-    """Replace every district-cooling object on a COOLING loop's supply side
-    with ONE air-cooled electric chiller, keeping the loop otherwise as it is.
-    Returns the chiller, or None when the loop is not a cooling loop or
-    carries no district cooling. An air-cooled chiller needs no condenser
-    loop, so none is built."""
-    if loop.sizingPlant().loopType() != 'Cooling' or not _district_cooled(loop):
+    """Replace every district-cooling object on `loop`'s supply side with ONE
+    air-cooled electric chiller, keeping the loop otherwise as it is. Returns
+    the chiller, or None when the loop carries no district cooling. WHICH
+    loops are purchased chilled water is the caller's question. An air-cooled
+    chiller needs no condenser loop, so none is built."""
+    if not _carries_district(loop, 'cooling'):
         return None
     for component in list(loop.supplyComponents(
             openstudio.model.DistrictCooling.iddObjectType())):

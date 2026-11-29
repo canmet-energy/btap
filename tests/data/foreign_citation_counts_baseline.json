@@ -13,7 +13,7 @@
       "cited": 1
     },
     "'; '.join(_uniq([a for a in assignment.articles if a is not None]))": {
-      "cited": 3
+      "cited": 2
     },
     "'; '.join(a for a in assignment.articles if a is not None)": {
       "cited": 1
@@ -33,8 +33,8 @@
       "warn": 1
     },
     "article": {
-      "cited": 19,
-      "warn": 21
+      "cited": 20,
+      "warn": 22
     },
     "caps['article']": {
       "cited": 1

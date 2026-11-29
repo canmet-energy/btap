@@ -147,6 +147,8 @@ class TestDxReferenceKeepsItsOwnCooling(unittest.TestCase):
                 prefix = '8.4.4' if code == 'necb2020' else '8.4.5'
                 self.assertEqual({f'{prefix}.10.(2); {prefix}.6.(2)'},
                                  {e['article'] for e in honest})
+                # The `ruled` register entry is cited where the line is emitted.
+                self.assertEqual({'AHJ-28'}, {e.get('ahj') for e in honest})
 
     def test_control_a_chilled_water_reference_still_takes_the_chiller(self):
         for code in CODES:
@@ -158,6 +160,146 @@ class TestDxReferenceKeepsItsOwnCooling(unittest.TestCase):
                     self.assertEqual(2.802, a.config['purchased_cooling_reference_cop'])
                 self.assertTrue([e for e in audit.entries
                                  if 'represented by air-cooled' in e['action']])
+
+
+def _d114(audit, level=None):
+    return [e for e in audit.entries if 'D-114' in (e.get('ruling') or '')
+            and (level is None or e['level'] == level)]
+
+
+def _reference_of(model, code='necb2020', kinds=None, storeys=3):
+    from btap.audit import AuditLog
+    from btap.codes.necb import hvac
+    audit = AuditLog()
+    names = sorted(z.nameString() for z in model.getThermalZones())
+    kinds = kinds or {}
+    building = {'storeys': storeys, 'winter_design_temp_c': -20,
+                'zone_types': {n: kinds.get(n, 'multi-unit residential') for n in names}}
+    return hvac.reference_hvac(model, code=code, building=building, audit=audit), audit
+
+
+def _district_condenser_wshp():
+    """A residential water-loop heat pump whose CONDENSER loop is heated by a
+    district object instead of its boiler: a heat source, not purchased hot
+    water delivered to the zones."""
+    import openstudio
+
+    from btap._compat import opt
+    model = _proposed('wshp-gasboiler')
+    loop = next(pl for pl in model.getPlantLoops()
+                if pl.supplyComponents(openstudio.model.BoilerHotWater.iddObjectType()))
+    for boiler in loop.supplyComponents(openstudio.model.BoilerHotWater.iddObjectType()):
+        loop.removeSupplyBranchWithComponent(opt(boiler.to_HVACComponent()))
+    loop.addSupplyBranchForComponent(openstudio.model.DistrictHeatingWater(model))
+    return model, loop.nameString()
+
+
+@needs_sdk
+class TestTheSwapIsKeyedOnTheDistrictObjectAndVerified(unittest.TestCase):
+    """Fable's review of PR #271: the swap keyed on `SizingPlant.loopType`,
+    which the selector never reads, and nothing checked the swap happened."""
+
+    def test_a_default_typed_chilled_water_loop_is_still_replaced(self):
+        import openstudio
+        for code in CODES:
+            with self.subTest(code=code):
+                model = _proposed(DISTRICT_BOTH)
+                chw = next(pl for pl in model.getPlantLoops()
+                           if pl.supplyComponents(openstudio.model.DistrictCooling.iddObjectType()))
+                chw.sizingPlant().setLoopType('Heating')  # the SDK default
+                self.assertEqual('Heating', chw.sizingPlant().loopType())
+                result, audit = _reference_of(model, code)
+                self.assertEqual(0, len(result.model.getDistrictCoolings()))
+                chillers = list(result.model.getChillerElectricEIRs())
+                self.assertEqual(1, len(chillers))
+                self.assertEqual('AirCooled', chillers[0].condenserType())
+                self.assertEqual([], _d114(audit, 'warning'))
+
+    def test_a_requested_swap_that_cannot_happen_is_SHOUTED(self):
+        """The post-swap check. A replacement requested of a block whose only
+        district object sits on a heat-pump SOURCE loop is not made, and it
+        must not pass silently."""
+        from btap.audit import AuditLog
+        from btap.codes.necb.hvac import reference
+        model, loop_name = _district_condenser_wshp()
+        zones = sorted(model.getThermalZones(), key=lambda z: z.nameString())
+        assignment = reference.Assignment(
+            zones=[z.nameString() for z in zones], action='copy_proposed',
+            config={'purchased_heating_plant': 'boiler',
+                    'boiler_part_load_curve_class': 'modulating'})
+        audit = AuditLog()
+        reference._replace_copied_purchased_supply(model, assignment, zones, audit)
+        self.assertEqual(1, len(model.getDistrictHeatingWaters()), 'not swapped')
+        warnings = _d114(audit, 'warning')
+        self.assertEqual(1, len(warnings))
+        self.assertIn('WAS NOT REPLACED', warnings[0]['action'])
+        self.assertEqual([loop_name],
+                         warnings[0]['inputs']['heat_pump_source_loops_not_swapped'])
+
+    def test_a_district_condenser_loop_is_never_swapped(self):
+        for code in CODES:
+            with self.subTest(code=code):
+                # Through the real pipeline a district-heated source loop reads
+                # as an EXTERNAL heat-pump source, so selection redirects the
+                # block (Article 13) rather than copying it; whichever branch
+                # it takes, D-114 must swap nothing on that loop. The guard
+                # itself is witnessed by the direct call above.
+                model, _loop = _district_condenser_wshp()
+                _result, audit = _reference_of(model, code)
+                self.assertEqual([], [e for e in _d114(audit) if e['step'] == 'build'])
+                self.assertEqual([], [e for e in audit.entries
+                                      if e['step'] == 'build'
+                                      and 'replaced on its own plant' in e['action']])
+
+    def test_a_district_object_behind_a_heat_exchanger_is_SHOUTED_not_swapped(self):
+        """What happens: `classify` reads the coil's own loop, which carries
+        the exchanger, so the block's cooling energy type is 'Unknown' and no
+        cooling replacement is requested. The district object one loop away
+        stays in the reference, and the end-of-build sweep says so."""
+        import openstudio
+
+        from btap._compat import opt
+        model = _proposed(DISTRICT_BOTH)
+        chw = next(pl for pl in model.getPlantLoops()
+                   if pl.supplyComponents(openstudio.model.DistrictCooling.iddObjectType()))
+        for c in chw.supplyComponents(openstudio.model.DistrictCooling.iddObjectType()):
+            chw.removeSupplyBranchWithComponent(opt(c.to_HVACComponent()))
+        primary = openstudio.model.PlantLoop(model)
+        primary.setName('District Primary Loop')
+        openstudio.model.PumpVariableSpeed(model).addToNode(primary.supplyInletNode())
+        primary.addSupplyBranchForComponent(openstudio.model.DistrictCooling(model))
+        hx = openstudio.model.HeatExchangerFluidToFluid(model)
+        primary.addDemandBranchForComponent(hx)
+        chw.addSupplyBranchForComponent(hx)
+        result, audit = _reference_of(model)
+        self.assertEqual(1, len(result.model.getDistrictCoolings()))
+        self.assertEqual(0, len(result.model.getChillerElectricEIRs()))
+        left = [e for e in _d114(audit, 'warning') if 'REMAINS' in e['action']]
+        self.assertEqual(1, len(left))
+        self.assertEqual([['District Primary Loop', 'OS_DistrictCooling']],
+                         left[0]['inputs']['district_objects'])
+
+
+@needs_sdk
+class TestTwoRepresentingUnitsCiteTheToolGap(unittest.TestCase):
+    """AHJ-27: a copied block's replacement beside a BUILT block's 8.4.x.6
+    equipment is two units where Article 6 names one."""
+
+    def test_the_mixed_case_cites_AHJ_27_and_a_copy_alone_does_not(self):
+        model = _proposed(DISTRICT_BOTH)
+        names = sorted(z.nameString() for z in model.getThermalZones())
+        offices = {n: 'office' for n in names[1:]}
+        result, audit = _reference_of(model, kinds=offices)
+        actions = {a.action for a in result.assignments}
+        self.assertEqual({'copy_proposed', 'build'}, actions)
+        swaps = [e for e in _d114(audit) if e['step'] == 'build' and e['level'] == 'decision']
+        self.assertEqual({'heating', 'cooling'}, {e['inputs']['kind'] for e in swaps})
+        self.assertEqual({'AHJ-27'}, {e.get('ahj') for e in swaps})
+
+        alone, audit = _reference_of(_proposed(DISTRICT_BOTH))
+        swaps = [e for e in _d114(audit) if e['step'] == 'build' and e['level'] == 'decision']
+        self.assertTrue(swaps)
+        self.assertEqual({None}, {e.get('ahj') for e in swaps})
 
 
 if __name__ == '__main__':
