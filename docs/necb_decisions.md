@@ -9278,6 +9278,30 @@ has nothing stripped. The run withholds its determination as
 An uncooled block on System 2 or 5 withholds as `presence_not_expressible`
 (AHJ-30, `tool-gap`).
 
+**The outdoor-air stream counts.** The supply-path scan returns the
+outdoor-air system as one object. So a preheat or precool coil, or an
+evaporative cooler, in its stream (or in the dedicated outdoor-air system
+it is attached to) was neither recognised nor recorded (Fable, re-review of
+PR #280).
+
+These components are now scanned with the same heat, cool and unclassified
+triple. They count toward the block's presence of heating or cooling, which
+is a reading of the text. Sentence (5) speaks of the "heating and/or
+cooling systems in each conditioned thermal block". The block's system
+includes every component that heats or cools the air delivered to it, and an
+outdoor-air coil does exactly that. A block whose only heating is a preheat
+coil is therefore heated, and its reference keeps heating.
+
+The OA-stream components are scanned as NOT the loop's supply coil, so the
+supply-path identity facts (`supply_heating_media`,
+`loop_hydronic_cooling_supply`) are unchanged. All 124 shipped catalogue rows
+characterise identically before and after, and none carries unclassified
+conditioning. A test pins that.
+
+A group that reads as NEITHER heated nor cooled but carries an unrecognised
+component also withholds. The selector skips such a group as unconditioned,
+so it would otherwise drop out silently.
+
 ### Consequences this decision does not settle
 
 **Sentence 8.4.1.2.(4)'s unmet-hours allowance.** The allowance is 10% of

@@ -1831,12 +1831,21 @@ def _reference_hvac(model, ruleset, building=None, audit=None, proposed_annual=N
             'reference_systems': sorted({str(a.reference_system) for a in unexpressible}),
         }]
     unestablished = [a for a in assignments if a.presence_not_established]
-    if unestablished:
+    # A group that reads as NEITHER heated nor cooled gets no assignment at
+    # all (the selector skips it as unconditioned), so an unrecognised
+    # conditioning component there would otherwise drop out silently: the
+    # block may be conditioned and its reference would then have nothing.
+    unconditioned = [g for g in facts['zone_groups']
+                     if not (g['heated'] or g['cooled'])
+                     and g.get('unclassified_conditioning')]
+    if unestablished or unconditioned:
         target_limitations = target_limitations + [{
             'reason': 'presence_not_established',
-            'blocks': sorted(z for a in unestablished for z in a.zones),
+            'blocks': sorted({z for a in unestablished for z in a.zones}
+                             | {z for g in unconditioned for z in g['zones']}),
             'unclassified_conditioning': sorted(
-                {t for a in unestablished for t in a.presence_not_established}),
+                {t for a in unestablished for t in a.presence_not_established}
+                | {t for g in unconditioned for t in g['unclassified_conditioning']}),
         }]
     target_limitations = target_limitations + _audit_purchased_equipment_left(
         reference, assignments, audit)

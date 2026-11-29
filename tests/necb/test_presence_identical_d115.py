@@ -334,5 +334,131 @@ class TestAbsenceIsAPositiveFinding(unittest.TestCase):
                                  (block['article'], block['ruling'], block['ahj']))
 
 
+def _probe_loop(model, *, supply=None, outdoor_air=None):
+    """Thermal Zone 1 on a probe air loop: `supply(model)` on the supply path
+    (optional) and `outdoor_air(model)` in its OUTDOOR-AIR stream."""
+    import openstudio
+
+    from tests.necb.hvac_helpers import sorted_zones
+    zone = sorted_zones(model)[0]
+    loop = openstudio.model.AirLoopHVAC(model)
+    loop.setName('Probe Loop')
+    openstudio.model.FanConstantVolume(model).addToNode(loop.supplyOutletNode())
+    if supply is not None:
+        supply(model).addToNode(loop.supplyInletNode())
+    oa = openstudio.model.AirLoopHVACOutdoorAirSystem(
+        model, openstudio.model.ControllerOutdoorAir(model))
+    oa.addToNode(loop.supplyInletNode())
+    if outdoor_air is not None:
+        outdoor_air(model).addToNode(oa.outboardOANode().get())
+    loop.addBranchForZone(zone, openstudio.model.AirTerminalSingleDuctConstantVolumeNoReheat(
+        model, model.alwaysOnDiscreteSchedule()).to_StraightComponent())
+    return zone.nameString()
+
+
+def _probe_reference(code, **components):
+    from btap.audit import AuditLog
+    from btap.codes.necb import hvac
+    from tests.necb.hvac_helpers import load_fixture
+    model = load_fixture()
+    zone = _probe_loop(model, **components)
+    names = [z.nameString() for z in model.getThermalZones()]
+    audit = AuditLog()
+    result = hvac.reference_hvac(
+        model, code=code, audit=audit,
+        building={'storeys': 2, 'zone_types': {n: 'office' for n in names},
+                  'winter_design_temp_c': -20})
+    block = [a for a in result.assignments if zone in a.zones]
+    return result, block, audit
+
+
+def _electric_coil(m):
+    import openstudio
+    return openstudio.model.CoilHeatingElectric(m)
+
+
+def _dx_coil(m):
+    import openstudio
+    return openstudio.model.CoilCoolingDXSingleSpeed(m)
+
+
+def _user_defined(m):
+    import openstudio
+    return openstudio.model.CoilUserDefined(m)
+
+
+@needs_sdk
+class TestTheOutdoorAirStreamCounts(unittest.TestCase):
+    """Fable's re-review of PR #280: the OA system came back from the supply
+    scan as ONE object, so a preheat or precool coil in its stream read as
+    absent and the reference was stripped. A coil in the OA stream conditions
+    the air delivered to the block, so it counts toward the block's presence
+    of heating or cooling (D-115)."""
+
+    def test_an_OA_preheat_coil_makes_the_block_heated_and_is_not_stripped(self):
+        for code in CODES:
+            with self.subTest(code=code):
+                result, block, _audit = _probe_reference(
+                    code, supply=_dx_coil, outdoor_air=_electric_coil)
+                self.assertEqual(1, len(block))
+                self.assertNotEqual('none', (block[0].config or {}).get('heating'))
+                self.assertTrue(heating(result.model))
+
+    def test_an_OA_precool_coil_makes_the_block_cooled_and_is_not_stripped(self):
+        for code in CODES:
+            with self.subTest(code=code):
+                result, block, _audit = _probe_reference(
+                    code, supply=_electric_coil, outdoor_air=_dx_coil)
+                self.assertEqual(1, len(block))
+                self.assertNotEqual('none', (block[0].config or {}).get('cooling'))
+                self.assertTrue(cooling(result.model))
+
+    def test_an_unknown_OA_component_withholds(self):
+        for code in CODES:
+            with self.subTest(code=code):
+                result, block, _audit = _probe_reference(
+                    code, supply=_dx_coil, outdoor_air=_user_defined)
+                self.assertNotEqual('none', (block[0].config or {}).get('heating'))
+                limits = [lim for lim in result.target_limitations
+                          if lim['reason'] == 'presence_not_established']
+                self.assertEqual(['OS_Coil_UserDefined'],
+                                 limits[0]['unclassified_conditioning'])
+
+    def test_an_unknown_component_on_an_otherwise_unconditioned_block_withholds(self):
+        result, block, _audit = _probe_reference('necb2020', outdoor_air=_user_defined)
+        self.assertEqual([], block, 'the block reads as unconditioned and is skipped')
+        limits = [lim for lim in result.target_limitations
+                  if lim['reason'] == 'presence_not_established']
+        self.assertEqual(1, len(limits), 'but it is not silently dropped')
+
+
+@needs_sdk
+class TestTheShippedCatalogueIsFullyClassified(unittest.TestCase):
+    """Fable's sweep, pinned: every shipped catalogue row characterises with
+    NO unclassified conditioning, so D-115 never withholds on a system this
+    library builds itself."""
+
+    def test_every_row(self):
+        import warnings
+
+        import btap.modeling as modeling
+        from btap.modeling.hvac import catalog
+        from tests.necb.hvac_helpers import load_fixture, sorted_zones
+        rows = catalog.rows()
+        self.assertGreater(len(rows), 100)
+        found = {}
+        with warnings.catch_warnings():
+            warnings.simplefilter('ignore')
+            for row in rows:
+                model = load_fixture()
+                modeling.build_system(model, row['id'], sorted_zones(model))
+                facts = modeling.characterize(model, audit=None)
+                types = sorted({t for g in facts['zone_groups']
+                                for t in g['unclassified_conditioning']})
+                if types:
+                    found[row['id']] = types
+        self.assertEqual({}, found)
+
+
 if __name__ == '__main__':
     unittest.main()

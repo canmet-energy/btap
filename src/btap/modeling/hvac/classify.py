@@ -517,6 +517,22 @@ def _air_loop_group(air_loop, plant_by_name, audit):
         if not (heats or cools):
             _record_unclassified(group, comp)
 
+    # THE OUTDOOR-AIR STREAM. `supply_components` returns the OA system as ONE
+    # object, so a preheat or precool coil or an evaporative cooler on it was
+    # neither recognised nor recorded, and a block whose only heating or
+    # cooling sits there read as lacking it (Fable, re-review of PR #280).
+    # It conditions the air delivered to the block, so it counts toward the
+    # block's presence of heating or cooling (D-115). Scanned as NOT the
+    # loop's supply coil (`supply=False`), so the supply-path identity facts
+    # are untouched.
+    for comp in _outdoor_air_stream_components(air_loop):
+        evidence = (f"{comp.iddObjectType().valueName()} in the outdoor-air "
+                    f"stream of {air_loop.nameString()}")
+        heats = _scan_heating_component(group, comp, plant_by_name, evidence)
+        cools = _scan_cooling_component(group, comp, plant_by_name, evidence)
+        if not (heats or cools):
+            _record_unclassified(group, comp)
+
     for zone in sorted_by_name(air_loop.thermalZones()):
         for eq in zone.equipment():
             _terminal_facts(group, eq, plant_by_name)
@@ -1196,6 +1212,22 @@ NON_CONDITIONING_ZONE_EQUIPMENT = frozenset({
 #: SDK declares is in `TERMINALS`, so an air terminal never reaches here.
 ZONE_CONDITIONING_IDD = re.compile(
     r'^OS_(ZoneHVAC|AirLoopHVAC_UnitarySystem|Refrigeration_AirChiller)')
+
+
+def _outdoor_air_stream_components(air_loop):
+    """The components in an air loop's outdoor-air stream: its own OA
+    system's `oaComponents()`, plus those of the dedicated outdoor-air system
+    that OA system is attached to, if any. Both accessors are declared
+    `boost::optional` in the SDK headers."""
+    out = []
+    oa_system = opt(air_loop.airLoopHVACOutdoorAirSystem())
+    if oa_system is None:
+        return out
+    out.extend(oa_system.oaComponents())
+    dedicated = opt(oa_system.airLoopHVACDedicatedOutdoorAirSystem())
+    if dedicated is not None:
+        out.extend(dedicated.airLoopHVACOutdoorAirSystem().oaComponents())
+    return out
 
 
 def _record_unclassified(group, comp):
