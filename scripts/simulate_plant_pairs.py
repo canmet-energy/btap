@@ -41,8 +41,11 @@ CLASSIFICATION is the catalogue sweep's, imported from it rather than copied:
 `ok` when `runner.is_clean_run` holds on the downloaded `eplusout.err`,
 `simulation_error` otherwise, with Severe/Fatal counts from the sweep's
 `SEVERE_RE`/`FATAL_RE` and the first severe/fatal line as the message;
-`build_error` when the pair did not build; `remote_error` when the service
-returned no `eplusout.err` to judge.
+`build_error` when the pair did not build; `refused` when the builder
+refuses it before teardown as incompatible (`TemperedWaterRefusal`: its
+chilled water is too warm for the supply air to cool a zone) — a reported
+outcome, not a sweep failure; `remote_error` when the service returned no
+`eplusout.err` to judge.
 
 RESUMABLE. Every upload, submission and result is written to a state file
 OUTSIDE the tree (default `~/.cache/btap/plant_pair_sweep/state.json`), keyed
@@ -98,7 +101,7 @@ DEFAULT_STATE = (pathlib.Path.home() / ".cache" / "btap" / "plant_pair_sweep"
                  / "state.json")
 
 SCHEMA_VERSION = 1
-STATUSES = ("ok", "build_error", "simulation_error", "remote_error")
+STATUSES = ("ok", "refused", "build_error", "simulation_error", "remote_error")
 ENERGYPLUS_STATUSES = ("ok", "simulation_error")
 MODE = SWEEP.SIZING_MODE
 
@@ -109,10 +112,47 @@ TERMINAL = ("completed", "failed", "cancelled", "canceled")
 
 # ---- inputs ---------------------------------------------------------------
 
+#: The source trees that decide what a pair BUILDS, by the D-77 import
+#: contract: `build_system` is `btap.modeling`, which may import only
+#: `btap.audit`; the IDF is prepared by `btap.simulation`; both use the
+#: top-level private helpers (`btap/_compat.py`, `btap/_fan_coil_sizing.py`,
+#: ...). Beside them, the #265 pair harness that authors each pair, this
+#: script (it prepares the IDF) and the catalogue sweep it classifies with.
+#: A whole-tree digest rather than a traced import closure: an import list
+#: drifts as the builder grows (#270 added 177 lines to builder.py), and a
+#: false STALE warning costs a re-sweep while a missed one costs a wrong
+#: verdict.
+SOURCE_TREES = ("src/btap/audit", "src/btap/modeling", "src/btap/simulation")
+SOURCE_FILES = ("tests/necb/plant_pair_support.py", "scripts/simulate_plant_pairs.py",
+                "scripts/simulate_all_systems.py")
+
+
+def source_files():
+    """The files `sources_sha256` covers, repo-relative and sorted."""
+    found = set(SOURCE_FILES)
+    for tree in SOURCE_TREES:
+        for path in (REPO_ROOT / tree).rglob("*"):
+            if path.is_file() and "__pycache__" not in path.parts and path.suffix != ".pyc":
+                found.add(path.relative_to(REPO_ROOT).as_posix())
+    for path in (REPO_ROOT / "src" / "btap").glob("_*.py"):
+        found.add(path.relative_to(REPO_ROOT).as_posix())
+    found.add("src/btap/__init__.py")
+    return sorted(found)
+
+
+def sources_digest():
+    """One digest over every file in `source_files()`, path and content."""
+    digest = hashlib.sha256()
+    for rel in source_files():
+        digest.update(rel.encode() + b"\0" + SWEEP._sha256(REPO_ROOT / rel).encode() + b"\n")
+    return digest.hexdigest()
+
+
 def input_digests():
     """What the verdict is a claim about. A change to any of these moves the
     set of pairs, how they build, or the weather they size against."""
     return {
+        "sources_sha256": sources_digest(),
         "catalogue_sha256": SWEEP._sha256(SWEEP.CATALOGUE),
         "plants_sha256": SWEEP._sha256(SWEEP.PLANTS),
         "selection_sha256": SWEEP._sha256(SELECTION),
@@ -204,8 +244,14 @@ def prepare(task):
 
     work = pathlib.Path(tempfile.mkdtemp(prefix="pair-", dir=out_dir))
     try:
+        from btap.modeling.hvac.systems.water_coil_design import TemperedWaterRefusal
         try:
             model = _build_model(pair)
+        except TemperedWaterRefusal as error:
+            # A compatibility refusal the builder makes before teardown: a
+            # reported outcome, not a failure of the sweep.
+            return {"id": pair["id"], "status": "refused",
+                    "detail": f"{type(error).__name__}: {error}"[:400]}
         except Exception as error:                            # noqa: BLE001
             return {"id": pair["id"], "status": "build_error",
                     "detail": f"{type(error).__name__}: {error}"[:400],
@@ -509,8 +555,8 @@ def verdict_rows(state, pairs):
     rows = []
     for pair in pairs:
         entry = state.pairs.get(pair["id"]) or {}
-        if entry.get("status") == "build_error":
-            row = {"status": "build_error", "detail": entry["detail"]}
+        if entry.get("status") in ("build_error", "refused"):
+            row = {"status": entry["status"], "detail": entry["detail"]}
         elif "verdict" in entry:
             row = dict(entry["verdict"])
         else:
@@ -678,12 +724,10 @@ def main():
 
     remote = _remote()
     client = _mcp()
-    # The revision rides in the state's key: a builder change moves what a
-    # pair builds without moving any data digest, so results gathered at
-    # another commit must not be resumed into this one.
-    state = State(state_path, {**input_digests(),
-                               "source_revision": _git("rev-parse", "HEAD").strip()},
-                  fresh=args.fresh)
+    # Keyed by the input digests, which cover the build's sources: results
+    # are resumed exactly when nothing that decides a build has moved, so a
+    # run made on a dirty tree can be sealed once that tree is committed.
+    state = State(state_path, input_digests(), fresh=args.fresh)
     started = time.time()
     build_phase(state, pairs, args.jobs)
     upload_phase(state, remote)
@@ -724,7 +768,11 @@ def main():
     if identity["source_dirty"]:
         print("\nthe tree is DIRTY — NOT writing the verdict. It seals from a "
               "clean tree only, so its source_revision names what ran. The "
-              f"results are kept in {state_path}; commit, then re-run to seal.")
+              f"results are kept in {state_path}. Commit, then re-run this same "
+              "command with the same --state: the saved results are reused "
+              "without resubmitting, provided no file in sources_sha256 (and no "
+              "other input digest) changed since the run; if one did, the run "
+              "refuses the state and you need --fresh.")
         sys.exit(1)
     payload = {"produced_by": identity,
                "pairs": sorted(rows, key=lambda r: r["id"])}

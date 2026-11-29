@@ -29,52 +29,91 @@ measured on the five-zone fixture):
   air from 15 C water: no Severe, and no physical meaning.
 
 The design point this module writes comes from the loop's own declared
-profile, not from a new constant:
+profile, with no constant of its own:
 
-- leaving air no colder than the loop's design RETURN temperature (design
-  exit plus design temperature difference). In a counter-flow coil the
-  leaving air meets the entering water, so this gives an approach equal to
-  the loop's own design temperature difference;
-- leaving air no drier than saturation at the design EXIT (entering-water)
-  temperature: a wet coil cannot dry air below the dew point of its coldest
-  surface. Saturation is ASHRAE Fundamentals (2017) ch. 1 — the Hyland-Wexler
-  saturation pressure over liquid water (eq. 6) and W = 0.621945 p_ws /
-  (p - p_ws) (eq. 23) — at the standard-atmosphere pressure for the model's
-  site elevation (eq. 3), sea level when the model has no Site.
+- HUMIDITY, physics: leaving air no drier than saturation at the design
+  EXIT (entering-water) temperature. A wet coil cannot dry air below the
+  dew point of its coldest surface, which is the entering water. Saturation
+  is ASHRAE Fundamentals (2017) ch. 1 — Hyland-Wexler over liquid water
+  (eq. 6) at 0 C and above, over ice (eq. 5) below 0 C, where a coil
+  surface frosts — and W = 0.621945 p_ws / (p - p_ws) (eq. 23), at the
+  standard-atmosphere pressure for the model's site elevation (eq. 3), sea
+  level when the model has no Site.
+- TEMPERATURE, a cited design convention: leaving air no colder than the
+  loop's design LEAVING-water temperature (exit plus design difference) —
+  no temperature cross. The physical floor is the entering water: no coil
+  of finite area makes air colder than that. Between the two, a leaving air
+  below the leaving water is a temperature cross: impossible in parallel
+  flow, and in counter- or cross-flow reached only as effectiveness
+  approaches its limit, at disproportionate area (Incropera & DeWitt,
+  Fundamentals of Heat and Mass Transfer, ch. 11, the effectiveness-NTU
+  method). The coils here are written `CrossFlow` (the OpenStudio default),
+  and designing without a cross is the convention that keeps the design
+  inside the range a finite coil reaches. Measured on the fixture: with the
+  humidity bound alone (leaving air at EnergyPlus's own 15.5 C reset) all
+  five fan coils failed to size; at the no-cross 18 C, none did.
 
 It applies ONLY where the declared water cannot reach the governing design
 humidity — saturation at the exit temperature above the design humidity
 ratio — so an ordinary chilled-water loop, profiled or not, is untouched,
 and so is every loop without an explicit profile (every shipped row whose
-water coils sit on one).
+water coils sit on one). A sub-zero (glycol) loop is therefore inert: its
+saturation over ice is far below any design supply humidity.
+
+Where the bounded supply air could not cool a served zone at all — at or
+above the coolest cooling setpoint that zone's thermostat ever asks for, so
+the zone's sensible design airflow would be unbounded — the build is
+REFUSED with `TemperedWaterRefusal`. The builder runs this build on a clone
+first for any row that declares a chilled-water profile, so the refusal
+lands before teardown.
+
+`Sizing:Zone` is ZONE-WIDE: bounding it for a fan coil also resizes every
+other piece of equipment that sizes from it (in the make-up-air fan-coil
+rows, the make-up-air unit). Each rewrite is disclosed with a
+`TemperedWaterDesignWarning` naming the zone and the old and new design.
 
 On an air loop the supply-air SETPOINT is the coil's operating target as
-well as its design one; a scheduled temperature setpoint at the loop's
-supply outlet that is colder than the bound is raised to it, on a new
-schedule, because the shared one may serve other loops.
+well as its design one; every value of a scheduled temperature setpoint at
+the loop's supply outlet that is colder than the bound is raised to it, on a
+copy of the schedule, because the original may serve other loops.
 """
 
 from __future__ import annotations
 
 import math
+import warnings
 
-from btap.modeling.hvac.components import schedules
 from btap.modeling.hvac.systems import plant_loops
 
 #: ASHRAE Fundamentals (2017) ch. 1 eq. 6, over liquid water (0-200 C), T in K.
 _C8, _C9, _C10 = -5.8002206e3, 1.3914993, -4.8640239e-2
 _C11, _C12, _C13 = 4.1764768e-5, -1.4452093e-8, 6.5459673
+#: Ch. 1 eq. 5, over ice (-100-0 C), T in K.
+_C1, _C2, _C3, _C4 = -5.6745359e3, 6.3925247, -9.677843e-3, 6.2215701e-7
+_C5, _C6, _C7 = 2.0747825e-9, -9.484024e-13, 4.1635019
 #: Ratio of the molecular masses of water and dry air (ch. 1 eq. 23).
 _MOLECULAR_MASS_RATIO = 0.621945
 #: Standard-atmosphere sea-level pressure, Pa (ch. 1 eq. 3).
 _SEA_LEVEL_PA = 101325.0
 
 
+class TemperedWaterRefusal(ValueError):
+    """The chilled water is too warm for the supply air to cool a served zone."""
+
+
+class TemperedWaterDesignWarning(UserWarning):
+    """A zone-wide or system-wide cooling design was bounded by the water."""
+
+
 def saturation_pressure(t_c):
-    """Saturation pressure of water vapour over liquid water, Pa."""
-    if not 0.0 <= t_c <= 200.0:
-        raise ValueError(f'{t_c} C is outside the liquid-water correlation (0-200 C)')
+    """Saturation pressure of water vapour, Pa: over ice below 0 C, over
+    liquid water from 0 C (ASHRAE Fundamentals 2017 ch. 1 eqs. 5 and 6)."""
+    if not -100.0 <= t_c <= 200.0:
+        raise ValueError(f'{t_c} C is outside the saturation correlations (-100-200 C)')
     t = t_c + 273.15
+    if t_c < 0.0:
+        return math.exp(_C1 / t + _C2 + _C3 * t + _C4 * t ** 2 + _C5 * t ** 3
+                        + _C6 * t ** 4 + _C7 * math.log(t))
     return math.exp(_C8 / t + _C9 + _C10 * t + _C11 * t ** 2 + _C12 * t ** 3
                     + _C13 * math.log(t))
 
@@ -98,15 +137,16 @@ def _site_pressure(model):
 
 
 def design_bounds(model, loop):
-    """``(minimum leaving-air temperature C, minimum leaving humidity ratio)``
-    the loop's declared chilled-water profile can produce, or None when the
-    loop declares no chilled-water profile."""
+    """``(minimum leaving-air temperature C, minimum leaving humidity ratio,
+    design exit temperature C)`` for the loop's declared chilled-water
+    profile, or None when the loop declares none."""
     profile = plant_loops.temperature_profile(loop)
     if profile is None or profile.get('loop_kind') != 'chilled_water':
         return None
     exit_c = profile['design_exit_temperature']
     return (exit_c + profile['design_temperature_difference'],
-            saturation_humidity_ratio(exit_c, _site_pressure(model)))
+            saturation_humidity_ratio(exit_c, _site_pressure(model)),
+            exit_c)
 
 
 def demand_coils(loop):
@@ -127,26 +167,94 @@ def _zone_of(coil):
     return zone.get() if zone.is_initialized() else None
 
 
-def _bound_zone_sizing(zone, t_min, w_min):
+def _day_schedules(schedule):
+    """Every day schedule of a ScheduleRuleset, or None for another type."""
+    ruleset = schedule.to_ScheduleRuleset()
+    if not ruleset.is_initialized():
+        return None
+    ruleset = ruleset.get()
+    return ([ruleset.defaultDaySchedule(), ruleset.summerDesignDaySchedule(),
+             ruleset.winterDesignDaySchedule(), ruleset.holidaySchedule()]
+            + [rule.daySchedule() for rule in ruleset.scheduleRules()])
+
+
+def schedule_values(schedule):
+    """Every value `schedule` can take, or None when its type is not read."""
+    constant = schedule.to_ScheduleConstant()
+    if constant.is_initialized():
+        return [constant.get().value()]
+    days = _day_schedules(schedule)
+    if days is None:
+        return None
+    return [v for day in days for v in day.values()]
+
+
+def _coolest_cooling_setpoint(zone):
+    thermostat = zone.thermostatSetpointDualSetpoint()
+    if not thermostat.is_initialized():
+        return None
+    schedule = thermostat.get().coolingSetpointTemperatureSchedule()
+    if not schedule.is_initialized():
+        return None
+    values = schedule_values(schedule.get())
+    return min(values) if values else None
+
+
+def _refuse_if_it_cannot_cool(zone, t_min, exit_c):
+    coolest = _coolest_cooling_setpoint(zone)
+    if coolest is not None and t_min >= coolest:
+        raise TemperedWaterRefusal(
+            f"a {exit_c:g} C chilled-water loop cannot cool zone "
+            f"'{zone.nameString()}': the warmest-water design supply air it "
+            f"allows ({t_min:g} C, its design leaving-water temperature) is not "
+            f"below the zone's coolest cooling setpoint ({coolest:g} C), so the "
+            "zone's design cooling airflow is unbounded. Choose a colder "
+            "chilled-water plant, or a terminal designed for this water "
+            "(e.g. chilled beams).")
+
+
+def _describe(sizing):
+    if sizing.zoneCoolingDesignSupplyAirTemperatureInputMethod() == 'SupplyAirTemperature':
+        return f'{sizing.zoneCoolingDesignSupplyAirTemperature():g} C'
+    return (f'{sizing.zoneCoolingDesignSupplyAirTemperatureDifference():g} K below '
+            'the zone (TemperatureDifference)')
+
+
+def _bound_zone_sizing(zone, t_min, w_min, exit_c, why):
     sizing = zone.sizingZone()
+    old_t, old_w = _describe(sizing), sizing.zoneCoolingDesignSupplyAirHumidityRatio()
+    changed = False
     if (sizing.zoneCoolingDesignSupplyAirTemperatureInputMethod() != 'SupplyAirTemperature'
             or sizing.zoneCoolingDesignSupplyAirTemperature() < t_min):
         sizing.setZoneCoolingDesignSupplyAirTemperatureInputMethod('SupplyAirTemperature')
         sizing.setZoneCoolingDesignSupplyAirTemperature(t_min)
-    if sizing.zoneCoolingDesignSupplyAirHumidityRatio() < w_min:
+        changed = True
+    if old_w < w_min:
         sizing.setZoneCoolingDesignSupplyAirHumidityRatio(w_min)
+        changed = True
+    if changed:
+        warnings.warn(TemperedWaterDesignWarning(
+            f"Sizing:Zone '{zone.nameString()}': cooling design supply air "
+            f"{old_t} / {old_w:.5f} kg/kg -> {t_min:g} C / {w_min:.5f} kg/kg, "
+            f"because {why} is on a {exit_c:g} C chilled-water loop. Sizing:Zone "
+            "is zone-wide: every other piece of equipment in this zone that "
+            "sizes from it is resized too."), stacklevel=4)
 
 
-def _max_value(schedule):
+def _clamped_copy(model, schedule, t_min):
+    """A copy of `schedule` with every value below `t_min` raised to it."""
     constant = schedule.to_ScheduleConstant()
     if constant.is_initialized():
-        return constant.get().value()
-    ruleset = schedule.to_ScheduleRuleset()
-    if not ruleset.is_initialized():
-        return None
-    days = [ruleset.get().defaultDaySchedule()]
-    days += [rule.daySchedule() for rule in ruleset.get().scheduleRules()]
-    return max(v for day in days for v in day.values())
+        copy = constant.get().clone(model).to_ScheduleConstant().get()
+        copy.setValue(max(copy.value(), t_min))
+    else:
+        copy = schedule.to_ScheduleRuleset().get().clone(model).to_ScheduleRuleset().get()
+        for day in _day_schedules(copy):
+            for time, value in zip(day.times(), day.values()):
+                if value < t_min:
+                    day.addValue(time, t_min)
+    copy.setName(f'{schedule.nameString()} (no colder than {t_min:g} C, tempered chilled water)')
+    return copy
 
 
 def _raise_supply_setpoints(model, air_loop, t_min):
@@ -159,13 +267,13 @@ def _raise_supply_setpoints(model, air_loop, t_min):
             scheduled = scheduled.get()
             if scheduled.controlVariable() != 'Temperature':
                 continue
-            current = _max_value(scheduled.schedule())
-            if current is None or current >= t_min:
-                continue
             old = scheduled.schedule()
-            new = schedules.constant_ruleset(
-                model, f'{old.nameString()} {t_min:g} C (tempered chilled water)', t_min)
-            scheduled.setSchedule(new)
+            values = schedule_values(old)
+            # The MINIMUM decides: a setpoint the water cannot reach for part
+            # of the year is unreachable for that part.
+            if values is None or min(values) >= t_min:
+                continue
+            scheduled.setSchedule(_clamped_copy(model, old, t_min))
             if old.directUseCount() == 0:
                 old.remove()
             raised.append(scheduled.nameString())
@@ -174,12 +282,13 @@ def _raise_supply_setpoints(model, air_loop, t_min):
 
 def bound_to_chilled_water(model, chw_loop, coils):
     """Bound each of `coils` (CoilCoolingWater on `chw_loop`) to the design
-    air its water can produce. Returns ``[(coil name, what was bounded)]``;
+    air its water can produce, or raise TemperedWaterRefusal when that air
+    cannot cool a served zone. Returns ``[(coil name, what was bounded)]``;
     an empty list when the loop's water can reach the existing design."""
     bounds = design_bounds(model, chw_loop)
     if bounds is None:
         return []
-    t_min, w_min = bounds
+    t_min, w_min, exit_c = bounds
     changed = []
     for coil in coils:
         loop = coil.plantLoop()
@@ -189,7 +298,9 @@ def bound_to_chilled_water(model, chw_loop, coils):
         if zone is not None:
             if zone.sizingZone().zoneCoolingDesignSupplyAirHumidityRatio() >= w_min:
                 continue
-            _bound_zone_sizing(zone, t_min, w_min)
+            _refuse_if_it_cannot_cool(zone, t_min, exit_c)
+            _bound_zone_sizing(zone, t_min, w_min, exit_c,
+                               f"its water coil '{coil.nameString()}'")
             changed.append((coil.nameString(), f'Sizing:Zone {zone.nameString()}'))
             continue
         air_loop = coil.airLoopHVAC()
@@ -199,14 +310,26 @@ def bound_to_chilled_water(model, chw_loop, coils):
         system = air_loop.sizingSystem()
         if system.centralCoolingDesignSupplyAirHumidityRatio() >= w_min:
             continue
-        if system.centralCoolingDesignSupplyAirTemperature() < t_min:
+        for zone in air_loop.thermalZones():
+            _refuse_if_it_cannot_cool(zone, t_min, exit_c)
+        old = (system.centralCoolingDesignSupplyAirTemperature(),
+               system.centralCoolingDesignSupplyAirHumidityRatio())
+        if old[0] < t_min:
             system.setCentralCoolingDesignSupplyAirTemperature(t_min)
         system.setCentralCoolingDesignSupplyAirHumidityRatio(w_min)
         # The zones' design airflow is what the loop's terminals are sized to
         # deliver; designed at the old supply temperature it would starve them.
+        why = f"air loop '{air_loop.nameString()}' (water coil '{coil.nameString()}')"
         for zone in air_loop.thermalZones():
-            _bound_zone_sizing(zone, t_min, w_min)
+            _bound_zone_sizing(zone, t_min, w_min, exit_c, why)
         raised = _raise_supply_setpoints(model, air_loop, t_min)
+        warnings.warn(TemperedWaterDesignWarning(
+            f"Sizing:System '{air_loop.nameString()}': central cooling design "
+            f"supply air {old[0]:g} C / {old[1]:.5f} kg/kg -> "
+            f"{max(old[0], t_min):g} C / {w_min:.5f} kg/kg on a {exit_c:g} C "
+            "chilled-water loop"
+            + (f"; supply setpoint(s) {', '.join(raised)} raised to no colder "
+               f"than {t_min:g} C" if raised else '') + '.'), stacklevel=3)
         changed.append((coil.nameString(),
                         f'Sizing:System {air_loop.nameString()}'
                         + (f'; setpoint {", ".join(raised)}' if raised else '')))

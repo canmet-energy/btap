@@ -509,10 +509,15 @@ def _build_system(model, system_name, zones, control_zone=None, remove_existing=
     _preflight_resolved(
         model, resolved, zones, control_zone, namer, remove_existing,
         performance_profile)
-    if resolved.get('needs_zone_erv') and not _probe:
-        _probe_zone_ervs(model, system_name, zones, None if elect else control_zone,
-                         remove_existing, namer, config, exclude_plants,
-                         performance_profile, selection)
+    # #244 and #269: refusals only a BUILD can decide run on a clone first,
+    # so they land before teardown — a zone ERV on a system that ventilates
+    # centrally, and supply air too warm to cool a zone on a declared
+    # chilled-water profile (`water_coil_design.TemperedWaterRefusal`).
+    if not _probe and (resolved.get('needs_zone_erv')
+                       or _declares_chilled_water_profile(resolved)):
+        _probe_build(model, system_name, zones, None if elect else control_zone,
+                     remove_existing, namer, config, exclude_plants,
+                     performance_profile, selection)
 
     if remove_existing:
         teardown.remove_hvac_from_zones(model, zones)
@@ -620,9 +625,19 @@ def _build_system(model, system_name, zones, control_zone=None, remove_existing=
                   **verdict)
 
 
-def _probe_zone_ervs(model, system_name, zones, control_zone, remove_existing,
-                     namer, config, exclude_plants, performance_profile, selection=None):
-    """Refuse `needs_zone_erv` BEFORE the real model is touched (#244).
+def _declares_chilled_water_profile(resolved):
+    """True when the row, or any composite part, declares an explicit
+    chilled-water temperature profile (#269)."""
+    if resolved['family'] == 'composite':
+        return any(_declares_chilled_water_profile(_part_config(resolved, part))
+                   for part in resolved['parts'])
+    return bool(resolved.get('needs_chiller')) and resolved.get('chilled_water_profile') is not None
+
+
+def _probe_build(model, system_name, zones, control_zone, remove_existing,
+                 namer, config, exclude_plants, performance_profile, selection=None):
+    """Run the build on a throwaway clone, so a refusal only a build can
+    decide lands BEFORE the real model is touched (#244, #269).
 
     Whether a system ventilates centrally is known only once its families
     have built: ten builders add an outdoor-air system, each under its own
@@ -643,11 +658,15 @@ def _probe_zone_ervs(model, system_name, zones, control_zone, remove_existing,
     probe_control = None
     if control_zone is not None:
         probe_control = opt(probe.getThermalZone(control_zone.handle()))
-    _build_system(probe, system_name, probe_zones, control_zone=probe_control,
-                  remove_existing=remove_existing, namer=namer, config=config,
-                  exclude_plants=exclude_plants,
-                  performance_profile=performance_profile, _probe=True,
-                  **(selection or {}))
+    import warnings
+    # The real build discloses what it does; the clone's copy would say it twice.
+    with warnings.catch_warnings():
+        warnings.simplefilter('ignore')
+        _build_system(probe, system_name, probe_zones, control_zone=probe_control,
+                      remove_existing=remove_existing, namer=namer, config=config,
+                      exclude_plants=exclude_plants,
+                      performance_profile=performance_profile, _probe=True,
+                      **(selection or {}))
 
 
 def _mark_shared_loops(air_loops, rule):
