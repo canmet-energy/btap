@@ -2215,8 +2215,11 @@ if (typeof document !== 'undefined'){ (function(C){
     [].forEach.call(document.querySelectorAll('.system-detail'), function(d){ d.classList.remove('active'); });
     document.getElementById(it.el.getAttribute('data-target')).classList.add('active');
     items.forEach(function(x){ x.el.classList.toggle('active', x === it); });
-    var sub = it.el.closest ? it.el.closest('.nav-sub') : null;
-    if (sub) sub.open = true;
+    // Open EVERY enclosing level (category, type, subgroup), so a system
+    // selected after "Collapse all" (or from a link) is visible in the tree.
+    for (var g = it.el.parentElement; g; g = g.parentElement) {
+      if (g.tagName === 'DETAILS') g.open = true;
+    }
   }
   function clearSelection(){
     [].forEach.call(document.querySelectorAll('.system-detail'), function(d){ d.classList.remove('active'); });

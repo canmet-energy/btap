@@ -109,6 +109,8 @@ class TestCatalogReport(unittest.TestCase):
     def test_the_tree_can_be_expanded_and_collapsed_and_indents_every_level(self):
         html = self.html()
         self.assertIn('id="expand-all"', html)
+        # Selecting a system opens every enclosing level, not only its subgroup.
+        self.assertIn("if (g.tagName === 'DETAILS') g.open = true;", html)
         self.assertIn('id="collapse-all"', html)
         # One indent step with a guide line for every child level.
         for selector in ('.nav-cat > .nav-type', '.nav-type > .nav-item', '.nav-type > .nav-sub',
