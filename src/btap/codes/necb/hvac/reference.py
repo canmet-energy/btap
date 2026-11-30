@@ -276,6 +276,27 @@ def _block_presence(group, zone):
     return {'heated': bool(record['heated']), 'cooled': bool(record['cooled'])}
 
 
+def conditioned_blocks(facts):
+    """``{'heating': [block, ...], 'cooling': [block, ...]}``: the thermal
+    blocks the proposed building heats, and the ones it cools.
+
+    D-116 counts 8.4.1.2.(3)/(4) unmet hours only over these blocks. The facts
+    are the same 8.4.x.1.(5) presence facts `_apply_presence` reads (D-115),
+    taken from the same `_blocks_of` views, whose `heated`/`cooled` are each
+    block's own (`_block_presence`, #282) rather than its serving group's. So
+    a block's reference has a service exactly when it is in that service's
+    list here. This is the ONE place the verdict reads presence.
+    """
+    heating, cooling = set(), set()
+    for group in facts['zone_groups']:
+        for block in _blocks_of(group):
+            if block['heated']:
+                heating.update(block['zones'])
+            if block['cooled']:
+                cooling.update(block['zones'])
+    return {'heating': sorted(heating), 'cooling': sorted(cooling)}
+
+
 
 
 # ---- category election: majority space-type keyword match over the group's zones ----
@@ -1245,6 +1266,9 @@ class ReferenceResult:
     assignments: list = field(default_factory=list)
     audit: object = None
     target_limitations: list = field(default_factory=list)
+    #: `conditioned_blocks(facts)` of the proposed (D-116): the blocks whose
+    #: unmet heating, and cooling, hours 8.4.1.2.(3)/(4) count.
+    conditioned_blocks: dict | None = None
 
 
 def _reference_target_limitations(facts):
@@ -1424,6 +1448,9 @@ def _reference_hvac(model, ruleset, building=None, audit=None, proposed_annual=N
     selected_flags = [(list(a.zones), a.reference_system,
                        a.presence_not_expressible, a.presence_not_established)
                       for a in assignments]
+    # Read with the facts the selection just applied presence from, before
+    # any transform below touches the clone.
+    presence = conditioned_blocks(facts)
 
     rules_data = ruleset.rules("hvac")
     zones_by_name = {z.nameString(): z for z in reference.getThermalZones()}
@@ -1901,7 +1928,8 @@ def _reference_hvac(model, ruleset, building=None, audit=None, proposed_annual=N
 
     return ReferenceResult(
         model=reference, assignments=assignments, audit=audit,
-        target_limitations=target_limitations)
+        target_limitations=target_limitations,
+        conditioned_blocks=presence)
 
 
 def _replace_copied_purchased_supply(reference, assignment, zones, audit,

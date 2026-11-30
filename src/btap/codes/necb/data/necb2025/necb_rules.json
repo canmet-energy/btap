@@ -8,7 +8,8 @@
  },
  "unmet_cooling": {
   "minimum_allowance_h": 20.0,
-  "note": "2025's 8.4.1.2.(4) allows +10% of the reference or 20 h, whichever is greater."
+  "reference_basis": "thermal_block",
+  "note": "2025's 8.4.1.2.(4) allows +10% of the reference or 20 h, whichever is greater. 2025's 8.4.1.2.(4)(b) compares each cooled block of the proposed with \"the cooling loads for each thermal block of the reference building\": block against block (D-116)."
  },
  "article_coverage": {
   "articles": [
@@ -16,13 +17,13 @@
     "article": "8.4.1.2.",
     "title": "Determination of Compliance",
     "status": "partial",
-    "how": "The pipeline computes the (2) annual-energy verdict against the 8.4.4 EUI target or the 8.4.5 reference building. On the 8.4.5 reference-building path, the (3)/(4)(b) verdicts read each building’s Facility unmet_occupied_hours row; that path does not yet evaluate the zone rows per thermal block, and (4)(b) is vacuous when the proposed building has no mechanical cooling. On the 8.4.4 archetype-EUI path, the (3)/(4)(a) verdicts read the proposed zone rows per thermal block, do not read the Facility union, and scope cooling only to blocks with mechanical cooling. On the reference path, the sentence-(5) capacity auto-iteration raises each failing zone’s Sizing:Zone factors where zone data attributes the Facility failure, secant-targeted from that zone’s own (factor, unmet-hours) history across rounds, with a global SizingParameters fallback when it cannot, and hard-sized-equipment stall detection. On the archetype-EUI path, sentence (5) is NOT applied: iterating the capacities of the user’s own design is a different act from iterating a reference’s and its mechanics are unadjudicated, so a failure is reported NOT COMPLIANT with a warning naming (5).",
+    "how": "The pipeline computes the (2) annual-energy verdict against the 8.4.4 EUI target or the 8.4.5 reference building. On the 8.4.5 reference-building path, the (3)/(4)(b) verdicts read each building’s zone unmet_occupied_hours rows per thermal block, counting only the blocks conditioned for each mode under the D-115 presence facts (D-116): (3) holds each heated block of each building to 100 h, and (4)(b) holds each cooled block of the proposed to the same block of the reference plus +10% or 20 h, whichever is greater. (4)(b) is vacuous when the proposed building has no mechanical cooling or no cooled block. A run without a presence record or without a row for a conditioned block falls back to the Facility rows with a warning. On the 8.4.4 archetype-EUI path, the (3)/(4)(a) verdicts read the proposed zone rows per thermal block, do not read the Facility union, and scope cooling only to blocks with mechanical cooling. On the reference path, the sentence-(5) capacity auto-iteration raises the Sizing:Zone factors of each failing conditioned block, secant-targeted from that zone’s own (factor, unmet-hours) history across rounds, with a global SizingParameters fallback when it cannot, and hard-sized-equipment stall detection. On the archetype-EUI path, sentence (5) is NOT applied: iterating the capacities of the user’s own design is a different act from iterating a reference’s and its mechanics are unadjudicated, so a failure is reported NOT COMPLIANT with a warning naming (5).",
     "code": [
      "src/btap/codes/compliance.py#_evaluate",
      "src/btap/codes/compliance.py#_evaluate_unmet",
      "src/btap/codes/necb/path.py#evaluate_unmet_8_4_4"
     ],
-    "gaps": "On the 8.4.5 reference-building path, sentences (3) and (4)(b) read each building’s Facility row instead of evaluating every thermal block, so a block that exceeds its own limit can pass when the Facility-level comparison passes; sentence (5)’s incremental capacity increase is applied on the 8.4.5 reference path only, while on the 8.4.4 archetype-EUI path it is not applied and the run says so (AHJ-21)."
+    "gaps": "On the 8.4.5 reference-building path, a run without per-thermal-block rows or a presence record is compared on each building’s Facility row, which counts blocks not conditioned for the mode, so a cooled thermal block over its own limit can pass; the run warns when it does; sentence (5)’s incremental capacity increase is applied on the 8.4.5 reference path only, while on the 8.4.4 archetype-EUI path it is not applied and the run says so (AHJ-21)."
    },
    {
     "article": "8.4.1.5.",
