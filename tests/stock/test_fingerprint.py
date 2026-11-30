@@ -164,9 +164,10 @@ class TestTheFingerprint(unittest.TestCase):
 
     def test_a_cold_climate_heat_pump_is_identified_by_its_performance(self):
         """#257: ENERGY STAR Cold Climate (COP >= 1.75 and capacity >= 70% at
-        5 F) is identity, read from the coil's own curves. No catalogue row
-        meets it today (the `ccashp` rows keep 53%), so a flat capacity curve
-        stands in for a real cold-climate unit."""
+        5 F) is identity, read from the coil's own curves. Here a flat
+        capacity curve makes a SINGLE-speed coil meet it, so NEEP's speed test
+        is seen to fail on its own; the `ccashp` rows, which meet both, are
+        tests/modeling/test_ccashp_heating.py."""
         import openstudio
 
         from btap.stock import fingerprint

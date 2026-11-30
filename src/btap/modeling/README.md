@@ -53,6 +53,14 @@ also outside the profile: it is a generic prototype convention rather than a
 code/reference target, and stock recipes can retarget fan pressure through
 the code-neutral efficiency primitive after construction.
 
+The cold-climate heat pump's heating coil (`air_eqpt: 'ccashp'`) is also
+equipment behaviour, not a profile rating: three speeds whose capacities,
+COPs and `CCASHP-HEAT-*` curves are generated into `hvac/data/ccashp_heating.json`
+and `curves.json` by `scripts/derive_ccashp_heating.py` from the median of the
+EPA ENERGY STAR cold-climate, continuously variable, ducted population. The
+source, filter, aggregates and method are in
+`hvac/data/provenance/ccashp_heating.json` (#257).
+
 ## Finding a system
 
 The HVAC catalogue's 124 systems are organised the way a mechanical engineer

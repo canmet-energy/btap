@@ -4,6 +4,9 @@ COPs are the host efficiency pass's job."""
 
 from __future__ import annotations
 
+import json
+from pathlib import Path
+
 import openstudio
 
 from btap.modeling.hvac import performance
@@ -35,6 +38,48 @@ def air_cooling_eqpt(model, type_):
     raise ValueError(f"unknown ECM air cooling equipment '{type_}'")
 
 
+CCASHP_HEATING_PATH = Path(__file__).parent.parent / 'data' / 'ccashp_heating.json'
+
+
+def ccashp_heating_table():
+    """The cold-climate heat pump's heating speed table (#257), generated from
+    market data by scripts/derive_ccashp_heating.py; its provenance is
+    data/provenance/ccashp_heating.json."""
+    return json.loads(CCASHP_HEATING_PATH.read_text(encoding='utf-8'))
+
+
+def ccashp_heating_speeds(model, table):
+    """One speed object per table row, low to high.
+
+    Only the ratios between speeds are data: the coil is autosized at its
+    nominal speed and EnergyPlus scales every other speed by its reference
+    capacity relative to that one. So the scale is the SDK's own reference
+    unit, and every speed keeps that unit's design air flow, because the
+    DOAS fan is constant-volume and the coil sees the same flow at every
+    compressor speed. The SDK's default temperature curves are replaced and
+    removed, not left orphaned in the model."""
+    speeds = []
+    for row in table['speeds']:
+        speed = openstudio.model.CoilHeatingDXVariableSpeedSpeedData(model)
+        if not speeds:
+            reference_capacity = speed.referenceUnitGrossRatedHeatingCapacity()
+            reference_air_flow = speed.referenceUnitRatedAirFlowRate()
+        speed.setReferenceUnitGrossRatedHeatingCapacity(
+            reference_capacity * row['capacity_ratio'])
+        speed.setReferenceUnitRatedAirFlowRate(reference_air_flow)
+        speed.setReferenceUnitGrossRatedHeatingCOP(row['gross_rated_heating_cop'])
+        replaced = (speed.heatingCapacityFunctionofTemperatureCurve(),
+                    speed.energyInputRatioFunctionofTemperatureCurve())
+        speed.setHeatingCapacityFunctionofTemperatureCurve(
+            curves_mod.build(model, row['capacity_curve']))
+        speed.setEnergyInputRatioFunctionofTemperatureCurve(
+            curves_mod.build(model, row['eir_curve']))
+        for curve in replaced:
+            curve.remove()
+        speeds.append(speed)
+    return speeds
+
+
 def air_heating_eqpt(model, type_, hw_loop=None):
     always_on = model.alwaysOnDiscreteSchedule()
     if type_ == 'ashp':
@@ -50,9 +95,12 @@ def air_heating_eqpt(model, type_, hw_loop=None):
     if type_ == 'ccashp':
         coil = openstudio.model.CoilHeatingDXVariableSpeed(model)
         coil.setName('CoilHeatingDXVariableSpeed_CCASHP')
-        coil.addSpeed(openstudio.model.CoilHeatingDXVariableSpeedSpeedData(model))
-        coil.setNominalSpeedLevel(1)
-        coil.setMinimumOutdoorDryBulbTemperatureforCompressorOperation(-25.0)
+        table = ccashp_heating_table()
+        for speed in ccashp_heating_speeds(model, table):
+            coil.addSpeed(speed)
+        coil.setNominalSpeedLevel(table['nominal_speed_level'])
+        coil.setMinimumOutdoorDryBulbTemperatureforCompressorOperation(
+            table['compressor_lockout_c'])
         coil.setDefrostStrategy('ReverseCycle')
         coil.setDefrostControl('OnDemand')
         coil.setDefrostEnergyInputRatioFunctionofTemperatureCurve(
