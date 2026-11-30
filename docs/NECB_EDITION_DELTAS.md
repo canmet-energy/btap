@@ -789,7 +789,7 @@ _No renumbering or value changes — every leaf is identical._
 | Path | Kind | Old → New |
 |---|---|---|
 | `unmet_cooling.minimum_allowance_h` | changed | 0.0 → 20.0 |
-| `unmet_cooling.note` | changed | 2020's 8.4.1.2.(4) wording is +10% of the reference building's unmet cooling hours with no absolute floor, so this edition declares 0.0. → 2025's 8.4.1.2.(4) allows +10% of the reference or 20 h, whichever is greater. |
+| `unmet_cooling.reference_basis` | changed | building → thermal_block |
 
 </details>
 
