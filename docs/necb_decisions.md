@@ -9599,14 +9599,16 @@ sizing).
   file, and a scheduled loop setpoint at the mean ground temperature;
 - the loop and field design flow as fixed values, because autosizing sums
   the borefield and heat-pump flows and doubles the pump;
-- the heating-load `SequentialLoad` dispatch, heat pump first and boiler
-  second, on parallel branches;
 - the cooling heat pump's chilled-water loop;
 - the GHEDesigner search: a bounded rectangular site, an optional single
   retry over expanded caps, `BorefieldDesignNotFoundError`, and campus's
   argument validation and field validation.
 
 **Not carried over:**
+
+- campus's heating-load `SequentialLoad` dispatch, heat pump first and
+  boiler second on parallel branches. It left the heat pump's shortfall
+  unserved; see "Dispatch" below;
 
 - the retrofit control flow: finding an existing boiler loop, converting
   PTACs to fan coils and replacing DX coils. A template builds a new plant
@@ -9654,11 +9656,28 @@ runs it). The conversion:
   TLI = TLO - 11 K heating and TLO + 6 K cooling. That is an approximation
   at part load or off-design flow;
 - both are normalised to 1.0 at the ISO 13256-2 ground-loop water-to-water
-  rating point (heating 40 C load and 0 C source entering, so TLO 51 C;
-  cooling 12 C and 25 C, so TLO 6 C). The rating point is quoted from the
-  standard as known to the author, not fetched;
-- the reference COP is the equation fit's own COP there: 7.5 x Q/P = 2.91
-  heating, 8.0 x Q/P = 4.20 cooling;
+  rating point, so TLO is 51 C heating and 6 C cooling. The cooling point,
+  12 C load and 25 C source entering, is CONFIRMED by the ISO 13256-2:1998
+  preview table
+  (https://webstore.ansi.org/preview-pages/ISO/preview_ISO+13256-2-1998.pdf).
+  The heating point, 40 C load and 0 C source entering, is only
+  CORROBORATED: ClimateMaster's water-to-water catalogue, rated to
+  ASHRAE/AHRI/ISO 13256-2, gives 104 F load and 32 F source. The preview
+  does not show the heating table;
+- the reference COPs are NOT the equation fit's own (7.5 x Q/P = 2.91
+  heating and 8.0 x Q/P = 4.20 cooling there). phylroy (2026-11-30) rated the
+  plant at the ENERGY STAR minimum: Geothermal Heat Pumps Version 3.2,
+  Table 1, "Closed Loop Water-to-Water | EER 16.1 | COP 3.1", effective
+  January 1, 2012, rated per ISO 13256-2 (section 4)
+  (https://www.energystar.gov/sites/default/files/asset/document/Geothermal%20Heat%20Pump%20Version%203.2%20Final%20Specification_1.pdf).
+  Heating COP is 3.1. Cooling COP is EER / 3.412142 = 16.1 / 3.412142 =
+  4.718, because EER is Btu/h of cooling per W of input and 1 W =
+  3.412142 Btu/h. The specification is an EPA document, a work of the US
+  Government and so in the public domain, used as #257 used EPA ENERGY STAR
+  data. `data/provenance/gshp_eir.json` records the source, its hash, the
+  rating points and their evidence, and the script reads it. ISO 13256-2
+  ratings carry the standard's liquid-pump power adjustment. The rating is
+  used as the EnergyPlus reference COP without removing that adjustment;
 - EIR = P/Q is a RATIO of two linear functions, which no biquadratic holds
   exactly, so EIRFT is a least-squares biquadratic, constrained to 1.0 at
   the rating point, over heating TLO 35-65 C x TSI -10-25 C and cooling
@@ -9668,13 +9687,14 @@ runs it). The conversion:
 - EIRFPLR is flat 1.0, because the equation-fit model has no part-load
   penalty, so the derived unit stays the same machine.
 
-Capacity matches the equation fit exactly and COP within the fit (heating
-at 60 C supply: 2.33 vs 2.35 at -1.3 C source, 3.24 vs 3.22 at 55 C and 9 C).
-EnergyPlus's only shipped water-source EIR example,
+Capacity matches the equation fit exactly. The COP keeps the fit's SHAPE,
+scaled to the ENERGY STAR rating: x 3.1 / 2.91 heating and x 4.718 / 4.20
+cooling. EnergyPlus's only shipped water-source EIR example,
 `PlantLoopHeatPump_EIR_WaterSource.idf`, has flat curves at COP 3.5. These
-differ from it by more than 15% at design points: -33% heating COP at
-60 C / -1.3 C, +22% cooling COP at 7 C / 25 C. That example is a
-placeholder, not a rated unit. The difference is reported, not resolved.
+differed from the equation-fit-rated curves by more than 15% at design
+points: -33% heating COP at 60 C / -1.3 C, +22% cooling COP at 7 C / 25 C.
+That example is a placeholder, not a rated unit. The difference was
+reported, not resolved, and the ENERGY STAR rating now sets the level.
 
 **What the normalisation changes.** The equation-fit units autosized their
 reference capacity to the design load, but their curves are 0.63 at the
@@ -9682,8 +9702,7 @@ rating point and about 0.6 at the loop's operating temperatures. So they
 delivered about 60% of their sized capacity: at most 53.8 of 80.8 kW. The
 EIR units deliver their sized capacity near the rating point: up to 80.8 kW.
 The ground extraction follows, and the entering fluid stayed between 4.1 and
-15.7 C, against -1.3 to 14.6 C before. The heat-pump COP over the year
-moved from 3.05 to 3.15.
+15.7 C, against -1.3 to 14.6 C before.
 
 ### One ground loop per call
 
@@ -9788,20 +9807,24 @@ The 8.4.x.13.(2)(g) election (D-52) splits a heat-pump plant's heat between
 heat pump and boiler only for `HeatPumpPlantLoopEIRHeating`, the one heating
 heat pump whose delivered-heat output is verified against the EnergyPlus
 catalogue. The ground-source plants are now that object, so the split
-ENGAGES on `hw-gshp-gas-backup` and `hw-gshp-elec-backup`. Measured on
-`hw-gshp-gas-backup` + `chw-gshp` with `path.prepare_annual`'s run-period
-variables:
+ENGAGES on `hw-gshp-gas-backup` and `hw-gshp-elec-backup`. The series
+boiler is on the same supply side, so the plant is admitted unchanged.
+Measured on `hw-gshp-gas-backup` + `chw-gshp` with `path.prepare_annual`'s
+run-period variables:
 
 - `classify.heating_election_inventory` admits the plant (`hp`: the
   heating heat pump; `aux`: the backup boiler, NaturalGas);
-- `Heat Pump Load Side Heat Transfer Energy` gave 487.1 GJ and
-  `Boiler Heating Energy` 0.057 GJ, the same as the hourly rate variables
-  summed, so the split is 99.99% heat pump;
-- the fan coils' 497 GJ is apportioned by those shares, and
-  `reference_hvac` records the decision "auxiliary heating energy type
-  ELECTED from the proposed run's simulated period ... NaturalGas (0.06 GJ
-  delivered), and the heat pump's 100.0% share exceeds the 33% proviso"
-  (`8.4.4.13.(2)(g)(ii)`, `ruling='D-52'`).
+- as built, the boiler delivered nothing on the fixture: 485.9 GJ from the
+  heat pump and 0 from the boiler, so the split is 100% heat pump;
+- with the heat pump's capacity curve derated to 0.6 so that the boiler
+  works, `Heat Pump Load Side Heat Transfer Energy` gave 483.07 GJ and
+  `Boiler Heating Energy` 2.925 GJ. Those are the same as the hourly rate
+  variables summed, so the split is 99.4% heat pump and 0.6% gas;
+- the fan coils' heat is apportioned by those shares (494.0 GJ heat pump,
+  2.99 GJ gas), and `reference_hvac` records the decision "auxiliary heating
+  energy type ELECTED from the proposed run's simulated period ...
+  NaturalGas (2.99 GJ delivered), and the heat pump's 99.4% share exceeds
+  the 33% proviso" (`8.4.4.13.(2)(g)(ii)`, `ruling='D-52'`).
 
 ### Classification
 
@@ -9824,6 +9847,47 @@ alive; an air-source unit holds no source loop and is left alone. Costing
 prices a water-source EIR heating unit as the ground-source unit
 (`gshp_ground_loop`), not as an air-to-water heat pump.
 
+### Dispatch: the boiler in series, on its own setpoint
+
+This departs from campus. Campus put the heat pump and boiler on parallel
+branches under a heating-load `SequentialLoad` scheme. That scheme hands
+each unit the load up to its NOMINAL capacity, so the boiler got only the
+load above the heat pump's rated capacity. Whenever the heat pump delivered
+less than that, the difference went unserved. On the equation-fit units,
+which delivered about 60% of their sized capacity, that was 509 hours with
+more than 1 kW of unmet hot-water plant demand (7.9 MWh, up to 34.3 kW),
+while an 80.8 kW boiler delivered 3.4 MWh. The normalised EIR curves hid it
+on this fixture, because the heat pump met its rating, but the defect
+remained wherever the ground runs colder than the rating point (capacity
+0.87 at -5 C source).
+
+The plants now use the air-to-water plants' arrangement
+(`plant_loops._air_to_water_heat_pump_hot_water`):
+
+- the heat pump is setpoint-controlled at the loop's outdoor reset on its
+  own outlet;
+- the boiler sits downstream in series, `LeavingSetpointModulated`, on a
+  setpoint `backup_deadband_k` (1 K) below, so it tops up whatever the heat
+  pump actually delivered;
+- the loop outlet carries the reset;
+- `backup_deadband_k` is now an accepted ground-source `hw_controls` key.
+
+The heat pump keeps campus's (and the object's default) `ConstantFlow`
+rather than the air-to-water plant's `VariableSpeedPumping`. With
+`VariableSpeedPumping`, the fixture's field ran down to 0.8 C entering fluid
+and the loop was more than 1 kW short in 432 hours. With `ConstantFlow` it
+ran to 3.8 C and 70 hours. Occupied unmet heating was 79.0 and 78.5 h.
+
+The deadband is by design: while the heat pump is short, the loop may sit
+up to 1 K under its setpoint, which at design flow is about 7.3 kW. The test
+`TestTheBackupBoilerCoversADeratedHeatPump` derates the heating capacity
+curve to 0.6 on the provisional field and asserts that the loop is never
+short by more than 1.5 K worth of flow (about 11 kW):
+
+- series: at most 8.9 kW short, 0 hours over the band, 80.5 h unmet heating;
+- with campus's scheme restored alone: up to 23.0 kW short, 64 hours over
+  the band, 89.0 h unmet heating. The test fails.
+
 ### Measured
 
 `tests/modeling/test_gshp_end_to_end.py`, 2026-11-30:
@@ -9834,34 +9898,25 @@ prices a water-source EIR heating unit as the ground-source unit
 - **Field:** GHEDesigner sized 10 boreholes x 130.9 m at 10 m spacing, with
   57 g-function points, for 80.8 kW heating and 46.1 kW cooling. The
   ground was 8.97 C, from the weather file's 4 m ground-temperature mean.
-- **Annual, EIR units:** no Fatal and 0 Severe. Occupied unmet hours were
-  78.5 h heating and 9.5 h cooling. The heating heat pump delivered
-  135.3 MWh for 43.0 MWh of electricity, and the backup boiler 0.02 MWh.
-  The hot-water loop had no hour with more than 1 kW of unmet plant demand.
-- **Annual, the equation-fit units this replaced:** 103.25 h heating and
-  13.75 h cooling, and 509 hours with more than 1 kW of unmet hot-water
-  plant demand (7.9 MWh, up to 34.3 kW), while the 80.8 kW backup boiler
-  delivered 3.4 MWh.
-
-**The cause of the 103.25 h.** The heat pump delivered about 60% of its
-sized capacity, as above. The boiler did not cover the rest, because the
-`SequentialLoad` heating scheme hands each unit the load up to its
-NOMINAL capacity, so the boiler received only the load above the heat
-pump's 80.8 kW. Restoring the equation fit's 0.626 factor in the EIR heating
-capacity curve alone reproduces it: 193 hours with more than 1 kW of unmet
-plant demand and 93.75 h unmet heating. The end-to-end test fails on that
-mutation. The dispatch weakness remains wherever the source runs colder than
-the rating point (capacity 0.87 at -5 C source). The air-to-water plant met
-the same defect with a series, setpoint-controlled boiler. Changing campus's
-dispatch here is follow-up work, because the loop is no longer short.
+- **Annual, as built:** EIR units at the ENERGY STAR minimum and the boiler
+  in series. No Fatal and 0 Severe. Occupied unmet hours were 78.5 h heating
+  and 9.5 h cooling. The entering fluid ran from 3.8 to 15.7 C. The heating
+  heat pump delivered 135.0 MWh for 40.1 MWh of electricity, a COP of 3.37
+  over the year, and the boiler delivered nothing. The hot-water loop was at
+  most 1.5 kW short, inside the deadband, and more than 1 kW short in 70
+  hours.
+- **Annual, earlier versions of this decision:**
+  - the equation-fit units gave 103.25 h heating and 13.75 h cooling, with
+    509 hours of shortfall over 1 kW;
+  - the first EIR version (equation-fit COPs, campus's dispatch) gave
+    78.5 h and 9.5 h, with no shortfall hour.
 
 **What is left.** Every remaining unmet hour is in the first occupied
 timestep of the morning: the 15.6 to 21 C setback recovery, in all five
-zones (74.75 to 77.5 h each), year-round. A 60 to 60 C reset gave 77.25 h,
-so the supply temperature is not the limit. The reset requirement still
-holds on its own evidence: the default 60 to 45 C gave 193.5 h, against
-78.5 h at 60 to 55 C. The air-to-water plant's pair of runs gave 239 h and
-80.5 h.
+zones, year-round. A 60 to 60 C reset gave 77.25 h, so the supply
+temperature is not the limit. The fan-coil reset requirement still holds on
+its own evidence: the default 60 to 45 C gave 195.0 h, against 78.5 h at
+60 to 55 C. The air-to-water plant's pair of runs gave 239 h and 80.5 h.
 
 ### Sizing verification
 

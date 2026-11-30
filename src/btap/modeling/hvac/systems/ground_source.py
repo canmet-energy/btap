@@ -11,10 +11,13 @@ across, and what did not:
   grout and soil properties; the Kusuda-Achenbach undisturbed ground model and
   a scheduled loop setpoint at the mean ground temperature; one ground loop
   for EVERY heat pump of the plant (campus ``_add_ground_loop`` takes a list);
-  the heat pump LEADING a backup boiler under a heating-load
-  ``SequentialLoad`` scheme on parallel branches (campus ``_configure_dispatch``);
   the chilled-water heat pump under a cooling-load scheme
   (campus ``_add_cooling_loop``).
+- CHANGED, dispatch: campus's heat pump LEADING a backup boiler under a
+  heating-load ``SequentialLoad`` scheme on parallel branches
+  (``_configure_dispatch``) left the shortfall unserved whenever the heat pump
+  delivered less than its nominal capacity; the boiler is in SERIES behind it
+  on its own setpoint instead, as on the air-to-water plants (`hot_water`).
 - NOT CARRIED: the retrofit control flow (finding an existing boiler loop,
   converting PTACs to fan coils, replacing DX coils) — a template builds a NEW
   plant for the terminals `build_system` creates; and the design-day
@@ -29,7 +32,9 @@ across, and what did not:
   water-to-water equation-fit curves btap ships for the hs14 row and their
   cooling companions (``HEATPUMP_WATERTOWATER_HCAPF``/``HPOWERF``/
   ``CCAPF``/``CPOWERF``) by ``scripts/derive_gshp_eir_curves.py``, which
-  states the conversion; so capacity and COP follow the ground loop.
+  states the conversion; so capacity and COP follow the ground loop. The
+  reference COPs are the ENERGY STAR Geothermal v3.2 closed-loop
+  water-to-water minimums (data/provenance/gshp_eir.json).
 
 The ground loop is built once per `build_system` call: each plant builder
 here marks the heat pump it creates as PENDING, and `connect_pending` — run
@@ -73,8 +78,9 @@ GROUT_CONDUCTIVITY_W_MK = 1.47
 HEATING_MIN_SOURCE_TEMP_C = -8.0
 MAX_SOURCE_TEMP_C = 35.0
 #: The derived curves (scripts/derive_gshp_eir_curves.py). Their reference
-#: COPs are the equation-fit units' own COPs at the reference point, read
-#: from curves.json so the two cannot drift.
+#: COPs, the ENERGY STAR Geothermal v3.2 closed-loop water-to-water minimums
+#: at the curves' normalisation point, are read from curves.json so the two
+#: cannot drift.
 HEATING_CURVES = ('GSHP-EIR-HEATING-CAPFT', 'GSHP-EIR-HEATING-EIRFT', 'GSHP-EIR-FPLR')
 COOLING_CURVES = ('GSHP-EIR-COOLING-CAPFT', 'GSHP-EIR-COOLING-EIRFT', 'GSHP-EIR-FPLR')
 #: Campus default undisturbed-ground conductivity.
@@ -147,12 +153,19 @@ def hot_water(model, backup_fuel, reuse=True, exclude=(), controls=None):
     """A low-temperature hot-water loop led by a ground-source water-to-water
     heat pump, with ONE backup boiler on a parallel branch.
 
-    Dispatch is the campus measure's: a heating-load scheme lists the heat
-    pump, then the boiler, under ``SequentialLoad``, so the heat pump takes
-    the load up to its capacity and the boiler the rest. The loop follows the
-    heat-pump plants' low-temperature outdoor reset (60 C at -16 C to 45 C at
-    0 C by default; ``hw_controls`` ``loop_reset_c`` / ``outdoor_reset_c``
-    override it). The heat pump's source side is left for `connect_pending`.
+    Dispatch is the air-to-water plants' (`plant_loops`), NOT campus's: the
+    boiler sits in SERIES downstream of the heat pump, on its own outlet
+    setpoint, so it tops up whatever the heat pump actually delivered.
+    Campus listed both under a heating-load ``SequentialLoad`` scheme, which
+    hands each unit the load up to its NOMINAL capacity: the boiler received
+    only the load above the heat pump's rated capacity, and whenever the
+    heat pump delivered less than that the shortfall went unserved (509
+    hours over 1 kW on the equation-fit units, D-117). The heat pump runs on
+    its outlet setpoint at the loop's low-temperature outdoor reset (60 C at
+    -16 C to 45 C at 0 C by default; ``hw_controls`` ``loop_reset_c`` /
+    ``outdoor_reset_c`` override it) and the boiler holds
+    ``backup_deadband_k`` (1 K) below it, as on the air-to-water plant. The
+    heat pump's source side is left for `connect_pending`.
     """
     if backup_fuel not in plant_loops.HEAT_PUMP_BACKUP_FUELS:
         raise ValueError(f"a heat-pump plant's backup fuel must be one of "
@@ -184,31 +197,43 @@ def hot_water(model, backup_fuel, reuse=True, exclude=(), controls=None):
     openstudio.model.PumpVariableSpeed(model).addToNode(loop.supplyInletNode())
 
     heat_pump = _eir_heat_pump(model, 'heating')
+    # Setpoint control as on the air-to-water plant, but campus's (and the
+    # object's default) ConstantFlow, not the air-to-water plant's
+    # VariableSpeedPumping: on the five-zone fixture VariableSpeedPumping ran
+    # the field down to 0.8 C entering fluid and left the loop more than 1 kW
+    # short in 432 hours (the deadband band), ConstantFlow 3.8 C and 70 hours,
+    # for the same unmet hours (79.0 vs 78.5).
+    if not (heat_pump.setControlType('Setpoint')
+            and heat_pump.setFlowMode('ConstantFlow')):
+        raise RuntimeError(f"'{heat_pump.nameString()}' refused setpoint control")
+    if not loop.addSupplyBranchForComponent(heat_pump):
+        raise RuntimeError(f"could not add '{heat_pump.nameString()}' to '{loop.nameString()}'")
+    hp_outlet = plant_loops._node_after(heat_pump.supplyOutletModelObject(),
+                                        'ground-source heat pump supply outlet')
     boiler = openstudio.model.BoilerHotWater(model)
     boiler.setName('Backup Boiler')
     boiler.setFuelType(backup_fuel)
-    for component in (heat_pump, boiler):
-        if not loop.addSupplyBranchForComponent(component):
-            raise RuntimeError(f"could not add '{component.nameString()}' to '{loop.nameString()}'")
+    boiler.setBoilerFlowMode('LeavingSetpointModulated')
+    if not boiler.addToNode(hp_outlet):
+        raise RuntimeError(f"could not put '{boiler.nameString()}' behind the heat pump")
+    boiler_outlet = plant_loops._node_after(boiler.outletModelObject(), 'backup boiler outlet')
     _pipes(model, loop)
 
-    scheme = openstudio.model.PlantEquipmentOperationHeatingLoad(model)
-    scheme.setName(f'{loop.nameString()} Heat Pump Lead Operation')
-    upper = scheme.loadRangeUpperLimits()[-1]
-    for component in (heat_pump, boiler):
-        if not scheme.addEquipment(upper, component):
-            raise RuntimeError(f"could not add '{component.nameString()}' to the heating scheme")
-    if not loop.setPlantEquipmentOperationHeatingLoad(scheme):
-        raise RuntimeError('could not assign the heating-load operation scheme')
+    deadband = resolved['backup_deadband_k']
 
-    reset = openstudio.model.SetpointManagerOutdoorAirReset(model)
-    reset.setName(f'{loop.nameString()} Reset')
-    reset.setControlVariable('Temperature')
-    reset.setSetpointatOutdoorLowTemperature(loop_cold)
-    reset.setOutdoorLowTemperature(outdoor_cold)
-    reset.setSetpointatOutdoorHighTemperature(loop_mild)
-    reset.setOutdoorHighTemperature(outdoor_mild)
-    reset.addToNode(loop.supplyOutletNode())
+    def reset(node, cold, mild, label):
+        manager = openstudio.model.SetpointManagerOutdoorAirReset(model)
+        manager.setName(f'{loop.nameString()} {label}')
+        manager.setControlVariable('Temperature')
+        manager.setSetpointatOutdoorLowTemperature(cold)
+        manager.setOutdoorLowTemperature(outdoor_cold)
+        manager.setSetpointatOutdoorHighTemperature(mild)
+        manager.setOutdoorHighTemperature(outdoor_mild)
+        manager.addToNode(node)
+
+    reset(hp_outlet, loop_cold, loop_mild, 'Heat Pump Outlet Reset')
+    reset(boiler_outlet, loop_cold - deadband, loop_mild - deadband, 'Backup Boiler Outlet Reset')
+    reset(loop.supplyOutletNode(), loop_cold, loop_mild, 'Reset')
     return loop
 
 

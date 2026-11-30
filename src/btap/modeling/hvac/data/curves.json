@@ -324,7 +324,7 @@
     },
     "GSHP-EIR-HEATING-EIRFT": {
       "type": "biquadratic",
-      "comment": "D-117 ground-source heating EIR f(TLO, TSI), least squares constrained to 1.0 at the reference point over the curve box on a 1 K grid: scripts/derive_gshp_eir_curves.py from HEATPUMP_WATERTOWATER_HCAPF / HEATPUMP_WATERTOWATER_HPOWERF at rated flows, TLI = TLO - 11 K, normalised at the ISO 13256-2 ground-loop rating (TLO 51 C, TSI 0 C)",
+      "comment": "D-117 ground-source heating EIR f(TLO, TSI), least squares constrained to 1.0 at the reference point over the curve box on a 1 K grid: scripts/derive_gshp_eir_curves.py from HEATPUMP_WATERTOWATER_HCAPF / HEATPUMP_WATERTOWATER_HPOWERF at rated flows, TLI = TLO - 11 K, normalised at the ISO 13256-2 ground-loop rating (TLO 51 C, TSI 0 C); reference_cop is the ENERGY STAR Geothermal v3.2 closed-loop water-to-water minimum (data/provenance/gshp_eir.json)",
       "coeff_1_constant": 0.1283809087,
       "coeff_2_x": 0.0116121797,
       "coeff_3_x2": 0.0001074194,
@@ -337,7 +337,8 @@
       "max_y": 25.0,
       "fit_max_relative_error": 0.1272,
       "fit_rms_relative_error": 0.0189,
-      "reference_cop": 2.9073
+      "reference_cop": 3.1,
+      "equation_fit_cop_at_reference": 2.9073
     },
     "GSHP-EIR-COOLING-CAPFT": {
       "type": "biquadratic",
@@ -355,7 +356,7 @@
     },
     "GSHP-EIR-COOLING-EIRFT": {
       "type": "biquadratic",
-      "comment": "D-117 ground-source cooling EIR f(TLO, TSI), least squares constrained to 1.0 at the reference point over the curve box on a 1 K grid: scripts/derive_gshp_eir_curves.py from HEATPUMP_WATERTOWATER_CCAPF / HEATPUMP_WATERTOWATER_CPOWERF at rated flows, TLI = TLO + 6 K, normalised at the ISO 13256-2 ground-loop rating (TLO 6 C, TSI 25 C)",
+      "comment": "D-117 ground-source cooling EIR f(TLO, TSI), least squares constrained to 1.0 at the reference point over the curve box on a 1 K grid: scripts/derive_gshp_eir_curves.py from HEATPUMP_WATERTOWATER_CCAPF / HEATPUMP_WATERTOWATER_CPOWERF at rated flows, TLI = TLO + 6 K, normalised at the ISO 13256-2 ground-loop rating (TLO 6 C, TSI 25 C); reference_cop is the ENERGY STAR Geothermal v3.2 closed-loop water-to-water minimum (data/provenance/gshp_eir.json)",
       "coeff_1_constant": 0.3963670774,
       "coeff_2_x": -0.0051836572,
       "coeff_3_x2": 0.0001598499,
@@ -368,7 +369,8 @@
       "max_y": 35.0,
       "fit_max_relative_error": 0.0277,
       "fit_rms_relative_error": 0.0037,
-      "reference_cop": 4.2017
+      "reference_cop": 4.7184,
+      "equation_fit_cop_at_reference": 4.2017
     },
     "GSHP-EIR-FPLR": {
       "type": "quadratic",

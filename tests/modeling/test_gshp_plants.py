@@ -131,16 +131,29 @@ class TestTheBuild(unittest.TestCase):
         floor = cooling.minimumSupplyWaterTemperatureCurve().get().to_CurveLinear().get()
         self.assertEqual(7.0, floor.coefficient1Constant())
 
-    def test_the_heat_pump_LEADS_the_backup_boiler_by_load(self):
+    def test_the_backup_boiler_is_in_SERIES_behind_the_heat_pump_on_its_own_setpoint(self):
         model = load_fixture()
         _build(model, hw_plant='hw-gshp-gas-backup')
         loop = model.getPlantLoopByName('Ground-Source Heat Pump Hot Water Loop').get()
-        self.assertEqual('SequentialLoad', loop.loadDistributionScheme())
-        scheme = loop.plantEquipmentOperationHeatingLoad().get()
-        names = [e.nameString() for e in scheme.equipment(scheme.loadRangeUpperLimits()[-1])]
-        self.assertEqual(['Ground-Source Heat Pump Heating', 'Backup Boiler'], names)
+        # no heating-load scheme: it handed the boiler only the load above the
+        # heat pump's NOMINAL capacity (D-117)
+        self.assertFalse(loop.plantEquipmentOperationHeatingLoad().is_initialized())
+        heat_pump = model.getHeatPumpPlantLoopEIRHeatings()[0]
+        self.assertEqual('Setpoint', heat_pump.controlType())
         boiler = model.getBoilerHotWaterByName('Backup Boiler').get()
         self.assertEqual('NaturalGas', boiler.fuelType())
+        self.assertEqual('LeavingSetpointModulated', boiler.boilerFlowMode())
+        hp_outlet = heat_pump.supplyOutletModelObject().get()
+        self.assertEqual(boiler.inletModelObject().get().handle(), hp_outlet.handle())
+
+        def low_setpoint(node):
+            (manager,) = node.setpointManagers()
+            return manager.to_SetpointManagerOutdoorAirReset().get() \
+                .setpointatOutdoorLowTemperature()
+        boiler_outlet = boiler.outletModelObject().get().to_Node().get()
+        self.assertEqual(60.0, low_setpoint(hp_outlet.to_Node().get()))
+        self.assertEqual(59.0, low_setpoint(boiler_outlet))
+        self.assertEqual(60.0, low_setpoint(loop.supplyOutletNode()))
 
     def test_the_ground_loop_is_the_campus_glycol_loop_with_a_PROVISIONAL_field(self):
         from btap.modeling.hvac.systems import ground_source
@@ -350,6 +363,15 @@ class TestTheDerivedEIRCurves(unittest.TestCase):
 
     def test_curves_json_holds_exactly_the_derivation(self):
         self.assertEqual(0, self.script.check())
+
+    def test_the_plant_is_rated_at_the_ENERGY_STAR_closed_loop_minimum(self):
+        # ENERGY STAR Geothermal Heat Pumps v3.2, Table 1, closed-loop
+        # water-to-water: EER 16.1, COP 3.1 (data/provenance/gshp_eir.json)
+        rated = self.script.provenance()['reference_cop']
+        self.assertEqual(3.1, rated['heating'])
+        self.assertAlmostEqual(16.1 / 3.412142, rated['cooling'], places=9)
+        self.assertEqual(3.1, self.curves['GSHP-EIR-HEATING-EIRFT']['reference_cop'])
+        self.assertEqual(4.7184, self.curves['GSHP-EIR-COOLING-EIRFT']['reference_cop'])
 
     def test_capacity_reproduces_the_equation_fit_EXACTLY(self):
         s = self.script

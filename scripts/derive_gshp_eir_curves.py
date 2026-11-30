@@ -41,12 +41,17 @@ The conversion, stated so it can be checked:
 3. **Units.** ``T_K / Tref = (T_C + 273.15) / 283.15``, so each equation-fit
    ratio is EXACTLY linear in Celsius: a biquadratic with no square or cross
    terms. Capacity is therefore exact (step 2 aside).
-4. **Normalisation.** EIR curves equal 1.0 at the reference point, where the
-   reference capacity and COP apply. The reference point is the ISO 13256-2
-   ground-loop water-to-water rating: heating 40 C load and 0 C source
-   entering, cooling 12 C load and 25 C source entering, so TLO = 51 C /
-   6 C. CAPFT is divided by Q/Qref there. The reference COP is the
-   equation-fit's own COP at that point: COPref_EF * (Q/Qref) / (P/Pref).
+4. **Normalisation and rating.** EIR curves equal 1.0 at the reference
+   point, where the reference capacity and COP apply. The reference point is
+   the ISO 13256-2 ground-loop water-to-water rating (cooling 12 C load /
+   25 C source entering, confirmed by the standard's preview table; heating
+   40 C / 0 C, corroborated by a manufacturer catalogue rated to it), so
+   TLO = 51 C / 6 C. CAPFT is divided by Q/Qref there. The reference COPs
+   are NOT the equation fit's (2.91 / 4.20 there): they are the ENERGY STAR
+   Geothermal Heat Pumps v3.2 closed-loop water-to-water minimums, rated to
+   ISO 13256-2: COP 3.1 heating, EER 16.1 / 3.412142 = 4.718 cooling. Only
+   the curve SHAPES come from the equation fit. Every number and its source
+   is in ``data/provenance/gshp_eir.json``, which this script reads.
 5. **EIR.** EIR = P/Q = (P/Pref) / (Q/Qref) / COPref_EF, a RATIO of two
    linear functions, which no biquadratic represents exactly. EIRFT is the
    least-squares biquadratic of that ratio, normalised at the reference
@@ -72,22 +77,48 @@ import sys
 from pathlib import Path
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
-CURVES = REPO_ROOT / 'src' / 'btap' / 'modeling' / 'hvac' / 'data' / 'curves.json'
+DATA = REPO_ROOT / 'src' / 'btap' / 'modeling' / 'hvac' / 'data'
+CURVES = DATA / 'curves.json'
+PROVENANCE = DATA / 'provenance' / 'gshp_eir.json'
 
 TREF_K = 283.15
 KELVIN = 273.15
-#: Equation-fit reference COPs (the SDK defaults the templates kept).
+#: Equation-fit reference COPs (the SDK defaults), for the fit's own COP at
+#: the rating point, which the provenance records for comparison only.
 COP_EF = {'heating': 7.5, 'cooling': 8.0}
-#: name prefix, source curves, design load-side dT (K), reference (TLO, TSI)
-#: in C, the fit box ((TLO lo, hi), (TSI lo, hi)).
-MODES = {
+#: Design load-side temperature difference, K: the loops' own.
+DESIGN_DT_K = {'heating': 11.0, 'cooling': 6.0}
+#: name prefix, source curves, the fit box ((TLO lo, hi), (TSI lo, hi)).
+SHAPES = {
     'heating': ('GSHP-EIR-HEATING', 'HEATPUMP_WATERTOWATER_HCAPF',
-                'HEATPUMP_WATERTOWATER_HPOWERF', 11.0, (51.0, 0.0),
-                ((35.0, 65.0), (-10.0, 25.0))),
+                'HEATPUMP_WATERTOWATER_HPOWERF', ((35.0, 65.0), (-10.0, 25.0))),
     'cooling': ('GSHP-EIR-COOLING', 'HEATPUMP_WATERTOWATER_CCAPF',
-                'HEATPUMP_WATERTOWATER_CPOWERF', 6.0, (6.0, 25.0),
-                ((4.0, 15.0), (0.0, 35.0))),
+                'HEATPUMP_WATERTOWATER_CPOWERF', ((4.0, 15.0), (0.0, 35.0))),
 }
+
+
+def provenance():
+    return json.loads(PROVENANCE.read_text(encoding='utf-8'))
+
+
+def _modes():
+    """``{mode: (prefix, cap curve, power curve, dT, (TLO, TSI), box)}``,
+    the rating point and its leaving temperature from the provenance."""
+    points = provenance()['rating_points']
+    out = {}
+    for mode, (prefix, cap, pwr, box) in SHAPES.items():
+        point = points[mode]
+        sign = 1.0 if mode == 'heating' else -1.0
+        tlo = point['load_entering_c'] + sign * DESIGN_DT_K[mode]
+        if tlo != point['tlo_c']:
+            raise ValueError(f'{mode}: provenance tlo_c {point["tlo_c"]} is not load entering '
+                             f'{point["load_entering_c"]} {"+" if sign > 0 else "-"} '
+                             f'{DESIGN_DT_K[mode]} K')
+        out[mode] = (prefix, cap, pwr, DESIGN_DT_K[mode], (tlo, point['source_entering_c']), box)
+    return out
+
+
+MODES = _modes()
 DIGITS = 10
 
 
@@ -160,17 +191,24 @@ def derive_mode(mode, curves):
     source = (f'scripts/derive_gshp_eir_curves.py from {cap_name} / {pow_name} at rated flows, '
               f'TLI = TLO {"-" if shift < 0 else "+"} {dt:g} K, normalised at the ISO 13256-2 '
               f'ground-loop rating (TLO {tlo_r:g} C, TSI {tsi_r:g} C)')
-    cop_ref = COP_EF[mode] * cap_r / pow_r
+    rated = provenance()['reference_cop']
+    if abs(rated['cooling'] - rated['cooling_eer_btu_per_wh'] / rated['btu_per_wh']) > 1e-9:
+        raise ValueError('provenance cooling COP is not its EER / 3.412142')
+    cop_ref = rated[mode]
     return {
         f'{prefix}-CAPFT': spec(capft, f'D-117 ground-source {mode} capacity f(TLO, TSI), EXACT: '
                                        + source),
         f'{prefix}-EIRFT': spec(eirft, f'D-117 ground-source {mode} EIR f(TLO, TSI), least squares '
                                        'constrained to 1.0 at the reference point over the '
-                                       'curve box on a 1 K grid: ' + source, {
+                                       'curve box on a 1 K grid: ' + source + '; reference_cop is '
+                                       'the ENERGY STAR Geothermal v3.2 closed-loop water-to-water '
+                                       'minimum (data/provenance/gshp_eir.json)', {
                                            'fit_max_relative_error': round(max(errors), 4),
                                            'fit_rms_relative_error': round(
                                                (sum(e * e for e in errors) / len(errors)) ** 0.5, 4),
-                                           'reference_cop': round(cop_ref, 4)}),
+                                           'reference_cop': round(cop_ref, 4),
+                                           'equation_fit_cop_at_reference': round(
+                                               COP_EF[mode] * cap_r / pow_r, 4)}),
     }
 
 

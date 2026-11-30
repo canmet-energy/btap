@@ -830,10 +830,11 @@ def heat_pump_controls(supply, controls=None):
 
 
 #: The `hw_controls` keys the ground-source plant reads (D-117). It runs the
-#: low-temperature loop reset and dispatches by LOAD, so the air-to-water
-#: plant's outlet ceiling and backup deadband would build nothing there:
-#: refused, never silently ignored.
-GROUND_SOURCE_CONTROL_KEYS = frozenset({'outdoor_reset_c', 'loop_reset_c'})
+#: low-temperature loop reset with its backup boiler in series on a setpoint
+#: `backup_deadband_k` below the heat pump's, as the air-to-water plant does,
+#: so only the air-to-water outlet ceiling would build nothing there: refused,
+#: never silently ignored.
+GROUND_SOURCE_CONTROL_KEYS = frozenset({'outdoor_reset_c', 'loop_reset_c', 'backup_deadband_k'})
 
 
 def plant_heat_pump_controls(source, supply, controls=None):
@@ -848,7 +849,7 @@ def plant_heat_pump_controls(source, supply, controls=None):
         if unused:
             raise ValueError(
                 f'hw_controls {unused} do not apply to the ground-source plant, which '
-                f'dispatches its heat pump and backup boiler by load; it takes '
+                f'runs the low-temperature loop reset; it takes '
                 f'{sorted(GROUND_SOURCE_CONTROL_KEYS)}')
         return heat_pump_controls('low_temperature', controls)
     return heat_pump_controls(supply, controls)
