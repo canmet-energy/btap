@@ -116,8 +116,10 @@ class TestUmbrellaCoverageDeclarations(unittest.TestCase):
                 row = self.determination_row(code)
                 self.assertEqual(
                     "partial", row["status"],
-                    "the reference path reads the Facility row instead of "
-                    "evaluating each thermal block, so this row must warn")
+                    "the reference path evaluates each thermal block only "
+                    "when the run carries per-block evidence (D-116); "
+                    "without it the Facility row is used, so this row must "
+                    "warn")
                 gaps = row.get("gaps") or ""
                 self.assertRegex(gaps, r"reference-building path")
                 self.assertRegex(gaps, r"Facility")

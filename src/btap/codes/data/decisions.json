@@ -4650,6 +4650,68 @@
           ]
         }
       ]
+    },
+    {
+      "id": "D-116",
+      "title": "Unmet hours are compared per thermal block, over only the blocks conditioned for each mode (8.4.1.2.(3)/(4))",
+      "kind": "runtime",
+      "editions": [
+        "necb2020",
+        "necb2025"
+      ],
+      "summary": "Decided on #281 (Fable's review of PR #280). Since D-115 a block the proposed does not cool has no cooling in the reference either, so it floats and its hours fill the reference's Facility cooling-unmet row: determination-01 went from 10.5 h to 2010 h, which handed a mixed building's cooled blocks about 200 h of allowance. Sentences (3) and (4) are written per thermal block, so the tool now compares each block's own unmet hours, and only over the blocks conditioned for the mode, using the same presence facts D-115 builds the reference from: (3) holds each heated block of each building to 100 h, and (4) holds each cooled block of the proposed to its limit. NECB 2025's (4)(b) compares a block with the same block of the reference (+10% or 20 h); NECB 2020's (4) compares it with the reference building's hours over its cooled blocks, taken as the largest cooled-block total. A run without a presence record or a per-block row for a conditioned block keeps the Facility comparison and warns.",
+      "requirements": [
+        {
+          "id": "unmet_cooling_hours_per_cooled_block",
+          "label": "Unmet cooling hours of each mechanically cooled thermal block of the proposed, against the reference",
+          "decided": "Each block the proposed cools is compared with the reference's cooled-block hours: the same block in NECB 2025, the reference building's cooled blocks in NECB 2020; an uncooled block's hours count on neither side.",
+          "sources": [
+            {
+              "code": "necb",
+              "edition": "2020",
+              "role": "governing",
+              "references": [
+                "8.4.1.2.(4)",
+                "8.4.4.1.(5)"
+              ]
+            },
+            {
+              "code": "necb",
+              "edition": "2025",
+              "role": "governing",
+              "references": [
+                "8.4.1.2.(4)(b)",
+                "8.4.5.1.(5)"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "unmet_heating_hours_per_heated_block",
+          "label": "Unmet heating hours of each heated thermal block, in both buildings",
+          "decided": "Each block the proposed heats is held to 100 unmet heating hours in each building; an unheated block's floating hours are not counted.",
+          "sources": [
+            {
+              "code": "necb",
+              "edition": "2020",
+              "role": "governing",
+              "references": [
+                "8.4.1.2.(3)",
+                "8.4.4.1.(5)"
+              ]
+            },
+            {
+              "code": "necb",
+              "edition": "2025",
+              "role": "governing",
+              "references": [
+                "8.4.1.2.(3)",
+                "8.4.5.1.(5)"
+              ]
+            }
+          ]
+        }
+      ]
     }
   ]
 }

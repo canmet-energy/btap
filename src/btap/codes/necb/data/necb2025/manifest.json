@@ -53,7 +53,7 @@
       "method": "transcribed",
       "source_verification": "manual",
       "note": "The umbrella carries only article_coverage: what the pipeline itself determines. This edition carries the reference building at Subsection 8.4.5 and the Energy Use Intensity path at 8.4.4. The status/how/code fields are the pipeline's self-declaration and have no external source to re-fetch. The 20 h floor under 8.4.1.2.(4)'s cooling unmet-hours allowance moved from a code literal in compliance.py into this file (unmet_cooling.minimum_allowance_h) on 2026-09-08, multi-edition plan Stage 5; the value is unchanged and the source is unchanged.",
-      "result_sha256": "bf40a432c4be7bd17498b539e8c813836933019389f87d1de0860a854522060c"
+      "result_sha256": "97e05b8d2c65fb845ab8b06684f11a0b6dd4f0d6314510550890513e2abf86eb"
     },
     "envelope_rules.json": {
       "source": "mcp:necb:2025",

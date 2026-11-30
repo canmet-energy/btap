@@ -728,6 +728,13 @@ def build_reference(run):
             # keeps the capacity warnings instead of losing them.
             sizing_follows=opts.get("simulate", "none") != "none")
         reference = reference_result.model
+        # D-116: the blocks 8.4.1.2.(3)/(4) count, from the presence facts
+        # the reference was just built from. Held until an annual verdict
+        # needs it, so a sizing-only report does not carry it.
+        state = getattr(run, "state", None)
+        if isinstance(state, dict):
+            state["conditioned_blocks"] = getattr(
+                reference_result, "conditioned_blocks", None)
         _record_inferred_equipment_class(run, reference_result.assignments)
         _record_reference_limitations(
             run, reference_result.target_limitations)
@@ -842,6 +849,9 @@ def _compare_and_iterate(run):
                                                 "reference_annual"),
                                    opts["run_period"],
                                    run.report["reference"], audit=audit)
+        scope = (getattr(run, "state", None) or {}).get("conditioned_blocks")
+        if scope is not None:
+            run.report["conditioned_blocks"] = scope
         # D-90: name any capacity sizing-factor increases cannot reach, for the
         # 8.4.1.2.(5) warnings (recorded only when something is found)
         for label, built in (("proposed", run.proposed), ("reference", run.reference)):
@@ -1607,14 +1617,50 @@ def evaluate(report, ruleset, run_period, audit):
 
 def evaluate_unmet(report, ruleset, audit):
     status = _unmet_status(report, ruleset)
+    _sub = ruleset.article("reference_subsection")
+    per_block = status["basis"] == "thermal_block"
+    if per_block:
+        scope = _conditioned_scope(report)
+        audit.decision(
+            "compliance",
+            "unmet hours counted per thermal block, over only the blocks "
+            "conditioned for each mode: heating hours in heated blocks, "
+            "cooling hours in cooled blocks (presence is identical in both "
+            "buildings)",
+            inputs={"heated_blocks": sorted(scope["heating"]),
+                    "cooled_blocks": sorted(scope["cooling"]),
+                    "cooling_reference_basis":
+                        status["cooling_reference_basis"]},
+            article=f"8.4.1.2.(3)-(4); {_sub}.1.(5)", ruling="D-116")
+    else:
+        # Never silent: the Facility row counts blocks no mode conditions,
+        # so a floating block's hours can widen the cooling allowance.
+        audit.warn(
+            "compliance",
+            "PER-BLOCK UNMET HOURS UNAVAILABLE — sentences (3) and (4) are "
+            "compared on each building's Facility row, which also counts "
+            "blocks not conditioned for that mode; an unconditioned block's "
+            "hours can widen the cooling allowance",
+            inputs={"reasons": status["fallback"]},
+            article="8.4.1.2.(3)-(4)", ruling="D-116")
+
+    heating_inputs = {"proposed_h": status["proposed_heating_h"],
+                      "reference_h": status["reference_heating_h"],
+                      "limit_h": 100}
+    if per_block:
+        heating_inputs.update(
+            basis="worst heated block",
+            failing_blocks={label: failures for label, failures
+                            in status["heating_failures"].items()
+                            if failures} or None)
     audit.decision(
         "compliance",
         "unmet heating hours within 100 h for both buildings"
         if status["heating_ok"] else "unmet heating hours EXCEED 100 h",
-        inputs={"proposed_h": status["proposed_heating_h"],
-                "reference_h": status["reference_heating_h"], "limit_h": 100},
+        inputs=heating_inputs,
         article="8.4.1.2.(3)")
-    if status["cooling_vacuous"]:
+    if status["cooling_vacuous"] and (
+            report["proposed"].get("mechanical_cooling") is False):
         audit.decision(
             "compliance",
             "sentence (4) is vacuous — the proposed building has no "
@@ -1624,6 +1670,29 @@ def evaluate_unmet(report, ruleset, audit):
             inputs={"proposed_h": status["proposed_cooling_h"],
                     "reference_h": status["reference_cooling_h"]},
             article="8.4.1.2.(4)")
+    elif status["cooling_vacuous"]:
+        audit.decision(
+            "compliance",
+            "sentence (4) is vacuous — no thermal block of the proposed "
+            "building is mechanically cooled",
+            inputs={"cooled_blocks": 0}, article="8.4.1.2.(4)",
+            ruling="D-116")
+    elif per_block:
+        audit.decision(
+            "compliance",
+            "unmet cooling hours within the allowance over reference"
+            if status["cooling_ok"]
+            else "unmet cooling hours EXCEED the allowance in "
+                 f"{len(status['cooling_failures'])} cooled block(s)",
+            inputs={"basis": "per cooled block",
+                    "cooling_reference_basis":
+                        status["cooling_reference_basis"],
+                    "proposed_h": status["proposed_cooling_h"],
+                    "reference_h": status["reference_cooling_h"],
+                    "limits_h": {name: ruby_round(limit, 1) for name, limit
+                                 in status["cooling_limits"].items()},
+                    "failing_blocks": status["cooling_failures"] or None},
+            article="8.4.1.2.(4)", ruling="D-116")
     else:
         audit.decision(
             "compliance",
@@ -1916,12 +1985,170 @@ def _minimum_cooling_allowance_h(ruleset):
     return float(ruleset.rules("umbrella")["unmet_cooling"]["minimum_allowance_h"])
 
 
+def _cooling_reference_basis(ruleset):
+    """What 8.4.1.2.(4) compares a proposed cooled block AGAINST (D-116).
+
+    Declared per edition (necb_rules.json `unmet_cooling.reference_basis`),
+    because the two texts differ. NECB 2025 (4)(b) compares with "the
+    cooling loads for each thermal block of the reference building", so a
+    block meets its own counterpart: `thermal_block`. NECB 2020 compares with
+    the hours "that the cooling loads of the reference building are not met",
+    a building count: `building`. A missing key raises rather than defaulting.
+    """
+    basis = ruleset.rules("umbrella")["unmet_cooling"]["reference_basis"]
+    if basis not in ("thermal_block", "building"):
+        raise ValueError(
+            f"{ruleset.id}: unmet_cooling.reference_basis {basis!r} is not "
+            "'thermal_block' or 'building'")
+    return basis
+
+
+def _conditioned_scope(report):
+    """`{'heating': {BLOCK}, 'cooling': {BLOCK}}` from the run's presence
+    record (D-116), upper-cased to match EnergyPlus row names, or None when
+    the run carries none."""
+    scope = report.get("conditioned_blocks")
+    if not isinstance(scope, dict):
+        return None
+    return {mode: {str(name).upper() for name in (scope.get(mode) or ())}
+            for mode in ("heating", "cooling")}
+
+
+def _block_rows(report, label):
+    return {str(name).upper(): (hours or {}) for name, hours in
+            (report[label].get("zone_unmet_occupied_hours") or {}).items()}
+
+
+def _per_block_gaps(scope, p_rows, r_rows):
+    """Why the per-block comparison cannot be made for this run, or `[]`
+    when it can. Every gap returns the run to the Facility rows, disclosed."""
+    if scope is None:
+        return ["the run carries no per-block presence record "
+                "(conditioned_blocks)"]
+    gaps = [f"the {label} building has no per-block unmet-hours rows"
+            for label, rows in (("proposed", p_rows), ("reference", r_rows))
+            if not rows]
+    if gaps:
+        return gaps
+    for mode in ("heating", "cooling"):
+        for label, rows in (("proposed", p_rows), ("reference", r_rows)):
+            missing = sorted(name for name in scope[mode]
+                             if rows.get(name, {}).get(mode) is None)
+            if missing:
+                gaps.append(f"{mode} block(s) with no {label} {mode} "
+                            f"unmet-hours row: {', '.join(missing)}")
+    return gaps
+
+
+def _cooling_limits(ruleset, cooled, r_rows):
+    """`({BLOCK: limit_h}, reference_h)` for every cooled block: the most
+    unmet cooling hours 8.4.1.2.(4) allows that block of the proposed.
+
+    The allowance is +10% of the reference hours or this edition's declared
+    floor, whichever is greater. On the `thermal_block` basis the reference
+    hours are the same block's. On the `building` basis they are the
+    reference building's over its COOLED blocks only, taken as the most any
+    one of them logs: the SystemSummary gives per-block totals and not their
+    union, and the largest total is a lower bound on the union, so it errs
+    toward the smaller allowance. `reference_h` is the largest cooled-block
+    count either way.
+    """
+    floor = _minimum_cooling_allowance_h(ruleset)
+    cooled = sorted(cooled)
+    if not cooled:
+        return {}, None
+    reference_h = max(float(r_rows[name]["cooling"]) for name in cooled)
+    if _cooling_reference_basis(ruleset) == "building":
+        limit = reference_h + max(reference_h * 0.10, floor)
+        return {name: limit for name in cooled}, reference_h
+    limits = {}
+    for name in cooled:
+        ref_h = float(r_rows[name]["cooling"])
+        limits[name] = ref_h + max(ref_h * 0.10, floor)
+    return limits, reference_h
+
+
 def _unmet_status(report, ruleset):
     """The (3)/(4) arithmetic without audit side effects — shared by the
     formal verdicts and the capacity-iteration loop.
+
+    D-116: both sentences are written per thermal block, and each counts only
+    the blocks conditioned for its mode. Since D-115 a block the proposed does
+    not cool has no cooling in the reference either, so it floats and its
+    hours fill the reference's Facility cooling row:
+    `determination-01-baseboard-gas-necb2025` went from 10.5 h to 2010 h, and
+    a mixed building's cooled blocks gained some 200 h of allowance (#281).
+    So (3) is each HEATED block of each building against 100 h, and (4) is
+    each COOLED block of the proposed against its limit (`_cooling_limits`).
+
+    When a run cannot support that — no presence record, or no per-block row
+    for a conditioned block — the status keeps the Facility comparison and
+    says why in `fallback`, which `evaluate_unmet` discloses as a warning.
+
     (4): the allowance is +10% of the reference, or this edition's declared
     minimum (necb_rules.json `unmet_cooling.minimum_allowance_h`: 2020 has no
     floor, 2025's 8.4.5 path allows 20 h), whichever is greater."""
+    scope = _conditioned_scope(report)
+    p_rows = _block_rows(report, "proposed")
+    r_rows = _block_rows(report, "reference")
+    gaps = _per_block_gaps(scope, p_rows, r_rows)
+    if gaps:
+        status = _facility_unmet_status(report, ruleset)
+        status.update(basis="facility", fallback=gaps)
+        return status
+
+    def worst(rows, mode):
+        return max((float(rows[name][mode]) for name in scope[mode]),
+                   default=0.0)
+
+    heating_failures = {
+        label: {name: float(rows[name]["heating"])
+                for name in sorted(scope["heating"])
+                if float(rows[name]["heating"]) > HEATING_UNMET_LIMIT_H}
+        for label, rows in (("proposed", p_rows), ("reference", r_rows))}
+    proposed_heating_ok = not heating_failures["proposed"]
+    reference_heating_ok = not heating_failures["reference"]
+
+    # Vacuous where the sentence reaches no block: the proposed has no
+    # mechanical cooling, or no thermal block of it is cooled.
+    cooling_vacuous = (report["proposed"].get("mechanical_cooling") is False
+                       or not scope["cooling"])
+    limits, reference_cooling_h = ({}, None) if cooling_vacuous else (
+        _cooling_limits(ruleset, scope["cooling"], r_rows))
+    cooling_failures = {
+        name: {"proposed_h": float(p_rows[name]["cooling"]),
+               "limit_h": ruby_round(limit, 2)}
+        for name, limit in sorted(limits.items())
+        if float(p_rows[name]["cooling"]) > limit}
+    cooling_ok = cooling_vacuous or not cooling_failures
+
+    return {"basis": "thermal_block", "fallback": [],
+            "cooling_reference_basis": _cooling_reference_basis(ruleset),
+            "heated_blocks": len(scope["heating"]),
+            "cooled_blocks": len(scope["cooling"]),
+            "proposed_heating_h": worst(p_rows, "heating"),
+            "reference_heating_h": worst(r_rows, "heating"),
+            "proposed_cooling_h": (None if cooling_vacuous
+                                   else worst(p_rows, "cooling")),
+            "reference_cooling_h": reference_cooling_h,
+            "heating_failures": heating_failures,
+            "cooling_failures": cooling_failures,
+            "cooling_limits": limits,
+            "allowance": max(float(reference_cooling_h or 0.0) * 0.10,
+                             _minimum_cooling_allowance_h(ruleset)),
+            "indeterminate": False,
+            "proposed_heating_ok": proposed_heating_ok,
+            "reference_heating_ok": reference_heating_ok,
+            "heating_ok": proposed_heating_ok and reference_heating_ok,
+            "cooling_ok": cooling_ok, "cooling_vacuous": cooling_vacuous,
+            "all_ok": (proposed_heating_ok and reference_heating_ok
+                       and cooling_ok)}
+
+
+def _facility_unmet_status(report, ruleset):
+    """The pre-D-116 comparison on each building's FACILITY row, kept for a
+    run with no per-block evidence. It counts blocks not conditioned for the
+    mode, which is why `evaluate_unmet` warns whenever it is used."""
     def dig(section, key):
         return (report[section].get("unmet_occupied_hours") or {}).get(key)
 
@@ -2748,20 +2975,35 @@ def _failing_zone_targets(label, report, bump, ruleset):
     if not zones:
         return {}
 
+    # D-116: where the verdict counts only conditioned blocks, so does the
+    # blame. A floating block's hours are not a capacity shortfall, and
+    # raising its sizing factor sizes equipment it does not have.
+    status = _unmet_status(report, ruleset)
+    scope = (_conditioned_scope(report)
+             if status["basis"] == "thermal_block" else None)
+    limits = status.get("cooling_limits") or {}
     ref_zones = report["reference"].get("zone_unmet_occupied_hours") or {}
     targets = {}
     for zone, hours in zones.items():
-        if bump["heating"] and float(hours.get("heating") or 0.0) > HEATING_UNMET_LIMIT_H:
+        block = str(zone).upper()
+        heated = scope is None or block in scope["heating"]
+        if (bump["heating"] and heated
+                and float(hours.get("heating") or 0.0) > HEATING_UNMET_LIMIT_H):
             targets.setdefault(zone, {})["heating"] = (
                 HEATING_UNMET_LIMIT_H * SECANT_TARGET_FRACTION)
         if not bump["cooling"]:
             continue
-
-        ref_h = float((ref_zones.get(zone) or {}).get("cooling") or 0.0)
-        allowance = max(ref_h * 0.10, _minimum_cooling_allowance_h(ruleset))
-        if float(hours.get("cooling") or 0.0) > ref_h + allowance:
+        if scope is not None:
+            if block not in limits:
+                continue
+            limit = limits[block]
+        else:
+            ref_h = float((ref_zones.get(zone) or {}).get("cooling") or 0.0)
+            limit = ref_h + max(ref_h * 0.10,
+                                _minimum_cooling_allowance_h(ruleset))
+        if float(hours.get("cooling") or 0.0) > limit:
             targets.setdefault(zone, {})["cooling"] = (
-                (ref_h + allowance) * SECANT_TARGET_FRACTION)
+                limit * SECANT_TARGET_FRACTION)
     return targets
 
 

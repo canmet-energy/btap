@@ -1,0 +1,316 @@
+"""D-116: 8.4.1.2.(3)/(4) per thermal block, over only the blocks
+conditioned for each mode (#281).
+
+Since D-115 a block the proposed does not cool has no cooling in the
+reference either. It floats, and its hours fill the reference's Facility
+cooling row (determination-01: 10.5 h to 2010 h), so a cooled block could
+exceed its own limit while the Facility comparison passed. These tests build
+the report sections directly, as `_run_annual` fills them, and go through the
+verdict's own call sites: `_unmet_status`, `evaluate_unmet`, and
+`_compare_and_iterate`, which copies the presence record into the report.
+"""
+
+import types
+import unittest
+from unittest import mock
+
+from tests.support import needs_sdk
+
+CODES = ("necb2020", "necb2025")
+BLOCKS = ("THERMAL ZONE 1", "THERMAL ZONE 2", "THERMAL ZONE 3",
+          "THERMAL ZONE 4", "THERMAL ZONE 5")
+
+
+def _ruleset(code):
+    from btap.codes import resolve
+    return resolve(code)
+
+
+def _report(proposed_rows, reference_rows, *, heating, cooling,
+            proposed_facility, reference_facility, scope=True):
+    report = {
+        "proposed": {"mechanical_cooling": True,
+                     "unmet_occupied_hours": proposed_facility,
+                     "zone_unmet_occupied_hours": proposed_rows},
+        "reference": {"unmet_occupied_hours": reference_facility,
+                      "zone_unmet_occupied_hours": reference_rows},
+        "capacity_iterations": [],
+    }
+    if scope:
+        report["conditioned_blocks"] = {"heating": list(heating),
+                                        "cooling": list(cooling)}
+    return report
+
+
+def mixed_report(scope=True):
+    """One cooled block over its limit; four uncooled blocks floating.
+
+    Block 1 is cooled and logs 60 h against its reference's 10 h. That is
+    over 2025's limit (10 + 20 = 30 h) and 2020's (the reference building's
+    cooled-block hours, 10 h, +10% = 11 h). Blocks 2-5 are heated only: in
+    both buildings they float in cooling, ~2000 h each. The Facility rows are
+    a union over all five, so the old comparison was 2005 h against
+    2010 h x 1.1, a PASS.
+    """
+    proposed = {"THERMAL ZONE 1": {"heating": 0.0, "cooling": 60.0}}
+    reference = {"THERMAL ZONE 1": {"heating": 0.0, "cooling": 10.0}}
+    for i, name in enumerate(BLOCKS[1:]):
+        proposed[name] = {"heating": 1.0, "cooling": 1900.0 + i}
+        reference[name] = {"heating": 0.0, "cooling": 1950.0 + i}
+    return _report(proposed, reference, heating=BLOCKS, cooling=BLOCKS[:1],
+                   proposed_facility={"heating": 1.0, "cooling": 2005.0},
+                   reference_facility={"heating": 0.0, "cooling": 2010.0},
+                   scope=scope)
+
+
+def all_cooled_report():
+    """The control: every block heated and cooled, every block inside its
+    limit in both editions, and the Facility comparison passes too."""
+    proposed = {name: {"heating": 2.0, "cooling": 5.0} for name in BLOCKS}
+    reference = {name: {"heating": 0.0, "cooling": 6.0} for name in BLOCKS}
+    return _report(proposed, reference, heating=BLOCKS, cooling=BLOCKS,
+                   proposed_facility={"heating": 2.0, "cooling": 9.0},
+                   reference_facility={"heating": 0.0, "cooling": 12.0})
+
+
+def unheated_report(heated_block_h=10.0):
+    """Heating, the symmetric case: block 5 is unheated, so in the reference
+    it floats and logs 500 heating hours; the heated blocks log
+    `heated_block_h`."""
+    proposed = {name: {"heating": heated_block_h, "cooling": 0.0}
+                for name in BLOCKS[:4]}
+    proposed["THERMAL ZONE 5"] = {"heating": 480.0, "cooling": 0.0}
+    reference = {name: {"heating": 0.0, "cooling": 0.0} for name in BLOCKS[:4]}
+    reference["THERMAL ZONE 5"] = {"heating": 500.0, "cooling": 0.0}
+    return _report(proposed, reference, heating=BLOCKS[:4], cooling=BLOCKS,
+                   proposed_facility={"heating": 480.0, "cooling": 0.0},
+                   reference_facility={"heating": 500.0, "cooling": 0.0})
+
+
+class TestAMixedBuildingFailsOnItsCooledBlock(unittest.TestCase):
+
+    def test_the_facility_comparison_would_pass(self):
+        """The defect, stated: the old comparison passes this building."""
+        from btap.codes.necb import path
+        for code in CODES:
+            with self.subTest(code=code):
+                old = path._facility_unmet_status(mixed_report(), _ruleset(code))
+                self.assertTrue(old["cooling_ok"])
+
+    def test_the_cooled_block_fails_per_block(self):
+        from btap.codes.necb import path
+        for code in CODES:
+            with self.subTest(code=code):
+                status = path._unmet_status(mixed_report(), _ruleset(code))
+                self.assertEqual("thermal_block", status["basis"])
+                self.assertFalse(status["cooling_ok"])
+                self.assertFalse(status["all_ok"])
+                self.assertEqual(["THERMAL ZONE 1"],
+                                 sorted(status["cooling_failures"]))
+
+    def test_each_edition_uses_its_own_reference_basis(self):
+        from btap.codes.necb import path
+        limits = {code: path._unmet_status(mixed_report(), _ruleset(code))
+                  ["cooling_limits"]["THERMAL ZONE 1"] for code in CODES}
+        # 2020: the reference building's cooled-block hours, 10 h, +10%.
+        self.assertAlmostEqual(11.0, limits["necb2020"], places=6)
+        # 2025: the same block of the reference, +20 h (greater than 10%).
+        self.assertAlmostEqual(30.0, limits["necb2025"], places=6)
+
+    def test_the_verdict_says_so_and_cites_D_116(self):
+        from btap.audit import AuditLog
+        from btap.codes.necb import path
+        for code in CODES:
+            with self.subTest(code=code):
+                audit = AuditLog()
+                self.assertFalse(
+                    path.evaluate_unmet(mixed_report(), _ruleset(code), audit))
+                cooling = [e for e in audit.entries
+                           if e.get("article") == "8.4.1.2.(4)"]
+                self.assertEqual(1, len(cooling))
+                self.assertIn("EXCEED", cooling[0]["action"])
+                self.assertEqual("D-116", cooling[0]["ruling"])
+                self.assertEqual(
+                    ["THERMAL ZONE 1"],
+                    sorted(cooling[0]["inputs"]["failing_blocks"]))
+
+
+class TestTheAllCooledControlIsUnchanged(unittest.TestCase):
+
+    def test_same_verdict_as_the_facility_comparison(self):
+        from btap.codes.necb import path
+        for code in CODES:
+            with self.subTest(code=code):
+                report = all_cooled_report()
+                new = path._unmet_status(report, _ruleset(code))
+                old = path._facility_unmet_status(report, _ruleset(code))
+                self.assertEqual("thermal_block", new["basis"])
+                self.assertTrue(new["all_ok"])
+                self.assertEqual(old["all_ok"], new["all_ok"])
+
+
+class TestHeatingCountsOnlyHeatedBlocks(unittest.TestCase):
+
+    def test_an_unheated_floating_block_does_not_fail_sentence_3(self):
+        from btap.codes.necb import path
+        for code in CODES:
+            with self.subTest(code=code):
+                report = unheated_report()
+                self.assertFalse(
+                    path._facility_unmet_status(report, _ruleset(code))
+                    ["heating_ok"], "the Facility row counted the floater")
+                status = path._unmet_status(report, _ruleset(code))
+                self.assertTrue(status["heating_ok"])
+                self.assertTrue(status["all_ok"])
+
+    def test_a_heated_block_over_100_h_still_fails(self):
+        from btap.codes.necb import path
+        for code in CODES:
+            with self.subTest(code=code):
+                status = path._unmet_status(unheated_report(150.0),
+                                            _ruleset(code))
+                self.assertFalse(status["heating_ok"])
+                self.assertEqual(
+                    sorted(BLOCKS[:4]),
+                    sorted(status["heating_failures"]["proposed"]))
+
+    def test_sentence_5_never_blames_a_block_not_conditioned_for_the_mode(self):
+        from btap.codes.necb import path
+        for code in CODES:
+            with self.subTest(code=code):
+                report = unheated_report(150.0)
+                targets = path._failing_zone_targets(
+                    "proposed", report, {"heating": True, "cooling": False},
+                    _ruleset(code))
+                self.assertNotIn("THERMAL ZONE 5", targets)
+                self.assertEqual(sorted(BLOCKS[:4]), sorted(targets))
+
+    def test_sentence_5_targets_the_cooled_block_at_its_own_limit(self):
+        from btap.codes.necb import path
+        for code in CODES:
+            with self.subTest(code=code):
+                status = path._unmet_status(mixed_report(), _ruleset(code))
+                targets = path._failing_zone_targets(
+                    "proposed", mixed_report(),
+                    {"heating": False, "cooling": True}, _ruleset(code))
+                self.assertEqual(["THERMAL ZONE 1"], sorted(targets))
+                self.assertAlmostEqual(
+                    status["cooling_limits"]["THERMAL ZONE 1"]
+                    * path.SECANT_TARGET_FRACTION,
+                    targets["THERMAL ZONE 1"]["cooling"], places=6)
+
+
+class TestMissingEvidenceIsDisclosedNeverSilent(unittest.TestCase):
+
+    def fallback(self, report, code="necb2025"):
+        from btap.audit import AuditLog
+        from btap.codes.necb import path
+        audit = AuditLog()
+        path.evaluate_unmet(report, _ruleset(code), audit)
+        warnings = [e for e in audit.entries if e["level"] == "warning"
+                    and "PER-BLOCK UNMET HOURS UNAVAILABLE" in e["action"]]
+        return path._unmet_status(report, _ruleset(code)), warnings
+
+    def test_no_presence_record_keeps_the_facility_comparison_and_warns(self):
+        status, warnings = self.fallback(mixed_report(scope=False))
+        self.assertEqual("facility", status["basis"])
+        self.assertTrue(status["cooling_ok"], "today's behaviour is kept")
+        self.assertEqual(1, len(warnings))
+        self.assertEqual("D-116", warnings[0]["ruling"])
+        self.assertIn("conditioned_blocks", warnings[0]["inputs"]["reasons"][0])
+
+    def test_no_zone_rows_warns(self):
+        report = mixed_report()
+        report["reference"]["zone_unmet_occupied_hours"] = {}
+        status, warnings = self.fallback(report)
+        self.assertEqual("facility", status["basis"])
+        self.assertEqual(1, len(warnings))
+
+    def test_a_conditioned_block_without_a_row_warns_and_names_it(self):
+        report = mixed_report()
+        del report["proposed"]["zone_unmet_occupied_hours"]["THERMAL ZONE 1"]
+        status, warnings = self.fallback(report)
+        self.assertEqual("facility", status["basis"])
+        self.assertTrue(any("THERMAL ZONE 1" in reason
+                            for reason in warnings[0]["inputs"]["reasons"]))
+
+    def test_the_per_block_run_does_not_warn(self):
+        _status, warnings = self.fallback(mixed_report())
+        self.assertEqual([], warnings)
+
+
+class TestTheAnnualPhaseCarriesThePresenceRecord(unittest.TestCase):
+    """The call site: `_compare_and_iterate` must hand the record the
+    reference was built from to the verdict. Without it the run falls back to
+    the Facility rows and this mixed building PASSES."""
+
+    def run_annual(self, code):
+        from btap.audit import AuditLog
+        from btap.codes import compliance
+        from btap.codes.necb import path
+
+        source = mixed_report(scope=False)
+        scope = {"heating": list(BLOCKS), "cooling": list(BLOCKS[:1])}
+        run = types.SimpleNamespace(
+            opts={"simulate": "annual", "run_dir": "unused",
+                  "run_period": None, "max_capacity_iterations": 0,
+                  "capacity_step": 1.25},
+            audit=AuditLog(), ruleset=_ruleset(code),
+            proposed=None, reference=None,
+            report={"proposed": source["proposed"], "reference": {}},
+            state={"conditioned_blocks": scope}, compliant=None)
+
+        def fake_annual(model, dir, run_period, section, audit=None):
+            section.update(source["reference"])
+            section["total_site_kwh"] = 100.0
+        run.report["proposed"]["total_site_kwh"] = 90.0
+        with mock.patch.object(compliance, "_run_annual", fake_annual), \
+                mock.patch.object(path, "_hard_sized_capacities",
+                                  return_value=[]), \
+                mock.patch.object(path, "_resolve_ahj_conditions"), \
+                mock.patch.object(path.tiers, "energy_tier",
+                                  return_value={}):
+            path._compare_and_iterate(run)
+        return run
+
+    def test_the_mixed_building_is_not_compliant(self):
+        for code in CODES:
+            with self.subTest(code=code):
+                run = self.run_annual(code)
+                self.assertEqual(["THERMAL ZONE 1"],
+                                 run.report["conditioned_blocks"]["cooling"])
+                self.assertFalse(run.compliant)
+
+
+@needs_sdk
+class TestPresenceComesFromTheReferenceBuild(unittest.TestCase):
+    """`ReferenceResult.conditioned_blocks` is read from the same presence
+    facts D-115 strips the reference with."""
+
+    def test_a_mixed_proposed(self):
+        import btap.modeling as modeling
+        from btap.audit import AuditLog
+        from btap.codes.necb import hvac
+        from tests.necb.hvac_helpers import load_fixture, sorted_zones
+
+        for code in CODES:
+            with self.subTest(code=code):
+                model = load_fixture()
+                zones = sorted_zones(model)
+                modeling.build_system(model, "psz-gas-hwbb-gasboiler", zones[:1])
+                modeling.build_system(model, "bb-hwbb-gasboiler", zones[1:])
+                names = [z.nameString() for z in zones]
+                building = {"storeys": 2,
+                            "zone_types": {n: "office" for n in names},
+                            "winter_design_temp_c": -20}
+                result = hvac.reference_hvac(model, code=code,
+                                             building=building,
+                                             audit=AuditLog())
+                self.assertEqual(sorted(names),
+                                 result.conditioned_blocks["heating"])
+                self.assertEqual([names[0]],
+                                 result.conditioned_blocks["cooling"])
+
+
+if __name__ == "__main__":
+    unittest.main()

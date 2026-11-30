@@ -71,6 +71,7 @@ MIGRATED_IDS = (
 )
 NATIVE_STRUCTURED_IDS = (
     "D-104", "D-105", "D-106", "D-107", "D-108", "D-110", "D-111", "D-114", "D-115",
+    "D-116",
 )
 STRUCTURED_IDS = MIGRATED_IDS + NATIVE_STRUCTURED_IDS
 #: Phase D decisions moved from `unverified` to the structured form; the other
@@ -167,6 +168,7 @@ STRUCTURED_RUNTIME_SHA256 = {
     "D-111": "3549112359121d9db0a25dd715e3d762224309e762cc12db17228f308e08ca3c",
     "D-114": "227282decc2329f38422cf09dfe98464e3e095a306b96a8cf59e3e2552936845",
     "D-115": "8fd9524aded240ef176d1cba9f21fe0fc59fdaa656a89727476095911d486a6f",
+    "D-116": "2e83f05fd5799deeec2ab0eb000d70b9c220fd548de3ae0b9efe5b08ab529b20",
 }
 #: Each structured decision's requirement keys in AUTHORED order, as the
 #: sources record them. Phase C's 23 had them in legacy front matter; Phase
@@ -357,6 +359,10 @@ STRUCTURED_KEYS = {
         "purchased_energy_in_copied_block",
     ),
     "D-115": ("reference_heating_cooling_presence",),
+    "D-116": (
+        "unmet_cooling_hours_per_cooled_block",
+        "unmet_heating_hours_per_heated_block",
+    ),
 }
 #: Each structured requirement as the sources record it: its label, then its
 #: NECB 2020 and NECB 2025 citations in authored order. A requirement the
@@ -368,6 +374,16 @@ STRUCTURED_KEYS = {
 #: provision grammar would otherwise refuse as an alias. A key shared by
 #: several decisions appears once: it is one requirement.
 STRUCTURED_REQUIREMENTS = {
+    "unmet_heating_hours_per_heated_block": (
+        "Unmet heating hours of each heated thermal block, in both buildings",
+        ("8.4.1.2.(3)", "8.4.4.1.(5)"),
+        ("8.4.1.2.(3)", "8.4.5.1.(5)"),
+    ),
+    "unmet_cooling_hours_per_cooled_block": (
+        "Unmet cooling hours of each mechanically cooled thermal block of the proposed, against the reference",
+        ("8.4.1.2.(4)", "8.4.4.1.(5)"),
+        ("8.4.1.2.(4)(b)", "8.4.5.1.(5)"),
+    ),
     "reference_heating_cooling_presence": (
         "Presence or absence of heating and cooling in each reference thermal block",
         ("8.4.4.1.(5)",),
@@ -1728,10 +1744,12 @@ class TestTheCommittedProvisionView(unittest.TestCase):
     #: structured: two requirements, each governing both editions.
     #: D-115 (8.4.x.1.(5) presence, every reference system) adds one
     #: requirement governing both editions.
-    STRUCTURED, ESTABLISHED, HELD, INCLUDED, OMITTED = 74, 0, 3, 77, 38
-    SOURCE_ROWS = 252
-    GOVERNING_ROWS = 251
-    REQUIREMENTS = 134
+    #: D-116 (8.4.1.2.(3)/(4) per conditioned block) adds two, each governing
+    #: both editions.
+    STRUCTURED, ESTABLISHED, HELD, INCLUDED, OMITTED = 75, 0, 3, 78, 38
+    SOURCE_ROWS = 256
+    GOVERNING_ROWS = 255
+    REQUIREMENTS = 136
 
     @classmethod
     def setUpClass(cls):
