@@ -100,7 +100,7 @@ STATUS = REPO_ROOT / "tests" / "fixtures" / "plant_pair_sizing_status.json"
 DEFAULT_STATE = (pathlib.Path.home() / ".cache" / "btap" / "plant_pair_sweep"
                  / "state.json")
 
-SCHEMA_VERSION = 1
+SCHEMA_VERSION = 2
 STATUSES = ("ok", "refused", "build_error", "simulation_error", "remote_error")
 ENERGYPLUS_STATUSES = ("ok", "simulation_error")
 MODE = SWEEP.SIZING_MODE
@@ -181,11 +181,16 @@ def verified_payload(status):
                     "tests/fixtures/plant_pair_sizing_status.json; never hand-edit. "
                     "The supported non-row topology x plant pairs that sized clean. "
                     "Ignored at runtime when catalogue_sha256 or plants_sha256 no "
-                    "longer matches the shipped systems.json or plants.json."),
+                    "longer matches the shipped systems.json or plants.json, or "
+                    "runtime_basis_sha256 no longer matches the installed builder "
+                    "sources and OpenStudio SDK."),
         "verdict_generated_utc": produced["generated_utc"],
         "verdict_source_revision": produced["source_revision"],
         "catalogue_sha256": produced["catalogue_sha256"],
         "plants_sha256": produced["plants_sha256"],
+        # Recorded IN the verdict when it was sealed (#282 item 7), so the
+        # list carries the basis the pairs were sized on, never the tree's.
+        "runtime_basis_sha256": produced["runtime_basis_sha256"],
         "pairs": sorted(r["id"] for r in status["pairs"] if r["status"] == "ok"),
     }
 
@@ -607,6 +612,12 @@ def _git(*args):
                           capture_output=True, text=True, timeout=120).stdout
 
 
+def _runtime_basis(sdk):
+    from btap.modeling.hvac import sizing_verified
+
+    return sizing_verified.runtime_basis_digest(REPO_ROOT / "src" / "btap", sdk)
+
+
 def producer_identity(remote, withheld):
     try:
         import openstudio
@@ -627,6 +638,11 @@ def producer_identity(remote, withheld):
         "epw": SWEEP.EPW.name,
         "ddy": SWEEP.DDY.name,
         **input_digests(),
+        # What the INSTALLED package can recompute of the build's basis
+        # (#282 item 7); the shipped list carries it, and the runtime ignores
+        # the list when it no longer matches. A subset of sources_sha256's
+        # files, so it is the sealed one whenever sources_sha256 is.
+        "runtime_basis_sha256": _runtime_basis(sdk),
         "withheld_skipped": len(withheld),
         "withheld_reason": ("withheld outcomes await adjudication (#267); "
                             "they are not sized until they are supported"),

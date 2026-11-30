@@ -14,10 +14,19 @@ The list records the digests of the catalogue (systems.json) and the plant
 templates (plants.json) the verdict was sealed against. When either file no
 longer matches, the pairs it names are no longer the pairs that were sized,
 so the list is IGNORED and every non-row combination is disclosed again: a
-stale list never silently suppresses the warning. Builder SOURCE changes are
-not checked here — the installed package cannot recompute the verdict's
-source digest — and are the verdict test's job (a StaleVerdictWarning in
-every lane).
+stale list never silently suppresses the warning.
+
+It also records `runtime_basis_sha256` (#282 item 7): a digest of what BUILDS
+a pair that the installed package can recompute — every module and shipped
+data file of `btap/modeling/hvac` (minus this list) and the private
+top-level helpers (`btap/_*.py`), by package-relative path and content, plus
+the OpenStudio SDK's version string. A builder edit or an SDK upgrade moves
+it, and the list is ignored as above. It is narrower than the verdict's own
+`sources_sha256` (which also covers the audit and simulation trees and the
+sweep scripts, none of them installed as such); the verdict test still
+guards that wider set in every lane with a StaleVerdictWarning. The export
+refuses a stale verdict, so the basis it records is the one the verdict was
+sealed on.
 """
 
 from __future__ import annotations
@@ -27,8 +36,14 @@ import json
 from pathlib import Path
 
 VERIFIED_PATH = Path(__file__).parent / 'data' / 'sizing_verified_pairs.json'
+#: The package root, `btap/`; basis paths are relative to it, so a source
+#: tree and an installed wheel name the same files the same way.
+_PACKAGE = Path(__file__).resolve().parents[2]
+#: The suffixes `pyproject.toml` ships under a `data/` directory.
+_DATA_SUFFIXES = ('.json', '.csv', '.md', '.osm')
 
 _cache = None
+_basis = None
 
 
 class StaleVerdictWarning(UserWarning):
@@ -51,22 +66,67 @@ def _sha256(path):
     return hashlib.sha256(Path(path).read_bytes()).hexdigest()
 
 
+def basis_files(package=None):
+    """The files `runtime_basis_digest` covers, as package-relative POSIX
+    paths, sorted: every `.py` under `modeling/hvac`, its shipped data files,
+    and `btap/_*.py`. Never this list itself."""
+    package = Path(package) if package else _PACKAGE
+    hvac = package / 'modeling' / 'hvac'
+    found = set()
+    for path in hvac.rglob('*'):
+        if not path.is_file() or '__pycache__' in path.parts or path.name == VERIFIED_PATH.name:
+            continue
+        rel = path.relative_to(hvac)
+        if path.suffix == '.py' or (rel.parts[0] == 'data' and path.suffix in _DATA_SUFFIXES):
+            found.add(path.relative_to(package).as_posix())
+    found.update(path.relative_to(package).as_posix() for path in package.glob('_*.py'))
+    return sorted(found)
+
+
+def _sdk_version():
+    try:
+        import openstudio
+        return openstudio.openStudioLongVersion()
+    except Exception:  # noqa: BLE001 - no SDK, no build; record that plainly
+        return 'unavailable'
+
+
+def runtime_basis_digest(package=None, sdk_version=None):
+    """sha256 over `basis_files()` (path and content) and the SDK version.
+    Computed once per process for the installed package."""
+    global _basis
+    if package is None and sdk_version is None and _basis is not None:
+        return _basis
+    root = Path(package) if package else _PACKAGE
+    digest = hashlib.sha256()
+    for rel in basis_files(root):
+        digest.update(rel.encode() + b'\0' + _sha256(root / rel).encode() + b'\n')
+    digest.update(b'openstudio\0' + (sdk_version or _sdk_version()).encode())
+    value = digest.hexdigest()
+    if package is None and sdk_version is None:
+        _basis = value
+    return value
+
+
 def verified_pairs():
     """The pair ids the sweep sized clean, or an empty set when the list is
-    missing or was sealed against another catalogue or plant file."""
+    missing or was sealed against another catalogue, plant file, builder
+    source or SDK."""
     global _cache
     from btap.modeling.hvac import catalog, plants
     key = (str(catalog.SYSTEMS_PATH), str(plants.PLANTS_PATH), str(VERIFIED_PATH))
     stamps = tuple(Path(p).stat().st_mtime_ns if Path(p).exists() else None for p in key)
-    if _cache is not None and _cache[0] == (key, stamps):
+    basis = runtime_basis_digest()
+    if _cache is not None and _cache[0] == (key, stamps, basis):
         return _cache[1]
     found = frozenset()
     if VERIFIED_PATH.exists():
         data = json.loads(VERIFIED_PATH.read_text(encoding='utf-8'))
         if (data.get('catalogue_sha256') == _sha256(catalog.SYSTEMS_PATH)
-                and data.get('plants_sha256') == _sha256(plants.PLANTS_PATH)):
+                and data.get('plants_sha256') == _sha256(plants.PLANTS_PATH)
+                and data.get('runtime_basis_sha256') == basis):
             found = frozenset(data['pairs'])
-    _cache = ((key, stamps), found)
+    _cache = ((key, stamps, basis), found)
     return found
 
 

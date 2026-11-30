@@ -53,12 +53,18 @@ profile, with no constant of its own:
   humidity bound alone (leaving air at EnergyPlus's own 15.5 C reset) all
   five fan coils failed to size; at the no-cross 18 C, none did.
 
-It applies ONLY where the declared water cannot reach the governing design
-humidity — saturation at the exit temperature above the design humidity
-ratio — so an ordinary chilled-water loop, profiled or not, is untouched,
-and so is every loop without an explicit profile (every shipped row whose
-water coils sit on one). A sub-zero (glycol) loop is therefore inert: its
-saturation over ice is far below any design supply humidity.
+It applies ONLY where the declared water cannot reach the governing design:
+the design humidity is below saturation at the exit temperature, OR the
+design supply temperature is below the no-cross bound. The two are checked
+INDEPENDENTLY (#282 item 6, Astra): a humid design point (0.012 kg/kg) at
+13 C on a 15 C loop passed the humidity test and kept a leaving air colder
+than the entering water. A zone sized by TemperatureDifference is judged at
+its coolest cooling setpoint less that difference. An ordinary chilled-water
+loop, profiled or not, is untouched, and so is every loop without an
+explicit profile (every shipped row whose water coils sit on one). A
+sub-zero (glycol) loop is therefore inert: its saturation over ice is far
+below any design supply humidity, and its leaving water below any design
+supply temperature.
 
 Where the bounded supply air could not cool a served zone at all — at or
 above the coolest cooling setpoint that zone's thermostat ever asks for, so
@@ -200,6 +206,26 @@ def _coolest_cooling_setpoint(zone):
     return min(values) if values else None
 
 
+def _zone_design_supply_temperature(zone):
+    """The zone's cooling design supply-air temperature, C, or None when it
+    is a TemperatureDifference whose setpoint cannot be read."""
+    sizing = zone.sizingZone()
+    if sizing.zoneCoolingDesignSupplyAirTemperatureInputMethod() == 'SupplyAirTemperature':
+        return sizing.zoneCoolingDesignSupplyAirTemperature()
+    coolest = _coolest_cooling_setpoint(zone)
+    if coolest is None:
+        return None
+    return coolest - sizing.zoneCoolingDesignSupplyAirTemperatureDifference()
+
+
+def _zone_design_is_unreachable(zone, t_min, w_min):
+    sizing = zone.sizingZone()
+    if sizing.zoneCoolingDesignSupplyAirHumidityRatio() < w_min:
+        return True
+    supply = _zone_design_supply_temperature(zone)
+    return supply is not None and supply < t_min
+
+
 def _refuse_if_it_cannot_cool(zone, t_min, exit_c):
     coolest = _coolest_cooling_setpoint(zone)
     if coolest is not None and t_min >= coolest:
@@ -224,8 +250,9 @@ def _bound_zone_sizing(zone, t_min, w_min, exit_c, why):
     sizing = zone.sizingZone()
     old_t, old_w = _describe(sizing), sizing.zoneCoolingDesignSupplyAirHumidityRatio()
     changed = False
-    if (sizing.zoneCoolingDesignSupplyAirTemperatureInputMethod() != 'SupplyAirTemperature'
-            or sizing.zoneCoolingDesignSupplyAirTemperature() < t_min):
+    supply = _zone_design_supply_temperature(zone)
+    # Never LOWER a design supply the water can already make.
+    if supply is None or supply < t_min:
         sizing.setZoneCoolingDesignSupplyAirTemperatureInputMethod('SupplyAirTemperature')
         sizing.setZoneCoolingDesignSupplyAirTemperature(t_min)
         changed = True
@@ -307,7 +334,7 @@ def bound_to_chilled_water(model, chw_loop, coils):
             continue
         zone = _zone_of(coil)
         if zone is not None:
-            if zone.sizingZone().zoneCoolingDesignSupplyAirHumidityRatio() >= w_min:
+            if not _zone_design_is_unreachable(zone, t_min, w_min):
                 continue
             _refuse_if_it_cannot_cool(zone, t_min, exit_c)
             _bound_zone_sizing(zone, t_min, w_min, exit_c,
@@ -319,7 +346,8 @@ def bound_to_chilled_water(model, chw_loop, coils):
             continue
         air_loop = air_loop.get()
         system = air_loop.sizingSystem()
-        if system.centralCoolingDesignSupplyAirHumidityRatio() >= w_min:
+        if (system.centralCoolingDesignSupplyAirHumidityRatio() >= w_min
+                and system.centralCoolingDesignSupplyAirTemperature() >= t_min):
             continue
         for zone in air_loop.thermalZones():
             _refuse_if_it_cannot_cool(zone, t_min, exit_c)
@@ -327,7 +355,9 @@ def bound_to_chilled_water(model, chw_loop, coils):
                system.centralCoolingDesignSupplyAirHumidityRatio())
         if old[0] < t_min:
             system.setCentralCoolingDesignSupplyAirTemperature(t_min)
-        system.setCentralCoolingDesignSupplyAirHumidityRatio(w_min)
+        # Never LOWER a humidity the water can already make.
+        if old[1] < w_min:
+            system.setCentralCoolingDesignSupplyAirHumidityRatio(w_min)
         # The zones' design airflow is what the loop's terminals are sized to
         # deliver; designed at the old supply temperature it would starve them.
         why = f"air loop '{air_loop.nameString()}' (water coil '{coil.nameString()}')"
@@ -337,7 +367,7 @@ def bound_to_chilled_water(model, chw_loop, coils):
         warnings.warn(TemperedWaterDesignWarning(
             f"Sizing:System '{air_loop.nameString()}': central cooling design "
             f"supply air {old[0]:g} C / {old[1]:.5f} kg/kg -> "
-            f"{max(old[0], t_min):g} C / {w_min:.5f} kg/kg on a {exit_c:g} C "
+            f"{max(old[0], t_min):g} C / {max(old[1], w_min):.5f} kg/kg on a {exit_c:g} C "
             "chilled-water loop"
             + (f"; supply setpoint(s) {', '.join(raised)} raised to no colder "
                f"than {t_min:g} C" if raised else '') + '.'), stacklevel=3)

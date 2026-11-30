@@ -318,6 +318,45 @@ class TestTheShippedVerifiedList(unittest.TestCase):
         self.assertTrue(shipped['pairs'])
         self.assertLessEqual(set(shipped['pairs']), set(PAIRS['supported']))
 
+    def test_the_list_names_the_RUNTIME_BASIS_this_tree_computes(self):
+        # #282 item 7: the basis the list records is the one the installed
+        # package recomputes; in a tree whose builder matches the sealed
+        # sources they are equal, or nothing would ever be verified.
+        from btap.modeling.hvac import sizing_verified
+        shipped = json.loads(sizing_verified.VERIFIED_PATH.read_text(encoding='utf-8'))
+        self.assertEqual(sizing_verified.runtime_basis_digest(), shipped['runtime_basis_sha256'])
+        self.assertTrue(sizing_verified.verified_pairs())
+
+    def test_a_BUILDER_edit_moves_the_basis(self):
+        import shutil
+        import tempfile
+        from pathlib import Path
+
+        from btap.modeling.hvac import sizing_verified
+        package = Path(sizing_verified.__file__).resolve().parents[2]
+        sdk = 'test-sdk'
+        before = sizing_verified.runtime_basis_digest(package, sdk)
+        with tempfile.TemporaryDirectory() as tmp:
+            copy = Path(tmp) / 'btap'
+            shutil.copytree(package, copy, ignore=shutil.ignore_patterns('__pycache__'))
+            self.assertEqual(before, sizing_verified.runtime_basis_digest(copy, sdk),
+                             'a byte-identical copy has the same basis')
+            builder = copy / 'modeling' / 'hvac' / 'builder.py'
+            builder.write_bytes(builder.read_bytes() + b'\n')
+            self.assertNotEqual(before, sizing_verified.runtime_basis_digest(copy, sdk))
+        self.assertNotEqual(before, sizing_verified.runtime_basis_digest(package, 'other-sdk'),
+                            'an SDK change moves it too')
+
+    def test_a_moved_basis_means_NOTHING_is_verified(self):
+        from unittest import mock
+
+        from btap.modeling.hvac import sizing_verified
+        pair = SUPPORTED[0][0]
+        self.assertTrue(sizing_verified.is_verified(pair))
+        with mock.patch.object(sizing_verified, 'runtime_basis_digest', return_value='0' * 64):
+            self.assertFalse(sizing_verified.is_verified(pair))
+        self.assertTrue(sizing_verified.is_verified(pair))
+
 
 @needs_sdk
 class TestTwoLoopChoicesAreMarkedAsTheyBuild(unittest.TestCase):
