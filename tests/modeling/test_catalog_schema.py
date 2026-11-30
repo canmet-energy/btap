@@ -180,7 +180,7 @@ class TestCatalogSchema(unittest.TestCase):
             self.assertEqual(
                 unknown, [],
                 f"'{row['id']}' ({row['family']}) carries unknown key(s) {unknown!r}. "
-                'If deliberate: add them to FAMILY_KEYS here and to data/README.md.')
+                'If deliberate: add them to FAMILY_KEYS here.')
 
     def test_every_row_has_the_universal_keys(self):
         for row in ROWS:

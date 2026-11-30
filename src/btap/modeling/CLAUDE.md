@@ -59,6 +59,8 @@ knew about. Run them all before calling the change done.
      code first, then run the sweep on a CLEAN tree, then commit the verdict
      separately.
    - `--check` re-derives the verdict without writing it.
+   - The verdict also records `plants_sha256`, so a `plants.json` edit
+     makes it stale too.
 2. **Plant-pair selection** (#265): `tests/necb/test_plant_pair_selection.py`
    fails when the set of topology × plant pairs moves.
    - Do NOT re-pin. Run `python -m tests.necb.plant_pair_support enumerate`.
@@ -90,21 +92,36 @@ knew about. Run them all before calling the change done.
      a new one.
 5. **Schema:** `tests/modeling/test_catalog_schema.py`. `FAMILY_KEYS` is
    PER FAMILY, so a new key goes in THAT family's entry.
-6. **Stock:** `tests/stock/` scores recipes against the catalogue.
-7. **Wheel smoke:** `scripts/wheel_smoke.py` checks the installed catalogue
-   against the inventory, and `plants_sha256` against the verdict.
-8. **Public API:** a new public name updates `tests/test_public_api.py` in
+6. **Three hand-edited inventories, updated in the same change:**
+   - **`tests/fixtures/catalogue_inventory.json`:** every row, with its
+     D-58 record hash. Adding, retiring or renaming a row edits it
+     (`tests/modeling/test_catalogue_inventory.py`).
+   - **`tests/fixtures/system_additions.json`:** every row added after
+     D-112, APPENDED in order. Never insert, because removing the additions
+     must restore the earlier bytes
+     (`tests/necb/test_reference_matrix_migration.py`,
+     `tests/modeling/test_canonical.py`).
+   - **`tests/fixtures/plant_inventory.json`:** each row's plant keys.
+     Changing those keys, or adding a template, edits it
+     (`tests/modeling/test_plant_templates.py`).
+7. **Stock:** `tests/stock/` scores recipes against the catalogue.
+8. **Wheel smoke:** `scripts/wheel_smoke.py` checks the installed catalogue
+   against `catalogue_inventory.json`. It also checks the shipped
+   `sizing_verified_pairs.json`: its `catalogue_sha256` and `plants_sha256`
+   must match the wheel's own `systems.json` and `plants.json`, and
+   `verified_pairs()` must equal its list.
+9. **Public API:** a new public name updates `tests/test_public_api.py` in
    the same change.
-9. **Decisions:** a new code-facing choice is a `docs/decisions/D-NN.md`;
+10. **Decisions:** a new code-facing choice is a `docs/decisions/D-NN.md`;
    check the directory AND open branches for the next free id. Then run
    `python3 scripts/generate_decisions.py` and its `--check`. An unresolved
    question is an entry in `docs/NECB_AHJ_QUESTIONS.md`, with a status,
    added in the same change that cites it.
-10. **Classification:** new equipment must be recognised by
+11. **Classification:** new equipment must be recognised by
     `hvac/classify.py`. Otherwise D-115's presence check reads the zones as
     unconditioned, and AHJ-31 withholds every determination on a model that
     uses it. `stock/fingerprint.py` must also see it, as identity.
-11. **Frozen scenarios:** if one moves, stop. Re-freeze on a clean tree with
+12. **Frozen scenarios:** if one moves, stop. Re-freeze on a clean tree with
     `verification/scenarios/freeze.py` only when the move is intended, and
     say which lane moved.
 
