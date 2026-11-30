@@ -108,7 +108,7 @@ nonconformity with 8.4.x.9.(6)(e).
 | AHJ-25 | cooling-only plant object: Article 13 heat pump or packaged water chiller | referral | necb2020, necb2025 | yes, where the unresolved identity changes the reference to the Article 13 air-source heat pump |
 | AHJ-26 | 8.4.x.9.(3) make-up-air terminal vs fan-coil dispatch priority (System 2/5) | referral | necb2020, necb2025 | yes, on the System 2/5 branch where a make-up-air terminal and a fan coil both serve a zone |
 | AHJ-27 | 8.4.x.6.(1)(a)/(2)(a) "one" representing unit, copied plus built blocks | tool-gap | necb2020, necb2025 | no |
-| AHJ-28 | 8.4.x.6.(2) purchased chilled water on a DX reference | ruled | necb2020, necb2025 | no |
+| AHJ-28 | 8.4.x.6.(2) purchased chilled water on a DX reference | referral | necb2020, necb2025 | yes, where a district-cooled block is assigned a DX reference system |
 | AHJ-29 | 8.4.x.6 purchased energy behind a heat exchanger in a copied block | tool-gap | necb2020, necb2025 | no |
 | AHJ-30 | 8.4.x.1.(5) an uncooled block on reference System 2 or 5 | tool-gap | necb2020, necb2025 | no |
 | AHJ-31 | 8.4.x.1.(5) conditioning equipment the classifier does not recognise | tool-gap | necb2020, necb2025 | no |
@@ -1476,27 +1476,39 @@ without re-homing the copied coils.
 
 ## AHJ-28 — purchased chilled water where the reference cools by direct expansion
 
-**Article.** NECB 2020 8.4.4.10.(2) and 8.4.4.6.(2); NECB 2025 8.4.5.10.(2)
-and 8.4.5.6.(2); the Systems 1, 3 and 4 rows of Table 8.4.x.7.-B, and the
-Table 8.4.x.13 packaged heat pump.
+**Article.** NECB 2020 8.4.4.10.(1) and (2), 8.4.4.6.(2) and 8.4.4.7.(1);
+NECB 2025 8.4.5.10.(1) and (2), 8.4.5.6.(2) and 8.4.5.7.(1); the Systems 1, 3
+and 4 rows of Table 8.4.x.7.-B, and the Table 8.4.x.13 packaged heat pump.
 
-**Status: `ruled`. Does not set a run conditional.**
+**Status: `referral`** — the acceptable-solution text does not decide this question.
 
-**RULED by phylroy, 2026-11-29 (D-114 (2), #267). No referral needed.**
-Article 6.(2) adjusts "the reference building's corresponding system", which
-is the system Table -A or 8.4.x.13.(2) selected. For Systems 1, 3 and 4 and
-the packaged heat pump, that system cools by air-cooled direct expansion and
-has no chilled-water plant. So the reference keeps its own DX cooling, and no
-air-cooled chiller is added. Fable had raised it as undecided in #265
-(finding U-1). It is recorded here because it was raised as a possible
-referral and is not one.
+**The ambiguity.** Two readings fit the text.
+
+- **The chiller replaces the DX cooling.** 8.4.x.10.(1) determines the
+  reference cooling system "Except as provided in Sentence (2)". Sentence (2)
+  invokes Article 6, and 6.(2)(a) says one air-cooled electric chiller
+  "shall be used to represent the purchased energy equipment".
+- **The DX system stands.** 8.4.x.7.(1), which selects System 1, 3 or 4 (or
+  8.4.x.13's heat pump), is not excepted. Article 6.(2) only *adjusts* "the
+  reference building's corresponding system", and on a DX system no
+  chilled-water plant exists for a chiller to sit on.
+
+Nothing in either edition says which sentence prevails.
+
+**Established by.** phylroy, 2026-11-29, ruled the second reading (D-114
+(2), #267). On 2026-11-30 he re-classified it as a referral on Fable's
+reading in #282: the text does not settle it, so the tool's choice needs an
+authority. This entry was `ruled` until then.
 
 **Runtime.** cited in `reference.py`, on the selection record stating that the
 reference keeps its own direct-expansion cooling.
 
-**What the tool does now.** The DX reference carries no `chw_source` or
-purchased-cooling COP, and its audit says it keeps its own DX cooling.
-Systems 2, 5 and 6 still take the air-cooled chiller.
+**What the tool does meanwhile.** It keeps the DX reference's own cooling,
+carries no `chw_source` or purchased-cooling COP, and says so in its audit.
+An annual result whose reference reaches this branch, where a district-cooled
+block is assigned a DX reference system, is `conditional` on the authority
+accepting that reading. Systems 2, 5 and 6, which have chilled-water plants,
+take the air-cooled chiller and are not affected.
 
 ## AHJ-30 — an uncooled block assigned reference System 2 or 5
 

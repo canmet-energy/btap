@@ -319,7 +319,7 @@ class TestTheSwapIsKeyedOnTheDistrictObjectAndVerified(unittest.TestCase):
         from btap.audit import AuditLog
         from btap.codes.necb import path as necb_path
         cause = {'reason': 'purchased_energy_reference_not_established',
-                 'district_objects': [['District Primary Loop', 'OS_DistrictCooling']]}
+                 'district_objects': [['District Primary Loop', 'OS_DistrictHeating_Water']]}
         for code, article in (('necb2020', '8.4.4.6.(1)'), ('necb2025', '8.4.5.6.(1)')):
             with self.subTest(code=code):
                 run = SimpleNamespace(compliant=True, report={}, audit=AuditLog(),
@@ -351,14 +351,16 @@ class TestTwoRepresentingUnitsCiteTheToolGap(unittest.TestCase):
         result, audit = _reference_of(model, kinds=offices)
         actions = {a.action for a in result.assignments}
         self.assertEqual({'copy_proposed', 'build'}, actions)
-        swaps = [e for e in _d114(audit) if e['step'] == 'build' and e['level'] == 'decision']
-        self.assertEqual({'heating', 'cooling'}, {e['inputs']['kind'] for e in swaps})
-        self.assertEqual({'AHJ-27'}, {e.get('ahj') for e in swaps})
+        # #282: AHJ-27 is counted from the representing PLANTS in the model,
+        # one record per kind with two or more, not from assignment labels.
+        cites = [e for e in audit.entries if e.get('ahj') == 'AHJ-27']
+        self.assertEqual(['cooling', 'heating'], sorted(e['inputs']['kind'] for e in cites))
+        self.assertTrue(all(len(e['inputs']['plants']) == 2 for e in cites))
 
         alone, audit = _reference_of(_proposed(DISTRICT_BOTH))
         swaps = [e for e in _d114(audit) if e['step'] == 'build' and e['level'] == 'decision']
         self.assertTrue(swaps)
-        self.assertEqual({None}, {e.get('ahj') for e in swaps})
+        self.assertEqual([], [e for e in audit.entries if e.get('ahj') == 'AHJ-27'])
 
 
 if __name__ == '__main__':

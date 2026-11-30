@@ -3072,8 +3072,12 @@ _NO_DETERMINATION_CAUSES = {
             "use, e.g. it sits behind a heat exchanger), so the reference still "
             "buys district energy and the building energy target is not "
             "established"),
-        "necb2020": {"article": "8.4.4.6.(1)", "ruling": "D-114"},
-        "necb2025": {"article": "8.4.5.6.(1)", "ruling": "D-114"},
+        # Sentence (1) is purchased HEATING and (2) purchased COOLING; a
+        # cooling-only cause cites (2) (#282).
+        "necb2020": {"article": "8.4.4.6.(1)", "cooling_article": "8.4.4.6.(2)",
+                     "ruling": "D-114"},
+        "necb2025": {"article": "8.4.5.6.(1)", "cooling_article": "8.4.5.6.(2)",
+                     "ruling": "D-114"},
     },
     "presence_not_expressible": {
         "reason": "reference system cannot omit a service the proposed lacks",
@@ -3147,6 +3151,18 @@ def record_target_not_established(run, cause):
     causes[cause["reason"]] = cause
 
 
+def _cooling_only(cause):
+    """A purchased-energy cause whose district objects are ALL cooling."""
+    kinds = [kind for _loop, kind in cause.get("district_objects") or ()]
+    return bool(kinds) and all(kind == "OS_DistrictCooling" for kind in kinds)
+
+
+def _cause_article(cause, edition):
+    if cause["reason"] == "purchased_energy_reference_not_established" and _cooling_only(cause):
+        return edition["cooling_article"]
+    return edition["article"]
+
+
 def _refuse_determination(run, causes, code):
     """Withhold a verdict while preserving the diagnostic run outputs.
 
@@ -3173,7 +3189,7 @@ def _refuse_determination(run, causes, code):
         edition = spec[code]
         block = {
             "reason": spec["reason"],
-            "article": edition["article"],
+            "article": _cause_article(cause, edition),
             "detail": cause,
             "what_would_fix_it": spec["what_would_fix_it"].format(
                 table=edition.get("table", "")),
@@ -3203,15 +3219,23 @@ def _refuse_determination(run, causes, code):
         # the real citations are the literals on the audit calls below. A false
         # entry in that inventory is the same kind of defect as a missing one.
         text = spec["warning"].format(
-            article_no=spec[code]["article"],
+            article_no=_cause_article(cause, spec[code]),
             table=spec[code].get("table", ""))
         if cause["reason"] == "ground_method_not_supported":
             run.audit.warn("compliance", text + _DIAGNOSTIC_TAIL,
                            inputs=cause, article="8.4.1.1.(1)", ruling="D-32")
         elif cause["reason"] == "purchased_energy_reference_not_established":
-            if code == "necb2025":
+            if code == "necb2025" and _cooling_only(cause):
+                run.audit.warn("compliance", text + _DIAGNOSTIC_TAIL,
+                               inputs=cause, article="8.4.5.6.(2)",
+                               ruling="D-114", ahj="AHJ-29")
+            elif code == "necb2025":
                 run.audit.warn("compliance", text + _DIAGNOSTIC_TAIL,
                                inputs=cause, article="8.4.5.6.(1)",
+                               ruling="D-114", ahj="AHJ-29")
+            elif _cooling_only(cause):
+                run.audit.warn("compliance", text + _DIAGNOSTIC_TAIL,
+                               inputs=cause, article="8.4.4.6.(2)",
                                ruling="D-114", ahj="AHJ-29")
             else:
                 run.audit.warn("compliance", text + _DIAGNOSTIC_TAIL,

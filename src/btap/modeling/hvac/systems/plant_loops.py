@@ -1380,6 +1380,13 @@ def water_loops_serving_zones(model, zones):
             if any('HeatPump' not in idd for idd in _serving_coils(loop, wanted))]
 
 
+#: Plant demand equipment that is service water, not HVAC (8.4.x.6.(3) is
+#: out of the HVAC scope).
+SERVICE_WATER_CONSUMERS = frozenset({
+    'OS_WaterUse_Connections', 'OS_Coil_WaterHeating_Desuperheater',
+    'OS_WaterHeater_Mixed', 'OS_WaterHeater_Stratified'})
+
+
 def district_objects_left(model):
     """``[(loop name, district idd type)]`` for every district object on a
     plant loop's supply side that delivers to something other than service
@@ -1395,11 +1402,17 @@ def district_objects_left(model):
         if not kinds:
             continue
         demand = [c.iddObjectType().valueName() for c in loop.demandComponents()]
-        if any(d in ('OS_WaterUse_Connections', 'OS_Coil_WaterHeating_Desuperheater')
-               for d in demand):
+        # The EQUIPMENT the district supply feeds, without the distribution
+        # (nodes, pipes, connectors, pumps).
+        equipment = [d for d in demand
+                     if not d.startswith(('OS_Node', 'OS_Pipe', 'OS_Connector', 'OS_Pump'))]
+        # Excluded only where EVERY consumer is service water: one water-use
+        # connection beside an exchanger that feeds HVAC coils used to hide the
+        # whole loop (#282).
+        if equipment and all(d in SERVICE_WATER_CONSUMERS for d in equipment):
             continue
-        consumers = [d for d in demand if d.startswith(('OS_Coil', 'OS_HeatExchanger',
-                                                         'OS_HeatPump', 'OS_Chiller'))]
+        consumers = [d for d in equipment if d.startswith(('OS_Coil', 'OS_HeatExchanger',
+                                                           'OS_HeatPump', 'OS_Chiller'))]
         if consumers and all('HeatPump' in d for d in consumers):
             continue
         out.extend((loop.nameString(), kind) for kind in kinds)

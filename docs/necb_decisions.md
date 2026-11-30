@@ -9112,19 +9112,24 @@ or chilled water, and is never swapped.
 **Every requested swap is verified.** If no loop delivering water to the
 block carries the replacement afterwards, or a district object still
 delivers to it, a SHOUTED warning names the block, the loops left and any
-heat-pump source loops not swapped. It warns rather than refuses. The copied
-system is the submitter's own, which the reference does not police (the
-"proposed SEVERE does not stop" rule), and the reference is still built. The
-warning makes the partly self-referential comparison visible. Several
-copied blocks on one loop share a call-spanning record of swapped loops, so
-the second block does not warn about a swap the first already made.
+heat-pump source loops not swapped. The district equipment left behind is
+then also found by the end-of-build sweep below. Since #277 (phylroy's
+option (a) on #274, AHJ-29) that withholds the determination
+(`purchased_energy_reference_not_established`, exit 6). A verdict on a
+reference that still buys district energy is one the tool knows is wrong.
+Several copied blocks on one loop share a call-spanning record of swapped
+loops, so the second block does not warn about a swap the first already
+made.
 
 **A district object behind a heat exchanger** is not seen by `classify`. The
 coil's own loop carries the exchanger, so the block's energy type reads
-'Unknown' and no replacement is requested. An end-of-build sweep reports any
-district object still supplying a retained plant, other than service water
-and heat-pump source loops, in a SHOUTED warning. The equipment is not
-replaced.
+'Unknown' and no replacement is requested. An end-of-build sweep reports
+any district object still supplying a retained plant in a SHOUTED warning.
+Where it reaches a copied block, the run withholds (#277, AHJ-29). The
+equipment is not replaced. The sweep excludes a loop only when EVERY
+consumer of its district supply is service water, or every one is a heat
+pump. A single water-use connection beside an exchanger that feeds the
+copied fan coils used to hide the whole loop (#282).
 
 ### (2) A DX reference keeps its own cooling
 
@@ -9143,6 +9148,19 @@ So the reference keeps its DX cooling, the chiller keys are not added, and
 the audit says that the reference keeps its own direct-expansion cooling.
 Systems 2, 5 and 6, which have chilled-water plants, are unchanged and
 still take the air-cooled chiller.
+
+**Re-classified as a referral (phylroy, 2026-11-30, #282).** Fable's reading
+is that the text does not settle (2):
+
+- 8.4.x.10.(1) determines the cooling system "Except as provided in
+  Sentence (2)". Sentence (2) invokes Article 6, and 6.(2)(a) says the
+  chiller "shall be used".
+- 8.4.x.7.(1)'s selection of the DX system is not excepted, and 6.(2)
+  *adjusts* "the corresponding system".
+
+The tool keeps the reading above as its interim choice. A run whose
+district-cooled block is assigned a DX reference is now `conditional` on an
+authority accepting it (AHJ-28, `referral`).
 
 ### What moved, and what did not
 
@@ -9173,9 +9191,14 @@ still take the air-cooled chiller.
   would mean re-homing copied coils, which (1) rejects. This is registered
   as AHJ-27 (`tool-gap`). The text decides it, and the gap can be closed:
   built blocks could join the copied block's swapped loop once the copied
-  distribution is shown to serve them. It is cited on the copied block's swap
-  record only where a built block also represents that kind.
-- Ruling (2) is registered as AHJ-28 (`ruled`) and is cited on the DX
+  distribution is shown to serve them. It is cited where the MODEL carries
+  two or more plants representing one kind of purchased energy. It counts
+  plants whose boiler carries the purchased-heating part-load class, or
+  whose chiller carries the purchased-cooling COP. Since #282 the count
+  includes two copied district systems, which the earlier assignment-label
+  test missed.
+- Ruling (2) is registered as AHJ-28. It was `ruled` and became a
+  `referral` on 2026-11-30, as described in (2). It is cited on the DX
   selection record.
 
 <a id="d-115"></a>
@@ -9301,6 +9324,24 @@ conditioning. A test pins that.
 A group that reads as NEITHER heated nor cooled but carries an unrecognised
 component also withholds. The selector skips such a group as unconditioned,
 so it would otherwise drop out silently.
+
+**Presence is decided per thermal block (#282).** The sentence speaks of
+"each conditioned thermal block". Presence used to be the SERVING GROUP's
+union, so a PTAC in one zone of a heating-only air loop made every block on
+that loop cooled, and their references cooled with it.
+
+`classify` now records `zone_presence` for each zone. A zone is heated or
+cooled when its air system's own path is (the supply path or the outdoor-air
+stream), or when its own terminal or zonal equipment is. Each block decides
+sentence (5) on its own zone. Plant, fuels, the energy-type elections and the
+equipment class stay the group's.
+
+**A per-block limitation survives the merge.** Blocks merge into one
+construction by catalogue and configuration. An uncooled System 2 or 5
+block keeps the cooled block's configuration, because it cannot be built
+cooling-free. When it merged, its `presence_not_expressible` was lost with
+the absorbed assignment. The limitation flags are now read per block,
+before the merge (#282).
 
 ### Consequences this decision does not settle
 

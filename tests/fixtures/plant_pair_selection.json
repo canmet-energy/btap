@@ -8295,8 +8295,8 @@
    ]
   },
   "PP-30": {
-   "outcome": "cb3c27ba7013",
-   "label": "heat pump -> Table 13 ASHP; gas; residential build; AHJ-1+AHJ-3; purchased chilled water kept as DX (AHJ-28)",
+   "outcome": "b1e59ff5d59e",
+   "label": "heat pump -> Table 13 ASHP; gas; residential build; AHJ-1+AHJ-3; purchased chilled water kept as DX (AHJ-28); AHJ-28 conditional",
    "pairs": 66,
    "records": {
     "necb2020": {
@@ -8410,6 +8410,7 @@
       ],
       "conditional": [
        "AHJ-1",
+       "AHJ-28",
        "AHJ-3"
       ]
      },
@@ -8523,6 +8524,7 @@
       ],
       "conditional": [
        "AHJ-1",
+       "AHJ-28",
        "AHJ-3"
       ]
      },
@@ -8646,6 +8648,7 @@
       ],
       "conditional": [
        "AHJ-1",
+       "AHJ-28",
        "AHJ-3"
       ]
      },
@@ -8766,6 +8769,7 @@
       ],
       "conditional": [
        "AHJ-1",
+       "AHJ-28",
        "AHJ-3"
       ]
      },
@@ -8879,6 +8883,7 @@
       ],
       "conditional": [
        "AHJ-1",
+       "AHJ-28",
        "AHJ-3"
       ]
      },
@@ -8992,6 +8997,7 @@
       ],
       "conditional": [
        "AHJ-1",
+       "AHJ-28",
        "AHJ-3"
       ]
      },
@@ -9115,6 +9121,7 @@
       ],
       "conditional": [
        "AHJ-1",
+       "AHJ-28",
        "AHJ-3"
       ]
      },
@@ -9235,6 +9242,7 @@
       ],
       "conditional": [
        "AHJ-1",
+       "AHJ-28",
        "AHJ-3"
       ]
      }
@@ -9350,6 +9358,7 @@
       ],
       "conditional": [
        "AHJ-1",
+       "AHJ-28",
        "AHJ-3"
       ]
      },
@@ -9463,6 +9472,7 @@
       ],
       "conditional": [
        "AHJ-1",
+       "AHJ-28",
        "AHJ-3"
       ]
      },
@@ -9586,6 +9596,7 @@
       ],
       "conditional": [
        "AHJ-1",
+       "AHJ-28",
        "AHJ-3"
       ]
      },
@@ -9706,6 +9717,7 @@
       ],
       "conditional": [
        "AHJ-1",
+       "AHJ-28",
        "AHJ-3"
       ]
      },
@@ -9819,6 +9831,7 @@
       ],
       "conditional": [
        "AHJ-1",
+       "AHJ-28",
        "AHJ-3"
       ]
      },
@@ -9932,6 +9945,7 @@
       ],
       "conditional": [
        "AHJ-1",
+       "AHJ-28",
        "AHJ-3"
       ]
      },
@@ -10055,6 +10069,7 @@
       ],
       "conditional": [
        "AHJ-1",
+       "AHJ-28",
        "AHJ-3"
       ]
      },
@@ -10175,6 +10190,7 @@
       ],
       "conditional": [
        "AHJ-1",
+       "AHJ-28",
        "AHJ-3"
       ]
      }
@@ -10392,13 +10408,13 @@
      "ahj": [
       "AHJ-28"
      ],
-     "reasoning": "Every pair in this class substitutes district chilled water and otherwise selects the records of the heat-pump class it mirrors: the Table 8.4.x.13 packaged heat pump (and the Data Processing System 1) cools by direct expansion and has no chilled-water plant, so the reference keeps its own DX cooling and carries no chiller keys (D-114 (2)). The text does not say whether 8.4.x.6.(2)'s chiller replaces the DX cooling or the DX system stands (#265 finding U-1); phylroy ruled it in D-114 (2), registered as AHJ-28 (`ruled`), so this part is the tool's adjudicated choice, not the Code's."
+     "reasoning": "Every pair in this class substitutes district chilled water and otherwise selects the records of the heat-pump class it mirrors: the Table 8.4.x.13 packaged heat pump (and the Data Processing System 1) cools by direct expansion and has no chilled-water plant, so the reference keeps its own DX cooling and carries no chiller keys (D-114 (2)). The text does not say whether 8.4.x.6.(2)'s chiller replaces the DX cooling or the DX system stands (#265 finding U-1); phylroy ruled it in D-114 (2), registered as AHJ-28, a `referral` since 2026-11-30 (#282), so this part is the tool's interim choice and the run is conditional on the authority accepting it."
     }
    ]
   },
   "PP-31": {
-   "outcome": "08d096d563c7",
-   "label": "heat pump -> Table 13 ASHP; electric; residential build; purchased chilled water kept as DX (AHJ-28)",
+   "outcome": "eade792c2a29",
+   "label": "heat pump -> Table 13 ASHP; electric; residential build; purchased chilled water kept as DX (AHJ-28); AHJ-28 conditional",
    "pairs": 41,
    "records": {
     "necb2020": {
@@ -10496,7 +10512,9 @@
         1
        ]
       ],
-      "conditional": []
+      "conditional": [
+       "AHJ-28"
+      ]
      },
      "catalog_general_3storey": {
       "assignments": [
@@ -10592,7 +10610,9 @@
         1
        ]
       ],
-      "conditional": []
+      "conditional": [
+       "AHJ-28"
+      ]
      },
      "catalog_residential": {
       "assignments": [
@@ -10698,7 +10718,9 @@
         1
        ]
       ],
-      "conditional": []
+      "conditional": [
+       "AHJ-28"
+      ]
      },
      "catalog_data_processing": {
       "assignments": [
@@ -10801,7 +10823,9 @@
         1
        ]
       ],
-      "conditional": []
+      "conditional": [
+       "AHJ-28"
+      ]
      },
      "scrubbed_general_2storey": {
       "assignments": [
@@ -10897,7 +10921,9 @@
         1
        ]
       ],
-      "conditional": []
+      "conditional": [
+       "AHJ-28"
+      ]
      },
      "scrubbed_general_3storey": {
       "assignments": [
@@ -10993,7 +11019,9 @@
         1
        ]
       ],
-      "conditional": []
+      "conditional": [
+       "AHJ-28"
+      ]
      },
      "scrubbed_residential": {
       "assignments": [
@@ -11099,7 +11127,9 @@
         1
        ]
       ],
-      "conditional": []
+      "conditional": [
+       "AHJ-28"
+      ]
      },
      "scrubbed_data_processing": {
       "assignments": [
@@ -11202,7 +11232,9 @@
         1
        ]
       ],
-      "conditional": []
+      "conditional": [
+       "AHJ-28"
+      ]
      }
     },
     "necb2025": {
@@ -11300,7 +11332,9 @@
         1
        ]
       ],
-      "conditional": []
+      "conditional": [
+       "AHJ-28"
+      ]
      },
      "catalog_general_3storey": {
       "assignments": [
@@ -11396,7 +11430,9 @@
         1
        ]
       ],
-      "conditional": []
+      "conditional": [
+       "AHJ-28"
+      ]
      },
      "catalog_residential": {
       "assignments": [
@@ -11502,7 +11538,9 @@
         1
        ]
       ],
-      "conditional": []
+      "conditional": [
+       "AHJ-28"
+      ]
      },
      "catalog_data_processing": {
       "assignments": [
@@ -11605,7 +11643,9 @@
         1
        ]
       ],
-      "conditional": []
+      "conditional": [
+       "AHJ-28"
+      ]
      },
      "scrubbed_general_2storey": {
       "assignments": [
@@ -11701,7 +11741,9 @@
         1
        ]
       ],
-      "conditional": []
+      "conditional": [
+       "AHJ-28"
+      ]
      },
      "scrubbed_general_3storey": {
       "assignments": [
@@ -11797,7 +11839,9 @@
         1
        ]
       ],
-      "conditional": []
+      "conditional": [
+       "AHJ-28"
+      ]
      },
      "scrubbed_residential": {
       "assignments": [
@@ -11903,7 +11947,9 @@
         1
        ]
       ],
-      "conditional": []
+      "conditional": [
+       "AHJ-28"
+      ]
      },
      "scrubbed_data_processing": {
       "assignments": [
@@ -12006,7 +12052,9 @@
         1
        ]
       ],
-      "conditional": []
+      "conditional": [
+       "AHJ-28"
+      ]
      }
     }
    },
@@ -12182,7 +12230,7 @@
      "ahj": [
       "AHJ-28"
      ],
-     "reasoning": "Every pair in this class substitutes district chilled water and otherwise selects the records of the heat-pump class it mirrors: the Table 8.4.x.13 packaged heat pump (and the Data Processing System 1) cools by direct expansion and has no chilled-water plant, so the reference keeps its own DX cooling and carries no chiller keys (D-114 (2)). The text does not say whether 8.4.x.6.(2)'s chiller replaces the DX cooling or the DX system stands (#265 finding U-1); phylroy ruled it in D-114 (2), registered as AHJ-28 (`ruled`), so this part is the tool's adjudicated choice, not the Code's."
+     "reasoning": "Every pair in this class substitutes district chilled water and otherwise selects the records of the heat-pump class it mirrors: the Table 8.4.x.13 packaged heat pump (and the Data Processing System 1) cools by direct expansion and has no chilled-water plant, so the reference keeps its own DX cooling and carries no chiller keys (D-114 (2)). The text does not say whether 8.4.x.6.(2)'s chiller replaces the DX cooling or the DX system stands (#265 finding U-1); phylroy ruled it in D-114 (2), registered as AHJ-28, a `referral` since 2026-11-30 (#282), so this part is the tool's interim choice and the run is conditional on the authority accepting it."
     }
    ]
   },
@@ -16130,8 +16178,8 @@
    ]
   },
   "PP-32": {
-   "outcome": "10bc6f3483dc",
-   "label": "heat pump -> Table 13 ASHP; gas; residential build; AHJ-1; purchased chilled water kept as DX (AHJ-28)",
+   "outcome": "00f218563e75",
+   "label": "heat pump -> Table 13 ASHP; gas; residential build; AHJ-1; purchased chilled water kept as DX (AHJ-28); AHJ-28 conditional",
    "pairs": 25,
    "records": {
     "necb2020": {
@@ -16237,7 +16285,8 @@
        ]
       ],
       "conditional": [
-       "AHJ-1"
+       "AHJ-1",
+       "AHJ-28"
       ]
      },
      "catalog_general_3storey": {
@@ -16342,7 +16391,8 @@
        ]
       ],
       "conditional": [
-       "AHJ-1"
+       "AHJ-1",
+       "AHJ-28"
       ]
      },
      "catalog_residential": {
@@ -16457,7 +16507,8 @@
        ]
       ],
       "conditional": [
-       "AHJ-1"
+       "AHJ-1",
+       "AHJ-28"
       ]
      },
      "catalog_data_processing": {
@@ -16569,7 +16620,8 @@
        ]
       ],
       "conditional": [
-       "AHJ-1"
+       "AHJ-1",
+       "AHJ-28"
       ]
      },
      "scrubbed_general_2storey": {
@@ -16674,7 +16726,8 @@
        ]
       ],
       "conditional": [
-       "AHJ-1"
+       "AHJ-1",
+       "AHJ-28"
       ]
      },
      "scrubbed_general_3storey": {
@@ -16779,7 +16832,8 @@
        ]
       ],
       "conditional": [
-       "AHJ-1"
+       "AHJ-1",
+       "AHJ-28"
       ]
      },
      "scrubbed_residential": {
@@ -16894,7 +16948,8 @@
        ]
       ],
       "conditional": [
-       "AHJ-1"
+       "AHJ-1",
+       "AHJ-28"
       ]
      },
      "scrubbed_data_processing": {
@@ -17006,7 +17061,8 @@
        ]
       ],
       "conditional": [
-       "AHJ-1"
+       "AHJ-1",
+       "AHJ-28"
       ]
      }
     },
@@ -17113,7 +17169,8 @@
        ]
       ],
       "conditional": [
-       "AHJ-1"
+       "AHJ-1",
+       "AHJ-28"
       ]
      },
      "catalog_general_3storey": {
@@ -17218,7 +17275,8 @@
        ]
       ],
       "conditional": [
-       "AHJ-1"
+       "AHJ-1",
+       "AHJ-28"
       ]
      },
      "catalog_residential": {
@@ -17333,7 +17391,8 @@
        ]
       ],
       "conditional": [
-       "AHJ-1"
+       "AHJ-1",
+       "AHJ-28"
       ]
      },
      "catalog_data_processing": {
@@ -17445,7 +17504,8 @@
        ]
       ],
       "conditional": [
-       "AHJ-1"
+       "AHJ-1",
+       "AHJ-28"
       ]
      },
      "scrubbed_general_2storey": {
@@ -17550,7 +17610,8 @@
        ]
       ],
       "conditional": [
-       "AHJ-1"
+       "AHJ-1",
+       "AHJ-28"
       ]
      },
      "scrubbed_general_3storey": {
@@ -17655,7 +17716,8 @@
        ]
       ],
       "conditional": [
-       "AHJ-1"
+       "AHJ-1",
+       "AHJ-28"
       ]
      },
      "scrubbed_residential": {
@@ -17770,7 +17832,8 @@
        ]
       ],
       "conditional": [
-       "AHJ-1"
+       "AHJ-1",
+       "AHJ-28"
       ]
      },
      "scrubbed_data_processing": {
@@ -17882,7 +17945,8 @@
        ]
       ],
       "conditional": [
-       "AHJ-1"
+       "AHJ-1",
+       "AHJ-28"
       ]
      }
     }
@@ -18079,13 +18143,13 @@
      "ahj": [
       "AHJ-28"
      ],
-     "reasoning": "Every pair in this class substitutes district chilled water and otherwise selects the records of the heat-pump class it mirrors: the Table 8.4.x.13 packaged heat pump (and the Data Processing System 1) cools by direct expansion and has no chilled-water plant, so the reference keeps its own DX cooling and carries no chiller keys (D-114 (2)). The text does not say whether 8.4.x.6.(2)'s chiller replaces the DX cooling or the DX system stands (#265 finding U-1); phylroy ruled it in D-114 (2), registered as AHJ-28 (`ruled`), so this part is the tool's adjudicated choice, not the Code's."
+     "reasoning": "Every pair in this class substitutes district chilled water and otherwise selects the records of the heat-pump class it mirrors: the Table 8.4.x.13 packaged heat pump (and the Data Processing System 1) cools by direct expansion and has no chilled-water plant, so the reference keeps its own DX cooling and carries no chiller keys (D-114 (2)). The text does not say whether 8.4.x.6.(2)'s chiller replaces the DX cooling or the DX system stands (#265 finding U-1); phylroy ruled it in D-114 (2), registered as AHJ-28, a `referral` since 2026-11-30 (#282), so this part is the tool's interim choice and the run is conditional on the authority accepting it."
     }
    ]
   },
   "PP-22": {
-   "outcome": "962a03c490e2",
-   "label": "Table -A by space type; gas; purchased heat and cooling; residential copy_proposed, both replaced",
+   "outcome": "1ff03cd75d47",
+   "label": "Table -A by space type; gas; purchased heat and cooling; residential copy_proposed, both replaced; AHJ-28 conditional",
    "pairs": 18,
    "records": {
     "necb2020": {
@@ -18176,7 +18240,9 @@
         5
        ]
       ],
-      "conditional": []
+      "conditional": [
+       "AHJ-28"
+      ]
      },
      "catalog_general_3storey": {
       "assignments": [
@@ -18464,7 +18530,9 @@
         1
        ]
       ],
-      "conditional": []
+      "conditional": [
+       "AHJ-28"
+      ]
      },
      "scrubbed_general_2storey": {
       "assignments": [
@@ -18553,7 +18621,9 @@
         5
        ]
       ],
-      "conditional": []
+      "conditional": [
+       "AHJ-28"
+      ]
      },
      "scrubbed_general_3storey": {
       "assignments": [
@@ -18841,7 +18911,9 @@
         1
        ]
       ],
-      "conditional": []
+      "conditional": [
+       "AHJ-28"
+      ]
      }
     },
     "necb2025": {
@@ -18932,7 +19004,9 @@
         5
        ]
       ],
-      "conditional": []
+      "conditional": [
+       "AHJ-28"
+      ]
      },
      "catalog_general_3storey": {
       "assignments": [
@@ -19220,7 +19294,9 @@
         1
        ]
       ],
-      "conditional": []
+      "conditional": [
+       "AHJ-28"
+      ]
      },
      "scrubbed_general_2storey": {
       "assignments": [
@@ -19309,7 +19385,9 @@
         5
        ]
       ],
-      "conditional": []
+      "conditional": [
+       "AHJ-28"
+      ]
      },
      "scrubbed_general_3storey": {
       "assignments": [
@@ -19597,7 +19675,9 @@
         1
        ]
       ],
-      "conditional": []
+      "conditional": [
+       "AHJ-28"
+      ]
      }
     }
    },
@@ -19826,13 +19906,13 @@
      "ahj": [
       "AHJ-28"
      ],
-     "reasoning": "Table -B gives Systems 1 and 3 air-cooled direct-expansion cooling and no chilled-water plant. 8.4.x.6.(2) adjusts 'the reference building's corresponding system', which cools by DX, so the reference keeps its own DX cooling and carries no chiller keys (D-114 (2)). The text does not say whether 8.4.x.6.(2)'s chiller replaces the DX cooling or the DX system stands (#265 finding U-1); phylroy ruled it in D-114 (2), registered as AHJ-28 (`ruled`), so this part is the tool's adjudicated choice, not the Code's."
+     "reasoning": "Table -B gives Systems 1 and 3 air-cooled direct-expansion cooling and no chilled-water plant. 8.4.x.6.(2) adjusts 'the reference building's corresponding system', which cools by DX, so the reference keeps its own DX cooling and carries no chiller keys (D-114 (2)). The text does not say whether 8.4.x.6.(2)'s chiller replaces the DX cooling or the DX system stands (#265 finding U-1); phylroy ruled it in D-114 (2), registered as AHJ-28, a `referral` since 2026-11-30 (#282), so this part is the tool's interim choice and the run is conditional on the authority accepting it."
     }
    ]
   },
   "PP-25": {
-   "outcome": "c8bee22148e9",
-   "label": "Table -A by space type; gas; purchased heat and cooling; residential through_the_wall S1",
+   "outcome": "179cb5bf7918",
+   "label": "Table -A by space type; gas; purchased heat and cooling; residential through_the_wall S1; AHJ-28 conditional",
    "pairs": 17,
    "records": {
     "necb2020": {
@@ -19923,7 +20003,9 @@
         5
        ]
       ],
-      "conditional": []
+      "conditional": [
+       "AHJ-28"
+      ]
      },
      "catalog_general_3storey": {
       "assignments": [
@@ -20103,7 +20185,9 @@
         5
        ]
       ],
-      "conditional": []
+      "conditional": [
+       "AHJ-28"
+      ]
      },
      "catalog_data_processing": {
       "assignments": [
@@ -20194,7 +20278,9 @@
         1
        ]
       ],
-      "conditional": []
+      "conditional": [
+       "AHJ-28"
+      ]
      },
      "scrubbed_general_2storey": {
       "assignments": [
@@ -20283,7 +20369,9 @@
         5
        ]
       ],
-      "conditional": []
+      "conditional": [
+       "AHJ-28"
+      ]
      },
      "scrubbed_general_3storey": {
       "assignments": [
@@ -20463,7 +20551,9 @@
         5
        ]
       ],
-      "conditional": []
+      "conditional": [
+       "AHJ-28"
+      ]
      },
      "scrubbed_data_processing": {
       "assignments": [
@@ -20554,7 +20644,9 @@
         1
        ]
       ],
-      "conditional": []
+      "conditional": [
+       "AHJ-28"
+      ]
      }
     },
     "necb2025": {
@@ -20645,7 +20737,9 @@
         5
        ]
       ],
-      "conditional": []
+      "conditional": [
+       "AHJ-28"
+      ]
      },
      "catalog_general_3storey": {
       "assignments": [
@@ -20825,7 +20919,9 @@
         5
        ]
       ],
-      "conditional": []
+      "conditional": [
+       "AHJ-28"
+      ]
      },
      "catalog_data_processing": {
       "assignments": [
@@ -20916,7 +21012,9 @@
         1
        ]
       ],
-      "conditional": []
+      "conditional": [
+       "AHJ-28"
+      ]
      },
      "scrubbed_general_2storey": {
       "assignments": [
@@ -21005,7 +21103,9 @@
         5
        ]
       ],
-      "conditional": []
+      "conditional": [
+       "AHJ-28"
+      ]
      },
      "scrubbed_general_3storey": {
       "assignments": [
@@ -21185,7 +21285,9 @@
         5
        ]
       ],
-      "conditional": []
+      "conditional": [
+       "AHJ-28"
+      ]
      },
      "scrubbed_data_processing": {
       "assignments": [
@@ -21276,7 +21378,9 @@
         1
        ]
       ],
-      "conditional": []
+      "conditional": [
+       "AHJ-28"
+      ]
      }
     }
    },
@@ -21440,13 +21544,13 @@
      "ahj": [
       "AHJ-28"
      ],
-     "reasoning": "Table -B gives Systems 1 and 3 air-cooled direct-expansion cooling and no chilled-water plant. 8.4.x.6.(2) adjusts 'the reference building's corresponding system', which cools by DX, so the reference keeps its own DX cooling and carries no chiller keys (D-114 (2)). The text does not say whether 8.4.x.6.(2)'s chiller replaces the DX cooling or the DX system stands (#265 finding U-1); phylroy ruled it in D-114 (2), registered as AHJ-28 (`ruled`), so this part is the tool's adjudicated choice, not the Code's."
+     "reasoning": "Table -B gives Systems 1 and 3 air-cooled direct-expansion cooling and no chilled-water plant. 8.4.x.6.(2) adjusts 'the reference building's corresponding system', which cools by DX, so the reference keeps its own DX cooling and carries no chiller keys (D-114 (2)). The text does not say whether 8.4.x.6.(2)'s chiller replaces the DX cooling or the DX system stands (#265 finding U-1); phylroy ruled it in D-114 (2), registered as AHJ-28, a `referral` since 2026-11-30 (#282), so this part is the tool's interim choice and the run is conditional on the authority accepting it."
     }
    ]
   },
   "PP-23": {
-   "outcome": "fa0feafc20d6",
-   "label": "Table -A by space type; gas; purchased cooling; residential copy_proposed, district cooling replaced",
+   "outcome": "4d3d32629868",
+   "label": "Table -A by space type; gas; purchased cooling; residential copy_proposed, district cooling replaced; AHJ-28 conditional",
    "pairs": 17,
    "records": {
     "necb2020": {
@@ -21532,7 +21636,9 @@
         5
        ]
       ],
-      "conditional": []
+      "conditional": [
+       "AHJ-28"
+      ]
      },
      "catalog_general_3storey": {
       "assignments": [
@@ -21790,7 +21896,9 @@
         1
        ]
       ],
-      "conditional": []
+      "conditional": [
+       "AHJ-28"
+      ]
      },
      "scrubbed_general_2storey": {
       "assignments": [
@@ -21874,7 +21982,9 @@
         5
        ]
       ],
-      "conditional": []
+      "conditional": [
+       "AHJ-28"
+      ]
      },
      "scrubbed_general_3storey": {
       "assignments": [
@@ -22132,7 +22242,9 @@
         1
        ]
       ],
-      "conditional": []
+      "conditional": [
+       "AHJ-28"
+      ]
      }
     },
     "necb2025": {
@@ -22218,7 +22330,9 @@
         5
        ]
       ],
-      "conditional": []
+      "conditional": [
+       "AHJ-28"
+      ]
      },
      "catalog_general_3storey": {
       "assignments": [
@@ -22476,7 +22590,9 @@
         1
        ]
       ],
-      "conditional": []
+      "conditional": [
+       "AHJ-28"
+      ]
      },
      "scrubbed_general_2storey": {
       "assignments": [
@@ -22560,7 +22676,9 @@
         5
        ]
       ],
-      "conditional": []
+      "conditional": [
+       "AHJ-28"
+      ]
      },
      "scrubbed_general_3storey": {
       "assignments": [
@@ -22818,7 +22936,9 @@
         1
        ]
       ],
-      "conditional": []
+      "conditional": [
+       "AHJ-28"
+      ]
      }
     }
    },
@@ -23007,7 +23127,7 @@
      "ahj": [
       "AHJ-28"
      ],
-     "reasoning": "Table -B gives Systems 1 and 3 air-cooled direct-expansion cooling and no chilled-water plant. 8.4.x.6.(2) adjusts 'the reference building's corresponding system', which cools by DX, so the reference keeps its own DX cooling and carries no chiller keys (D-114 (2)). The text does not say whether 8.4.x.6.(2)'s chiller replaces the DX cooling or the DX system stands (#265 finding U-1); phylroy ruled it in D-114 (2), registered as AHJ-28 (`ruled`), so this part is the tool's adjudicated choice, not the Code's."
+     "reasoning": "Table -B gives Systems 1 and 3 air-cooled direct-expansion cooling and no chilled-water plant. 8.4.x.6.(2) adjusts 'the reference building's corresponding system', which cools by DX, so the reference keeps its own DX cooling and carries no chiller keys (D-114 (2)). The text does not say whether 8.4.x.6.(2)'s chiller replaces the DX cooling or the DX system stands (#265 finding U-1); phylroy ruled it in D-114 (2), registered as AHJ-28, a `referral` since 2026-11-30 (#282), so this part is the tool's interim choice and the run is conditional on the authority accepting it."
     }
    ]
   },
@@ -25727,8 +25847,8 @@
    ]
   },
   "PP-26": {
-   "outcome": "fd9f2af8a902",
-   "label": "Table -A by space type; gas; purchased cooling; residential through_the_wall S1",
+   "outcome": "8d5ba90cc7d2",
+   "label": "Table -A by space type; gas; purchased cooling; residential through_the_wall S1; AHJ-28 conditional",
    "pairs": 9,
    "records": {
     "necb2020": {
@@ -25814,7 +25934,9 @@
         5
        ]
       ],
-      "conditional": []
+      "conditional": [
+       "AHJ-28"
+      ]
      },
      "catalog_general_3storey": {
       "assignments": [
@@ -25979,7 +26101,9 @@
         5
        ]
       ],
-      "conditional": []
+      "conditional": [
+       "AHJ-28"
+      ]
      },
      "catalog_data_processing": {
       "assignments": [
@@ -26060,7 +26184,9 @@
         1
        ]
       ],
-      "conditional": []
+      "conditional": [
+       "AHJ-28"
+      ]
      },
      "scrubbed_general_2storey": {
       "assignments": [
@@ -26144,7 +26270,9 @@
         5
        ]
       ],
-      "conditional": []
+      "conditional": [
+       "AHJ-28"
+      ]
      },
      "scrubbed_general_3storey": {
       "assignments": [
@@ -26309,7 +26437,9 @@
         5
        ]
       ],
-      "conditional": []
+      "conditional": [
+       "AHJ-28"
+      ]
      },
      "scrubbed_data_processing": {
       "assignments": [
@@ -26390,7 +26520,9 @@
         1
        ]
       ],
-      "conditional": []
+      "conditional": [
+       "AHJ-28"
+      ]
      }
     },
     "necb2025": {
@@ -26476,7 +26608,9 @@
         5
        ]
       ],
-      "conditional": []
+      "conditional": [
+       "AHJ-28"
+      ]
      },
      "catalog_general_3storey": {
       "assignments": [
@@ -26641,7 +26775,9 @@
         5
        ]
       ],
-      "conditional": []
+      "conditional": [
+       "AHJ-28"
+      ]
      },
      "catalog_data_processing": {
       "assignments": [
@@ -26722,7 +26858,9 @@
         1
        ]
       ],
-      "conditional": []
+      "conditional": [
+       "AHJ-28"
+      ]
      },
      "scrubbed_general_2storey": {
       "assignments": [
@@ -26806,7 +26944,9 @@
         5
        ]
       ],
-      "conditional": []
+      "conditional": [
+       "AHJ-28"
+      ]
      },
      "scrubbed_general_3storey": {
       "assignments": [
@@ -26971,7 +27111,9 @@
         5
        ]
       ],
-      "conditional": []
+      "conditional": [
+       "AHJ-28"
+      ]
      },
      "scrubbed_data_processing": {
       "assignments": [
@@ -27052,7 +27194,9 @@
         1
        ]
       ],
-      "conditional": []
+      "conditional": [
+       "AHJ-28"
+      ]
      }
     }
    },
@@ -27213,13 +27357,13 @@
      "ahj": [
       "AHJ-28"
      ],
-     "reasoning": "Table -B gives Systems 1 and 3 air-cooled direct-expansion cooling and no chilled-water plant. 8.4.x.6.(2) adjusts 'the reference building's corresponding system', which cools by DX, so the reference keeps its own DX cooling and carries no chiller keys (D-114 (2)). The text does not say whether 8.4.x.6.(2)'s chiller replaces the DX cooling or the DX system stands (#265 finding U-1); phylroy ruled it in D-114 (2), registered as AHJ-28 (`ruled`), so this part is the tool's adjudicated choice, not the Code's."
+     "reasoning": "Table -B gives Systems 1 and 3 air-cooled direct-expansion cooling and no chilled-water plant. 8.4.x.6.(2) adjusts 'the reference building's corresponding system', which cools by DX, so the reference keeps its own DX cooling and carries no chiller keys (D-114 (2)). The text does not say whether 8.4.x.6.(2)'s chiller replaces the DX cooling or the DX system stands (#265 finding U-1); phylroy ruled it in D-114 (2), registered as AHJ-28, a `referral` since 2026-11-30 (#282), so this part is the tool's interim choice and the run is conditional on the authority accepting it."
     }
    ]
   },
   "PP-27": {
-   "outcome": "ffd6f94017ef",
-   "label": "Table -A by space type; gas; purchased cooling; residential through_the_wall S1; AHJ-1",
+   "outcome": "3d2117653ca2",
+   "label": "Table -A by space type; gas; purchased cooling; residential through_the_wall S1; AHJ-1; AHJ-28 conditional",
    "pairs": 8,
    "records": {
     "necb2020": {
@@ -27313,7 +27457,8 @@
        ]
       ],
       "conditional": [
-       "AHJ-1"
+       "AHJ-1",
+       "AHJ-28"
       ]
      },
      "catalog_general_3storey": {
@@ -27497,7 +27642,8 @@
        ]
       ],
       "conditional": [
-       "AHJ-1"
+       "AHJ-1",
+       "AHJ-28"
       ]
      },
      "catalog_data_processing": {
@@ -27587,7 +27733,8 @@
        ]
       ],
       "conditional": [
-       "AHJ-1"
+       "AHJ-1",
+       "AHJ-28"
       ]
      },
      "scrubbed_general_2storey": {
@@ -27680,7 +27827,8 @@
        ]
       ],
       "conditional": [
-       "AHJ-1"
+       "AHJ-1",
+       "AHJ-28"
       ]
      },
      "scrubbed_general_3storey": {
@@ -27864,7 +28012,8 @@
        ]
       ],
       "conditional": [
-       "AHJ-1"
+       "AHJ-1",
+       "AHJ-28"
       ]
      },
      "scrubbed_data_processing": {
@@ -27954,7 +28103,8 @@
        ]
       ],
       "conditional": [
-       "AHJ-1"
+       "AHJ-1",
+       "AHJ-28"
       ]
      }
     },
@@ -28049,7 +28199,8 @@
        ]
       ],
       "conditional": [
-       "AHJ-1"
+       "AHJ-1",
+       "AHJ-28"
       ]
      },
      "catalog_general_3storey": {
@@ -28233,7 +28384,8 @@
        ]
       ],
       "conditional": [
-       "AHJ-1"
+       "AHJ-1",
+       "AHJ-28"
       ]
      },
      "catalog_data_processing": {
@@ -28323,7 +28475,8 @@
        ]
       ],
       "conditional": [
-       "AHJ-1"
+       "AHJ-1",
+       "AHJ-28"
       ]
      },
      "scrubbed_general_2storey": {
@@ -28416,7 +28569,8 @@
        ]
       ],
       "conditional": [
-       "AHJ-1"
+       "AHJ-1",
+       "AHJ-28"
       ]
      },
      "scrubbed_general_3storey": {
@@ -28600,7 +28754,8 @@
        ]
       ],
       "conditional": [
-       "AHJ-1"
+       "AHJ-1",
+       "AHJ-28"
       ]
      },
      "scrubbed_data_processing": {
@@ -28690,7 +28845,8 @@
        ]
       ],
       "conditional": [
-       "AHJ-1"
+       "AHJ-1",
+       "AHJ-28"
       ]
      }
     }
@@ -28875,7 +29031,7 @@
      "ahj": [
       "AHJ-28"
      ],
-     "reasoning": "Table -B gives Systems 1 and 3 air-cooled direct-expansion cooling and no chilled-water plant. 8.4.x.6.(2) adjusts 'the reference building's corresponding system', which cools by DX, so the reference keeps its own DX cooling and carries no chiller keys (D-114 (2)). The text does not say whether 8.4.x.6.(2)'s chiller replaces the DX cooling or the DX system stands (#265 finding U-1); phylroy ruled it in D-114 (2), registered as AHJ-28 (`ruled`), so this part is the tool's adjudicated choice, not the Code's."
+     "reasoning": "Table -B gives Systems 1 and 3 air-cooled direct-expansion cooling and no chilled-water plant. 8.4.x.6.(2) adjusts 'the reference building's corresponding system', which cools by DX, so the reference keeps its own DX cooling and carries no chiller keys (D-114 (2)). The text does not say whether 8.4.x.6.(2)'s chiller replaces the DX cooling or the DX system stands (#265 finding U-1); phylroy ruled it in D-114 (2), registered as AHJ-28, a `referral` since 2026-11-30 (#282), so this part is the tool's interim choice and the run is conditional on the authority accepting it."
     }
    ]
   },
@@ -37911,8 +38067,8 @@
    ]
   },
   "PP-28": {
-   "outcome": "e18665d48334",
-   "label": "Table -A by space type; electric; purchased cooling; residential through_the_wall S1",
+   "outcome": "b552be8590e0",
+   "label": "Table -A by space type; electric; purchased cooling; residential through_the_wall S1; AHJ-28 conditional",
    "pairs": 5,
    "records": {
     "necb2020": {
@@ -37998,7 +38154,9 @@
         5
        ]
       ],
-      "conditional": []
+      "conditional": [
+       "AHJ-28"
+      ]
      },
      "catalog_general_3storey": {
       "assignments": [
@@ -38163,7 +38321,9 @@
         5
        ]
       ],
-      "conditional": []
+      "conditional": [
+       "AHJ-28"
+      ]
      },
      "catalog_data_processing": {
       "assignments": [
@@ -38244,7 +38404,9 @@
         1
        ]
       ],
-      "conditional": []
+      "conditional": [
+       "AHJ-28"
+      ]
      },
      "scrubbed_general_2storey": {
       "assignments": [
@@ -38328,7 +38490,9 @@
         5
        ]
       ],
-      "conditional": []
+      "conditional": [
+       "AHJ-28"
+      ]
      },
      "scrubbed_general_3storey": {
       "assignments": [
@@ -38493,7 +38657,9 @@
         5
        ]
       ],
-      "conditional": []
+      "conditional": [
+       "AHJ-28"
+      ]
      },
      "scrubbed_data_processing": {
       "assignments": [
@@ -38574,7 +38740,9 @@
         1
        ]
       ],
-      "conditional": []
+      "conditional": [
+       "AHJ-28"
+      ]
      }
     },
     "necb2025": {
@@ -38660,7 +38828,9 @@
         5
        ]
       ],
-      "conditional": []
+      "conditional": [
+       "AHJ-28"
+      ]
      },
      "catalog_general_3storey": {
       "assignments": [
@@ -38825,7 +38995,9 @@
         5
        ]
       ],
-      "conditional": []
+      "conditional": [
+       "AHJ-28"
+      ]
      },
      "catalog_data_processing": {
       "assignments": [
@@ -38906,7 +39078,9 @@
         1
        ]
       ],
-      "conditional": []
+      "conditional": [
+       "AHJ-28"
+      ]
      },
      "scrubbed_general_2storey": {
       "assignments": [
@@ -38990,7 +39164,9 @@
         5
        ]
       ],
-      "conditional": []
+      "conditional": [
+       "AHJ-28"
+      ]
      },
      "scrubbed_general_3storey": {
       "assignments": [
@@ -39155,7 +39331,9 @@
         5
        ]
       ],
-      "conditional": []
+      "conditional": [
+       "AHJ-28"
+      ]
      },
      "scrubbed_data_processing": {
       "assignments": [
@@ -39236,7 +39414,9 @@
         1
        ]
       ],
-      "conditional": []
+      "conditional": [
+       "AHJ-28"
+      ]
      }
     }
    },
@@ -39397,7 +39577,7 @@
      "ahj": [
       "AHJ-28"
      ],
-     "reasoning": "Table -B gives Systems 1 and 3 air-cooled direct-expansion cooling and no chilled-water plant. 8.4.x.6.(2) adjusts 'the reference building's corresponding system', which cools by DX, so the reference keeps its own DX cooling and carries no chiller keys (D-114 (2)). The text does not say whether 8.4.x.6.(2)'s chiller replaces the DX cooling or the DX system stands (#265 finding U-1); phylroy ruled it in D-114 (2), registered as AHJ-28 (`ruled`), so this part is the tool's adjudicated choice, not the Code's."
+     "reasoning": "Table -B gives Systems 1 and 3 air-cooled direct-expansion cooling and no chilled-water plant. 8.4.x.6.(2) adjusts 'the reference building's corresponding system', which cools by DX, so the reference keeps its own DX cooling and carries no chiller keys (D-114 (2)). The text does not say whether 8.4.x.6.(2)'s chiller replaces the DX cooling or the DX system stands (#265 finding U-1); phylroy ruled it in D-114 (2), registered as AHJ-28, a `referral` since 2026-11-30 (#282), so this part is the tool's interim choice and the run is conditional on the authority accepting it."
     }
    ]
   },
@@ -49664,8 +49844,8 @@
    ]
   },
   "PP-29": {
-   "outcome": "3eba8bc84b57",
-   "label": "CRAH (cooling only): Table -A by space type; unheated reference (no energy type); purchased cooling; residential through_the_wall S1",
+   "outcome": "8b463bd13dab",
+   "label": "CRAH (cooling only): Table -A by space type; unheated reference (no energy type); purchased cooling; residential through_the_wall S1; AHJ-28 conditional",
    "pairs": 1,
    "records": {
     "necb2020": {
@@ -49761,7 +49941,9 @@
         5
        ]
       ],
-      "conditional": []
+      "conditional": [
+       "AHJ-28"
+      ]
      },
      "catalog_general_3storey": {
       "assignments": [
@@ -49951,7 +50133,9 @@
         5
        ]
       ],
-      "conditional": []
+      "conditional": [
+       "AHJ-28"
+      ]
      },
      "catalog_data_processing": {
       "assignments": [
@@ -50047,7 +50231,9 @@
         1
        ]
       ],
-      "conditional": []
+      "conditional": [
+       "AHJ-28"
+      ]
      },
      "scrubbed_general_2storey": {
       "assignments": [
@@ -50141,7 +50327,9 @@
         5
        ]
       ],
-      "conditional": []
+      "conditional": [
+       "AHJ-28"
+      ]
      },
      "scrubbed_general_3storey": {
       "assignments": [
@@ -50331,7 +50519,9 @@
         5
        ]
       ],
-      "conditional": []
+      "conditional": [
+       "AHJ-28"
+      ]
      },
      "scrubbed_data_processing": {
       "assignments": [
@@ -50427,7 +50617,9 @@
         1
        ]
       ],
-      "conditional": []
+      "conditional": [
+       "AHJ-28"
+      ]
      }
     },
     "necb2025": {
@@ -50523,7 +50715,9 @@
         5
        ]
       ],
-      "conditional": []
+      "conditional": [
+       "AHJ-28"
+      ]
      },
      "catalog_general_3storey": {
       "assignments": [
@@ -50713,7 +50907,9 @@
         5
        ]
       ],
-      "conditional": []
+      "conditional": [
+       "AHJ-28"
+      ]
      },
      "catalog_data_processing": {
       "assignments": [
@@ -50809,7 +51005,9 @@
         1
        ]
       ],
-      "conditional": []
+      "conditional": [
+       "AHJ-28"
+      ]
      },
      "scrubbed_general_2storey": {
       "assignments": [
@@ -50903,7 +51101,9 @@
         5
        ]
       ],
-      "conditional": []
+      "conditional": [
+       "AHJ-28"
+      ]
      },
      "scrubbed_general_3storey": {
       "assignments": [
@@ -51093,7 +51293,9 @@
         5
        ]
       ],
-      "conditional": []
+      "conditional": [
+       "AHJ-28"
+      ]
      },
      "scrubbed_data_processing": {
       "assignments": [
@@ -51189,7 +51391,9 @@
         1
        ]
       ],
-      "conditional": []
+      "conditional": [
+       "AHJ-28"
+      ]
      }
     }
    },
@@ -51353,13 +51557,13 @@
      "ahj": [
       "AHJ-28"
      ],
-     "reasoning": "Table -B gives Systems 1 and 3 air-cooled direct-expansion cooling and no chilled-water plant. 8.4.x.6.(2) adjusts 'the reference building's corresponding system', which cools by DX, so the reference keeps its own DX cooling and carries no chiller keys (D-114 (2)). The text does not say whether 8.4.x.6.(2)'s chiller replaces the DX cooling or the DX system stands (#265 finding U-1); phylroy ruled it in D-114 (2), registered as AHJ-28 (`ruled`), so this part is the tool's adjudicated choice, not the Code's."
+     "reasoning": "Table -B gives Systems 1 and 3 air-cooled direct-expansion cooling and no chilled-water plant. 8.4.x.6.(2) adjusts 'the reference building's corresponding system', which cools by DX, so the reference keeps its own DX cooling and carries no chiller keys (D-114 (2)). The text does not say whether 8.4.x.6.(2)'s chiller replaces the DX cooling or the DX system stands (#265 finding U-1); phylroy ruled it in D-114 (2), registered as AHJ-28, a `referral` since 2026-11-30 (#282), so this part is the tool's interim choice and the run is conditional on the authority accepting it."
     }
    ]
   },
   "PP-24": {
-   "outcome": "b3a8bfb2ca17",
-   "label": "Table -A by space type; gas; purchased cooling; residential copy_proposed, district cooling replaced; AHJ-1",
+   "outcome": "904bb82d5026",
+   "label": "Table -A by space type; gas; purchased cooling; residential copy_proposed, district cooling replaced; AHJ-1; AHJ-28 conditional",
    "pairs": 1,
    "records": {
     "necb2020": {
@@ -51453,7 +51657,8 @@
        ]
       ],
       "conditional": [
-       "AHJ-1"
+       "AHJ-1",
+       "AHJ-28"
       ]
      },
      "catalog_general_3storey": {
@@ -51730,7 +51935,8 @@
        ]
       ],
       "conditional": [
-       "AHJ-1"
+       "AHJ-1",
+       "AHJ-28"
       ]
      },
      "scrubbed_general_2storey": {
@@ -51823,7 +52029,8 @@
        ]
       ],
       "conditional": [
-       "AHJ-1"
+       "AHJ-1",
+       "AHJ-28"
       ]
      },
      "scrubbed_general_3storey": {
@@ -52100,7 +52307,8 @@
        ]
       ],
       "conditional": [
-       "AHJ-1"
+       "AHJ-1",
+       "AHJ-28"
       ]
      }
     },
@@ -52195,7 +52403,8 @@
        ]
       ],
       "conditional": [
-       "AHJ-1"
+       "AHJ-1",
+       "AHJ-28"
       ]
      },
      "catalog_general_3storey": {
@@ -52472,7 +52681,8 @@
        ]
       ],
       "conditional": [
-       "AHJ-1"
+       "AHJ-1",
+       "AHJ-28"
       ]
      },
      "scrubbed_general_2storey": {
@@ -52565,7 +52775,8 @@
        ]
       ],
       "conditional": [
-       "AHJ-1"
+       "AHJ-1",
+       "AHJ-28"
       ]
      },
      "scrubbed_general_3storey": {
@@ -52842,7 +53053,8 @@
        ]
       ],
       "conditional": [
-       "AHJ-1"
+       "AHJ-1",
+       "AHJ-28"
       ]
      }
     }
@@ -53055,7 +53267,7 @@
      "ahj": [
       "AHJ-28"
      ],
-     "reasoning": "Table -B gives Systems 1 and 3 air-cooled direct-expansion cooling and no chilled-water plant. 8.4.x.6.(2) adjusts 'the reference building's corresponding system', which cools by DX, so the reference keeps its own DX cooling and carries no chiller keys (D-114 (2)). The text does not say whether 8.4.x.6.(2)'s chiller replaces the DX cooling or the DX system stands (#265 finding U-1); phylroy ruled it in D-114 (2), registered as AHJ-28 (`ruled`), so this part is the tool's adjudicated choice, not the Code's."
+     "reasoning": "Table -B gives Systems 1 and 3 air-cooled direct-expansion cooling and no chilled-water plant. 8.4.x.6.(2) adjusts 'the reference building's corresponding system', which cools by DX, so the reference keeps its own DX cooling and carries no chiller keys (D-114 (2)). The text does not say whether 8.4.x.6.(2)'s chiller replaces the DX cooling or the DX system stands (#265 finding U-1); phylroy ruled it in D-114 (2), registered as AHJ-28, a `referral` since 2026-11-30 (#282), so this part is the tool's interim choice and the run is conditional on the authority accepting it."
     }
    ]
   }
