@@ -238,5 +238,122 @@ class TestTheAHJ29CitationNamesTheService(unittest.TestCase):
                     self.assertEqual(article, warning['article'])
 
 
+def _district_through_a_tank(to_fan_coils):
+    """District heating on a primary loop feeding a storage TANK (a
+    WaterHeaterMixed's source side). The tank's use side either heats the
+    copied fan coils' hot-water loop, or a service-water loop with only a
+    water-use connection on it (#283)."""
+    import openstudio
+
+    from btap._compat import opt
+    from tests.necb.test_purchased_energy_d114 import DISTRICT_BOTH, _proposed
+    M = openstudio.model
+    model = _proposed(DISTRICT_BOTH)
+    hw = next(pl for pl in model.getPlantLoops()
+              if any('DistrictHeating' in c.iddObjectType().valueName()
+                     for c in pl.supplyComponents()))
+    primary = M.PlantLoop(model)
+    primary.setName('District Primary Loop')
+    M.PumpVariableSpeed(model).addToNode(primary.supplyInletNode())
+    primary.addSupplyBranchForComponent(M.DistrictHeatingWater(model))
+    tank = M.WaterHeaterMixed(model)
+    primary.addDemandBranchForComponent(tank)
+    if to_fan_coils:
+        for component in list(hw.supplyComponents()):
+            if 'DistrictHeating' in component.iddObjectType().valueName():
+                hw.removeSupplyBranchWithComponent(opt(component.to_HVACComponent()))
+        hw.addSupplyBranchForComponent(tank)
+    else:
+        swh = M.PlantLoop(model)
+        swh.setName('Service Water Loop')
+        M.PumpVariableSpeed(model).addToNode(swh.supplyInletNode())
+        swh.addSupplyBranchForComponent(tank)
+        swh.addDemandBranchForComponent(M.WaterUseConnections(model))
+    return model
+
+
+@needs_sdk
+class TestAStorageTankIsFollowedToWhatItSupplies(unittest.TestCase):
+    """Fable's re-review of #283: listing water heaters as service-water
+    consumers hid a district loop whose TANK heats the copied fan coils, so
+    the reference kept district heat with no boiler and nothing withheld."""
+
+    def test_district_through_a_tank_to_the_copied_fan_coils_withholds(self):
+        from btap.modeling.hvac.systems import plant_loops
+        for code in CODES:
+            with self.subTest(code=code):
+                result, _audit = _reference(_district_through_a_tank(to_fan_coils=True),
+                                            code, 'multi-unit residential', 3)
+                self.assertIn('District Primary Loop',
+                              [name for name, _kind in plant_loops.district_objects_left(result.model)])
+                self.assertTrue(plant_loops.district_reaches_zones(
+                    result.model, 'District Primary Loop', list(result.model.getThermalZones())))
+                self.assertEqual(1, len(_limits(result, 'purchased_energy_reference_not_established')))
+
+    def test_control_district_through_a_tank_to_service_water_only_is_excluded(self):
+        from btap.modeling.hvac.systems import plant_loops
+        model = _district_through_a_tank(to_fan_coils=False)
+        self.assertNotIn('District Primary Loop',
+                         [name for name, _kind in plant_loops.district_objects_left(model)])
+        self.assertFalse(plant_loops.district_reaches_zones(
+            model, 'District Primary Loop', list(model.getThermalZones())))
+
+
+@needs_sdk
+class TestAHJ28MakesTheRunConditional(unittest.TestCase):
+    """AHJ-28 became a `referral` (#282): a district-chilled-water office on
+    a System 3 (DX) reference is conditional on an authority accepting that
+    the DX cooling stands. Isolated through the policy function itself."""
+
+    def resolve(self):
+        import copy
+
+        import btap.modeling as modeling
+        from btap.audit import AuditLog
+        from btap.codes import resolve
+        from btap.codes.necb import hvac
+        from btap.codes.necb import path as necb_path
+        from tests.necb.test_purchased_energy_d114 import DISTRICT_CHW_ONLY, _proposed
+        model = _proposed(DISTRICT_CHW_ONLY)
+        names = [z.nameString() for z in model.getThermalZones()]
+        audit = AuditLog()
+        assignments = hvac.select_reference_systems(
+            facts=copy.deepcopy(modeling.characterize(model, audit=None)),
+            building={'storeys': 2, 'zone_types': {n: 'office' for n in names},
+                      'winter_design_temp_c': -20},
+            code='necb2020', audit=audit)
+        self.assertEqual({3}, {a.reference_system for a in assignments})
+
+        class _Run:
+            pass
+
+        run = _Run()
+        run.proposed = model
+        run.ruleset = resolve('necb2020')
+        run.report = {'annual': True, 'code': 'necb2020'}
+        necb_path._resolve_ahj_conditions(run, audit)
+        return run.report
+
+    def test_AHJ_28_is_among_the_conditions(self):
+        report = self.resolve()
+        self.assertEqual('conditional', report['compliance_determination'])
+        self.assertIn('AHJ-28', report['compliance_determination_reason']['ahj_ids'])
+
+    def test_without_its_referral_status_AHJ_28_drops_out(self):
+        import copy
+        from unittest import mock
+
+        from btap.codes import ahj
+        registry = copy.deepcopy(ahj.registry())
+        entries = registry['entries'] if 'entries' in registry else registry
+        for entry in entries:
+            if entry['id'] == 'AHJ-28':
+                entry['status'] = 'ruled'
+        with mock.patch.object(ahj, '_registry', registry):
+            report = self.resolve()
+        ids = (report.get('compliance_determination_reason') or {}).get('ahj_ids') or []
+        self.assertNotIn('AHJ-28', ids)
+
+
 if __name__ == '__main__':
     unittest.main()
