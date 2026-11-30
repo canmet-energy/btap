@@ -6,8 +6,9 @@ defaults, so a misspelled key just means the default quietly wins.
 The allowlists below were DERIVED FROM THE DATA as it stands (every key that
 actually occurs in each family), then frozen. They are not aspirational — they
 describe today's rows exactly. Adding a key to a row must therefore be a
-CONSCIOUS act: add it here AND document it in lib/openstudio_hvac/data/README.md
-(with its row count). Same for a new value in any closed vocabulary."""
+CONSCIOUS act: add it here, to that row's family entry (see
+src/btap/modeling/CLAUDE.md, "Adding to the HVAC catalogue"). Same for a new
+value in any closed vocabulary."""
 
 import unittest
 from collections import Counter
@@ -98,7 +99,7 @@ FAMILY_KEYS = {
 }
 
 # Closed value vocabularies. Exact-match strings — case included (the dialects
-# differ by source vocabulary: 'Gas' vs 'dx' vs 'ashp'; see data/README.md).
+# differ by source vocabulary: 'Gas' vs 'dx' vs 'ashp').
 ENUMS = {
     'family': list(FAMILY_KEYS.keys()),
     'heating_coil_type': ['Gas', 'Electric', 'Hot Water'],  # 'DX' RETIRED -> heat_source
@@ -180,7 +181,7 @@ class TestCatalogSchema(unittest.TestCase):
             self.assertEqual(
                 unknown, [],
                 f"'{row['id']}' ({row['family']}) carries unknown key(s) {unknown!r}. "
-                'If deliberate: add them to FAMILY_KEYS here and to data/README.md.')
+                'If deliberate: add them to FAMILY_KEYS here.')
 
     def test_every_row_has_the_universal_keys(self):
         for row in ROWS:

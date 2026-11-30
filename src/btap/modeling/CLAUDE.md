@@ -33,6 +33,108 @@ application lives in `btap.codes`; there is no article-coverage manifest here
 because there is nothing to declare. `lint-imports` enforces the direction
 (`btap.codes → btap.costing → btap.modeling → btap.audit`).
 
+## Adding to the HVAC catalogue: every gate, in order
+
+A catalogue row (`hvac/data/systems.json`) or a plant template
+(`hvac/data/plants.json`) is SHIPPED PRODUCT that several layers read. Each
+of the gates below has been tripped by someone who ran only the ones they
+knew about. Run them all before calling the change done.
+
+**Precedents to copy.**
+- A plant template: `hw-awhp-elec-backup`. It is a config overlay
+  (`hw_source`, `boiler_fuel`, …) that `plants.py` and
+  `systems/plant_loops.py` interpret, plus a `requires` block. That block is
+  a measured constraint on the systems the plant serves, with its reason and
+  source.
+- A row: any sibling in the same `family`.
+- The GSHP templates of #290 (D-117), once merged, are the worked example of
+  a new plant with its own source loop.
+
+**The gates.**
+
+1. **Catalogue sizing verdict:** `python3 scripts/simulate_all_systems.py`.
+   - It must report N/N ok with `severe: 0`, and writes
+     `tests/fixtures/system_simulation_status.json`.
+   - The verdict records `row_data_sha256` and `source_dirty`. Commit the
+     code first, then run the sweep on a CLEAN tree, then commit the verdict
+     separately.
+   - `--check` re-derives the verdict without writing it.
+   - The verdict also records `plants_sha256`, so a `plants.json` edit
+     makes it stale too.
+2. **Plant-pair selection** (#265): `tests/necb/test_plant_pair_selection.py`
+   fails when the set of topology × plant pairs moves.
+   - Do NOT re-pin. Run `python -m tests.necb.plant_pair_support enumerate`.
+   - Adjudicate each NEW outcome class against the NECB text, both editions,
+     in `tests/fixtures/plant_pair_adjudications.json` (the `PP-NN`
+     classes).
+   - Then run `assemble`.
+3. **Plant-pair sizing verdict and the shipped verified list.** The verdict
+   is `tests/fixtures/plant_pair_sizing_status.json`, and the list is
+   `hvac/data/sizing_verified_pairs.json`.
+   - Thousands of pairs are sized on the HBIX service, never locally:
+     `python3 scripts/simulate_plant_pairs.py --env-file .env`, with
+     `--fresh` to resize everything, then `--export-verified`. This needs
+     `HBIX_API_KEY`; never print it.
+   - The list is honoured only while `runtime_basis_sha256` matches the
+     files that BUILD (`sizing_verified.basis_files()`, which excludes
+     `PRESENTATION_ONLY`). Any edit to a build module voids it until it is
+     re-swept.
+   - Re-sweeping is unnecessary only when you PROVE no build moved.
+     #296 is the worked example: build every pair on both trees and compare
+     the normalized IDFs. Then restamp, adding a `runtime_basis_restamp`
+     note.
+4. **The D-58 reference-selection golden**
+   (`tests/fixtures/reference_selection_matrix.json`) is ADJUDICATED, never
+   regenerated.
+   - A new row gets a record decided against Table 8.4.4.7.-A (2020) and
+     8.4.5.7.-A (2025), fetched from the codes MCP.
+   - Prove the projection by reproducing existing records before you author
+     a new one.
+5. **Schema:** `tests/modeling/test_catalog_schema.py`. `FAMILY_KEYS` is
+   PER FAMILY, so a new key goes in THAT family's entry.
+6. **Three hand-edited inventories, updated in the same change:**
+   - **`tests/fixtures/catalogue_inventory.json`:** every row, with its
+     D-58 record hash. Adding, retiring or renaming a row edits it
+     (`tests/modeling/test_catalogue_inventory.py`).
+   - **`tests/fixtures/system_additions.json`:** every row added after
+     D-112, APPENDED in order. Never insert, because removing the additions
+     must restore the earlier bytes
+     (`tests/necb/test_reference_matrix_migration.py`,
+     `tests/modeling/test_canonical.py`).
+   - **`tests/fixtures/plant_inventory.json`:** each row's plant keys.
+     Changing those keys, or adding a template, edits it
+     (`tests/modeling/test_plant_templates.py`).
+7. **Stock:** `tests/stock/` scores recipes against the catalogue.
+8. **Wheel smoke:** `scripts/wheel_smoke.py` checks the installed catalogue
+   against `catalogue_inventory.json`. It also checks the shipped
+   `sizing_verified_pairs.json`: its `catalogue_sha256` and `plants_sha256`
+   must match the wheel's own `systems.json` and `plants.json`, and
+   `verified_pairs()` must equal its list.
+9. **Public API:** a new public name updates `tests/test_public_api.py` in
+   the same change.
+10. **Decisions:** a new code-facing choice is a `docs/decisions/D-NN.md`;
+   check the directory AND open branches for the next free id. Then run
+   `python3 scripts/generate_decisions.py` and its `--check`. An unresolved
+   question is an entry in `docs/NECB_AHJ_QUESTIONS.md`, with a status,
+   added in the same change that cites it.
+11. **Classification:** new equipment must be recognised by
+    `hvac/classify.py`. Otherwise D-115's presence check reads the zones as
+    unconditioned, and AHJ-31 withholds every determination on a model that
+    uses it. `stock/fingerprint.py` must also see it, as identity.
+12. **Frozen scenarios:** if one moves, stop. Re-freeze on a clean tree with
+    `verification/scenarios/freeze.py` only when the move is intended, and
+    say which lane moved.
+
+**An annual run is not a gate yet, but it is the bar for a sample we ship.**
+The sizing sweeps check Severe errors only. Measure unmet hours on the
+five-zone fixture (Toronto) against NECB 8.4.1.2.(3)'s 100 h before calling
+a row or plant done (#287).
+
+**Machine rules.** This host shares 32 GB:
+- EnergyPlus runs ONE process at a time;
+- pytest runs at `-n 8` at most, and never two full suites at once;
+- stage named paths only, never `git add -A` or a directory.
+
 ## Measured footprints — the part that is not a port
 
 `geometry/footprint.py` has no upstream equivalent: the wizards build their
