@@ -9,7 +9,7 @@ the framing sentences are this generator's.
 The register holds every question in four statuses. Two of them need
 no authority — `ruled` is settled, and `tool-gap` is a defect for us
 to close, not a question for anyone else. This document is the other
-two: **10 `referral`** entries, where the
+two: **11 `referral`** entries, where the
 Code's text does not decide the question, and
 **3 `alternative-solution`**
 entries, where it does decide and this tool does not meet it — which
@@ -290,6 +290,40 @@ recording a choice that was not made.
 D-111, consistent with D-91's choice for System 3/4, and audits it. An annual
 result whose reference reaches this branch is `conditional` on the authority
 accepting that dispatch order.
+
+### AHJ-28 — purchased chilled water where the reference cools by direct expansion
+
+- **Editions:** necb2020, necb2025
+- **Article:** NECB 2020 8.4.4.10.(1) and (2), 8.4.4.6.(2) and 8.4.4.7.(1); NECB 2025 8.4.5.10.(1) and (2), 8.4.5.6.(2) and 8.4.5.7.(1); the Systems 1, 3 and 4 rows of Table 8.4.x.7.-B, and the Table 8.4.x.13 packaged heat pump.
+- **Makes a run conditional:** yes, where a district-cooled block is assigned a DX reference system
+
+**The question.** Two readings fit the text.
+
+- **The chiller replaces the DX cooling.** 8.4.x.10.(1) determines the
+  reference cooling system "Except as provided in Sentence (2)". Sentence (2)
+  invokes Article 6, and 6.(2)(a) says one air-cooled electric chiller
+  "shall be used to represent the purchased energy equipment".
+- **The DX system stands.** 8.4.x.7.(1), which selects System 1, 3 or 4 (or
+  8.4.x.13's heat pump), is not excepted. Article 6.(2) only *adjusts* "the
+  reference building's corresponding system", and on a DX system no
+  chilled-water plant exists for a chiller to sit on.
+
+Nothing in either edition says which sentence prevails.
+
+**Established by.** phylroy, 2026-11-29, ruled the second reading (D-114
+(2), #267). On 2026-11-30 he re-classified it as a referral on Fable's
+reading in #282: the text does not settle it, so the tool's choice needs an
+authority. This entry was `ruled` until then.
+
+**Runtime.** cited in `reference.py`, on the selection record stating that the
+reference keeps its own direct-expansion cooling.
+
+**What the tool does meanwhile.** It keeps the DX reference's own cooling,
+carries no `chw_source` or purchased-cooling COP, and says so in its audit.
+An annual result whose reference reaches this branch, where a district-cooled
+block is assigned a DX reference system, is `conditional` on the authority
+accepting that reading. Systems 2, 5 and 6, which have chilled-water plants,
+take the air-cooled chiller and are not affected.
 
 ---
 

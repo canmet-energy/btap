@@ -188,9 +188,13 @@ def characterize(model, audit=None):
     for zone in sorted_by_name(model.getThermalZones()):
         group = served.get(zone.nameString())
         if group is not None:
-            _merge_zonal_equipment(group, zone, plant_by_name, audit)
+            _zone_scan(group, zone.nameString(),
+                       lambda zone=zone, group=group: _merge_zonal_equipment(
+                           group, zone, plant_by_name, audit))
         else:
             groups.append(_zonal_group(zone, plant_by_name, audit))
+
+    _finish_zone_presence(groups)
 
     for group in groups:
         if not group['cooled']:
@@ -533,9 +537,14 @@ def _air_loop_group(air_loop, plant_by_name, audit):
         if not (heats or cools):
             _record_unclassified(group, comp)
 
+    # What the AIR SYSTEM delivers reaches every zone it serves; what a zone's
+    # own terminal or zonal equipment does reaches that zone only (#282).
+    group['air_heated'], group['air_cooled'] = group['heated'], group['cooled']
     for zone in sorted_by_name(air_loop.thermalZones()):
-        for eq in zone.equipment():
-            _terminal_facts(group, eq, plant_by_name)
+        def scan(zone=zone):
+            for eq in zone.equipment():
+                _terminal_facts(group, eq, plant_by_name)
+        _zone_scan(group, zone.nameString(), scan)
 
     if group['family_guess'] is None:
         group['family_guess'] = _structural_family_guess(group)
@@ -711,6 +720,10 @@ def _base_group(zone_names, air_loop_name):
             # scanner recognised. `heated`/`cooled` False is a POSITIVE
             # finding only while this is empty (8.4.x.1.(5), D-115).
             'unclassified_conditioning': [],
+            # {zone: {'heated', 'cooled'}}: presence per ZONE, which a block
+            # decides 8.4.x.1.(5) on (#282). `heated`/`cooled` above are the
+            # group's union.
+            'zone_presence': {},
             'heat_pump': False, 'heat_pump_sources': [], 'heat_pump_source_loops': [],
             'heat_pump_source_unclassified': False,
             'resolved_heat_pump': False, 'resolved_heat_pump_sources': [],
@@ -1884,6 +1897,40 @@ def _add_zonal_cooling_capacity(group, unit):
         group['cooling_capacity_complete'] = False
     else:
         group['design_cooling_kw'] += kw
+
+
+def _zone_scan(group, zone_name, scan):
+    """Run `scan` (a terminal or zonal-equipment pass over ONE zone) and
+    record the heating and cooling IT found against that zone, while still
+    OR-ing it into the group's flags exactly as before."""
+    heated, cooled = group['heated'], group['cooled']
+    group['heated'] = group['cooled'] = False
+    scan()
+    zone_heated, zone_cooled = group['heated'], group['cooled']
+    group['heated'], group['cooled'] = heated or zone_heated, cooled or zone_cooled
+    record = group['zone_presence'].setdefault(
+        zone_name, {'heated': False, 'cooled': False})
+    record['heated'] = record['heated'] or zone_heated
+    record['cooled'] = record['cooled'] or zone_cooled
+
+
+def _finish_zone_presence(groups):
+    """PRESENCE PER ZONE (8.4.x.1.(5) is per thermal block, #282). A zone on
+    an air system is heated or cooled when that system's own path is, or when
+    its own terminal or zonal equipment is. The group's `heated`/`cooled`
+    stay the union, which is what shared facts (plant, fuels, equipment class)
+    describe. A zonal-only group is one zone, and its flags are that zone's."""
+    for group in groups:
+        air_heated = group.pop('air_heated', False)
+        air_cooled = group.pop('air_cooled', False)
+        presence = group['zone_presence']
+        for zone in group['zones']:
+            record = presence.setdefault(zone, {'heated': False, 'cooled': False})
+            if group['air_loop'] is None:
+                record['heated'], record['cooled'] = group['heated'], group['cooled']
+            else:
+                record['heated'] = bool(record['heated'] or air_heated)
+                record['cooled'] = bool(record['cooled'] or air_cooled)
 
 
 def _zonal_group(zone, plant_by_name, audit):

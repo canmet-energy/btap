@@ -259,8 +259,21 @@ def _blocks_of(group, election_key=None):
     extra = {'_serving_zones': serving, '_election_key': election_key,
              '_origin_group': group}
     if len(serving) == 1:
-        return [dict(group, **extra)]
-    return [dict(group, zones=[zone], **extra) for zone in serving]
+        return [dict(group, **_block_presence(group, serving[0]), **extra)]
+    return [dict(group, zones=[zone], **_block_presence(group, zone), **extra)
+            for zone in serving]
+
+
+def _block_presence(group, zone):
+    """`heated`/`cooled` for ONE block: its own zone's presence, not the
+    serving group's union (#282). A heating-only air loop on two zones with a
+    PTAC in one of them is a cooled block and an uncooled one, and 8.4.x.1.(5)
+    is decided per block. Everything else (plant, fuels, equipment class)
+    stays the group's. Facts without `zone_presence` keep the group's flags."""
+    record = (group.get('zone_presence') or {}).get(zone)
+    if record is None:
+        return {}
+    return {'heated': bool(record['heated']), 'cooled': bool(record['cooled'])}
 
 
 
@@ -1154,8 +1167,9 @@ def _finalize(assignment, group, definitions, selection, facts, audit,
             inputs={'reference_system': assignment.reference_system,
                     'cooling_energy_types': group.get('cooling_energy_types')},
             article=f'{prefix}.10.(2); {prefix}.6.(2)', ruling='D-114',
-            # `ruled`: the text leaves it open and D-114 settled it, so it is
-            # cited for traceability and makes no run conditional.
+            # A `referral` since 2026-11-30 (#282): the text does not settle
+            # whether 6.(2)(a)'s chiller replaces the DX cooling, so a run
+            # that reaches this branch is conditional on the authority.
             ahj='AHJ-28')
     elif purchased_cooling:
         pc = selection['special_rules']['purchased_cooling']
@@ -1400,6 +1414,16 @@ def _reference_hvac(model, ruleset, building=None, audit=None, proposed_annual=N
     assignments = _select_reference_systems(facts=facts, building=info,
                                             ruleset=ruleset, audit=audit,
                                             proposed_annual=proposed_annual)
+    # PER-BLOCK LIMITATION FLAGS, captured with their blocks BEFORE the merge.
+    # The merge keys on [catalog_name, config], and an uncooled System 2/5
+    # block keeps the cooled block's config (it cannot be built cooling-free),
+    # so it merged into the cooled block's assignment and its
+    # `presence_not_expressible` went with the absorbed object: the run issued
+    # a verdict on a reference the selector had just said it cannot build
+    # (#282 item 1). Read from here, not from the merged assignments.
+    selected_flags = [(list(a.zones), a.reference_system,
+                       a.presence_not_expressible, a.presence_not_established)
+                      for a in assignments]
 
     rules_data = ruleset.rules("hvac")
     zones_by_name = {z.nameString(): z for z in reference.getThermalZones()}
@@ -1822,15 +1846,15 @@ def _reference_hvac(model, ruleset, building=None, audit=None, proposed_annual=N
     # D-115: a block whose reference system cannot omit a service the
     # proposed lacks withholds the determination instead of comparing against
     # a reference that has it.
-    unexpressible = [a for a in assignments if a.presence_not_expressible]
+    unexpressible = [f for f in selected_flags if f[2]]
     if unexpressible:
         target_limitations = target_limitations + [{
             'reason': 'presence_not_expressible',
-            'blocks': sorted(z for a in unexpressible for z in a.zones),
-            'service': sorted({a.presence_not_expressible for a in unexpressible}),
-            'reference_systems': sorted({str(a.reference_system) for a in unexpressible}),
+            'blocks': sorted(z for f in unexpressible for z in f[0]),
+            'service': sorted({f[2] for f in unexpressible}),
+            'reference_systems': sorted({str(f[1]) for f in unexpressible}),
         }]
-    unestablished = [a for a in assignments if a.presence_not_established]
+    unestablished = [f for f in selected_flags if f[3]]
     # A group that reads as NEITHER heated nor cooled gets no assignment at
     # all (the selector skips it as unconditioned), so an unrecognised
     # conditioning component there would otherwise drop out silently: the
@@ -1841,12 +1865,15 @@ def _reference_hvac(model, ruleset, building=None, audit=None, proposed_annual=N
     if unestablished or unconditioned:
         target_limitations = target_limitations + [{
             'reason': 'presence_not_established',
-            'blocks': sorted({z for a in unestablished for z in a.zones}
+            'blocks': sorted({z for f in unestablished for z in f[0]}
                              | {z for g in unconditioned for z in g['zones']}),
             'unclassified_conditioning': sorted(
-                {t for a in unestablished for t in a.presence_not_established}
+                {t for f in unestablished for t in f[3]}
                 | {t for g in unconditioned for t in g['unclassified_conditioning']}),
         }]
+    _audit_representing_units(
+        reference, audit, ruleset,
+        rules_data['selection']['special_rules']['purchased_heating']['part_load_curve_class'])
     target_limitations = target_limitations + _audit_purchased_equipment_left(
         reference, assignments, audit)
     _rebuild_humidification(reference, proposed_humidification, rules_data,
@@ -1960,11 +1987,7 @@ def _replace_copied_purchased_supply(reference, assignment, zones, audit,
                         'purchased_cooling_reference_cop':
                             config.get('purchased_cooling_reference_cop'),
                         'also_represented_by_a_built_block': mixed},
-                article=article, ruling='D-114',
-                # NARROWED: only where a BUILT block's reference also
-                # represents this kind, so the building carries two units where
-                # 8.4.x.6 names one. A copy alone is one unit and cites nothing.
-                ahj='AHJ-27' if mixed else None)
+                article=article, ruling='D-114')
         # The POST-SWAP CHECK. Covered: some loop delivering water to this
         # block now carries the replacement (this call's or an earlier
         # block's). Left: a district object still delivers to it.
@@ -2036,6 +2059,48 @@ def _audit_purchased_equipment_left(reference, assignments, audit):
                 'district_objects': [list(item) for item in reaching],
             }]
     return []
+
+
+def _audit_representing_units(reference, audit, ruleset, purchased_class):
+    """AHJ-27, counted from the MODEL: the plants that carry equipment
+    representing purchased energy, per kind. Article 8.4.x.6 names ONE boiler
+    and ONE chiller; more than one plant is cited.
+
+    It used to be decided from assignment labels (a copied block beside a
+    built one), so two COPIED district systems gave two representing boilers
+    and no citation at all (#282). The equipment carries its identity, which is
+    what is counted: a boiler stamped with the purchased-heating part-load
+    class, a chiller stamped with the purchased-cooling COP. Run after
+    construction and before the efficiency pass, which can stamp a capacity-
+    band class of its own."""
+    prefix = _subsection(ruleset)
+    plants = {'heating': set(), 'cooling': set()}
+    for boiler in reference.getBoilerHotWaters():
+        if not boiler.hasAdditionalProperties():
+            continue
+        stamped = boiler.additionalProperties().getFeatureAsString(BOILER_PART_LOAD_CLASS_FEATURE)
+        loop = opt(boiler.plantLoop())
+        if loop is not None and stamped.is_initialized() and stamped.get() == purchased_class:
+            plants['heating'].add(loop.nameString())
+    for chiller in reference.getChillerElectricEIRs():
+        if not chiller.hasAdditionalProperties():
+            continue
+        cop = chiller.additionalProperties().getFeatureAsDouble(
+            'btap_purchased_cooling_reference_cop')
+        loop = opt(chiller.plantLoop())
+        if loop is not None and cop.is_initialized():
+            plants['cooling'].add(loop.nameString())
+    for kind, names in sorted(plants.items()):
+        if len(names) < 2:
+            continue
+        sentence = '(1)' if kind == 'heating' else '(2)'
+        audit.decision(
+            'build',
+            f'{len(names)} plants represent the purchased {kind} where Article '
+            f'{prefix}.6 names ONE representing unit',
+            target=','.join(sorted(names)),
+            inputs={'kind': kind, 'plants': sorted(names)},
+            article=f'{prefix}.6.{sentence}', ruling='D-114', ahj='AHJ-27')
 
 
 def _built_purchased_kinds(assignments, purchased_class):

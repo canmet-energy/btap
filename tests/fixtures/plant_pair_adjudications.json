@@ -1082,861 +1082,6 @@
     }
    ]
   },
-  "962a03c490e2": {
-   "id": "PP-22",
-   "label": "Table -A by space type; gas; purchased heat and cooling; residential copy_proposed, both replaced",
-   "parts": [
-    {
-     "aspect": "reference system type",
-     "basis": "code",
-     "quotes": [
-      "sel",
-      "general",
-      "res_copy"
-     ],
-     "rulings": [
-      "D-58",
-      "D-101"
-     ],
-     "reasoning": "Table -A General Area gives System 3 at 2 storeys and System 6 at 3. Residential: heated and cooled with fan coils or packaged terminal units, which Table -A names, so the reference is identical to the proposed; nothing is selected or rebuilt for those blocks."
-    },
-    {
-     "aspect": "Data Processing: System 1",
-     "basis": "tool",
-     "quotes": [
-      "dp"
-     ],
-     "rulings": [
-      "D-58"
-     ],
-     "reasoning": "The Code decides by the proposed cooling capacity (> 20 kW: System 2). At selection time the model is NOT YET SIZED, so the tool assumes the smaller-system branch (System 1) and WARNS, as the D-58 golden records. A sized proposed above 20 kW would select System 2, which Table 8.4.x.13 does not redirect."
-    },
-    {
-     "aspect": "heating energy type and part-load class",
-     "basis": "code",
-     "quotes": [
-      "heat1",
-      "ph"
-     ],
-     "rulings": [
-      "D-89"
-     ],
-     "reasoning": "The proposed hot water is purchased, so 8.4.x.9.(2) hands the heating plant to 8.4.x.6.(1), whose (a) names one gas-fired MODULATING boiler: the gas variant with the modulating part-load class."
-    },
-    {
-     "aspect": "chiller kind and condenser",
-     "basis": "code",
-     "quotes": [
-      "sel",
-      "chiller_types"
-     ],
-     "reasoning": "Selection reads no chiller kind: Table -A selects by space type, so every chilled-water substitution inside this class yields the same record. 8.4.x.10.(6)(f) makes the reference chiller TYPES identical to the proposed's at build time, which this selection record does not cover."
-    },
-    {
-     "aspect": "purchased heating under the copied residential system",
-     "basis": "code",
-     "quotes": [
-      "heat1",
-      "ph",
-      "res_copy"
-     ],
-     "rulings": [
-      "D-114",
-      "D-89"
-     ],
-     "reasoning": "The residential block keeps its copied system (Table -A identity), but its hot water is purchased. 8.4.x.9.(1) opens 'Except as provided in Sentence (2)', and (2) sends a proposed building that uses purchased energy to 8.4.x.6 with no space-type carve-out; 8.4.x.6.(1)(a) names one gas-fired MODULATING boiler. So the copied assignment carries purchased_heating_plant 'boiler' with the modulating class, and the build swaps the retained loop's district object for that boiler (D-114 (1))."
-    },
-    {
-     "aspect": "purchased cooling under the copied residential system",
-     "basis": "code",
-     "quotes": [
-      "pc",
-      "res_copy"
-     ],
-     "rulings": [
-      "D-114"
-     ],
-     "reasoning": "The residential block keeps its copied system (Table -A identity), but its chilled water is purchased. 8.4.x.10.(2) sends it to 8.4.x.6, whose (2)(a) names one air-cooled electric chiller complying with Table 8.4.3.5. The copied assignment carries purchased_cooling_plant 'air_cooled_chiller' with that COP, and the build swaps the retained loop's district object for the chiller (D-114 (1))."
-    },
-    {
-     "aspect": "purchased cooling on a chilled-water reference (System 6)",
-     "basis": "code",
-     "quotes": [
-      "pc"
-     ],
-     "rulings": [
-      "D-114"
-     ],
-     "reasoning": "System 6 has a chilled-water plant, so 8.4.x.6.(2)(a)'s air-cooled electric chiller is its cooling plant: chw_source 'air_cooled' with the Table 8.4.3.5 COP."
-    },
-    {
-     "aspect": "purchased cooling on a direct-expansion reference (Systems 1 and 3)",
-     "basis": "tool",
-     "quotes": [
-      "pc",
-      "pc_dx"
-     ],
-     "rulings": [
-      "D-114"
-     ],
-     "reasoning": "Table -B gives Systems 1 and 3 air-cooled direct-expansion cooling and no chilled-water plant. 8.4.x.6.(2) adjusts 'the reference building's corresponding system', which cools by DX, so the reference keeps its own DX cooling and carries no chiller keys (D-114 (2)). The text does not say whether 8.4.x.6.(2)'s chiller replaces the DX cooling or the DX system stands (#265 finding U-1); phylroy ruled it in D-114 (2), registered as AHJ-28 (`ruled`), so this part is the tool's adjudicated choice, not the Code's.",
-     "ahj": [
-      "AHJ-28"
-     ]
-    }
-   ]
-  },
-  "fa0feafc20d6": {
-   "id": "PP-23",
-   "label": "Table -A by space type; gas; purchased cooling; residential copy_proposed, district cooling replaced",
-   "parts": [
-    {
-     "aspect": "reference system type",
-     "basis": "code",
-     "quotes": [
-      "sel",
-      "general",
-      "res_copy"
-     ],
-     "rulings": [
-      "D-58",
-      "D-101"
-     ],
-     "reasoning": "Table -A General Area gives System 3 at 2 storeys and System 6 at 3. Residential: heated and cooled with fan coils or packaged terminal units, which Table -A names, so the reference is identical to the proposed; nothing is selected or rebuilt for those blocks."
-    },
-    {
-     "aspect": "Data Processing: System 1",
-     "basis": "tool",
-     "quotes": [
-      "dp"
-     ],
-     "rulings": [
-      "D-58"
-     ],
-     "reasoning": "The Code decides by the proposed cooling capacity (> 20 kW: System 2). At selection time the model is NOT YET SIZED, so the tool assumes the smaller-system branch (System 1) and WARNS, as the D-58 golden records. A sized proposed above 20 kW would select System 2, which Table 8.4.x.13 does not redirect."
-    },
-    {
-     "aspect": "heating energy type",
-     "basis": "code",
-     "quotes": [
-      "heat1",
-      "et"
-     ],
-     "reasoning": "The proposed heating uses natural gas only, so 8.4.x.9.(4) gives the gas variant."
-    },
-    {
-     "aspect": "chiller kind and condenser",
-     "basis": "code",
-     "quotes": [
-      "sel",
-      "chiller_types"
-     ],
-     "reasoning": "Selection reads no chiller kind: Table -A selects by space type, so every chilled-water substitution inside this class yields the same record. 8.4.x.10.(6)(f) makes the reference chiller TYPES identical to the proposed's at build time, which this selection record does not cover."
-    },
-    {
-     "aspect": "purchased cooling under the copied residential system",
-     "basis": "code",
-     "quotes": [
-      "pc",
-      "res_copy"
-     ],
-     "rulings": [
-      "D-114"
-     ],
-     "reasoning": "The residential block keeps its copied system (Table -A identity), but its chilled water is purchased. 8.4.x.10.(2) sends it to 8.4.x.6, whose (2)(a) names one air-cooled electric chiller complying with Table 8.4.3.5. The copied assignment carries purchased_cooling_plant 'air_cooled_chiller' with that COP, and the build swaps the retained loop's district object for the chiller (D-114 (1))."
-    },
-    {
-     "aspect": "purchased cooling on a chilled-water reference (System 6)",
-     "basis": "code",
-     "quotes": [
-      "pc"
-     ],
-     "rulings": [
-      "D-114"
-     ],
-     "reasoning": "System 6 has a chilled-water plant, so 8.4.x.6.(2)(a)'s air-cooled electric chiller is its cooling plant: chw_source 'air_cooled' with the Table 8.4.3.5 COP."
-    },
-    {
-     "aspect": "purchased cooling on a direct-expansion reference (Systems 1 and 3)",
-     "basis": "tool",
-     "quotes": [
-      "pc",
-      "pc_dx"
-     ],
-     "rulings": [
-      "D-114"
-     ],
-     "reasoning": "Table -B gives Systems 1 and 3 air-cooled direct-expansion cooling and no chilled-water plant. 8.4.x.6.(2) adjusts 'the reference building's corresponding system', which cools by DX, so the reference keeps its own DX cooling and carries no chiller keys (D-114 (2)). The text does not say whether 8.4.x.6.(2)'s chiller replaces the DX cooling or the DX system stands (#265 finding U-1); phylroy ruled it in D-114 (2), registered as AHJ-28 (`ruled`), so this part is the tool's adjudicated choice, not the Code's.",
-     "ahj": [
-      "AHJ-28"
-     ]
-    }
-   ]
-  },
-  "b3a8bfb2ca17": {
-   "id": "PP-24",
-   "label": "Table -A by space type; gas; purchased cooling; residential copy_proposed, district cooling replaced; AHJ-1",
-   "parts": [
-    {
-     "aspect": "reference system type",
-     "basis": "code",
-     "quotes": [
-      "sel",
-      "general",
-      "res_copy"
-     ],
-     "rulings": [
-      "D-58",
-      "D-101"
-     ],
-     "reasoning": "Table -A General Area gives System 3 at 2 storeys and System 6 at 3. Residential: heated and cooled with fan coils or packaged terminal units, which Table -A names, so the reference is identical to the proposed; nothing is selected or rebuilt for those blocks."
-    },
-    {
-     "aspect": "Data Processing: System 1",
-     "basis": "tool",
-     "quotes": [
-      "dp"
-     ],
-     "rulings": [
-      "D-58"
-     ],
-     "reasoning": "The Code decides by the proposed cooling capacity (> 20 kW: System 2). At selection time the model is NOT YET SIZED, so the tool assumes the smaller-system branch (System 1) and WARNS, as the D-58 golden records. A sized proposed above 20 kW would select System 2, which Table 8.4.x.13 does not redirect."
-    },
-    {
-     "aspect": "heating energy type",
-     "basis": "tool",
-     "quotes": [
-      "et",
-      "me"
-     ],
-     "ahj": [
-      "AHJ-1"
-     ],
-     "reasoning": "The proposed heating uses gas AND electricity. 8.4.x.9.(4) yields to (5) for more than one energy type; the tool elects ONE type, preferring the fossil one (gas). That is the tool's single-fuel substitution, registered as AHJ-1."
-    },
-    {
-     "aspect": "multi-energy capacity allocation",
-     "basis": "tool",
-     "quotes": [
-      "me"
-     ],
-     "ahj": [
-      "AHJ-1"
-     ],
-     "reasoning": "8.4.x.9.(5) requires the reference heating capacities to follow the proposed allocation per energy type. The tool does not; AHJ-1 (alternative-solution) declares that non-conforming substitution and makes the run CONDITIONAL. Disclosed, not conforming."
-    },
-    {
-     "aspect": "chiller kind and condenser",
-     "basis": "code",
-     "quotes": [
-      "sel",
-      "chiller_types"
-     ],
-     "reasoning": "Selection reads no chiller kind: Table -A selects by space type, so every chilled-water substitution inside this class yields the same record. 8.4.x.10.(6)(f) makes the reference chiller TYPES identical to the proposed's at build time, which this selection record does not cover."
-    },
-    {
-     "aspect": "purchased cooling under the copied residential system",
-     "basis": "code",
-     "quotes": [
-      "pc",
-      "res_copy"
-     ],
-     "rulings": [
-      "D-114"
-     ],
-     "reasoning": "The residential block keeps its copied system (Table -A identity), but its chilled water is purchased. 8.4.x.10.(2) sends it to 8.4.x.6, whose (2)(a) names one air-cooled electric chiller complying with Table 8.4.3.5. The copied assignment carries purchased_cooling_plant 'air_cooled_chiller' with that COP, and the build swaps the retained loop's district object for the chiller (D-114 (1))."
-    },
-    {
-     "aspect": "purchased cooling on a chilled-water reference (System 6)",
-     "basis": "code",
-     "quotes": [
-      "pc"
-     ],
-     "rulings": [
-      "D-114"
-     ],
-     "reasoning": "System 6 has a chilled-water plant, so 8.4.x.6.(2)(a)'s air-cooled electric chiller is its cooling plant: chw_source 'air_cooled' with the Table 8.4.3.5 COP."
-    },
-    {
-     "aspect": "purchased cooling on a direct-expansion reference (Systems 1 and 3)",
-     "basis": "tool",
-     "quotes": [
-      "pc",
-      "pc_dx"
-     ],
-     "rulings": [
-      "D-114"
-     ],
-     "reasoning": "Table -B gives Systems 1 and 3 air-cooled direct-expansion cooling and no chilled-water plant. 8.4.x.6.(2) adjusts 'the reference building's corresponding system', which cools by DX, so the reference keeps its own DX cooling and carries no chiller keys (D-114 (2)). The text does not say whether 8.4.x.6.(2)'s chiller replaces the DX cooling or the DX system stands (#265 finding U-1); phylroy ruled it in D-114 (2), registered as AHJ-28 (`ruled`), so this part is the tool's adjudicated choice, not the Code's.",
-     "ahj": [
-      "AHJ-28"
-     ]
-    }
-   ]
-  },
-  "c8bee22148e9": {
-   "id": "PP-25",
-   "label": "Table -A by space type; gas; purchased heat and cooling; residential through_the_wall S1",
-   "parts": [
-    {
-     "aspect": "reference system type",
-     "basis": "code",
-     "quotes": [
-      "sel",
-      "general",
-      "res_copy"
-     ],
-     "rulings": [
-      "D-58",
-      "D-101"
-     ],
-     "reasoning": "Table -A General Area gives System 3 at 2 storeys and System 6 at 3. Residential: heated and cooled by a loop (VAV, CAV reheat, dual-duct, PVAV, CRAH) that is not a cooling identity Table -A lists, so the \"otherwise\" clause gives through-the-wall System 1."
-    },
-    {
-     "aspect": "Data Processing: System 1",
-     "basis": "tool",
-     "quotes": [
-      "dp"
-     ],
-     "rulings": [
-      "D-58"
-     ],
-     "reasoning": "The Code decides by the proposed cooling capacity (> 20 kW: System 2). At selection time the model is NOT YET SIZED, so the tool assumes the smaller-system branch (System 1) and WARNS, as the D-58 golden records. A sized proposed above 20 kW would select System 2, which Table 8.4.x.13 does not redirect."
-    },
-    {
-     "aspect": "heating energy type and part-load class",
-     "basis": "code",
-     "quotes": [
-      "heat1",
-      "ph"
-     ],
-     "rulings": [
-      "D-89"
-     ],
-     "reasoning": "The proposed hot water is purchased, so 8.4.x.9.(2) hands the heating plant to 8.4.x.6.(1), whose (a) names one gas-fired MODULATING boiler: the gas variant with the modulating part-load class."
-    },
-    {
-     "aspect": "chiller kind and condenser",
-     "basis": "code",
-     "quotes": [
-      "sel",
-      "chiller_types"
-     ],
-     "reasoning": "Selection reads no chiller kind: Table -A selects by space type, so every chilled-water substitution inside this class yields the same record. 8.4.x.10.(6)(f) makes the reference chiller TYPES identical to the proposed's at build time, which this selection record does not cover."
-    },
-    {
-     "aspect": "purchased cooling on a chilled-water reference (System 6)",
-     "basis": "code",
-     "quotes": [
-      "pc"
-     ],
-     "rulings": [
-      "D-114"
-     ],
-     "reasoning": "System 6 has a chilled-water plant, so 8.4.x.6.(2)(a)'s air-cooled electric chiller is its cooling plant: chw_source 'air_cooled' with the Table 8.4.3.5 COP."
-    },
-    {
-     "aspect": "purchased cooling on a direct-expansion reference (Systems 1 and 3)",
-     "basis": "tool",
-     "quotes": [
-      "pc",
-      "pc_dx"
-     ],
-     "rulings": [
-      "D-114"
-     ],
-     "reasoning": "Table -B gives Systems 1 and 3 air-cooled direct-expansion cooling and no chilled-water plant. 8.4.x.6.(2) adjusts 'the reference building's corresponding system', which cools by DX, so the reference keeps its own DX cooling and carries no chiller keys (D-114 (2)). The text does not say whether 8.4.x.6.(2)'s chiller replaces the DX cooling or the DX system stands (#265 finding U-1); phylroy ruled it in D-114 (2), registered as AHJ-28 (`ruled`), so this part is the tool's adjudicated choice, not the Code's.",
-     "ahj": [
-      "AHJ-28"
-     ]
-    }
-   ]
-  },
-  "fd9f2af8a902": {
-   "id": "PP-26",
-   "label": "Table -A by space type; gas; purchased cooling; residential through_the_wall S1",
-   "parts": [
-    {
-     "aspect": "reference system type",
-     "basis": "code",
-     "quotes": [
-      "sel",
-      "general",
-      "res_copy"
-     ],
-     "rulings": [
-      "D-58",
-      "D-101"
-     ],
-     "reasoning": "Table -A General Area gives System 3 at 2 storeys and System 6 at 3. Residential: heated and cooled by a loop (VAV, CAV reheat, dual-duct, PVAV, CRAH) that is not a cooling identity Table -A lists, so the \"otherwise\" clause gives through-the-wall System 1."
-    },
-    {
-     "aspect": "Data Processing: System 1",
-     "basis": "tool",
-     "quotes": [
-      "dp"
-     ],
-     "rulings": [
-      "D-58"
-     ],
-     "reasoning": "The Code decides by the proposed cooling capacity (> 20 kW: System 2). At selection time the model is NOT YET SIZED, so the tool assumes the smaller-system branch (System 1) and WARNS, as the D-58 golden records. A sized proposed above 20 kW would select System 2, which Table 8.4.x.13 does not redirect."
-    },
-    {
-     "aspect": "heating energy type",
-     "basis": "code",
-     "quotes": [
-      "heat1",
-      "et"
-     ],
-     "reasoning": "The proposed heating uses natural gas only, so 8.4.x.9.(4) gives the gas variant."
-    },
-    {
-     "aspect": "chiller kind and condenser",
-     "basis": "code",
-     "quotes": [
-      "sel",
-      "chiller_types"
-     ],
-     "reasoning": "Selection reads no chiller kind: Table -A selects by space type, so every chilled-water substitution inside this class yields the same record. 8.4.x.10.(6)(f) makes the reference chiller TYPES identical to the proposed's at build time, which this selection record does not cover."
-    },
-    {
-     "aspect": "purchased cooling on a chilled-water reference (System 6)",
-     "basis": "code",
-     "quotes": [
-      "pc"
-     ],
-     "rulings": [
-      "D-114"
-     ],
-     "reasoning": "System 6 has a chilled-water plant, so 8.4.x.6.(2)(a)'s air-cooled electric chiller is its cooling plant: chw_source 'air_cooled' with the Table 8.4.3.5 COP."
-    },
-    {
-     "aspect": "purchased cooling on a direct-expansion reference (Systems 1 and 3)",
-     "basis": "tool",
-     "quotes": [
-      "pc",
-      "pc_dx"
-     ],
-     "rulings": [
-      "D-114"
-     ],
-     "reasoning": "Table -B gives Systems 1 and 3 air-cooled direct-expansion cooling and no chilled-water plant. 8.4.x.6.(2) adjusts 'the reference building's corresponding system', which cools by DX, so the reference keeps its own DX cooling and carries no chiller keys (D-114 (2)). The text does not say whether 8.4.x.6.(2)'s chiller replaces the DX cooling or the DX system stands (#265 finding U-1); phylroy ruled it in D-114 (2), registered as AHJ-28 (`ruled`), so this part is the tool's adjudicated choice, not the Code's.",
-     "ahj": [
-      "AHJ-28"
-     ]
-    }
-   ]
-  },
-  "ffd6f94017ef": {
-   "id": "PP-27",
-   "label": "Table -A by space type; gas; purchased cooling; residential through_the_wall S1; AHJ-1",
-   "parts": [
-    {
-     "aspect": "reference system type",
-     "basis": "code",
-     "quotes": [
-      "sel",
-      "general",
-      "res_copy"
-     ],
-     "rulings": [
-      "D-58",
-      "D-101"
-     ],
-     "reasoning": "Table -A General Area gives System 3 at 2 storeys and System 6 at 3. Residential: heated and cooled by a loop (VAV, CAV reheat, dual-duct, PVAV, CRAH) that is not a cooling identity Table -A lists, so the \"otherwise\" clause gives through-the-wall System 1."
-    },
-    {
-     "aspect": "Data Processing: System 1",
-     "basis": "tool",
-     "quotes": [
-      "dp"
-     ],
-     "rulings": [
-      "D-58"
-     ],
-     "reasoning": "The Code decides by the proposed cooling capacity (> 20 kW: System 2). At selection time the model is NOT YET SIZED, so the tool assumes the smaller-system branch (System 1) and WARNS, as the D-58 golden records. A sized proposed above 20 kW would select System 2, which Table 8.4.x.13 does not redirect."
-    },
-    {
-     "aspect": "heating energy type",
-     "basis": "tool",
-     "quotes": [
-      "et",
-      "me"
-     ],
-     "ahj": [
-      "AHJ-1"
-     ],
-     "reasoning": "The proposed heating uses gas AND electricity. 8.4.x.9.(4) yields to (5) for more than one energy type; the tool elects ONE type, preferring the fossil one (gas). That is the tool's single-fuel substitution, registered as AHJ-1."
-    },
-    {
-     "aspect": "multi-energy capacity allocation",
-     "basis": "tool",
-     "quotes": [
-      "me"
-     ],
-     "ahj": [
-      "AHJ-1"
-     ],
-     "reasoning": "8.4.x.9.(5) requires the reference heating capacities to follow the proposed allocation per energy type. The tool does not; AHJ-1 (alternative-solution) declares that non-conforming substitution and makes the run CONDITIONAL. Disclosed, not conforming."
-    },
-    {
-     "aspect": "chiller kind and condenser",
-     "basis": "code",
-     "quotes": [
-      "sel",
-      "chiller_types"
-     ],
-     "reasoning": "Selection reads no chiller kind: Table -A selects by space type, so every chilled-water substitution inside this class yields the same record. 8.4.x.10.(6)(f) makes the reference chiller TYPES identical to the proposed's at build time, which this selection record does not cover."
-    },
-    {
-     "aspect": "purchased cooling on a chilled-water reference (System 6)",
-     "basis": "code",
-     "quotes": [
-      "pc"
-     ],
-     "rulings": [
-      "D-114"
-     ],
-     "reasoning": "System 6 has a chilled-water plant, so 8.4.x.6.(2)(a)'s air-cooled electric chiller is its cooling plant: chw_source 'air_cooled' with the Table 8.4.3.5 COP."
-    },
-    {
-     "aspect": "purchased cooling on a direct-expansion reference (Systems 1 and 3)",
-     "basis": "tool",
-     "quotes": [
-      "pc",
-      "pc_dx"
-     ],
-     "rulings": [
-      "D-114"
-     ],
-     "reasoning": "Table -B gives Systems 1 and 3 air-cooled direct-expansion cooling and no chilled-water plant. 8.4.x.6.(2) adjusts 'the reference building's corresponding system', which cools by DX, so the reference keeps its own DX cooling and carries no chiller keys (D-114 (2)). The text does not say whether 8.4.x.6.(2)'s chiller replaces the DX cooling or the DX system stands (#265 finding U-1); phylroy ruled it in D-114 (2), registered as AHJ-28 (`ruled`), so this part is the tool's adjudicated choice, not the Code's.",
-     "ahj": [
-      "AHJ-28"
-     ]
-    }
-   ]
-  },
-  "e18665d48334": {
-   "id": "PP-28",
-   "label": "Table -A by space type; electric; purchased cooling; residential through_the_wall S1",
-   "parts": [
-    {
-     "aspect": "reference system type",
-     "basis": "code",
-     "quotes": [
-      "sel",
-      "general",
-      "res_copy"
-     ],
-     "rulings": [
-      "D-58",
-      "D-101"
-     ],
-     "reasoning": "Table -A General Area gives System 3 at 2 storeys and System 6 at 3. Residential: heated and cooled by a loop (VAV, CAV reheat, dual-duct, PVAV, CRAH) that is not a cooling identity Table -A lists, so the \"otherwise\" clause gives through-the-wall System 1."
-    },
-    {
-     "aspect": "Data Processing: System 1",
-     "basis": "tool",
-     "quotes": [
-      "dp"
-     ],
-     "rulings": [
-      "D-58"
-     ],
-     "reasoning": "The Code decides by the proposed cooling capacity (> 20 kW: System 2). At selection time the model is NOT YET SIZED, so the tool assumes the smaller-system branch (System 1) and WARNS, as the D-58 golden records. A sized proposed above 20 kW would select System 2, which Table 8.4.x.13 does not redirect."
-    },
-    {
-     "aspect": "heating energy type",
-     "basis": "code",
-     "quotes": [
-      "heat1",
-      "et"
-     ],
-     "reasoning": "Every proposed heating energy type is electricity, so 8.4.x.9.(4) gives the electric variant."
-    },
-    {
-     "aspect": "chiller kind and condenser",
-     "basis": "code",
-     "quotes": [
-      "sel",
-      "chiller_types"
-     ],
-     "reasoning": "Selection reads no chiller kind: Table -A selects by space type, so every chilled-water substitution inside this class yields the same record. 8.4.x.10.(6)(f) makes the reference chiller TYPES identical to the proposed's at build time, which this selection record does not cover."
-    },
-    {
-     "aspect": "purchased cooling on a chilled-water reference (System 6)",
-     "basis": "code",
-     "quotes": [
-      "pc"
-     ],
-     "rulings": [
-      "D-114"
-     ],
-     "reasoning": "System 6 has a chilled-water plant, so 8.4.x.6.(2)(a)'s air-cooled electric chiller is its cooling plant: chw_source 'air_cooled' with the Table 8.4.3.5 COP."
-    },
-    {
-     "aspect": "purchased cooling on a direct-expansion reference (Systems 1 and 3)",
-     "basis": "tool",
-     "quotes": [
-      "pc",
-      "pc_dx"
-     ],
-     "rulings": [
-      "D-114"
-     ],
-     "reasoning": "Table -B gives Systems 1 and 3 air-cooled direct-expansion cooling and no chilled-water plant. 8.4.x.6.(2) adjusts 'the reference building's corresponding system', which cools by DX, so the reference keeps its own DX cooling and carries no chiller keys (D-114 (2)). The text does not say whether 8.4.x.6.(2)'s chiller replaces the DX cooling or the DX system stands (#265 finding U-1); phylroy ruled it in D-114 (2), registered as AHJ-28 (`ruled`), so this part is the tool's adjudicated choice, not the Code's.",
-     "ahj": [
-      "AHJ-28"
-     ]
-    }
-   ]
-  },
-  "cb3c27ba7013": {
-   "id": "PP-30",
-   "label": "heat pump -> Table 13 ASHP; gas; residential build; AHJ-1+AHJ-3; purchased chilled water kept as DX (AHJ-28)",
-   "parts": [
-    {
-     "aspect": "reference system type",
-     "basis": "code",
-     "quotes": [
-      "sel",
-      "hp4",
-      "hp2a",
-      "t13",
-      "note_a13",
-      "presence"
-     ],
-     "rulings": [
-      "D-37",
-      "D-101"
-     ],
-     "reasoning": "The proposed blocks include an air-source heat pump supplying conditioned water to a hydronic loop (a heat-pump hot-water plant) or conditioned air (a DX heat pump), so 8.4.x.7.(4) sends every block, residential included, to Article 13, and (2)(a) makes the reference the Table 8.4.x.13 air-source heat pump (Systems 1 and 3 to 6). One assignment per thermal block (D-101). Whether the reference heat pump may cool a block the proposed does not cool is 8.4.x.1.(5)'s presence rule, applied at build time, not part of this record."
-    },
-    {
-     "aspect": "Data Processing: System 1",
-     "basis": "tool",
-     "quotes": [
-      "dp"
-     ],
-     "rulings": [
-      "D-58"
-     ],
-     "reasoning": "The Code decides by the proposed cooling capacity (> 20 kW: System 2). At selection time the model is NOT YET SIZED, so the tool assumes the smaller-system branch (System 1) and WARNS, as the D-58 golden records. A sized proposed above 20 kW would select System 2, which Table 8.4.x.13 does not redirect."
-    },
-    {
-     "aspect": "heating energy type",
-     "basis": "tool",
-     "quotes": [
-      "hpg",
-      "et"
-     ],
-     "rulings": [
-      "D-52"
-     ],
-     "reasoning": "The proposed blocks use more than one heating energy type and (2)(g)(i) elects among them by ANNUAL energy use, which selection does not have. The record is the D-52 NO-ANNUAL PROXY (its info entry is pinned among the conditions), electing by 8.4.x.9.(4)'s structural reading, which prefers the fossil type. With annual data the Code may elect differently; the election fixtures pin (2)(g) itself."
-    },
-    {
-     "aspect": "multi-energy capacity allocation",
-     "basis": "tool",
-     "quotes": [
-      "me"
-     ],
-     "ahj": [
-      "AHJ-1"
-     ],
-     "reasoning": "8.4.x.9.(5) requires the reference heating capacities to follow the proposed allocation per energy type. The tool does not; AHJ-1 (alternative-solution) declares that non-conforming substitution and makes the run CONDITIONAL. Disclosed, not conforming."
-    },
-    {
-     "aspect": "boiler cardinality",
-     "basis": "tool",
-     "quotes": [
-      "plant6"
-     ],
-     "ahj": [
-      "AHJ-3"
-     ],
-     "reasoning": "One hydronic plant carries every energy type, so the 8.4.x.9.(6) cardinality question is raised once per plant; AHJ-3 is a REFERRAL and the run is CONDITIONAL."
-    },
-    {
-     "aspect": "chiller kind and condenser",
-     "basis": "code",
-     "quotes": [
-      "sel",
-      "chiller_types"
-     ],
-     "reasoning": "Selection reads no chiller kind: Table -A selects by space type, so every chilled-water substitution inside this class yields the same record. 8.4.x.10.(6)(f) makes the reference chiller TYPES identical to the proposed's at build time, which this selection record does not cover."
-    },
-    {
-     "aspect": "purchased chilled water, where a pair substitutes it",
-     "basis": "tool",
-     "quotes": [
-      "pc",
-      "pc_dx",
-      "t13"
-     ],
-     "rulings": [
-      "D-114"
-     ],
-     "reasoning": "Every pair in this class substitutes district chilled water and otherwise selects the records of the heat-pump class it mirrors: the Table 8.4.x.13 packaged heat pump (and the Data Processing System 1) cools by direct expansion and has no chilled-water plant, so the reference keeps its own DX cooling and carries no chiller keys (D-114 (2)). The text does not say whether 8.4.x.6.(2)'s chiller replaces the DX cooling or the DX system stands (#265 finding U-1); phylroy ruled it in D-114 (2), registered as AHJ-28 (`ruled`), so this part is the tool's adjudicated choice, not the Code's.",
-     "ahj": [
-      "AHJ-28"
-     ]
-    }
-   ]
-  },
-  "08d096d563c7": {
-   "id": "PP-31",
-   "label": "heat pump -> Table 13 ASHP; electric; residential build; purchased chilled water kept as DX (AHJ-28)",
-   "parts": [
-    {
-     "aspect": "reference system type",
-     "basis": "code",
-     "quotes": [
-      "sel",
-      "hp4",
-      "hp2a",
-      "t13",
-      "note_a13",
-      "presence"
-     ],
-     "rulings": [
-      "D-37",
-      "D-101"
-     ],
-     "reasoning": "The proposed blocks include an air-source heat pump supplying conditioned water to a hydronic loop (a heat-pump hot-water plant) or conditioned air (a DX heat pump), so 8.4.x.7.(4) sends every block, residential included, to Article 13, and (2)(a) makes the reference the Table 8.4.x.13 air-source heat pump (Systems 1 and 3 to 6). One assignment per thermal block (D-101). Whether the reference heat pump may cool a block the proposed does not cool is 8.4.x.1.(5)'s presence rule, applied at build time, not part of this record."
-    },
-    {
-     "aspect": "Data Processing: System 1",
-     "basis": "tool",
-     "quotes": [
-      "dp"
-     ],
-     "rulings": [
-      "D-58"
-     ],
-     "reasoning": "The Code decides by the proposed cooling capacity (> 20 kW: System 2). At selection time the model is NOT YET SIZED, so the tool assumes the smaller-system branch (System 1) and WARNS, as the D-58 golden records. A sized proposed above 20 kW would select System 2, which Table 8.4.x.13 does not redirect."
-    },
-    {
-     "aspect": "heating energy type",
-     "basis": "code",
-     "quotes": [
-      "hpg",
-      "et"
-     ],
-     "rulings": [
-      "D-52"
-     ],
-     "reasoning": "Every terminal or auxiliary heating energy type the proposed blocks use is electricity, so (2)(g)(i) can only elect electricity whatever the annual split, and 8.4.x.9.(4) gives the same where its proviso fails. The record's D-52 entry is the no-annual-data branch, which here cannot differ from the Code's answer."
-    },
-    {
-     "aspect": "chiller kind and condenser",
-     "basis": "code",
-     "quotes": [
-      "sel",
-      "chiller_types"
-     ],
-     "reasoning": "Selection reads no chiller kind: Table -A selects by space type, so every chilled-water substitution inside this class yields the same record. 8.4.x.10.(6)(f) makes the reference chiller TYPES identical to the proposed's at build time, which this selection record does not cover."
-    },
-    {
-     "aspect": "purchased chilled water, where a pair substitutes it",
-     "basis": "tool",
-     "quotes": [
-      "pc",
-      "pc_dx",
-      "t13"
-     ],
-     "rulings": [
-      "D-114"
-     ],
-     "reasoning": "Every pair in this class substitutes district chilled water and otherwise selects the records of the heat-pump class it mirrors: the Table 8.4.x.13 packaged heat pump (and the Data Processing System 1) cools by direct expansion and has no chilled-water plant, so the reference keeps its own DX cooling and carries no chiller keys (D-114 (2)). The text does not say whether 8.4.x.6.(2)'s chiller replaces the DX cooling or the DX system stands (#265 finding U-1); phylroy ruled it in D-114 (2), registered as AHJ-28 (`ruled`), so this part is the tool's adjudicated choice, not the Code's.",
-     "ahj": [
-      "AHJ-28"
-     ]
-    }
-   ]
-  },
-  "10bc6f3483dc": {
-   "id": "PP-32",
-   "label": "heat pump -> Table 13 ASHP; gas; residential build; AHJ-1; purchased chilled water kept as DX (AHJ-28)",
-   "parts": [
-    {
-     "aspect": "reference system type",
-     "basis": "code",
-     "quotes": [
-      "sel",
-      "hp4",
-      "hp2a",
-      "t13",
-      "note_a13",
-      "presence"
-     ],
-     "rulings": [
-      "D-37",
-      "D-101"
-     ],
-     "reasoning": "The proposed blocks include an air-source heat pump supplying conditioned water to a hydronic loop (a heat-pump hot-water plant) or conditioned air (a DX heat pump), so 8.4.x.7.(4) sends every block, residential included, to Article 13, and (2)(a) makes the reference the Table 8.4.x.13 air-source heat pump (Systems 1 and 3 to 6). One assignment per thermal block (D-101). Whether the reference heat pump may cool a block the proposed does not cool is 8.4.x.1.(5)'s presence rule, applied at build time, not part of this record."
-    },
-    {
-     "aspect": "Data Processing: System 1",
-     "basis": "tool",
-     "quotes": [
-      "dp"
-     ],
-     "rulings": [
-      "D-58"
-     ],
-     "reasoning": "The Code decides by the proposed cooling capacity (> 20 kW: System 2). At selection time the model is NOT YET SIZED, so the tool assumes the smaller-system branch (System 1) and WARNS, as the D-58 golden records. A sized proposed above 20 kW would select System 2, which Table 8.4.x.13 does not redirect."
-    },
-    {
-     "aspect": "heating energy type",
-     "basis": "tool",
-     "quotes": [
-      "hpg",
-      "et"
-     ],
-     "rulings": [
-      "D-52"
-     ],
-     "reasoning": "The proposed blocks use more than one heating energy type and (2)(g)(i) elects among them by ANNUAL energy use, which selection does not have. The record is the D-52 NO-ANNUAL PROXY (its info entry is pinned among the conditions), electing by 8.4.x.9.(4)'s structural reading, which prefers the fossil type. With annual data the Code may elect differently; the election fixtures pin (2)(g) itself."
-    },
-    {
-     "aspect": "multi-energy capacity allocation",
-     "basis": "tool",
-     "quotes": [
-      "me"
-     ],
-     "ahj": [
-      "AHJ-1"
-     ],
-     "reasoning": "8.4.x.9.(5) requires the reference heating capacities to follow the proposed allocation per energy type. The tool does not; AHJ-1 (alternative-solution) declares that non-conforming substitution and makes the run CONDITIONAL. Disclosed, not conforming."
-    },
-    {
-     "aspect": "chiller kind and condenser",
-     "basis": "code",
-     "quotes": [
-      "sel",
-      "chiller_types"
-     ],
-     "reasoning": "Selection reads no chiller kind: Table -A selects by space type, so every chilled-water substitution inside this class yields the same record. 8.4.x.10.(6)(f) makes the reference chiller TYPES identical to the proposed's at build time, which this selection record does not cover."
-    },
-    {
-     "aspect": "purchased chilled water, where a pair substitutes it",
-     "basis": "tool",
-     "quotes": [
-      "pc",
-      "pc_dx",
-      "t13"
-     ],
-     "rulings": [
-      "D-114"
-     ],
-     "reasoning": "Every pair in this class substitutes district chilled water and otherwise selects the records of the heat-pump class it mirrors: the Table 8.4.x.13 packaged heat pump (and the Data Processing System 1) cools by direct expansion and has no chilled-water plant, so the reference keeps its own DX cooling and carries no chiller keys (D-114 (2)). The text does not say whether 8.4.x.6.(2)'s chiller replaces the DX cooling or the DX system stands (#265 finding U-1); phylroy ruled it in D-114 (2), registered as AHJ-28 (`ruled`), so this part is the tool's adjudicated choice, not the Code's.",
-     "ahj": [
-      "AHJ-28"
-     ]
-    }
-   ]
-  },
   "2fad29f8b2b6": {
    "id": "PP-12",
    "label": "heat pump -> Table 13 ASHP; gas; residential build; AHJ-1+AHJ-3",
@@ -2415,9 +1560,763 @@
     }
    ]
   },
-  "3eba8bc84b57": {
+  "b1e59ff5d59e": {
+   "id": "PP-30",
+   "label": "heat pump -> Table 13 ASHP; gas; residential build; AHJ-1+AHJ-3; purchased chilled water kept as DX (AHJ-28); AHJ-28 conditional",
+   "parts": [
+    {
+     "aspect": "reference system type",
+     "basis": "code",
+     "quotes": [
+      "sel",
+      "hp4",
+      "hp2a",
+      "t13",
+      "note_a13",
+      "presence"
+     ],
+     "rulings": [
+      "D-37",
+      "D-101"
+     ],
+     "reasoning": "The proposed blocks include an air-source heat pump supplying conditioned water to a hydronic loop (a heat-pump hot-water plant) or conditioned air (a DX heat pump), so 8.4.x.7.(4) sends every block, residential included, to Article 13, and (2)(a) makes the reference the Table 8.4.x.13 air-source heat pump (Systems 1 and 3 to 6). One assignment per thermal block (D-101). Whether the reference heat pump may cool a block the proposed does not cool is 8.4.x.1.(5)'s presence rule, applied at build time, not part of this record."
+    },
+    {
+     "aspect": "Data Processing: System 1",
+     "basis": "tool",
+     "quotes": [
+      "dp"
+     ],
+     "rulings": [
+      "D-58"
+     ],
+     "reasoning": "The Code decides by the proposed cooling capacity (> 20 kW: System 2). At selection time the model is NOT YET SIZED, so the tool assumes the smaller-system branch (System 1) and WARNS, as the D-58 golden records. A sized proposed above 20 kW would select System 2, which Table 8.4.x.13 does not redirect."
+    },
+    {
+     "aspect": "heating energy type",
+     "basis": "tool",
+     "quotes": [
+      "hpg",
+      "et"
+     ],
+     "rulings": [
+      "D-52"
+     ],
+     "reasoning": "The proposed blocks use more than one heating energy type and (2)(g)(i) elects among them by ANNUAL energy use, which selection does not have. The record is the D-52 NO-ANNUAL PROXY (its info entry is pinned among the conditions), electing by 8.4.x.9.(4)'s structural reading, which prefers the fossil type. With annual data the Code may elect differently; the election fixtures pin (2)(g) itself."
+    },
+    {
+     "aspect": "multi-energy capacity allocation",
+     "basis": "tool",
+     "quotes": [
+      "me"
+     ],
+     "ahj": [
+      "AHJ-1"
+     ],
+     "reasoning": "8.4.x.9.(5) requires the reference heating capacities to follow the proposed allocation per energy type. The tool does not; AHJ-1 (alternative-solution) declares that non-conforming substitution and makes the run CONDITIONAL. Disclosed, not conforming."
+    },
+    {
+     "aspect": "boiler cardinality",
+     "basis": "tool",
+     "quotes": [
+      "plant6"
+     ],
+     "ahj": [
+      "AHJ-3"
+     ],
+     "reasoning": "One hydronic plant carries every energy type, so the 8.4.x.9.(6) cardinality question is raised once per plant; AHJ-3 is a REFERRAL and the run is CONDITIONAL."
+    },
+    {
+     "aspect": "chiller kind and condenser",
+     "basis": "code",
+     "quotes": [
+      "sel",
+      "chiller_types"
+     ],
+     "reasoning": "Selection reads no chiller kind: Table -A selects by space type, so every chilled-water substitution inside this class yields the same record. 8.4.x.10.(6)(f) makes the reference chiller TYPES identical to the proposed's at build time, which this selection record does not cover."
+    },
+    {
+     "aspect": "purchased chilled water, where a pair substitutes it",
+     "basis": "tool",
+     "quotes": [
+      "pc",
+      "pc_dx",
+      "t13"
+     ],
+     "rulings": [
+      "D-114"
+     ],
+     "reasoning": "Every pair in this class substitutes district chilled water and otherwise selects the records of the heat-pump class it mirrors: the Table 8.4.x.13 packaged heat pump (and the Data Processing System 1) cools by direct expansion and has no chilled-water plant, so the reference keeps its own DX cooling and carries no chiller keys (D-114 (2)). The text does not say whether 8.4.x.6.(2)'s chiller replaces the DX cooling or the DX system stands (#265 finding U-1); phylroy ruled it in D-114 (2), registered as AHJ-28, a `referral` since 2026-11-30 (#282), so this part is the tool's interim choice and the run is conditional on the authority accepting it.",
+     "ahj": [
+      "AHJ-28"
+     ]
+    }
+   ]
+  },
+  "eade792c2a29": {
+   "id": "PP-31",
+   "label": "heat pump -> Table 13 ASHP; electric; residential build; purchased chilled water kept as DX (AHJ-28); AHJ-28 conditional",
+   "parts": [
+    {
+     "aspect": "reference system type",
+     "basis": "code",
+     "quotes": [
+      "sel",
+      "hp4",
+      "hp2a",
+      "t13",
+      "note_a13",
+      "presence"
+     ],
+     "rulings": [
+      "D-37",
+      "D-101"
+     ],
+     "reasoning": "The proposed blocks include an air-source heat pump supplying conditioned water to a hydronic loop (a heat-pump hot-water plant) or conditioned air (a DX heat pump), so 8.4.x.7.(4) sends every block, residential included, to Article 13, and (2)(a) makes the reference the Table 8.4.x.13 air-source heat pump (Systems 1 and 3 to 6). One assignment per thermal block (D-101). Whether the reference heat pump may cool a block the proposed does not cool is 8.4.x.1.(5)'s presence rule, applied at build time, not part of this record."
+    },
+    {
+     "aspect": "Data Processing: System 1",
+     "basis": "tool",
+     "quotes": [
+      "dp"
+     ],
+     "rulings": [
+      "D-58"
+     ],
+     "reasoning": "The Code decides by the proposed cooling capacity (> 20 kW: System 2). At selection time the model is NOT YET SIZED, so the tool assumes the smaller-system branch (System 1) and WARNS, as the D-58 golden records. A sized proposed above 20 kW would select System 2, which Table 8.4.x.13 does not redirect."
+    },
+    {
+     "aspect": "heating energy type",
+     "basis": "code",
+     "quotes": [
+      "hpg",
+      "et"
+     ],
+     "rulings": [
+      "D-52"
+     ],
+     "reasoning": "Every terminal or auxiliary heating energy type the proposed blocks use is electricity, so (2)(g)(i) can only elect electricity whatever the annual split, and 8.4.x.9.(4) gives the same where its proviso fails. The record's D-52 entry is the no-annual-data branch, which here cannot differ from the Code's answer."
+    },
+    {
+     "aspect": "chiller kind and condenser",
+     "basis": "code",
+     "quotes": [
+      "sel",
+      "chiller_types"
+     ],
+     "reasoning": "Selection reads no chiller kind: Table -A selects by space type, so every chilled-water substitution inside this class yields the same record. 8.4.x.10.(6)(f) makes the reference chiller TYPES identical to the proposed's at build time, which this selection record does not cover."
+    },
+    {
+     "aspect": "purchased chilled water, where a pair substitutes it",
+     "basis": "tool",
+     "quotes": [
+      "pc",
+      "pc_dx",
+      "t13"
+     ],
+     "rulings": [
+      "D-114"
+     ],
+     "reasoning": "Every pair in this class substitutes district chilled water and otherwise selects the records of the heat-pump class it mirrors: the Table 8.4.x.13 packaged heat pump (and the Data Processing System 1) cools by direct expansion and has no chilled-water plant, so the reference keeps its own DX cooling and carries no chiller keys (D-114 (2)). The text does not say whether 8.4.x.6.(2)'s chiller replaces the DX cooling or the DX system stands (#265 finding U-1); phylroy ruled it in D-114 (2), registered as AHJ-28, a `referral` since 2026-11-30 (#282), so this part is the tool's interim choice and the run is conditional on the authority accepting it.",
+     "ahj": [
+      "AHJ-28"
+     ]
+    }
+   ]
+  },
+  "00f218563e75": {
+   "id": "PP-32",
+   "label": "heat pump -> Table 13 ASHP; gas; residential build; AHJ-1; purchased chilled water kept as DX (AHJ-28); AHJ-28 conditional",
+   "parts": [
+    {
+     "aspect": "reference system type",
+     "basis": "code",
+     "quotes": [
+      "sel",
+      "hp4",
+      "hp2a",
+      "t13",
+      "note_a13",
+      "presence"
+     ],
+     "rulings": [
+      "D-37",
+      "D-101"
+     ],
+     "reasoning": "The proposed blocks include an air-source heat pump supplying conditioned water to a hydronic loop (a heat-pump hot-water plant) or conditioned air (a DX heat pump), so 8.4.x.7.(4) sends every block, residential included, to Article 13, and (2)(a) makes the reference the Table 8.4.x.13 air-source heat pump (Systems 1 and 3 to 6). One assignment per thermal block (D-101). Whether the reference heat pump may cool a block the proposed does not cool is 8.4.x.1.(5)'s presence rule, applied at build time, not part of this record."
+    },
+    {
+     "aspect": "Data Processing: System 1",
+     "basis": "tool",
+     "quotes": [
+      "dp"
+     ],
+     "rulings": [
+      "D-58"
+     ],
+     "reasoning": "The Code decides by the proposed cooling capacity (> 20 kW: System 2). At selection time the model is NOT YET SIZED, so the tool assumes the smaller-system branch (System 1) and WARNS, as the D-58 golden records. A sized proposed above 20 kW would select System 2, which Table 8.4.x.13 does not redirect."
+    },
+    {
+     "aspect": "heating energy type",
+     "basis": "tool",
+     "quotes": [
+      "hpg",
+      "et"
+     ],
+     "rulings": [
+      "D-52"
+     ],
+     "reasoning": "The proposed blocks use more than one heating energy type and (2)(g)(i) elects among them by ANNUAL energy use, which selection does not have. The record is the D-52 NO-ANNUAL PROXY (its info entry is pinned among the conditions), electing by 8.4.x.9.(4)'s structural reading, which prefers the fossil type. With annual data the Code may elect differently; the election fixtures pin (2)(g) itself."
+    },
+    {
+     "aspect": "multi-energy capacity allocation",
+     "basis": "tool",
+     "quotes": [
+      "me"
+     ],
+     "ahj": [
+      "AHJ-1"
+     ],
+     "reasoning": "8.4.x.9.(5) requires the reference heating capacities to follow the proposed allocation per energy type. The tool does not; AHJ-1 (alternative-solution) declares that non-conforming substitution and makes the run CONDITIONAL. Disclosed, not conforming."
+    },
+    {
+     "aspect": "chiller kind and condenser",
+     "basis": "code",
+     "quotes": [
+      "sel",
+      "chiller_types"
+     ],
+     "reasoning": "Selection reads no chiller kind: Table -A selects by space type, so every chilled-water substitution inside this class yields the same record. 8.4.x.10.(6)(f) makes the reference chiller TYPES identical to the proposed's at build time, which this selection record does not cover."
+    },
+    {
+     "aspect": "purchased chilled water, where a pair substitutes it",
+     "basis": "tool",
+     "quotes": [
+      "pc",
+      "pc_dx",
+      "t13"
+     ],
+     "rulings": [
+      "D-114"
+     ],
+     "reasoning": "Every pair in this class substitutes district chilled water and otherwise selects the records of the heat-pump class it mirrors: the Table 8.4.x.13 packaged heat pump (and the Data Processing System 1) cools by direct expansion and has no chilled-water plant, so the reference keeps its own DX cooling and carries no chiller keys (D-114 (2)). The text does not say whether 8.4.x.6.(2)'s chiller replaces the DX cooling or the DX system stands (#265 finding U-1); phylroy ruled it in D-114 (2), registered as AHJ-28, a `referral` since 2026-11-30 (#282), so this part is the tool's interim choice and the run is conditional on the authority accepting it.",
+     "ahj": [
+      "AHJ-28"
+     ]
+    }
+   ]
+  },
+  "1ff03cd75d47": {
+   "id": "PP-22",
+   "label": "Table -A by space type; gas; purchased heat and cooling; residential copy_proposed, both replaced; AHJ-28 conditional",
+   "parts": [
+    {
+     "aspect": "reference system type",
+     "basis": "code",
+     "quotes": [
+      "sel",
+      "general",
+      "res_copy"
+     ],
+     "rulings": [
+      "D-58",
+      "D-101"
+     ],
+     "reasoning": "Table -A General Area gives System 3 at 2 storeys and System 6 at 3. Residential: heated and cooled with fan coils or packaged terminal units, which Table -A names, so the reference is identical to the proposed; nothing is selected or rebuilt for those blocks."
+    },
+    {
+     "aspect": "Data Processing: System 1",
+     "basis": "tool",
+     "quotes": [
+      "dp"
+     ],
+     "rulings": [
+      "D-58"
+     ],
+     "reasoning": "The Code decides by the proposed cooling capacity (> 20 kW: System 2). At selection time the model is NOT YET SIZED, so the tool assumes the smaller-system branch (System 1) and WARNS, as the D-58 golden records. A sized proposed above 20 kW would select System 2, which Table 8.4.x.13 does not redirect."
+    },
+    {
+     "aspect": "heating energy type and part-load class",
+     "basis": "code",
+     "quotes": [
+      "heat1",
+      "ph"
+     ],
+     "rulings": [
+      "D-89"
+     ],
+     "reasoning": "The proposed hot water is purchased, so 8.4.x.9.(2) hands the heating plant to 8.4.x.6.(1), whose (a) names one gas-fired MODULATING boiler: the gas variant with the modulating part-load class."
+    },
+    {
+     "aspect": "chiller kind and condenser",
+     "basis": "code",
+     "quotes": [
+      "sel",
+      "chiller_types"
+     ],
+     "reasoning": "Selection reads no chiller kind: Table -A selects by space type, so every chilled-water substitution inside this class yields the same record. 8.4.x.10.(6)(f) makes the reference chiller TYPES identical to the proposed's at build time, which this selection record does not cover."
+    },
+    {
+     "aspect": "purchased heating under the copied residential system",
+     "basis": "code",
+     "quotes": [
+      "heat1",
+      "ph",
+      "res_copy"
+     ],
+     "rulings": [
+      "D-114",
+      "D-89"
+     ],
+     "reasoning": "The residential block keeps its copied system (Table -A identity), but its hot water is purchased. 8.4.x.9.(1) opens 'Except as provided in Sentence (2)', and (2) sends a proposed building that uses purchased energy to 8.4.x.6 with no space-type carve-out; 8.4.x.6.(1)(a) names one gas-fired MODULATING boiler. So the copied assignment carries purchased_heating_plant 'boiler' with the modulating class, and the build swaps the retained loop's district object for that boiler (D-114 (1))."
+    },
+    {
+     "aspect": "purchased cooling under the copied residential system",
+     "basis": "code",
+     "quotes": [
+      "pc",
+      "res_copy"
+     ],
+     "rulings": [
+      "D-114"
+     ],
+     "reasoning": "The residential block keeps its copied system (Table -A identity), but its chilled water is purchased. 8.4.x.10.(2) sends it to 8.4.x.6, whose (2)(a) names one air-cooled electric chiller complying with Table 8.4.3.5. The copied assignment carries purchased_cooling_plant 'air_cooled_chiller' with that COP, and the build swaps the retained loop's district object for the chiller (D-114 (1))."
+    },
+    {
+     "aspect": "purchased cooling on a chilled-water reference (System 6)",
+     "basis": "code",
+     "quotes": [
+      "pc"
+     ],
+     "rulings": [
+      "D-114"
+     ],
+     "reasoning": "System 6 has a chilled-water plant, so 8.4.x.6.(2)(a)'s air-cooled electric chiller is its cooling plant: chw_source 'air_cooled' with the Table 8.4.3.5 COP."
+    },
+    {
+     "aspect": "purchased cooling on a direct-expansion reference (Systems 1 and 3)",
+     "basis": "tool",
+     "quotes": [
+      "pc",
+      "pc_dx"
+     ],
+     "rulings": [
+      "D-114"
+     ],
+     "reasoning": "Table -B gives Systems 1 and 3 air-cooled direct-expansion cooling and no chilled-water plant. 8.4.x.6.(2) adjusts 'the reference building's corresponding system', which cools by DX, so the reference keeps its own DX cooling and carries no chiller keys (D-114 (2)). The text does not say whether 8.4.x.6.(2)'s chiller replaces the DX cooling or the DX system stands (#265 finding U-1); phylroy ruled it in D-114 (2), registered as AHJ-28, a `referral` since 2026-11-30 (#282), so this part is the tool's interim choice and the run is conditional on the authority accepting it.",
+     "ahj": [
+      "AHJ-28"
+     ]
+    }
+   ]
+  },
+  "179cb5bf7918": {
+   "id": "PP-25",
+   "label": "Table -A by space type; gas; purchased heat and cooling; residential through_the_wall S1; AHJ-28 conditional",
+   "parts": [
+    {
+     "aspect": "reference system type",
+     "basis": "code",
+     "quotes": [
+      "sel",
+      "general",
+      "res_copy"
+     ],
+     "rulings": [
+      "D-58",
+      "D-101"
+     ],
+     "reasoning": "Table -A General Area gives System 3 at 2 storeys and System 6 at 3. Residential: heated and cooled by a loop (VAV, CAV reheat, dual-duct, PVAV, CRAH) that is not a cooling identity Table -A lists, so the \"otherwise\" clause gives through-the-wall System 1."
+    },
+    {
+     "aspect": "Data Processing: System 1",
+     "basis": "tool",
+     "quotes": [
+      "dp"
+     ],
+     "rulings": [
+      "D-58"
+     ],
+     "reasoning": "The Code decides by the proposed cooling capacity (> 20 kW: System 2). At selection time the model is NOT YET SIZED, so the tool assumes the smaller-system branch (System 1) and WARNS, as the D-58 golden records. A sized proposed above 20 kW would select System 2, which Table 8.4.x.13 does not redirect."
+    },
+    {
+     "aspect": "heating energy type and part-load class",
+     "basis": "code",
+     "quotes": [
+      "heat1",
+      "ph"
+     ],
+     "rulings": [
+      "D-89"
+     ],
+     "reasoning": "The proposed hot water is purchased, so 8.4.x.9.(2) hands the heating plant to 8.4.x.6.(1), whose (a) names one gas-fired MODULATING boiler: the gas variant with the modulating part-load class."
+    },
+    {
+     "aspect": "chiller kind and condenser",
+     "basis": "code",
+     "quotes": [
+      "sel",
+      "chiller_types"
+     ],
+     "reasoning": "Selection reads no chiller kind: Table -A selects by space type, so every chilled-water substitution inside this class yields the same record. 8.4.x.10.(6)(f) makes the reference chiller TYPES identical to the proposed's at build time, which this selection record does not cover."
+    },
+    {
+     "aspect": "purchased cooling on a chilled-water reference (System 6)",
+     "basis": "code",
+     "quotes": [
+      "pc"
+     ],
+     "rulings": [
+      "D-114"
+     ],
+     "reasoning": "System 6 has a chilled-water plant, so 8.4.x.6.(2)(a)'s air-cooled electric chiller is its cooling plant: chw_source 'air_cooled' with the Table 8.4.3.5 COP."
+    },
+    {
+     "aspect": "purchased cooling on a direct-expansion reference (Systems 1 and 3)",
+     "basis": "tool",
+     "quotes": [
+      "pc",
+      "pc_dx"
+     ],
+     "rulings": [
+      "D-114"
+     ],
+     "reasoning": "Table -B gives Systems 1 and 3 air-cooled direct-expansion cooling and no chilled-water plant. 8.4.x.6.(2) adjusts 'the reference building's corresponding system', which cools by DX, so the reference keeps its own DX cooling and carries no chiller keys (D-114 (2)). The text does not say whether 8.4.x.6.(2)'s chiller replaces the DX cooling or the DX system stands (#265 finding U-1); phylroy ruled it in D-114 (2), registered as AHJ-28, a `referral` since 2026-11-30 (#282), so this part is the tool's interim choice and the run is conditional on the authority accepting it.",
+     "ahj": [
+      "AHJ-28"
+     ]
+    }
+   ]
+  },
+  "4d3d32629868": {
+   "id": "PP-23",
+   "label": "Table -A by space type; gas; purchased cooling; residential copy_proposed, district cooling replaced; AHJ-28 conditional",
+   "parts": [
+    {
+     "aspect": "reference system type",
+     "basis": "code",
+     "quotes": [
+      "sel",
+      "general",
+      "res_copy"
+     ],
+     "rulings": [
+      "D-58",
+      "D-101"
+     ],
+     "reasoning": "Table -A General Area gives System 3 at 2 storeys and System 6 at 3. Residential: heated and cooled with fan coils or packaged terminal units, which Table -A names, so the reference is identical to the proposed; nothing is selected or rebuilt for those blocks."
+    },
+    {
+     "aspect": "Data Processing: System 1",
+     "basis": "tool",
+     "quotes": [
+      "dp"
+     ],
+     "rulings": [
+      "D-58"
+     ],
+     "reasoning": "The Code decides by the proposed cooling capacity (> 20 kW: System 2). At selection time the model is NOT YET SIZED, so the tool assumes the smaller-system branch (System 1) and WARNS, as the D-58 golden records. A sized proposed above 20 kW would select System 2, which Table 8.4.x.13 does not redirect."
+    },
+    {
+     "aspect": "heating energy type",
+     "basis": "code",
+     "quotes": [
+      "heat1",
+      "et"
+     ],
+     "reasoning": "The proposed heating uses natural gas only, so 8.4.x.9.(4) gives the gas variant."
+    },
+    {
+     "aspect": "chiller kind and condenser",
+     "basis": "code",
+     "quotes": [
+      "sel",
+      "chiller_types"
+     ],
+     "reasoning": "Selection reads no chiller kind: Table -A selects by space type, so every chilled-water substitution inside this class yields the same record. 8.4.x.10.(6)(f) makes the reference chiller TYPES identical to the proposed's at build time, which this selection record does not cover."
+    },
+    {
+     "aspect": "purchased cooling under the copied residential system",
+     "basis": "code",
+     "quotes": [
+      "pc",
+      "res_copy"
+     ],
+     "rulings": [
+      "D-114"
+     ],
+     "reasoning": "The residential block keeps its copied system (Table -A identity), but its chilled water is purchased. 8.4.x.10.(2) sends it to 8.4.x.6, whose (2)(a) names one air-cooled electric chiller complying with Table 8.4.3.5. The copied assignment carries purchased_cooling_plant 'air_cooled_chiller' with that COP, and the build swaps the retained loop's district object for the chiller (D-114 (1))."
+    },
+    {
+     "aspect": "purchased cooling on a chilled-water reference (System 6)",
+     "basis": "code",
+     "quotes": [
+      "pc"
+     ],
+     "rulings": [
+      "D-114"
+     ],
+     "reasoning": "System 6 has a chilled-water plant, so 8.4.x.6.(2)(a)'s air-cooled electric chiller is its cooling plant: chw_source 'air_cooled' with the Table 8.4.3.5 COP."
+    },
+    {
+     "aspect": "purchased cooling on a direct-expansion reference (Systems 1 and 3)",
+     "basis": "tool",
+     "quotes": [
+      "pc",
+      "pc_dx"
+     ],
+     "rulings": [
+      "D-114"
+     ],
+     "reasoning": "Table -B gives Systems 1 and 3 air-cooled direct-expansion cooling and no chilled-water plant. 8.4.x.6.(2) adjusts 'the reference building's corresponding system', which cools by DX, so the reference keeps its own DX cooling and carries no chiller keys (D-114 (2)). The text does not say whether 8.4.x.6.(2)'s chiller replaces the DX cooling or the DX system stands (#265 finding U-1); phylroy ruled it in D-114 (2), registered as AHJ-28, a `referral` since 2026-11-30 (#282), so this part is the tool's interim choice and the run is conditional on the authority accepting it.",
+     "ahj": [
+      "AHJ-28"
+     ]
+    }
+   ]
+  },
+  "8d5ba90cc7d2": {
+   "id": "PP-26",
+   "label": "Table -A by space type; gas; purchased cooling; residential through_the_wall S1; AHJ-28 conditional",
+   "parts": [
+    {
+     "aspect": "reference system type",
+     "basis": "code",
+     "quotes": [
+      "sel",
+      "general",
+      "res_copy"
+     ],
+     "rulings": [
+      "D-58",
+      "D-101"
+     ],
+     "reasoning": "Table -A General Area gives System 3 at 2 storeys and System 6 at 3. Residential: heated and cooled by a loop (VAV, CAV reheat, dual-duct, PVAV, CRAH) that is not a cooling identity Table -A lists, so the \"otherwise\" clause gives through-the-wall System 1."
+    },
+    {
+     "aspect": "Data Processing: System 1",
+     "basis": "tool",
+     "quotes": [
+      "dp"
+     ],
+     "rulings": [
+      "D-58"
+     ],
+     "reasoning": "The Code decides by the proposed cooling capacity (> 20 kW: System 2). At selection time the model is NOT YET SIZED, so the tool assumes the smaller-system branch (System 1) and WARNS, as the D-58 golden records. A sized proposed above 20 kW would select System 2, which Table 8.4.x.13 does not redirect."
+    },
+    {
+     "aspect": "heating energy type",
+     "basis": "code",
+     "quotes": [
+      "heat1",
+      "et"
+     ],
+     "reasoning": "The proposed heating uses natural gas only, so 8.4.x.9.(4) gives the gas variant."
+    },
+    {
+     "aspect": "chiller kind and condenser",
+     "basis": "code",
+     "quotes": [
+      "sel",
+      "chiller_types"
+     ],
+     "reasoning": "Selection reads no chiller kind: Table -A selects by space type, so every chilled-water substitution inside this class yields the same record. 8.4.x.10.(6)(f) makes the reference chiller TYPES identical to the proposed's at build time, which this selection record does not cover."
+    },
+    {
+     "aspect": "purchased cooling on a chilled-water reference (System 6)",
+     "basis": "code",
+     "quotes": [
+      "pc"
+     ],
+     "rulings": [
+      "D-114"
+     ],
+     "reasoning": "System 6 has a chilled-water plant, so 8.4.x.6.(2)(a)'s air-cooled electric chiller is its cooling plant: chw_source 'air_cooled' with the Table 8.4.3.5 COP."
+    },
+    {
+     "aspect": "purchased cooling on a direct-expansion reference (Systems 1 and 3)",
+     "basis": "tool",
+     "quotes": [
+      "pc",
+      "pc_dx"
+     ],
+     "rulings": [
+      "D-114"
+     ],
+     "reasoning": "Table -B gives Systems 1 and 3 air-cooled direct-expansion cooling and no chilled-water plant. 8.4.x.6.(2) adjusts 'the reference building's corresponding system', which cools by DX, so the reference keeps its own DX cooling and carries no chiller keys (D-114 (2)). The text does not say whether 8.4.x.6.(2)'s chiller replaces the DX cooling or the DX system stands (#265 finding U-1); phylroy ruled it in D-114 (2), registered as AHJ-28, a `referral` since 2026-11-30 (#282), so this part is the tool's interim choice and the run is conditional on the authority accepting it.",
+     "ahj": [
+      "AHJ-28"
+     ]
+    }
+   ]
+  },
+  "3d2117653ca2": {
+   "id": "PP-27",
+   "label": "Table -A by space type; gas; purchased cooling; residential through_the_wall S1; AHJ-1; AHJ-28 conditional",
+   "parts": [
+    {
+     "aspect": "reference system type",
+     "basis": "code",
+     "quotes": [
+      "sel",
+      "general",
+      "res_copy"
+     ],
+     "rulings": [
+      "D-58",
+      "D-101"
+     ],
+     "reasoning": "Table -A General Area gives System 3 at 2 storeys and System 6 at 3. Residential: heated and cooled by a loop (VAV, CAV reheat, dual-duct, PVAV, CRAH) that is not a cooling identity Table -A lists, so the \"otherwise\" clause gives through-the-wall System 1."
+    },
+    {
+     "aspect": "Data Processing: System 1",
+     "basis": "tool",
+     "quotes": [
+      "dp"
+     ],
+     "rulings": [
+      "D-58"
+     ],
+     "reasoning": "The Code decides by the proposed cooling capacity (> 20 kW: System 2). At selection time the model is NOT YET SIZED, so the tool assumes the smaller-system branch (System 1) and WARNS, as the D-58 golden records. A sized proposed above 20 kW would select System 2, which Table 8.4.x.13 does not redirect."
+    },
+    {
+     "aspect": "heating energy type",
+     "basis": "tool",
+     "quotes": [
+      "et",
+      "me"
+     ],
+     "ahj": [
+      "AHJ-1"
+     ],
+     "reasoning": "The proposed heating uses gas AND electricity. 8.4.x.9.(4) yields to (5) for more than one energy type; the tool elects ONE type, preferring the fossil one (gas). That is the tool's single-fuel substitution, registered as AHJ-1."
+    },
+    {
+     "aspect": "multi-energy capacity allocation",
+     "basis": "tool",
+     "quotes": [
+      "me"
+     ],
+     "ahj": [
+      "AHJ-1"
+     ],
+     "reasoning": "8.4.x.9.(5) requires the reference heating capacities to follow the proposed allocation per energy type. The tool does not; AHJ-1 (alternative-solution) declares that non-conforming substitution and makes the run CONDITIONAL. Disclosed, not conforming."
+    },
+    {
+     "aspect": "chiller kind and condenser",
+     "basis": "code",
+     "quotes": [
+      "sel",
+      "chiller_types"
+     ],
+     "reasoning": "Selection reads no chiller kind: Table -A selects by space type, so every chilled-water substitution inside this class yields the same record. 8.4.x.10.(6)(f) makes the reference chiller TYPES identical to the proposed's at build time, which this selection record does not cover."
+    },
+    {
+     "aspect": "purchased cooling on a chilled-water reference (System 6)",
+     "basis": "code",
+     "quotes": [
+      "pc"
+     ],
+     "rulings": [
+      "D-114"
+     ],
+     "reasoning": "System 6 has a chilled-water plant, so 8.4.x.6.(2)(a)'s air-cooled electric chiller is its cooling plant: chw_source 'air_cooled' with the Table 8.4.3.5 COP."
+    },
+    {
+     "aspect": "purchased cooling on a direct-expansion reference (Systems 1 and 3)",
+     "basis": "tool",
+     "quotes": [
+      "pc",
+      "pc_dx"
+     ],
+     "rulings": [
+      "D-114"
+     ],
+     "reasoning": "Table -B gives Systems 1 and 3 air-cooled direct-expansion cooling and no chilled-water plant. 8.4.x.6.(2) adjusts 'the reference building's corresponding system', which cools by DX, so the reference keeps its own DX cooling and carries no chiller keys (D-114 (2)). The text does not say whether 8.4.x.6.(2)'s chiller replaces the DX cooling or the DX system stands (#265 finding U-1); phylroy ruled it in D-114 (2), registered as AHJ-28, a `referral` since 2026-11-30 (#282), so this part is the tool's interim choice and the run is conditional on the authority accepting it.",
+     "ahj": [
+      "AHJ-28"
+     ]
+    }
+   ]
+  },
+  "b552be8590e0": {
+   "id": "PP-28",
+   "label": "Table -A by space type; electric; purchased cooling; residential through_the_wall S1; AHJ-28 conditional",
+   "parts": [
+    {
+     "aspect": "reference system type",
+     "basis": "code",
+     "quotes": [
+      "sel",
+      "general",
+      "res_copy"
+     ],
+     "rulings": [
+      "D-58",
+      "D-101"
+     ],
+     "reasoning": "Table -A General Area gives System 3 at 2 storeys and System 6 at 3. Residential: heated and cooled by a loop (VAV, CAV reheat, dual-duct, PVAV, CRAH) that is not a cooling identity Table -A lists, so the \"otherwise\" clause gives through-the-wall System 1."
+    },
+    {
+     "aspect": "Data Processing: System 1",
+     "basis": "tool",
+     "quotes": [
+      "dp"
+     ],
+     "rulings": [
+      "D-58"
+     ],
+     "reasoning": "The Code decides by the proposed cooling capacity (> 20 kW: System 2). At selection time the model is NOT YET SIZED, so the tool assumes the smaller-system branch (System 1) and WARNS, as the D-58 golden records. A sized proposed above 20 kW would select System 2, which Table 8.4.x.13 does not redirect."
+    },
+    {
+     "aspect": "heating energy type",
+     "basis": "code",
+     "quotes": [
+      "heat1",
+      "et"
+     ],
+     "reasoning": "Every proposed heating energy type is electricity, so 8.4.x.9.(4) gives the electric variant."
+    },
+    {
+     "aspect": "chiller kind and condenser",
+     "basis": "code",
+     "quotes": [
+      "sel",
+      "chiller_types"
+     ],
+     "reasoning": "Selection reads no chiller kind: Table -A selects by space type, so every chilled-water substitution inside this class yields the same record. 8.4.x.10.(6)(f) makes the reference chiller TYPES identical to the proposed's at build time, which this selection record does not cover."
+    },
+    {
+     "aspect": "purchased cooling on a chilled-water reference (System 6)",
+     "basis": "code",
+     "quotes": [
+      "pc"
+     ],
+     "rulings": [
+      "D-114"
+     ],
+     "reasoning": "System 6 has a chilled-water plant, so 8.4.x.6.(2)(a)'s air-cooled electric chiller is its cooling plant: chw_source 'air_cooled' with the Table 8.4.3.5 COP."
+    },
+    {
+     "aspect": "purchased cooling on a direct-expansion reference (Systems 1 and 3)",
+     "basis": "tool",
+     "quotes": [
+      "pc",
+      "pc_dx"
+     ],
+     "rulings": [
+      "D-114"
+     ],
+     "reasoning": "Table -B gives Systems 1 and 3 air-cooled direct-expansion cooling and no chilled-water plant. 8.4.x.6.(2) adjusts 'the reference building's corresponding system', which cools by DX, so the reference keeps its own DX cooling and carries no chiller keys (D-114 (2)). The text does not say whether 8.4.x.6.(2)'s chiller replaces the DX cooling or the DX system stands (#265 finding U-1); phylroy ruled it in D-114 (2), registered as AHJ-28, a `referral` since 2026-11-30 (#282), so this part is the tool's interim choice and the run is conditional on the authority accepting it.",
+     "ahj": [
+      "AHJ-28"
+     ]
+    }
+   ]
+  },
+  "8b463bd13dab": {
    "id": "PP-29",
-   "label": "CRAH (cooling only): Table -A by space type; unheated reference (no energy type); purchased cooling; residential through_the_wall S1",
+   "label": "CRAH (cooling only): Table -A by space type; unheated reference (no energy type); purchased cooling; residential through_the_wall S1; AHJ-28 conditional",
    "parts": [
     {
      "aspect": "reference system type",
@@ -2487,7 +2386,108 @@
      "rulings": [
       "D-114"
      ],
-     "reasoning": "Table -B gives Systems 1 and 3 air-cooled direct-expansion cooling and no chilled-water plant. 8.4.x.6.(2) adjusts 'the reference building's corresponding system', which cools by DX, so the reference keeps its own DX cooling and carries no chiller keys (D-114 (2)). The text does not say whether 8.4.x.6.(2)'s chiller replaces the DX cooling or the DX system stands (#265 finding U-1); phylroy ruled it in D-114 (2), registered as AHJ-28 (`ruled`), so this part is the tool's adjudicated choice, not the Code's.",
+     "reasoning": "Table -B gives Systems 1 and 3 air-cooled direct-expansion cooling and no chilled-water plant. 8.4.x.6.(2) adjusts 'the reference building's corresponding system', which cools by DX, so the reference keeps its own DX cooling and carries no chiller keys (D-114 (2)). The text does not say whether 8.4.x.6.(2)'s chiller replaces the DX cooling or the DX system stands (#265 finding U-1); phylroy ruled it in D-114 (2), registered as AHJ-28, a `referral` since 2026-11-30 (#282), so this part is the tool's interim choice and the run is conditional on the authority accepting it.",
+     "ahj": [
+      "AHJ-28"
+     ]
+    }
+   ]
+  },
+  "904bb82d5026": {
+   "id": "PP-24",
+   "label": "Table -A by space type; gas; purchased cooling; residential copy_proposed, district cooling replaced; AHJ-1; AHJ-28 conditional",
+   "parts": [
+    {
+     "aspect": "reference system type",
+     "basis": "code",
+     "quotes": [
+      "sel",
+      "general",
+      "res_copy"
+     ],
+     "rulings": [
+      "D-58",
+      "D-101"
+     ],
+     "reasoning": "Table -A General Area gives System 3 at 2 storeys and System 6 at 3. Residential: heated and cooled with fan coils or packaged terminal units, which Table -A names, so the reference is identical to the proposed; nothing is selected or rebuilt for those blocks."
+    },
+    {
+     "aspect": "Data Processing: System 1",
+     "basis": "tool",
+     "quotes": [
+      "dp"
+     ],
+     "rulings": [
+      "D-58"
+     ],
+     "reasoning": "The Code decides by the proposed cooling capacity (> 20 kW: System 2). At selection time the model is NOT YET SIZED, so the tool assumes the smaller-system branch (System 1) and WARNS, as the D-58 golden records. A sized proposed above 20 kW would select System 2, which Table 8.4.x.13 does not redirect."
+    },
+    {
+     "aspect": "heating energy type",
+     "basis": "tool",
+     "quotes": [
+      "et",
+      "me"
+     ],
+     "ahj": [
+      "AHJ-1"
+     ],
+     "reasoning": "The proposed heating uses gas AND electricity. 8.4.x.9.(4) yields to (5) for more than one energy type; the tool elects ONE type, preferring the fossil one (gas). That is the tool's single-fuel substitution, registered as AHJ-1."
+    },
+    {
+     "aspect": "multi-energy capacity allocation",
+     "basis": "tool",
+     "quotes": [
+      "me"
+     ],
+     "ahj": [
+      "AHJ-1"
+     ],
+     "reasoning": "8.4.x.9.(5) requires the reference heating capacities to follow the proposed allocation per energy type. The tool does not; AHJ-1 (alternative-solution) declares that non-conforming substitution and makes the run CONDITIONAL. Disclosed, not conforming."
+    },
+    {
+     "aspect": "chiller kind and condenser",
+     "basis": "code",
+     "quotes": [
+      "sel",
+      "chiller_types"
+     ],
+     "reasoning": "Selection reads no chiller kind: Table -A selects by space type, so every chilled-water substitution inside this class yields the same record. 8.4.x.10.(6)(f) makes the reference chiller TYPES identical to the proposed's at build time, which this selection record does not cover."
+    },
+    {
+     "aspect": "purchased cooling under the copied residential system",
+     "basis": "code",
+     "quotes": [
+      "pc",
+      "res_copy"
+     ],
+     "rulings": [
+      "D-114"
+     ],
+     "reasoning": "The residential block keeps its copied system (Table -A identity), but its chilled water is purchased. 8.4.x.10.(2) sends it to 8.4.x.6, whose (2)(a) names one air-cooled electric chiller complying with Table 8.4.3.5. The copied assignment carries purchased_cooling_plant 'air_cooled_chiller' with that COP, and the build swaps the retained loop's district object for the chiller (D-114 (1))."
+    },
+    {
+     "aspect": "purchased cooling on a chilled-water reference (System 6)",
+     "basis": "code",
+     "quotes": [
+      "pc"
+     ],
+     "rulings": [
+      "D-114"
+     ],
+     "reasoning": "System 6 has a chilled-water plant, so 8.4.x.6.(2)(a)'s air-cooled electric chiller is its cooling plant: chw_source 'air_cooled' with the Table 8.4.3.5 COP."
+    },
+    {
+     "aspect": "purchased cooling on a direct-expansion reference (Systems 1 and 3)",
+     "basis": "tool",
+     "quotes": [
+      "pc",
+      "pc_dx"
+     ],
+     "rulings": [
+      "D-114"
+     ],
+     "reasoning": "Table -B gives Systems 1 and 3 air-cooled direct-expansion cooling and no chilled-water plant. 8.4.x.6.(2) adjusts 'the reference building's corresponding system', which cools by DX, so the reference keeps its own DX cooling and carries no chiller keys (D-114 (2)). The text does not say whether 8.4.x.6.(2)'s chiller replaces the DX cooling or the DX system stands (#265 finding U-1); phylroy ruled it in D-114 (2), registered as AHJ-28, a `referral` since 2026-11-30 (#282), so this part is the tool's interim choice and the run is conditional on the authority accepting it.",
      "ahj": [
       "AHJ-28"
      ]

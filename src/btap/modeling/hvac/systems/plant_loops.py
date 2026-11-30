@@ -1380,6 +1380,62 @@ def water_loops_serving_zones(model, zones):
             if any('HeatPump' not in idd for idd in _serving_coils(loop, wanted))]
 
 
+#: Plant demand equipment that IS service water, not HVAC (8.4.x.6.(3) is
+#: out of the HVAC scope).
+SERVICE_WATER_CONSUMERS = frozenset({
+    'OS_WaterUse_Connections', 'OS_Coil_WaterHeating_Desuperheater'})
+
+#: Demand-side water-to-water components that pass their heat on to the loop
+#: their `plantLoop()` returns (the supply side; `secondaryPlantLoop()` is the
+#: demand side, per WaterToWaterComponent.hpp). A storage TANK is one: it is
+#: service water only when the loop it supplies is (Fable, re-review of #283).
+#: Chillers and heat pumps are water-to-water too, but their demand side is a
+#: condenser sink, not delivered water, so they are not stepped through.
+PASS_THROUGH_CASTS = ('to_HeatExchangerFluidToFluid', 'to_WaterHeaterMixed',
+                      'to_WaterHeaterStratified')
+TANK_IDD = frozenset({'OS_WaterHeater_Mixed', 'OS_WaterHeater_Stratified'})
+
+
+def _supplied_loop(component):
+    """The loop a demand-side pass-through component supplies, or None (for
+    any other component, or a tank whose use side is on no loop)."""
+    from btap._compat import opt
+    for cast in PASS_THROUGH_CASTS:
+        unit = opt(getattr(component, cast)()) if hasattr(component, cast) else None
+        if unit is not None:
+            return opt(unit.plantLoop())
+    return None
+
+
+def _equipment(loop):
+    """`loop`'s demand-side equipment, without nodes, pipes, connectors and
+    pumps."""
+    return [c for c in loop.demandComponents()
+            if not c.iddObjectType().valueName().startswith(
+                ('OS_Node', 'OS_Pipe', 'OS_Connector', 'OS_Pump'))]
+
+
+def _service_water_only(loop, depth=4):
+    """Whether EVERY consumer of `loop` is service water: a water-use
+    connection, a desuperheater, or a storage tank whose own use side serves
+    service water alone (or no loop). An exchanger is not followed here: a
+    district loop behind one stays REPORTED, and `district_reaches_zones`
+    decides whether it withholds."""
+    equipment = _equipment(loop)
+    if not equipment:
+        return False
+    for component in equipment:
+        idd = component.iddObjectType().valueName()
+        if idd in SERVICE_WATER_CONSUMERS:
+            continue
+        if idd in TANK_IDD:
+            supplied = _supplied_loop(component)
+            if supplied is None or (depth > 0 and _service_water_only(supplied, depth - 1)):
+                continue
+        return False
+    return True
+
+
 def district_objects_left(model):
     """``[(loop name, district idd type)]`` for every district object on a
     plant loop's supply side that delivers to something other than service
@@ -1394,12 +1450,16 @@ def district_objects_left(model):
                  if any(c.iddObjectType().valueName() in t for t in _DISTRICT_TYPES.values())]
         if not kinds:
             continue
-        demand = [c.iddObjectType().valueName() for c in loop.demandComponents()]
-        if any(d in ('OS_WaterUse_Connections', 'OS_Coil_WaterHeating_Desuperheater')
-               for d in demand):
+        # The EQUIPMENT the district supply feeds, without the distribution.
+        equipment = [c.iddObjectType().valueName() for c in _equipment(loop)]
+        # Excluded only where EVERY consumer is service water: one water-use
+        # connection beside an exchanger that feeds HVAC coils used to hide the
+        # whole loop (#282), and a storage tank counts only when what IT
+        # supplies is service water alone (#283).
+        if _service_water_only(loop):
             continue
-        consumers = [d for d in demand if d.startswith(('OS_Coil', 'OS_HeatExchanger',
-                                                         'OS_HeatPump', 'OS_Chiller'))]
+        consumers = [d for d in equipment if d.startswith(('OS_Coil', 'OS_HeatExchanger',
+                                                           'OS_HeatPump', 'OS_Chiller'))]
         if consumers and all('HeatPump' in d for d in consumers):
             continue
         out.extend((loop.nameString(), kind) for kind in kinds)
@@ -1417,8 +1477,9 @@ def district_reaches_zones(model, loop_name, zones, max_depth=4):
     heat-pump coils are a source/sink, not delivered hot or chilled water, and
     do not count (as in `district_loops_serving_zones`). A district loop that
     feeds service water, a chiller condenser or a process load through an
-    exchanger never reaches a zone coil and returns False (#274 review)."""
-    from btap._compat import opt
+    exchanger never reaches a zone coil and returns False (#274 review). A
+    storage tank is stepped through the same way: district heat into a tank
+    whose use side heats the copied fan coils reaches them (#283)."""
     wanted = {str(zone.handle()) for zone in zones}
     frontier = [loop for loop in model.getPlantLoops() if loop.nameString() == loop_name]
     seen = set()
@@ -1432,10 +1493,10 @@ def district_reaches_zones(model, loop_name, zones, max_depth=4):
             if any('HeatPump' not in idd for idd in _serving_coils(loop, wanted)):
                 return True
             for component in loop.demandComponents():
-                hx = opt(component.to_HeatExchangerFluidToFluid())
-                if hx is None:
-                    continue
-                supplied = opt(hx.plantLoop())
+                # Through an exchanger OR a storage tank to the loop it
+                # supplies, so the reach test and the service-water exclusion
+                # in `district_objects_left` follow the same paths (#283).
+                supplied = _supplied_loop(component)
                 if supplied is not None:
                     following.append(supplied)
         if not following:
