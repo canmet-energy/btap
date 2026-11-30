@@ -2122,7 +2122,20 @@ def _unmet_status(report, ruleset):
         if float(p_rows[name]["cooling"]) > limit}
     cooling_ok = cooling_vacuous or not cooling_failures
 
-    return {"basis": "thermal_block", "fallback": [],
+    # Hours over each block's own limit, summed over the blocks: what
+    # sentence (5)'s stall detection watches (`_stall_measure`).
+    def excess(rows, mode, block_limits):
+        return sum(max(0.0, float(rows[name][mode]) - limit)
+                   for name, limit in block_limits.items())
+
+    heating_limits = {name: HEATING_UNMET_LIMIT_H for name in scope["heating"]}
+    excess_h = {
+        "proposed": {"heating": excess(p_rows, "heating", heating_limits),
+                     "cooling": excess(p_rows, "cooling", limits)},
+        "reference": {"heating": excess(r_rows, "heating", heating_limits),
+                      "cooling": 0.0}}
+
+    return {"basis": "thermal_block", "fallback": [], "excess_h": excess_h,
             "cooling_reference_basis": _cooling_reference_basis(ruleset),
             "heated_blocks": len(scope["heating"]),
             "cooled_blocks": len(scope["cooling"]),
@@ -2143,6 +2156,20 @@ def _unmet_status(report, ruleset):
             "cooling_ok": cooling_ok, "cooling_vacuous": cooling_vacuous,
             "all_ok": (proposed_heating_ok and reference_heating_ok
                        and cooling_ok)}
+
+
+def _stall_measure(status, label, metric):
+    """The quantity sentence (5)'s stall detection watches fall.
+
+    Per block (D-116) it is the hours by which the FAILING blocks exceed
+    their own limits, summed: the worst block need not be a failing one, so
+    watching the worst could read zero improvement while a failing block
+    improved and stop the loop as "not responding" (Fable, review of #281).
+    On the Facility fallback it is the Facility hours, as before.
+    """
+    if status.get("basis") == "thermal_block":
+        return float(status["excess_h"][label][metric])
+    return float(status[f"{label}_{metric}_h"] or 0.0)
 
 
 def _facility_unmet_status(report, ruleset):
@@ -2854,15 +2881,11 @@ def _iterate_capacities(proposed, reference, report, *, ruleset, run_dir,
         # further is futile.
         after = _unmet_status(report, ruleset)
         improvements = []
-        if bumps["proposed"]["heating"]:
-            improvements.append(float(status["proposed_heating_h"] or 0.0)
-                                - float(after["proposed_heating_h"] or 0.0))
-        if bumps["proposed"]["cooling"]:
-            improvements.append(float(status["proposed_cooling_h"] or 0.0)
-                                - float(after["proposed_cooling_h"] or 0.0))
-        if bumps["reference"]["heating"]:
-            improvements.append(float(status["reference_heating_h"] or 0.0)
-                                - float(after["reference_heating_h"] or 0.0))
+        for label, metric in (("proposed", "heating"), ("proposed", "cooling"),
+                              ("reference", "heating")):
+            if bumps[label][metric]:
+                improvements.append(_stall_measure(status, label, metric)
+                                    - _stall_measure(after, label, metric))
         if after["all_ok"] or any(i >= 1.0 for i in improvements):
             continue
 
