@@ -66,10 +66,19 @@ def _sha256(path):
     return hashlib.sha256(Path(path).read_bytes()).hexdigest()
 
 
+#: Modules under `modeling/hvac` that build nothing: the catalogue page
+#: generator and this verifier itself. Restyling the page, or changing how
+#: verification is read, must not void the sizing evidence for every pair
+#: (catalogue tree change, 2026-11-30). Anything a BUILD imports stays in.
+PRESENTATION_ONLY = frozenset({'modeling/hvac/catalog_report.py',
+                               'modeling/hvac/sizing_verified.py'})
+
+
 def basis_files(package=None):
     """The files `runtime_basis_digest` covers, as package-relative POSIX
-    paths, sorted: every `.py` under `modeling/hvac`, its shipped data files,
-    and `btap/_*.py`. Never this list itself."""
+    paths, sorted: every `.py` under `modeling/hvac` except the
+    PRESENTATION_ONLY page generator, its shipped data files, and
+    `btap/_*.py`. Never this list itself."""
     package = Path(package) if package else _PACKAGE
     hvac = package / 'modeling' / 'hvac'
     found = set()
@@ -80,7 +89,7 @@ def basis_files(package=None):
         if path.suffix == '.py' or (rel.parts[0] == 'data' and path.suffix in _DATA_SUFFIXES):
             found.add(path.relative_to(package).as_posix())
     found.update(path.relative_to(package).as_posix() for path in package.glob('_*.py'))
-    return sorted(found)
+    return sorted(found - PRESENTATION_ONLY)
 
 
 def row_data_files(package=None):

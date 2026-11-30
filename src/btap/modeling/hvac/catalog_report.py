@@ -1114,6 +1114,7 @@ PBR_W     = 202   # plant-demand branch cell width (fits zone-labelled coils on 
 EDGE      = 24    # closing-riser inset from the svg edge
 EDGE_GAP  = 22    # gap between a closing riser and the content
 PAD_TOP   = 14    # top padding above the supply row
+HP_LABEL_H = 16   # extra top room for a heat-pump bracket's label
 PAD_BOT   = 16    # bottom padding below the demand block
 
 
@@ -1160,7 +1161,7 @@ def render_cascade(title, accent, supply, demand_specs, setpoint=False):
     svg_w = right_riser_x + EDGE
     center_x = content_x0 + content_w / 2.0
 
-    supply_top = PAD_TOP
+    supply_top = PAD_TOP + (HP_LABEL_H if sup['hp_spans'] else 0)
     supply_cy = supply_top + sup['h'] / 2.0
     band_top = supply_top + sup['h']
     demand_top = band_top + BAND_H
@@ -1191,9 +1192,34 @@ def measure_supply(cols):
     if cols is None or not cols:
         cols = [{'cells': [None]}]
     dims = [supply_col_dims(col) for col in cols]
-    return {'cols': cols, 'dims': dims,
+    return {'cols': cols, 'dims': dims, 'hp_spans': heat_pump_spans(cols),
             'w': sum(d[0] for d in dims) + (len(cols) - 1) * CELL_HGAP,
             'h': max(d[1] for d in dims)}
+
+
+def heat_pump_spans(cols):
+    """``[(first, last, label)]`` column indices of each air-source heat pump
+    on a supply row: a DX cooling coil and a DX heating coil in ADJACENT
+    series columns, either order. EnergyPlus has no single air-loop heat-pump
+    object, so the two coils ARE the heat pump (one outdoor unit, two modes);
+    drawn side by side they read as two unrelated units without a bracket
+    (phylroy, 2026-11-30). The cold-climate rows name their coils _CCASHP."""
+    def series(i):
+        col = cols[i]
+        return None if col.get('parallel') or not col.get('cells') else col['cells'][0]
+    spans, i = [], 0
+    while i + 1 < len(cols):
+        a, b = series(i), series(i + 1)
+        kinds = {c['idd'] for c in (a, b) if c}
+        if (len(kinds) == 2 and any('Coil_Cooling_DX' in k for k in kinds)
+                and any('Coil_Heating_DX' in k for k in kinds)):
+            cold = any('CCASHP' in (c.get('name') or '').upper() for c in (a, b))
+            spans.append((i, i + 1, 'Cold-climate air-source heat pump' if cold
+                          else 'Air-source heat pump'))
+            i += 2
+            continue
+        i += 1
+    return spans
 
 
 def supply_col_dims(col):
@@ -1220,8 +1246,10 @@ def draw_supply(sup, accent, x0, cy, setpoint=False):
     outlet = None
     prev_right = None
     col_x = x0
+    col_xs = []
     for i, col in enumerate(sup['cols']):
         col_w = sup['dims'][i][0]
+        col_xs.append(col_x)
         if col.get('parallel'):
             left_pt, right_pt = draw_supply_parallel(parts, col, accent, col_x, col_w, cy)
         else:
@@ -1236,6 +1264,17 @@ def draw_supply(sup, accent, x0, cy, setpoint=False):
         outlet = right_pt
         prev_right = right_pt
         col_x += col_w + CELL_HGAP
+    for first, last, label in sup.get('hp_spans', ()):
+        left = col_xs[first] - 7
+        right = col_xs[last] + sup['dims'][last][0] + 7
+        top = cy - CELL_H / 2.0 - 7
+        parts.append(
+            '<g class="hp-bracket"><title>{}: the DX cooling and DX heating coils are one '
+            'heat pump (one outdoor unit, cooling and heating modes)</title>'.format(esc(label))
+            + svg_rect(left, top, right - left, CELL_H + 14, 'none', stroke=accent,
+                       stroke_width=1.4, stroke_dasharray='5 3', rx=7)
+            + svg_text(left + 4, top - 4, label, font_size=10, font_weight=600, fill=accent)
+            + '</g>')
     if setpoint and outlet:
         parts.append(setpoint_tick(outlet[0] + 9, cy, accent))
     return {'parts': parts, 'inlet': inlet, 'outlet': outlet}
@@ -1901,12 +1940,15 @@ def sidebar(cards, total):
             members = types[system_type]
             head = head_of(system_type)
             if len(members) == 1:
-                # One variant: the type IS the entry, with its equipment on a
-                # second line — the type name alone hid e.g. a window AC's
-                # electric baseboards (phylroy, 2026-11-26).
+                # One variant still gets its own type node, so every branch of
+                # the tree has the same shape: Category > System type >
+                # variant (phylroy, 2026-11-30). Its leaf is labelled by its
+                # equipment, which the type name alone hid (2026-11-26).
                 _, entries = _tree_labels(members)
-                type_html.append('<div class="nav-type nav-single">'
-                                 f'{_nav_item(members[0], head, entries[0][2])}</div>')
+                label = entries[0][2] or members[0]['row']['id']
+                type_html.append(
+                    f'<details class="nav-type" open><summary>{esc(head)} '
+                    f'<span class="n">1</span></summary>{_nav_item(members[0], label)}</details>')
                 continue
             shared, entries = _tree_labels(members)
             nodes, done = [], set()      # (sort key, html), loose leaves and subgroups together
@@ -1929,14 +1971,17 @@ def sidebar(cards, total):
             type_html.append(
                 f'<details class="nav-type" open><summary>{esc(head)} '
                 f'<span class="n">{len(members)}</span></summary>{common}{items}</details>')
-        tree.append(f'<section class="nav-cat"><h2>{esc(taxonomy.CATEGORIES[cat])}</h2>'
-                    f'{"".join(type_html)}</section>')
+        count = sum(len(rows) for rows in types.values())
+        tree.append(f'<details class="nav-cat" open><summary>{esc(taxonomy.CATEGORIES[cat])} '
+                    f'<span class="n">{count}</span></summary>{"".join(type_html)}</details>')
     return ('<aside class="sidebar" id="sidebar">'
             '<div class="search-wrap"><label for="system-search" class="sr">Search systems</label>'
             '<input type="search" id="system-search" placeholder="Search: gas rooftop, System 6, PSZ RTU"'
             ' autocomplete="off">'
             f'<div class="search-meta"><span id="search-count">{total} of {total}</span>'
-            '<button type="button" id="clear-all">Clear all</button></div></div>'
+            '<button type="button" id="clear-all">Clear all</button></div>'
+            '<div class="tree-tools"><button type="button" id="expand-all">Expand all</button>'
+            '<button type="button" id="collapse-all">Collapse all</button></div></div>'
             f'{_filters(cards)}<nav class="nav-list">{"".join(tree)}</nav></aside>')
 
 
@@ -2186,7 +2231,7 @@ if (typeof document !== 'undefined'){ (function(C){
     });
     // While searching or filtering, a closed subgroup must not hide a match.
     var narrowed = !!state.q || Object.keys(state.selected).some(function(k){ return state.selected[k].length; });
-    if (narrowed) [].forEach.call(document.querySelectorAll('.nav-sub'), function(g){
+    if (narrowed) [].forEach.call(document.querySelectorAll('.nav-cat, .nav-type, .nav-sub'), function(g){
       if (g.style.display !== 'none') g.open = true;
     });
     boxes.forEach(function(b){
@@ -2217,6 +2262,11 @@ if (typeof document !== 'undefined'){ (function(C){
     b.addEventListener('change', function(){ readControls(); render(); });
   });
   search.addEventListener('input', function(){ readControls(); render(); });
+  function setTree(open){
+    [].forEach.call(document.querySelectorAll('.nav-list details'), function(g){ g.open = open; });
+  }
+  document.getElementById('expand-all').addEventListener('click', function(){ setTree(true); });
+  document.getElementById('collapse-all').addEventListener('click', function(){ setTree(false); });
   document.getElementById('clear-all').addEventListener('click', function(){
     search.value = ''; boxes.forEach(function(b){ b.checked = false; });
     readControls(); render(); search.focus();
@@ -2381,20 +2431,36 @@ footer { margin: 1.5rem; font-size: .75rem; color: #555; }
 .chip:has(input:checked) .n { color: #d6e4ef; }
 .chip.zero { opacity: .45; cursor: default; }
 .chip:focus-within { outline: 2px solid #1a5276; outline-offset: 1px; }
-.nav-cat h2 { font-size: .7rem; text-transform: uppercase; letter-spacing: .05em; color: #4a5866;
-              margin: .7rem .2rem .2rem; }
-.nav-type summary { cursor: pointer; font-size: .8rem; font-weight: 600; color: #24313c;
-                    padding: .2rem .3rem; }
-.nav-type summary .n { color: #6b7884; font-weight: 400; font-variant-numeric: tabular-nums; }
-.nav-item { padding-left: 1.1rem; }
-.nav-single .nav-item { padding-left: .3rem; font-weight: 600; }
+/* The tree: Category > System type > (subgroup >) variant. Every level is a
+   <details> with the same disclosure marker; each child level is indented by
+   one step and hangs off a guide line, so nesting reads at a glance. */
+.nav-list details > summary { list-style: none; cursor: pointer; display: flex; align-items: baseline;
+                              gap: .35rem; padding: .18rem .3rem; border-radius: .3rem; }
+.nav-list details > summary::-webkit-details-marker { display: none; }
+.nav-list details > summary::before { content: "▸"; flex: 0 0 .7rem; color: #6b7884;
+                                      transition: transform .12s; display: inline-block; }
+.nav-list details[open] > summary::before { transform: rotate(90deg); }
+.nav-list details > summary:hover { background: #eef2f5; }
+.nav-list details > summary:focus-visible { outline: 2px solid #1a5276; outline-offset: 1px; }
+.nav-list .n { margin-left: auto; color: #6b7884; font-weight: 400; font-size: .72rem;
+               font-variant-numeric: tabular-nums; }
+.nav-cat { margin-top: .35rem; }
+.nav-cat > summary { font-size: .72rem; text-transform: uppercase; letter-spacing: .05em;
+                     font-weight: 700; color: #4a5866; }
+.nav-type > summary { font-size: .8rem; font-weight: 600; color: #24313c; }
+.nav-sub > summary { font-size: .78rem; color: #34495e; }
+.nav-cat > .nav-type, .nav-type > .nav-item, .nav-type > .nav-sub, .nav-type > .nav-shared,
+.nav-sub > .nav-item, .nav-sub > .nav-shared {
+  margin-left: .65rem; padding-left: .55rem; border-left: 1px solid #d8dee4; }
+.nav-item { padding-top: .2rem; padding-bottom: .2rem; padding-right: .3rem; }
+.nav-type > .nav-item, .nav-sub > .nav-item { width: calc(100% - .65rem); }
 .nav-detail { display: block; font-weight: 400; font-size: .74rem; color: #55626e; }
 .nav-item.active .nav-detail { color: #dbe7f0; }
-.nav-sub > summary { cursor: pointer; font-size: .78rem; color: #34495e; padding: .15rem .3rem .15rem 1.1rem; }
-.nav-sub > summary .n { color: #6b7884; font-variant-numeric: tabular-nums; }
-.nav-sub .nav-item { padding-left: 2rem; }
-.nav-sub .nav-shared { padding-left: 2rem; }
-.nav-shared { font-size: .7rem; color: #6b7884; padding: 0 .3rem .15rem 1.1rem; }
+.nav-shared { font-size: .7rem; color: #6b7884; padding-top: 0; padding-bottom: .15rem; }
+.tree-tools { display: flex; gap: .35rem; }
+.tree-tools button { border: 1px solid #b8c0c8; background: #fff; border-radius: .35rem; font: inherit;
+                     font-size: .75rem; padding: .15rem .5rem; cursor: pointer; }
+.tree-tools button:hover, .tree-tools button:focus-visible { border-color: #1a5276; color: #1a5276; }
 .splitter { flex: 0 0 .9rem; align-self: stretch; cursor: col-resize; position: relative;
             touch-action: none; }
 .splitter::after { content: ""; position: absolute; top: 0; bottom: 0; left: 50%; width: 3px;
