@@ -91,13 +91,37 @@ class TestCatalogReport(unittest.TestCase):
         from btap.modeling.hvac import taxonomy
         html = self.html()
         tree = taxonomy.tree()
-        self.assertEqual(len(tree), html.count('<section class="nav-cat">'))
-        # A type with several variants is a collapsible group; a type with ONE
-        # variant is that single entry, so the tree does not repeat itself.
+        self.assertEqual(len(tree), html.count('<details class="nav-cat" open>'))
+        # Every type is a collapsible node, even one with a single variant, so
+        # every branch has the same shape: Category > System type > variant
+        # (phylroy, 2026-11-30).
         sizes = [len(rows) for types in tree.values() for rows in types.values()]
-        self.assertEqual(sum(1 for n in sizes if n > 1), html.count('<details class="nav-type"'))
-        self.assertEqual(sum(1 for n in sizes if n == 1), html.count('class="nav-type nav-single"'))
+        self.assertEqual(len(sizes), html.count('<details class="nav-type" open>'))
+        self.assertNotIn('nav-single', html)
         self.assertEqual(len(self.rows()), html.count('class="nav-item"'))
+        # Each category's count is the number of systems under it.
+        import re
+        for count, body in re.findall(r'<details class="nav-cat" open><summary>[^<]*'
+                                      r'<span class="n">(\d+)</span></summary>(.*?)</details>(?=<details class="nav-cat"|</nav>)',
+                                      html, re.S):
+            self.assertEqual(int(count), body.count('class="nav-item"'))
+
+    def test_the_tree_can_be_expanded_and_collapsed_and_indents_every_level(self):
+        html = self.html()
+        self.assertIn('id="expand-all"', html)
+        # Selecting a system opens every enclosing level, not only its subgroup.
+        self.assertIn("if (g.tagName === 'DETAILS') g.open = true;", html)
+        self.assertIn('id="collapse-all"', html)
+        # One indent step with a guide line for every child level.
+        for selector in ('.nav-cat > .nav-type', '.nav-type > .nav-item', '.nav-type > .nav-sub',
+                         '.nav-sub > .nav-item'):
+            self.assertIn(selector, html)
+        self.assertRegex(html, r'border-left:\s*1px solid')
+        # The disclosure marker is the real character: the CSS sits in a
+        # Python string, where an escape like "\\25B8" once became octal
+        # \\25 plus "B8" and rendered as a box (phylroy, 2026-11-30).
+        self.assertIn('content: "\u25b8"', html)
+        self.assertNotRegex(html, r'[\x00-\x08\x0b\x0c\x0e-\x1f]', 'no control characters in the page')
 
     def test_variant_labels_are_terse_and_unique_within_their_type(self):
         """phylroy (2026-11-26): the tree repeated itself going down. A variant
@@ -140,10 +164,46 @@ class TestCatalogReport(unittest.TestCase):
                         self.assertEqual(set(), wanted - shown)
                         self.assertNotEqual('base configuration', label)
 
-    def test_a_single_variant_entry_shows_its_equipment(self):
+    def _card(self, row_id):
+        import re
         html = self.html()
-        self.assertIn('Window air conditioner (Window AC)<span class="nav-detail">'
-                      'window AC units that ventilate, electric baseboards</span>', html)
+        dom = re.search(r'data-target="([^"]+)" data-id="%s"' % re.escape(row_id), html).group(1)
+        start = html.index('<article class="system-detail', html.index('id="%s"' % dom) - 60)
+        return html[start:html.index('</article>', start)]
+
+    def test_a_heat_pump_is_bracketed_as_one_unit(self):
+        """EnergyPlus models an air-source heat pump as a DX cooling coil plus
+        a DX heating coil; the diagram brackets the pair as ONE heat pump
+        (phylroy, 2026-11-30)."""
+        for row_id, label in (('doas-ptac-ccashp-elecsupp-elecbb', 'Cold-climate air-source heat pump'),
+                              ('doas-vrf-ccashp-elecsupp', 'Cold-climate air-source heat pump')):
+            with self.subTest(row=row_id):
+                card = self._card(row_id)
+                self.assertIn('class="hp-bracket"', card)
+                self.assertIn(label, card)
+        # A gas rooftop unit has a DX cooling coil but no DX heating coil.
+        self.assertNotIn('hp-bracket', self._card('psz-gas-perzone'))
+
+    def test_heat_pump_spans_pairs_only_adjacent_dx_coils(self):
+        from btap.modeling.hvac import catalog_report as cr
+        def col(idd, name=''):
+            return {'cells': [{'idd': idd, 'name': name}]}
+        cool, heat = 'OS_Coil_Cooling_DX_SingleSpeed', 'OS_Coil_Heating_DX_SingleSpeed'
+        self.assertEqual([(1, 2, 'Air-source heat pump')],
+                         cr.heat_pump_spans([col('OS_Fan_ConstantVolume'), col(cool), col(heat)]))
+        self.assertEqual([(0, 1, 'Cold-climate air-source heat pump')],
+                         cr.heat_pump_spans([col(heat, 'X_CCASHP'), col(cool)]))
+        self.assertEqual([], cr.heat_pump_spans(
+            [col(cool), col('OS_Coil_Heating_Electric'), col(heat)]), 'not adjacent')
+        self.assertEqual([], cr.heat_pump_spans([col(cool), col('OS_Coil_Heating_Gas')]))
+
+    def test_a_single_variant_entry_shows_its_equipment(self):
+        """A one-variant type is a node like any other (2026-11-30); its leaf
+        is labelled by its equipment, which the type name alone hid."""
+        html = self.html()
+        self.assertRegex(html, r'<details class="nav-type" open><summary>Window air conditioner '
+                               r'\(Window AC\) <span class="n">1</span></summary><button[^>]*>'
+                               r'window AC units that ventilate, electric baseboards</button>')
 
     def test_the_tree_is_sorted_below_the_categories(self):
         """phylroy (2026-11-26): the outdoor-air section was not sorted.
@@ -153,16 +213,13 @@ class TestCatalogReport(unittest.TestCase):
         import re
         page = self.html()
         nav = page[page.index('<nav class="nav-list">'):page.index('</nav>')]
-        for section in re.findall(r'<section class="nav-cat">(.*?)</section>', nav, re.S):
-            singles = [html_mod.unescape(h) for h in re.findall(
-                r'<div class="nav-type nav-single"><button[^>]*>([^<]*)<span', section)]
-            types = [html_mod.unescape(h) for h in re.findall(
+        sections = re.split(r'<details class="nav-cat" open>', nav)[1:]
+        self.assertTrue(sections)
+        for section in sections:
+            names = [html_mod.unescape(h) for h in re.findall(
                 r'<details class="nav-type" open><summary>([^<]*?) <span', section)]
-            ordered = re.findall(r'<details class="nav-type" open><summary>([^<]*?) <span'
-                                 r'|<div class="nav-type nav-single"><button[^>]*>([^<]*)<span', section)
-            names = [html_mod.unescape(a or b) for a, b in ordered]
+            self.assertTrue(names)
             self.assertEqual(sorted(names, key=str.casefold), names)
-            self.assertEqual(len(names), len(types) + len(singles))
         for group in re.findall(r'<details class="nav-sub">(.*?)</details>', nav, re.S):
             labels = [html_mod.unescape(x) for x in re.findall(r'class="nav-item"[^>]*>([^<]*)</button>', group)]
             self.assertEqual(sorted(labels, key=str.casefold), labels)
