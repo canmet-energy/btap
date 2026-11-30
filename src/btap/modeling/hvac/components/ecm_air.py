@@ -258,8 +258,18 @@ def add_zone_fancoil(model, zone):
     return fc
 
 
-def add_zone_vrf_terminal(model, zone, outdoor_unit):
-    """VRF terminal unit attached to an outdoor VRF unit."""
+def add_zone_vrf_terminal(model, zone, outdoor_unit, *, electric_backup=False):
+    """VRF terminal unit attached to an outdoor VRF unit.
+
+    `electric_backup` gives the terminal an autosized electric supplemental
+    heating coil, the zonal electric backup ECM hs08/hs13 call for (#287).
+    EnergyPlus sizes a VRF terminal's heating coil as its COOLING capacity
+    times a sizing ratio, never from the zone heating load, so without it the
+    terminal carries no headroom over the unfactored heating load and the
+    zone's heating sizing factor never reaches any equipment. The backup
+    coil is autosized from the zone heating design load and runs only for
+    the load the heat-pump coil cannot meet.
+    """
     always_off = model.alwaysOffDiscreteSchedule()
     clg = openstudio.model.CoilCoolingDXVariableRefrigerantFlow(model)
     clg.setName('CoilCoolingDXVariableRefrigerantFlow')
@@ -276,6 +286,13 @@ def add_zone_vrf_terminal(model, zone, outdoor_unit):
     terminal.setOutdoorAirFlowRateWhenNoCoolingorHeatingisNeeded(1.0e-6)
     terminal.setZoneTerminalUnitOffParasiticElectricEnergyUse(1.0e-6)
     terminal.setZoneTerminalUnitOnParasiticElectricEnergyUse(1.0e-6)
+    if electric_backup:
+        backup = openstudio.model.CoilHeatingElectric(
+            model, model.alwaysOnDiscreteSchedule())
+        backup.setName('CoilHeatingElectric')
+        if not terminal.setSupplementalHeatingCoil(backup):
+            raise RuntimeError(
+                f'{zone.nameString()}: VRF terminal refused its electric backup coil')
     terminal.addToThermalZone(zone)
     outdoor_unit.addTerminal(terminal)
     return terminal

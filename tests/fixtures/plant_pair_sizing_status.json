@@ -18,7 +18,7 @@
   "fixture_sha256": "532d43e6fedb08425f4bb0450c7f2bb1219d53f1db74d4ba09f8db6d39c38aed",
   "epw_sha256": "b062d77fec9ae2cba62909507bab80c83572a2cb2aa9d92e0000d0cb6b2ac4bc",
   "ddy_sha256": "39a3a0bbcf759b36d2545d1348afa47f9bbbd74dce02f478cc68052634c75238",
-  "runtime_basis_sha256": "3221187e1f0aa930c1d53558e965ea53e1dc16ec821faff097c1a518bcf05007",
+  "runtime_basis_sha256": "1413a609cd7fbb4d753381e02c49e6d4ba9aeb7cdb4111f8323e17a9e5681483",
   "withheld_skipped": 0,
   "withheld_reason": "withheld outcomes await adjudication (#267); they are not sized until they are supported",
   "source_revision": "cf4c0b970a212284d09bd44f071906df446c9283",
@@ -26,7 +26,8 @@
   "generated_utc": "2026-11-30T14:19:13+00:00",
   "runtime_basis_restamp": [
    "2026-11-30: restamped 907a1fd9fd14… -> 442b9b589587… when PRESENTATION_ONLY (catalog_report.py, sizing_verified.py) left the runtime basis. No re-sweep: those modules build nothing, and the new-rule digest of the sealed tree's successor main (13e46e55) equals this branch's, so the build inputs are the ones the sweep sealed.",
-   "2026-11-30 (#285): restamped 442b9b589587… -> 3221187e1f0a… when catalog.resolve()/list_systems() began returning deep copies. No re-sweep: all 1461 sized pairs were built on main 88c53834 and on this branch and their translated IDFs compared after the repo's normalization: 1370 identical as-is; the other 91 (rebuilt one per fresh process) differ only in WHICH of two content-identical ScheduleTypeLimits (Fractional / Fractional 1: 0-1, Continuous, Dimensionless) the OpenStudio SDK's schedule-type registry attaches, which varies between two runs of main itself (random handle order). With limits named by content, all 91 are identical across main, main again and this branch, and remain pairwise distinct (91 distinct digests)."
+   "2026-11-30 (#285): restamped 442b9b589587… -> 3221187e1f0a… when catalog.resolve()/list_systems() began returning deep copies. No re-sweep: all 1461 sized pairs were built on main 88c53834 and on this branch and their translated IDFs compared after the repo's normalization: 1370 identical as-is; the other 91 (rebuilt one per fresh process) differ only in WHICH of two content-identical ScheduleTypeLimits (Fractional / Fractional 1: 0-1, Continuous, Dimensionless) the OpenStudio SDK's schedule-type registry attaches, which varies between two runs of main itself (random handle order). With limits named by content, all 91 are identical across main, main again and this branch, and remain pairwise distinct (91 distinct digests).",
+   "2026-11-30 (#287): restamped 3221187e1f0a… -> 1413a609cd7f… when the ecm_doas_vrf builder (systems/doas_vrf.py) began giving each VRF terminal an electric backup coil through a new keyword of components/ecm_air.add_zone_vrf_terminal, default off. No re-sweep: no sized pair reaches the change. Resolving every one of the 1461 pairs' rows, composite parts included, reaches 11 builder families (73 bases) and never ecm_doas_vrf, the only caller passing electric_backup=True; building all 1461 pairs with DoasVrf.build and add_zone_vrf_terminal instrumented recorded zero calls to either, while the same instrument recorded 2 builds and 10 backup terminals on the two doas-vrf rows."
   ]
  },
  "pairs": [

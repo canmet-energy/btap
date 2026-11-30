@@ -77,6 +77,16 @@ class TestEcmSystems(unittest.TestCase):
         terminals = model.getZoneHVACTerminalUnitVariableRefrigerantFlows()
         self.assertEqual(len(zones), len(terminals))
         self.assertEqual(len(zones), len(unit.terminals()))
+        # #287: legacy hs08's zonal electric backup, carried in each terminal
+        # and autosized from the zone heating load. Without it the five-zone
+        # fixture ran 144.5 occupied unmet heating hours, not 57.5.
+        for terminal in terminals:
+            backup = terminal.supplementalHeatingCoil()
+            self.assertTrue(backup.is_initialized(),
+                            f'{terminal.nameString()}: no backup heat')
+            coil = backup.get().to_CoilHeatingElectric()
+            self.assertTrue(coil.is_initialized())
+            self.assertTrue(coil.get().isNominalCapacityAutosized())
 
         # DOAS with CCASHP variable-speed DX
         self.assertEqual(1, len(model.getCoilCoolingDXVariableSpeeds()))
