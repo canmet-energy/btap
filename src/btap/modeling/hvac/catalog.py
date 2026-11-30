@@ -14,6 +14,7 @@ Python builtin (the facade's public spelling is ``systems()`` either way).
 
 from __future__ import annotations
 
+import copy
 import heapq
 import json
 import re
@@ -185,7 +186,11 @@ def list_systems(filter=None, family=None, **facet_filters):
                 keep = False
                 break
         if keep:
-            result.append({**row, 'display': taxonomy.display(row), 'facets': facets})
+            # A DEEP copy: the row's nested values (`hw_controls`, `parts`)
+            # are the process-wide cache's own, and a caller editing one would
+            # change every later build of that row in the process (#285).
+            result.append({**copy.deepcopy(row), 'display': taxonomy.display(row),
+                           'facets': facets})
     if isinstance(filter, str):
         words = filter.casefold().split()
         result = [r for r in result if all(
@@ -217,14 +222,19 @@ def resolve(name):
             + '\n  - '.join(f"{r['id']}  ({r['legacy_name']})" for r in suggestions))
 
     carried = alias_config().get(_key(name), {})
-    config = {**row, **carried}
+    # A DEEP copy (#285): the row, its alias overrides and its sizing block
+    # are cached for the process, and a shallow copy handed out their nested
+    # dicts — `hw_controls`, `parts`, the sizing block — so a caller editing
+    # `resolve(name)['hw_controls']['loop_reset_c']` changed every later
+    # build of that row in the same process.
+    config = copy.deepcopy({**row, **carried})
     if isinstance(row.get('sizing'), str):
         block = sizing_blocks().get(row['sizing'])
         if block is None:
             raise ValueError(
                 f"systems.json row '{row['id']}' references unknown sizing block "
                 f"'{row['sizing']}'")
-        config['sizing'] = block
+        config['sizing'] = copy.deepcopy(block)
     from btap.modeling.hvac import taxonomy
     config['display'] = taxonomy.display({**row, **carried})
     return config
