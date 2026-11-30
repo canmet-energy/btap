@@ -1,7 +1,9 @@
 """ECM "hs08"/"hs13": DOAS + VRF (port of NECB ECMS add_ecm_hs08_ccashp_vrf /
 add_ecm_hs13_ashp_vrf topologies). An air-cooled outdoor VRF unit with heat recovery
-serves per-zone VRF terminal units; a DOAS (CCASHP for hs08 or ASHP for hs13, with a
-supplemental coil) delivers ventilation at a constant 20C supply.
+serves per-zone VRF terminal units, each with an electric backup coil (legacy's
+zonal electric backup, carried in the terminal as the PTHP rows carry theirs, #287);
+a DOAS (CCASHP for hs08 or ASHP for hs13, with a supplemental coil) delivers
+ventilation at a constant 20C supply.
 
 Topology only: the Mitsubishi/NECB2015 performance curves are applied by the host's
 ECM efficiency pass after sizing (including the outdoor unit's defrost-EIR curve)."""
@@ -35,7 +37,13 @@ class DoasVrf(BaseSystem):
         for zone in sorted_by_name(zones):
             self.apply_zone_sizing(zone)
             ecm_air.add_diffuser(model, air_loop, zone, 'single_duct_uncontrolled')
-            ecm_air.add_zone_vrf_terminal(model, zone, outdoor_unit)
+            # #287: legacy add_ecm_hs08_ccashp_vrf gives every zone electric
+            # (or hot-water) backup heat after its VRF terminal; the port
+            # had dropped it. Without it the terminal is the zone's only
+            # heat, sized to its cooling capacity, and the five-zone fixture
+            # ran 144.5 occupied unmet heating hours (NECB limit 100).
+            ecm_air.add_zone_vrf_terminal(model, zone, outdoor_unit,
+                                          electric_backup=True)
 
         naming.apply(namer, air_loop,
                      system_name=self.config['id'],
