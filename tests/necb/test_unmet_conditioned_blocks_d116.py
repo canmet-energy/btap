@@ -312,6 +312,53 @@ class TestPresenceComesFromTheReferenceBuild(unittest.TestCase):
                                  result.conditioned_blocks["cooling"])
 
 
+@needs_sdk
+class TestPresenceIsPerBlockNotPerServingGroup(unittest.TestCase):
+    """#282 item 3's shape (r2): Zones 1 and 2 on a heating-only air loop,
+    with a DX PTAC in Zone 1 only. Presence is each block's own, so only
+    Zone 1 is cooled for sentence (4); Zone 2's floating hours are excluded.
+    """
+
+    def test_only_the_block_with_the_ptac_counts_as_cooled(self):
+        from btap.audit import AuditLog
+        from btap.codes.necb import hvac, path
+        from tests.necb.test_audit_fail_open_282 import _heating_only_loop
+
+        for code in CODES:
+            with self.subTest(code=code):
+                model, (z1, z2) = _heating_only_loop(with_ptac=True)
+                names = [z.nameString() for z in model.getThermalZones()]
+                result = hvac.reference_hvac(
+                    model, code=code, audit=AuditLog(),
+                    building={"storeys": 2,
+                              "zone_types": {n: "office" for n in names},
+                              "winter_design_temp_c": -20})
+                scope = result.conditioned_blocks
+                self.assertEqual([z1], scope["cooling"])
+                self.assertIn(z2, scope["heating"])
+
+                # And the verdict: Zone 2 floats (900 h) in both buildings and
+                # is not counted; Zone 1 is held to its own limit.
+                rows = {name.upper(): {"heating": 0.0, "cooling": 0.0}
+                        for name in names}
+                p_rows = {k: dict(v) for k, v in rows.items()}
+                r_rows = {k: dict(v) for k, v in rows.items()}
+                p_rows[z2.upper()]["cooling"] = 900.0
+                r_rows[z2.upper()]["cooling"] = 950.0
+                p_rows[z1.upper()]["cooling"] = 40.0
+                r_rows[z1.upper()]["cooling"] = 1.0
+                report = _report(p_rows, r_rows, heating=scope["heating"],
+                                 cooling=scope["cooling"],
+                                 proposed_facility={"heating": 0.0,
+                                                    "cooling": 900.0},
+                                 reference_facility={"heating": 0.0,
+                                                     "cooling": 950.0})
+                status = path._unmet_status(report, _ruleset(code))
+                self.assertEqual([z1.upper()], sorted(status["cooling_limits"]))
+                self.assertEqual([z1.upper()],
+                                 sorted(status["cooling_failures"]))
+
+
 class TestStallDetectionWatchesTheFailingBlocks(unittest.TestCase):
     """Sentence (5)'s stall check must measure the FAILING blocks.
 
