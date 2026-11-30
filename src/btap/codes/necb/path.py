@@ -2122,20 +2122,23 @@ def _unmet_status(report, ruleset):
         if float(p_rows[name]["cooling"]) > limit}
     cooling_ok = cooling_vacuous or not cooling_failures
 
-    # Hours over each block's own limit, summed over the blocks: what
-    # sentence (5)'s stall detection watches (`_stall_measure`).
+    # Hours over each block's own limit, per block and summed: what
+    # sentence (5)'s stall detection watches (`_round_progressed`).
     def excess(rows, mode, block_limits):
-        return sum(max(0.0, float(rows[name][mode]) - limit)
-                   for name, limit in block_limits.items())
+        return {name: max(0.0, float(rows[name][mode]) - limit)
+                for name, limit in block_limits.items()}
 
     heating_limits = {name: HEATING_UNMET_LIMIT_H for name in scope["heating"]}
-    excess_h = {
+    excess_by_block = {
         "proposed": {"heating": excess(p_rows, "heating", heating_limits),
                      "cooling": excess(p_rows, "cooling", limits)},
         "reference": {"heating": excess(r_rows, "heating", heating_limits),
-                      "cooling": 0.0}}
+                      "cooling": {}}}
+    excess_h = {label: {mode: sum(blocks.values()) for mode, blocks in modes.items()}
+                for label, modes in excess_by_block.items()}
 
     return {"basis": "thermal_block", "fallback": [], "excess_h": excess_h,
+            "excess_by_block": excess_by_block,
             "cooling_reference_basis": _cooling_reference_basis(ruleset),
             "heated_blocks": len(scope["heating"]),
             "cooled_blocks": len(scope["cooling"]),
@@ -2170,6 +2173,39 @@ def _stall_measure(status, label, metric):
     if status.get("basis") == "thermal_block":
         return float(status["excess_h"][label][metric])
     return float(status[f"{label}_{metric}_h"] or 0.0)
+
+
+#: Hours a failing block must improve by for a capacity round to count as
+#: progress — the 1 h the stall check has always used (D-43).
+STALL_TOLERANCE_H = 1.0
+
+
+def _round_progressed(before, after, label, metric):
+    """Whether one sentence-(5) round made progress on `label`'s `metric`.
+
+    Per block (D-116): progress is SOME block that was failing improving by
+    at least STALL_TOLERANCE_H, with no block worsening by more than that
+    best improvement. A summed measure read a net-zero round — one failing
+    block better by 20 h, another worse by 20 h — as "not responding" and
+    stopped with a shouted false NOT COMPLIANT (Fable, review of #284). But
+    the equipment DID respond: a sizing factor moved a failing block, and
+    the worsening elsewhere is an interaction the next round's secant
+    targets see. A round that worsens some block by more than it improves
+    any is still a stall: that is the loop diverging, not converging.
+    `max_iterations` still bounds a loop that trades hours back and forth.
+    On the Facility fallback it is the Facility hours, as before.
+    """
+    if before.get("basis") == after.get("basis") == "thermal_block":
+        was = before["excess_by_block"][label][metric]
+        now = after["excess_by_block"][label][metric]
+        change = {name: was.get(name, 0.0) - now.get(name, 0.0)
+                  for name in set(was) | set(now)}
+        best = max((change[name] for name, hours in was.items() if hours > 0.0),
+                   default=0.0)
+        worst = max((-delta for delta in change.values()), default=0.0)
+        return best >= STALL_TOLERANCE_H and worst <= best
+    return (_stall_measure(before, label, metric)
+            - _stall_measure(after, label, metric)) >= STALL_TOLERANCE_H
 
 
 def _facility_unmet_status(report, ruleset):
@@ -2880,13 +2916,12 @@ def _iterate_capacities(proposed, reference, report, *, ruleset, run_dir,
         # the gate fails for equipment that does not exist) — iterating
         # further is futile.
         after = _unmet_status(report, ruleset)
-        improvements = []
-        for label, metric in (("proposed", "heating"), ("proposed", "cooling"),
-                              ("reference", "heating")):
-            if bumps[label][metric]:
-                improvements.append(_stall_measure(status, label, metric)
-                                    - _stall_measure(after, label, metric))
-        if after["all_ok"] or any(i >= 1.0 for i in improvements):
+        progressed = [_round_progressed(status, after, label, metric)
+                      for label, metric in (("proposed", "heating"),
+                                            ("proposed", "cooling"),
+                                            ("reference", "heating"))
+                      if bumps[label][metric]]
+        if after["all_ok"] or any(progressed):
             continue
 
         hard = set()

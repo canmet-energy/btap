@@ -76,6 +76,36 @@
    "uses": 2,
    "authority": "D-115 (phylroy, 2026-11-29, #278)",
    "reason": "Both editions' 8.4.x.1 basis rows now name the selector step that applies sentence (5), presence or absence of heating and cooling per thermal block, to every reference system."
+  },
+  {
+   "ref": "src/btap/codes/necb/hvac/reference.py#_finalize",
+   "uses": 2,
+   "authority": "#272 (Fable, review of #271; phylroy 2026-11-30, #282)",
+   "reason": "Both editions' 8.4.x.6.(2) coverage rows said purchased cooling always forces an air-cooled chiller. Under D-114 a DX reference keeps its DX cooling (_finalize, AHJ-28), a copied residential block's district supply is swapped for the Article 6 equipment (_copied_purchased_supply, _replace_copied_purchased_supply, replace_district_cooling), and a supply that still reaches a copied block withholds the determination (_audit_purchased_equipment_left, #277, AHJ-29); the rows now point at that code."
+  },
+  {
+   "ref": "src/btap/codes/necb/hvac/reference.py#_copied_purchased_supply",
+   "uses": 2,
+   "authority": "#272 (Fable, review of #271; phylroy 2026-11-30, #282)",
+   "reason": "Both editions' 8.4.x.6.(2) coverage rows said purchased cooling always forces an air-cooled chiller. Under D-114 a DX reference keeps its DX cooling (_finalize, AHJ-28), a copied residential block's district supply is swapped for the Article 6 equipment (_copied_purchased_supply, _replace_copied_purchased_supply, replace_district_cooling), and a supply that still reaches a copied block withholds the determination (_audit_purchased_equipment_left, #277, AHJ-29); the rows now point at that code."
+  },
+  {
+   "ref": "src/btap/codes/necb/hvac/reference.py#_replace_copied_purchased_supply",
+   "uses": 2,
+   "authority": "#272 (Fable, review of #271; phylroy 2026-11-30, #282)",
+   "reason": "Both editions' 8.4.x.6.(2) coverage rows said purchased cooling always forces an air-cooled chiller. Under D-114 a DX reference keeps its DX cooling (_finalize, AHJ-28), a copied residential block's district supply is swapped for the Article 6 equipment (_copied_purchased_supply, _replace_copied_purchased_supply, replace_district_cooling), and a supply that still reaches a copied block withholds the determination (_audit_purchased_equipment_left, #277, AHJ-29); the rows now point at that code."
+  },
+  {
+   "ref": "src/btap/codes/necb/hvac/reference.py#_audit_purchased_equipment_left",
+   "uses": 2,
+   "authority": "#272 (Fable, review of #271; phylroy 2026-11-30, #282)",
+   "reason": "Both editions' 8.4.x.6.(2) coverage rows said purchased cooling always forces an air-cooled chiller. Under D-114 a DX reference keeps its DX cooling (_finalize, AHJ-28), a copied residential block's district supply is swapped for the Article 6 equipment (_copied_purchased_supply, _replace_copied_purchased_supply, replace_district_cooling), and a supply that still reaches a copied block withholds the determination (_audit_purchased_equipment_left, #277, AHJ-29); the rows now point at that code."
+  },
+  {
+   "ref": "src/btap/modeling/hvac/systems/plant_loops.py#replace_district_cooling",
+   "uses": 2,
+   "authority": "#272 (Fable, review of #271; phylroy 2026-11-30, #282)",
+   "reason": "Both editions' 8.4.x.6.(2) coverage rows said purchased cooling always forces an air-cooled chiller. Under D-114 a DX reference keeps its DX cooling (_finalize, AHJ-28), a copied residential block's district supply is swapped for the Article 6 equipment (_copied_purchased_supply, _replace_copied_purchased_supply, replace_district_cooling), and a supply that still reaches a copied block withholds the determination (_audit_purchased_equipment_left, #277, AHJ-29); the rows now point at that code."
   }
  ]
 }

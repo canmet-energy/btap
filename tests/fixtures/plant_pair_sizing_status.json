@@ -1,6 +1,6 @@
 {
  "produced_by": {
-  "schema_version": 1,
+  "schema_version": 2,
   "mode": "sizing-only (design days from the DDY; no run period)",
   "backend": "hbix simulation service (AWS Batch), bulk submission; workflow_type energyplus, IDF translated locally",
   "engine_version": "25.2",
@@ -11,18 +11,19 @@
   "fixture": "5ZoneNoHVAC.osm",
   "epw": "CAN_ON_Toronto.Intl.AP.716240_CWEC2020.epw",
   "ddy": "CAN_ON_Toronto.Intl.AP.716240_CWEC2020.ddy",
-  "sources_sha256": "7e369862755c05b796e5dd4ac48444218b325cb1be9b5b9ab1126728747f37fd",
+  "sources_sha256": "831801905c14921bebf41e99778d2686c080bea8969950183ec9927975fee307",
   "catalogue_sha256": "c0946630b19325e0d91053690c8b5dba4d704f6e111b35f16a246c6dd4948341",
   "plants_sha256": "993bb13bb711f858abd5db91b97110c01ac0d34a09f0fca4effc5de9a1a73a3a",
-  "selection_sha256": "507fbbd8018af0a659695c12e6ab5da67e4c0b30b3e22fba5bab0db47f7c15b2",
+  "selection_sha256": "f41e3ef72bf46bb05196e0a38469a53e521822571a3bc3b6bd2cfbf93a6902b8",
   "fixture_sha256": "532d43e6fedb08425f4bb0450c7f2bb1219d53f1db74d4ba09f8db6d39c38aed",
   "epw_sha256": "b062d77fec9ae2cba62909507bab80c83572a2cb2aa9d92e0000d0cb6b2ac4bc",
   "ddy_sha256": "39a3a0bbcf759b36d2545d1348afa47f9bbbd74dce02f478cc68052634c75238",
+  "runtime_basis_sha256": "fc8895a64a9e79d20de86f0e1ae649bc3a4434d16fef488cb98756d5be1a9484",
   "withheld_skipped": 0,
   "withheld_reason": "withheld outcomes await adjudication (#267); they are not sized until they are supported",
-  "source_revision": "38b6b2ef5e7abb2c13a2796bb74a2bb3a7fa1ca6",
+  "source_revision": "24d374f5b284e25f1171c1b9872ed4c3510b7a89",
   "source_dirty": false,
-  "generated_utc": "2026-11-29T21:42:52+00:00"
+  "generated_utc": "2026-11-30T11:31:36+00:00"
  },
  "pairs": [
   {

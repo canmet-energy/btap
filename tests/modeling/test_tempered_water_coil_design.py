@@ -175,6 +175,38 @@ class TestTheBoundsEdges(unittest.TestCase):
             self.assertIn('-> 18 C', message)
             self.assertIn('zone-wide', message)
 
+    def test_a_HUMID_design_still_gets_the_TEMPERATURE_bound(self):
+        # #282 item 6 (Astra): a design humidity the water CAN make (0.012
+        # kg/kg on a 15 C loop) skipped the temperature check, so the 13 C
+        # design leaving air stayed below the entering water, undisclosed.
+        import warnings
+
+        import btap.modeling as modeling
+        from btap.modeling.hvac import catalog
+        from btap.modeling.hvac.systems.water_coil_design import TemperedWaterDesignWarning
+        from tests.necb.hvac_helpers import load_fixture, sorted_zones
+
+        row = 'vav-hw-gasboiler-scrollchiller'
+        sizing = {**catalog.resolve(row)['sizing'],
+                  'central_cooling_design_supply_air_temperature': 13.0,
+                  'central_cooling_design_supply_air_humidity_ratio': 0.012}
+        model = load_fixture()
+        with warnings.catch_warnings(record=True) as caught:
+            warnings.simplefilter('always')
+            modeling.build_system(model, row, sorted_zones(model), chw_plant=TEMPERED,
+                                  config={'sizing': sizing})
+        disclosed = [str(w.message) for w in caught
+                     if issubclass(w.category, TemperedWaterDesignWarning)
+                     and 'Sizing:System' in str(w.message)]
+        for loop in model.getAirLoopHVACs():
+            with self.subTest(loop=loop.nameString()):
+                system = loop.sizingSystem()
+                self.assertAlmostEqual(18.0, system.centralCoolingDesignSupplyAirTemperature())
+                self.assertAlmostEqual(0.012, system.centralCoolingDesignSupplyAirHumidityRatio(),
+                                       msg='a humidity the water can make is never lowered')
+        self.assertTrue(disclosed, 'the tempered rewrite is disclosed')
+        self.assertIn('13 C / 0.01200 kg/kg -> 18 C / 0.01200 kg/kg', disclosed[0])
+
     def test_a_SEASONAL_setpoint_colder_than_the_bound_for_PART_of_the_year_is_raised(self):
         import openstudio
 

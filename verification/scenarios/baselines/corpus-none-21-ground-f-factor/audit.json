@@ -1119,13 +1119,18 @@
  },
  {
   "step": "coverage",
-  "action": "Purchased Energy \u2014 partial. Applied: purchased COOLING forces an air-cooled electric chiller ((2)(a)) via the chw_source config. Gaps: the (2)(b) capacity-ratio adjustment is sizing-time and not enforced",
+  "action": "Purchased Energy \u2014 partial. Applied: purchased COOLING is represented by one air-cooled electric chiller ((2)(a)) on a reference system that HAS a chilled-water plant (chw_source and the reference COP ride its config), and only for a block that is cooled at all (D-115). A DX reference (Systems 1, 3 and 4, or the Table 8.4.4.13. heat pump) keeps its own direct-expansion cooling: it has no chilled-water loop for a chiller (D-114 (2)); whether (2)(a)'s chiller should replace it is referred to the authority (AHJ-28, a referral, so such a run is CONDITIONAL). A residential block Table 8.4.4.7.-A COPIES keeps its copied system, but the district supply of the plant it draws on is swapped for the Article 6 equipment (D-114 (1)). Where district supply behind a fluid-to-fluid heat exchanger or a storage tank still reaches a copied block's coils after that swap, the determination is WITHHELD rather than issued on purchased energy the reference could not replace (#277, AHJ-29). Gaps: the (2)(b) capacity-ratio adjustment is sizing-time and not enforced",
   "inputs": {
    "status": "partial",
    "decisions_citing": 0,
    "code": [
     "src/btap/codes/necb/hvac/reference.py#_reference_energy_type",
-    "src/btap/modeling/hvac/systems/plant_loops.py#chilled_water"
+    "src/btap/modeling/hvac/systems/plant_loops.py#chilled_water",
+    "src/btap/codes/necb/hvac/reference.py#_finalize",
+    "src/btap/codes/necb/hvac/reference.py#_copied_purchased_supply",
+    "src/btap/codes/necb/hvac/reference.py#_replace_copied_purchased_supply",
+    "src/btap/codes/necb/hvac/reference.py#_audit_purchased_equipment_left",
+    "src/btap/modeling/hvac/systems/plant_loops.py#replace_district_cooling"
    ]
   },
   "article": "8.4.4.6.(2)",

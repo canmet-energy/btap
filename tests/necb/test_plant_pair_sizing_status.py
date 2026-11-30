@@ -116,7 +116,7 @@ class TestPlantPairSizingStatus(unittest.TestCase):
                 "describe the old inputs, not these.\n" + REMEDY), stacklevel=2)
         self.assertTrue(all(isinstance(self.produced_by.get(f), str)
                             and len(self.produced_by[f]) == 64
-                            for f in (*inputs, "sources_sha256")),
+                            for f in (*inputs, "sources_sha256", "runtime_basis_sha256")),
                         "every input digest must be recorded")
 
     def test_it_was_sealed_from_a_CLEAN_tree_by_the_remote_sizing_sweep(self):

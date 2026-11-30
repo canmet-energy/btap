@@ -416,5 +416,79 @@ class TestStallDetectionWatchesTheFailingBlocks(unittest.TestCase):
         self.assertTrue(history[0].get("stalled"))
 
 
+class TestANetZeroRoundIsNotAStall(unittest.TestCase):
+    """#282 (Fable, review of #284): two failing blocks, one improving by
+    exactly what the other worsens. The summed excess does not move, so the
+    loop read the round as "not responding" and stopped with a shouted false
+    NOT COMPLIANT, although a sizing factor had moved a failing block."""
+
+    def iterate(self, rounds, max_iterations=5):
+        from btap.audit import AuditLog
+        from btap.codes import compliance
+        from btap.codes.necb import path
+
+        # NECB 2025: each block's limit is its reference hours + 20 h, so
+        # B and C (reference 5 h) fail at 50 h against 25 h.
+        report = _report(
+            {"B": {"heating": 0.0, "cooling": 50.0},
+             "C": {"heating": 0.0, "cooling": 50.0}},
+            {"B": {"heating": 0.0, "cooling": 5.0},
+             "C": {"heating": 0.0, "cooling": 5.0}},
+            heating=("B", "C"), cooling=("B", "C"),
+            proposed_facility={"heating": 0.0, "cooling": 100.0},
+            reference_facility={"heating": 0.0, "cooling": 10.0})
+        steps = iter(rounds)
+
+        def fake_annual(model, dir, run_period, section, audit=None):
+            if "mechanical_cooling" not in section:
+                return  # the reference re-runs only when it is bumped
+            b, c = next(steps)
+            section["zone_unmet_occupied_hours"]["B"]["cooling"] = b
+            section["zone_unmet_occupied_hours"]["C"]["cooling"] = c
+
+        audit = AuditLog()
+        with mock.patch.object(compliance, "_run_annual", fake_annual), \
+                mock.patch.object(path, "_bump_capacities",
+                                  return_value={"mode": "zonal",
+                                                "zones": {"B": {}, "C": {}}}), \
+                mock.patch.object(path, "_hard_sized_capacities",
+                                  return_value=[]):
+            path._iterate_capacities(
+                None, None, report, ruleset=_ruleset("necb2025"),
+                run_dir="unused", run_period=None,
+                max_iterations=max_iterations, step=1.25, audit=audit)
+        return report, audit
+
+    def test_a_NET_ZERO_round_continues_and_reaches_compliance(self):
+        from btap.codes.necb import path
+        # Round 1: B better by 20 h, C worse by 20 h (sum unchanged).
+        # Round 2: both inside their limits.
+        report, audit = self.iterate([(30.0, 70.0), (20.0, 20.0)])
+        history = report["capacity_iterations"]
+        self.assertEqual(2, len(history))
+        self.assertFalse(any(r.get("stalled") for r in history))
+        self.assertTrue(path._unmet_status(report, _ruleset("necb2025"))["all_ok"])
+        self.assertFalse([w for w in audit.warnings if "not responding" in w["action"]])
+
+    def test_a_TRUE_stall_still_stops_after_one_round(self):
+        report, audit = self.iterate([(50.0, 50.0), (50.0, 50.0)])
+        history = report["capacity_iterations"]
+        self.assertEqual(1, len(history))
+        self.assertTrue(history[0].get("stalled"))
+        self.assertTrue([w for w in audit.warnings if "not responding" in w["action"]])
+
+    def test_a_round_that_worsens_MORE_than_it_improves_is_a_stall(self):
+        report, _ = self.iterate([(40.0, 80.0), (20.0, 20.0)])
+        history = report["capacity_iterations"]
+        self.assertEqual(1, len(history))
+        self.assertTrue(history[0].get("stalled"))
+
+    def test_a_loop_trading_hours_back_and_forth_is_bounded_by_max_iterations(self):
+        report, _ = self.iterate([(30.0, 70.0), (70.0, 30.0)] * 3, max_iterations=4)
+        history = report["capacity_iterations"]
+        self.assertEqual(4, len(history))
+        self.assertFalse(any(r.get("stalled") for r in history))
+
+
 if __name__ == "__main__":
     unittest.main()
