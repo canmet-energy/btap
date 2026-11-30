@@ -155,6 +155,48 @@ class TestSystemSimulationStatus(unittest.TestCase):
             "plants.json has changed since this verdict was produced — re-run "
             "scripts/simulate_all_systems.py and commit the moved verdict")
 
+    def test_the_verdict_describes_THIS_ROW_DATA(self):
+        """#257: the ccASHP rows' coil moved with `curves.json` and a new
+        speed table while systems.json stood still, and every test here
+        stayed green on a verdict that described the OLD coil. The producer
+        now records a digest of every data file a build reads, and this
+        compares it. Required, not optional: the field was sealed with the
+        change that introduced it."""
+        from btap.modeling.hvac import sizing_verified
+
+        self.assertEqual(
+            sizing_verified.row_data_digest(),
+            self.verdict["produced_by"].get("row_data_sha256"),
+            "a data file under btap/modeling/hvac/data/ has changed since this "
+            "verdict was produced — re-run scripts/simulate_all_systems.py and "
+            "commit the moved verdict")
+
+    def test_ROW_DATA_is_data_not_builder_source(self):
+        """A curve edit moves the digest; a builder `.py` edit does not
+        (D-103: no machinery hashes; the verify lane re-runs the sweep)."""
+        import shutil
+        import tempfile
+
+        from btap.modeling.hvac import sizing_verified
+        package = pathlib.Path(sizing_verified.__file__).resolve().parents[2]
+        files = sizing_verified.row_data_files(package)
+        for needed in ("modeling/hvac/data/curves.json",
+                       "modeling/hvac/data/ccashp_heating.json"):
+            self.assertIn(needed, files)
+        self.assertFalse([f for f in files if f.endswith(".py")])
+        self.assertNotIn("modeling/hvac/data/sizing_verified_pairs.json", files,
+                         "derived from the OTHER sweep's verdict, never an input")
+        with tempfile.TemporaryDirectory() as tmp:
+            copy = pathlib.Path(tmp) / "btap"
+            shutil.copytree(package, copy, ignore=shutil.ignore_patterns("__pycache__"))
+            before = sizing_verified.row_data_digest(copy)
+            builder = copy / "modeling" / "hvac" / "builder.py"
+            builder.write_bytes(builder.read_bytes() + b"\n")
+            self.assertEqual(before, sizing_verified.row_data_digest(copy))
+            curves = copy / "modeling" / "hvac" / "data" / "curves.json"
+            curves.write_bytes(curves.read_bytes() + b"\n")
+            self.assertNotEqual(before, sizing_verified.row_data_digest(copy))
+
     def test_the_producer_records_the_plant_template_digest(self):
         source = (pathlib.Path(__file__).resolve().parents[2] / "scripts"
                   / "simulate_all_systems.py").read_text(encoding="utf-8")

@@ -194,6 +194,12 @@ def _sha256(path):
     return digest.hexdigest()
 
 
+def _row_data_digest():
+    from btap.modeling.hvac import sizing_verified
+
+    return sizing_verified.row_data_digest(REPO_ROOT / "src" / "btap")
+
+
 def _probe(command):
     try:
         done = subprocess.run(command, capture_output=True, text=True,
@@ -256,6 +262,11 @@ def producer_identity(annual=False):
         # this one (there is no no-simulation re-seal path).
         "plants": PLANTS.name,
         "plants_sha256": _sha256(PLANTS),
+        # Every OTHER data file a row's build reads (#257: a curve and the
+        # ccASHP speed table moved two rows while systems.json stood
+        # still). Still data, not builder source — the same file list the
+        # plant-pair list's runtime basis uses, minus its `.py` and SDK.
+        "row_data_sha256": _row_data_digest(),
         "fixture": FIXTURE.name,
         "fixture_sha256": _sha256(FIXTURE),
         "epw": EPW.name,

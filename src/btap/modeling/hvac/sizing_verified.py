@@ -83,6 +83,27 @@ def basis_files(package=None):
     return sorted(found)
 
 
+def row_data_files(package=None):
+    """The DATA subset of `basis_files()`: every shipped file under
+    `modeling/hvac/data/` a build may read (curves, the ccASHP speed table,
+    sizing and energy-recovery tables, the catalogue and plants themselves).
+    No `.py`: the catalogue sweep's verdict records this, and D-103 keeps
+    machinery source hashes out of verdicts (code changes are caught by the
+    verify lane RE-RUNNING the sweep with `--check`)."""
+    return [rel for rel in basis_files(package) if rel.startswith('modeling/hvac/data/')]
+
+
+def row_data_digest(package=None):
+    """sha256 over `row_data_files()`, path and content (#257: a curve or
+    speed-table edit changed two rows while `systems.json` stood still, so
+    the catalogue verdict's `catalogue_sha256` could not see it)."""
+    root = Path(package) if package else _PACKAGE
+    digest = hashlib.sha256()
+    for rel in row_data_files(root):
+        digest.update(rel.encode() + b'\0' + _sha256(root / rel).encode() + b'\n')
+    return digest.hexdigest()
+
+
 def _sdk_version():
     try:
         import openstudio

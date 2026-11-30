@@ -54,9 +54,12 @@ def ccashp_heating_speeds(model, table):
     Only the ratios between speeds are data: the coil is autosized at its
     nominal speed and EnergyPlus scales every other speed by its reference
     capacity relative to that one. So the scale is the SDK's own reference
-    unit, and every speed keeps that unit's design air flow, because the
-    DOAS fan is constant-volume and the coil sees the same flow at every
-    compressor speed. The SDK's default temperature curves are replaced and
+    unit, and each speed's rated air flow is that unit's flow per watt times
+    its capacity (the EnergyPlus and OpenStudio-HPXML convention).
+    EnergyPlus refuses a speed whose rated flow exceeds the next one's, and
+    equal flows trip that check on rounding (a sizing Fatal, #257). On the
+    constant-volume DOAS loop the lower speeds therefore run above their
+    rated flow. The SDK's default temperature curves are replaced and
     removed, not left orphaned in the model."""
     speeds = []
     for row in table['speeds']:
@@ -66,7 +69,7 @@ def ccashp_heating_speeds(model, table):
             reference_air_flow = speed.referenceUnitRatedAirFlowRate()
         speed.setReferenceUnitGrossRatedHeatingCapacity(
             reference_capacity * row['capacity_ratio'])
-        speed.setReferenceUnitRatedAirFlowRate(reference_air_flow)
+        speed.setReferenceUnitRatedAirFlowRate(reference_air_flow * row['capacity_ratio'])
         speed.setReferenceUnitGrossRatedHeatingCOP(row['gross_rated_heating_cop'])
         replaced = (speed.heatingCapacityFunctionofTemperatureCurve(),
                     speed.energyInputRatioFunctionofTemperatureCurve())

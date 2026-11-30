@@ -80,8 +80,11 @@ class TestTheBuiltCoil(unittest.TestCase):
                 ratios = [c / capacities[-1] for c in capacities]
                 for got, want in zip(ratios, (0.299559, 0.64978, 1.0), strict=True):
                     self.assertAlmostEqual(want, got, places=5)
-                flows = {s.referenceUnitRatedAirFlowRate() for s in speeds}
-                self.assertEqual(1, len(flows), 'a constant-volume DOAS: one air flow')
+                flows = [s.referenceUnitRatedAirFlowRate() for s in speeds]
+                for got, want in zip(flows, capacities, strict=True):
+                    # one flow per watt: EnergyPlus refuses a rated flow above
+                    # the next speed's, and equal flows tripped it on rounding
+                    self.assertAlmostEqual(flows[-1] / capacities[-1], got / want, places=12)
 
     def test_the_top_speed_at_47_17_and_5_F(self):
         """Pinned in the units EnergyPlus computes: capacity relative to 47 F,
