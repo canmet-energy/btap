@@ -106,7 +106,7 @@ class TestPlantsJsonSchema(unittest.TestCase):
 
     def test_every_template_is_well_formed(self):
         templates = plants.plants()
-        self.assertEqual(13, len(templates))
+        self.assertEqual(16, len(templates))
         for plant_id, plant in templates.items():
             with self.subTest(plant=plant_id):
                 self.assertRegex(plant_id, r'^(hw|chw)-[a-z0-9]+(-[a-z0-9]+)*$')
@@ -140,10 +140,19 @@ class TestPlantsJsonSchema(unittest.TestCase):
         self.assertEqual(len(identities), len(set(identities)))
 
     def test_only_the_heat_pump_fan_coil_requirement_is_declared(self):
-        # Requirements are cited, never invented: exactly the two low-
-        # temperature heat-pump plants carry one, from the #252 rows.
+        # Requirements are cited, never invented: exactly the four low-
+        # temperature heat-pump plants carry one, the air-to-water pair from
+        # the #252 rows and the ground-source pair from its own D-117 runs.
         declared = {pid: p['requires'] for pid, p in plants.plants().items() if p['requires']}
-        self.assertEqual({'hw-awhp-gas-backup', 'hw-awhp-elec-backup'}, set(declared))
+        self.assertEqual({'hw-awhp-gas-backup', 'hw-awhp-elec-backup',
+                          'hw-gshp-gas-backup', 'hw-gshp-elec-backup'}, set(declared))
+        for pid in ('hw-gshp-gas-backup', 'hw-gshp-elec-backup'):
+            for requirement in declared.pop(pid):
+                self.assertEqual({'cold_equals_c': 60, 'mild_at_least_c': 55},
+                                 requirement['loop_reset_c'])
+                self.assertEqual('four_pipe_fan_coils', requirement['serves'])
+                self.assertIn('D-117', requirement['source'])
+                self.assertIn('test_gshp_end_to_end.py', requirement['source'])
         for requirement in (r for rs in declared.values() for r in rs):
             # #252 measured mild end 45 C (239 h) and 55 C (80.5 h) on a 60 C
             # cold end: warmer at the mild end is the safe direction.
@@ -179,7 +188,12 @@ class TestTheInventory(unittest.TestCase):
                 for loop in plants.IDENTITY:
                     self.assertNotEqual(plants.UNLISTED, item[loop])
                     used.add(item[loop])
-        self.assertEqual(set(plants.plants()), used - {None})
+        # D-117's ground-source templates are reached only through
+        # build_system(hw_plant=, chw_plant=): no shipped row builds them, and
+        # the legacy hs14 row builds its own district-modelled plant instead.
+        selection_only = {'hw-gshp-gas-backup', 'hw-gshp-elec-backup', 'chw-gshp'}
+        self.assertEqual(set(plants.plants()) - selection_only, used - {None})
+        self.assertFalse(selection_only & used, 'a row builds a ground-source template now')
 
     def test_a_shipped_row_carries_no_reference(self):
         # Step 3 edits no row: references are the authoring form going forward.

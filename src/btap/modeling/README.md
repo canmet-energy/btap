@@ -226,6 +226,42 @@ heat-pump loop need `config={"hw_controls": {"loop_reset_c": [60, 55]}}`. The
 catalogue page (`catalog_html`) lists the plants each row accepts and writes
 the matching `build_system` line.
 
+### Ground-source heat pumps and sizing the borefield
+
+`hw-gshp-gas-backup`, `hw-gshp-elec-backup` and `chw-gshp` are
+ground-source plants, ported from the campus `add_gshp_with_backup` measure
+(D-117). The hot-water plant is a water-to-water heat pump that leads a
+backup boiler by heating load. The chilled-water plant is a water-to-water
+heat pump with no backup. Both heat pumps run on the water-to-water curves,
+so their capacity and power follow the ground-loop temperature.
+
+When one `build_system` call builds both plants, they share ONE ground loop
+and one vertical borefield.
+
+A build cannot design the borefield, because it knows no load. It builds a
+PROVISIONAL field (25 boreholes x 100 m) and warns. To size it, run a
+sizing simulation, then `size_borefield`, then the annual run:
+
+```python
+modeling.build_system(model, "mau-fc4-gas-gasboiler-scrollchiller", zones,
+                      hw_plant="hw-gshp-elec-backup", chw_plant="chw-gshp",
+                      config={"hw_controls": {"loop_reset_c": [60, 55]}})
+simulation.run(model, run_dir="runs/size", weather=weather, sizing_only=True)
+modeling.size_borefield(model, weather["epw"], audit=audit)   # GHEDesigner
+simulation.run(model, run_dir="runs/annual", weather=weather)
+```
+
+`size_borefield` needs the optional extra: `pip install 'canmet-btap[gshp]'`.
+It reads the heat pumps' capacities from the sized model and builds an
+hourly ground load from the weather file's temperatures. It runs
+GHEDesigner 1.5 over a 40 m x 40 m site by default, and writes the count,
+length and g-functions into the model.
+
+Pass `site_length_m=`, `site_width_m=`, `max_boreholes=` or
+`auto_expand=True` to change the search; the full list of options is
+`btap.modeling.hvac.borefield.DEFAULTS`. When no field fits the site, it
+raises `BorefieldDesignNotFoundError`.
+
 ## Heat-pump hot water for any hydronic system
 
 Any system with a hot-water plant (baseboards, VAV reheat, fan coils with a

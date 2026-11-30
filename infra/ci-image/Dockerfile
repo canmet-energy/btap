@@ -26,6 +26,12 @@ RUN python3 -m venv /opt/btap-ci/venv \
       "oslg==0.4.0" "osut==0.9.1" "jsonschema>=4" "py-topolys==0.1.0" \
  && /opt/btap-ci/venv/bin/pip install -q --no-cache-dir --no-deps "canmet-tbd==3.5.2"
 
+# verify: the optional ground-source extra (D-117), so the GSHP end-to-end
+# test runs here instead of skipping. Its pin mirrors pyproject's `gshp` extra
+# (tests/test_ci_image_pin.py). Its dependencies (numpy<2, scipy, pygfunction)
+# are wheels with no openstudio requirement, so nothing shadows the image SDK.
+RUN /opt/btap-ci/venv/bin/pip install -q --no-cache-dir "ghedesigner==1.5"
+
 # parity: plain pytest only, as the SmallOffice gate and Live Leg C have always
 # run — thermal bridging stays unimportable there, so those gates cannot change
 # behaviour merely because the image gained a package.

@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 import importlib
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 
 from btap.modeling.hvac import catalog, performance, plants, sizing_verified, teardown, validation
 
@@ -61,6 +61,10 @@ class Result:
     #: and plants of its own, so a build that differs in either is not the
     #: build they sized. None otherwise.
     sizing_reason: object = None
+    #: Names of the ground loops this call built (D-117). Each carries the
+    #: PROVISIONAL borefield until `btap.modeling.size_borefield` runs, which
+    #: the facade discloses. Empty when the build made none.
+    ground_loops: list = field(default_factory=list)
 
 
 def _water_coil_handles(chw_loop):
@@ -666,6 +670,7 @@ def _build_system(model, system_name, zones, control_zone=None, remove_existing=
             _mark_shared_loops(air_loops, rule)
         if top_level:
             verdict = _sizing_basis(verdict, performance_profile, _adoption)
+            verdict['ground_loops'] = _connect_ground_source(model)
         return Result(system_name=system_name, family='composite',
                       air_loops=air_loops, control_zone=control_zone, **verdict)
 
@@ -749,10 +754,21 @@ def _build_system(model, system_name, zones, control_zone=None, remove_existing=
         _mark_shared_loops(air_loops, rule)
     if top_level:
         verdict = _sizing_basis(verdict, performance_profile, _adoption)
+        verdict['ground_loops'] = _connect_ground_source(model)
     return Result(system_name=system_name, family=resolved['family'],
                   air_loops=air_loops, control_zone=control_zone,
                   grouping_evidence=getattr(system, 'grouping_evidence', None),
                   **verdict)
+
+
+def _connect_ground_source(model):
+    """Put every ground-source heat pump THIS call built on one ground loop
+    (D-117), once the whole call has built — so a composite's hot-water and
+    chilled-water parts share it too. Returns the new loop's name in a list,
+    or an empty list."""
+    from btap.modeling.hvac.systems import ground_source
+    loop = ground_source.connect_pending(model)
+    return [] if loop is None else [loop.nameString()]
 
 
 def _declares_chilled_water_profile(resolved):

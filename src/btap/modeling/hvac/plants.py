@@ -79,6 +79,12 @@ IDENTITY = {
 #: `plant_of` for a config that builds a plant no template describes.
 UNLISTED = 'unlisted'
 
+#: Hot-water sources that are a HEAT-PUMP plant with one backup boiler: they
+#: take ``hw_controls`` (heat-pump control) and no boiler profile or
+#: part-load class. Only the air-to-water plant takes ``hw_supply``; the
+#: ground-source plant (D-117) runs the low-temperature loop only.
+HEAT_PUMP_SOURCES = ('awhp', 'gshp')
+
 #: What a requirement's `serves` may name. Each is answered by the builder
 #: that builds the terminals, so the requirement can never disagree with it.
 SERVES = ('four_pipe_fan_coils',)
@@ -120,12 +126,13 @@ def _relevant(config, loop):
         source = values['hw_source']
         if source != 'awhp':
             values.pop('hw_supply')
-        else:
+        if source in HEAT_PUMP_SOURCES:
             values.pop('boiler_part_load_curve_class')
             values.pop('hot_water_profile')
         if source == 'district':
             values.pop('boiler_fuel')
-    elif values['chw_source'] == 'district':
+    elif values['chw_source'] in ('district', 'gshp'):
+        # Neither builds a chiller, so neither reads a chiller kind.
         values.pop('chiller_type')
     return values
 
@@ -209,11 +216,14 @@ def _inapplicable(merged, loop):
     if loop != 'hot_water' or not merged.get('needs_boiler'):
         return []
     source = merged.get('hw_source', default('hot_water', 'hw_source'))
-    if source != 'awhp':
+    if source not in HEAT_PUMP_SOURCES:
         return sorted(k for k in ('hw_supply', 'hw_controls')
                       if k in merged and (k == 'hw_supply' or merged[k] is not None))
-    return sorted(k for k in ('boiler_part_load_curve_class', 'hot_water_profile')
-                  if merged.get(k) is not None)
+    stray = [k for k in ('boiler_part_load_curve_class', 'hot_water_profile')
+             if merged.get(k) is not None]
+    if source != 'awhp' and 'hw_supply' in merged:
+        stray.append('hw_supply')
+    return sorted(stray)
 
 
 def _remedy(stray):
@@ -432,7 +442,7 @@ def select(config, selection, where):
                              'to replace; choose a catalogue row that builds one')
         flag, keys = IDENTITY[loop]
         out = {k: v for k, v in out.items() if k not in (flag, *keys)}
-        heat_pump = plant['config'].get('hw_source') == 'awhp'
+        heat_pump = plant['config'].get('hw_source') in HEAT_PUMP_SOURCES
         if loop == 'hot_water' and not heat_pump:
             out.pop('hw_controls', None)
         out.update(filled(plant))
@@ -440,9 +450,10 @@ def select(config, selection, where):
             raise RuntimeError(f'{where}: {keyword}={plant_id!r} did not select its plant')
         if heat_pump and out.get('hw_controls') is not None:
             from btap.modeling.hvac.systems import plant_loops
-            supply = out['hw_supply']
+            supply = out.get('hw_supply', default('hot_water', 'hw_supply'))
             try:
-                plant_loops.heat_pump_controls(supply, out['hw_controls'])
+                plant_loops.plant_heat_pump_controls(
+                    plant['config']['hw_source'], supply, out['hw_controls'])
             except ValueError as error:
                 fallback = list(plant_loops.HEAT_PUMP_LOOP_RESET_DEFAULTS[supply])
                 raise ValueError(

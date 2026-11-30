@@ -37,6 +37,7 @@ __all__ = [
     "system_taxonomy",
     "build_system",
     "elect_control_zones",
+    "size_borefield",
     "replace_system",
     "remove_hvac_from_zones",
     "plant_is_hvac_candidate",
@@ -555,6 +556,46 @@ def elect_control_zones(model, *, by=None, audit=None):
     return control_zones.elect_control_zones(model, by=by, audit=audit)
 
 
+def size_borefield(model, weather, *, audit=None, **options):
+    """Size the borefield of every ground-source plant in ``model`` with
+    GHEDesigner (D-117), replacing the PROVISIONAL field a ``gshp`` plant
+    template builds.
+
+    The heat pumps' capacities come from the model, so run a sizing
+    simulation first; ``weather`` is the EPW path (or ``{'epw': path}``)::
+
+        modeling.build_system(model, "doas-fc4-...", zones,
+                              hw_plant="hw-gshp-elec-backup", chw_plant="chw-gshp")
+        simulation.run(model, run_dir="runs/size", weather=weather, sizing_only=True)
+        modeling.size_borefield(model, weather["epw"], audit=audit)
+        simulation.run(model, run_dir="runs/annual", weather=weather)
+
+    Needs the optional extra: ``pip install 'canmet-btap[gshp]'``. Options
+    and their campus-measure defaults are
+    ``btap.modeling.hvac.borefield.DEFAULTS``. Returns one record per ground
+    loop (count, length, spacing, g-function points, capacities, flow, ground
+    temperature). See ``btap.modeling.hvac.borefield``.
+    """
+    from btap.modeling.hvac import borefield
+    return borefield.size_borefield(model, weather, audit=audit, **options)
+
+
+def _provisional_borefield(result):
+    """The D-117 disclosure: a ground loop this build made carries a
+    PROVISIONAL borefield until `size_borefield` runs. Returns the warning
+    text, or None."""
+    loops = getattr(result, "ground_loops", None)
+    if not loops:
+        return None
+    from btap.modeling.hvac.systems import ground_source
+    field = ground_source.PROVISIONAL_FIELD
+    return (f"ground loop {', '.join(repr(n) for n in loops)} carries a PROVISIONAL "
+            f"borefield ({field['borehole_count']} boreholes x "
+            f"{field['borehole_length_m']:g} m, a placeholder, not a design): run a sizing "
+            "simulation, then btap.modeling.size_borefield(model, weather) before an annual "
+            "simulation (D-117)")
+
+
 def _shared_by_default(system_name, zones, config, control_zone=None):
     """The #236 trap: a PSZ row that does not state `per_zone`, built across
     several zones, becomes ONE unit for all of them. Returns the warning text,
@@ -617,6 +658,9 @@ def _record_hvac_build(system_name, zones, result, kwargs, audit, *, replaced):
     unverified = _unverified_combination(system_name, result)
     if unverified:
         warnings.warn(unverified, UserWarning, stacklevel=3)
+    provisional = _provisional_borefield(result)
+    if provisional:
+        warnings.warn(provisional, UserWarning, stacklevel=3)
     if audit is None:
         return
     from btap.modeling.hvac import catalog
@@ -624,6 +668,9 @@ def _record_hvac_build(system_name, zones, result, kwargs, audit, *, replaced):
     if unverified:
         audit.warn("hvac", unverified, target=system_id,
                    inputs={k: result.plant_selection[k] for k in sorted(result.plant_selection)})
+    if provisional:
+        audit.warn("hvac", provisional, target=system_id,
+                   inputs={"ground_loops": list(result.ground_loops)}, ruling="D-117")
     if catalog.is_legacy_key(system_name):
         # An old name is accepted as input and never emitted (D-112): the
         # trail says which id it meant, and names the id from here on. A

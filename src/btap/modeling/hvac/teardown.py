@@ -127,6 +127,18 @@ def remove_hvac_from_zones(model, zones):
             chiller.remove()
             changed = True
 
+        # A water-to-water heat pump straddles its load loop (supply) and its
+        # ground or condenser loop (demand) exactly as a water-cooled chiller
+        # does, so the same stranding applies: once its load loop is gone it
+        # holds the ground loop alive (D-117).
+        for heat_pump in (list(model.getHeatPumpWaterToWaterEquationFitHeatings())
+                          + list(model.getHeatPumpWaterToWaterEquationFitCoolings())):
+            if heat_pump.plantLoop().is_initialized():
+                continue
+
+            heat_pump.remove()
+            changed = True
+
         # Water coils stranded by an air-loop removal stay attached as plant demand
         # components; remove them so their loop can empty on the next pass.
         water_coils = (

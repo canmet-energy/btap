@@ -39,9 +39,9 @@ class ChilledBeams(BaseSystem):
         if not self.config.get('needs_chiller'):
             raise ValueError('chilled beams require needs_chiller=true')
         if self.config.get('chw_source', 'water_cooled') not in (
-                'water_cooled', 'air_cooled', 'district'):
+                'water_cooled', 'air_cooled', 'district', 'gshp'):
             raise ValueError(
-                "chw_source must be 'water_cooled', 'air_cooled', or 'district'")
+                "chw_source must be 'water_cooled', 'air_cooled', 'district' or 'gshp'")
 
         profile = plant_loops._normalize_temperature_profile(
             self.config.get('chilled_water_profile'), 'chilled_water')

@@ -192,6 +192,16 @@
     "article": "8.4.5.6.(2); Table 8.4.5.7.-B, Systems 1, 3 and 4",
     "text": "Where a primary cooling system of the proposed building uses purchased energy, the reference building's corresponding system shall be modeled in accordance with the requirements of Article 8.4.5.10. adjusted as follows: ... / Table 8.4.5.7.-B, Type of Cooling System: System 1 'Air-cooled direct-expansion with remote condenser'; System 3 'Air-cooled direct-expansion'; System 4 'Air-cooled direct-expansion'"
    }
+  },
+  "hpg_ii": {
+   "necb2020": {
+    "article": "8.4.4.13.(2)(g)(ii)",
+    "text": "for a water-source or ground-source heat pump, the energy type used for terminal or auxiliary heating of the thermal blocks of the proposed building served by all the heat pumps connected to the same water loop and having the largest annual energy use, provided the heat pump exceeds 33% of the total annual energy use for space heating for these thermal blocks"
+   },
+   "necb2025": {
+    "article": "8.4.5.13.(2)(g)(ii)",
+    "text": "for a water-source or ground-source heat pump, the energy type used for terminal or auxiliary heating of the thermal blocks of the proposed building served by all the heat pumps connected to the same water loop and having the largest annual energy use, provided the heat pump exceeds 33% of the total annual energy use for space heating for these thermal blocks"
+   }
   }
  },
  "findings": {
@@ -213,7 +223,7 @@
    "match": "serving four pipe fan coils needs hw_controls loop_reset_c",
    "names_plant": true,
    "requirement": "plants.json requires: serves four_pipe_fan_coils, loop_reset_c",
-   "summary": "A low-temperature (60 C) air-to-water heat-pump plant under four-pipe fan coils needs the 60->55 C reset its plants.json template requires (#252); a topology without that hw_controls is refused before teardown."
+   "summary": "A low-temperature (60 C) heat-pump plant (air-to-water, or the ground-source plant of D-117) under four-pipe fan coils needs the 60->55 C reset its plants.json template requires (#252); a topology without that hw_controls is refused before teardown."
   },
   "R-2": {
    "match": "a boiler_lift loop at 60 C is within the heat pump's reach",
@@ -1101,7 +1111,7 @@
       "D-37",
       "D-101"
      ],
-     "reasoning": "The proposed blocks include an air-source heat pump supplying conditioned water to a hydronic loop (a heat-pump hot-water plant) or conditioned air (a DX heat pump), so 8.4.x.7.(4) sends every block, residential included, to Article 13, and (2)(a) makes the reference the Table 8.4.x.13 air-source heat pump (Systems 1 and 3 to 6). One assignment per thermal block (D-101). Whether the reference heat pump may cool a block the proposed does not cool is 8.4.x.1.(5)'s presence rule, applied at build time, not part of this record."
+     "reasoning": "The proposed blocks include an air-, water- or ground-source heat pump supplying conditioned water to a hydronic loop (a heat-pump hot-water plant: air-to-water, or the ground-source water-to-water plant of D-117, whose source loop carries a GroundHeatExchangerVertical and so reads as an EXTERNAL source, not an internal water loop) or conditioned air (a DX heat pump), so 8.4.x.7.(4) sends every block, residential included, to Article 13, and (2)(a) makes the reference the Table 8.4.x.13 air-source heat pump (Systems 1 and 3 to 6). One assignment per thermal block (D-101). Whether the reference heat pump may cool a block the proposed does not cool is 8.4.x.1.(5)'s presence rule, applied at build time, not part of this record."
     },
     {
      "aspect": "Data Processing: System 1",
@@ -1119,12 +1129,13 @@
      "basis": "tool",
      "quotes": [
       "hpg",
+      "hpg_ii",
       "et"
      ],
      "rulings": [
       "D-52"
      ],
-     "reasoning": "The proposed blocks use more than one heating energy type and (2)(g)(i) elects among them by ANNUAL energy use, which selection does not have. The record is the D-52 NO-ANNUAL PROXY (its info entry is pinned among the conditions), electing by 8.4.x.9.(4)'s structural reading, which prefers the fossil type. With annual data the Code may elect differently; the election fixtures pin (2)(g) itself."
+     "reasoning": "The proposed blocks use more than one heating energy type and (2)(g)(i) elects among them by ANNUAL energy use, which selection does not have. The record is the D-52 NO-ANNUAL PROXY (its info entry is pinned among the conditions), electing by 8.4.x.9.(4)'s structural reading, which prefers the fossil type. With annual data the Code may elect differently; the election fixtures pin (2)(g) itself. For a ground-source plant the branch is (2)(g)(ii), over all the heat pumps on the same water loop; it elects the same way."
     },
     {
      "aspect": "multi-energy capacity allocation",
@@ -1189,7 +1200,7 @@
       "D-37",
       "D-101"
      ],
-     "reasoning": "The proposed blocks include an air-source heat pump supplying conditioned water to a hydronic loop (a heat-pump hot-water plant) or conditioned air (a DX heat pump), so 8.4.x.7.(4) sends every block, residential included, to Article 13, and (2)(a) makes the reference the Table 8.4.x.13 air-source heat pump (Systems 1 and 3 to 6). One assignment per thermal block (D-101). Whether the reference heat pump may cool a block the proposed does not cool is 8.4.x.1.(5)'s presence rule, applied at build time, not part of this record."
+     "reasoning": "The proposed blocks include an air-, water- or ground-source heat pump supplying conditioned water to a hydronic loop (a heat-pump hot-water plant: air-to-water, or the ground-source water-to-water plant of D-117, whose source loop carries a GroundHeatExchangerVertical and so reads as an EXTERNAL source, not an internal water loop) or conditioned air (a DX heat pump), so 8.4.x.7.(4) sends every block, residential included, to Article 13, and (2)(a) makes the reference the Table 8.4.x.13 air-source heat pump (Systems 1 and 3 to 6). One assignment per thermal block (D-101). Whether the reference heat pump may cool a block the proposed does not cool is 8.4.x.1.(5)'s presence rule, applied at build time, not part of this record."
     },
     {
      "aspect": "Data Processing: System 1",
@@ -1207,12 +1218,13 @@
      "basis": "code",
      "quotes": [
       "hpg",
+      "hpg_ii",
       "et"
      ],
      "rulings": [
       "D-52"
      ],
-     "reasoning": "Every terminal or auxiliary heating energy type the proposed blocks use is electricity, so (2)(g)(i) can only elect electricity whatever the annual split, and 8.4.x.9.(4) gives the same where its proviso fails. The record's D-52 entry is the no-annual-data branch, which here cannot differ from the Code's answer."
+     "reasoning": "Every terminal or auxiliary heating energy type the proposed blocks use is electricity, so (2)(g)(i) can only elect electricity whatever the annual split, and 8.4.x.9.(4) gives the same where its proviso fails. The record's D-52 entry is the no-annual-data branch, which here cannot differ from the Code's answer. For a ground-source plant the branch is (2)(g)(ii), over all the heat pumps on the same water loop; it elects the same way."
     },
     {
      "aspect": "chiller kind and condenser",
@@ -2491,6 +2503,573 @@
      "ahj": [
       "AHJ-28"
      ]
+    }
+   ]
+  },
+  "d17c5eb4cd1f": {
+   "id": "PP-33",
+   "label": "ground-source heat pump -> Table 13 ASHP; electric; residential build",
+   "parts": [
+    {
+     "aspect": "reference system type",
+     "basis": "code",
+     "quotes": [
+      "sel",
+      "hp4",
+      "hp2a",
+      "t13",
+      "note_a13",
+      "presence"
+     ],
+     "rulings": [
+      "D-37",
+      "D-101"
+     ],
+     "reasoning": "The proposed blocks include an air-, water- or ground-source heat pump supplying conditioned water to a hydronic loop (a heat-pump hot-water plant: air-to-water, or the ground-source water-to-water plant of D-117, whose source loop carries a GroundHeatExchangerVertical and so reads as an EXTERNAL source, not an internal water loop) or conditioned air (a DX heat pump), so 8.4.x.7.(4) sends every block, residential included, to Article 13, and (2)(a) makes the reference the Table 8.4.x.13 air-source heat pump (Systems 1 and 3 to 6). One assignment per thermal block (D-101). Whether the reference heat pump may cool a block the proposed does not cool is 8.4.x.1.(5)'s presence rule, applied at build time, not part of this record."
+    },
+    {
+     "aspect": "Data Processing: System 1",
+     "basis": "tool",
+     "quotes": [
+      "dp"
+     ],
+     "rulings": [
+      "D-58"
+     ],
+     "reasoning": "The Code decides by the proposed cooling capacity (> 20 kW: System 2). At selection time the model is NOT YET SIZED, so the tool assumes the smaller-system branch (System 1) and WARNS, as the D-58 golden records. A sized proposed above 20 kW would select System 2, which Table 8.4.x.13 does not redirect."
+    },
+    {
+     "aspect": "heating energy type",
+     "basis": "code",
+     "quotes": [
+      "hpg_ii",
+      "et"
+     ],
+     "rulings": [
+      "D-52"
+     ],
+     "reasoning": "Every terminal or auxiliary heating energy type the proposed blocks use is electricity (the ground-source heat pump and its electric backup boiler), so (2)(g)(ii) can only elect electricity whatever the annual split, and 8.4.x.9.(4) gives the same where its proviso fails. The record's D-52 entry is the no-annual-data branch, which here cannot differ from the Code's answer."
+    },
+    {
+     "aspect": "chiller kind and condenser",
+     "basis": "code",
+     "quotes": [
+      "sel",
+      "chiller_types"
+     ],
+     "reasoning": "Selection reads no chiller kind: Table -A selects by space type, so every chilled-water substitution inside this class yields the same record. 8.4.x.10.(6)(f) makes the reference chiller TYPES identical to the proposed's at build time, which this selection record does not cover."
+    },
+    {
+     "aspect": "audit granularity of the election and allocation notes",
+     "basis": "tool",
+     "quotes": [
+      "hpg_ii"
+     ],
+     "rulings": [
+      "D-52",
+      "D-117"
+     ],
+     "reasoning": "The assignments and the conditional ids equal the air-to-water twin's; only how many D-52 (and AHJ-1) entries the audit writes differs. The per-block split of a heat-pump plant's heat between heat pump and boiler admits only HeatPumpPlantLoopEIRHeating, whose delivered-heat output is verified against the EnergyPlus catalogue; the ground-source water-to-water heat pump is not split (D-117), so the no-annual-data note is written for the group rather than per block. With annual data the (2)(g)(ii) election for this plant therefore keeps the pre-existing whole-group behaviour."
+    }
+   ]
+  },
+  "95ecccf21334": {
+   "id": "PP-34",
+   "label": "ground-source heat pump -> Table 13 ASHP; gas; residential build; AHJ-1+AHJ-3",
+   "parts": [
+    {
+     "aspect": "reference system type",
+     "basis": "code",
+     "quotes": [
+      "sel",
+      "hp4",
+      "hp2a",
+      "t13",
+      "note_a13",
+      "presence"
+     ],
+     "rulings": [
+      "D-37",
+      "D-101"
+     ],
+     "reasoning": "The proposed blocks include an air-, water- or ground-source heat pump supplying conditioned water to a hydronic loop (a heat-pump hot-water plant: air-to-water, or the ground-source water-to-water plant of D-117, whose source loop carries a GroundHeatExchangerVertical and so reads as an EXTERNAL source, not an internal water loop) or conditioned air (a DX heat pump), so 8.4.x.7.(4) sends every block, residential included, to Article 13, and (2)(a) makes the reference the Table 8.4.x.13 air-source heat pump (Systems 1 and 3 to 6). One assignment per thermal block (D-101). Whether the reference heat pump may cool a block the proposed does not cool is 8.4.x.1.(5)'s presence rule, applied at build time, not part of this record."
+    },
+    {
+     "aspect": "Data Processing: System 1",
+     "basis": "tool",
+     "quotes": [
+      "dp"
+     ],
+     "rulings": [
+      "D-58"
+     ],
+     "reasoning": "The Code decides by the proposed cooling capacity (> 20 kW: System 2). At selection time the model is NOT YET SIZED, so the tool assumes the smaller-system branch (System 1) and WARNS, as the D-58 golden records. A sized proposed above 20 kW would select System 2, which Table 8.4.x.13 does not redirect."
+    },
+    {
+     "aspect": "heating energy type",
+     "basis": "tool",
+     "quotes": [
+      "hpg_ii",
+      "et"
+     ],
+     "rulings": [
+      "D-52"
+     ],
+     "reasoning": "The proposed blocks use two heating energy types (the electric ground-source heat pump and its natural-gas backup boiler), and (2)(g)(ii) elects among them by ANNUAL energy use over all the heat pumps on the same water loop, which selection does not have. The record is the D-52 NO-ANNUAL PROXY, electing by 8.4.x.9.(4)'s structural reading, which prefers the fossil type. With annual data the Code may elect differently."
+    },
+    {
+     "aspect": "multi-energy capacity allocation",
+     "basis": "tool",
+     "quotes": [
+      "me"
+     ],
+     "ahj": [
+      "AHJ-1"
+     ],
+     "reasoning": "8.4.x.9.(5) requires the reference heating capacities to follow the proposed allocation per energy type. The tool does not; AHJ-1 (alternative-solution) declares that non-conforming substitution and makes the run CONDITIONAL. Disclosed, not conforming."
+    },
+    {
+     "aspect": "boiler cardinality",
+     "basis": "tool",
+     "quotes": [
+      "plant6"
+     ],
+     "ahj": [
+      "AHJ-3"
+     ],
+     "reasoning": "One hydronic plant carries every energy type, so the 8.4.x.9.(6) cardinality question is raised once per plant; AHJ-3 is a REFERRAL and the run is CONDITIONAL."
+    },
+    {
+     "aspect": "chiller kind and condenser",
+     "basis": "code",
+     "quotes": [
+      "sel",
+      "chiller_types"
+     ],
+     "reasoning": "Selection reads no chiller kind: Table -A selects by space type, so every chilled-water substitution inside this class yields the same record. 8.4.x.10.(6)(f) makes the reference chiller TYPES identical to the proposed's at build time, which this selection record does not cover."
+    },
+    {
+     "aspect": "audit granularity of the election and allocation notes",
+     "basis": "tool",
+     "quotes": [
+      "hpg_ii"
+     ],
+     "rulings": [
+      "D-52",
+      "D-117"
+     ],
+     "reasoning": "The assignments and the conditional ids equal the air-to-water twin's; only how many D-52 (and AHJ-1) entries the audit writes differs. The per-block split of a heat-pump plant's heat between heat pump and boiler admits only HeatPumpPlantLoopEIRHeating, whose delivered-heat output is verified against the EnergyPlus catalogue; the ground-source water-to-water heat pump is not split (D-117), so the no-annual-data note is written for the group rather than per block. With annual data the (2)(g)(ii) election for this plant therefore keeps the pre-existing whole-group behaviour."
+    }
+   ]
+  },
+  "553b6b41752b": {
+   "id": "PP-35",
+   "label": "ground-source heat pump -> Table 13 ASHP; electric; heated only; residential build",
+   "parts": [
+    {
+     "aspect": "reference system type",
+     "basis": "code",
+     "quotes": [
+      "sel",
+      "hp4",
+      "hp2a",
+      "t13",
+      "note_a13",
+      "presence"
+     ],
+     "rulings": [
+      "D-37",
+      "D-101"
+     ],
+     "reasoning": "The proposed blocks include an air-, water- or ground-source heat pump supplying conditioned water to a hydronic loop (a heat-pump hot-water plant: air-to-water, or the ground-source water-to-water plant of D-117, whose source loop carries a GroundHeatExchangerVertical and so reads as an EXTERNAL source, not an internal water loop) or conditioned air (a DX heat pump), so 8.4.x.7.(4) sends every block, residential included, to Article 13, and (2)(a) makes the reference the Table 8.4.x.13 air-source heat pump (Systems 1 and 3 to 6). One assignment per thermal block (D-101). Whether the reference heat pump may cool a block the proposed does not cool is 8.4.x.1.(5)'s presence rule, applied at build time, not part of this record."
+    },
+    {
+     "aspect": "Data Processing: System 1",
+     "basis": "code",
+     "quotes": [
+      "dp"
+     ],
+     "rulings": [
+      "D-58"
+     ],
+     "reasoning": "The proposed blocks are heated and NOT cooled, so the proposed cooling capacity is zero and Table -A's > 20 kW branch cannot apply: System 1 by the Code, and no warning is written."
+    },
+    {
+     "aspect": "heating energy type",
+     "basis": "code",
+     "quotes": [
+      "hpg_ii",
+      "et"
+     ],
+     "rulings": [
+      "D-52"
+     ],
+     "reasoning": "Every terminal or auxiliary heating energy type the proposed blocks use is electricity (the ground-source heat pump and its electric backup boiler), so (2)(g)(ii) can only elect electricity whatever the annual split, and 8.4.x.9.(4) gives the same where its proviso fails. The record's D-52 entry is the no-annual-data branch, which here cannot differ from the Code's answer."
+    },
+    {
+     "aspect": "cooling presence",
+     "basis": "code",
+     "quotes": [
+      "presence"
+     ],
+     "rulings": [
+      "D-115"
+     ],
+     "reasoning": "The proposed blocks are heated and NOT cooled, so 8.4.x.1.(5) makes the reference blocks uncooled too: every built reference system carries cooling: 'none' and needs_chiller False (no cooling coil, no chiller), and the Table 8.4.x.13 heat pump keeps its DX cooling section always-off (D-115)."
+    },
+    {
+     "aspect": "audit granularity of the election and allocation notes",
+     "basis": "tool",
+     "quotes": [
+      "hpg_ii"
+     ],
+     "rulings": [
+      "D-52",
+      "D-117"
+     ],
+     "reasoning": "The assignments and the conditional ids equal the air-to-water twin's; only how many D-52 (and AHJ-1) entries the audit writes differs. The per-block split of a heat-pump plant's heat between heat pump and boiler admits only HeatPumpPlantLoopEIRHeating, whose delivered-heat output is verified against the EnergyPlus catalogue; the ground-source water-to-water heat pump is not split (D-117), so the no-annual-data note is written for the group rather than per block. With annual data the (2)(g)(ii) election for this plant therefore keeps the pre-existing whole-group behaviour."
+    }
+   ]
+  },
+  "2b350609c1bc": {
+   "id": "PP-36",
+   "label": "ground-source heat pump -> Table 13 ASHP; gas; heated only; residential build; AHJ-1+AHJ-3",
+   "parts": [
+    {
+     "aspect": "reference system type",
+     "basis": "code",
+     "quotes": [
+      "sel",
+      "hp4",
+      "hp2a",
+      "t13",
+      "note_a13",
+      "presence"
+     ],
+     "rulings": [
+      "D-37",
+      "D-101"
+     ],
+     "reasoning": "The proposed blocks include an air-, water- or ground-source heat pump supplying conditioned water to a hydronic loop (a heat-pump hot-water plant: air-to-water, or the ground-source water-to-water plant of D-117, whose source loop carries a GroundHeatExchangerVertical and so reads as an EXTERNAL source, not an internal water loop) or conditioned air (a DX heat pump), so 8.4.x.7.(4) sends every block, residential included, to Article 13, and (2)(a) makes the reference the Table 8.4.x.13 air-source heat pump (Systems 1 and 3 to 6). One assignment per thermal block (D-101). Whether the reference heat pump may cool a block the proposed does not cool is 8.4.x.1.(5)'s presence rule, applied at build time, not part of this record."
+    },
+    {
+     "aspect": "Data Processing: System 1",
+     "basis": "code",
+     "quotes": [
+      "dp"
+     ],
+     "rulings": [
+      "D-58"
+     ],
+     "reasoning": "The proposed blocks are heated and NOT cooled, so the proposed cooling capacity is zero and Table -A's > 20 kW branch cannot apply: System 1 by the Code, and no warning is written."
+    },
+    {
+     "aspect": "heating energy type",
+     "basis": "tool",
+     "quotes": [
+      "hpg_ii",
+      "et"
+     ],
+     "rulings": [
+      "D-52"
+     ],
+     "reasoning": "The proposed blocks use two heating energy types (the electric ground-source heat pump and its natural-gas backup boiler), and (2)(g)(ii) elects among them by ANNUAL energy use over all the heat pumps on the same water loop, which selection does not have. The record is the D-52 NO-ANNUAL PROXY, electing by 8.4.x.9.(4)'s structural reading, which prefers the fossil type. With annual data the Code may elect differently."
+    },
+    {
+     "aspect": "multi-energy capacity allocation",
+     "basis": "tool",
+     "quotes": [
+      "me"
+     ],
+     "ahj": [
+      "AHJ-1"
+     ],
+     "reasoning": "8.4.x.9.(5) requires the reference heating capacities to follow the proposed allocation per energy type. The tool does not; AHJ-1 (alternative-solution) declares that non-conforming substitution and makes the run CONDITIONAL. Disclosed, not conforming."
+    },
+    {
+     "aspect": "boiler cardinality",
+     "basis": "tool",
+     "quotes": [
+      "plant6"
+     ],
+     "ahj": [
+      "AHJ-3"
+     ],
+     "reasoning": "One hydronic plant carries every energy type, so the 8.4.x.9.(6) cardinality question is raised once per plant; AHJ-3 is a REFERRAL and the run is CONDITIONAL."
+    },
+    {
+     "aspect": "cooling presence",
+     "basis": "code",
+     "quotes": [
+      "presence"
+     ],
+     "rulings": [
+      "D-115"
+     ],
+     "reasoning": "The proposed blocks are heated and NOT cooled, so 8.4.x.1.(5) makes the reference blocks uncooled too: every built reference system carries cooling: 'none' and needs_chiller False (no cooling coil, no chiller), and the Table 8.4.x.13 heat pump keeps its DX cooling section always-off (D-115)."
+    },
+    {
+     "aspect": "audit granularity of the election and allocation notes",
+     "basis": "tool",
+     "quotes": [
+      "hpg_ii"
+     ],
+     "rulings": [
+      "D-52",
+      "D-117"
+     ],
+     "reasoning": "The assignments and the conditional ids equal the air-to-water twin's; only how many D-52 (and AHJ-1) entries the audit writes differs. The per-block split of a heat-pump plant's heat between heat pump and boiler admits only HeatPumpPlantLoopEIRHeating, whose delivered-heat output is verified against the EnergyPlus catalogue; the ground-source water-to-water heat pump is not split (D-117), so the no-annual-data note is written for the group rather than per block. With annual data the (2)(g)(ii) election for this plant therefore keeps the pre-existing whole-group behaviour."
+    }
+   ]
+  },
+  "3c5113a8ac3b": {
+   "id": "PP-37",
+   "label": "cooling-only ground-source heat pump -> Table 13 ASHP (AHJ-25); electric; residential build; AHJ-25 conditional",
+   "parts": [
+    {
+     "aspect": "reference system type",
+     "basis": "tool",
+     "quotes": [
+      "sel",
+      "hp4",
+      "hp2a",
+      "t13",
+      "note_a13"
+     ],
+     "rulings": [
+      "D-37",
+      "D-101"
+     ],
+     "ahj": [
+      "AHJ-25"
+     ],
+     "reasoning": "The proposed chilled water comes from a ground-source water-to-water heat pump (chw-gshp, D-117) with no heating companion; the blocks' heat comes from elsewhere. Article 13.(2) reaches 'an air-source, water-source or ground-source heat pump that supplies ... conditioned water to a hydronic loop', but the text does not define when cooling-only plant equipment is a heat pump rather than a chiller: that is AHJ-25, a REFERRAL. Meanwhile D-37's conservative reading stands: the group redirects through 8.4.x.7.(4) to Article 13, (2)(a) makes the reference the Table 8.4.x.13 air-source heat pump, the selection warns citing AHJ-25, and the run is CONDITIONAL on the authority accepting it. Read as a chiller instead, the blocks would select by Table -A as the district-cooling twin does. One assignment per thermal block (D-101)."
+    },
+    {
+     "aspect": "Data Processing: System 1",
+     "basis": "tool",
+     "quotes": [
+      "dp"
+     ],
+     "rulings": [
+      "D-58"
+     ],
+     "reasoning": "The Code decides by the proposed cooling capacity (> 20 kW: System 2). At selection time the model is NOT YET SIZED, so the tool assumes the smaller-system branch (System 1) and WARNS, as the D-58 golden records. A sized proposed above 20 kW would select System 2, which Table 8.4.x.13 does not redirect."
+    },
+    {
+     "aspect": "heating energy type",
+     "basis": "code",
+     "quotes": [
+      "hpg_ii",
+      "et"
+     ],
+     "rulings": [
+      "D-52"
+     ],
+     "reasoning": "Every heating energy type the proposed blocks use is electricity, and the cooling-only heat pump supplies none of it, so (2)(g)(ii)'s proviso fails and 8.4.x.9.(4) elects electricity. The record's D-52 entry is the no-annual-data branch, which cannot differ here."
+    }
+   ]
+  },
+  "bfe686b7a682": {
+   "id": "PP-38",
+   "label": "cooling-only ground-source heat pump -> Table 13 ASHP (AHJ-25); gas; residential build; AHJ-25 conditional",
+   "parts": [
+    {
+     "aspect": "reference system type",
+     "basis": "tool",
+     "quotes": [
+      "sel",
+      "hp4",
+      "hp2a",
+      "t13",
+      "note_a13"
+     ],
+     "rulings": [
+      "D-37",
+      "D-101"
+     ],
+     "ahj": [
+      "AHJ-25"
+     ],
+     "reasoning": "The proposed chilled water comes from a ground-source water-to-water heat pump (chw-gshp, D-117) with no heating companion; the blocks' heat comes from elsewhere. Article 13.(2) reaches 'an air-source, water-source or ground-source heat pump that supplies ... conditioned water to a hydronic loop', but the text does not define when cooling-only plant equipment is a heat pump rather than a chiller: that is AHJ-25, a REFERRAL. Meanwhile D-37's conservative reading stands: the group redirects through 8.4.x.7.(4) to Article 13, (2)(a) makes the reference the Table 8.4.x.13 air-source heat pump, the selection warns citing AHJ-25, and the run is CONDITIONAL on the authority accepting it. Read as a chiller instead, the blocks would select by Table -A as the district-cooling twin does. One assignment per thermal block (D-101)."
+    },
+    {
+     "aspect": "Data Processing: System 1",
+     "basis": "tool",
+     "quotes": [
+      "dp"
+     ],
+     "rulings": [
+      "D-58"
+     ],
+     "reasoning": "The Code decides by the proposed cooling capacity (> 20 kW: System 2). At selection time the model is NOT YET SIZED, so the tool assumes the smaller-system branch (System 1) and WARNS, as the D-58 golden records. A sized proposed above 20 kW would select System 2, which Table 8.4.x.13 does not redirect."
+    },
+    {
+     "aspect": "heating energy type",
+     "basis": "code",
+     "quotes": [
+      "hpg_ii",
+      "et"
+     ],
+     "rulings": [
+      "D-52"
+     ],
+     "reasoning": "The ground-source heat pump only cools, so it supplies none of the blocks' space heating and cannot exceed (2)(g)(ii)'s 33% proviso; 8.4.x.9.(4) then makes the reference heating energy type identical to the proposed's natural-gas heating. The record's D-52 entry is the no-annual-data branch, which elects the same gas type."
+    }
+   ]
+  },
+  "fc5514c8028e": {
+   "id": "PP-39",
+   "label": "cooling-only ground-source heat pump -> Table 13 ASHP (AHJ-25); gas; residential build; AHJ-1; AHJ-25 conditional",
+   "parts": [
+    {
+     "aspect": "reference system type",
+     "basis": "tool",
+     "quotes": [
+      "sel",
+      "hp4",
+      "hp2a",
+      "t13",
+      "note_a13"
+     ],
+     "rulings": [
+      "D-37",
+      "D-101"
+     ],
+     "ahj": [
+      "AHJ-25"
+     ],
+     "reasoning": "The proposed chilled water comes from a ground-source water-to-water heat pump (chw-gshp, D-117) with no heating companion; the blocks' heat comes from elsewhere. Article 13.(2) reaches 'an air-source, water-source or ground-source heat pump that supplies ... conditioned water to a hydronic loop', but the text does not define when cooling-only plant equipment is a heat pump rather than a chiller: that is AHJ-25, a REFERRAL. Meanwhile D-37's conservative reading stands: the group redirects through 8.4.x.7.(4) to Article 13, (2)(a) makes the reference the Table 8.4.x.13 air-source heat pump, the selection warns citing AHJ-25, and the run is CONDITIONAL on the authority accepting it. Read as a chiller instead, the blocks would select by Table -A as the district-cooling twin does. One assignment per thermal block (D-101)."
+    },
+    {
+     "aspect": "Data Processing: System 1",
+     "basis": "tool",
+     "quotes": [
+      "dp"
+     ],
+     "rulings": [
+      "D-58"
+     ],
+     "reasoning": "The Code decides by the proposed cooling capacity (> 20 kW: System 2). At selection time the model is NOT YET SIZED, so the tool assumes the smaller-system branch (System 1) and WARNS, as the D-58 golden records. A sized proposed above 20 kW would select System 2, which Table 8.4.x.13 does not redirect."
+    },
+    {
+     "aspect": "heating energy type",
+     "basis": "tool",
+     "quotes": [
+      "et",
+      "me"
+     ],
+     "ahj": [
+      "AHJ-1"
+     ],
+     "reasoning": "The proposed heating uses gas AND electricity. 8.4.x.9.(4) yields to (5) for more than one energy type; the tool elects ONE type, preferring the fossil one (gas). That is the tool's single-fuel substitution, registered as AHJ-1."
+    },
+    {
+     "aspect": "multi-energy capacity allocation",
+     "basis": "tool",
+     "quotes": [
+      "me"
+     ],
+     "ahj": [
+      "AHJ-1"
+     ],
+     "reasoning": "8.4.x.9.(5) requires the reference heating capacities to follow the proposed allocation per energy type. The tool does not; AHJ-1 (alternative-solution) declares that non-conforming substitution and makes the run CONDITIONAL. Disclosed, not conforming."
+    }
+   ]
+  },
+  "9dd2ac5f55dc": {
+   "id": "PP-40",
+   "label": "cooling-only ground-source heat pump -> Table 13 ASHP (AHJ-25); gas; purchased heat; residential build; AHJ-25 conditional",
+   "parts": [
+    {
+     "aspect": "reference system type",
+     "basis": "tool",
+     "quotes": [
+      "sel",
+      "hp4",
+      "hp2a",
+      "t13",
+      "note_a13"
+     ],
+     "rulings": [
+      "D-37",
+      "D-101"
+     ],
+     "ahj": [
+      "AHJ-25"
+     ],
+     "reasoning": "The proposed chilled water comes from a ground-source water-to-water heat pump (chw-gshp, D-117) with no heating companion; the blocks' heat comes from elsewhere. Article 13.(2) reaches 'an air-source, water-source or ground-source heat pump that supplies ... conditioned water to a hydronic loop', but the text does not define when cooling-only plant equipment is a heat pump rather than a chiller: that is AHJ-25, a REFERRAL. Meanwhile D-37's conservative reading stands: the group redirects through 8.4.x.7.(4) to Article 13, (2)(a) makes the reference the Table 8.4.x.13 air-source heat pump, the selection warns citing AHJ-25, and the run is CONDITIONAL on the authority accepting it. Read as a chiller instead, the blocks would select by Table -A as the district-cooling twin does. One assignment per thermal block (D-101)."
+    },
+    {
+     "aspect": "Data Processing: System 1",
+     "basis": "tool",
+     "quotes": [
+      "dp"
+     ],
+     "rulings": [
+      "D-58"
+     ],
+     "reasoning": "The Code decides by the proposed cooling capacity (> 20 kW: System 2). At selection time the model is NOT YET SIZED, so the tool assumes the smaller-system branch (System 1) and WARNS, as the D-58 golden records. A sized proposed above 20 kW would select System 2, which Table 8.4.x.13 does not redirect."
+    },
+    {
+     "aspect": "heating energy type and part-load class",
+     "basis": "code",
+     "quotes": [
+      "heat1",
+      "ph"
+     ],
+     "rulings": [
+      "D-89"
+     ],
+     "reasoning": "The proposed hot water is purchased, so 8.4.x.9.(2) hands the heating plant to 8.4.x.6.(1), whose (a) names one gas-fired MODULATING boiler: the gas variant with the modulating part-load class."
+    }
+   ]
+  },
+  "0eac1f3648bc": {
+   "id": "PP-41",
+   "label": "CRAH (cooling only) on a ground-source heat pump -> Table 13 ASHP (AHJ-25); unheated reference (no energy type); AHJ-25 conditional",
+   "parts": [
+    {
+     "aspect": "reference system type",
+     "basis": "tool",
+     "quotes": [
+      "sel",
+      "hp4",
+      "hp2a",
+      "t13",
+      "note_a13"
+     ],
+     "rulings": [
+      "D-37",
+      "D-101"
+     ],
+     "ahj": [
+      "AHJ-25"
+     ],
+     "reasoning": "The proposed chilled water comes from a ground-source water-to-water heat pump (chw-gshp, D-117) with no heating companion; the blocks' heat comes from elsewhere. Article 13.(2) reaches 'an air-source, water-source or ground-source heat pump that supplies ... conditioned water to a hydronic loop', but the text does not define when cooling-only plant equipment is a heat pump rather than a chiller: that is AHJ-25, a REFERRAL. Meanwhile D-37's conservative reading stands: the group redirects through 8.4.x.7.(4) to Article 13, (2)(a) makes the reference the Table 8.4.x.13 air-source heat pump, the selection warns citing AHJ-25, and the run is CONDITIONAL on the authority accepting it. Read as a chiller instead, the blocks would select by Table -A as the district-cooling twin does. One assignment per thermal block (D-101)."
+    },
+    {
+     "aspect": "Data Processing: System 1",
+     "basis": "tool",
+     "quotes": [
+      "dp"
+     ],
+     "rulings": [
+      "D-58"
+     ],
+     "reasoning": "The Code decides by the proposed cooling capacity (> 20 kW: System 2). At selection time the model is NOT YET SIZED, so the tool assumes the smaller-system branch (System 1) and WARNS, as the D-58 golden records."
+    },
+    {
+     "aspect": "heating presence and energy type",
+     "basis": "code",
+     "quotes": [
+      "presence",
+      "et"
+     ],
+     "rulings": [
+      "D-115"
+     ],
+     "reasoning": "The proposed CRAH has no heating system, so 8.4.x.1.(5) makes the reference blocks unheated: every built reference system carries heating: 'none' and needs_boiler False (no heating coil, reheat, baseboard or boiler). With no heating there is no heating energy type for 8.4.x.9.(4) to make identical, so none is elected (energy_type null) and the electric catalogue variant, which carries no plant, is built. This replaces the tool's former 'electric assumed' warning (D-115)."
     }
    ]
   }

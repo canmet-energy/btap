@@ -164,7 +164,7 @@ jobs:
       packages: read
     # The tag is content-addressed; test_ci_image_pin.py keeps it current.
     container:
-      image: ghcr.io/canmet-energy/btap-ci:3.11.0-79dcf13420a0
+      image: ghcr.io/canmet-energy/btap-ci:3.11.0-7e5ec46c7459
       credentials:
         username: ${{ github.actor }}
         password: ${{ secrets.GITHUB_TOKEN }}
@@ -336,7 +336,7 @@ jobs:
       contents: read
       packages: read
     container:
-      image: ghcr.io/canmet-energy/btap-ci:3.11.0-79dcf13420a0
+      image: ghcr.io/canmet-energy/btap-ci:3.11.0-7e5ec46c7459
       credentials:
         username: ${{ github.actor }}
         password: ${{ secrets.GITHUB_TOKEN }}
@@ -413,7 +413,7 @@ jobs:
       contents: read
       packages: read
     container:
-      image: ghcr.io/canmet-energy/btap-ci:3.11.0-79dcf13420a0
+      image: ghcr.io/canmet-energy/btap-ci:3.11.0-7e5ec46c7459
       credentials:
         username: ${{ github.actor }}
         password: ${{ secrets.GITHUB_TOKEN }}
