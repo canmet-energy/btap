@@ -65,7 +65,7 @@ MONTH_DAYS = (31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31)
 DEFAULTS = {
     'heating_cop': 3.5,
     'cooling_cop': 4.5,
-    'min_source_temp_c': -8.0,
+    'min_source_temp_c': ground_source.HEATING_MIN_SOURCE_TEMP_C,
     'ground_conductivity_w_mk': ground_source.GROUND_CONDUCTIVITY_W_MK,
     'undisturbed_ground_temp_c': None,
     'site_length_m': 40.0,
@@ -313,23 +313,17 @@ def _capacities(loop, model):
     heating = cooling = 0.0
     missing = []
     for component in loop.demandComponents():
-        unit = opt(component.to_HeatPumpWaterToWaterEquationFitHeating())
-        if unit is not None:
-            value = opt(unit.ratedHeatingCapacity())
+        for cast in ('to_HeatPumpPlantLoopEIRHeating', 'to_HeatPumpPlantLoopEIRCooling'):
+            unit = opt(getattr(component, cast)())
+            if unit is None:
+                continue
+            value = opt(unit.referenceCapacity())
             if value is None and has_sql:
-                value = opt(unit.autosizedRatedHeatingCapacity())
+                value = opt(unit.autosizedReferenceCapacity())
             if value is None:
                 missing.append(unit.nameString())
-            else:
+            elif cast.endswith('Heating'):
                 heating += value
-            continue
-        unit = opt(component.to_HeatPumpWaterToWaterEquationFitCooling())
-        if unit is not None:
-            value = opt(unit.ratedCoolingCapacity())
-            if value is None and has_sql:
-                value = opt(unit.autosizedRatedCoolingCapacity())
-            if value is None:
-                missing.append(unit.nameString())
             else:
                 cooling += value
     if missing:
@@ -452,6 +446,12 @@ def size_borefield(model, weather, *, audit=None, **options):
                     f"boreholes and {o['expanded_max_borehole_length_m']:g} m active depth)"
                 ) from error
         _write_field(loop, field, flow, ground)
+        # The heating unit locks out below the entering-fluid minimum this
+        # field was designed to (campus: min_source_temp_c on its EIR unit).
+        for component in loop.demandComponents():
+            unit = opt(component.to_HeatPumpPlantLoopEIRHeating())
+            if unit is not None:
+                unit.setMinimumSourceInletTemperature(o['min_source_temp_c'])
         record = {
             'ground_loop': loop.nameString(),
             'borehole_count': field['borehole_count'],

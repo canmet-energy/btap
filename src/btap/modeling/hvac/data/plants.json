@@ -52,7 +52,7 @@
         {
           "serves": "four_pipe_fan_coils",
           "loop_reset_c": {"cold_equals_c": 60, "mild_at_least_c": 55},
-          "reason": "four-pipe fan coils on the 60 C ground-source heat-pump loop: the default 60->45 C reset left 258.75 occupied unmet heating hours and 60->55 C gave 103.25 h, so a warmer mild end is the safe direction, as on the air-to-water plant (239 h vs 80.5 h); nothing warmer than 55 C was measured",
+          "reason": "four-pipe fan coils on the 60 C ground-source heat-pump loop: the default 60->45 C reset left 193.5 occupied unmet heating hours and 60->55 C gave 78.5 h (60->60 C: 77.25 h), so a warmer mild end is the safe direction, as on the air-to-water plant (239 h vs 80.5 h)",
           "source": "mau-fc4-gas-gasboiler-scrollchiller with hw-gshp-elec-backup + chw-gshp after size_borefield (annual, five-zone fixture, Toronto CWEC 2020; 2026-11-30, D-117; the 60->55 C run is tests/modeling/test_gshp_end_to_end.py)"
         }
       ]
@@ -66,7 +66,7 @@
         {
           "serves": "four_pipe_fan_coils",
           "loop_reset_c": {"cold_equals_c": 60, "mild_at_least_c": 55},
-          "reason": "four-pipe fan coils on the 60 C ground-source heat-pump loop: the default 60->45 C reset left 258.75 occupied unmet heating hours and 60->55 C gave 103.25 h, so a warmer mild end is the safe direction, as on the air-to-water plant (239 h vs 80.5 h); nothing warmer than 55 C was measured",
+          "reason": "four-pipe fan coils on the 60 C ground-source heat-pump loop: the default 60->45 C reset left 193.5 occupied unmet heating hours and 60->55 C gave 78.5 h (60->60 C: 77.25 h), so a warmer mild end is the safe direction, as on the air-to-water plant (239 h vs 80.5 h)",
           "source": "mau-fc4-gas-gasboiler-scrollchiller with hw-gshp-elec-backup + chw-gshp after size_borefield (annual, five-zone fixture, Toronto CWEC 2020; 2026-11-30, D-117; the 60->55 C run is tests/modeling/test_gshp_end_to_end.py)"
         }
       ]

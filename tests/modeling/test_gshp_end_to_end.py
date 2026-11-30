@@ -4,11 +4,16 @@ The five-zone fixture with four-pipe fan coils on `hw-gshp-elec-backup` +
 `chw-gshp`, Toronto CWEC 2020: a design-day sizing run, `size_borefield`
 (GHEDesigner, in-process), then ONE annual simulation.
 
-Measured 2026-11-30 (this test's first run): 0 Severe, no Fatal; GHEDesigner
-sized 10 boreholes x 130.9 m at 10 m spacing (57 g-function points) for
-80.8 kW heating / 46.1 kW cooling; entering-fluid temperature -1.3 to
-14.6 C; occupied unmet heating 103.25 h and cooling 13.75 h. The bounds
-below are those numbers with a margin, so a change that moves them is seen.
+Measured 2026-11-30 on the EIR heat pumps (D-117, as amended for #290):
+0 Severe, no Fatal; GHEDesigner sized 10 boreholes x 130.9 m at 10 m spacing
+for 80.8 kW heating / 46.1 kW cooling; entering-fluid temperature 4.1 to
+15.7 C; occupied unmet heating 78.5 h and cooling 9.5 h; the hot-water loop
+never short of its demand. The water-to-water equation-fit units this
+replaced gave 103.25 h and 509 hours with more than 1 kW of unmet plant
+demand: they delivered about 60% of their autosized capacity at the loop's
+temperatures, and the SequentialLoad scheme handed the backup boiler only
+the load above the heat pump's NOMINAL capacity. The bounds below are the
+NECB 100 h limit and a loop that is never short, so either regression shows.
 
 SKIPS, by name: without GHEDesigner (`pip install 'canmet-btap[gshp]'`; the
 CI image installs it, the bare `python` job does not), and without an
@@ -63,11 +68,16 @@ class TestGroundSourcePlantEndToEnd(unittest.TestCase):
             'Ground Heat Exchanger Outlet Temperature', model)
         variable.setReportingFrequency('hourly')
         variable.setKeyValue(cls.ghx.nameString())
+        short = openstudio.model.OutputVariable('Plant Supply Side Unmet Demand Rate', model)
+        short.setReportingFrequency('hourly')
+        short.setKeyValue('Ground-Source Heat Pump Hot Water Loop')
         cls.annual = simulation.run(model, run_dir=str(root / 'annual'), weather=weather)
         cls.err = (Path(cls.annual.run_dir) / 'eplusout.err').read_text(errors='replace')
         from btap.simulation import runner
         series = runner.hourly_series_by_key(model, 'Ground Heat Exchanger Outlet Temperature')
         cls.eft = [v for s in series.values() for v in s['values']]
+        cls.plant_short_w = [v for s in runner.hourly_series_by_key(
+            model, 'Plant Supply Side Unmet Demand Rate').values() for v in s['values']]
         cls.model = model
 
     @classmethod
@@ -100,10 +110,17 @@ class TestGroundSourcePlantEndToEnd(unittest.TestCase):
         self.assertNotRegex(self.err, r'\*\*\s*Fatal\s*\*\*')
         self.assertEqual(0, len(re.findall(r'\*\* Severe  \*\*', self.err)))
 
-    def test_unmet_hours_are_where_they_were_measured(self):
+    def test_unmet_hours_are_within_the_NECB_limit(self):
         unmet = self.annual.unmet_hours
-        self.assertLess(unmet['heating'], 150.0, unmet)
+        self.assertLess(unmet['heating'], 100.0, unmet)
         self.assertLess(unmet['cooling'], 50.0, unmet)
+
+    def test_the_hot_water_plant_is_never_short_of_its_demand(self):
+        # 509 hours over 1 kW on the equation-fit units; 193 with the EIR
+        # capacity curve left un-normalised (its 0.626 factor at the rating
+        # point restored); 0 as built.
+        self.assertEqual(8760, len(self.plant_short_w))
+        self.assertEqual(0, sum(1 for w in self.plant_short_w if w > 1000.0))
 
     def test_the_ground_loop_stays_inside_its_design_limits(self):
         self.assertEqual(8760, len(self.eft))

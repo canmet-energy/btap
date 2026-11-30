@@ -37,7 +37,7 @@ def _ground_loops(model):
 
 def _demand_heat_pumps(loop):
     return sorted(c.nameString() for c in loop.demandComponents()
-                  if c.iddObjectType().valueName().startswith('OS_HeatPump_WaterToWater'))
+                  if c.iddObjectType().valueName().startswith('OS_HeatPump_PlantLoop_EIR'))
 
 
 @needs_sdk
@@ -100,22 +100,36 @@ class TestTheBuild(unittest.TestCase):
                                            config=FAN_COIL_CONTROLS)
         self.assertEqual([], second.ground_loops)
         self.assertEqual(1, len(_ground_loops(model)))
-        self.assertEqual(1, len(model.getHeatPumpWaterToWaterEquationFitHeatings()))
+        self.assertEqual(1, len(model.getHeatPumpPlantLoopEIRHeatings()))
 
-    def test_the_heat_pumps_carry_the_shipped_water_to_water_curves(self):
+    def test_the_heat_pumps_are_campus_EIR_units_on_the_DERIVED_curves(self):
+        from btap.modeling.hvac.components import curves
+        from btap.modeling.hvac.systems import ground_source
         model = load_fixture()
         _build(model, hw_plant='hw-gshp-elec-backup', chw_plant='chw-gshp')
-        heating = model.getHeatPumpWaterToWaterEquationFitHeatings()[0]
-        cooling = model.getHeatPumpWaterToWaterEquationFitCoolings()[0]
-        self.assertEqual('HEATPUMP_WATERTOWATER_HCAPF', heating.heatingCapacityCurve().nameString())
-        self.assertEqual('HEATPUMP_WATERTOWATER_HPOWERF',
-                         heating.heatingCompressorPowerCurve().nameString())
-        self.assertEqual('HEATPUMP_WATERTOWATER_CCAPF', cooling.coolingCapacityCurve().nameString())
-        self.assertEqual('HEATPUMP_WATERTOWATER_CPOWERF',
-                         cooling.coolingCompressorPowerCurve().nameString())
-        # x is the SOURCE inlet temperature ratio: performance follows the ground.
-        self.assertNotEqual(0.0, heating.heatingCapacityCurve().coefficient3x())
-        self.assertNotEqual(0.0, cooling.coolingCompressorPowerCurve().coefficient3x())
+        self.assertEqual([], list(model.getHeatPumpWaterToWaterEquationFitHeatings()))
+        heating = model.getHeatPumpPlantLoopEIRHeatings()[0]
+        cooling = model.getHeatPumpPlantLoopEIRCoolings()[0]
+        for unit, names in ((heating, ground_source.HEATING_CURVES),
+                            (cooling, ground_source.COOLING_CURVES)):
+            self.assertEqual('WaterSource', unit.condenserType())
+            self.assertEqual(list(names), [
+                unit.capacityModifierFunctionofTemperatureCurve().nameString(),
+                unit.electricInputtoOutputRatioModifierFunctionofTemperatureCurve().nameString(),
+                unit.electricInputtoOutputRatioModifierFunctionofPartLoadRatioCurve().nameString()])
+            self.assertAlmostEqual(curves.data()[names[1]]['reference_cop'],
+                                   unit.referenceCoefficientofPerformance())
+            # y is the SOURCE inlet temperature: performance follows the ground,
+            # which campus's flat curves did not.
+            capft = unit.capacityModifierFunctionofTemperatureCurve().to_CurveBiquadratic().get()
+            self.assertNotEqual(0.0, capft.coefficient4y())
+            self.assertEqual(ground_source.MAX_SOURCE_TEMP_C, unit.maximumSourceInletTemperature())
+        self.assertEqual(ground_source.HEATING_MIN_SOURCE_TEMP_C,
+                         heating.minimumSourceInletTemperature())
+        self.assertEqual(ground_source.GROUND_LOOP_MIN_TEMP_C,
+                         cooling.minimumSourceInletTemperature())
+        floor = cooling.minimumSupplyWaterTemperatureCurve().get().to_CurveLinear().get()
+        self.assertEqual(7.0, floor.coefficient1Constant())
 
     def test_the_heat_pump_LEADS_the_backup_boiler_by_load(self):
         model = load_fixture()
@@ -188,7 +202,8 @@ class TestTheBuild(unittest.TestCase):
         _build(model, hw_plant='hw-gshp-elec-backup', chw_plant='chw-gshp')
         modeling.remove_hvac_from_zones(model, _zones(model))
         self.assertEqual([], [loop.nameString() for loop in model.getPlantLoops()])
-        self.assertEqual([], list(model.getHeatPumpWaterToWaterEquationFitHeatings()))
+        self.assertEqual([], list(model.getHeatPumpPlantLoopEIRHeatings()))
+        self.assertEqual([], list(model.getHeatPumpPlantLoopEIRCoolings()))
         self.assertEqual([], list(model.getGroundHeatExchangerVerticals()))
 
 
@@ -316,6 +331,56 @@ class TestTheGroundLoadProfile(unittest.TestCase):
         flow = borefield.design_flow(100_000.0, 3.5, 50_000.0, 4.5)
         expected = (100_000.0 * (1 - 1 / 3.5) + 50_000.0 * (1 + 1 / 4.5)) / (1040.0 * 3700.0 * 3.5)
         self.assertAlmostEqual(expected, flow)
+
+
+class TestTheDerivedEIRCurves(unittest.TestCase):
+    """scripts/derive_gshp_eir_curves.py: stdlib only."""
+
+    @classmethod
+    def setUpClass(cls):
+        import importlib.util
+        import json
+        from pathlib import Path
+        root = Path(__file__).resolve().parents[2]
+        spec = importlib.util.spec_from_file_location(
+            'derive_gshp_eir_curves', root / 'scripts' / 'derive_gshp_eir_curves.py')
+        cls.script = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(cls.script)
+        cls.curves = json.loads(cls.script.CURVES.read_text(encoding='utf-8'))['curves']
+
+    def test_curves_json_holds_exactly_the_derivation(self):
+        self.assertEqual(0, self.script.check())
+
+    def test_capacity_reproduces_the_equation_fit_EXACTLY(self):
+        s = self.script
+        for mode, sign in (('heating', -1.0), ('cooling', 1.0)):
+            prefix, cap_name, _, dt, (tlo_r, tsi_r), _ = s.MODES[mode]
+            cap = s._coefficients(self.curves[cap_name])
+            at_ref = s._equation_fit(cap, tlo_r + sign * dt, tsi_r)
+            capft = [self.curves[f'{prefix}-CAPFT'][k] for k in (
+                'coeff_1_constant', 'coeff_2_x', 'coeff_3_x2', 'coeff_4_y', 'coeff_5_y2',
+                'coeff_6_xy')]
+            for tlo, tsi in ((tlo_r, tsi_r), (tlo_r + 4, -5.0), (tlo_r - 3, 20.0)):
+                with self.subTest(mode=mode, tlo=tlo, tsi=tsi):
+                    self.assertAlmostEqual(
+                        s._equation_fit(cap, tlo + sign * dt, tsi) / at_ref,
+                        s._biquadratic(capft, tlo, tsi), places=8)
+
+    def test_EIR_is_ONE_at_the_reference_point_and_COP_follows_the_source(self):
+        s = self.script
+        for mode in ('heating', 'cooling'):
+            prefix, _, _, _, (tlo_r, tsi_r), _ = s.MODES[mode]
+            spec = self.curves[f'{prefix}-EIRFT']
+            eirft = [spec[k] for k in ('coeff_1_constant', 'coeff_2_x', 'coeff_3_x2',
+                                       'coeff_4_y', 'coeff_5_y2', 'coeff_6_xy')]
+            self.assertAlmostEqual(1.0, s._biquadratic(eirft, tlo_r, tsi_r), places=6)
+            self.assertLess(spec['fit_rms_relative_error'], 0.02)
+        # heating COP rises with a warmer source (equation fit: 2.35 at -1.3 C,
+        # 3.22 at 9 C source, 60/55 C supply)
+        heat = self.curves['GSHP-EIR-HEATING-EIRFT']
+        coeffs = [heat[k] for k in ('coeff_1_constant', 'coeff_2_x', 'coeff_3_x2',
+                                    'coeff_4_y', 'coeff_5_y2', 'coeff_6_xy')]
+        self.assertLess(s._biquadratic(coeffs, 55.0, 9.0), s._biquadratic(coeffs, 60.0, -1.3))
 
 
 if __name__ == '__main__':

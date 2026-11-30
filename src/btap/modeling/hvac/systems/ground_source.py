@@ -19,20 +19,17 @@ across, and what did not:
   converting PTACs to fan coils, replacing DX coils) — a template builds a NEW
   plant for the terminals `build_system` creates; and the design-day
   EnergyPlus run inside the measure — a build never simulates.
-- CHANGED: campus modelled the heat pumps as ``HeatPumpPlantLoopEIR*`` with
-  FLAT curves (constant COP, so source temperature only locked the unit out;
-  its own stated limitation). These are ``HeatPumpWaterToWaterEquationFit*``
-  driven by the water-to-water curves btap already ships for the hs14 row
-  (``HEATPUMP_WATERTOWATER_HCAPF``/``HPOWERF``) and their cooling companions
-  (``..._CCAPF``/``CPOWERF``), all four the EnergyPlus sample water-to-water
-  curves of the legacy ECMS curves.json. Their second independent variable is
-  the SOURCE inlet temperature, so capacity and power follow the ground loop.
-  The EIR object cannot take them: its curves are biquadratics of load-side
-  outlet and source-side inlet temperature, and btap ships none for a WATER
-  source. The equation-fit object has no source-temperature lockout field;
-  the borefield sizing (`btap.modeling.hvac.borefield`) holds the design
-  entering-fluid temperature inside [min_source_temp_c, 35 C] instead, and
-  the loop's -10 C minimum stays the fluid limit.
+- KEPT, curves CHANGED: the heat pumps are campus's water-source
+  ``HeatPumpPlantLoopEIRHeating`` / ``Cooling`` with campus's source-inlet
+  limits (heating locked out below `HEATING_MIN_SOURCE_TEMP_C`, the borefield
+  design minimum; cooling -10 to 35 C; heating max 35 C) and campus's
+  minimum chilled-water supply curve. Campus's curves were FLAT (constant
+  COP; source temperature only locked the unit out, its own stated
+  limitation). These carry ``GSHP-EIR-*`` curves DERIVED from the
+  water-to-water equation-fit curves btap ships for the hs14 row and their
+  cooling companions (``HEATPUMP_WATERTOWATER_HCAPF``/``HPOWERF``/
+  ``CCAPF``/``CPOWERF``) by ``scripts/derive_gshp_eir_curves.py``, which
+  states the conversion; so capacity and COP follow the ground loop.
 
 The ground loop is built once per `build_system` call: each plant builder
 here marks the heat pump it creates as PENDING, and `connect_pending` — run
@@ -67,6 +64,19 @@ GROUND_LOOP_MAX_TEMP_C = 40.0
 GLYCOL_DENSITY_KG_M3 = 1040.0
 GLYCOL_SPECIFIC_HEAT_J_KGK = 3700.0
 GROUT_CONDUCTIVITY_W_MK = 1.47
+#: Campus's source-inlet limits on its EIR heat pumps (measure.py): the
+#: heating unit is unavailable below the borefield's design minimum entering
+#: fluid temperature (campus argument ``min_source_temp_c``, default -8 C;
+#: `size_borefield` rewrites it to the minimum it designed to), the cooling
+#: unit outside the glycol limit and the 35 C design maximum. Campus set no
+#: heating maximum; 35 C is the same design maximum (`borefield.MAX_EFT_C`).
+HEATING_MIN_SOURCE_TEMP_C = -8.0
+MAX_SOURCE_TEMP_C = 35.0
+#: The derived curves (scripts/derive_gshp_eir_curves.py). Their reference
+#: COPs are the equation-fit units' own COPs at the reference point, read
+#: from curves.json so the two cannot drift.
+HEATING_CURVES = ('GSHP-EIR-HEATING-CAPFT', 'GSHP-EIR-HEATING-EIRFT', 'GSHP-EIR-FPLR')
+COOLING_CURVES = ('GSHP-EIR-COOLING-CAPFT', 'GSHP-EIR-COOLING-EIRFT', 'GSHP-EIR-FPLR')
 #: Campus default undisturbed-ground conductivity.
 GROUND_CONDUCTIVITY_W_MK = 2.0
 #: The single-U-tube field GHEDesigner designs and EnergyPlus then simulates.
@@ -173,12 +183,7 @@ def hot_water(model, backup_fuel, reuse=True, exclude=(), controls=None):
     properties.setFeature(plant_loops.HEAT_PUMP_CONTROLS_FEATURE, signature)
     openstudio.model.PumpVariableSpeed(model).addToNode(loop.supplyInletNode())
 
-    heat_pump = openstudio.model.HeatPumpWaterToWaterEquationFitHeating(
-        model,
-        curves_mod.build(model, 'HEATPUMP_WATERTOWATER_HCAPF'),
-        curves_mod.build(model, 'HEATPUMP_WATERTOWATER_HPOWERF'))
-    heat_pump.setName('Ground-Source Heat Pump Heating')
-    heat_pump.additionalProperties().setFeature(PENDING_FEATURE, 'heating')
+    heat_pump = _eir_heat_pump(model, 'heating')
     boiler = openstudio.model.BoilerHotWater(model)
     boiler.setName('Backup Boiler')
     boiler.setFuelType(backup_fuel)
@@ -235,12 +240,8 @@ def chilled_water(model, reuse=True, exclude=(), profile=None):
     loop.additionalProperties().setFeature(CHILLED_WATER_SOURCE_FEATURE, 'gshp')
     openstudio.model.PumpVariableSpeed(model).addToNode(loop.supplyInletNode())
 
-    heat_pump = openstudio.model.HeatPumpWaterToWaterEquationFitCooling(
-        model,
-        curves_mod.build(model, 'HEATPUMP_WATERTOWATER_CCAPF'),
-        curves_mod.build(model, 'HEATPUMP_WATERTOWATER_CPOWERF'))
-    heat_pump.setName('Ground-Source Heat Pump Cooling')
-    heat_pump.additionalProperties().setFeature(PENDING_FEATURE, 'cooling')
+    heat_pump = _eir_heat_pump(model, 'cooling', min_supply_c=(
+        profile['setpoint_temperature'] if profile else 7.0))
     if not loop.addSupplyBranchForComponent(heat_pump):
         raise RuntimeError(f"could not add '{heat_pump.nameString()}' to '{loop.nameString()}'")
     _pipes(model, loop)
@@ -264,10 +265,49 @@ def chilled_water(model, reuse=True, exclude=(), profile=None):
 
 
 def ground_source_heat_pumps(model):
-    """Every water-to-water equation-fit heat pump in the model, heating then
-    cooling, each sorted by name."""
-    return ([*sorted_by_name(model.getHeatPumpWaterToWaterEquationFitHeatings())]
-            + [*sorted_by_name(model.getHeatPumpWaterToWaterEquationFitCoolings())])
+    """Every plant-loop EIR heat pump this module built or that is on a water
+    source, heating then cooling, each sorted by name: PENDING units (not on a
+    source loop yet) and ``WaterSource`` ones. The air-to-water plants' EIR
+    units are ``AirSource`` and never pending, so they are not among them."""
+    def ours(hp):
+        return (_feature(hp, PENDING_FEATURE) is not None
+                or hp.condenserType() == 'WaterSource')
+    return ([hp for hp in sorted_by_name(model.getHeatPumpPlantLoopEIRHeatings()) if ours(hp)]
+            + [hp for hp in sorted_by_name(model.getHeatPumpPlantLoopEIRCoolings()) if ours(hp)])
+
+
+def _eir_heat_pump(model, mode, min_supply_c=None):
+    """A water-source plant-loop EIR heat pump on the derived ``GSHP-EIR-*``
+    curves, at their reference COP, with campus's source-inlet limits, marked
+    PENDING for `connect_pending`. Load-controlled at the constant load-side
+    flow EnergyPlus gives the object (its defaults, as campus left them)."""
+    names = HEATING_CURVES if mode == 'heating' else COOLING_CURVES
+    curves = [curves_mod.build(model, name) for name in names]
+    kind = (openstudio.model.HeatPumpPlantLoopEIRHeating if mode == 'heating'
+            else openstudio.model.HeatPumpPlantLoopEIRCooling)
+    heat_pump = kind(model, *curves)
+    heat_pump.setName(f'Ground-Source Heat Pump {mode.capitalize()}')
+    # The condenser type becomes WaterSource in `add_ground_loop`: the SDK
+    # refuses WaterSource until a source loop is connected.
+    checks = [
+        heat_pump.setReferenceCoefficientofPerformance(
+            curves_mod.data()[names[1]]['reference_cop']),
+        heat_pump.setMinimumSourceInletTemperature(
+            HEATING_MIN_SOURCE_TEMP_C if mode == 'heating' else GROUND_LOOP_MIN_TEMP_C),
+        heat_pump.setMaximumSourceInletTemperature(MAX_SOURCE_TEMP_C),
+    ]
+    if min_supply_c is not None:
+        # campus _add_cooling_loop: the unit does not supply colder than the
+        # loop's chilled-water setpoint
+        floor = openstudio.model.CurveLinear(model)
+        floor.setName(f'{heat_pump.nameString()} Minimum Supply Temperature')
+        floor.setCoefficient1Constant(min_supply_c)
+        floor.setCoefficient2x(0.0)
+        checks.append(heat_pump.setMinimumSupplyWaterTemperatureCurve(floor))
+    if not all(checks):
+        raise RuntimeError(f"'{heat_pump.nameString()}' refused a campus setting")
+    heat_pump.additionalProperties().setFeature(PENDING_FEATURE, mode)
+    return heat_pump
 
 
 def pending(model):
@@ -361,6 +401,9 @@ def add_ground_loop(model, heat_pumps):
     for heat_pump in heat_pumps:
         if not loop.addDemandBranchForComponent(heat_pump):
             raise RuntimeError(f"could not connect '{heat_pump.nameString()}' to the ground loop")
+        if (heat_pump.condenserType() != 'WaterSource'
+                and not heat_pump.setCondenserType('WaterSource')):
+            raise RuntimeError(f"'{heat_pump.nameString()}' refused a WaterSource condenser")
     return loop
 
 

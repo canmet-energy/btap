@@ -307,6 +307,77 @@
       "max_x": 30.0,
       "min_y": -25.0,
       "max_y": 8.3333
+    },
+    "GSHP-EIR-HEATING-CAPFT": {
+      "type": "biquadratic",
+      "comment": "D-117 ground-source heating capacity f(TLO, TSI), EXACT: scripts/derive_gshp_eir_curves.py from HEATPUMP_WATERTOWATER_HCAPF / HEATPUMP_WATERTOWATER_HPOWERF at rated flows, TLI = TLO - 11 K, normalised at the ISO 13256-2 ground-loop rating (TLO 51 C, TSI 0 C)",
+      "coeff_1_constant": 1.1479787178,
+      "coeff_2_x": -0.0029015435,
+      "coeff_3_x2": 0.0,
+      "coeff_4_y": 0.0254667894,
+      "coeff_5_y2": 0.0,
+      "coeff_6_xy": 0.0,
+      "min_x": 35.0,
+      "max_x": 65.0,
+      "min_y": -10.0,
+      "max_y": 25.0
+    },
+    "GSHP-EIR-HEATING-EIRFT": {
+      "type": "biquadratic",
+      "comment": "D-117 ground-source heating EIR f(TLO, TSI), least squares constrained to 1.0 at the reference point over the curve box on a 1 K grid: scripts/derive_gshp_eir_curves.py from HEATPUMP_WATERTOWATER_HCAPF / HEATPUMP_WATERTOWATER_HPOWERF at rated flows, TLI = TLO - 11 K, normalised at the ISO 13256-2 ground-loop rating (TLO 51 C, TSI 0 C)",
+      "coeff_1_constant": 0.1283809087,
+      "coeff_2_x": 0.0116121797,
+      "coeff_3_x2": 0.0001074194,
+      "coeff_4_y": 8.8838e-05,
+      "coeff_5_y2": 0.000405724,
+      "coeff_6_xy": -0.0004637279,
+      "min_x": 35.0,
+      "max_x": 65.0,
+      "min_y": -10.0,
+      "max_y": 25.0,
+      "fit_max_relative_error": 0.1272,
+      "fit_rms_relative_error": 0.0189,
+      "reference_cop": 2.9073
+    },
+    "GSHP-EIR-COOLING-CAPFT": {
+      "type": "biquadratic",
+      "comment": "D-117 ground-source cooling capacity f(TLO, TSI), EXACT: scripts/derive_gshp_eir_curves.py from HEATPUMP_WATERTOWATER_CCAPF / HEATPUMP_WATERTOWATER_CPOWERF at rated flows, TLI = TLO + 6 K, normalised at the ISO 13256-2 ground-loop rating (TLO 6 C, TSI 25 C)",
+      "coeff_1_constant": 1.0609775841,
+      "coeff_2_x": 0.0172269058,
+      "coeff_3_x2": 0.0,
+      "coeff_4_y": -0.0065735608,
+      "coeff_5_y2": 0.0,
+      "coeff_6_xy": 0.0,
+      "min_x": 4.0,
+      "max_x": 15.0,
+      "min_y": 0.0,
+      "max_y": 35.0
+    },
+    "GSHP-EIR-COOLING-EIRFT": {
+      "type": "biquadratic",
+      "comment": "D-117 ground-source cooling EIR f(TLO, TSI), least squares constrained to 1.0 at the reference point over the curve box on a 1 K grid: scripts/derive_gshp_eir_curves.py from HEATPUMP_WATERTOWATER_CCAPF / HEATPUMP_WATERTOWATER_CPOWERF at rated flows, TLI = TLO + 6 K, normalised at the ISO 13256-2 ground-loop rating (TLO 6 C, TSI 25 C)",
+      "coeff_1_constant": 0.3963670774,
+      "coeff_2_x": -0.0051836572,
+      "coeff_3_x2": 0.0001598499,
+      "coeff_4_y": 0.0239549189,
+      "coeff_5_y2": 0.0001541792,
+      "coeff_6_xy": -0.0004416979,
+      "min_x": 4.0,
+      "max_x": 15.0,
+      "min_y": 0.0,
+      "max_y": 35.0,
+      "fit_max_relative_error": 0.0277,
+      "fit_rms_relative_error": 0.0037,
+      "reference_cop": 4.2017
+    },
+    "GSHP-EIR-FPLR": {
+      "type": "quadratic",
+      "comment": "D-117 ground-source EIR f(PLR), flat 1.0: the equation-fit source model has no part-load efficiency penalty, so 1.0 keeps the derived unit the same machine (as EnergyPlus PlantLoopHeatPump_EIR_WaterSource ships it).",
+      "coeff_1_constant": 1.0,
+      "coeff_2_x": 0.0,
+      "coeff_3_x2": 0.0,
+      "min_x": 0.0,
+      "max_x": 1.0
     }
   }
 }
