@@ -1,0 +1,102 @@
+{
+  "comment": "#257 provenance for the catalogue's generic cold-climate air-source heat pump HEATING performance (air_eqpt 'ccashp'). AUTHORED. data/ccashp_heating.json and the CCASHP-HEAT-* entries of data/curves.json are GENERATED from 'anchors' and 'method.constants' below by scripts/derive_ccashp_heating.py --write, and --check (and tests/modeling/test_ccashp_heating.py) re-derive them. Only aggregates are recorded: no product row, brand or model leaves the downloaded CSV, which is not committed.",
+  "decided_by": "phylroy, 2026-11-29 (use market data) and 2026-11-30 (EPA ENERGY STAR dataset instead of NEEP, after NEEP's terms of use were read); recorded on issue #257",
+  "source": {
+    "publisher": "U.S. Environmental Protection Agency, ENERGY STAR program",
+    "dataset": "ENERGY STAR Certified Heat Pumps",
+    "dataset_id": "83eb-xbyy",
+    "url": "https://data.energystar.gov/api/views/83eb-xbyy/rows.csv?accessType=DOWNLOAD",
+    "catalog": "https://catalog.data.gov/dataset/energy-star-certified-heat-pumps",
+    "license": "EPA Data License, https://edg.epa.gov/EPA_Data_License.html (as named in the dataset's own Common Core metadata): \"all data produced by the U.S EPA is by default in the public domain.\"",
+    "retrieved": "2026-11-30T11:00Z",
+    "dataset_rows_updated": "2026-11-12T17:18:05Z",
+    "csv_sha256": "1eebfbf063c3755d8539b0c9038529d06d330ebd4d321e0eb105ff45341fca00",
+    "dataset_scope": "Certified models meet the Version 6.1 or 6.2 ENERGY STAR Program Requirements for Air-Source Heat Pumps (dataset description). ENERGY STAR ASHPs are AHRI 210/240 products below 65,000 Btu/h; no public certified dataset covers commercial-scale cold-climate units, so the RATIOS below are assumed independent of size."
+  },
+  "population": {
+    "filter": {
+      "Cold Climate": ["Yes"],
+      "Compressor Staging": ["Continuously variable"],
+      "Product Type": ["HP - Split System", "HP - Single Package"]
+    },
+    "why": "Ducted (split and single-package), because the catalogue's ccASHP heating coil sits in a ducted DOAS air loop; continuously variable, because the coil models a variable-capacity compressor. Mini/multi-split rows are excluded.",
+    "dedupe": "One record per distinct (outdoor unit brand, outdoor unit model, Q47, Q17, Q5, COP5, HSPF2): a dataset row is one AHRI indoor/outdoor combination, so without this an outdoor unit sold with many indoor coils is counted many times.",
+    "dataset_rows": 284747,
+    "rows_after_filter": 123584,
+    "distinct_rated_performances": 32780,
+    "quantiles": {
+      "q17_over_q47": {"p10": 0.7119, "p25": 0.7669, "p50": 0.8268, "p75": 0.875, "p90": 0.9568},
+      "q5_over_q47": {"p10": 0.7065, "p25": 0.7263, "p50": 0.7644, "p75": 0.8482, "p90": 0.8919},
+      "cop_5f": {"p10": 1.8, "p25": 1.9, "p50": 1.98, "p75": 2.04, "p90": 2.1},
+      "hspf2": {"p10": 8.5, "p25": 8.5, "p50": 9.0, "p75": 9.0, "p90": 9.5},
+      "capacity_47f_btu_h": {"p10": 22800.0, "p25": 25000.0, "p50": 34800.0, "p75": 45500.0, "p90": 53000.0}
+    },
+    "reproduce": "python3 -I scripts/derive_ccashp_heating.py --aggregate <downloaded rows.csv>"
+  },
+  "anchors": {
+    "comment": "The population MEDIANS (p50 above). Q47 is ENERGY STAR's 47 F nominal capacity (Appendix M1 H1N for a variable-speed compressor: 'the maximum speed that the system controls would operate at 47 F'); Q5 and COP at 5 F are the H42 test (key product criteria, https://www.energystar.gov/products/air_source_heat_pumps/key-product-criteria, read 2026-11-30). Medians of each ratio are taken separately, so the anchor is a typical unit, not one listed unit.",
+    "q17_over_q47": 0.8268,
+    "q5_over_q47": 0.7644,
+    "cop_5f": 1.98
+  },
+  "method": {
+    "summary": "EPA publishes capacity at 47/17/5 F and COP at 5 F only. The rest of the variable-speed map comes from the ratios RESNET HERS Addendum 82 publishes for variable-speed heat pumps, as implemented in OpenStudio-HPXML. Top (nominal) speed = EPA's rated speed: capacity 1 / median Q17/Q47 / median Q5/Q47 at 47/17/5 F; COP at 5 F = median; COP17 = COP5 * eirm5max / eirr17full; COP47 = COP17 * eirm17full. Minimum speed = top speed times Addendum 82's min/full capacity and EIR ratios at 47, 17 and 5 F. Middle speed = the mean of the minimum and top capacities and input POWERS at each temperature (a discretisation of a continuously variable compressor). Below 5 F, capacity and EIR follow Addendum 82's slopes to the compressor lockout. Each speed's capacity and EIR modifiers are quadratic in outdoor dry-bulb, normalised to 1 at 47 F (8.33 C), EXACT at 5 F, least-squares at 17 F and the lockout; they carry no indoor (entering-air) term because a DOAS coil's entering air is outdoor air, and they are held constant outside [lockout, 47 F] rather than extrapolated.",
+    "source": "OpenStudio-HPXML HPXMLtoOpenStudio/resources/defaults.rb, set_hvac_heating_performance, branch HVACCompressorTypeVariableSpeed ('# Based on RESNET HERS Addendum 82'), and set_detailed_performance_data_heating for the 5 F -> lockout extension; https://github.com/NREL/OpenStudio-HPXML at master c1b86919fa32f067f50d2acdc8fd57a86ce23d36, read 2026-11-30. Only numeric ratios and the arithmetic were taken; no code was copied.",
+    "license": {
+      "name": "OpenStudio-HPXML LICENSE.md (BSD-3-Clause with a trademark clause)",
+      "url": "https://github.com/NREL/OpenStudio-HPXML/blob/master/LICENSE.md",
+      "verbatim": [
+        "OpenStudio® HPXML, Copyright (c) 2008-2026, Alliance for Energy Innovation, LLC, and other contributors. All rights reserved.",
+        "Redistribution and use in source and binary forms, with or without modification, are permitted provided that the following conditions are met:",
+        "(1) Redistributions of source code must retain the above copyright notice, this list of conditions and the following disclaimer.",
+        "(2) Redistributions in binary form must reproduce the above copyright notice, this list of conditions and the following disclaimer in the documentation and/or other materials provided with the distribution.",
+        "(3) Neither the name of the copyright holder nor the names of any contributors may be used to endorse or promote products derived from this software without specific prior written permission from the respective party.",
+        "(4) Other than as required in clauses (1) and (2), distributions in any form of modifications or other derivative works may not use the \"OpenStudio\" trademark, \"OS\", \"os\", or any other confusingly similar designation without specific prior written permission from Alliance for Energy Innovation, LLC."
+      ],
+      "gpl_compatibility": "Permissive BSD terms are GPL-3.0-or-later compatible. Clause (4) declines trademark rights only, which GPL-3.0 section 7(e) allows as an additional term. This repository takes published numeric ratios, not code, and does not name its derivative 'OpenStudio'."
+    },
+    "constants": {
+      "comment": "Addendum 82 variable-speed ratios as named in OpenStudio-HPXML (Q = capacity, P = input power; full = rated/nominal, max = boost, min = minimum speed); lockout_f is this catalogue's existing compressor cutoff (-25 C, legacy ECM hs09), unchanged.",
+      "qr47full": 0.908,
+      "qr47min": 0.272,
+      "qr17full": 0.817,
+      "qr17min": 0.341,
+      "qr5full": 0.988,
+      "qr5min": 0.321,
+      "qmslopeLCTmax": -0.025,
+      "qmslopeLCTmin": -0.024,
+      "eirr47full": 0.939,
+      "eirr47min": 0.73,
+      "eirm17full": 1.351,
+      "eirr17full": 0.902,
+      "eirr17min": 0.798,
+      "eirm5max": 1.164,
+      "eirr5full": 1.0,
+      "eirr5min": 0.866,
+      "eirmslopeLCTmax": 0.012,
+      "eirmslopeLCTmin": 0.012,
+      "lockout_f": -13.0
+    },
+    "cross_check": "OpenStudio-HPXML's other route to COP at 47 F, bilinear interpolation of Addendum 82's HSPF2 table at the median HSPF2 9.0 and Q17/Q47 0.8268, gives 3.18; the COP-at-5 F chain used here gives 3.45. The 8% gap is a disclosed uncertainty of the 47 F point; the 5 F point is the measured median.",
+    "simplifications": [
+      "EPA ratings are NET of the indoor fan (AHRI 210/240). They are used as the EnergyPlus GROSS rated COP without a fan correction, which understates the coil's efficiency slightly and is conservative for the COP-at-5 F test.",
+      "The top speed is the rated (nominal) speed, not Addendum 82's 'max' boost speed: ENERGY STAR's 47 F denominator is the speed the controls run at 47 F, and NEEP v4.0 excludes 'time-limited \"boost\" modes'. qr5full = 0.988 and eirr5full = 1.0 make full and max speed indistinguishable at 5 F, which is where the EPA anchor is measured.",
+      "Each speed's rated air flow is proportional to its capacity (one flow per watt, the SDK reference unit's; the EnergyPlus and OpenStudio-HPXML convention). Equal flows at every speed, which a constant-volume DOAS fan would justify, were tried first and EnergyPlus refused them at sizing: 'Speed 1 Rated Air Flow Rate must be less than or equal to Speed 2 Rated Air Flow Rate. Instead, 0.99 > 0.99' (a Fatal, from rounding). CONSEQUENCE: on the constant-volume DOAS loop the lower speeds run at more than their rated flow, so EnergyPlus applies the speed's (SDK default) air-flow-fraction modifiers above 1.",
+      "One quadratic per speed cannot pass through four points. Fitted minus derived (scripts/derive_ccashp_heating.py --table), top speed: capacity +0.045 at 17 F and +0.015 at -13 F, COP -0.20 at 17 F and -0.03 at -13 F; minimum speed: capacity -0.058 at 17 F (Addendum 82 has minimum capacity RISING from 47 F to 17 F, which no quadratic through the 5 F point follows). 47 F and 5 F are exact for every speed."
+    ]
+  },
+  "not_used": {
+    "neep_product_list": "NEEP's ccASHP Product List was NOT used. Its Terms of Use (https://neep.org/node/1869, 'As of August 2014', read 2026-11-30) grant a licence to 'display, copy, print, and download the Content for personal, non-commercial use only', 'provided you do not modify the Content', and state 'You may not use the Content for any other purpose without prior written permission of NEEP.'",
+    "neep_specification_thresholds": {
+      "comment": "Specification CRITERIA (not product data), reported alongside ENERGY STAR by btap.stock.fingerprint, read 2026-11-30 from https://neep.org/sites/default/files/media-files/cold_climate_air_source_heat_pump_specification_-_version_4.0_final.pdf ('EFFECTIVE January 1, 2023').",
+      "compressor": "Compressor must be variable capacity (three or more distinct operating speeds, or continuously variable).",
+      "cop_5f": "COP at 5°F ≥ 1.75 at maximum capacity operation.",
+      "ducted_hspf2": "HSPF2 ≥ 7.7 (9 HSPF equivalent)"
+    }
+  },
+  "result": {
+    "comment": "What the generated coil gives, read the way btap.stock.fingerprint reads it (top speed; COP = rated COP / EIR-f(5 F); capacity ratio = capacity-f(5 F) / capacity-f(47 F)); pinned by tests/modeling/test_ccashp_heating.py.",
+    "energy_star_cold_climate": "met: COP at 5 F 1.98 >= 1.75 and capacity at 5 F 76.4% >= 70%",
+    "neep_ccashp_v4": "met: 3 speeds and COP at 5 F 1.98 >= 1.75 (HSPF2 is not a coil field and is not tested)"
+  }
+}
