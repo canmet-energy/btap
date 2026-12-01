@@ -39,7 +39,14 @@ class TestEveryRowIsPlaced(unittest.TestCase):
     #: Values only a CONFIGURED build produces, with the override that does.
     #: NECB System 4 is the System 3 row built with `sys_abbr: sys_4` (D-113),
     #: so no row carries lineage 4 and the reference's merged config does.
-    OVERRIDE_ONLY = {("necb_lineage", "4"): ("psz-gas-hwbb-gasboiler", {"sys_abbr": "sys_4"})}
+    #: A ground-source CHILLED-water plant exists only as the `chw-gshp` plant
+    #: template (D-117): no shipped row builds one, a caller selects it with
+    #: `chw_plant=`. Its override is the template's OWN config, read from
+    #: plants.json, so this proof cannot drift from what selection applies.
+    OVERRIDE_ONLY = {
+        ("necb_lineage", "4"): ("psz-gas-hwbb-gasboiler", {"sys_abbr": "sys_4"}),
+        ("chw_plant", "gshp"): ("mau-fc4-gas-gasboiler-scrollchiller", "chw-gshp"),
+    }
 
     def test_every_vocabulary_value_is_used(self):
         """A value no row can produce is a dead filter an engineer would tick
@@ -55,12 +62,20 @@ class TestEveryRowIsPlaced(unittest.TestCase):
                                       and (key, v) not in self.OVERRIDE_ONLY])
 
     def test_an_override_only_value_is_really_override_only(self):
-        from btap.modeling.hvac import catalog
+        from btap.modeling.hvac import catalog, plants
+
+        def has(facets, key, value):
+            got = facets[key]
+            return value in got if key in taxonomy.MULTI else got == value
+
         for (key, value), (row_id, override) in self.OVERRIDE_ONLY.items():
+            if isinstance(override, str):          # a plants.json template id
+                override = plants.plants()[override]["config"]
             with self.subTest(facet=key, value=value):
-                self.assertFalse([r["id"] for r in ROWS if taxonomy.facets(r)[key] == value])
+                self.assertFalse([r["id"] for r in ROWS if has(taxonomy.facets(r), key, value)])
                 merged = {**catalog.resolve(row_id), **override}
-                self.assertEqual(value, taxonomy.facets(merged)[key])
+                self.assertTrue(has(taxonomy.facets(merged), key, value),
+                                taxonomy.facets(merged)[key])
 
 
 class TestNames(unittest.TestCase):

@@ -151,7 +151,7 @@ def _pipes(model, loop):
 
 def hot_water(model, backup_fuel, reuse=True, exclude=(), controls=None):
     """A low-temperature hot-water loop led by a ground-source water-to-water
-    heat pump, with ONE backup boiler on a parallel branch.
+    heat pump, with ONE backup boiler in SERIES downstream of it.
 
     Dispatch is the air-to-water plants' (`plant_loops`), NOT campus's: the
     boiler sits in SERIES downstream of the heat pump, on its own outlet
