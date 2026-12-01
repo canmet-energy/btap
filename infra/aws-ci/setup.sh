@@ -102,7 +102,7 @@ rejects every queued job with HTTP 400 ("a project label matching pattern
 codebuild-<projectName>-<runId>-<runAttempt> is required"). Paid for once.
 
 The workflow already reads that variable; unset, it falls back to
-ubuntu-latest. Setting it moves python, verify, parity and parity-scenarios
+ubuntu-latest. Setting it moves python, verify, verify-sweeps, parity and parity-scenarios
 onto CodeBuild (${COMPUTE}) — and deleting the variable reverts instantly.
 
 The container jobs run in ghcr.io/canmet-energy/btap-ci (infra/ci-image), not in

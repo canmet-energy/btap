@@ -229,6 +229,56 @@ jobs:
       # (--cov-fail-under=84, above) sits below the 2026-09-14 local baseline
       # of 85.3%; the baseline and its history are in
       # docs/necb_rule_verification.md. Raise the floor as coverage rises.
+      - name: Coverage summary
+        if: always()
+        run: |
+          if [ ! -f .coverage ]; then
+            echo "no coverage data (the suite did not run)" >> "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+          {
+            echo "### Line coverage of \`btap\`: $(/opt/btap-ci/venv/bin/coverage report --format=total)%"
+            echo
+            echo "<details><summary>Per module (lowest first)</summary>"
+            echo
+            /opt/btap-ci/venv/bin/coverage report --format=markdown --sort=cover --skip-empty
+            echo
+            echo "</details>"
+          } >> "$GITHUB_STEP_SUMMARY"
+      - name: Upload the coverage report
+        if: always()
+        uses: actions/upload-artifact@v6
+        with:
+          name: coverage-btap
+          path: |
+            htmlcov/
+            coverage.xml
+          retention-days: 14
+          if-no-files-found: warn
+
+  # The two committed SIZING verdicts, re-derived (#304). They were the last
+  # two steps of `verify` and ran AFTER its 10-minute suite, one at a time:
+  # 6.5 of verify's 18 minutes on the 36-vCPU runner. As their own job they
+  # run beside the suite, and a red suite no longer skips them (the steps had
+  # no `if: always()`). Each sweep stays one-at-a-time inside: that is the
+  # scripts' own rule (a 32 GB devcontainer VM), and splitting the JOBS is
+  # what buys the time without changing either script.
+  verify-sweeps:
+    if: github.event_name != 'pull_request'
+    runs-on: ${{ vars.CI_RUNNER != '' && format('codebuild-{0}-{1}-{2}', vars.CI_RUNNER, github.run_id, github.run_attempt) || 'ubuntu-latest' }}
+    permissions:
+      contents: read
+      packages: read
+    # The tag is content-addressed; test_ci_image_pin.py keeps it current.
+    container:
+      image: ghcr.io/canmet-energy/btap-ci:3.11.0-79dcf13420a0
+      credentials:
+        username: ${{ github.actor }}
+        password: ${{ secrets.GITHUB_TOKEN }}
+    steps:
+      - uses: actions/checkout@v5
+      - name: Trust the workspace (container UID != workspace owner)
+        run: git config --global --add safe.directory "$GITHUB_WORKSPACE"
       # THE 102-SYSTEM ENERGYPLUS SWEEP, which is what makes the committed
       # verdict a gate rather than a dated snapshot. Sol's `234`: a
       # catalogue row edited under its own name left every status test
@@ -260,37 +310,12 @@ jobs:
       # SHIPPED samples carried a design-UA Severe. Serial, 22 models at
       # ~12 s each, about four and a half minutes (D-107).
       - name: The authored-sample sizing sweep, re-run and diffed
+        if: always()
         run: |
           PYTHONPATH="$PWD/src:/usr/local/openstudio-3.11.0/Python" \
             BTAP_ENERGYPLUS=/usr/local/openstudio-3.11.0/EnergyPlus/energyplus \
             /opt/btap-ci/venv/bin/python \
             scripts/simulate_all_samples.py --check
-      - name: Coverage summary
-        if: always()
-        run: |
-          if [ ! -f .coverage ]; then
-            echo "no coverage data (the suite did not run)" >> "$GITHUB_STEP_SUMMARY"
-            exit 0
-          fi
-          {
-            echo "### Line coverage of \`btap\`: $(/opt/btap-ci/venv/bin/coverage report --format=total)%"
-            echo
-            echo "<details><summary>Per module (lowest first)</summary>"
-            echo
-            /opt/btap-ci/venv/bin/coverage report --format=markdown --sort=cover --skip-empty
-            echo
-            echo "</details>"
-          } >> "$GITHUB_STEP_SUMMARY"
-      - name: Upload the coverage report
-        if: always()
-        uses: actions/upload-artifact@v6
-        with:
-          name: coverage-btap
-          path: |
-            htmlcov/
-            coverage.xml
-          retention-days: 14
-          if-no-files-found: warn
 
   # The legacy-parity gates, against the PINNED oracle revision.
   #
@@ -437,7 +462,7 @@ jobs:
   # triggers no test.yml run at all (paths-ignore), so this job reports
   # nothing; the path-unfiltered decisions workflow is a separate gate.
   main-red:
-    needs: [lint, python, verify]
+    needs: [lint, python, verify, verify-sweeps]
     # !cancelled() rather than always(): always() still schedules this on a
     # CANCELLED run, so a supersede that cancels python/verify after lint has
     # already failed would report a commit that is no longer the tip. The
@@ -470,6 +495,7 @@ jobs:
           LINT: ${{ needs.lint.result }}
           PYTHON: ${{ needs.python.result }}
           VERIFY: ${{ needs.verify.result }}
+          SWEEPS: ${{ needs.verify-sweeps.result }}
         run: |
           set -euo pipefail
           label='main-red'
@@ -478,14 +504,15 @@ jobs:
           existing=$(gh issue list --state open --label "$label" \
                        --json number --jq '.[0].number // empty')
 
-          if [ "$LINT" = success ] && [ "$PYTHON" = success ] && [ "$VERIFY" = success ]; then
+          if [ "$LINT" = success ] && [ "$PYTHON" = success ] && [ "$VERIFY" = success ] \
+             && [ "$SWEEPS" = success ]; then
             [ -n "$existing" ] || exit 0
             gh issue comment "$existing" --body "Recovered: \`${SHA}\` is green — ${RUN_URL}"
             gh issue close "$existing"
             exit 0
           fi
 
-          case "${LINT}${PYTHON}${VERIFY}" in
+          case "${LINT}${PYTHON}${VERIFY}${SWEEPS}" in
             *failure*) ;;
             # Neither green nor failed (a skipped or part-cancelled run): say
             # nothing rather than guess.
@@ -497,10 +524,10 @@ jobs:
 
           - commit: ${SHA}
           - run: ${RUN_URL}
-          - lint: ${LINT} · python: ${PYTHON} · verify: ${VERIFY}
+          - lint: ${LINT} · python: ${PYTHON} · verify: ${VERIFY} · verify-sweeps: ${SWEEPS}
 
           **Check which lane failed first.** A main-only failure usually
-          means a lane that PRs skip: \`verify\`, \`parity\` and
+          means a lane that PRs skip: \`verify\`, \`verify-sweeps\`, \`parity\` and
           \`parity-scenarios\` are dispatch-only, so a PR-green change can
           still move them. Identify the job and its lane before assuming a
           cause.

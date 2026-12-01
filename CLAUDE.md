@@ -593,7 +593,7 @@ boundary; post-R6 freezes do not recreate cross-language evidence.
 
 ## CI
 
-`.github/workflows/test.yml` has six jobs, and
+`.github/workflows/test.yml` has seven jobs, and
 `.github/workflows/decisions.yml` is a separate PATH-UNFILTERED gate beside it:
 
 - **`lint`**: stdlib-oriented Python checks, coverage pointers/doc drift, and
@@ -604,10 +604,12 @@ boundary; post-R6 freezes do not recreate cross-language evidence.
   sizing-lane frozen scenarios, in one parallel pytest run. It measures line
   coverage of `btap` (summary on the job page, HTML/XML artifact) and fails
   below `--cov-fail-under=84`; the baseline is in
-  `docs/necb_rule_verification.md`. It also re-runs the HVAC catalogue
-  sizing sweep SERIALLY and diffs it against the committed verdict, so a
-  system that stops sizing cleanly fails the job instead of shipping as a
-  sample.
+  `docs/necb_rule_verification.md`.
+- **`verify-sweeps`**: re-runs the HVAC catalogue sizing sweep and the
+  authored-sample sizing sweep, each SERIALLY, and diffs them against the
+  committed verdicts, so a system that stops sizing cleanly fails instead of
+  shipping as a sample. It is a separate job so both run beside `verify`'s
+  suite rather than after it, and a red suite no longer skips them (#304).
 - **`parity`**: dispatch-only live-oracle checks and the whole-building
   archetype gate. It is also where oracle goldens are exported.
 - **`parity-scenarios`**: dispatch-only annual frozen scenarios, beside `parity`.
@@ -619,7 +621,7 @@ boundary; post-R6 freezes do not recreate cross-language evidence.
   recovery: D-103 retired the ancestry gate, so a stale pointer is not among
   the ways `main` can go red.
 
-`verify`, `parity` and `parity-scenarios` run in the CI image
+`verify`, `verify-sweeps`, `parity` and `parity-scenarios` run in the CI image
 `ghcr.io/canmet-energy/btap-ci` (`infra/ci-image/Dockerfile`: the OpenStudio
 3.11.0 image plus the test dependencies). Its tag is content-addressed and
 `tests/test_ci_image_pin.py` fails until `test.yml` names the tag of the
@@ -627,7 +629,7 @@ current Dockerfile. With the repository variable `CI_RUNNER=necb-ci`, every job
 but `lint` runs on a 36-vCPU CodeBuild runner (`infra/aws-ci/README.md`);
 deleting the variable falls back to `ubuntu-latest`.
 
-`.github/workflows/decisions.yml` is a SEPARATE workflow, not a seventh job,
+`.github/workflows/decisions.yml` is a SEPARATE workflow, not an eighth job,
 and carries **no `paths` or `paths-ignore`** deliberately. The property it
 enforces is exactly: **path-unfiltered and reachable on pushes to main/develop, pull requests, merge groups and manual dispatch**. It is not
 "unskippable" — `[skip ci]` or `[ci skip]` in a head commit message skips it,
