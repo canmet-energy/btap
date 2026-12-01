@@ -57,7 +57,9 @@ on ambient state.
 ## Traps
 
 - **Local or HBIX: choose by CONCURRENCY, not habit** (#304, measured
-  2026-12-01). A sizing run here takes ~1.2 s, an annual run minutes. A
+  2026-12-01). Locally, EnergyPlus on an already-translated five-zone
+  sizing IDF took 1.19 s wall; a whole catalogue row (build, translate, size)
+  ~2.4 s (the 124-row `--check` in 300 s); an annual run takes minutes. A
   remote run adds the service's upload, queue and fetch latency to EACH run,
   so remote pays only for a CONCURRENT batch:
   - the plant-pair sweep's 2,177 runs took ~8 min of simulation on AWS
