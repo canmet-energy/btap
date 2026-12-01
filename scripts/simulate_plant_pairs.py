@@ -76,6 +76,7 @@ import sys
 import tempfile
 import time
 import traceback
+from concurrent.futures import ThreadPoolExecutor, as_completed
 
 REPO_ROOT = pathlib.Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(REPO_ROOT / "src"))
@@ -391,22 +392,72 @@ def build_phase(state, pairs, jobs):
             pool.join()
 
 
-def upload_phase(state, remote):
+#: Concurrent HTTP transfers for the upload and result phases. Transfers are
+#: network waits, not CPU or memory, so a thread pool is the right tool; the
+#: measured serial cost was ~0.5 s per upload and ~1.2 s per result, about
+#: 65 of a 76-minute remote sweep (#304, 2026-12-01). Workers only do I/O;
+#: the MAIN thread alone mutates and saves the state, so resume is unchanged.
+DEFAULT_TRANSFERS = 16
+MAX_TRANSFERS = 32
+#: Save the state every this many completed transfers (and at the end) rather
+#: than after every one: a full rewrite per item is O(n^2) bytes on a 2k sweep.
+SAVE_EVERY = 50
+
+
+def _pooled(state, todo, work, apply, transfers, label):
+    """Run `work(pid, entry)` for each (pid, entry) on a bounded thread pool and
+    apply each result on the MAIN thread with `apply(pid, entry, result)`, so
+    only this thread ever mutates or saves `state`. Returns the [(pid, error)]
+    whose work raised. Saves and reports every SAVE_EVERY and at the end."""
+    failures = []
+    done = 0
+    with ThreadPoolExecutor(max_workers=transfers) as pool:
+        futures = {pool.submit(work, pid, entry): (pid, entry) for pid, entry in todo}
+        for future in as_completed(futures):
+            pid, entry = futures[future]
+            try:
+                result = future.result()
+            except Exception as error:                        # noqa: BLE001
+                failures.append((pid, error))
+            else:
+                apply(pid, entry, result)
+            done += 1
+            if done % SAVE_EVERY == 0 or done == len(todo):
+                state.save()
+                print(f"  {label} {done}/{len(todo)}", flush=True)
+    state.save()
+    return failures
+
+
+def upload_phase(state, remote, transfers=DEFAULT_TRANSFERS):
     if not state.data.get("weather_s3_key"):
         state.data["weather_s3_key"] = remote._upload_weather(SWEEP.EPW)
         state.save()
     todo = [(pid, e) for pid, e in state.pairs.items()
             if e.get("idf") and not e.get("model_id")]
-    if todo:
-        print(f"uploading {len(todo)} model(s)", flush=True)
-    for index, (pid, entry) in enumerate(todo, 1):
-        payload = pathlib.Path(entry["idf"]).read_bytes()
-        entry["model_id"] = remote._upload(payload, "in.idf")
-        if not entry["model_id"]:
-            sys.exit(f"upload of {pid} returned no model_id")
-        state.save()
-        if index % 50 == 0 or index == len(todo):
-            print(f"  uploaded {index}/{len(todo)}", flush=True)
+    if not todo:
+        return
+    print(f"uploading {len(todo)} model(s), {transfers} at a time", flush=True)
+
+    def work(_pid, entry):
+        return remote._upload(pathlib.Path(entry["idf"]).read_bytes(), "in.idf")
+
+    empty = []
+
+    def apply(pid, entry, model_id):
+        if model_id:
+            entry["model_id"] = model_id
+        else:
+            empty.append(pid)
+
+    failures = _pooled(state, todo, work, apply, transfers, "uploaded")
+    if failures or empty:
+        # Uploaded entries are already saved, so a re-run resumes with only
+        # these; nothing is submitted until every upload has a model id.
+        detail = [f"{pid}: {type(e).__name__}: {e}"[:200] for pid, e in failures[:3]]
+        detail += [f"{pid}: no model_id" for pid in empty[:3]]
+        sys.exit(f"{len(failures) + len(empty)} upload(s) failed; re-run to "
+                 f"resume. e.g. {detail}")
 
 
 def _item(state, entry, remote):
@@ -458,8 +509,10 @@ def _children(status):
     return out
 
 
-def poll_phase(state, client, interval):
-    """Wait for every submitted bulk to finish; record each child's job id."""
+def poll_phase(state, client, interval, fetch=None):
+    """Wait for every submitted bulk to finish; record each child's job id.
+    `fetch()`, when given, runs after every tick, so finished results stream in
+    while later bulks are still running instead of waiting for the last one."""
     by_model = {e["model_id"]: e for e in state.pairs.values()
                 if e.get("model_id")}
     while True:
@@ -510,6 +563,8 @@ def poll_phase(state, client, interval):
                   + (f", {len(errors)} dispatch error(s)" if errors else ""),
                   flush=True)
         state.save()
+        if fetch is not None:
+            fetch()
         if pending == 0:
             return
         time.sleep(interval)
@@ -541,33 +596,41 @@ def classify(err):
     return verdict
 
 
-def results_phase(state, remote, keep_err=None):
+def results_phase(state, remote, keep_err=None, transfers=DEFAULT_TRANSFERS):
+    """Fetch and classify every finished job that has no verdict yet. Safe to
+    call repeatedly (poll_phase calls it each tick, so results stream in while
+    later bulks still run); a read that fails is reported and left for the
+    next call or a re-run."""
     from btap.simulation import backends
 
     todo = [(pid, e) for pid, e in state.pairs.items()
             if e.get("job_id") and "verdict" not in e
             and e.get("remote_status") in TERMINAL]
-    if todo:
-        print(f"fetching {len(todo)} result(s)", flush=True)
-    for index, (pid, entry) in enumerate(todo, 1):
+    if not todo:
+        return
+    print(f"fetching {len(todo)} result(s), {transfers} at a time", flush=True)
+
+    def work(_pid, entry):
         job = entry["job_id"]
-        try:
-            res = remote._with_retry("results", lambda job=job: remote._transport.get_json(
-                f"{remote._endpoint}/simulations/{job}/results"))
-            files, _ = backends._result_files(res)
-        except Exception as error:                            # noqa: BLE001
-            print(f"  {pid}: results read failed ({type(error).__name__})",
-                  flush=True)
-            continue
+        res = remote._with_retry("results", lambda: remote._transport.get_json(
+            f"{remote._endpoint}/simulations/{job}/results"))
+        files, _ = backends._result_files(res)
         url = files.get("eplusout.err")
         if url is None:
+            return files, None
+        return files, remote._with_retry(
+            "results-err", lambda: remote._transport.get_bytes(url)).decode(
+                "utf-8", "replace")
+
+    def apply(pid, entry, result):
+        files, err = result
+        if err is None:
             entry["verdict"] = {
                 "status": "remote_error",
                 "detail": (f"service status {entry.get('remote_status')!r}; "
                            "no eplusout.err among "
                            f"{sorted(files)[:8]}")[:300]}
         else:
-            err = remote._transport.get_bytes(url).decode("utf-8", "replace")
             entry["verdict"] = classify(err)
             if keep_err:
                 target = pathlib.Path(keep_err)
@@ -578,9 +641,10 @@ def results_phase(state, remote, keep_err=None):
         idf = entry.get("idf")
         if idf and pathlib.Path(idf).is_file():
             pathlib.Path(idf).unlink()
-        state.save()
-        if index % 50 == 0 or index == len(todo):
-            print(f"  fetched {index}/{len(todo)}", flush=True)
+
+    for pid, error in _pooled(state, todo, work, apply, transfers, "fetched"):
+        print(f"  {pid}: results read failed ({type(error).__name__})",
+              flush=True)
 
 
 # ---- verdict ----------------------------------------------------------------
@@ -719,6 +783,9 @@ def main():
                          "without writing it")
     ap.add_argument("--jobs", type=int, default=2,
                     help="local build workers (at most 4: a shared host)")
+    ap.add_argument("--transfers", type=int, default=DEFAULT_TRANSFERS,
+                    help="concurrent HTTP uploads/result fetches (network I/O "
+                         f"only; 1 = the old serial behaviour, at most {MAX_TRANSFERS})")
     ap.add_argument("--batch", type=int, default=250,
                     help=f"items per bulk submission (at most {MAX_BATCH})")
     ap.add_argument("--poll", type=int, default=60,
@@ -759,6 +826,8 @@ def main():
         _load_env_file(args.env_file)
     if not 1 <= args.jobs <= 4:
         sys.exit("--jobs must be between 1 and 4 on this shared host")
+    if not 1 <= args.transfers <= MAX_TRANSFERS:
+        sys.exit(f"--transfers must be between 1 and {MAX_TRANSFERS}")
     if not 1 <= args.batch <= MAX_BATCH:
         sys.exit(f"--batch must be between 1 and {MAX_BATCH}")
     state_path = pathlib.Path(args.state).resolve()
@@ -797,10 +866,12 @@ def main():
     state = State(state_path, input_digests(), fresh=args.fresh)
     started = time.time()
     build_phase(state, pairs, args.jobs)
-    upload_phase(state, remote)
+    upload_phase(state, remote, args.transfers)
     submit_phase(state, remote, client, args.batch)
-    poll_phase(state, client, args.poll)
-    results_phase(state, remote, keep_err=args.keep_err)
+    fetch = lambda: results_phase(state, remote, keep_err=args.keep_err,  # noqa: E731
+                                  transfers=args.transfers)
+    poll_phase(state, client, args.poll, fetch=fetch)
+    fetch()
     print(f"remote phases done in {time.time() - started:.0f}s", flush=True)
 
     rows = verdict_rows(state, pairs)
