@@ -124,7 +124,7 @@ class TestPerformanceProfileRouting(unittest.TestCase):
     def test_profile_reaches_every_multispeed_stage(self):
         model, zones = self._model_and_zones()
         modeling.build_system(
-            model, ASHP, zones, config={'staged_coils': 2},
+            model, ASHP, zones, config={'staged_coils': True},
             performance_profile=DX_PROFILE)
 
         expected_cooling = (

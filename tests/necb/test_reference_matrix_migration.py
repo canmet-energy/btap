@@ -18,7 +18,8 @@ against the hashes recorded when they were retired — and then run unchanged.
 Later decisions may change a golden VALUE (D-115: `energy_type` on the unheated
 rows). Each such edit is recorded in `golden_readjudications.json` and reversed
 here before the proofs run, so they still reproduce their recorded bytes and
-any unrecorded change still fails them.
+any unrecorded change still fails them. A later edit to a row's documentation
+`comment` is recorded the same way, in `catalogue_comment_edits.json`.
 """
 
 from __future__ import annotations
@@ -34,6 +35,8 @@ MAPPING = MIGRATION["mapping"]
 RETIREMENTS = json.loads((FIXTURES / "system_retirements.json").read_text(encoding="utf-8"))
 READJUDICATIONS = json.loads(
     (FIXTURES / "golden_readjudications.json").read_text(encoding="utf-8"))["edits"]
+COMMENT_EDITS = json.loads(
+    (FIXTURES / "catalogue_comment_edits.json").read_text(encoding="utf-8"))["edits"]
 #: Rows added AFTER the rename and the retirement; neither proof's "before"
 #: file contained them.
 ADDED = {a["id"] for a in json.loads(
@@ -60,6 +63,11 @@ def catalogue_before_retirement():
     data = {k: v for k, v in data.items() if k not in ("alias_config", "alias_config_comment")}
     rows = [dict(r) for r in data["systems"] if r["id"] not in ADDED]
     by_id = {r["id"]: r for r in rows}
+    for edit in reversed(COMMENT_EDITS):
+        row = by_id[edit["id"]]
+        if edit["field"] != "comment" or row.get("comment") != edit["to"]:
+            raise AssertionError(f"{edit['id']}: unrecorded or non-comment edit {edit}")
+        row["comment"] = edit["from"]
     for item in RETIREMENTS["retired"]:
         old = item["row"]
         added = [old["id"], old["legacy_name"], *old["aliases"]]
