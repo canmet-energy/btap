@@ -19,6 +19,32 @@ from unittest import mock
 from tests.necb.support import load_raw_fixture, needs_sdk
 from tests.support import needs_tbd
 
+ROOF_TARGET = 0.156
+
+
+def _roof_set(model):
+    """``(area-weighted U-factor, lowest U-factor)`` over EVERY outdoor roof,
+    films included (NECB 1.4.1.2 overall transmittance; `surface.uFactor()`).
+
+    TBD's "all roof constructions" uprate sizes the SHARED construction so the
+    roof SET meets the effective target. Per-surface derated copies of the
+    perimeter roofs stay above it and the uprated core roof sits below. The
+    first version of these tests checked ONE roof (``next(...)`` over
+    `getSurfaces()`) by its film-less conductance. That roof was the uprated
+    core roof only because of the fixture's object order: a cloned fixture
+    (#304 step 2) iterates differently and put a perimeter roof first, at
+    0.1717, while the set's effective U was unchanged at 0.1560. The check is
+    now order-free and in the target's own terms."""
+    from btap._compat import opt
+    roofs = [s for s in model.getSurfaces()
+             if s.outsideBoundaryCondition() == 'Outdoors'
+             and s.surfaceType() == 'RoofCeiling']
+    assert roofs, 'no outdoor roofs'
+    factors = [(s.netArea(), opt(s.uFactor())) for s in roofs]
+    assert all(u is not None for _, u in factors), 'a roof has no U-factor'
+    area = sum(a for a, _ in factors)
+    return sum(a * u for a, u in factors) / area, min(u for _, u in factors)
+
 HDD = 3890
 
 
@@ -135,18 +161,14 @@ class TestThermalBridgingEngine(unittest.TestCase):
         self.assertGreater(decision['inputs']['surfaces_derated'], 0)
         self.assertRegex(decision['article'], 'Σψ')
 
-        # ROOFS: uprating succeeds — the derated effective U lands at/below
-        # the target
-        roof = next(s for s in model.getSurfaces()
-                    if s.outsideBoundaryCondition() == 'Outdoors'
-                    and s.surfaceType() == 'RoofCeiling')
-        conductance = (roof.construction().get().to_Construction().get()
-                       .thermalConductance())
-        self.assertTrue(conductance.is_initialized())
-        roof_u = conductance.get()
-        self.assertLessEqual(roof_u, 0.156 + 1e-3,
-                             f'derated roof U ({round(roof_u, 4)}) meets the '
-                             'effective target 0.156')
+        # ROOFS: uprating succeeds -- the roof SET's effective U lands at/below
+        # the target, and the shared construction was uprated below it
+        set_u, lowest = _roof_set(model)
+        self.assertLessEqual(set_u, ROOF_TARGET + 1e-3,
+                             f'the derated roof set U ({round(set_u, 4)}) meets the '
+                             f'effective target {ROOF_TARGET}')
+        self.assertLess(lowest, ROOF_TARGET - 0.01,
+                        'no roof construction was uprated below the target')
 
         # WALLS: this fixture's tiny walls have edge losses alone above the
         # target — physically infeasible — and TBD's refusal must be LOUD
@@ -179,17 +201,15 @@ class TestThermalBridgingEngine(unittest.TestCase):
                             and e['level'] == 'decision'
                             for e in audit.entries),
                         'the TBD pass ran inside the reference sequence')
-        roof = next(s for s in model.getSurfaces()
-                    if s.outsideBoundaryCondition() == 'Outdoors'
-                    and s.surfaceType() == 'RoofCeiling')
-        conductance = (roof.construction().get().to_Construction().get()
-                       .thermalConductance())
-        self.assertTrue(conductance.is_initialized())
+        set_u, lowest = _roof_set(model)
         self.assertLessEqual(
-            conductance.get(), 0.156 + 1e-3,
-            'the FINAL reference roof (after the lightweight rebuild) must '
-            'still meet the effective target — nothing downstream may erase '
-            'the uprate')
+            set_u, ROOF_TARGET + 1e-3,
+            f'the FINAL reference roof set (after the lightweight rebuild) must '
+            f'still meet the effective target, got {round(set_u, 4)}')
+        self.assertLess(
+            lowest, ROOF_TARGET - 0.01,
+            'nothing downstream may erase the uprate: no roof is uprated below '
+            'the target after the rebuild')
 
     def test_invalid_psi_set_aborts_through_the_real_engine(self):
         # Review finding (2026-08-28), reproduced BEFORE the fix: TBD

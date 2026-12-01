@@ -94,10 +94,30 @@ def _hard_fail(cls_or_fn, message):
     return failing
 
 
-def load_fixture():
+#: Loaded seed models, ONE per process and file state (#304 step 2). Loading
+#: the five-zone fixture costs ~2.4 s and building a catalogue row on it
+#: ~0.07 s, so the catalogue-wide tests spent ~97% of their time re-reading
+#: the same file; `Model.clone(True)` of a loaded copy costs ~0.008 s. The
+#: master is NEVER handed out: every caller gets its own clone, so one test's
+#: edits cannot reach another's (#296/#297 are why that matters). Keyed by
+#: path, size and mtime, so an edited file is re-read.
+_LOADED = {}
 
+
+def load_cached(path):
+    """A fresh, private copy of the model at ``path``, read from disk once per
+    process (see `_LOADED`)."""
     from btap._sdk import load_model
-    return load_model(FIXTURE_OSM)
+    stat = Path(path).stat()
+    key = (str(path), stat.st_size, stat.st_mtime_ns)
+    master = _LOADED.get(key)
+    if master is None:
+        master = _LOADED[key] = load_model(path)
+    return master.clone(True).to_Model()
+
+
+def load_fixture():
+    return load_cached(FIXTURE_OSM)
 
 
 def tbd_available() -> bool:

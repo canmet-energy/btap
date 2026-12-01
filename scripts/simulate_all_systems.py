@@ -297,6 +297,27 @@ def _read_err(run_dir):
     return ""
 
 
+
+#: The fixture loaded through the VersionTranslator ONCE per process (#304
+#: step 2): a load costs ~2.4 s against ~0.07 s for a build, and every row
+#: and every plant pair (simulate_plant_pairs reuses this) used to reload it.
+#: Callers get `clone(True)` of the master, never the master itself.
+_FIXTURE_MASTER = {}
+
+
+def fixture_model():
+    """A private copy of the VersionTranslator-loaded fixture, or None if it
+    does not load."""
+    import openstudio
+    stat = FIXTURE.stat()
+    key = (str(FIXTURE), stat.st_size, stat.st_mtime_ns)
+    if key not in _FIXTURE_MASTER:
+        loaded = openstudio.osversion.VersionTranslator().loadModel(
+            openstudio.toPath(str(FIXTURE)))
+        _FIXTURE_MASTER[key] = loaded.get() if loaded.is_initialized() else None
+    master = _FIXTURE_MASTER[key]
+    return None if master is None else master.clone(True).to_Model()
+
 def simulate_one(row, keep_dir=None, annual=False):
     """Build one system and run sizing, plus annual when requested.
 
@@ -306,7 +327,6 @@ def simulate_one(row, keep_dir=None, annual=False):
     BUILT and one that built and then failed in EnergyPlus — different
     defects, in different code.
     """
-    import openstudio
 
     import btap.modeling as modeling
     import btap.simulation as simulation
@@ -316,13 +336,11 @@ def simulate_one(row, keep_dir=None, annual=False):
     work = pathlib.Path(keep_dir) if keep_dir else pathlib.Path(
         tempfile.mkdtemp(prefix="sweep-"))
     try:
-        loaded = openstudio.osversion.VersionTranslator().loadModel(
-            openstudio.toPath(str(FIXTURE)))
-        if not loaded.is_initialized():
+        model = fixture_model()
+        if model is None:
             verdict.update(status="fixture_error",
                            detail=f"{FIXTURE.name} did not load")
             return verdict
-        model = loaded.get()
         zones = sorted(model.getThermalZones(),
                        key=lambda z: z.nameString())
         try:
