@@ -334,7 +334,8 @@
       "electric": {
         "name": "mau-fc4-gas-chw-gasboiler-scrollchiller",
         "config": {
-          "boiler_fuel": "Electricity"
+          "boiler_fuel": "Electricity",
+          "mau_heating_coil_type": "Electric"
         }
       }
     },
@@ -378,7 +379,8 @@
       "electric": {
         "name": "mau-fc2-gas-chw-gasboiler-scrollchiller",
         "config": {
-          "boiler_fuel": "Electricity"
+          "boiler_fuel": "Electricity",
+          "mau_heating_coil_type": "Electric"
         }
       }
     },
