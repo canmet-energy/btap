@@ -1258,7 +1258,8 @@ class TestSAMECatalOGUEDifferentCONFIGKeepsItsFuel(unittest.TestCase):
                          'these two records')
         self.assertEqual('gas', gas['energy_type'])
         self.assertEqual('electric', electric['energy_type'])
-        self.assertEqual({'boiler_fuel': 'Electricity'}, electric['config'],
+        self.assertEqual({'boiler_fuel': 'Electricity',
+                          'mau_heating_coil_type': 'Electric'}, electric['config'],
                          'the config is what separates them, so the record '
                          'must carry it')
         self.assertIsNone(gas['config'])
@@ -1277,14 +1278,93 @@ class TestSAMECatalOGUEDifferentCONFIGKeepsItsFuel(unittest.TestCase):
                   and 'built with' in e['action']]
         self.assertTrue(stated)
         for entry in stated:
-            self.assertEqual({'boiler_fuel': 'Electricity'}, entry['inputs']['config'])
-            self.assertIn('elecboiler', entry['inputs']['configured_as'])
+            self.assertEqual({'boiler_fuel': 'Electricity',
+                              'mau_heating_coil_type': 'Electric'},
+                             entry['inputs']['config'])
+            self.assertEqual('mau-fc4-elec-chw-elecboiler-scrollchiller',
+                             entry['inputs']['configured_as'])
             self.assertIn('electric boiler', entry['action'])
-            self.assertNotIn('gasboiler', entry['inputs']['configured_as'])
+            self.assertIn('AHU (electric heat', entry['action'])
         selected = [e for e in audit.entries if e['action'] == 'reference system selected']
         electric = [e for e in selected if e['inputs']['energy_type'] == 'electric']
         self.assertEqual(len(electric), len(stated),
                          'one statement per electric System 2 selection, none for gas')
+
+
+class TestTheElectricFanCoilReferenceBurnsNOGAS(unittest.TestCase):
+    """D-118 (#240 point 3): Systems 2 and 5 reuse the gas-boiler fan-coil
+    row, whose make-up air coil is gas, and the electric variant overrode only
+    the boiler fuel. An all-electric proposed got an electric boiler AND a gas
+    make-up air coil. 8.4.x.9.(4) gives the whole reference heating system
+    the proposed's energy type, and the pinned gem's Electricity fuel set
+    builds that coil electric.
+    """
+
+    ELECTRIC = 'vav-elec-elecbb-scrollchiller'
+    GAS = 'vav-hw-hwbb-gasboiler-scrollchiller'
+
+    def build(self, proposed, *, space_type, code, refrigerated=False):
+        from btap import modeling
+
+        from .hvac_helpers import load_fixture, sorted_zones
+
+        model = load_fixture()
+        zones = sorted_zones(model)
+        for st in model.getSpaceTypes():
+            if st.spaces():
+                st.setStandardsSpaceType(space_type)
+        modeling.build_system(model, proposed, zones)
+        building = {'storeys': 2}
+        if refrigerated:
+            # Heated refrigerated storage -> System 5 with modelled heating (D-39).
+            building['refrigerated_zones'] = [z.nameString() for z in zones]
+        audit = AuditLog()
+        result = hvac.reference_hvac(model, code=code, building=building, audit=audit)
+        return result.model, audit
+
+    @staticmethod
+    def mau_heating_coils(model):
+        return sorted(c.iddObjectType().valueName()
+                      for loop in model.getAirLoopHVACs()
+                      for c in loop.supplyComponents()
+                      if 'Coil_Heating' in c.iddObjectType().valueName())
+
+    def test_an_electric_proposed_gets_no_gas_coil_in_system_2_or_5(self):
+        for code in EDITIONS:
+            for system, space_type, refrigerated in (
+                    (2, 'Museum archive', False),
+                    (5, 'Warehouse storage', True)):
+                with self.subTest(code=code, system=system):
+                    model, audit = self.build(self.ELECTRIC, space_type=space_type,
+                                              code=code, refrigerated=refrigerated)
+                    selected = [e['value'] for e in audit.entries
+                                if e['action'] == 'reference system selected']
+                    self.assertTrue(selected)
+                    self.assertTrue(all(v.startswith(f'System {system} ')
+                                        for v in selected), selected)
+                    self.assertEqual(
+                        ['Electricity'],
+                        sorted({b.fuelType() for b in model.getBoilerHotWaters()}))
+                    self.assertEqual([], [c.nameString() for c in model.getCoilHeatingGass()],
+                                     'no gas anywhere in an electric reference')
+                    self.assertEqual(['OS_Coil_Heating_Electric'],
+                                     self.mau_heating_coils(model))
+                    cited = [e for e in audit.entries if e.get('ruling') == 'D-118']
+                    self.assertEqual(len(selected), len(cited),
+                                     'stated once per block that gets the coil')
+                    prefix = '8.4.4' if code == 'necb2020' else '8.4.5'
+                    self.assertEqual({f'{prefix}.9.(4); Table {prefix}.7.-B'},
+                                     {e['article'] for e in cited})
+
+    def test_a_gas_proposed_keeps_its_gas_make_up_air_coil(self):
+        for code in EDITIONS:
+            with self.subTest(code=code):
+                model, audit = self.build(self.GAS, space_type='Museum archive', code=code)
+                self.assertEqual(
+                    ['NaturalGas'],
+                    sorted({b.fuelType() for b in model.getBoilerHotWaters()}))
+                self.assertEqual(['OS_Coil_Heating_Gas'], self.mau_heating_coils(model))
+                self.assertFalse([e for e in audit.entries if e.get('ruling') == 'D-118'])
 
 
 class TestAnOMITTEDBackupOnlyNeedsItsFuelPresent(unittest.TestCase):
