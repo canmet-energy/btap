@@ -26,12 +26,17 @@ What makes it safe:
 It limits how MANY jobs run, not their memory or disk use, and it does not
 reach other containers unless they share the directory. Waiting is not
 first-come-first-served, and it counts towards a caller's own timeout.
+
+Every bad setting raises ``ValueError``, which the CLI reports as a usage
+error. It must NOT be ``RuntimeError``: the pipeline reads that, around the
+proposed's sizing run, as a defect in the user's model.
 """
 
 from __future__ import annotations
 
 import contextlib
 import os
+import stat
 import time
 from pathlib import Path
 
@@ -56,7 +61,24 @@ def limit(pool):
 
 def directory():
     override = os.environ.get(DIRECTORY_VARIABLE, "").strip()
-    return Path(override) if override else Path(f"/tmp/btap-slots-{os.getuid()}")
+    if not override:
+        return Path(f"/tmp/btap-slots-{os.getuid()}")
+    if not os.path.isabs(override):
+        raise ValueError(f"{DIRECTORY_VARIABLE}={override!r}: use an absolute path; a "
+                         "relative one is a different directory for every caller")
+    return Path(override)
+
+
+def _prepare(where):
+    """Create the lock directory, refusing one another user controls."""
+    try:
+        where.mkdir(mode=0o700, parents=True, exist_ok=True)
+        info = os.lstat(where)
+    except OSError as error:
+        raise ValueError(f"cannot use the lock directory {where}: {error}") from error
+    if not stat.S_ISDIR(info.st_mode) or info.st_uid != os.getuid():
+        raise ValueError(f"the lock directory {where} must be a real directory that "
+                         f"you own; set {DIRECTORY_VARIABLE} to another one")
 
 
 @contextlib.contextmanager
@@ -74,11 +96,11 @@ def slot(pool, label="", on_wait=None):
     try:
         import fcntl
     except ImportError:
-        raise RuntimeError(f"{VARIABLES[pool]} needs file locks (flock), which this "
-                           "platform does not have; unset it") from None
+        raise ValueError(f"{VARIABLES[pool]} needs file locks (flock), which this "
+                         "platform does not have; unset it") from None
 
     where = directory()
-    where.mkdir(mode=0o700, parents=True, exist_ok=True)
+    _prepare(where)
     held = None
     waited = False
     try:

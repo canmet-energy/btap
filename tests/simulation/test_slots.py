@@ -14,6 +14,7 @@ import sys
 import tempfile
 import textwrap
 import time
+import types
 import unittest
 from pathlib import Path
 from unittest import mock
@@ -37,7 +38,7 @@ class SlotCase(unittest.TestCase):
     def setUp(self):
         tmp = tempfile.TemporaryDirectory(prefix="slots-")
         self.addCleanup(tmp.cleanup)
-        self.tmp = Path(tmp.name)
+        self.tmp = Path(tmp.name).resolve()       # /proc reports resolved paths
         self.locks = self.tmp / "locks"
 
     def env(self, **extra):
@@ -110,6 +111,32 @@ class TestTheSlots(SlotCase):
                         self.assertRaisesRegex(ValueError, variable):
                     with slots.slot(pool):
                         pass
+
+    def test_a_bad_lock_directory_is_refused(self):
+        real, link, file = self.tmp / "real", self.tmp / "link", self.tmp / "file"
+        real.mkdir()
+        link.symlink_to(real)
+        file.touch()
+        for bad in ("relative/dir", link, file):
+            with self.subTest(directory=str(bad)), \
+                    self.patched(BTAP_ENGINE_SLOTS="1", BTAP_SLOT_DIR=str(bad)), \
+                    self.assertRaisesRegex(ValueError, "directory"):
+                with slots.slot(slots.ENGINE):
+                    pass
+        with self.patched(BTAP_ENGINE_SLOTS="1", BTAP_SLOT_DIR=str(real)), \
+                mock.patch.object(os, "getuid", return_value=os.getuid() + 1), \
+                self.assertRaisesRegex(ValueError, "you own"):
+            with slots.slot(slots.ENGINE):
+                pass
+
+    def test_no_flock_is_a_usage_error_not_a_model_defect(self):
+        """Windows with the variable set. The pipeline reports a RuntimeError
+        around the proposed's sizing run as a defect in the USER'S MODEL."""
+        with self.patched(BTAP_ENGINE_SLOTS="1"), \
+                mock.patch.dict(sys.modules, {"fcntl": None}), \
+                self.assertRaisesRegex(ValueError, "BTAP_ENGINE_SLOTS.*unset it"):
+            with slots.slot(slots.ENGINE):
+                pass
 
     def test_exactly_N_run_at_once_and_every_job_gets_a_turn(self):
         job = """
@@ -334,6 +361,31 @@ class TestParallelRunsTakeASlot(SlotCase):
         """))
         self.finish(self.pytest("-n", "2", "test_outer.py", cwd=self.tmp))
         self.assertTrue(self.free("suite.0"))
+
+
+class TestWorkersNeverTakeASlot(unittest.TestCase):
+    """Directly, because a real worker also inherits the holder's marker,
+    which hides a missing check."""
+
+    def test_only_a_parallel_controller_qualifies(self):
+        spec = importlib.util.spec_from_file_location(
+            "slots_root_conftest", REPO_ROOT / "conftest.py")
+        conftest = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(conftest)
+        parallel = {"dist": "load", "tx": ["popen"], "collectonly": False}
+
+        def config(worker=False, **changes):
+            found = types.SimpleNamespace(option=types.SimpleNamespace(**{**parallel, **changes}))
+            if worker:
+                found.workerinput = {}
+            return found
+
+        qualifies = conftest._is_parallel_controller
+        self.assertTrue(qualifies(config()))
+        self.assertFalse(qualifies(config(worker=True)))
+        self.assertFalse(qualifies(config(dist="no")))
+        self.assertFalse(qualifies(config(tx=[])))
+        self.assertFalse(qualifies(config(collectonly=True)))
 
 
 class TestWhereTheLimitsAreSet(unittest.TestCase):

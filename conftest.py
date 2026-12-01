@@ -10,6 +10,9 @@ has resolved ``-n`` and before it starts a worker. Workers must never take
 one, or a run could wait on itself. Nor may a run started BY a slot holder
 (``scripts/mutate.py`` nests pytest), so the holder marks its environment and
 its children use its slot.
+
+Known gaps: ``--noconftest`` and ``--confcutdir tests`` skip this file, and a
+SIGKILLed controller frees its slot while its workers are still shutting down.
 """
 
 import os

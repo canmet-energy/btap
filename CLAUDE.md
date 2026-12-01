@@ -671,17 +671,21 @@ safe to parallelise). CI's 36-vCPU runner is where those lanes run with
 devcontainer sets `BTAP_SUITE_SLOTS=3` (parallel pytest runs, taken by the
 root `conftest.py`) and `BTAP_ENGINE_SLOTS=4` (local EnergyPlus, taken by
 `Local.execute`). Extra jobs wait for a slot. A container created before #314
-does not have the variables, and a worktree without
-`src/btap/simulation/slots.py` ignores them, so CHECK BOTH before relying on
-the limits:
+does not have the variables, and code from before #314 ignores them. CHECK
+BOTH, with the interpreter and `PYTHONPATH` your job will use. From a
+worktree, a script without its own `PYTHONPATH` imports the MAIN checkout's
+btap, so seeing the file on disk proves nothing:
 
 ```bash
-echo "suite=$BTAP_SUITE_SLOTS engine=$BTAP_ENGINE_SLOTS"; ls src/btap/simulation/slots.py
+echo "suite=$BTAP_SUITE_SLOTS engine=$BTAP_ENGINE_SLOTS"; ls conftest.py
+python -c "import btap.simulation.slots as s; print(s.__file__)"   # YOUR tree?
 head /tmp/btap-slots-*/*    # each slot's LATEST holder; it may have finished
+free -g                     # jobs started from older worktrees are NOT limited
 ```
 
-If anything is missing, the one-job-at-a-time rule applies. With both on, use
-`-n 4` while other agents are working. The limits count jobs: they do not cap
+If anything is missing, the one-job-at-a-time rule applies. It also applies
+while an unlimited job is running, such as one from an older worktree. With
+both on, use `-n 4` while other agents are working. The limits count jobs: they do not cap
 memory or disk use, reach other containers, or cover the legacy Ruby tools
 (parity, oracle and archetype generation). Waiting counts towards a caller's
 timeout, so a timeout while other jobs run may just be a wait. New code that

@@ -13,11 +13,15 @@ This rule is mandatory, and it matters most when tool calls run without
 approval. Three concurrent test suites plus two EnergyPlus runs were going
 when the 32 GB WSL2 VM went down on 2026-09-08 (recorded as out of memory).
 
-**The one exception: the job limits (#314).** They are on only if
-`echo "$BTAP_SUITE_SLOTS $BTAP_ENGINE_SLOTS"` prints two numbers AND your
-worktree has `src/btap/simulation/slots.py`. Then extra parallel pytest runs
-and local EnergyPlus runs wait for a slot by themselves, so rules 1, 2 and 4
-do not apply to those two kinds of job. Use `-n 4` while other agents are
+**The one exception: the job limits (#314).** They are on for YOUR job only if
+`echo "$BTAP_SUITE_SLOTS $BTAP_ENGINE_SLOTS"` prints two numbers, your tree
+has the root `conftest.py`, AND
+`python -c "import btap.simulation.slots as s; print(s.__file__)"`, run with
+the interpreter and `PYTHONPATH` your job will use, prints a path in your own
+tree. Then your parallel pytest runs and local EnergyPlus runs wait for a slot
+by themselves, so rules 1, 2 and 4 do not apply to those two kinds of job
+UNLESS an unlimited job is running. Jobs from older worktrees are unlimited,
+so still look with `ps` and `free -g` first. Use `-n 4` while other agents are
 working. Freezes and parity/oracle runs stay one at a time, and everything
 else below still applies. If a run says it is waiting for a slot, let it wait:
 do not kill it, unset the variables or raise the limits. See `CLAUDE.md`,
