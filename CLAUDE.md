@@ -621,7 +621,7 @@ boundary; post-R6 freezes do not recreate cross-language evidence.
   recovery: D-103 retired the ancestry gate, so a stale pointer is not among
   the ways `main` can go red.
 
-`verify`, `parity` and `parity-scenarios` run in the CI image
+`verify`, `verify-sweeps`, `parity` and `parity-scenarios` run in the CI image
 `ghcr.io/canmet-energy/btap-ci` (`infra/ci-image/Dockerfile`: the OpenStudio
 3.11.0 image plus the test dependencies). Its tag is content-addressed and
 `tests/test_ci_image_pin.py` fails until `test.yml` names the tag of the

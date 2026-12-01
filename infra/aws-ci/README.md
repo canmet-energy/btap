@@ -1,6 +1,6 @@
 # CI on AWS (CodeBuild-hosted Actions runners)
 
-The `python`, `verify`, `parity` and `parity-scenarios` jobs in
+The `python`, `verify`, `verify-sweeps`, `parity` and `parity-scenarios` jobs in
 `.github/workflows/test.yml` run on a CodeBuild-hosted Actions runner when the
 repository variable `CI_RUNNER` names the CodeBuild project, and on
 `ubuntu-latest` when it is unset. The workflow does not move, only its compute
@@ -67,6 +67,7 @@ webhook.)
 | lint | every push and PR | GitHub-hosted | bare |
 | python | every push and PR | CodeBuild XLARGE | bare (installs the wheel) |
 | verify | main/develop push, dispatch | CodeBuild XLARGE | CI image |
+| verify-sweeps | main/develop push, dispatch | CodeBuild XLARGE | CI image |
 | parity | dispatch | CodeBuild XLARGE | CI image |
 | parity-scenarios | dispatch | CodeBuild XLARGE | CI image |
 

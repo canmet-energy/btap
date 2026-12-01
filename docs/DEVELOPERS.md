@@ -637,7 +637,7 @@ gate moves that failure from invisible to visible; someone still has to look.
 `parity` and `parity-scenarios` are `workflow_dispatch` only; no schedule is
 declared. Run them whenever the oracle pin changes.
 
-`verify`, `parity` and `parity-scenarios` run in the CI image
+`verify`, `verify-sweeps`, `parity` and `parity-scenarios` run in the CI image
 `ghcr.io/canmet-energy/btap-ci`, built from `infra/ci-image/Dockerfile` by the
 `ci-image` workflow under a content-addressed tag; `test_ci_image_pin.py` keeps
 `test.yml` on the current one. With the repository variable
