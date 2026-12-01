@@ -241,6 +241,13 @@ def _apply_envelope(model, envelope, applied, skipped, audit):
             continue
         _warn_if_lossy({'value': u, 'from': field.get('from', {})},
                        f'{key} U-value', audit)
+        # #226: the optics travel with the U. The primitive otherwise PRESERVES
+        # the target's SHGC and visible transmittance, so different target
+        # glazing kept its own while the recipe reported the source's. An
+        # optic the writer could not read is absent, and the target's own is
+        # kept and LISTED rather than defaulted.
+        shgc = field.get('shgc')
+        vt = field.get('visible_transmittance')
         count = 0
         for sub in sorted_by_name(model.getSubSurfaces()):
             if sub.subSurfaceType() != sub_type:
@@ -255,11 +262,21 @@ def _apply_envelope(model, envelope, applied, skipped, audit):
                 continue
             # A fenestration U IS the overall U, so it goes through as given.
             replacement = constructions.fenestration_at_conductance(
-                model, existing, u)
+                model, existing, u, shgc=shgc, visible_transmittance=vt)
             sub.setConstruction(replacement)
             count += 1
         if count:
-            applied.append(f'{key}: U {u} on {count} sub-surface(s)')
+            optics = ''.join(
+                f' {label} {value}' for label, value in
+                (('SHGC', shgc), ('VT', vt)) if value is not None)
+            applied.append(f'{key}: U {u}{optics} on {count} sub-surface(s)')
+            missing = [label for label, value in
+                       (('shgc', shgc), ('visible_transmittance', vt))
+                       if value is None]
+            if missing:
+                skipped.append(
+                    f"{key}: {' and '.join(missing)} not in the recipe — "
+                    f"the target's own kept on {count} sub-surface(s)")
     del openstudio
 
 
@@ -269,6 +286,75 @@ def _apply_controls(model, controls, applied, skipped, audit):
     _apply_hvac_controls(model, controls, applied, skipped, audit)
 
 
+def _step_schedule(model, name, steps):
+    """A daily ScheduleRuleset holding ``steps`` — (hour, value) pairs, each
+    "the value UNTIL this hour" — exactly, reused by name.
+
+    The name encodes the steps, so one profile applied to forty zones is one
+    schedule and two profiles are never confused; nothing is written into the
+    schedule after it is returned, which is what makes reuse by name safe.
+    """
+    import openstudio
+
+    pairs = [(float(h), float(v)) for h, v in steps]
+    label = ' '.join(f'{h:g}h={v:g}' for h, v in pairs)
+    full = f'{name} {label}'
+    existing = next((s for s in model.getScheduleRulesets()
+                     if s.nameString() == full), None)
+    if existing is not None:
+        return existing
+    schedule = openstudio.model.ScheduleRuleset(model)
+    schedule.setName(full)
+    day = schedule.defaultDaySchedule()
+    day.setName(f'{full} Default')
+    for hour, value in pairs:
+        whole = int(hour)
+        minutes = int(round((hour - whole) * 60))
+        day.addValue(openstudio.Time(0, whole, minutes, 0), value)
+    return schedule
+
+
+def _profile_steps(profile):
+    """The steps a setpoint profile describes, or (None, why).
+
+    The verbatim ``steps`` win: they are what the source schedule held. A
+    hand-authored occupied/setback pair is turned into steps from BOTH ends of
+    its occupied window (#226) — a window assumed to start at midnight added
+    seven occupied hours to a 07:00-18:00 profile — and a window with
+    ``from > until`` wraps midnight. A pair without its start hour is a
+    recipe written before #226 and its start is unrecoverable, so it is not
+    applied rather than guessed.
+    """
+    if profile.get('steps'):
+        steps = [(float(h), float(v)) for h, v in profile['steps']]
+        hours = [h for h, _v in steps]
+        if hours != sorted(set(hours)) or hours[0] <= 0 or hours[-1] != 24.0:
+            return None, (f"steps {profile['steps']!r} are not strictly "
+                          'increasing hours ending at 24')
+        return steps, None
+    if 'occupied_c' not in profile or 'setback_c' not in profile:
+        return None, 'profile has neither steps, a constant nor an occupied/setback pair'
+    start = profile.get('occupied_from_hour')
+    end = profile.get('occupied_until_hour')
+    if start is None or end is None:
+        return None, ('the occupied/setback pair does not record both ends of the '
+                      'occupied window (a recipe written before #226 records only '
+                      'its end), so when it starts is unknown; re-write the recipe')
+    occupied, setback = profile['occupied_c'], profile['setback_c']
+    start, end = float(start), float(end)
+    if start == end or not (0 <= start <= 24 and 0 <= end <= 24):
+        return None, f'occupied window {start:g}-{end:g} h is not a window'
+    if start < end:
+        steps = [(start, setback)] if start > 0 else []
+        steps.append((end, occupied))
+        if end < 24:
+            steps.append((24.0, setback))
+        return steps, None
+    steps = [(end, occupied), (start, setback)] if end > 0 else [(start, setback)]
+    steps.append((24.0, occupied))
+    return steps, None
+
+
 def _apply_thermostats(model, controls, applied, skipped, audit):
     """Thermostats, applied BEFORE HVAC (#237).
 
@@ -276,28 +362,82 @@ def _apply_thermostats(model, controls, applied, skipped, audit):
     down, and the builder REFUSES zones without a dual-setpoint thermostat. So
     with thermostats applied after HVAC, a recipe applied to a fresh target had
     its HVAC refused for lack of the thermostats it was about to receive.
+
+    Only the zones the recipe says carried the setpoint receive it (#226).
+    `set_zone_thermostat` CREATES a thermostat where there is none, so writing
+    model-wide equipped every plenum and storage zone that floats in the
+    source — and partial thermostat coverage is deliberately only a warning at
+    the preflight gate, because such zones legitimately float. A target zone
+    the recipe does not name receives the setpoint only when the source gave
+    it to EVERY zone.
     """
     thermostats = controls.get('thermostats', {})
-    for which, kwarg in (('heating', 'heating'), ('cooling', 'cooling')):
+    floating = set(thermostats.get('zones_without_thermostat') or [])
+    zones = sorted_by_name(model.getThermalZones())
+    for which in ('heating', 'cooling'):
         profile = thermostats.get(f'{which}_setpoint')
         if not profile:
             continue
         if 'constant_c' in profile:
             value = profile['constant_c']
-        elif 'occupied_c' in profile and 'setback_c' in profile:
-            value = Thermostats.setback_schedule(
-                model, f'Recipe {which.title()} Setback',
-                occupied_c=profile['occupied_c'],
-                setback_c=profile['setback_c'],
-                occupied_from_hour=0,
-                occupied_to_hour=int(profile.get('occupied_until_hour') or 24))
         else:
-            skipped.append(f'{which} setpoint: profile has neither a constant '
-                           'nor an occupied/setback pair')
+            steps, why = _profile_steps(profile)
+            if steps is None:
+                skipped.append(f'{which} setpoint: {why}')
+                continue
+            value = _step_schedule(model, f'Recipe {which.title()} Setpoint',
+                                   steps)
+        origin = thermostats.get(f'{which}_setpoint_from') or {}
+        if origin.get('spread_warning') and audit is not None:
+            audit.warn('recipe',
+                       f'{which} setpoint is applied from one profile that the '
+                       f"recipe itself flags as lossy: {origin['spread_warning']}",
+                       target=f'controls.thermostats.{which}_setpoint')
+        names = origin.get('zone_names')
+        if names is None:
+            count = Thermostats.set_thermostats_in_model(
+                model, audit=audit, **{which: value})
+            applied.append(f'{which} setpoint on {count} zone(s)')
+            if audit is not None and count:
+                audit.warn('recipe',
+                           f'this recipe does not record which zones carry the '
+                           f'{which} setpoint — a pre-#226 shape — so it is '
+                           'applied to EVERY zone, including any that float '
+                           'in the source; re-write the recipe',
+                           target=f'controls.thermostats.{which}_setpoint',
+                           inputs={'zones': count})
             continue
-        count = Thermostats.set_thermostats_in_model(
-            model, audit=audit, **{kwarg: value})
-        applied.append(f'{which} setpoint on {count} zone(s)')
+        named = set(names)
+        everywhere = bool(origin.get('all_zones'))
+        chosen, left_floating, unknown = [], [], []
+        for zone in zones:
+            name = zone.nameString()
+            if name in named or (everywhere and name not in floating):
+                chosen.append(zone)
+            elif name in floating:
+                left_floating.append(name)
+            else:
+                unknown.append(name)
+        for zone in chosen:
+            Thermostats.set_zone_thermostat(zone, audit=audit, **{which: value})
+        if chosen:
+            applied.append(f'{which} setpoint on {len(chosen)} zone(s)')
+        if left_floating:
+            skipped.append(
+                f'{which} setpoint: not applied to {len(left_floating)} zone(s) '
+                f'that have no thermostat in the source '
+                f'({", ".join(left_floating[:3])}…)')
+        if unknown:
+            skipped.append(
+                f'{which} setpoint: not applied to {len(unknown)} zone(s) the '
+                'recipe does not name — the source did not carry it on every '
+                'zone, so whether these are conditioned is unknown '
+                f'({", ".join(unknown[:3])}…)')
+        absent = sorted(named - {z.nameString() for z in zones})
+        if absent:
+            skipped.append(
+                f'{which} setpoint: {len(absent)} zone(s) named in the recipe '
+                f'are absent from this geometry ({", ".join(absent[:3])}…)')
 
 
 def _apply_hvac_controls(model, controls, applied, skipped, audit):

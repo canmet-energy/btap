@@ -39,38 +39,79 @@ def _schedule_steps(schedule):
             for t, v in zip(day.times(), day.values())]
 
 
-def _setpoint_profile(steps):
+def _occupied_window(steps, occupied):
+    """(from_hour, until_hour) of the occupied block, or None.
+
+    Steps are "value UNTIL this hour", so step ``i`` covers
+    ``[steps[i-1].hour, steps[i].hour)`` from midnight. The occupied block may
+    WRAP midnight — a daytime heating setback leaves the occupied value at
+    both ends of the day — and is then recorded with ``from > until``. Two
+    separate occupied blocks inside one day have no single window: None.
+    """
+    spans, start = [], 0.0
+    for hour, value in steps:
+        if value == occupied:
+            if spans and spans[-1][1] == start:
+                spans[-1] = (spans[-1][0], hour)
+            else:
+                spans.append((start, hour))
+        start = hour
+    if len(spans) == 1:
+        return spans[0]
+    if (len(spans) == 2 and spans[0][0] == 0.0
+            and spans[1][1] == _DAY_END_HOURS):
+        return spans[1][0], spans[0][1]
+    return None
+
+
+def _setpoint_profile(steps, which):
     """A setback profile from a step list: the two values and the hours.
 
     A setback is a step between two values at two hours of the day, so the
     recipe records the OCCUPIED and SETBACK values and the occupied window
-    rather than the raw step list. A profile with one step has no setback and
-    says so; one with more than three steps is reported verbatim, because
-    collapsing it would be a guess about which value is "the" setpoint.
+    rather than only the raw step list. A profile with one step has no
+    setback and says so; one with more than three steps is reported verbatim,
+    because collapsing it would be a guess about which value is "the"
+    setpoint.
+
+    WHICH value is occupied depends on the setpoint (#226): a heating setback
+    LOWERS the setpoint and a cooling setup RAISES it, so occupied is the
+    higher heating value and the LOWER cooling one. Calling the maximum
+    "occupied" for both mislabelled every cooling setup. Both ends of the
+    window are recorded, because a window read as running from midnight
+    added seven occupied hours to a 07:00-18:00 profile. The verbatim
+    ``steps`` travel too, and are what the reader rebuilds from.
     """
     if not steps:
         return None
     values = [v for _h, v in steps]
     if len(steps) == 1:
         return {'constant_c': values[0], 'has_setback': False}
+    verbatim = [[h, v] for h, v in steps]
     if len(steps) > 3:
-        return {'steps': steps, 'has_setback': True,
+        return {'steps': verbatim, 'has_setback': True,
                 'note': 'more than three steps — reported verbatim rather '
                         'than collapsed to an occupied/setback pair'}
-    occupied, setback = max(values), min(values)
-    # "Value until this hour", so the occupied block is the step whose value
-    # is the occupied one.
-    window = [h for h, v in steps if v == occupied]
+    if which == 'cooling':
+        occupied, setback = min(values), max(values)
+    else:
+        occupied, setback = max(values), min(values)
+    window = _occupied_window(steps, occupied)
     return {'occupied_c': occupied, 'setback_c': setback,
             'has_setback': True,
-            'occupied_until_hour': window[0] if window else None}
+            'occupied_from_hour': window[0] if window else None,
+            'occupied_until_hour': window[1] if window else None,
+            'steps': verbatim}
 
 
 def _thermostats(model):
     heating, cooling, unreadable = [], [], []
-    for zone in sorted_by_name(model.getThermalZones()):
+    without_thermostat = []
+    zones = sorted_by_name(model.getThermalZones())
+    for zone in zones:
         thermostat = opt(zone.thermostatSetpointDualSetpoint())
         if thermostat is None:
+            without_thermostat.append(zone.nameString())
             continue
         for schedule_opt, bucket, label in (
                 (thermostat.heatingSetpointTemperatureSchedule(), heating,
@@ -88,25 +129,35 @@ def _thermostats(model):
                      'why': 'not a ScheduleRuleset, so its daily profile is '
                             'not readable without approximating it'})
                 continue
-            bucket.append((schedule.nameString(), tuple(steps)))
+            bucket.append((zone.nameString(), schedule.nameString(),
+                           tuple(steps)))
 
     out = {}
     for label, bucket in (('heating', heating), ('cooling', cooling)):
         if not bucket:
             continue
-        distinct = sorted({steps for _n, steps in bucket})
-        profile = _setpoint_profile(list(distinct[0])) if distinct else None
+        distinct = sorted({steps for _z, _n, steps in bucket})
+        profile = (_setpoint_profile(list(distinct[0]), label)
+                   if distinct else None)
         out[f'{label}_setpoint'] = profile
         out[f'{label}_setpoint_from'] = {
             'zones': len(bucket),
+            # WHICH zones carry it (#226): the reader applies the setpoint to
+            # these, not to every zone, because a thermostat on one zone does
+            # not license one on a plenum that floats in the source.
+            'zone_names': [z for z, _n, _s in bucket],
+            'all_zones': len(bucket) == len(zones),
             'distinct_profiles': len(distinct),
-            'schedules': sorted({n for n, _s in bucket})[:5],
+            'schedules': sorted({n for _z, n, _s in bucket})[:5],
         }
         if len(distinct) > 1:
             out[f'{label}_setpoint_from']['spread_warning'] = (
                 f'{len(distinct)} distinct {label} profiles across '
                 f'{len(bucket)} zones — the first is reported and one profile '
                 'cannot stand for the set')
+    if heating or cooling or unreadable:
+        # Recorded, not omitted: a zone that floats is a measurement.
+        out['zones_without_thermostat'] = without_thermostat
     if unreadable:
         out['unreadable'] = unreadable
     return out
