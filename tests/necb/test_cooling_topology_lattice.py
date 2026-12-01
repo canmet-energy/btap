@@ -94,7 +94,8 @@ TOPOLOGY_CONFIGS = (
 #: `ventilation: False`; `vrf` carries `zone_ventilation: True`; `psz` carries
 #: `per_zone: True`; `fan_coils` reads `mau` with a default of True and has no
 #: catalogue row for it; `ashp_baseboard` reads `vent_type` as a binary
-#: against `'doas'`.
+#: against `'doas'`, and its other declared value is `'mixed'` (#320 refuses
+#: any third value, so this once-accepted `'mau'` no longer builds).
 FAMILY_CONFIGS = (
     ("furnace", "cooling added to a heating-only furnace", {"cooling": True}),
     ("furnace", "ventilation removed", {"ventilation": False}),
@@ -104,7 +105,7 @@ FAMILY_CONFIGS = (
      {"per_zone": False}),
     ("fan_coils", "no makeup-air unit", {"mau": False}),
     ("ecm_ashp_baseboard", "ventilation that is not a DOAS",
-     {"vent_type": "mau"}),
+     {"vent_type": "mixed"}),
 )
 
 

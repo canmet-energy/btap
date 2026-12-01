@@ -1,0 +1,12 @@
+{
+ "comment": "Documentation-only edits to the 'comment' field of a catalogue row that existed before the D-112 rename and D-113 retirement. tests/necb/test_reference_matrix_migration.py reverses each one, newest first, before rebuilding the pre-retirement catalogue, so its byte proofs still hold and any UNRECORDED change still fails them. Only 'comment' may be recorded here: a configuration change is not documentation.",
+ "edits": [
+  {
+   "id": "zone-erv",
+   "field": "comment",
+   "issue": "#228 item 3",
+   "from": "per-zone energy recovery ventilators - the 'with ERVs' suffix part for composites Carries `erv_profile: plate_erv` since 2026-11-14. Before that it built on the SDK defaults, which pair a plate core with rotary-wheel latent performance (0.76/0.68) and set `frostControlType` to None — no frost protection in a climate reaching -40 C, where every row of the pinned gem sets ExhaustOnly. phylroy raised the cold-climate problem and approved the fix; it changes this row's output, which is why it took the catalogue gates rather than riding along with the refactor that made the device reusable.",
+   "to": "per-zone energy recovery ventilators, built on their own (no composite names this row as a part; a composite takes needs_zone_erv instead). Carries `erv_profile: plate_erv` since 2026-11-14. Before that it built on the SDK defaults, which pair a plate core with rotary-wheel latent performance (0.76/0.68) and set `frostControlType` to None — no frost protection in a climate reaching -40 C, where every row of the pinned gem sets ExhaustOnly. phylroy raised the cold-climate problem and approved the fix; it changes this row's output, which is why it took the catalogue gates rather than riding along with the refactor that made the device reusable."
+  }
+ ]
+}
