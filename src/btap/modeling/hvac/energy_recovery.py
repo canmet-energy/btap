@@ -39,6 +39,38 @@ ERV_BYPASS_CONTROLS = (
     'BypassWhenWithinEconomizerLimits',
     'BypassWhenOAFlowGreaterThanMinimum',
 )
+#: The exchanger's switches, each a boolean.
+ERV_BOOLEAN_FIELDS = (
+    'erv_economizer_lockout', 'erv_supply_air_outlet_temperature_control')
+#: The exchanger's numbers and their (minimum, maximum) bounds, None for open.
+#:
+#: The two frost bounds are physical, not code values (#228 item 4); the
+#: EnergyPlus 25.2 IDD (`HeatExchanger:AirToAir:SensibleAndLatent`) bounds
+#: neither the threshold nor the rate from above.
+#:
+#: - Threshold, at most +5 C. Frost needs a core surface below 0 C, and every
+#:   surface lies between the two stream temperatures, so with the compared
+#:   temperature (outdoor inlet, or exhaust outlet for
+#:   MinimumExhaustTemperature) at or above 0 C no frost can form. 5 K of margin
+#:   above that admits the IDD's own default, 1.7 C; the old +100 C bound let
+#:   frost control run all year.
+#: - Threshold, at least -60 C. The coldest January 1% design temperature in
+#:   NECB Table C-1 (both editions) is -53 C, at Snag YT; a threshold below
+#:   any design condition never engages, which is what frost control 'None'
+#:   says honestly.
+#: - Rate, at most 10 /K. The defrost fraction rises by `rate` per kelvin
+#:   below the threshold and EnergyPlus caps it at 1, so above 10 /K it goes
+#:   from its initial value to 1 within 0.1 K, the resolution EPW weather
+#:   records dry-bulb in: a step, not a rate. The gem's 1.44 /K (a cutoff by
+#:   -23.88 C, D-15) is inside it; whether to keep it is #227's question.
+ERV_NUMBER_BOUNDS = MappingProxyType({
+    'erv_sensible_effectiveness': (0.0, 1.0),
+    'erv_latent_effectiveness': (0.0, 1.0),
+    'erv_frost_threshold_temperature': (-60.0, 5.0),
+    'erv_initial_defrost_time_fraction': (0.0, 1.0),
+    'erv_defrost_time_fraction_increase_rate': (0.0, 10.0),
+    'erv_nominal_electric_power': (0.0, None),
+})
 ENERGY_RECOVERY_SOURCE_FEATURE = 'btap_energy_recovery_source'
 ENERGY_RECOVERY_SOURCE_CATALOG = 'catalog'
 
@@ -168,20 +200,12 @@ def _validate_recovery_fields(config):
     if config.get('erv_bypass_control_type') not in ERV_BYPASS_CONTROLS:
         raise ValueError(
             f"erv_bypass_control_type must be one of {ERV_BYPASS_CONTROLS!r}")
-    for key in (
-            'erv_economizer_lockout',
-            'erv_supply_air_outlet_temperature_control'):
+    for key in ERV_BOOLEAN_FIELDS:
         if not isinstance(config.get(key), bool):
             raise ValueError(f'{key} must be a boolean')
 
-    _number(config, 'erv_sensible_effectiveness', minimum=0.0, maximum=1.0)
-    _number(config, 'erv_latent_effectiveness', minimum=0.0, maximum=1.0)
-    _number(config, 'erv_frost_threshold_temperature',
-            minimum=-100.0, maximum=100.0)
-    _number(config, 'erv_initial_defrost_time_fraction',
-            minimum=0.0, maximum=1.0)
-    _number(config, 'erv_defrost_time_fraction_increase_rate', minimum=0.0)
-    _number(config, 'erv_nominal_electric_power', minimum=0.0)
+    for key, (minimum, maximum) in ERV_NUMBER_BOUNDS.items():
+        _number(config, key, minimum=minimum, maximum=maximum)
 
 
 def _effectiveness_curve(model, name, value):

@@ -139,6 +139,33 @@ class TestTheFlagAloneIsNotARequest(unittest.TestCase):
             _build(_a_row_of('psz'), **dict(ERV,
                                             erv_sensible_effectiveness=1.4))
 
+    def test_an_unphysical_frost_setting_is_refused_before_teardown(self):
+        """#228 item 4: the threshold once passed anywhere in +-100 C and the
+        rate was unbounded. Refused in preflight, the existing system is left
+        exactly as it was."""
+        def inventory(model):
+            return sorted((o.iddObjectType().valueName(), o.nameString())
+                          for o in model.modelObjects())
+        name = _a_row_of('psz')
+        for key, value in (('erv_frost_threshold_temperature', 50.0),
+                           ('erv_frost_threshold_temperature', -80.0),
+                           ('erv_defrost_time_fraction_increase_rate', 100.0)):
+            with self.subTest(key=key, value=value):
+                model = load_fixture()
+                build_system(model, 'bb-elecbb', sorted_zones(model))
+                before = inventory(model)
+                with self.assertRaisesRegex(ValueError, key):
+                    build_system(model, name, sorted_zones(model),
+                                 remove_existing=True,
+                                 config=dict(ERV, **{key: value}))
+                self.assertEqual(before, inventory(model))
+
+    def test_the_energyplus_default_threshold_is_accepted(self):
+        model = _build(_a_row_of('psz'),
+                       **dict(ERV, erv_frost_threshold_temperature=1.7))
+        hx = model.getHeatExchangerAirToAirSensibleAndLatents()[0]
+        self.assertAlmostEqual(1.7, hx.thresholdTemperature())
+
     def test_an_unknown_exchanger_type_is_refused(self):
         with self.assertRaises(ValueError):
             _build(_a_row_of('psz'),

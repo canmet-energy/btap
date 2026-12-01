@@ -26,6 +26,7 @@ import unittest
 
 from btap.modeling import build_system
 from btap.modeling.hvac import catalog
+from btap.stock import identify
 from btap.stock.hvac import hvac_section
 from btap.stock.identify import identify_candidates
 from tests.necb.hvac_helpers import load_fixture, sorted_zones
@@ -39,6 +40,7 @@ from tests.support import needs_sdk
 #   D-113 retired the 8 System 4 twins top-1 21   top-5 52
 #   main before #259 (115 rows)        top-1 35   top-5 71   (floors stale)
 #   #259: 9 rows + their scoring        top-1 50   top-5 80
+#   #220: the air-loop fact             top-1 50   top-5 81
 #
 # The D-113 drop is not a regression. Measured row by row against main: four
 # of the 55 were twins (now retired), no shared row lost its place, and one
@@ -52,14 +54,22 @@ from tests.support import needs_sdk
 # (the four NECB reference heat-pump rooftop units, now credited for their DX
 # heat pump, and two stand-alone PTAC rows, no longer outranked by a
 # make-up-air row their buildings have no loop for).
+# #220, measured row by row against main: no row lost top-1 or top-5, and
+# wshp-gasboiler entered its own top five once the DOAS composites that add a
+# loop it has not got were marked down.
 TOP_1_FLOOR = 50
-TOP_5_FLOOR = 80
+TOP_5_FLOOR = 81
 
 
 def _recover(name):
-    """Build `name`, scrub the names, and report whether it comes back."""
+    """Build `name`, scrub the names, and report whether it comes back.
+
+    :returns: ``(top1, top5, air_loops, tops)``: the number of air loops the
+        row built, and each unresolved group's top candidate.
+    """
     model = load_fixture()
     build_system(model, name, sorted_zones(model))
+    air_loops = len(model.getAirLoopHVACs())
     for i, loop in enumerate(model.getAirLoopHVACs()):
         loop.setName(f'Air System {i + 1}')
     for i, loop in enumerate(model.getPlantLoops()):
@@ -67,6 +77,7 @@ def _recover(name):
 
     groups = hvac_section(model, audit=None)['zone_groups']
     top1 = top5 = True
+    tops = []
     for group in groups:
         if group['resolved']:
             # A resolved group names its system outright; that is the
@@ -76,7 +87,9 @@ def _recover(name):
         systems = [c['system'] for c in identify_candidates(group, limit=5)]
         top1 &= bool(systems) and systems[0] == name
         top5 &= name in systems
-    return top1, top5
+        if systems:
+            tops.append(systems[0])
+    return top1, top5, air_loops, tops
 
 
 @needs_sdk
@@ -86,12 +99,16 @@ class TestSuggesterSelfConsistency(unittest.TestCase):
         cls.top1 = []
         cls.top5 = []
         cls.errors = []
+        cls.air_loops = {}
+        cls.tops = {}
         for row in catalog.rows():
             try:
-                one, five = _recover(row['id'])
+                one, five, loops, tops = _recover(row['id'])
             except Exception as exc:                       # noqa: BLE001
                 cls.errors.append(f"{row['id']}: {type(exc).__name__}")
                 continue
+            cls.air_loops[row['id']] = loops
+            cls.tops[row['id']] = tops
             if one:
                 cls.top1.append(row['id'])
             if five:
@@ -113,6 +130,24 @@ class TestSuggesterSelfConsistency(unittest.TestCase):
             len(self.top5), TOP_5_FLOOR,
             f'top-5 recovery fell to {len(self.top5)} of '
             f'{len(catalog.rows())}; it was {TOP_5_FLOOR}')
+
+    def test_the_air_loop_table_matches_what_each_row_builds(self):
+        """`identify._LOOPLESS_FAMILIES` mirrors the builders; this re-derives
+        it from the air loops every row actually makes, so it cannot drift."""
+        wrong = sorted(
+            name for name, loops in self.air_loops.items()
+            if identify._row_builds_air_loop(catalog.resolve(name)) != (loops > 0))
+        self.assertEqual([], wrong)
+
+    def test_no_loopless_building_is_handed_a_row_that_builds_a_loop(self):
+        """#220, over the whole catalogue: a building with no air loop must
+        not be given one. Before the air-loop fact, `wshp-gasboiler` and
+        `vrf` went to DOAS composites."""
+        invented = sorted(
+            (name, top) for name, loops in self.air_loops.items() if loops == 0
+            for top in self.tops[name]
+            if identify._row_builds_air_loop(catalog.resolve(top)))
+        self.assertEqual([], invented)
 
     def test_the_floors_are_not_stale_by_a_wide_margin(self):
         """If recovery improves a lot, re-pin — a floor far below the truth

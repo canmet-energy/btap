@@ -213,6 +213,12 @@ def _score(row, group):
         implied = _ZONAL_FAMILY.get(unit)
         if implied is None:
             continue
+        if unit == 'ptac' and not _group_has_air_loop(group):
+            # #220: a PTAC implies a PTAC. `mau_ptac` is a PTAC PLUS a
+            # make-up air unit, so the PTAC is evidence for it only where the
+            # group has the loop too; without one the stand-alone PTAC rows
+            # are credited instead (`_score_259`).
+            continue
         if family == implied:
             score += 3.0
             matched.append(f'zonal unit {unit!r} implies family {implied!r}')
@@ -714,6 +720,7 @@ def _score(row, group):
     # express differ by. Each is scored only where the row states the
     # property, except the PTAC test, which is the shape both families claim.
     score += _score_259(row, group, zonal, heat, matched, against)
+    score += _score_air_loop(row, group, matched, against)
 
     # Provenance, as a TIEBREAK and nothing more. Six rows carry
     # `origin: campus` and were curated from the project these archetypes come
@@ -728,10 +735,58 @@ def _score(row, group):
 
 
 def _group_has_air_loop(group):
-    """An air loop serves the group: it has an outdoor-air system or a
-    terminal on a loop. A zonal-only group has neither."""
+    """An air loop serves the group.
+
+    `has_air_loop` states it (#220). Facts without the key — a recipe written
+    before it existed, or hand-written facts — keep the older inference: an
+    outdoor-air system or a terminal on a loop. That inference misses a loop
+    with no outdoor air whose terminal classify does not recognise, which is
+    why the stated fact is preferred."""
+    if 'has_air_loop' in group:
+        return group['has_air_loop'] is True
     return (group.get('system_outdoor_air_method') is not None
             or str(group.get('terminal_type') or 'none') != 'none')
+
+
+#: Catalogue families whose builders make NO air loop: zone equipment and
+#: plant only. A composite builds one when any of its parts does.
+#: Mirrored from the builders and pinned by
+#: `test_suggester_self_consistency.py`, which builds every row and fails if
+#: this disagrees with the air loops the row actually makes.
+_LOOPLESS_FAMILIES = frozenset({'baseboards', 'unit_heaters', 'vrf', 'wshp',
+                                'zone_ervs', 'zone_terminal'})
+
+
+def _row_builds_air_loop(row):
+    """Whether building `row` makes at least one air loop."""
+    if row.get('family') == 'composite' and row.get('parts'):
+        families, _ = _composite_shape(row)
+        return bool(families - _LOOPLESS_FAMILIES - {'composite'})
+    return row.get('family') not in _LOOPLESS_FAMILIES
+
+
+def _score_air_loop(row, group, matched, against):
+    """Score a row's air loop against whether the group HAS one (#220).
+
+    Scored only where the group STATES `has_air_loop`: absent, never
+    defaulted. Asymmetric, as heat recovery is (#214). A row that builds a
+    central loop for a group with none invents an air handler and its fan
+    energy — the PTAC zones of `Office_pre-1960` gained a make-up air unit
+    this way, and a WSHP or VRF building with no loop was handed a DOAS
+    composite. Omitting a loop the group has is a fidelity loss the
+    catalogue may offer no row without, so it is marked down more softly.
+    """
+    if 'has_air_loop' not in group:
+        return 0.0
+    builds = _row_builds_air_loop(row)
+    if builds and group['has_air_loop'] is not True:
+        against.append('this row builds a central AIR LOOP, but the group has '
+                       'none — that invents an air handler and its fan energy')
+        return -4.0
+    if not builds and group['has_air_loop'] is True:
+        against.append('the group has an air loop; this row builds none')
+        return -1.5
+    return 0.0
 
 
 def _score_259(row, group, zonal, heat, matched, against):
@@ -817,7 +872,9 @@ def _score_259(row, group, zonal, heat, matched, against):
             score += 3.0
             matched.append('self-ventilating PTACs and no air loop; this row '
                            'builds stand-alone PTACs')
-        elif row.get('family') == 'mau_ptac':
+        elif row.get('family') == 'mau_ptac' and 'has_air_loop' not in group:
+            # Where the group states `has_air_loop`, `_score_air_loop` marks
+            # down every row that adds a loop, this one included.
             score -= 2.0
             against.append('the group has no air loop; this row adds a make-up '
                            'air unit')

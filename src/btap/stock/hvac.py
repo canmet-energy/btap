@@ -67,6 +67,21 @@ _DESCRIPTIVE = (
 )
 
 
+def _descriptive(group):
+    """The facts an unresolved group is described, and grouped, by.
+
+    `has_air_loop` is DERIVED here from classify's `air_loop` name (#220).
+    The recipe already lists the loops beside `descriptive`, but the
+    identifier reads `descriptive` alone, so it could not see that a group of
+    PTACs had no air loop and handed it a row that builds a make-up air unit.
+    It is part of the signature, so a looped and a loopless group never merge.
+    """
+    facts = {name: group[name] for name in _DESCRIPTIVE if name in group}
+    if 'air_loop' in group:
+        facts['has_air_loop'] = group['air_loop'] is not None
+    return facts
+
+
 def _hashable(value):
     """A value usable as a dict key — the descriptive facts include lists."""
     if isinstance(value, list):
@@ -140,8 +155,8 @@ def hvac_section(model, audit=None):
             key = ('resolved', catalog_name, group.get('family'))
         else:
             key = ('unresolved', tuple(
-                (name, _hashable(group[name]))
-                for name in _DESCRIPTIVE if name in group))
+                (name, _hashable(value))
+                for name, value in _descriptive(group).items()))
         if key not in buckets:
             buckets[key] = {'groups': [], 'first': group, 'record': record}
             order.append(key)
@@ -179,8 +194,7 @@ def hvac_section(model, audit=None):
             by_name += len(members)
         else:
             unresolved += len(members)
-            entry['descriptive'] = {name: first[name]
-                                    for name in _DESCRIPTIVE if name in first}
+            entry['descriptive'] = _descriptive(first)
             entry['evidence'] = first.get('evidence', [])[:6]
             entry['note'] = (
                 'no catalogue system identified — the air loop name does not '

@@ -246,7 +246,8 @@ class TestVAVReheat(unittest.TestCase):
         before = {str(obj.handle()) for obj in model.modelObjects()}
 
         with self.assertRaisesRegex(
-                ValueError, 'erv_sensible_effectiveness must be at most 1.0'):
+                ValueError,
+                r'erv_sensible_effectiveness must be a finite number >= 0.0 and <= 1.0'):
             modeling.build_system(
                 model, ROTARY_ERV, zones, remove_existing=True,
                 config={'erv_sensible_effectiveness': 1.1})

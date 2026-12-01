@@ -343,6 +343,11 @@ def unitary_children(unitary):
     return out
 
 
+#: Every keyword `heating_coil` builds a coil for; anything else raises there.
+HEATING_COIL_TYPES = ('Electric', 'Electricity', 'FuelOilNo2', 'Gas', 'NaturalGas',
+                      'Hot Water', 'HotWater', 'DX')
+
+
 def heating_coil(model, heating_coil_type, schedule, hw_loop=None, *,
                  performance_profile=None):
     """Air-loop heating coil by fuel keyword. Hot-water coils are attached to hw_loop.

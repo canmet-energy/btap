@@ -5,6 +5,9 @@ from __future__ import annotations
 
 import openstudio
 
+#: Every `baseboard_type` `add` accepts; anything else raises there.
+BASEBOARD_TYPES = ('Electric', 'Hot Water', 'HotWater', 'None', None)
+
 
 def add(model, zone, baseboard_type, hw_loop=None):
     """Add a baseboard to a thermal zone.

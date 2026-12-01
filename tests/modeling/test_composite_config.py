@@ -10,6 +10,7 @@ default. The rule is documented in `btap.modeling.hvac.builder` beside
 SDK only; nothing here runs EnergyPlus.
 """
 
+import json
 import re
 import unittest
 from pathlib import Path
@@ -131,6 +132,129 @@ class TestAPlainRowRefusesAKeyItDoesNotRead(unittest.TestCase):
                               config={'boiler_fuel': 'Electricity'})
         self.assertEqual({'Electricity'}, {b.fuelType() for b in model.getBoilerHotWaters()})
 
+
+
+@needs_sdk
+class TestAnOptionTakesOnlyAValueItRecognises(unittest.TestCase):
+    """#320: #224 checked KEYS; a value the builder did not recognise still
+    built its default (`heat_rejection: 'made_up'` a fluid cooler) or was
+    read as truthy (`per_zone: 'maybe'`)."""
+
+    def test_an_unrecognised_value_is_refused_before_the_teardown(self):
+        for system, config in (
+                ('wshp-gasboiler', {'heat_rejection': 'made_up'}),
+                ('doas-wshp-elec-gasboiler-fluidcooler', {'heat_rejection': 'made_up'}),
+                ('psz-gas-elecbb', {'per_zone': 'maybe'}),
+                ('psz-gas-elecbb', {'per_zone': 1}),
+                ('psz-gas-elecbb', {'heating': False}),
+                ('vav-elec-elecbb-scrollchiller', {'needs_erv': 'banana'}),
+                ('psz-gas-elecbb', {'erv_profile': 'nonsense'}),
+                ('psz-gas-elecbb', {'sys_abbr': ''}),
+                ('doas-ptac-ashp-elecsupp-elecbb', {'supp_htg_fuel': 'Propane'}),
+                ('splitac-dx-elecbb-nooa', {'needs_zone_erv': 'yes'})):
+            with self.subTest(system=system, config=config):
+                model = load_fixture()
+                modeling.build_system(model, 'splitac-dx-elecbb-nooa', _zones(model))
+                loops = len(model.getAirLoopHVACs())
+                with self.assertRaisesRegex(ValueError, next(iter(config))):
+                    modeling.build_system(model, system, _zones(model),
+                                          remove_existing=True, config=config)
+                self.assertEqual(loops, len(model.getAirLoopHVACs()))
+
+    def test_the_refusal_names_what_the_option_accepts(self):
+        model = load_fixture()
+        with self.assertRaisesRegex(ValueError, "cooling_tower"):
+            modeling.build_system(model, 'wshp-gasboiler', _zones(model),
+                                  config={'heat_rejection': 'made_up'})
+
+
+def _every_level(resolved):
+    from btap.modeling.hvac import builder
+    yield resolved
+    if resolved['family'] == 'composite':
+        for part in resolved['parts']:
+            yield builder._part_config(resolved, part)
+
+
+@needs_sdk
+class TestEveryShippedConfigTakesRecognisedValues(unittest.TestCase):
+    """Every catalogue default and every config the codes layer, the on-ramp,
+    the samples and the sized plant pairs build with, checked whole."""
+
+    def assertValid(self, resolved):
+        from btap.modeling.hvac import builder
+        for level in _every_level(resolved):
+            builder._validate_option_values(level)
+
+    def test_every_catalogue_row_and_alias(self):
+        from btap.modeling.hvac import catalog
+        for name in sorted({r['id'] for r in catalog.rows()} | set(catalog.index())):
+            with self.subTest(name=name):
+                self.assertValid(catalog.resolve(name))
+
+    def test_every_on_ramp_and_sample_config(self):
+        from btap.codes.necb.path import onramp_hvac_config
+        from btap.modeling.hvac import catalog
+        for row in catalog.rows():
+            configs = [onramp_hvac_config(row['id'])]
+            if row['family'] == 'psz':
+                configs.append({'per_zone': True})
+            for config in filter(None, configs):
+                with self.subTest(row=row['id'], config=config):
+                    self.assertValid({**catalog.resolve(row['id']), **config})
+
+    def test_every_sized_plant_pair(self):
+        from btap.modeling.hvac import builder, catalog, plants
+        keyword = {loop: kw for kw, loop in plants.SELECT_KEYWORDS.items()}
+        path = Path(__file__).resolve().parents[1] / 'fixtures' / 'plant_pair_sizing_status.json'
+        pairs = json.loads(path.read_text(encoding='utf-8'))['pairs']
+        self.assertGreater(len(pairs), 0)
+        for pair in pairs:
+            selection = {keyword[loop]: plant for loop, plant in pair['substitution'].items()}
+            with self.subTest(pair=pair['id']):
+                self.assertValid(builder._select_plants(
+                    catalog.resolve(pair['base']), None, selection))
+
+    def test_every_reference_system_definition_with_what_the_reference_adds(self):
+        from btap.modeling.hvac import catalog
+        data = Path(__file__).resolve().parents[2] / 'src' / 'btap' / 'codes' / 'necb' / 'data'
+        overrides = (
+            {}, {'heating': 'none', 'needs_boiler': False},
+            {'cooling': 'none', 'needs_chiller': False},
+            {'heating': 'none', 'needs_boiler': False,
+             'mau_heating_coil_type': 'None'},
+            {'boiler_part_load_curve_class': 'modulating'})
+        seen = 0
+        for rules_file in sorted(data.glob('necb*/reference_rules.json')):
+            rules = json.loads(rules_file.read_text(encoding='utf-8'))
+            for definition in rules['system_definitions'].values():
+                if not isinstance(definition, dict):
+                    continue
+                for variant in definition.values():
+                    if not isinstance(variant, dict) or 'name' not in variant:
+                        continue
+                    seen += 1
+                    row = catalog.resolve(variant['name'])
+                    if row['family'] == 'composite':
+                        self.assertFalse(variant.get('config'))
+                        self.assertValid(row)
+                        continue
+                    for extra in overrides:
+                        config = {**(variant.get('config') or {}), **extra}
+                        with self.subTest(row=variant['name'], config=config):
+                            self.assertValid({**row, **config})
+        self.assertGreater(seen, 0)
+
+    def test_every_option_a_family_reads_has_a_value_declaration(self):
+        from btap.modeling.hvac import builder, option_values
+        for family, keys in builder.FAMILY_CONFIG_KEYS.items():
+            read = (keys | builder._HW_PLANT_KEYS | builder._CHW_PLANT_KEYS
+                    | builder._PLAIN_COMMON_KEYS)
+            for key in sorted(read):
+                with self.subTest(family=family, key=key):
+                    self.assertIsNotNone(option_values.spec_for(family, key))
+        for key in sorted(builder._COMPOSITE_LEVEL_KEYS):
+            self.assertIsNotNone(option_values.spec_for('composite', key))
 
 class TestStructureKeysAreRefusedEvenWhereAPartReadsThem(unittest.TestCase):
     """Rule 3, witnessed where it is the ONLY thing refusing: `dual_duct`

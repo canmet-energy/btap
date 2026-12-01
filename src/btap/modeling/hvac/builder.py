@@ -279,6 +279,9 @@ _PLAIN_REFUSED_KEYS = _COMPOSITE_REFUSED_KEYS - {'needs_boiler', 'needs_chiller'
 #: and the zone ERV it adds after the family builds.
 _PLAIN_COMMON_KEYS = frozenset({'needs_boiler', 'needs_chiller', 'needs_zone_erv'}) | _ERV_FIELD_KEYS
 
+#: Read by `build_system` from a composite's own config (rule 4).
+_COMPOSITE_LEVEL_KEYS = frozenset({'needs_zone_erv'}) | _ERV_FIELD_KEYS
+
 
 def _refuse_unread_keys(row, merged, config):
     """Refuse a caller key a plain row's build does not read (#224).
@@ -320,9 +323,23 @@ def _route_plant_options(resolved, config):
     return resolved
 
 
+def _validate_option_values(resolved):
+    """Refuse an option the build reads whose VALUE it does not recognise
+    (#320), on the merged config. One level: a composite's own keys (rule 4),
+    or a plain row's or part's; `_preflight_resolved` visits every part."""
+    from btap.modeling.hvac import option_values
+
+    if resolved['family'] == 'composite':
+        keys = _COMPOSITE_LEVEL_KEYS
+    else:
+        keys = accepted_config_keys(resolved) | _PLAIN_COMMON_KEYS
+    option_values.validate(resolved['id'], resolved['family'], resolved, keys)
+
+
 def _preflight_resolved(model, resolved, zones, control_zone, namer,
                         remove_existing, performance_profile):
     """Validate a resolved row, including every composite part, without mutation."""
+    _validate_option_values(resolved)
     if resolved['family'] == 'composite':
         for part in resolved['parts']:
             part_resolved = _part_config(resolved, part)
