@@ -1,0 +1,167 @@
+{
+  "_comment": [
+    "Look-alike catalogue rows (#261 step 7, the collision policy). Rows whose equipment fingerprints are EQUAL on every zone (btap.stock.fingerprint.signature, each row built alone on the five-zone fixture) must be declared here, one class per entry; an undeclared collision fails tests/stock/test_catalogue_lookalikes.py, and so does a declaration whose rows no longer collide or whose class is incomplete.",
+    "A declaration RECORDS what was established; it AUTHORISES NOTHING. It does not let a reader substitute one member for another (fingerprint.explain names the whole class, unresolved), and it does not let a member inherit another's NECB reference: every member keeps its own adjudicated D-58 record. 'necb-reference-record' in `established` only reports that those separately adjudicated records are equal. No product code reads this file.",
+    "`established` is exactly the equivalences that hold, from a closed list: 'equipment-signature' (always) and 'necb-reference-record' (the members' D-58 records are equal, `id` excluded). `differs_in` is exactly the resolved configuration keys whose values differ, presentation keys (btap.modeling.hvac.plants.META_KEYS) excluded. Both are re-derived by the test, so a declaration cannot claim more or less than holds. `indistinguishable_because` says why the fingerprint cannot see the difference: a new row that collides should first ask whether the fingerprint SHOULD see it."
+  ],
+  "classes": [
+    {
+      "members": [
+        "mau-fc2-gas-chw-gasboiler-centrifchiller",
+        "mau-fc2-gas-chw-gasboiler-recipchiller",
+        "mau-fc2-gas-chw-gasboiler-screwchiller",
+        "mau-fc2-gas-chw-gasboiler-scrollchiller"
+      ],
+      "established": [
+        "equipment-signature",
+        "necb-reference-record"
+      ],
+      "differs_in": [
+        "chiller_type"
+      ],
+      "indistinguishable_because": "The compressor kind is not an object field the SDK reads: ChillerElectricEIR carries no compressor type. btap records it only as its own additional property (btap_chiller_compressor), which a model from any other author does not carry, so the fingerprint cannot use it as identity. A chiller-kind preset of its scroll base (#261 decision 1)."
+    },
+    {
+      "members": [
+        "mau-fc2-gas-gasboiler-centrifchiller",
+        "mau-fc2-gas-gasboiler-recipchiller",
+        "mau-fc2-gas-gasboiler-screwchiller",
+        "mau-fc2-gas-gasboiler-scrollchiller"
+      ],
+      "established": [
+        "equipment-signature",
+        "necb-reference-record"
+      ],
+      "differs_in": [
+        "chiller_type"
+      ],
+      "indistinguishable_because": "The compressor kind is not an object field the SDK reads: ChillerElectricEIR carries no compressor type. btap records it only as its own additional property (btap_chiller_compressor), which a model from any other author does not carry, so the fingerprint cannot use it as identity. A chiller-kind preset of its scroll base (#261 decision 1)."
+    },
+    {
+      "members": [
+        "mau-fc4-gas-chw-gasboiler-centrifchiller",
+        "mau-fc4-gas-chw-gasboiler-recipchiller",
+        "mau-fc4-gas-chw-gasboiler-screwchiller",
+        "mau-fc4-gas-chw-gasboiler-scrollchiller"
+      ],
+      "established": [
+        "equipment-signature",
+        "necb-reference-record"
+      ],
+      "differs_in": [
+        "chiller_type"
+      ],
+      "indistinguishable_because": "The compressor kind is not an object field the SDK reads: ChillerElectricEIR carries no compressor type. btap records it only as its own additional property (btap_chiller_compressor), which a model from any other author does not carry, so the fingerprint cannot use it as identity. A chiller-kind preset of its scroll base (#261 decision 1)."
+    },
+    {
+      "members": [
+        "mau-fc4-gas-gasboiler-centrifchiller",
+        "mau-fc4-gas-gasboiler-recipchiller",
+        "mau-fc4-gas-gasboiler-screwchiller",
+        "mau-fc4-gas-gasboiler-scrollchiller"
+      ],
+      "established": [
+        "equipment-signature",
+        "necb-reference-record"
+      ],
+      "differs_in": [
+        "chiller_type"
+      ],
+      "indistinguishable_because": "The compressor kind is not an object field the SDK reads: ChillerElectricEIR carries no compressor type. btap records it only as its own additional property (btap_chiller_compressor), which a model from any other author does not carry, so the fingerprint cannot use it as identity. A chiller-kind preset of its scroll base (#261 decision 1)."
+    },
+    {
+      "members": [
+        "psz-elec-elecbb",
+        "psz-elec-elecbb-perzone"
+      ],
+      "established": [
+        "equipment-signature"
+      ],
+      "differs_in": [
+        "per_zone",
+        "sizing",
+        "sys_abbr"
+      ],
+      "indistinguishable_because": "The same packaged unit (electric heat, DX cooling) beside electric baseboards; one builds ONE loop serving every zone, the other one loop per zone. Whether a loop serves one zone or several is a control in the fingerprint (the catalogue is built on five zones, so it is a fixture artefact there), but NECB classification reads the shared loop as a central system: their D-58 records differ."
+    },
+    {
+      "members": [
+        "ptac-elecbb",
+        "windowac-elecbb"
+      ],
+      "established": [
+        "equipment-signature",
+        "necb-reference-record"
+      ],
+      "differs_in": [
+        "heating_type",
+        "unit_type"
+      ],
+      "indistinguishable_because": "Both build a cooling-only ZoneHVAC:PackagedTerminalAirConditioner with a zero-capacity electric heat section beside an electric baseboard; the window unit differs only in its rated EER (performance_profile window_ac_eer_btu_per_w_h). Performance is not identity in the fingerprint, so the same object types read the same."
+    },
+    {
+      "members": [
+        "vav-elec-elecbb-centrifchiller",
+        "vav-elec-elecbb-recipchiller",
+        "vav-elec-elecbb-screwchiller",
+        "vav-elec-elecbb-scrollchiller"
+      ],
+      "established": [
+        "equipment-signature",
+        "necb-reference-record"
+      ],
+      "differs_in": [
+        "chiller_type"
+      ],
+      "indistinguishable_because": "The compressor kind is not an object field the SDK reads: ChillerElectricEIR carries no compressor type. btap records it only as its own additional property (btap_chiller_compressor), which a model from any other author does not carry, so the fingerprint cannot use it as identity. A chiller-kind preset of its scroll base (#261 decision 1)."
+    },
+    {
+      "members": [
+        "vav-elec-hwbb-gasboiler-centrifchiller",
+        "vav-elec-hwbb-gasboiler-recipchiller",
+        "vav-elec-hwbb-gasboiler-screwchiller",
+        "vav-elec-hwbb-gasboiler-scrollchiller"
+      ],
+      "established": [
+        "equipment-signature",
+        "necb-reference-record"
+      ],
+      "differs_in": [
+        "chiller_type"
+      ],
+      "indistinguishable_because": "The compressor kind is not an object field the SDK reads: ChillerElectricEIR carries no compressor type. btap records it only as its own additional property (btap_chiller_compressor), which a model from any other author does not carry, so the fingerprint cannot use it as identity. A chiller-kind preset of its scroll base (#261 decision 1)."
+    },
+    {
+      "members": [
+        "vav-hw-elecbb-gasboiler-centrifchiller",
+        "vav-hw-elecbb-gasboiler-recipchiller",
+        "vav-hw-elecbb-gasboiler-screwchiller",
+        "vav-hw-elecbb-gasboiler-scrollchiller"
+      ],
+      "established": [
+        "equipment-signature",
+        "necb-reference-record"
+      ],
+      "differs_in": [
+        "chiller_type"
+      ],
+      "indistinguishable_because": "The compressor kind is not an object field the SDK reads: ChillerElectricEIR carries no compressor type. btap records it only as its own additional property (btap_chiller_compressor), which a model from any other author does not carry, so the fingerprint cannot use it as identity. A chiller-kind preset of its scroll base (#261 decision 1)."
+    },
+    {
+      "members": [
+        "vav-hw-hwbb-gasboiler-centrifchiller",
+        "vav-hw-hwbb-gasboiler-recipchiller",
+        "vav-hw-hwbb-gasboiler-screwchiller",
+        "vav-hw-hwbb-gasboiler-scrollchiller"
+      ],
+      "established": [
+        "equipment-signature",
+        "necb-reference-record"
+      ],
+      "differs_in": [
+        "chiller_type"
+      ],
+      "indistinguishable_because": "The compressor kind is not an object field the SDK reads: ChillerElectricEIR carries no compressor type. btap records it only as its own additional property (btap_chiller_compressor), which a model from any other author does not carry, so the fingerprint cannot use it as identity. A chiller-kind preset of its scroll base (#261 decision 1)."
+    }
+  ]
+}

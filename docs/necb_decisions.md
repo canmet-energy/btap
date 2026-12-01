@@ -166,6 +166,7 @@ audit are drained and archived — see `docs/README.md`.
 - **D-115** — A reference block heats and cools only where the proposed block does (8.4.x.1.(5), every reference system) _(runtime)_
 - **D-116** — Unmet hours are compared per thermal block, over only the blocks conditioned for each mode (8.4.1.2.(3)/(4)) _(runtime)_
 - **D-117** — Ground-source heat-pump plant templates, ported from the campus measure; borefield sizing is a separate, optional GHEDesigner step _(runtime)_
+- **D-118** — An electric System 2 or 5 reference heats its make-up air unit by electric resistance, not gas _(runtime)_
 
 <!-- TOC END -->
 
@@ -9930,3 +9931,76 @@ No catalogue row changed, but `plants.json` and `curves.json` did, so the
 catalogue verdict must be re-sealed from a clean tree:
 
     python3 scripts/simulate_all_systems.py
+
+<a id="d-118"></a>
+
+## D-118 — The electric fan-coil reference's make-up air unit is electric
+
+Issue #240, point 3. The question was raised as "electric reference
+Systems 2 and 5 use an electric boiler but a gas make-up air coil".
+
+### What the tool did
+
+NECB System 2 and System 5 each have one catalogue row, the gas-boiler
+fan-coil row: `mau-fc4-gas-chw-gasboiler-scrollchiller` for System 2 and
+`mau-fc2-gas-chw-gasboiler-scrollchiller` for System 5. That row's
+make-up air unit coil is gas (`mau_heating_coil_type: Gas`). The
+reference's electric variant reused it and overrode only
+`boiler_fuel: Electricity`. A real reference build on the five-zone fixture
+showed the result. An all-electric proposed (`vav-elec-elecbb-scrollchiller`)
+was assigned System 2 (Museum archive) and System 5 (refrigerated warehouse
+storage, heated, so D-39 applies). In both NECB 2020 and NECB 2025, each
+reference held an `Electricity` boiler AND one gas `CoilHeatingGas` on
+the make-up air loop. The reference for a gas proposed is correct and is
+unchanged.
+
+### What the Code says
+
+The text was fetched from the codes MCP on 2026-12-01. It is the same in
+both editions:
+
+- **8.4.4.9.(4) / 8.4.5.9.(4)**: "the energy type of the reference
+  building's heating system shall be modeled as being identical to the
+  energy type of the proposed building's heating system". The only
+  exception is the multi-energy allocation in sentence (5).
+- **Table 8.4.4.7.-B / 8.4.5.7.-B**: System 2's heating is "Fuel-fired or
+  electric resistance water boiler" and System 5's is "None". Only
+  System 4's row names a make-up air unit: "electric or indirect fuel-fired
+  furnace".
+- **The table's notes** are carried in the article text, not in the table
+  payload. Note (2) has the outside air "met by a single ventilation
+  system". No note selects that system's fuel. No Appendix A note exists
+  for the article or the table.
+
+Nothing in the text makes a ventilation coil a separate heating system with
+its own energy type. A gas make-up air coil in a reference whose proposed
+building is all-electric breaks 8.4.x.9.(4). The text settles the question,
+so this is a defect and needs no AHJ entry.
+
+### What the legacy did
+
+The pinned openstudio-standards (`legacy_pin/REF`) builds Systems 2 and 5
+in `NECB2011/hvac_system_2_and_5.rb` (`add_sys2_FPFC_sys5_TPFC`). The make-up
+air coil type comes from the fuel set's `heating_coil_type_sys2`, and
+`NECB2011/data/fuel_type_sets.json` sets that to `Gas` for NaturalGas and
+`Electric` for Electricity. The legacy electric reference therefore had an
+electric make-up air coil. The port carried the gas row's coil into the
+electric variant and lost the difference.
+
+### What is decided
+
+- Both editions' electric System 2 and System 5 definitions in
+  `reference_rules.json` add `mau_heating_coil_type: Electric` to
+  `boiler_fuel: Electricity`.
+- The coil is an electric resistance coil, as in the legacy. A hot-water
+  coil on the electric boiler would satisfy 8.4.x.9.(4) as well, but it is
+  not what the legacy built, and the gas variant's coil is a direct-fired
+  coil too, not one on its boiler.
+- An unheated System 5 block is still built cooling-only (D-39, D-115).
+  The `'None'` override replaces this setting.
+- The selection audit records the choice once for each block that receives
+  it, citing this decision.
+
+The reference's loops keep the catalogue id as their name (D-112), so the
+name still says `gasboiler`. The selection audit's "built with" entry
+states the configured build: the boiler fuel and now the make-up air coil.

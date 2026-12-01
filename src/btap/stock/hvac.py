@@ -28,7 +28,10 @@ authoritative.
 
 from __future__ import annotations
 
-from btap.modeling.hvac import classify
+import json
+
+from btap._compat import opt
+from btap.modeling.hvac import build_record, catalog, classify
 
 # Facts worth carrying into a recipe for an UNRESOLVED group: enough for a
 # human to pick a catalogue system, without pretending one was identified.
@@ -73,6 +76,31 @@ def _hashable(value):
     return value
 
 
+def _record_of(model, group):
+    """The build record on ``group``'s air loop, when it agrees with the
+    loop's name; otherwise None (#240).
+
+    The record names the system the CALLER built — a composite, not the part
+    its loops are named after — with the overrides and plants that call
+    carried. It is trusted only while the name still resolves to that system
+    or one of its parts: a loop renamed to another row, or a record naming a
+    row this catalogue no longer has, is identified by its name alone.
+    """
+    name = group.get('air_loop')
+    if not name:
+        return None
+    air_loop = opt(model.getAirLoopHVACByName(name))
+    record = build_record.read(air_loop) if air_loop is not None else None
+    if record is None:
+        return None
+    try:
+        row = catalog.resolve(record['system'])
+    except ValueError:
+        return None
+    named = {row['id'], *(part['id'] for part in row.get('parts') or [])}
+    return record if group.get('catalog_name') in named else None
+
+
 def hvac_section(model, audit=None):
     """The recipe's HVAC section, from `characterize`.
 
@@ -94,21 +122,32 @@ def hvac_section(model, audit=None):
     # baseboard, 8 unit heater, and seven singletons — so emitting all 47
     # repeats the same dictionary 4.7 times over on average and describes
     # nothing the 10 do not.
+    #
+    # A group whose loop carries a build record is keyed by the CALL that
+    # built it (#240): its system, overrides, plants and call token. Two
+    # calls are two entries, so ten `per_zone` loops stay one entry built
+    # per zone, and two shared units stay two units rather than one.
     buckets, order = {}, []
     for group in raw:
         catalog_name = group.get('catalog_name')
-        if catalog_name is not None:
+        record = _record_of(model, group) if catalog_name is not None else None
+        if record is not None:
+            key = ('recorded', record['system'],
+                   json.dumps(record.get('config'), sort_keys=True),
+                   json.dumps(record.get('plants') or {}, sort_keys=True),
+                   record.get('call'))
+        elif catalog_name is not None:
             key = ('resolved', catalog_name, group.get('family'))
         else:
             key = ('unresolved', tuple(
                 (name, _hashable(group[name]))
                 for name in _DESCRIPTIVE if name in group))
         if key not in buckets:
-            buckets[key] = {'groups': [], 'first': group}
+            buckets[key] = {'groups': [], 'first': group, 'record': record}
             order.append(key)
         buckets[key]['groups'].append(group)
 
-    groups, unresolved = [], 0
+    groups, unresolved, by_name = [], 0, 0
     for key in order:
         bucket = buckets[key]
         members, first = bucket['groups'], bucket['first']
@@ -118,14 +157,26 @@ def hvac_section(model, audit=None):
             if member.get('air_loop'):
                 air_loops.append(member['air_loop'])
         entry = {
-            'resolved': key[0] == 'resolved',
+            'resolved': key[0] != 'unresolved',
             'zone_groups': len(members),
             'zones': sorted(set(zones)),
             'air_loops': sorted(set(air_loops)),
         }
-        if key[0] == 'resolved':
+        if key[0] == 'recorded':
+            record = bucket['record']
+            entry['system'] = record['system']
+            entry['family'] = catalog.resolve(record['system'])['family']
+            entry['identified_by'] = 'build record'
+            entry['config'] = record.get('config')
+            if record.get('unrecordable'):
+                entry['unrecordable'] = record['unrecordable']
+            if record.get('plants'):
+                entry['plants'] = record['plants']
+        elif key[0] == 'resolved':
             entry['system'] = first.get('catalog_name')
             entry['family'] = first.get('family')
+            entry['identified_by'] = 'air loop name'
+            by_name += len(members)
         else:
             unresolved += len(members)
             entry['descriptive'] = {name: first[name]
@@ -148,8 +199,16 @@ def hvac_section(model, audit=None):
             'distinct_descriptions': len(groups),
             'resolved': len(raw) - unresolved,
             'unresolved': unresolved,
+            'identified_by_name_only': by_name,
         },
     }
+    if by_name and audit is not None:
+        audit.warn('recipe',
+                   f'{by_name} zone group(s) are identified by their air loop '
+                   'NAME only — the loop carries no record of the build that '
+                   'made it, so the recipe cannot say whether it was built as '
+                   'part of a composite or with overrides',
+                   inputs={'identified_by_name_only': by_name})
     if unresolved and audit is not None:
         audit.warn('recipe',
                    f'{unresolved} of {len(raw)} zone group(s) have NO '

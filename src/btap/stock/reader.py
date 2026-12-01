@@ -518,13 +518,69 @@ def _flag_unscheduled_loads(model, skipped):
                     '(e.g. NECB loads) before applying a recipe')
 
 
-def _build_identified(model, groups, applied, refused, audit):
+def _composites_with_part(system):
+    """The catalogue composites that build ``system`` as a part."""
+    from btap.modeling.hvac import catalog
+    return sorted(row['id'] for row in catalog.rows()
+                  if row.get('family') == 'composite'
+                  and any(part['id'] == system for part in row.get('parts') or []))
+
+
+def _name_only_refusal(model, group, system, zones):
+    """Why a group identified by its air loop NAME only cannot be rebuilt
+    faithfully, or None (#240).
+
+    Such a group — from a model built before loops carried a build record, or
+    a recipe written before recipes carried one — names the row its loops are
+    named after, and nothing about the call that built them. Two things are
+    then lost, and both rebuilt a different system with nothing refused:
+
+    - a composite builds each part under the PART's name, so a split system
+      reads as its `furnace-gas` part and came back as a gas furnace. When
+      the row is a part of any composite, the recipe cannot tell which was
+      built, so it is refused;
+    - the call's overrides: ten `per_zone` loops came back as one shared
+      unit. The row's default build is run on a clone, and refused when it
+      does not make as many air loops as the source had.
+    """
+    from btap.modeling.hvac import builder
+
+    composites = _composites_with_part(system)
+    if composites:
+        return (f'identified by its air loop name only, and {system!r} is also '
+                f'built as a part of {composites} — the recipe cannot tell '
+                'which the source was; re-write the recipe from a model whose '
+                'loops carry a build record, or build the system by hand')
+    source_loops = len(group.get('air_loops') or [])
+    probe = model.clone(True).to_Model()
+    probe_zones = [z for z in sorted_by_name(probe.getThermalZones())
+                   if z.nameString() in {zone.nameString() for zone in zones}]
+    import warnings
+    with warnings.catch_warnings():
+        warnings.simplefilter('ignore')
+        built = builder.build_system(probe, system, probe_zones, remove_existing=True)
+    if len(built.air_loops) != source_loops:
+        return (f'identified by its air loop name only: the source had '
+                f'{source_loops} air loop(s) on these zones and {system!r} as '
+                f'catalogued builds {len(built.air_loops)}, so the source was built '
+                'with overrides the recipe does not record')
+    return None
+
+
+def _build_identified(model, groups, applied, refused, skipped, audit):
     """Build each RESOLVED group's identified catalogue system (#237).
 
     The same contract as `_build_hvac`, minus the guess: zones are matched by
     NAME, the build runs with `remove_existing=True` so it is a generation and
     not an overlay, and a group whose zones are absent from this geometry is
     REFUSED by name rather than dropped.
+
+    A group identified by its loops' BUILD RECORD (#240) is rebuilt as that
+    call was: the system the caller asked for, with its overrides and plant
+    selection. Zones of a group that this geometry lacks are reported in
+    ``skipped``; the system is built on the rest. A group identified by its
+    air loop NAME only is checked first (`_name_only_refusal`), built with
+    the row's defaults when it passes, and audited as name-only.
     """
     from btap.modeling.hvac import builder
 
@@ -535,6 +591,13 @@ def _build_identified(model, groups, applied, refused, audit):
             refused.append(f'HVAC for {len(zone_names)} zone(s): marked resolved '
                            'but names no system')
             continue
+        recorded = group.get('identified_by') == 'build record'
+        if recorded and group.get('config') is None:
+            refused.append(
+                f"HVAC {system!r} on {len(zone_names)} zone(s): its build carried "
+                f"overrides {group.get('unrecordable')} the recipe could not record, "
+                'and building without them would be a different system')
+            continue
         zones = [z for z in sorted_by_name(model.getThermalZones())
                  if z.nameString() in set(zone_names)]
         if not zones:
@@ -542,18 +605,53 @@ def _build_identified(model, groups, applied, refused, audit):
                 f"HVAC {system!r}: none of its {len(zone_names)} zone(s) exist in "
                 'this geometry — a recipe matches HVAC to zones by name')
             continue
+        missing = sorted(set(zone_names) - {z.nameString() for z in zones})
+        if missing and not recorded:
+            refused.append(
+                f"HVAC {system!r}: identified by its air loop name only, and "
+                f'{len(missing)} of its {len(zone_names)} zone(s) are absent from '
+                f'this geometry ({", ".join(missing[:3])}…), so the build cannot '
+                'be checked against the source')
+            continue
+        plants = group.get('plants') or {}
         try:
-            builder.build_system(model, system, zones, remove_existing=True)
+            if not recorded:
+                reason = _name_only_refusal(model, group, system, zones)
+                if reason is not None:
+                    refused.append(f'HVAC {system!r} on {len(zones)} zone(s): {reason}')
+                    continue
+            builder.build_system(model, system, zones, remove_existing=True,
+                                 config=group.get('config') or None,
+                                 hw_plant=plants.get('hw_plant'),
+                                 chw_plant=plants.get('chw_plant'))
         except Exception as exc:
             refused.append(f"HVAC {system!r} on {len(zones)} zone(s): the builder "
                            f'refused it — {type(exc).__name__}: {exc}')
             continue
-        applied.append(f"HVAC {system!r} (IDENTIFIED) on {len(zones)} zone(s)")
-        if audit is not None:
+        if missing:
+            skipped.append(
+                f"HVAC {system!r}: {len(missing)} of its {len(zone_names)} zone(s) "
+                f'are absent from this geometry ({", ".join(missing[:3])}…); built '
+                f'on the other {len(zones)}')
+        how = 'IDENTIFIED' if recorded else 'IDENTIFIED BY LOOP NAME ONLY'
+        applied.append(f"HVAC {system!r} ({how}) on {len(zones)} zone(s)")
+        if audit is None:
+            continue
+        inputs = {'zones': len(zones), 'zones_in_recipe': len(zone_names),
+                  'identified_by': group.get('identified_by', 'air loop name')}
+        if group.get('config'):
+            inputs['config'] = group['config']
+        if plants:
+            inputs['plants'] = plants
+        if recorded:
             audit.decision('recipe', 'HVAC built from the identified catalogue system',
-                           target=system,
-                           inputs={'zones': len(zones),
-                                   'zones_in_recipe': len(zone_names)})
+                           target=system, inputs=inputs)
+        else:
+            audit.warn('recipe',
+                       'HVAC built from a system identified by its air loop NAME '
+                       'only — any overrides the source build carried are not '
+                       "recorded, so it is built with the row's defaults",
+                       target=system, inputs=inputs)
 
 
 def _build_hvac(model, groups, applied, refused, audit):
@@ -673,7 +771,7 @@ def build_from_recipe(recipe, model, *, accept_candidates=False, audit=None):
     _apply_thermostats(model, recipe.get('controls', {}), applied, skipped, audit)
     groups = recipe.get('hvac', {}).get('zone_groups', [])
     _build_identified(model, [g for g in groups if g.get('resolved')],
-                      applied, refused, audit)
+                      applied, refused, skipped, audit)
     unresolved = [group for group in groups if not group.get('resolved')]
     if accept_candidates:
         _build_hvac(model, unresolved, applied, refused, audit)

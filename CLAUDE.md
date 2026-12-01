@@ -687,13 +687,17 @@ free -g                     # jobs started from older worktrees are NOT limited
 ```
 
 If anything is missing, the one-job-at-a-time rule applies. It also applies
-while an unlimited job is running, such as one from an older worktree. With
-both on, use `-n 4` while other agents are working. The limits count jobs: they do not cap
-memory or disk use, reach other containers, or cover the legacy Ruby tools
-(parity, oracle and archetype generation). Waiting counts towards a caller's
-timeout, so a timeout while other jobs run may just be a wait. New code that
-starts EnergyPlus itself must take a slot and pass it to the engine
-(`pass_fds`), as `Local.execute` does.
+while an unlimited job is running, such as one from an older worktree.
+**Freezes (`verification/scenarios/freeze.py`) and parity/oracle runs stay one
+at a time even with both limits on.** If a run says it is waiting for a slot,
+let it wait: do not kill it, unset the variables or raise the limits. Use
+`-n 4` while other agents are working.
+
+The limits count jobs: they do not cap memory or disk use, reach other
+containers, or cover the legacy Ruby tools (parity, oracle and archetype
+generation). Waiting counts towards a caller's timeout, so a timeout while
+other jobs run may just be a wait. New code that starts EnergyPlus itself must
+take a slot and pass it to the engine (`pass_fds`), as `Local.execute` does.
 
 **Local or HBIX simulation is a CONCURRENCY choice.** Remote pays for
 batches submitted together (the plant-pair sweep, remote scenario

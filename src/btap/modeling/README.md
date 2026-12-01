@@ -148,7 +148,10 @@ not a central row stacked on a zonal one.
        not merely sized for it).
 
      An unknown or contradictory option is refused before anything is
-     built.
+     built: a key the row's build does not read (a typo, or another
+     family's option such as `per_zone` on baseboards), and a `boiler_fuel`
+     that is not an EnergyPlus boiler fuel. Each loop built records the row
+     and options it was built with, so `btap.stock` can rebuild it.
    - **A single-zone row given several zones builds one unit** that follows
      one control zone. Pass `control_zone=` to choose it, or leave it to step
      5. Without either, the build warns.

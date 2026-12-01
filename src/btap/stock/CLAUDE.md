@@ -73,6 +73,33 @@ thermostats it was about to receive. And a RESOLVED group is always built —
 it names an identified system, not a guess — where the first version built
 only `accept_candidates` candidates and dropped resolved groups unlisted.
 
+## A loop's NAME is not what built it (#240)
+
+A composite builds each part under the PART's row, so its loops are named
+after the part: a `splitac-dx-elecbb-nooa` recipe said `furnace-gas` and
+rebuilt a gas furnace in place of DX cooling and electric baseboards. And the
+name carries none of the call's `config`, so ten `per_zone` loops came back
+as one shared unit. Neither was refused.
+
+So `build_system` writes a BUILD RECORD on every air loop it returns
+(`btap.modeling.hvac.build_record`, an `AdditionalProperties` feature that is
+not forward-translated): the row the caller asked for, the overrides and
+plant selection the call carried, and a per-call token. `hvac.py` reads it
+while the loop's name still resolves to that row or one of its parts, and
+keys the recipe entry by CALL, with `identified_by: 'build record'`, `config`
+and `plants`. That is the one place HVAC is not collapsed by signature: two
+calls are two systems, and merging them builds one where the source had two.
+The reader rebuilds a recorded entry exactly, and lists zones the target
+lacks in `skipped`.
+
+A loop WITHOUT a record — a model built before the record existed, or an
+older recipe — is `identified_by: 'air loop name'`, and the writer warns. The
+reader REFUSES it when the row is also a composite part (it cannot tell which
+was built), or when the row's default build, dry-run on a clone, makes a
+different number of air loops than the source had (an override is missing).
+Otherwise it builds the row's defaults and audits a warning. Do not relax
+either refusal into a guess: each replaces a rebuild that looked correct.
+
 ## The measured limit, and why the first number was MISATTRIBUTED
 
 A generated building is representative for loads, envelope and equipment
@@ -162,4 +189,9 @@ zonal cooling has no fully correct single answer.
 
 Adding a catalogue row to satisfy any of this is FOUR gates, not one: the
 sizing sweep, the ADJUDICATED D-58 golden (never regenerated from Python, per
-D-79), the catalog-generation names, and `tests/stock/`.
+D-79), the catalog-generation names, and `tests/stock/`. Within `tests/stock/`,
+`test_catalogue_lookalikes.py` refuses a row whose equipment fingerprint
+equals another row's unless the pair is declared in
+`tests/fixtures/catalogue_lookalikes.json` (#261 step 7). A declaration
+records what is equivalent and authorises neither substitution nor NECB
+inheritance.
