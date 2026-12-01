@@ -659,7 +659,11 @@ OpenStudio SDK, so one `-n auto` run is ~50 SDK-loaded processes. Three of
 those plus two EnergyPlus runs exhausted the 32 GB WSL2 VM on 2026-09-08 and
 took the VM down. The devcontainer sets `PYTEST_XDIST_AUTO_NUM_WORKERS=8`;
 keep it, never run two full suites concurrently, and run simulations one at
-a time.
+a time. Since #310 each frozen scenario is its own test, so `-n` now runs the
+ENGINE lanes' scenarios side by side: run `BTAP_SCENARIO_LANES=verify` or
+`parity` locally WITHOUT `-n` (the default `python` lane is engine-free and
+safe to parallelise). CI's 36-vCPU runner is where those lanes run with
+`-n auto`.
 
 **The locale is load-bearing.** Generated documents contain UTF-8. CI and the
 devcontainer force a UTF-8 locale; preserve it and use explicit UTF-8 when a
