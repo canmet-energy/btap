@@ -23,7 +23,7 @@ from pathlib import Path
 import openstudio
 
 from btap.codes.necb.hvac import efficiency
-from btap.simulation import engine
+from btap.simulation import engine, slots
 from tests.support import EPW, needs_engine
 
 ETA = 0.9
@@ -159,8 +159,11 @@ class TestPartLoadTablesInTheEngine(unittest.TestCase):
         idf.write_text(str(openstudio.energyplus.ForwardTranslator().translateModel(model)),
                        encoding='utf-8')
         out = run_dir / 'out'
-        proc = subprocess.run([str(engine.ensure_energyplus()), '-w', str(EPW), '-d', str(out),
-                               str(idf)], capture_output=True, text=True, check=False)
+        # Not through Local.execute, so it takes the opt-in engine slot itself (#314).
+        with slots.slot(slots.ENGINE, label=str(run_dir)) as fds:
+            proc = subprocess.run([str(engine.ensure_energyplus()), '-w', str(EPW), '-d', str(out),
+                                   str(idf)], capture_output=True, text=True, check=False,
+                                  pass_fds=fds)
         err = (out / 'eplusout.err').read_text(encoding='utf-8', errors='replace') \
             if (out / 'eplusout.err').exists() else proc.stdout + proc.stderr
         self.assertEqual(0, proc.returncode, f'{tag}: EnergyPlus failed\n{err[-2000:]}')

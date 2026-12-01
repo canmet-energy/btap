@@ -98,6 +98,10 @@ def scenario_backend() -> str:
 #: default is preserved by construction rather than by remembering.
 ENV_ALLOWLIST = ("PATH", "HOME", "TMPDIR", "BTAP_ENERGYPLUS",
                  "BTAP_ENERGYPLUS_ARCHIVE", "SYSTEMROOT",
+                 # the opt-in machine-wide EnergyPlus limit (#314): withheld,
+                 # every scenario would bypass it. It changes WHEN the engine
+                 # starts, never what it computes, and prints nothing.
+                 "BTAP_ENGINE_SLOTS", "BTAP_SLOT_DIR",
                  # relocatable interpreters (actions/setup-python's
                  # tool-cache build) find their shared libpython via this
                  "LD_LIBRARY_PATH",

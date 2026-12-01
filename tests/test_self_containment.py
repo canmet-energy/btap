@@ -148,6 +148,14 @@ ALLOWLIST = {
         "retires": "R1-adjudicated",
         "why": "oracle_goldens_dir() resolves the committed Leg-C goldens",
     },
+    "tests/simulation/test_slots.py": {
+        "refs": ["verification/"],
+        "retires": "R1-adjudicated",
+        "why": ("proves the scenario harness's subprocess environment carries "
+                "the opt-in engine limit (#314); the harness is "
+                "verification/scenarios/runner.py, imported by path as "
+                "test_scenario_backend_hook.py does"),
+    },
     "tests/test_scenario_backend_hook.py": {
         "refs": ["verification/"],
         "retires": "R1-adjudicated",
