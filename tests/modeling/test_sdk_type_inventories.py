@@ -50,16 +50,29 @@ def _cooling_coil(model, class_name):
     return getattr(openstudio.model, class_name)(model)
 
 
-def _absorption_plant(model, name='Chilled Water'):
+#: What heats an absorption chiller's generator loop: a gas boiler, district
+#: steam or hot water (purchased, D-119), or a district object beside a boiler.
+GENERATOR_SUPPLIES = ('gas', 'steam', 'water', 'mixed')
+
+
+def _absorption_plant(model, name='Chilled Water', generator_supply='gas',
+                      chiller_class='ChillerAbsorptionIndirect'):
     import openstudio
 
     chilled = _plant(model, name, 'Cooling')
     condenser = _plant(model, 'Condenser', 'Condenser')
     generator = _plant(model, 'Generator', 'Heating')
-    boiler = openstudio.model.BoilerHotWater(model)
-    assert boiler.setFuelType('NaturalGas')
-    assert generator.addSupplyBranchForComponent(boiler)
-    chiller = openstudio.model.ChillerAbsorptionIndirect(model)
+    if generator_supply in ('gas', 'mixed'):
+        boiler = openstudio.model.BoilerHotWater(model)
+        assert boiler.setFuelType('NaturalGas')
+        assert generator.addSupplyBranchForComponent(boiler)
+    if generator_supply in ('steam', 'mixed'):
+        assert generator.addSupplyBranchForComponent(
+            openstudio.model.DistrictHeatingSteam(model))
+    if generator_supply == 'water':
+        assert generator.addSupplyBranchForComponent(
+            openstudio.model.DistrictHeatingWater(model))
+    chiller = getattr(openstudio.model, chiller_class)(model)
     assert chilled.addSupplyBranchForComponent(chiller)
     assert condenser.addDemandBranchForComponent(chiller)
     assert chiller.addToTertiaryNode(generator.demandInletNode())
@@ -611,6 +624,89 @@ class TestChillerIdentityIsNotCollapsed(unittest.TestCase):
 
         self.assertEqual(['electric_ashrae205'], plant['chiller_types'])
         self.assertEqual(['Electricity'], plant['fuels'])
+
+
+@needs_sdk
+class TestPurchasedHeatDrivenAbsorption(unittest.TestCase):
+    """D-119 (#173): an absorption chiller's generator loop is cooling-side
+    evidence, not a heating plant, and district heat on it reaches the zones
+    as the chilled water it makes."""
+
+    @staticmethod
+    def _served(generator_supply, chiller_class='ChillerAbsorptionIndirect'):
+        import openstudio
+
+        model = openstudio.model.Model()
+        zone = openstudio.model.ThermalZone(model)
+        zone.setName('Zone')
+        chilled = _absorption_plant(model, generator_supply=generator_supply,
+                                    chiller_class=chiller_class)
+        panel = openstudio.model.ZoneHVACCoolingPanelRadiantConvectiveWater(model)
+        assert chilled.addDemandBranchForComponent(panel.coolingCoil())
+        assert panel.addToThermalZone(zone)
+        return model, zone
+
+    def test_a_purchased_generator_is_cooling_not_heating(self):
+        from btap.modeling.hvac import classify
+
+        for chiller_class in ('ChillerAbsorption', 'ChillerAbsorptionIndirect'):
+            for supply, purchased in (('steam', True), ('water', True), ('gas', False)):
+                with self.subTest(chiller_class=chiller_class, supply=supply):
+                    model, _zone = self._served(supply, chiller_class)
+                    facts = classify.characterize(model)
+                    plants = {plant['name']: plant for plant in facts['plants']}
+                    self.assertTrue(plants['Generator']['absorption_generator_loop'])
+                    self.assertEqual(
+                        ['Purchased'] if purchased else ['NaturalGas'],
+                        [g['fuels'] for g in plants['Chilled Water']['absorption_generators']][0])
+                    self.assertEqual(
+                        {'heating': False, 'cooling': purchased},
+                        facts['purchased_energy'],
+                        'a loop that only drives absorption generators makes '
+                        'no block\'s heating purchased')
+
+    def test_district_heat_on_a_generator_reaches_the_zones(self):
+        from btap.modeling.hvac.systems import plant_loops
+
+        model, zone = self._served('steam')
+        self.assertEqual([('Generator', 'OS_DistrictHeating_Steam')],
+                         plant_loops.district_objects_left(model))
+        self.assertTrue(
+            plant_loops.district_reaches_zones(model, 'Generator', [zone]),
+            'the sweep must follow the generator to the chilled water, or an '
+            'absorption chiller left in a copied block passes silently')
+
+    def test_replace_district_cooling_takes_the_absorption_side_loops_with_it(self):
+        from btap.modeling.hvac.systems import plant_loops
+
+        for supply, replaced in (('steam', True), ('water', True), ('gas', False),
+                                 ('mixed', False)):
+            with self.subTest(supply=supply):
+                model, zone = self._served(supply)
+                supply, _source = plant_loops.district_loops_serving_zones(
+                    model, [zone], 'cooling')
+                if not replaced:
+                    self.assertEqual([], supply)
+                    continue
+                (loop,) = supply
+                chiller = plant_loops.replace_district_cooling(model, loop)
+                self.assertEqual('AirCooled', chiller.condenserType())
+                self.assertEqual([], list(model.getChillerAbsorptionIndirects()))
+                self.assertEqual(['Chilled Water'],
+                                 sorted(p.nameString() for p in model.getPlantLoops()))
+                self.assertEqual([], plant_loops.district_objects_left(model))
+
+    def test_teardown_removes_a_stranded_absorption_chiller_and_its_loops(self):
+        from btap.modeling.hvac import teardown
+
+        for chiller_class in ('ChillerAbsorption', 'ChillerAbsorptionIndirect'):
+            with self.subTest(chiller_class=chiller_class):
+                model, zone = self._served('gas', chiller_class)
+                teardown.remove_hvac_from_zones(model, [zone])
+                self.assertEqual([], [p.nameString() for p in model.getPlantLoops()])
+                self.assertEqual([], list(model.getChillerAbsorptions()))
+                self.assertEqual([], list(model.getChillerAbsorptionIndirects()))
+                self.assertEqual([], list(model.getBoilerHotWaters()))
 
 
 @needs_sdk

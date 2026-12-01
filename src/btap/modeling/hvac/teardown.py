@@ -120,7 +120,13 @@ def remove_hvac_from_zones(model, zones):
             plant_loop.remove()
             changed = True
 
-        for chiller in model.getChillerElectricEIRs():
+        # An absorption chiller straddles a third loop as well: its generator
+        # loop (tertiary demand). Left stranded it keeps the generator loop,
+        # with whatever boiler or district object heats it, alive beside the
+        # condenser loop (#173).
+        for chiller in (list(model.getChillerElectricEIRs())
+                        + list(model.getChillerAbsorptions())
+                        + list(model.getChillerAbsorptionIndirects())):
             if chiller.plantLoop().is_initialized():
                 continue
 

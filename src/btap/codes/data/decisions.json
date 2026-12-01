@@ -4747,6 +4747,47 @@
           ]
         }
       ]
+    },
+    {
+      "id": "D-119",
+      "title": "An absorption chiller driven by purchased heat alone is purchased cooling, represented under Article 6",
+      "kind": "runtime",
+      "editions": [
+        "necb2020",
+        "necb2025"
+      ],
+      "summary": "Proposed on #173, 2026-12-01, for review in its PR. An absorption chiller whose generator loop is heated by district steam or district hot water ALONE is a primary cooling system that uses purchased energy: the energy it consumes to cool is the purchased heat. 8.4.x.10.(2) therefore applies Article 8.4.x.6, and 6.(2)(a) represents it in the reference by one air-cooled electric chiller complying with Table 8.4.3.5, as for district chilled water. No absorption reference is built, so the AHJ-24 gap (no validated absorption catalogue or applier, whose printed performance coefficients do not evaluate to unity at their own rating point) is not reached for this case. Everything else D-114 says applies unchanged: a DX reference keeps its own cooling (AHJ-28), and a copied residential block keeps its system while its absorption chiller, generator loop and condenser loop are replaced by the one chiller. A generator heated by fuel, electricity or a MIXED supply is not purchased alone and keeps AHJ-24's no determination. A loop that only drives absorption generators is not a heating plant, so it never makes a block's heating 'purchased'.",
+      "requirements": [
+        {
+          "id": "purchased_heat_driven_absorption",
+          "label": "An absorption chiller whose generator heat is purchased energy alone",
+          "decided": "The chiller is a cooling system that uses purchased energy, so the reference represents it by one air-cooled electric chiller under Article 6, not by an absorption chiller of the type 10.(6)(f) would otherwise copy.",
+          "sources": [
+            {
+              "code": "necb",
+              "edition": "2020",
+              "role": "governing",
+              "references": [
+                "8.4.4.6.(2)",
+                "8.4.4.6.(4)",
+                "8.4.4.10.(2)",
+                "8.4.4.10.(6)"
+              ]
+            },
+            {
+              "code": "necb",
+              "edition": "2025",
+              "role": "governing",
+              "references": [
+                "8.4.5.6.(2)",
+                "8.4.5.6.(4)",
+                "8.4.5.10.(2)",
+                "8.4.5.10.(6)"
+              ]
+            }
+          ]
+        }
+      ]
     }
   ]
 }

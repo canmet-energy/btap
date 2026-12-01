@@ -18,14 +18,15 @@
   "fixture_sha256": "532d43e6fedb08425f4bb0450c7f2bb1219d53f1db74d4ba09f8db6d39c38aed",
   "epw_sha256": "b062d77fec9ae2cba62909507bab80c83572a2cb2aa9d92e0000d0cb6b2ac4bc",
   "ddy_sha256": "39a3a0bbcf759b36d2545d1348afa47f9bbbd74dce02f478cc68052634c75238",
-  "runtime_basis_sha256": "9b18ffeb0b565d62e8c1aa49852e3825d754275c0f9a187a80582a2753d47664",
+  "runtime_basis_sha256": "5aa8f30d1ddba62779b9103a421dcf33be8bc4dab8a4f4a2ce5feab6e60c57b6",
   "withheld_skipped": 0,
   "withheld_reason": "withheld outcomes await adjudication (#267); they are not sized until they are supported",
   "source_revision": "ea6addfaf27686ff210c8c7c96a76bf37db4af3f",
   "source_dirty": false,
   "generated_utc": "2026-12-01T00:17:25+00:00",
   "runtime_basis_restamp": [
-   "2026-12-01 (#305 review): restamped 4bd19c50efc9… -> 9b18ffeb0b56… for a one-line DOCSTRING correction in systems/ground_source.py (hot_water: the backup boiler is in series, not on a parallel branch). No re-sweep: it is the only src change since the sealed tree (ea6addfa), and the module's AST with docstrings stripped is identical before and after, so no build can move."
+   "2026-12-01 (#305 review): restamped 4bd19c50efc9… -> 9b18ffeb0b56… for a one-line DOCSTRING correction in systems/ground_source.py (hot_water: the backup boiler is in series, not on a parallel branch). No re-sweep: it is the only src change since the sealed tree (ea6addfa), and the module's AST with docstrings stripped is identical before and after, so no build can move.",
+   "2026-12-01 (#173): restamped 9b18ffeb0b56… -> 5aa8f30d1ddb… for D-119's purchased-heat-driven absorption handling in classify.py, teardown.py and systems/plant_loops.py. No re-sweep, because no build moved: all 2177 verified pairs were built on bee4de74 and on this tree, translated and compared with normalized_idf; 2047 are identical as-is and the other 130 differ only in WHICH content-identical ScheduleTypeLimits the SDK attaches (63 of the 130 also differ between two builds on bee4de74 itself). With limits named by content all 2177 are identical, and 2027 distinct."
   ]
  },
  "pairs": [

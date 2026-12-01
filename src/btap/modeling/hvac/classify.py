@@ -39,7 +39,14 @@ cooling capacity) and by costing of foreign models.
                         {'name': 'Cooling HP', 'mode': 'cooling',
                          'resolved': False, 'source': 'air',
                          'source_loop': None}],
-                    'chiller_types': ['electric_eir'|'absorption'|...] } ],
+                    'chiller_types': ['electric_eir'|'absorption'|...],
+                    # absorption plants only, one entry per chiller:
+                    'absorption_generators': [
+                        {'chiller':, 'type': 'absorption'|'absorption_indirect',
+                         'generator_loop': 'Steam Loop'|None,
+                         'fuels': ['Purchased']}],
+                    # a loop that only drives absorption generators:
+                    'absorption_generator_loop': True } ],
       'purchased_energy': { 'heating': False, 'cooling': False }
     }
 """
@@ -221,7 +228,9 @@ def characterize(model, audit=None):
 
     # HP SOURCE loops are excluded from purchased-energy detection: a district
     # object standing in for a ground field / condenser water (the legacy
-    # GLHX pattern) is not purchased heating for the building (D-58).
+    # GLHX pattern) is not purchased heating for the building (D-58). Nor is
+    # a loop that only drives absorption generators: its purchased heat is
+    # the COOLING system's energy, and is counted there.
     hvac_plants = [p for p in plants
                    if not (p['type'] == 'service_water' or p.get('hp_source_loop'))]
     facts = {
@@ -230,8 +239,13 @@ def characterize(model, audit=None):
         'zone_groups': groups,
         'plants': plants,
         'purchased_energy': {
-            'heating': any(p['purchased'] and p['type'] == 'hot_water' for p in hvac_plants),
-            'cooling': any(p['purchased'] and p['type'] == 'chilled_water' for p in hvac_plants),
+            'heating': any(p['purchased'] and p['type'] == 'hot_water'
+                           and not p.get('absorption_generator_loop')
+                           for p in hvac_plants),
+            'cooling': any(p['type'] == 'chilled_water' and (
+                p['purchased'] or 'Purchased' in (
+                    f for g in p.get('absorption_generators', ()) for f in g['fuels']))
+                for p in hvac_plants),
         },
     }
     if audit is not None:
@@ -1111,8 +1125,30 @@ def _annotate_heat_pump_plants(model, plant_by_name):
             source_loops[0] if source_loops else None)
 
 
+#: Demand-side plumbing: what a loop carries besides the equipment it feeds.
+_PLUMBING_IDD_PREFIXES = ('OS_Node', 'OS_Pipe_', 'OS_Connector_', 'OS_Pump_',
+                          'OS_HeaderedPumps_')
+
+
+def _feeds_only_absorption_generators(loop):
+    """Every consumer on `loop`'s demand side is an absorption chiller's
+    generator: the loop's heat drives cooling and heats no zone."""
+    consumers = [c for c in loop.demandComponents()
+                 if not c.iddObjectType().valueName().startswith(_PLUMBING_IDD_PREFIXES)]
+    return bool(consumers) and all(
+        any(_try_cast(c, cast) is not None for cast in ABSORPTION_CHILLER_CASTS)
+        for c in consumers)
+
+
 def _annotate_absorption_chiller_plants(model, plant_by_name):
-    """Attribute an absorption chiller's generator energy to its cooling loop."""
+    """Attribute an absorption chiller's generator energy to its cooling loop.
+
+    Each absorption plant also records ``absorption_generators``, one entry per
+    chiller: ``{'chiller', 'type', 'generator_loop', 'fuels'}`` (a chiller
+    with no generator loop, or one this scan did not classify, has
+    ``fuels == []``). A generator loop whose only consumers are absorption
+    generators is marked ``absorption_generator_loop``: purchased heat on it
+    is the cooling system's energy, not the building's heating."""
     for loop in model.getPlantLoops():
         plant = plant_by_name.get(loop.nameString())
         if not (plant and any(t.startswith('absorption')
@@ -1120,20 +1156,27 @@ def _annotate_absorption_chiller_plants(model, plant_by_name):
             continue
 
         generator_fuels = []
+        generators = []
         for comp in loop.supplyComponents():
-            chiller = next(
-                (unit for cast in ABSORPTION_CHILLER_CASTS
+            chiller, kind = next(
+                ((unit, kind) for cast, kind in ABSORPTION_CHILLER_CASTS.items()
                  if (unit := _try_cast(comp, cast)) is not None),
-                None)
+                (None, None))
             if chiller is None:
                 continue
             generator = opt(chiller.generatorLoop())
-            if generator is None:
-                continue
-            source = plant_by_name.get(generator.nameString())
+            source = (plant_by_name.get(generator.nameString())
+                      if generator is not None else None)
+            generators.append({
+                'chiller': chiller.nameString(), 'type': kind,
+                'generator_loop': generator.nameString() if generator is not None else None,
+                'fuels': list(source['fuels']) if source is not None else []})
             if source is not None:
                 _union(generator_fuels, source['fuels'])
+                if _feeds_only_absorption_generators(generator):
+                    source['absorption_generator_loop'] = True
 
+        plant['absorption_generators'] = generators
         _union(plant['fuels'], generator_fuels or ['Unknown'])
 
 

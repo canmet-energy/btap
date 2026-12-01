@@ -1381,6 +1381,9 @@ def _zones_reached(component):
     return set()
 
 
+#: Plant-loop plumbing: carries water, neither supplies nor consumes heat.
+_PLUMBING = ('OS_Node', 'OS_Pipe', 'OS_Connector', 'OS_Pump')
+
 #: The district supply object of each purchased-energy kind, by the same IDD
 #: types `classify` reads when it calls a plant's energy type 'Purchased'.
 _DISTRICT_TYPES = {'heating': DISTRICT_HEATING_TYPES,
@@ -1388,8 +1391,64 @@ _DISTRICT_TYPES = {'heating': DISTRICT_HEATING_TYPES,
 
 
 def _carries_district(loop, kind):
-    return any(c.iddObjectType().valueName() in _DISTRICT_TYPES[kind]
-               for c in loop.supplyComponents())
+    """A `kind` district object on `loop`'s supply side. For 'cooling', an
+    absorption chiller whose generator heat is purchased alone counts too: the
+    chilled water it makes is bought energy (#173)."""
+    if any(c.iddObjectType().valueName() in _DISTRICT_TYPES[kind]
+           for c in loop.supplyComponents()):
+        return True
+    return kind == 'cooling' and bool(purchased_absorption_chillers(loop))
+
+
+#: The SDK's two absorption chillers. Each draws its driving heat from a
+#: GENERATOR loop, where it sits on the demand side.
+ABSORPTION_CHILLER_CASTS = ('to_ChillerAbsorption', 'to_ChillerAbsorptionIndirect')
+
+
+def _absorption_chiller(component):
+    from btap._compat import opt
+    for cast in ABSORPTION_CHILLER_CASTS:
+        unit = opt(getattr(component, cast)()) if hasattr(component, cast) else None
+        if unit is not None:
+            return unit
+    return None
+
+
+def _district_heated_only(loop):
+    """Every heat source on `loop`'s supply side is a district-heating object."""
+    sources = [c for c in loop.supplyComponents()
+               if not c.iddObjectType().valueName().startswith(_PLUMBING)]
+    return bool(sources) and all(
+        c.iddObjectType().valueName() in DISTRICT_HEATING_TYPES for c in sources)
+
+
+def purchased_absorption_chillers(loop):
+    """The absorption chillers on `loop`'s supply side whose generator loop is
+    heated by district objects alone, in supply order."""
+    from btap._compat import opt
+    out = []
+    for component in loop.supplyComponents():
+        unit = _absorption_chiller(component)
+        if unit is None:
+            continue
+        generator = opt(unit.generatorLoop())
+        if generator is not None and _district_heated_only(generator):
+            out.append(unit)
+    return out
+
+
+def _generator_supplied_loop(component, loop):
+    """The chilled-water loop an absorption chiller cools when its GENERATOR
+    is on `loop`'s demand side, or None. Its condenser side is a sink and is
+    never stepped through."""
+    from btap._compat import opt
+    unit = _absorption_chiller(component)
+    if unit is None:
+        return None
+    generator = opt(unit.generatorLoop())
+    if generator is None or str(generator.handle()) != str(loop.handle()):
+        return None
+    return opt(unit.plantLoop())
 
 
 def _serving_coils(loop, wanted):
@@ -1450,8 +1509,7 @@ def _equipment(loop):
     """`loop`'s demand-side equipment, without nodes, pipes, connectors and
     pumps."""
     return [c for c in loop.demandComponents()
-            if not c.iddObjectType().valueName().startswith(
-                ('OS_Node', 'OS_Pipe', 'OS_Connector', 'OS_Pump'))]
+            if not c.iddObjectType().valueName().startswith(_PLUMBING)]
 
 
 def _service_water_only(loop, depth=4):
@@ -1536,6 +1594,10 @@ def district_reaches_zones(model, loop_name, zones, max_depth=4):
                 # supplies, so the reach test and the service-water exclusion
                 # in `district_objects_left` follow the same paths (#283).
                 supplied = _supplied_loop(component)
+                if supplied is None:
+                    # District heat driving an absorption generator reaches
+                    # the zones as the chilled water it makes (#173).
+                    supplied = _generator_supplied_loop(component, loop)
                 if supplied is not None:
                     following.append(supplied)
         if not following:
@@ -1607,16 +1669,31 @@ def replace_district_heating(model, loop, fuel='NaturalGas'):
 
 
 def replace_district_cooling(model, loop, chiller_type='Scroll'):
-    """Replace every district-cooling object on `loop`'s supply side with ONE
-    air-cooled electric chiller, keeping the loop otherwise as it is. Returns
-    the chiller, or None when the loop carries no district cooling. WHICH
-    loops are purchased chilled water is the caller's question. An air-cooled
-    chiller needs no condenser loop, so none is built."""
+    """Replace every district-cooling object on `loop`'s supply side, and
+    every absorption chiller driven by district heat alone
+    (`purchased_absorption_chillers`), with ONE air-cooled electric chiller,
+    keeping the loop otherwise as it is. Returns the chiller, or None when the
+    loop carries no purchased cooling. WHICH loops are purchased chilled water
+    is the caller's question. An air-cooled chiller needs no condenser loop,
+    so none is built; a removed absorption chiller's generator and condenser
+    loops are removed with it once nothing else draws on them."""
+    from btap._compat import opt
     if not _carries_district(loop, 'cooling'):
         return None
     for component in list(loop.supplyComponents(
             openstudio.model.DistrictCooling.iddObjectType())):
         _remove_supply_component(loop, component)
+    for unit in purchased_absorption_chillers(loop):
+        stranded = [side for side in (opt(unit.generatorLoop()),
+                                      opt(unit.secondaryPlantLoop()))
+                    if side is not None]
+        # `removeSupplyBranchWithComponent` leaves a chiller that is still on
+        # its generator and condenser loops in the model; `remove()` takes it
+        # off all three and closes its chilled-water branch.
+        unit.remove()
+        for side in stranded:
+            if not _equipment(side):
+                side.remove()
     chiller = openstudio.model.ChillerElectricEIR(model)
     chiller.setCondenserType('AirCooled')
     # NOT 'Primary': the efficiency pass halves a 'Primary'-named chiller
