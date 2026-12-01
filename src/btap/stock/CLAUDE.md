@@ -73,6 +73,27 @@ thermostats it was about to receive. And a RESOLVED group is always built —
 it names an identified system, not a guess — where the first version built
 only `accept_candidates` candidates and dropped resolved groups unlisted.
 
+## A recorded value must reach the model, or be listed (#226)
+
+The shape of #216 and #219, three more times: the writer recorded a value and
+the reader applied it differently or not at all, and the account said
+nothing. Each now round-trips onto a DIFFERENT target in
+`tests/stock/test_recorded_values_are_applied.py`:
+
+- **A setback has two ends and a direction.** Heating is occupied at its
+  HIGHER value and cooling at its LOWER one; the writer records both window
+  hours (`from > until` wraps midnight) and the verbatim `steps`, which the
+  reader rebuilds exactly. Reading the window from midnight added seven
+  occupied hours; an occupied/setback pair without `occupied_from_hour` is
+  skipped, never guessed.
+- **Setpoints go only where the source had them.** `set_zone_thermostat`
+  CREATES a thermostat, so writing model-wide equipped every floating plenum.
+  The reader applies a setpoint to the zones named in `zone_names`, or to
+  every zone only when the source gave it to every zone (`all_zones`).
+- **Glazing optics travel with the U.** `fenestration_at_conductance`
+  preserves the TARGET's SHGC and VT unless given the recipe's; an optic the
+  recipe lacks keeps the target's and is listed in `skipped`.
+
 ## A loop's NAME is not what built it (#240)
 
 A composite builds each part under the PART's row, so its loops are named
