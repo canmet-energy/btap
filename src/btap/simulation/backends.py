@@ -525,8 +525,15 @@ class Remote(Backend):
     def _local_epw(self, run_dir: Path):
         """The model's weather file, when it is a readable local path.
 
-        `in.epw` beside the model first: the runner copies it there, and that
-        is the file the LOCAL run used, which is the one a comparison needs.
+        In order: an `in.epw` beside the model, an explicit `epw=` option, then
+        the path the model's own `WeatherFile` names -- which is what `Local`
+        runs EnergyPlus with (`_weather_file_path`), so it is the file a
+        comparison needs. The runner does NOT copy the EPW into the run
+        directory, so without the last rung every runner-prepared remote run
+        found no weather, fell back to a station id it could not resolve, and
+        was refused by the service ("energyplus workflows ... need weather";
+        #304 step 3, measured 2026-12-01). The tests had written `in.epw`
+        themselves, so they never saw it.
         """
         beside = run_dir / "in.epw"
         if beside.is_file():
@@ -534,6 +541,15 @@ class Remote(Backend):
         named = self._opts.get("epw")
         if named and Path(named).is_file():
             return Path(named)
+        osm = run_dir / "in.osm"
+        if osm.is_file():
+            import openstudio
+
+            from btap._compat import opt
+            model = opt(openstudio.model.Model.load(openstudio.path(str(osm))))
+            path = _weather_file_path(model) if model is not None else None
+            if path and Path(path).is_file():
+                return Path(path)
         return None
 
     def _upload_weather(self, epw: Path):
