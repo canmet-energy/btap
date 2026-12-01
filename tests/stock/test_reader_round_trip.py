@@ -92,5 +92,118 @@ class TestRoundTrip(unittest.TestCase):
         self.assertEqual([], [s for s in account["skipped"] if "has NO schedule" in s])
 
 
+def _census(model):
+    return {"air_loops": len(model.getAirLoopHVACs()),
+            "dx_coils": len(model.getCoilCoolingDXSingleSpeeds()),
+            "gas_coils": len(model.getCoilHeatingGass()),
+            "electric_baseboards": len(model.getZoneHVACBaseboardConvectiveElectrics())}
+
+
+def _forget_build_records(model):
+    """What a model built before loops carried a build record looks like."""
+    from btap.modeling.hvac import build_record
+    for loop in model.getAirLoopHVACs():
+        loop.additionalProperties().resetFeature(build_record.FEATURE)
+
+
+@needs_sdk
+class TestARecipeRebuildsWhatWasBuilt(unittest.TestCase):
+    """#240: a composite came back as the part its loops are named after, and
+    a call's `config` was dropped — each with nothing refused."""
+
+    def round_trip(self, build, forget=False):
+        from btap import stock
+        from btap._compat import sorted_by_name
+        from btap.audit import AuditLog
+        source = _geometry()
+        build(source, sorted_by_name(source.getThermalZones()))
+        if forget:
+            _forget_build_records(source)
+        recipe = stock.write_recipe(source)
+        target, audit = _geometry(), AuditLog()
+        account = stock.build_from_recipe(recipe, target, audit=audit)
+        return source, recipe, target, account, audit
+
+    def test_a_composite_is_rebuilt_as_the_composite(self):
+        from btap import modeling
+        source, recipe, target, account, _ = self.round_trip(
+            lambda m, zones: modeling.build_system(m, "splitac-dx-elecbb-nooa", zones))
+        [group] = recipe["hvac"]["zone_groups"]
+        self.assertEqual("splitac-dx-elecbb-nooa", group["system"])
+        self.assertEqual("build record", group["identified_by"])
+        self.assertEqual([], account["refused"])
+        self.assertEqual(_census(source), _census(target))
+        self.assertEqual(10, _census(target)["electric_baseboards"])
+
+    def test_the_callers_config_is_rebuilt(self):
+        from btap import modeling
+        source, recipe, target, account, _ = self.round_trip(
+            lambda m, zones: modeling.build_system(m, "psz-gas-hwbb-gasboiler", zones,
+                                                   config={"per_zone": True}))
+        [group] = recipe["hvac"]["zone_groups"]
+        self.assertEqual({"per_zone": True}, group["config"])
+        self.assertEqual([], account["refused"])
+        self.assertEqual(10, len(target.getAirLoopHVACs()))
+
+    def test_two_calls_stay_two_systems(self):
+        from btap import modeling
+
+        def build(m, zones):
+            modeling.build_system(m, "psz-gas-hwbb-gasboiler", zones[:4])
+            modeling.build_system(m, "psz-gas-hwbb-gasboiler", zones[4:])
+
+        _, recipe, target, account, _ = self.round_trip(build)
+        self.assertEqual(2, len(recipe["hvac"]["zone_groups"]))
+        self.assertEqual([], account["refused"])
+        self.assertEqual(sorted([4, 6]), sorted(len(loop.thermalZones())
+                                                for loop in target.getAirLoopHVACs()))
+
+    def test_zones_the_target_lacks_are_reported(self):
+        from btap import modeling, stock
+        source = _geometry()
+        modeling.build_system(source, SYSTEM, list(source.getThermalZones()))
+        recipe = stock.write_recipe(source)
+        target = _geometry()
+        gone = sorted(z.nameString() for z in target.getThermalZones())[0]
+        target.getThermalZoneByName(gone).get().remove()
+        account = stock.build_from_recipe(recipe, target)
+        self.assertEqual([], account["refused"])
+        [note] = [s for s in account["skipped"] if s.startswith(f"HVAC {SYSTEM!r}")]
+        self.assertIn("1 of its 10 zone(s) are absent", note)
+        self.assertIn(gone, note)
+
+    def test_a_part_identified_by_name_only_is_refused(self):
+        from btap import modeling
+        _, recipe, target, account, audit = self.round_trip(
+            lambda m, zones: modeling.build_system(m, "splitac-dx-elecbb-nooa", zones),
+            forget=True)
+        [group] = recipe["hvac"]["zone_groups"]
+        self.assertEqual(("furnace-gas", "air loop name"),
+                         (group["system"], group["identified_by"]))
+        [refusal] = account["refused"]
+        self.assertIn("splitac-dx-elecbb-nooa", refusal)
+        self.assertEqual(0, len(target.getCoilHeatingGass()))
+
+    def test_a_dropped_override_identified_by_name_only_is_refused(self):
+        from btap import modeling
+        _, _, target, account, _ = self.round_trip(
+            lambda m, zones: modeling.build_system(m, "psz-gas-hwbb-gasboiler", zones,
+                                                   config={"per_zone": True}),
+            forget=True)
+        [refusal] = account["refused"]
+        self.assertIn("the source had 10 air loop(s)", refusal)
+        self.assertEqual(0, len(target.getAirLoopHVACs()))
+
+    def test_a_name_only_build_that_matches_is_built_and_warned(self):
+        from btap import modeling
+        _, _, target, account, audit = self.round_trip(
+            lambda m, zones: modeling.build_system(m, SYSTEM, zones), forget=True)
+        self.assertEqual([], account["refused"])
+        self.assertIn(f"HVAC {SYSTEM!r} (IDENTIFIED BY LOOP NAME ONLY) on 10 zone(s)",
+                      account["applied"])
+        self.assertEqual(10, len(target.getAirLoopHVACs()))
+        self.assertTrue(any("NAME only" in w["action"] for w in audit.warnings))
+
+
 if __name__ == "__main__":
     unittest.main()
