@@ -273,11 +273,25 @@ class TestFrozenScenarios(unittest.TestCase):
                          "the generated per-scenario tests are not the lane's "
                          "scenarios (the manifest changed after import?)")
 
+    def test_every_corpus_reader_is_recognised(self):
+        """Across the WHOLE manifest, not just the selected lanes: a scenario
+        that mentions <CORPUS> in any field must get a corpus."""
+        readers = [s["id"] for s in self.manifest["scenarios"]
+                   if "<CORPUS>" in json.dumps(s)]
+        self.assertTrue(readers)
+        self.assertTrue(any("<CORPUS>" not in str(s.get("argv", []))
+                            for s in self.manifest["scenarios"]
+                            if s["id"] in readers),
+                        "no API-style corpus reader left to guard; drop this check")
+        for s in self.manifest["scenarios"]:
+            with self.subTest(scenario=s["id"]):
+                self.assertEqual(s["id"] in readers, _needs_corpus(s))
+
     @classmethod
     def _context(cls, scenario):
         """The corpus (generated once per worker, only if a scenario needs it)
         and the lone EPW, shared by this worker's scenarios."""
-        if "<CORPUS>" in str(scenario.get("argv", [])) and getattr(cls, "_corpus", None) is None:
+        if _needs_corpus(scenario) and getattr(cls, "_corpus", None) is None:
             cls._corpus = cls.runner.ensure_corpus(cls.scratch.name)
         if getattr(cls, "_lone", None) is None:
             cls._lone = cls.runner.lone_epw(cls.scratch.name)
@@ -292,6 +306,15 @@ class TestFrozenScenarios(unittest.TestCase):
         run = self.runner.execute(scenario, run_dir, ctx)
         problems = self.runner.compare(scenario, run, self.spec, self.cr)
         self.assertEqual([], problems, "\n".join(problems))
+
+
+def _needs_corpus(scenario):
+    """Whether a scenario reads the sample corpus ANYWHERE: a CLI scenario
+    names it in ``argv``, an API scenario in ``api_call`` (e.g. its
+    ``model``). The serial loop generated the corpus when ANY scenario of the
+    lane used it in ``argv`` and handed it to all of them, which hid the API
+    case; per scenario, the whole definition must be read (#310 review)."""
+    return "<CORPUS>" in json.dumps(scenario)
 
 
 def _selected_scenarios():
