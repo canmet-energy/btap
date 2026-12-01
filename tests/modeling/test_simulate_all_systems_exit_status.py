@@ -90,6 +90,10 @@ class TestTheSweepsExitStatus(unittest.TestCase):
 
             unloaded = mock.Mock()
             unloaded.is_initialized.return_value = False
+            # The sweep loads the fixture ONCE per process (#304 step 2), so
+            # an earlier test's good load would be served from the cache and
+            # this producer failure never reached: start from an empty cache.
+            self.sweep._FIXTURE_MASTER.clear()
             patch = mock.patch.object(
                 openstudio.osversion.VersionTranslator, "loadModel",
                 return_value=unloaded)

@@ -75,7 +75,15 @@ def _isolated_tree(tmp, *ids):
 
 
 def _summary(out):
-    return json.loads(out.strip().splitlines()[-1])
+    """The script's JSON summary: the LAST stdout line that is JSON. The SDK
+    writes its own log lines to stdout unbuffered from C++, while Python's
+    print is buffered, so a warning can land after the summary depending on
+    flush timing (seen in CI after #304 step 2 made a clone re-emit the
+    fixture's dangling-reference warning)."""
+    for line in reversed(out.strip().splitlines()):
+        if line.startswith("{"):
+            return json.loads(line)
+    raise AssertionError(f"no JSON summary in the subprocess output:\n{out[-2000:]}")
 
 
 # All 7 plan steps, one edition present, SDK required.
