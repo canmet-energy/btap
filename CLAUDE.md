@@ -665,6 +665,13 @@ ENGINE lanes' scenarios side by side: run `BTAP_SCENARIO_LANES=verify` or
 safe to parallelise). CI's 36-vCPU runner is where those lanes run with
 `-n auto`.
 
+**Local or HBIX simulation is a CONCURRENCY choice.** Remote pays for
+batches submitted together (the plant-pair sweep, remote scenario
+verification) and loses for runs made one after another: a serial test
+module was 5.5x slower remotely. See `src/btap/simulation/CLAUDE.md`, Traps.
+Test fixtures are now clones that iterate in a different order than a fresh
+load; see `src/btap/modeling/CLAUDE.md`, Traps.
+
 **The locale is load-bearing.** Generated documents contain UTF-8. CI and the
 devcontainer force a UTF-8 locale; preserve it and use explicit UTF-8 when a
 tool reads generated text.

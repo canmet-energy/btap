@@ -33,3 +33,21 @@ Rules:
 4. Run simulations one at a time.
 5. Prefer targeted tests (one file or `-k` expression) while iterating; run
    the full suite once, at the end.
+6. Run the frozen-scenario ENGINE lanes (`BTAP_SCENARIO_LANES=verify` or
+   `parity`) WITHOUT `-n`: each scenario is its own test since #310, so `-n`
+   starts several EnergyPlus runs at once. The default `python` lane is
+   engine-free and safe to parallelise.
+
+## Three things the subpackage guides say that tests get wrong
+
+They are explained in full in the files named; each has broken something.
+
+- **The test fixture is a clone, not a fresh load**
+  (`src/btap/modeling/CLAUDE.md`, Traps). A clone iterates zones, spaces and
+  surfaces in a different order, so never pick an object by position
+  (`next(...)`, `[0]`): select by name, or assert over the whole set.
+- **Local or HBIX is a concurrency choice** (`src/btap/simulation/CLAUDE.md`,
+  Traps). Remote pays for batches submitted together; runs made one after
+  another are several times slower remotely.
+- **Test the call site, not the helper.** A `Remote` test that wrote its own
+  `in.epw` hid a bug that refused every real remote run (#311).

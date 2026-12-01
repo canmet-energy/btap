@@ -260,6 +260,24 @@ not as a failure.
 
 ## Traps
 
+- **The test fixture is a CLONE, and a clone iterates in a different order.**
+  Since #312, `tests.support.load_fixture` / `load_raw_fixture` (and the
+  sweep scripts' `fixture_model`) read `5ZoneNoHVAC.osm` ONCE per process and
+  hand every caller `clone(True)`. That cut the catalogue-wide tests by ~47%:
+  a load costs ~2.4 s, a build ~0.07 s and a clone ~0.008 s. A clone builds
+  the same model, proven by normalized IDF over all 124 rows and 198 plant
+  pairs, except that one SpaceList lists its (identical) members in reverse,
+  which EnergyPlus treats as a set. But `getThermalZones()`, `getSpaces()` and `getSurfaces()` come back
+  in a different, STABLE order than a fresh load, and `space.surfaces()` /
+  `story.spaces()` may even differ between clones. **Never select by
+  position** (`next(...)` over a collection, `[0]`): select by name, or
+  assert over the whole set. Two thermal-bridging tests checked "the first
+  roof" and had only ever passed because that roof was the best one (#312).
+  A test that needs the load path itself (a failing load) must clear the
+  cache it goes through first: `tests.support._LOADED.clear()` for
+  `load_fixture` / `load_raw_fixture` / `load_cached`, and
+  `simulate_all_systems._FIXTURE_MASTER.clear()` for the sweep scripts.
+
 - **`AirLoopHVACDedicatedOutdoorAirSystem` has three measured preconditions;
   see `tests/modeling/test_sdk_doas_preconditions.py`.** Every served air loop
   needs its own `AirLoopHVACOutdoorAirSystem`; `Fan:ConstantVolume` and

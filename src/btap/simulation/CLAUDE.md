@@ -56,6 +56,28 @@ on ambient state.
 
 ## Traps
 
+- **Local or HBIX: choose by CONCURRENCY, not habit** (#304, measured
+  2026-12-01). Locally, EnergyPlus on an already-translated five-zone
+  sizing IDF took 1.19 s wall; a whole catalogue row (build, translate, size)
+  ~2.4 s (the 124-row `--check` in 300 s); an annual run takes minutes. A
+  remote run adds the service's upload, queue and fetch latency to EACH run,
+  so remote pays only for a CONCURRENT batch:
+  - the plant-pair sweep's 2,177 runs took ~8 min of simulation on AWS
+    Batch, plus transfers that #306 runs 16 at a time;
+  - scenario verification with `BTAP_SCENARIO_BACKEND=remote`: 112 annual
+    runs in 270 s (2026-10-04);
+  - a test module running its simulations ONE AFTER ANOTHER was 5.5x SLOWER
+    remotely (606 s against 110 s), which is why the suite has no remote
+    switch.
+  For a diagnosis comparing many annual variants, submit them together
+  remotely; for one-off runs and tests, stay local.
+- **`Remote` takes its weather from the model's own `WeatherFile`.** Before
+  #311 it looked only for an `in.epw` beside the model, which the runner never
+  writes, so EVERY runner-prepared remote run was refused at submit
+  ("... need weather"). The offline tests had written `in.epw` themselves.
+  `test_a_RUNNER_prepared_dir_uploads_the_models_own_EPW` goes through the real
+  run directory; keep new Remote tests at that call site.
+
 - **`cwd` MUST be the run's own output directory.** `-x` (ExpandObjects)
   writes its intermediates (`expanded.idf`, …) into the CURRENT directory,
   so concurrent runs sharing a cwd clobber each other: **36 of 97 systems
