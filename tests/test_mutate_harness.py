@@ -20,6 +20,21 @@ Two of these were FALSE GREENS, which is the shape that matters most here:
 
 Each case drives the real `main()` against a tiny throwaway suite, so the
 verdict AND the exit status are both pinned. Offline; no product test runs.
+
+THE HARNESS PINS ITS OWN ENVIRONMENT, because it used to read the host's (#228).
+`main()` refuses `-j` when it would need over 60% of `MemAvailable`, and at
+`-j2` that is 1200 MB, so on a loaded host every case below got `REFUSING`
+and exit 2 instead of a verdict: a full suite at `-n 10`, with 5 GB of swap
+in use, reported 12 failures, all in this file, which then passed alone. So
+`available_mb` is stubbed to a fixed figure, and the refusal is tested against
+a fixed figure too. The one short `--timeout` applies to the hanging mutant
+only; the baseline keeps the default, since a cold pytest start under load can
+exceed ten seconds.
+
+The nested runs need no suite slot (#314): each child is a single process, and
+the root `conftest.py` only limits PARALLEL controllers. Under a parallel run
+the controller's `BTAP_SUITE_SLOT_HELD` is inherited, so a child could never
+wait on the slot its own suite holds.
 """
 
 from __future__ import annotations
@@ -74,6 +89,22 @@ class _Harness(unittest.TestCase):
         # point the harness at this tree instead of the repository's
         self.mutate.REPO_ROOT = self.root
         self.mutate.SRC_ROOT = self.root
+        # the memory gate must not read the host's load; see the docstring
+        self.mutate.available_mb = lambda: self.AMPLE_MB
+        # a short `--timeout` is meant for the mutant, never the baseline
+        run_suite = self.mutate.run_suite
+
+        def baseline_keeps_its_default(root, tests, timeout):
+            if root is None:
+                timeout = max(timeout, self.BASELINE_TIMEOUT)
+            return run_suite(root, tests, timeout)
+
+        self.mutate.run_suite = baseline_keeps_its_default
+
+    #: Far above what `-j2` needs, so the gate never refuses by accident.
+    AMPLE_MB = 64_000
+    #: The script's own default, which the baseline runs under in real use.
+    BASELINE_TIMEOUT = 1800
 
     #: Every verdict the tool can print for one row. Used to assert that
     #: EXACTLY ONE appears — `assertIn` cannot see a second verdict emitted
@@ -365,11 +396,15 @@ class TestSafetyRails(_Harness):
                 self.assertEqual(1, code)
 
     def test_an_unsafe_jobs_count_is_refused_with_the_safe_value(self):
+        """2000 MB free: 60% is 1200 MB, so -j2 fits exactly and -j3 does not."""
+        self.mutate.available_mb = lambda: 2000
         code, out = self.run_matrix([{
             "label": "never runs", "old": "MARKER = 'ORIGINAL'",
             "new": "MARKER = 'CHANGED'",
-        }], jobs=100000)
-        self.assertIn("REFUSING", out, out)
+        }], jobs=3)
+        self.assertIn("REFUSING -j3", out, out)
+        self.assertIn("Use -j2 or fewer", out, out)
+        self.assertNotIn("baseline", out, "a refusal must come before any run")
         self.assertEqual(2, code)
 
     def test_a_red_baseline_stops_before_mutating(self):

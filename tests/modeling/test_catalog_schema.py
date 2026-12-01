@@ -181,7 +181,10 @@ class TestCatalogSchema(unittest.TestCase):
             self.assertEqual(
                 unknown, [],
                 f"'{row['id']}' ({row['family']}) carries unknown key(s) {unknown!r}. "
-                'If deliberate: add them to FAMILY_KEYS here.')
+                f"If deliberate: add them to FAMILY_KEYS[{row['family']!r}] "
+                'here. The allowlist is PER FAMILY, so the key belongs to '
+                "this row's family, not to whichever family already carries "
+                'its siblings.')
 
     def test_every_row_has_the_universal_keys(self):
         for row in ROWS:
