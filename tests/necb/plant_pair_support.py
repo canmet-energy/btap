@@ -103,7 +103,7 @@ def templates_of(loop):
 
 
 def _is_heat_pump_template(plant_id):
-    return plants.plants()[plant_id]['config'].get('hw_source') == 'awhp'
+    return plants.plants()[plant_id]['config'].get('hw_source') in plants.HEAT_PUMP_SOURCES
 
 
 def _strip_loop(config, loop, target):

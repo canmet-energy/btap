@@ -66,6 +66,18 @@ dependencies = [
   "canmet-tbd==3.5.2",
 ]
 
+# Ground-source borefield sizing (D-117): `btap.modeling.size_borefield` runs
+# GHEDesigner (BSD-3) in-process and imports it lazily. An OPTIONAL extra, the
+# opposite of D-109's call for canmet-tbd, for two reasons: GHEDesigner 1.5
+# pins numpy~=1.24 (numpy<2) and scipy, which as a default dependency would
+# constrain every install; and nothing on the compliance path needs it — NECB
+# 8.4.4.13.(2) / 8.4.5.13.(2) give a ground-source proposal an AIR-SOURCE heat
+# pump reference, so no determination needs a borefield. EXACT pin: the
+# port was verified on 1.5, and `borefield.GHEDESIGNER_VERSION` refuses any
+# other release.
+[project.optional-dependencies]
+gshp = ["ghedesigner==1.5"]
+
 # NECB 3.1.1.7 thermal bridging (M7, D-79 Option A): py-tbd's
 # tbd-3.5.2-compat branch — the revision verified against the SAME Ruby
 # TBD 3.5.2 / OSut 0.8.2 oracle baseline the family is frozen on (py-tbd

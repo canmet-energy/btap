@@ -197,7 +197,14 @@ class EquipmentQuantifier:
         for hp in sorted_by_name(model.getHeatPumpPlantLoopEIRHeatings()):
             kw = self.capacity_kw(hp.referenceCapacity(),
                                   hp.autosizedReferenceCapacity(), hp.nameString())
-            if kw is not None:
+            if kw is None:
+                continue
+            if hp.condenserType() == 'WaterSource':
+                # a water-source EIR unit is the ground-source plant's (D-117),
+                # costed as the W2W GSHP unit below is
+                self.add('gshp_ground_loop', kw, ['HEATING_COOLING'],
+                         f"W2W GSHP {hp.nameString()}")
+            else:
                 self.add('Airtowaterhp', kw, ['HEATING_COOLING'],
                          f"air-to-water HP {hp.nameString()}")
 

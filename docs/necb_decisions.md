@@ -165,6 +165,7 @@ audit are drained and archived — see `docs/README.md`.
 - **D-114** — Purchased energy in a copied residential block is replaced by the Article 6 plant; a DX reference keeps its own cooling _(runtime)_
 - **D-115** — A reference block heats and cools only where the proposed block does (8.4.x.1.(5), every reference system) _(runtime)_
 - **D-116** — Unmet hours are compared per thermal block, over only the blocks conditioned for each mode (8.4.1.2.(3)/(4)) _(runtime)_
+- **D-117** — Ground-source heat-pump plant templates, ported from the campus measure; borefield sizing is a separate, optional GHEDesigner step _(runtime)_
 
 <!-- TOC END -->
 
@@ -9566,3 +9567,366 @@ Annual reports gain `conditioned_blocks`, and the (3)/(4) audit entries
 carry per-block inputs. A run with no unconditioned blocks and every block
 inside its limit keeps its verdict. Frozen annual scenarios need a re-freeze;
 the list is in the change.
+
+<a id="d-117"></a>
+
+## D-117 — Ground-source heat-pump plants: the campus measure as plant templates, and borefield sizing as its own optional step
+
+Issue #290. phylroy (2026-11-30): the campus GSHP measure "can be shared or
+copied... if the ghedesigner works. Let's use it." Later the same day: "We
+own the campus repo." The design below is the one phylroy saw before
+implementation.
+
+### Origin and credit
+
+The source is the canmet-energy/campus measure `add_gshp_with_backup`,
+commit `0617f762`: `src/resources/buildings/measures/add_gshp_with_backup/measure.py`,
+its GHEDesigner worker `resources/size_borefield.py`, and
+`tests/unit/test_measure_gshp_backup.py`. Both new modules credit it in
+their docstrings: `btap/modeling/hvac/systems/ground_source.py` (the
+plants and the ground loop) and `btap/modeling/hvac/borefield.py` (the
+sizing).
+
+**Carried over:**
+
+- the ground loop: 40% propylene glycol, held to -10 C, which is the
+  EnergyPlus property limit for that concentration, with a 40 C ceiling and
+  a 3.5 K design difference;
+- a variable-speed, intermittent pump at 179,352 Pa (60 ftH2O);
+- `GroundHeatExchangerVertical` with the campus single-U-tube pipe, grout
+  and soil properties;
+- the Kusuda-Achenbach undisturbed ground model, read from the weather
+  file, and a scheduled loop setpoint at the mean ground temperature;
+- the loop and field design flow as fixed values, because autosizing sums
+  the borefield and heat-pump flows and doubles the pump;
+- the cooling heat pump's chilled-water loop;
+- the GHEDesigner search: a bounded rectangular site, an optional single
+  retry over expanded caps, `BorefieldDesignNotFoundError`, and campus's
+  argument validation and field validation.
+
+**Not carried over:**
+
+- campus's heating-load `SequentialLoad` dispatch, heat pump first and
+  boiler second on parallel branches. It left the heat pump's shortfall
+  unserved; see "Dispatch" below;
+
+- the retrofit control flow: finding an existing boiler loop, converting
+  PTACs to fan coils and replacing DX coils. A template builds a new plant
+  for the terminals `build_system` creates;
+- the design-day EnergyPlus run inside the measure. A build never
+  simulates;
+- the subprocess worker. Campus needed it only because OpenStudio's
+  embedded Python cannot import GHEDesigner. btap runs on ordinary CPython,
+  so the search runs in-process. With the subprocess went its timeout;
+- the content-hash result cache. A search takes about 10 s here, and a
+  cache is one more thing to invalidate.
+
+### The heat-pump object and its curves
+
+The heat pumps are campus's `HeatPumpPlantLoopEIRHeating` / `Cooling`
+(EnergyPlus `HeatPump:PlantLoop:EIR`), `WaterSource`, with campus's limits:
+the heating unit is locked out below the borefield's design minimum
+entering-fluid temperature (campus `min_source_temp_c`, -8 C by default;
+`size_borefield` rewrites it to the minimum it designed to) and above 35 C;
+the cooling unit outside -10 to 35 C, with campus's minimum supply-water
+curve at the chilled-water setpoint. Campus set no heating maximum; 35 C is
+the field's design maximum.
+
+Campus's curves were FLAT: constant capacity and COP, so source
+temperature could only lock the unit out, which campus itself names as a
+limitation. The first version of this decision therefore used
+`HeatPumpWaterToWaterEquationFitHeating` / `Cooling` on the hs14 row's
+shipped `HEATPUMP_WATERTOWATER_HCAPF` / `HPOWERF` and their cooling
+companions `..._CCAPF` / `CPOWERF` (the legacy ECMS "EnergyPlus sample"
+water-to-water curves, equal to the OpenStudio 3.11 constructor defaults).
+phylroy (2026-11-30, "Why not use the EIR from campus?") asked for the EIR
+object with those curves CONVERTED, and the measurement below supports it.
+
+`scripts/derive_gshp_eir_curves.py` derives five `GSHP-EIR-*` curves from
+the four equation-fit curves and `--check` re-derives them (a unit test
+runs it). The conversion:
+
+- the equation-fit ratios are QuadLinear in TLI/Tref, TSI/Tref, VL/VLref,
+  VS/VSref, temperatures in kelvin, Tref = 283.15 K. The EIR object is a
+  constant-flow device, so the flow terms are taken at their reference
+  values, and each ratio is then EXACTLY linear in Celsius: a
+  `Curve:Biquadratic` with no square or cross terms;
+- the EIR curves key on the load-side OUTLET temperature, the equation fit
+  on the inlet. They are written at the design load-side difference,
+  TLI = TLO - 11 K heating and TLO + 6 K cooling. That is an approximation
+  at part load or off-design flow;
+- both are normalised to 1.0 at the ISO 13256-2 ground-loop water-to-water
+  rating point, so TLO is 51 C heating and 6 C cooling. The cooling point,
+  12 C load and 25 C source entering, is CONFIRMED by the ISO 13256-2:1998
+  preview table
+  (https://webstore.ansi.org/preview-pages/ISO/preview_ISO+13256-2-1998.pdf).
+  The heating point, 40 C load and 0 C source entering, is only
+  CORROBORATED: ClimateMaster's water-to-water catalogue, rated to
+  ASHRAE/AHRI/ISO 13256-2, gives 104 F load and 32 F source. The preview
+  does not show the heating table;
+- the reference COPs are NOT the equation fit's own (7.5 x Q/P = 2.91
+  heating and 8.0 x Q/P = 4.20 cooling there). phylroy (2026-11-30) rated the
+  plant at the ENERGY STAR minimum: Geothermal Heat Pumps Version 3.2,
+  Table 1, "Closed Loop Water-to-Water | EER 16.1 | COP 3.1", effective
+  January 1, 2012, rated per ISO 13256-2 (section 4)
+  (https://www.energystar.gov/sites/default/files/asset/document/Geothermal%20Heat%20Pump%20Version%203.2%20Final%20Specification_1.pdf).
+  Heating COP is 3.1. Cooling COP is EER / 3.412142 = 16.1 / 3.412142 =
+  4.718, because EER is Btu/h of cooling per W of input and 1 W =
+  3.412142 Btu/h. The specification is an EPA document, a work of the US
+  Government and so in the public domain, used as #257 used EPA ENERGY STAR
+  data. `data/provenance/gshp_eir.json` records the source, its hash, the
+  rating points and their evidence, and the script reads it. ISO 13256-2
+  ratings carry the standard's liquid-pump power adjustment. The rating is
+  used as the EnergyPlus reference COP without removing that adjustment;
+- EIR = P/Q is a RATIO of two linear functions, which no biquadratic holds
+  exactly, so EIRFT is a least-squares biquadratic, constrained to 1.0 at
+  the rating point, over heating TLO 35-65 C x TSI -10-25 C and cooling
+  TLO 4-15 C x TSI 0-35 C on a 1 K grid. RMS error 1.9% heating and 0.4%
+  cooling; worst 12.7% heating, at a corner of the box, and 2.8% cooling.
+  Each curve records its own errors in `curves.json`;
+- EIRFPLR is flat 1.0, because the equation-fit model has no part-load
+  penalty, so the derived unit stays the same machine.
+
+Capacity matches the equation fit exactly. The COP keeps the fit's SHAPE,
+scaled to the ENERGY STAR rating: x 3.1 / 2.91 heating and x 4.718 / 4.20
+cooling. EnergyPlus's only shipped water-source EIR example,
+`PlantLoopHeatPump_EIR_WaterSource.idf`, has flat curves at COP 3.5. These
+differed from the equation-fit-rated curves by more than 15% at design
+points: -33% heating COP at 60 C / -1.3 C, +22% cooling COP at 7 C / 25 C.
+That example is a placeholder, not a rated unit. The difference was
+reported, not resolved, and the ENERGY STAR rating now sets the level.
+
+**What the normalisation changes.** The equation-fit units autosized their
+reference capacity to the design load, but their curves are 0.63 at the
+rating point and about 0.6 at the loop's operating temperatures. So they
+delivered about 60% of their sized capacity: at most 53.8 of 80.8 kW. The
+EIR units deliver their sized capacity near the rating point: up to 80.8 kW.
+The ground extraction follows, and the entering fluid stayed between 4.1 and
+15.7 C, against -1.3 to 14.6 C before.
+
+### One ground loop per call
+
+Each plant builder marks the heat pump it creates as pending. After the
+whole `build_system` call has built, including every composite part,
+`ground_source.connect_pending` puts every pending heat pump on ONE new
+ground loop. So `hw_plant="hw-gshp-..."` with `chw_plant="chw-gshp"`
+shares one borefield, as campus `_add_ground_loop(model, heat_pumps, ...)`
+did.
+
+A plant ADOPTED from an earlier call keeps the ground loop it already has.
+Nothing broader is built: #261 deferred a general plant-instance framework.
+
+### The provisional field
+
+A build knows no load, so it cannot design a field. It builds a PROVISIONAL
+one, a placeholder stated from the campus defaults:
+
+- 25 boreholes: the 40 m x 40 m default site at the 10 m maximum spacing
+  of the GHEDesigner search;
+- 100 m long: the campus manual borehole length;
+- the SDK's default g-function, as campus's manual mode uses;
+- 2.0 W/m-K ground and 1.47 W/m-K grout conductivity;
+- the SDK's default design flow (3.3 L/s) and ground temperature;
+- an autosized loop flow.
+
+The loop carries the feature `btap_borefield = provisional`. The
+`build_system` facade warns, and records the warning in the audit with
+`ruling='D-117'`. The placeholder exists so the design-day sizing run can
+give the heat pumps their capacities. It is not a design.
+
+### `size_borefield`
+
+`btap.modeling.size_borefield(model, weather, *, audit=None, **options)`
+runs per ground loop:
+
+1. It reads the heating and cooling capacities of the heat pumps on the
+   loop. These are fixed values, or the autosized values of an attached
+   sizing run. `btap.modeling` may not import `btap.simulation`, so the
+   caller runs the sizing simulation first. An unsized heat pump is refused,
+   with the command to run.
+2. It builds the campus weather-shaped hourly ground load from the
+   weather file's 8,760 dry-bulb values. Heating extraction ramps from zero
+   at 18 C to full capacity at the coldest hour, times `1 - 1/COP`.
+   Cooling rejection ramps from 18 C to the hottest hour, times
+   `1 + 1/COP`. The COPs default to campus's 3.5 and 4.5 and shape the
+   ground load only. It is an outdoor-temperature proxy, not a simulated
+   building load.
+3. It runs GHEDesigner over 20 years.
+4. It writes the count, length, g-functions, campus properties and ground
+   model into the field. It fixes the loop and field flow at the heat
+   pumps' source-side flow at 3.5 K, and marks the loop `sized`.
+
+It records one audit decision per loop (`ruling='D-117'`), and a WARNING
+when the expanded caps were needed, since that site must be verified.
+
+### Why GHEDesigner is an optional extra
+
+GHEDesigner 1.5 is BSD-3 and pins `numpy~=1.24` (so numpy below 2) and
+`scipy`. As a default dependency it would constrain every install of
+canmet-btap.
+
+Nothing on the compliance path needs it. NECB 2020 8.4.4.13.(2) and NECB
+2025 8.4.5.13.(2), fetched from the codes MCP on 2026-11-30, read: "Where
+the proposed building's HVAC system includes an air-source, water-source or
+ground-source heat pump that supplies conditioned air to a thermal block or
+conditioned water to a hydronic loop, (a) the reference building's HVAC
+system for that thermal block or for the thermal blocks supplied by the
+hydronic loop shall be an air-source heat pump described in Table
+8.4.4.13." (8.4.5.13. in 2025). A ground-source proposal therefore never
+needs a borefield in its reference. The proposed is the user's model, and
+the tool does not size it (the root guide's "we cannot babysit" ruling).
+
+So it is `canmet-btap[gshp]`, imported lazily inside `size_borefield`.
+Without it, `size_borefield` raises `GhedesignerUnavailable`, naming
+`pip install 'canmet-btap[gshp]'`. Any version other than 1.5 is refused.
+
+This is the OPPOSITE of D-109's call for `canmet-tbd`. D-109 made the
+thermal-bridging engine a default dependency because every determination
+needs it, and an extra left out exactly the people determining compliance.
+Neither reason holds here.
+
+The CI image installs the extra so the `verify` job runs the end-to-end
+test. The bare `python` job does not install it, so that test skips there
+by name.
+
+### What is not changed
+
+The legacy hs14 row `doas-fc4-hw-chw-gshp-elecboiler` is NOT migrated onto
+the templates, because its build would not stay structurally equivalent:
+
+- it models the ground loop as district heating plus district cooling in
+  series;
+- it cools with a water-cooled chiller plus a series air-cooled chiller;
+- it needs no plant from `build_system`, since `needs_boiler` is false and
+  its family builds its own plant.
+
+Moving it onto the templates would replace all three. Its id is immutable,
+and it stays as built.
+
+The 8.4.x.13.(2)(g) election (D-52) splits a heat-pump plant's heat between
+heat pump and boiler only for `HeatPumpPlantLoopEIRHeating`, the one heating
+heat pump whose delivered-heat output is verified against the EnergyPlus
+catalogue. The ground-source plants are now that object, so the split
+ENGAGES on `hw-gshp-gas-backup` and `hw-gshp-elec-backup`. The series
+boiler is on the same supply side, so the plant is admitted unchanged.
+Measured on `hw-gshp-gas-backup` + `chw-gshp` with `path.prepare_annual`'s
+run-period variables:
+
+- `classify.heating_election_inventory` admits the plant (`hp`: the
+  heating heat pump; `aux`: the backup boiler, NaturalGas);
+- as built, the boiler delivered nothing on the fixture: 485.9 GJ from the
+  heat pump and 0 from the boiler, so the split is 100% heat pump;
+- with the heat pump's capacity curve derated to 0.6 so that the boiler
+  works, `Heat Pump Load Side Heat Transfer Energy` gave 483.07 GJ and
+  `Boiler Heating Energy` 2.925 GJ. Those are the same as the hourly rate
+  variables summed, so the split is 99.4% heat pump and 0.6% gas;
+- the fan coils' heat is apportioned by those shares (494.0 GJ heat pump,
+  2.99 GJ gas), and `reference_hvac` records the decision "auxiliary heating
+  energy type ELECTED from the proposed run's simulated period ...
+  NaturalGas (2.99 GJ delivered), and the heat pump's 99.4% share exceeds
+  the 33% proviso" (`8.4.4.13.(2)(g)(ii)`, `ruling='D-52'`).
+
+### Classification
+
+`classify` already recognises a water-source plant-loop EIR heat pump
+(`PLANT_HP_CASTS`, whose `condenserType` is not air) and
+`GroundHeatExchangerVertical` (`GROUND_HX_CASTS`). So the plant reads as a
+heat pump with an EXTERNAL source: ground or water, not water-loop. That is
+the source that redirects to Article 13. The ground loop is flagged
+`hp_source_loop`, and nothing on it is purchased energy.
+
+Fan coils on the plant are recognised heating and cooling, so D-115's
+presence check holds and AHJ-31 does not withhold. `_heat_pump_heated`
+counts the EIR heating heat pump, so an ordinary boiler caller never adopts
+the ground-source plant through its backup boiler. The SDK refuses a
+`WaterSource` condenser until a source loop is connected, so the units are
+switched to it as `connect_pending` puts them on the ground loop. Teardown
+removes a stranded WATER-SOURCE heat pump as it removes a stranded
+water-cooled chiller, so a replaced plant does not leave its ground loop
+alive; an air-source unit holds no source loop and is left alone. Costing
+prices a water-source EIR heating unit as the ground-source unit
+(`gshp_ground_loop`), not as an air-to-water heat pump.
+
+### Dispatch: the boiler in series, on its own setpoint
+
+This departs from campus. Campus put the heat pump and boiler on parallel
+branches under a heating-load `SequentialLoad` scheme. That scheme hands
+each unit the load up to its NOMINAL capacity, so the boiler got only the
+load above the heat pump's rated capacity. Whenever the heat pump delivered
+less than that, the difference went unserved. On the equation-fit units,
+which delivered about 60% of their sized capacity, that was 509 hours with
+more than 1 kW of unmet hot-water plant demand (7.9 MWh, up to 34.3 kW),
+while an 80.8 kW boiler delivered 3.4 MWh. The normalised EIR curves hid it
+on this fixture, because the heat pump met its rating, but the defect
+remained wherever the ground runs colder than the rating point (capacity
+0.87 at -5 C source).
+
+The plants now use the air-to-water plants' arrangement
+(`plant_loops._air_to_water_heat_pump_hot_water`):
+
+- the heat pump is setpoint-controlled at the loop's outdoor reset on its
+  own outlet;
+- the boiler sits downstream in series, `LeavingSetpointModulated`, on a
+  setpoint `backup_deadband_k` (1 K) below, so it tops up whatever the heat
+  pump actually delivered;
+- the loop outlet carries the reset;
+- `backup_deadband_k` is now an accepted ground-source `hw_controls` key.
+
+The heat pump keeps campus's (and the object's default) `ConstantFlow`
+rather than the air-to-water plant's `VariableSpeedPumping`. With
+`VariableSpeedPumping`, the fixture's field ran down to 0.8 C entering fluid
+and the loop was more than 1 kW short in 432 hours. With `ConstantFlow` it
+ran to 3.8 C and 70 hours. Occupied unmet heating was 79.0 and 78.5 h.
+
+The deadband is by design: while the heat pump is short, the loop may sit
+up to 1 K under its setpoint, which at design flow is about 7.3 kW. The test
+`TestTheBackupBoilerCoversADeratedHeatPump` derates the heating capacity
+curve to 0.6 on the provisional field and asserts that the loop is never
+short by more than 1.5 K worth of flow (about 11 kW):
+
+- series: at most 8.9 kW short, 0 hours over the band, 80.5 h unmet heating;
+- with campus's scheme restored alone: up to 23.0 kW short, 64 hours over
+  the band, 89.0 h unmet heating. The test fails.
+
+### Measured
+
+`tests/modeling/test_gshp_end_to_end.py`, 2026-11-30:
+
+- **Model:** the five-zone fixture, Toronto CWEC 2020, with four-pipe fan
+  coils on `hw-gshp-elec-backup` + `chw-gshp` and a 60 to 55 C loop reset.
+- **Design-day sizing:** clean.
+- **Field:** GHEDesigner sized 10 boreholes x 130.9 m at 10 m spacing, with
+  57 g-function points, for 80.8 kW heating and 46.1 kW cooling. The
+  ground was 8.97 C, from the weather file's 4 m ground-temperature mean.
+- **Annual, as built:** EIR units at the ENERGY STAR minimum and the boiler
+  in series. No Fatal and 0 Severe. Occupied unmet hours were 78.5 h heating
+  and 9.5 h cooling. The entering fluid ran from 3.8 to 15.7 C. The heating
+  heat pump delivered 135.0 MWh for 40.1 MWh of electricity, a COP of 3.37
+  over the year, and the boiler delivered nothing. The hot-water loop was at
+  most 1.5 kW short, inside the deadband, and more than 1 kW short in 70
+  hours.
+- **Annual, earlier versions of this decision:**
+  - the equation-fit units gave 103.25 h heating and 13.75 h cooling, with
+    509 hours of shortfall over 1 kW;
+  - the first EIR version (equation-fit COPs, campus's dispatch) gave
+    78.5 h and 9.5 h, with no shortfall hour.
+
+**What is left.** Every remaining unmet hour is in the first occupied
+timestep of the morning: the 15.6 to 21 C setback recovery, in all five
+zones, year-round. A 60 to 60 C reset gave 77.25 h, so the supply
+temperature is not the limit. The fan-coil reset requirement still holds on
+its own evidence: the default 60 to 45 C gave 195.0 h, against 78.5 h at
+60 to 55 C. The air-to-water plant's pair of runs gave 239 h and 80.5 h.
+
+### Sizing verification
+
+The three templates add topology x plant pairs. They are adjudicated in
+`tests/fixtures/plant_pair_adjudications.json` and are disclosed as
+"not sizing-verified" until the remote plant-pair sweep seals them:
+
+    python3 scripts/simulate_plant_pairs.py --env-file .env --fresh
+
+No catalogue row changed, but `plants.json` and `curves.json` did, so the
+catalogue verdict must be re-sealed from a clean tree:
+
+    python3 scripts/simulate_all_systems.py

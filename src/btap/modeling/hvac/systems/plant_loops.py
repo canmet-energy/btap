@@ -54,7 +54,11 @@ DEWPOINT_MARGIN_FEATURE = 'btap_dewpoint_margin_k'
 #: loop's dew-point reset. Handles keep EMS object names collision-free when
 #: distinct zone names sanitize to the same identifier.
 DEWPOINT_ZONE_MARGINS_FEATURE = 'btap_dewpoint_zone_margins'
-HOT_WATER_SOURCES = frozenset({'boiler', 'district', 'awhp'})
+HOT_WATER_SOURCES = frozenset({'boiler', 'district', 'awhp', 'gshp'})
+#: The hot-water sources that are a heat-pump plant with one backup boiler
+#: (`plants.HEAT_PUMP_SOURCES`): the air-to-water plant below and the
+#: ground-source plant of `ground_source` (D-117).
+HEAT_PUMP_HOT_WATER_SOURCES = ('awhp', 'gshp')
 
 #: How an air-to-water heat-pump hot-water plant meets its load (phylroy,
 #: 2026-11-26): ``low_temperature`` — the new-design norm — runs the loop at
@@ -108,7 +112,7 @@ BOILER_LIFT_MAX_DEADBAND_RAMP_K = 5.0
 HEAT_PUMP_LOOP_DELTA_T = {'low_temperature': 11.0, 'boiler_lift': 16.0}
 _HEAT_PUMP_LOOP_NAME = 'Heat Pump Hot Water Loop'
 CHILLED_WATER_SOURCES = frozenset({
-    'water_cooled', 'air_cooled', 'district',
+    'water_cooled', 'air_cooled', 'district', 'gshp',
 })
 _HOT_WATER_SHELL_COMPONENT_TYPES = frozenset({
     'OS_Connector_Mixer',
@@ -187,10 +191,11 @@ def validate_plant_config(config):
             raise ValueError(
                 f"hw_supply must be one of {list(HOT_WATER_SUPPLY_MODES)!r}")
     if config.get('hw_controls') is not None:
-        if hot_source != 'awhp':
-            raise ValueError("hw_controls applies only to hw_source 'awhp'")
-        heat_pump_controls(config.get('hw_supply', 'low_temperature'), config['hw_controls'])
-    if hot_source == 'awhp':
+        if hot_source not in HEAT_PUMP_HOT_WATER_SOURCES:
+            raise ValueError("hw_controls applies only to hw_source 'awhp' or 'gshp'")
+        plant_heat_pump_controls(hot_source, config.get('hw_supply', 'low_temperature'),
+                                 config['hw_controls'])
+    if hot_source in HEAT_PUMP_HOT_WATER_SOURCES:
         if config.get('boiler_fuel', 'NaturalGas') not in HEAT_PUMP_BACKUP_FUELS:
             raise ValueError(
                 f"a heat-pump plant's backup boiler_fuel must be one of {list(HEAT_PUMP_BACKUP_FUELS)!r}")
@@ -199,7 +204,7 @@ def validate_plant_config(config):
         for key in ('hot_water_profile', 'boiler_part_load_curve_class'):
             if config.get(key) is not None:
                 raise ValueError(
-                    f"{key} does not apply to a heat-pump plant (hw_source 'awhp'), "
+                    f"{key} does not apply to a heat-pump plant (hw_source {hot_source!r}), "
                     "which sets its own temperatures and has one backup boiler")
     chilled_source = config.get('chw_source', 'water_cooled')
     if chilled_source not in CHILLED_WATER_SOURCES:
@@ -691,9 +696,11 @@ def _boiler_heated(loop):
 
 def _heat_pump_heated(loop):
     """A heating heat pump on the supply side — a heat-pump plant, whose
-    boiler is a backup and which an ordinary boiler caller must never adopt."""
-    return len(loop.supplyComponents(
-        openstudio.model.HeatPumpPlantLoopEIRHeating.iddObjectType())) > 0
+    boiler is a backup and which an ordinary boiler caller must never adopt.
+    The ground-source plant's water-to-water heat pump counts (D-117)."""
+    return any(len(loop.supplyComponents(kind.iddObjectType())) > 0
+               for kind in (openstudio.model.HeatPumpPlantLoopEIRHeating,
+                            openstudio.model.HeatPumpWaterToWaterEquationFitHeating))
 
 
 def _source_less_hot_water_shell(loop):
@@ -820,6 +827,32 @@ def heat_pump_controls(supply, controls=None):
                 f'(at most {BOILER_LIFT_MAX_DEADBAND_RAMP_K:g}); steepen the reset or '
                 'lower the deadband')
     return resolved
+
+
+#: The `hw_controls` keys the ground-source plant reads (D-117). It runs the
+#: low-temperature loop reset with its backup boiler in series on a setpoint
+#: `backup_deadband_k` below the heat pump's, as the air-to-water plant does,
+#: so only the air-to-water outlet ceiling would build nothing there: refused,
+#: never silently ignored.
+GROUND_SOURCE_CONTROL_KEYS = frozenset({'outdoor_reset_c', 'loop_reset_c', 'backup_deadband_k'})
+
+
+def plant_heat_pump_controls(source, supply, controls=None):
+    """`heat_pump_controls` for the plant `source` builds: the air-to-water
+    plant takes every key for its `supply`; the ground-source plant only
+    `GROUND_SOURCE_CONTROL_KEYS`, on the low-temperature loop."""
+    if source == 'gshp':
+        controls = {} if controls is None else controls
+        if not isinstance(controls, dict):
+            raise ValueError('hw_controls must be a mapping')
+        unused = sorted(set(map(str, controls)) - GROUND_SOURCE_CONTROL_KEYS)
+        if unused:
+            raise ValueError(
+                f'hw_controls {unused} do not apply to the ground-source plant, which '
+                f'runs the low-temperature loop reset; it takes '
+                f'{sorted(GROUND_SOURCE_CONTROL_KEYS)}')
+        return heat_pump_controls('low_temperature', controls)
+    return heat_pump_controls(supply, controls)
 
 
 def _effective_controls(supply, resolved):
@@ -1055,6 +1088,12 @@ def hot_water(model, fuel='NaturalGas', backup_fuel=None, reuse=True, source='bo
     if source not in HOT_WATER_SOURCES:
         raise ValueError(
             f"hot-water source must be one of {sorted(HOT_WATER_SOURCES)!r}")
+    if source == 'gshp':
+        if profile is not None:
+            raise ValueError("a heat-pump plant sets its own temperatures, not a "
+                             "hot_water_profile")
+        from btap.modeling.hvac.systems import ground_source
+        return ground_source.hot_water(model, fuel, reuse, exclude, controls)
     if source == 'awhp':
         if profile is not None:
             raise ValueError("a heat-pump plant sets its own temperatures; pass hw_supply, "
@@ -1066,7 +1105,7 @@ def hot_water(model, fuel='NaturalGas', backup_fuel=None, reuse=True, source='bo
         return _air_to_water_heat_pump_hot_water(
             model, fuel, supply, reuse, exclude, minimum_part_load_ratio, controls)
     if controls is not None:
-        raise ValueError("hw_controls applies only to hw_source 'awhp'")
+        raise ValueError("hw_controls applies only to hw_source 'awhp' or 'gshp'")
     profile = _normalize_temperature_profile(profile, 'hot_water')
     hw_loop = None
     if reuse:
@@ -1665,6 +1704,9 @@ def chilled_water(model, chiller_type='Scroll', reuse=True, source='water_cooled
             'chilled-water source must be one of '
             f'{sorted(CHILLED_WATER_SOURCES)!r}')
     profile = _normalize_temperature_profile(profile, 'chilled_water')
+    if source == 'gshp':
+        from btap.modeling.hvac.systems import ground_source
+        return ground_source.chilled_water(model, reuse, exclude, profile)
     if reuse:
         # SOURCE-MATCHED and EXCLUSION-AWARE, for the same two reasons the
         # hot-water side already is. A district-cooling caller must not be

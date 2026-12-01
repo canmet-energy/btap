@@ -73,6 +73,20 @@ class TestTheCiImagePin(unittest.TestCase):
         self.assertEqual("3.11.0", openstudio_version(),
                          "the image's OpenStudio must be the SDK the project targets")
 
+    def test_the_image_carries_the_ground_source_extra(self):
+        """D-117: verify runs the GSHP end-to-end test only if the image has
+        the `gshp` extra, at the version `size_borefield` accepts."""
+        extra = re.search(r'^gshp = \["(ghedesigner==[^"]+)"\]$',
+                          PYPROJECT.read_text(encoding="utf-8"), re.MULTILINE)
+        self.assertIsNotNone(extra, "pyproject's `gshp` extra moved")
+        self.assertIn(f'"{extra.group(1)}"', DOCKERFILE.read_text(encoding="utf-8"))
+        source = (REPO_ROOT / "src" / "btap" / "modeling" / "hvac"
+                  / "borefield.py").read_text(encoding="utf-8")
+        declared = re.search(r"^GHEDESIGNER_VERSION = '([^']+)'", source, re.MULTILINE)
+        self.assertIsNotNone(declared, "GHEDESIGNER_VERSION moved")
+        self.assertEqual(f"ghedesigner=={declared.group(1)}", extra.group(1),
+                         "the gshp extra and GHEDESIGNER_VERSION disagree")
+
 
 if __name__ == "__main__":
     unittest.main()

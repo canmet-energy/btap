@@ -114,7 +114,7 @@ FACETS = {
     "zone_heating": ("hw_baseboard", "elec_baseboard", "none"),
     # the plant
     "hw_plant": ("gas_boiler", "electric_boiler", "district", "gshp", "awhp"),
-    "chw_plant": ("water_cooled_chiller", "air_cooled_chiller", "district", "awhp"),
+    "chw_plant": ("water_cooled_chiller", "air_cooled_chiller", "district", "awhp", "gshp"),
     "chiller_kind": ("scroll", "centrifugal", "screw", "reciprocating", "none"),
     "heat_rejection": ("cooling_tower", "fluid_cooler", "ground", "none"),
     # the whole system
@@ -161,9 +161,9 @@ def _hw_plant(config):
         return []
     if config.get("hw_source") == "district":
         return ["district"]
-    if config.get("hw_source") == "awhp":
-        # plant_loops: an air-to-water heat pump with ONE backup boiler
-        return ["awhp", f"{_fuel(config.get('boiler_fuel', 'NaturalGas'))}_boiler"]
+    if config.get("hw_source") in ("awhp", "gshp"):
+        # plant_loops / ground_source: a heat pump with ONE backup boiler
+        return [config["hw_source"], f"{_fuel(config.get('boiler_fuel', 'NaturalGas'))}_boiler"]
     return [f"{_fuel(config.get('boiler_fuel', 'NaturalGas'))}_boiler"]
 
 
@@ -177,6 +177,9 @@ def _chw(config):
     source = config.get("chw_source", "water_cooled")
     if source == "district":
         return ["district"], "none", "none"
+    if source == "gshp":
+        # ground_source.py: a water-to-water heat pump on a borefield (D-117)
+        return ["gshp"], "none", "ground"
     kind = _CHILLER[config.get("chiller_type", "Scroll")]
     if source == "air_cooled":
         return ["air_cooled_chiller"], kind, "none"
@@ -213,6 +216,8 @@ def _ecm(config):
 def _base(config, system_type, **values):
     """A facet dict with every facet present; `values` overrides the blanks."""
     chw, kind, rejection = _chw(config)
+    if rejection == "none" and config.get("needs_boiler") and config.get("hw_source") == "gshp":
+        rejection = "ground"
     facets = {
         "category": TYPES[system_type][0], "system_type": system_type,
         "ahu_heating": "none", "ahu_backup": "none", "ahu_cooling": "none",
@@ -640,7 +645,7 @@ def mint_id(config):
         tokens.append("oa")
     if t in ("psz", "furnace", "splitac", "hv", "cvrh") and f["outdoor_air"] == "dedicated":
         tokens.append("100oa")
-    if config.get("hw_source") == "awhp":
+    if config.get("hw_source") in ("awhp", "gshp"):
         # plant_loops' heat-pump plant: the boiler is a BACKUP, said in fewer
         # characters than a primary boiler's token (ids stay <= 40)
         tokens += ["gasbu" if p == "gas_boiler" else "elecbu" if p == "electric_boiler"
@@ -650,15 +655,19 @@ def mint_id(config):
     # A heat-pump PLANT from hp_plant_fancoils.py brings its own chilled-water
     # side and ground loop; a water-cooled chiller brings its cooling tower.
     # The `hw_source: awhp` plant heats only, so its chiller still counts.
-    hp_plant = ({"gshp", "awhp"} & set(f["hw_plant"])) and config.get("hw_source") != "awhp"
+    hp_plant = (({"gshp", "awhp"} & set(f["hw_plant"]))
+                and config.get("hw_source") not in ("awhp", "gshp"))
     if not hp_plant:
         for plant in f["chw_plant"]:
             kind = _KIND_TOKEN.get(f["chiller_kind"], "")
             tokens.append({"water_cooled_chiller": f"{kind}chiller",
                            "air_cooled_chiller": f"ac{kind}chiller",
-                           "district": "districtchw", "awhp": "awhpchw"}[plant])
+                           "district": "districtchw", "awhp": "awhpchw",
+                           "gshp": "gshpchw"}[plant])
+        # A ground-source PLANT's ground loop is said by its gshp tokens.
+        ground_source = "gshp" in f["hw_plant"] + f["chw_plant"]
         if f["heat_rejection"] not in ("none", "cooling_tower") and not (
-                t == "wshp" and f["heat_rejection"] == "fluid_cooler"):
+                t == "wshp" and f["heat_rejection"] == "fluid_cooler") and not ground_source:
             tokens.append({"ground": "groundloop", "fluid_cooler": "fluidcooler"}[
                 f["heat_rejection"]])
         if f["heat_rejection"] == "cooling_tower" and t in ("wshp", "doas-wshp"):
@@ -704,7 +713,8 @@ def _chw_words(f):
             "air_cooled_chiller": f"air-cooled {kind} chiller" if kind != "none"
             else "air-cooled chiller",
             "district": "district cooling",
-            "awhp": "air-to-water heat pump chilled water"}[plant])
+            "awhp": "air-to-water heat pump chilled water",
+            "gshp": "ground-source heat pump chilled water"}[plant])
     return words
 
 
@@ -807,6 +817,10 @@ def display_parts(config):
         hw = [w if w != _PLANT_WORDS["awhp"] else "air-to-water heat pump (heating and cooling)"
               for w in hw]
         chw = [w for w in chw if w != "air-to-water heat pump chilled water"]
+    if "gshp" in f["hw_plant"] and "gshp" in f["chw_plant"]:
+        hw = [w if w != _PLANT_WORDS["gshp"] else "ground-source heat pump (heating and cooling)"
+              for w in hw]
+        chw = [w for w in chw if w != "ground-source heat pump chilled water"]
     if any(p in f["hw_plant"] for p in ("awhp", "gshp")):
         # heat-pump-led plants with boiler backup (hp_plant_fancoils.py and
         # plant_loops' `awhp` source)
@@ -835,7 +849,8 @@ def display_parts(config):
     if t in ("wshp", "doas-wshp"):
         plant = [p.replace("gas boiler", "condenser-loop gas boiler") for p in plant]
     if f["heat_rejection"] not in ("none", "cooling_tower"):
-        if f["heat_rejection"] == "ground" and t == "doas-fc4":
+        if f["heat_rejection"] == "ground" and "gshp" not in (
+                config.get("hw_source"), config.get("chw_source")) and t == "doas-fc4":
             # hp_plant_fancoils.py `_build_glhx_loop`: district heating and
             # cooling in series stand in for the ground loop
             plant.append("ground loop (modelled as district heating and cooling)")
