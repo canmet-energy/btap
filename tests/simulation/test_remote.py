@@ -307,6 +307,36 @@ class TestCallerSuppliedWeather(unittest.TestCase):
         self.assertEqual("716240", body["weather_station_id"])
         self.assertNotIn("weather_s3_key", body)
 
+    @needs_sdk
+    def test_a_RUNNER_prepared_dir_uploads_the_models_own_EPW(self):
+        """The call site, not a hand-made directory: the runner writes in.osm
+        and does NOT copy the EPW, so the weather must come from the model's
+        WeatherFile. Before this, every runner-prepared remote run fell back to
+        a station id it could not resolve and the service refused the submit."""
+        from btap.simulation import runner
+        from btap.simulation.backends import Remote
+        from tests.support import DDY, EPW, load_fixture
+
+        seen = {}
+
+        class ResolveOnly(Remote):
+            def execute(self, run_dir):           # stop after weather resolution
+                seen["run_dir_files"] = sorted(p.name for p in Path(run_dir).iterdir())
+                seen["key"] = self._resolve_weather(Path(run_dir))
+
+        transport = FakeTransport()
+        backend = ResolveOnly(endpoint="https://svc.test/api", api_key="k", transport=transport)
+        model = load_fixture()
+        runner.attach_weather(model, epw=str(EPW), ddy=str(DDY))
+        with tempfile.TemporaryDirectory() as tmp:
+            try:
+                runner.run_energyplus(model, tmp, sizing_only=True, backend=backend)
+            except Exception:                     # nothing to read back; only weather matters
+                pass
+        self.assertNotIn("in.epw", seen["run_dir_files"],
+                         "the runner now copies the EPW; this test's premise changed")
+        self.assertEqual("weather-uploads/abc/original/x.epw", seen["key"])
+
     def test_upload_weather_False_opts_out(self):
         remote, _transport = self._remote(upload_weather=False)
         with tempfile.TemporaryDirectory() as tmp:
