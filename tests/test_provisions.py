@@ -407,6 +407,22 @@ class TestOfflineProvisionEvidence(unittest.TestCase):
         with self.assertRaises(ProvisionNotIndexed):
             validate_citation("necb2020", "7.7.7.7")
 
+    def test_the_index_is_validated_once_not_per_citation(self):
+        """#304: the whole index was re-validated on EVERY check -- 544 times
+        to read the decision sources, ~86 s. A repeat check of unchanged
+        evidence must reuse the validation; the stale tests below prove a
+        changed source still invalidates it."""
+        from unittest import mock
+
+        from btap.codes import provisions
+        real = provisions._validate_document
+        with mock.patch.object(provisions, "_validate_document",
+                               side_effect=real) as validate:
+            for citation in ("8.4.1.1", "8.4.1.5", "Table 8.4.1.1.-A", "7.7.7.7"):
+                check_citation("necb2020", citation)
+        self.assertLessEqual(validate.call_count, 1,
+                             "the provision index was re-validated per citation")
+
     def test_stale_source_does_not_degrade_into_absence(self):
         self.assertEqual("absent", check_citation("necb2020", "8.4.1.5").status)
         self.fixture.source.write_text('{"fixture":"mutated"}\n', encoding="utf-8")
