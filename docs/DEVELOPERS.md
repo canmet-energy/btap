@@ -130,8 +130,11 @@ limits how many heavy jobs run at once (#314):
 
 | Variable | Devcontainer | Limits |
 |---|---|---|
-| `BTAP_SUITE_SLOTS` | 3 | parallel pytest runs (`-n` above 0) |
-| `BTAP_ENGINE_SLOTS` | 4 | EnergyPlus processes that btap starts locally |
+| `BTAP_SUITE_SLOTS` | 3 | parallel (pytest-xdist) runs, including `-n 1` |
+| `BTAP_ENGINE_SLOTS` | 4 | EnergyPlus simulations that btap's Python code runs locally |
+
+Serial runs, `--collect-only`, and a pytest run started by another that already
+holds a slot do not take one.
 
 With a variable unset, as in CI and for users, that limit is off. A container
 created before #314 needs both exported by hand, for example in `~/.bashrc`;
@@ -146,9 +149,11 @@ which may have finished:
 head /tmp/btap-slots-*/*
 ```
 
-- A slot is freed when its job ends, even if the job is killed, so there is
-  nothing to clean up. If btap is killed, a simulation it started keeps its
-  slot until that simulation ends.
+- There is nothing to clean up: the system frees a slot when the processes
+  holding it exit, however they end. A simulation holds its own slot, so it
+  keeps it even if btap is killed. Test workers do not: if the main pytest
+  process is force-killed (SIGKILL), its slot is freed while its workers may
+  still be running. Check for leftover workers before starting another run.
 - Waiting counts towards a caller's timeout, so a timeout while other jobs are
   running may only have been a wait.
 - The limits count jobs, not memory or disk. They do not reach other
