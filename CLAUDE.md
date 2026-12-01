@@ -678,7 +678,10 @@ btap, so seeing the file on disk proves nothing:
 
 ```bash
 echo "suite=$BTAP_SUITE_SLOTS engine=$BTAP_ENGINE_SLOTS"; ls conftest.py
-python -c "import btap.simulation.slots as s; print(s.__file__)"   # YOUR tree?
+# PY = your job's interpreter. There is no bare `python` here, and a worktree
+# has no .venv of its own, so this is the main checkout's:
+PY=/workspaces/openstudio-necb-gems/.venv/bin/python
+"$PY" -c "import btap.simulation.slots as s; print(s.__file__)"    # YOUR tree?
 head /tmp/btap-slots-*/*    # each slot's LATEST holder; it may have finished
 free -g                     # jobs started from older worktrees are NOT limited
 ```
