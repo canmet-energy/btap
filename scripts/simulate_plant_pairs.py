@@ -411,21 +411,25 @@ def _pooled(state, todo, work, apply, transfers, label):
     whose work raised. Saves and reports every SAVE_EVERY and at the end."""
     failures = []
     done = 0
-    with ThreadPoolExecutor(max_workers=transfers) as pool:
-        futures = {pool.submit(work, pid, entry): (pid, entry) for pid, entry in todo}
-        for future in as_completed(futures):
-            pid, entry = futures[future]
-            try:
-                result = future.result()
-            except Exception as error:                        # noqa: BLE001
-                failures.append((pid, error))
-            else:
-                apply(pid, entry, result)
-            done += 1
-            if done % SAVE_EVERY == 0 or done == len(todo):
-                state.save()
-                print(f"  {label} {done}/{len(todo)}", flush=True)
-    state.save()
+    try:
+        with ThreadPoolExecutor(max_workers=transfers) as pool:
+            futures = {pool.submit(work, pid, entry): (pid, entry) for pid, entry in todo}
+            for future in as_completed(futures):
+                pid, entry = futures[future]
+                try:
+                    result = future.result()
+                except Exception as error:                    # noqa: BLE001
+                    failures.append((pid, error))
+                else:
+                    apply(pid, entry, result)
+                done += 1
+                if done % SAVE_EVERY == 0 or done == len(todo):
+                    state.save()
+                    print(f"  {label} {done}/{len(todo)}", flush=True)
+    finally:
+        # An interrupt mid-pool (Ctrl-C, a crash in `apply`) still keeps every
+        # result applied so far, as the serial loop's save-per-item did.
+        state.save()
     return failures
 
 

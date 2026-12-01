@@ -84,7 +84,14 @@ class FakeTransport:
         return {"files": [{"name": "eplusout.err", "download_url": f"https://x/{job}.err"}]}
 
     def get_bytes(self, url):
+        """Each job's .err is DISTINCT, so a verdict that lands on the wrong
+        pair is visible: even-numbered jobs are clean, odd ones carry a Severe
+        naming the job."""
+        job = url.rsplit("/", 1)[-1].removesuffix(".err")
         self._enter()
+        if int(job[1:]) % 2:
+            return (f"   ** Severe  ** job {job} failed\n" + CLEAN_ERR.replace(
+                "0 Severe Errors", "1 Severe Errors")).encode()
         return CLEAN_ERR.encode()
 
 
@@ -172,8 +179,14 @@ class TestResultsPhase(unittest.TestCase):
             SWEEP.results_phase(b, FakeRemote(FakeTransport(delay=0.01)), transfers=1)
         self.assertEqual({p: e["verdict"] for p, e in a.pairs.items()},
                          {p: e["verdict"] for p, e in b.pairs.items()})
-        self.assertTrue(all(e["verdict"]["status"] == "ok" for e in a.pairs.values()),
-                        a.pairs["p0"]["verdict"])
+        # Pair p<i> was given job j<i>: its verdict must be THAT job's.
+        for pid, entry in a.pairs.items():
+            want_ok = int(pid[1:]) % 2 == 0
+            self.assertEqual(want_ok, entry["verdict"]["status"] == "ok",
+                             f"{pid} got another job's verdict: {entry['verdict']}")
+            if not want_ok:
+                self.assertIn(f"job j{pid[1:]}", entry["verdict"].get("detail", ""),
+                              f"{pid}'s detail names another job")
 
     def test_fetches_overlap_and_the_spent_idf_is_removed(self):
         with tempfile.TemporaryDirectory() as tmp:
@@ -193,7 +206,7 @@ class TestResultsPhase(unittest.TestCase):
             self.assertTrue(pathlib.Path(state.pairs["p2"]["idf"]).exists(),
                             "an unread pair must keep its IDF")
             SWEEP.results_phase(state, FakeRemote(FakeTransport(delay=0)), transfers=4)
-            self.assertEqual(state.pairs["p2"]["verdict"]["status"], "ok")
+            self.assertEqual(state.pairs["p2"]["verdict"]["status"], "ok")   # j2: even, clean
 
     def test_unfinished_jobs_are_not_fetched(self):
         with tempfile.TemporaryDirectory() as tmp:
