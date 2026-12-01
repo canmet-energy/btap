@@ -33,7 +33,8 @@ class TestReferenceUse(unittest.TestCase):
     def test_an_override_is_spelled_out(self):
         from btap.codes.necb.hvac.catalog_annotations import catalog_reference_use
         labels = catalog_reference_use("necb2020")["mau-fc4-gas-chw-gasboiler-scrollchiller"]
-        self.assertIn("NECB 2020 System 2 reference (electric) with boiler_fuel=Electricity", labels)
+        self.assertIn(("NECB 2020 System 2 reference (electric) with boiler_fuel=Electricity, "
+                      "mau_heating_coil_type=Electric"), labels)
 
     def test_the_modeling_page_carries_no_applicability(self):
         from btap.modeling.hvac import catalog, catalog_report, taxonomy

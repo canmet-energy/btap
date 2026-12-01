@@ -4749,6 +4749,43 @@
       ]
     },
     {
+      "id": "D-118",
+      "title": "An electric System 2 or 5 reference heats its make-up air unit by electric resistance, not gas",
+      "kind": "runtime",
+      "editions": [
+        "necb2020",
+        "necb2025"
+      ],
+      "summary": "#240 point 3. An all-electric proposed block assigned NECB System 2 (four-pipe fan coils), or a heated block assigned System 5 under D-39, got an electric boiler and a GAS make-up air unit coil. The electric variant reused the gas-boiler fan-coil row with only boiler_fuel overridden, and that row's make-up air coil is gas. 8.4.x.9.(4) makes the energy type of the reference heating system identical to the proposed one's, and nothing in Table 8.4.x.7.-B or its notes selects a fuel for the make-up air unit, so a gas coil in an electric reference is a defect, not a reading. The pinned openstudio-standards gem builds this coil from the Electricity fuel set's heating_coil_type_sys2, which is Electric. The port dropped that. Both editions' electric System 2 and 5 variants now set mau_heating_coil_type Electric. The gas variants are unchanged, and an unheated System 5 block stays cooling-only.",
+      "requirements": [
+        {
+          "id": "reference_make_up_air_heating_energy_type",
+          "label": "Energy type of the make-up air unit heating in a fan-coil reference system",
+          "decided": "The electric System 2 and System 5 references heat their make-up air unit with an electric resistance coil, so the whole reference heating system has the proposed building's energy type.",
+          "sources": [
+            {
+              "code": "necb",
+              "edition": "2020",
+              "role": "governing",
+              "references": [
+                "Table 8.4.4.7.-B",
+                "8.4.4.9.(4)"
+              ]
+            },
+            {
+              "code": "necb",
+              "edition": "2025",
+              "role": "governing",
+              "references": [
+                "Table 8.4.5.7.-B",
+                "8.4.5.9.(4)"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
       "id": "D-119",
       "title": "An absorption chiller driven by purchased heat alone is purchased cooling, represented under Article 6",
       "kind": "runtime",

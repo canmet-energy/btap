@@ -61,14 +61,14 @@
       "warn": 2
     },
     "8.4.4.7": {
-      "cited": 8,
+      "cited": 9,
       "warn": 1
     },
     "8.4.4.8": {
       "cited": 1
     },
     "8.4.4.9": {
-      "cited": 8,
+      "cited": 9,
       "warn": 1
     },
     "8.4.5.7": {
@@ -155,14 +155,14 @@
       "warn": 3
     },
     "8.4.5.7": {
-      "cited": 8,
+      "cited": 9,
       "warn": 2
     },
     "8.4.5.8": {
       "cited": 1
     },
     "8.4.5.9": {
-      "cited": 8,
+      "cited": 9,
       "warn": 1
     },
     "8.4.5.6": {
@@ -198,6 +198,7 @@
     "Re-baselined 2026-11-29 for the D-115 review fixes (PR #280). The selector's presence-not-established warning cites the edition's own 8.4.x.1.(5) through `reference_subsection`, and path.py's `presence_not_established` no-determination branch cites 8.4.4.1.(5) / 8.4.5.1.(5) as literals per edition; warn counts rise in both editions (the literal pair is also seen by the other edition's scan, as before). Nothing is lost.",
     "Re-baselined 2026-11-30 for #282. AHJ-27 is now one record per purchased-energy kind with two or more representing plants, citing the edition's 8.4.x.6.(1) or (2) through `reference_subsection` (2020/8.4.4.6 and 2025/8.4.5.6 cited 1->2); path.py's AHJ-29 branch cites 8.4.x.6.(2) as a literal for a cooling-only cause (8.4.5.6 warn 1->2 in both scans, as for every literal pair). Nothing is lost.",
     "Re-baselined 2026-11-30 for D-116 (#281). `evaluate_unmet` evaluates 8.4.1.2.(3)/(4) per thermal block over only the blocks conditioned for each mode, and audits it: a scope decision citing `8.4.1.2.(3)-(4); {reference_subsection}.1.(5)`, a per-block cooling decision and a vacuity decision for a building with no cooled block (both 8.4.1.2.(4)), and the PER-BLOCK UNMET HOURS UNAVAILABLE fallback warning (`8.4.1.2.(3)-(4)`). That is why 8.4.1.2 rises from cited 14 / warn 9 to cited 17 / warn 10 in both editions, and 2025/8.4.5.1 cited from 4 to 5. The 2020 counterpart, 8.4.4.1, is not counted because the scanner skips an umbrella (path.py) citation that resolves into 8.4.4 on an edition whose reference subsection is 8.4.4, as for every other umbrella prefix citation. Nothing is lost.",
+    "Re-baselined 2026-12-01 for D-118 (#240). The selector records the electric System 2/5 reference's electric-resistance make-up air coil as a decision citing the edition's own `{reference_subsection}.9.(4); Table {reference_subsection}.7.-B`, so 8.4.x.7 and 8.4.x.9 cited rise 8->9 in both editions. Nothing is lost.",
     "Re-baselined 2026-12-01 for D-119 (#173). `_audit_purchased_absorption` records an absorption chiller driven by purchased heat alone as purchased cooling, citing the edition's 8.4.x.10.(2) and 8.4.x.6.(2) through `reference_subsection`, so 2020/8.4.4.10 and 8.4.4.6 and 2025/8.4.5.10 and 8.4.5.6 each rise by one cited site. Nothing is lost."
   ]
 }

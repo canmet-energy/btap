@@ -69,6 +69,11 @@ HEAT_PUMP_HOT_WATER_SOURCES = ('awhp', 'gshp')
 HOT_WATER_SUPPLY_MODES = ('low_temperature', 'boiler_lift')
 #: A heat-pump plant's backup boiler burns one of these.
 HEAT_PUMP_BACKUP_FUELS = ('NaturalGas', 'Electricity')
+#: `Boiler:HotWater`'s Fuel Type keys (the EnergyPlus 25.2 IDD the SDK
+#: bundles). `BoilerHotWater.setFuelType` returns False on anything else and
+#: leaves the default, so a misspelt `boiler_fuel` built a gas boiler (#224).
+BOILER_FUELS = ('Electricity', 'NaturalGas', 'Propane', 'FuelOilNo1', 'FuelOilNo2',
+                'Coal', 'Diesel', 'Gasoline', 'OtherFuel1', 'OtherFuel2')
 HOT_WATER_SOURCE_FEATURE = 'btap_hot_water_source'
 HOT_WATER_SUPPLY_FEATURE = 'btap_hot_water_supply'
 HEAT_PUMP_CONTROLS_FEATURE = 'btap_heat_pump_controls'
@@ -180,6 +185,9 @@ def validate_plant_config(config):
         if key in config and not isinstance(config[key], bool):
             raise ValueError(f'{key} must be a boolean')
 
+    if 'boiler_fuel' in config and config['boiler_fuel'] not in BOILER_FUELS:
+        raise ValueError(f'boiler_fuel must be one of {list(BOILER_FUELS)!r}, '
+                         f"not {config['boiler_fuel']!r}")
     hot_source = config.get('hw_source', 'boiler')
     if hot_source not in HOT_WATER_SOURCES:
         raise ValueError(

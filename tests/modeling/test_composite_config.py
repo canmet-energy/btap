@@ -95,6 +95,43 @@ class TestCompositeConfigRouting(unittest.TestCase):
                          len(model.getZoneHVACEnergyRecoveryVentilators()))
 
 
+@needs_sdk
+class TestAPlainRowRefusesAKeyItDoesNotRead(unittest.TestCase):
+    """#224: a plain row merged any caller key unchecked, so a made-up option,
+    a typo and another family's option all built the default."""
+
+    def test_an_unread_key_is_refused_before_the_teardown(self):
+        for system, config in (
+                ('furnace-gas', {'made_up_option': 1}),
+                ('psz-gas-hwbb-gasboiler', {'made_up_option': 1}),
+                ('furnace-gas', {'needs_boilr': True}),
+                ('bb-elecbb', {'per_zone': True}),
+                ('furnace-gas', {'id': 'vrf'}),
+                ('psz-gas-hwbb-gasboiler', {'boiler_fuel': 'Banana'})):
+            with self.subTest(system=system, config=config):
+                model = load_fixture()
+                modeling.build_system(model, 'splitac-dx-elecbb-nooa', _zones(model))
+                loops = len(model.getAirLoopHVACs())
+                with self.assertRaises(ValueError):
+                    modeling.build_system(model, system, _zones(model),
+                                          remove_existing=True, config=config)
+                self.assertEqual(loops, len(model.getAirLoopHVACs()))
+
+    def test_keys_the_build_reads_are_still_accepted(self):
+        # The NECB reference's shapes: a presence override that turns the
+        # row's boiler OFF while its variant carries `boiler_fuel`, and the
+        # caller's own record of a purchased-energy decision.
+        model = load_fixture()
+        modeling.build_system(model, 'psz-gas-hwbb-gasboiler', _zones(model), config={
+            'heating': 'none', 'needs_boiler': False, 'boiler_fuel': 'Electricity',
+            'staged_coils': True, 'purchased_heating_plant': 'boiler'})
+        self.assertEqual(0, len(model.getBoilerHotWaters()))
+        model = load_fixture()
+        modeling.build_system(model, 'psz-gas-hwbb-gasboiler', _zones(model),
+                              config={'boiler_fuel': 'Electricity'})
+        self.assertEqual({'Electricity'}, {b.fuelType() for b in model.getBoilerHotWaters()})
+
+
 class TestStructureKeysAreRefusedEvenWhereAPartReadsThem(unittest.TestCase):
     """Rule 3, witnessed where it is the ONLY thing refusing: `dual_duct`
     reads `needs_boiler`, so without the identity/structure refusal a

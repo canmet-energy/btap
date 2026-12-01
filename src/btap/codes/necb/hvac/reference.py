@@ -1190,6 +1190,24 @@ def _finalize(assignment, group, definitions, selection, facts, audit,
 
     _apply_presence(assignment, group, audit, ruleset=ruleset)
 
+    # D-118 (#240): the fan-coil Systems 2 and 5 share the gas-boiler row, whose
+    # make-up air coil is gas; the electric variant overrides it, because
+    # 8.4.x.9.(4) gives the WHOLE reference heating system the proposed's
+    # energy type. Recorded only where that coil is actually built.
+    config = assignment.config or {}
+    if (assignment.reference_system in (2, 5)
+            and config.get('mau_heating_coil_type') == 'Electric'
+            and config.get('heating') != 'none'):
+        prefix = _subsection(ruleset)
+        audit.decision('selection',
+                       'electric reference -> make-up air unit heated by electric resistance, '
+                       'the energy type of the proposed heating system',
+                       target=','.join(group['zones']),
+                       inputs={'reference_system': assignment.reference_system,
+                               'boiler_fuel': config.get('boiler_fuel'),
+                               'mau_heating_coil_type': 'Electric'},
+                       article=f'{prefix}.9.(4); Table {prefix}.7.-B', ruling='D-118')
+
     # 8.4.4.6.(2)/8.4.5.6.(2): purchased cooling is represented by an air-cooled
     # electric chiller — on a reference system that HAS a chilled-water plant,
     # and only for a block that is cooled at all (D-115).
