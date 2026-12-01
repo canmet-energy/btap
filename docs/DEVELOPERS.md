@@ -603,19 +603,20 @@ attribution together. Never hand-edit a golden. Full instructions are in
 
 ## CI
 
-`.github/workflows/test.yml` has six jobs:
+`.github/workflows/test.yml` has seven jobs:
 
 | Job | Role |
 |---|---|
 | `lint` | orphan keys, coverage pointers and generated docs, decisions registry |
 | `python` | import contracts, Ruff, full Python suite, installed-wheel smoke |
 | `verify` | required SDK/EnergyPlus suite, NECB checks, sizing scenarios |
+| `verify-sweeps` | catalogue and authored-sample sizing sweeps, re-run and diffed, beside `verify` |
 | `parity` | live pinned oracle, SmallOffice gate, optional golden export |
 | `parity-scenarios` | annual frozen scenarios, in parallel with `parity` |
 | `main-red` | on a failed push run on `main`, opens/updates an assigned issue (D-94) |
 
 Beside it, `.github/workflows/decisions.yml` is a **separate path-unfiltered
-gate**, not a seventh job. The property it enforces is exactly: path-unfiltered and reachable on pushes to main/develop, pull requests, merge groups and manual dispatch. It carries no `paths`/`paths-ignore` deliberately, and runs
+gate**, not an eighth job. The property it enforces is exactly: path-unfiltered and reachable on pushes to main/develop, pull requests, merge groups and manual dispatch. It carries no `paths`/`paths-ignore` deliberately, and runs
 `generate_decisions.py --check` plus
 `tests.necb.test_decisions_registry{,_sync}` and
 `tests.necb.test_decisions_generator` through stdlib `unittest` — no venv, no

@@ -36,7 +36,8 @@ class TestTheCiImagePin(unittest.TestCase):
     def test_every_job_image_is_the_content_tag(self):
         tags = re.findall(r"ghcr\.io/canmet-energy/btap-ci:([\w.\-]+)",
                           TEST_WORKFLOW.read_text(encoding="utf-8"))
-        self.assertEqual(3, len(tags), "verify, parity and parity-scenarios each name the image")
+        self.assertEqual(4, len(tags),
+                         "verify, verify-sweeps, parity and parity-scenarios each name the image")
         self.assertEqual({expected_tag()}, set(tags),
                          "infra/ci-image/Dockerfile changed: publish it (push the change; "
                          "ci-image.yml runs) and move every test.yml image tag to "
