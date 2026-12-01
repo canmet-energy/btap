@@ -264,6 +264,48 @@ def _route_composite_config(resolved, config):
             'parts': parts}
 
 
+#: Keys a caller may carry in `config` to record its OWN decision alongside
+#: the build. No builder reads them; the caller reads them back from its own
+#: copy. Declared, so they are not refused as unknown.
+CALLER_RECORD_KEYS = frozenset({
+    'purchased_heating_plant', 'purchased_cooling_plant',
+    'purchased_cooling_reference_cop'})
+
+#: A plain row's identity: refused, because overriding one is choosing a
+#: different catalogue row.
+_PLAIN_REFUSED_KEYS = _COMPOSITE_REFUSED_KEYS - {'needs_boiler', 'needs_chiller'}
+
+#: Read by `build_system` itself for any plain row: whether it builds a plant,
+#: and the zone ERV it adds after the family builds.
+_PLAIN_COMMON_KEYS = frozenset({'needs_boiler', 'needs_chiller', 'needs_zone_erv'}) | _ERV_FIELD_KEYS
+
+
+def _refuse_unread_keys(row, merged, config):
+    """Refuse a caller key a plain row's build does not read (#224).
+
+    A plain row merged any key into its config, so a typo (`needs_boilr`), a
+    made-up option or one of another family (`per_zone` on baseboards) built
+    the default without a word. A key is read when the row's family reads it,
+    or the plant the row OR the merged config builds reads it — so turning a
+    row's boiler off (`needs_boiler: False`) does not make its `boiler_fuel`
+    an error. Runs before preflight, so a refusal never follows a teardown.
+    """
+    keys = set(map(str, config))
+    identity = sorted(keys & _PLAIN_REFUSED_KEYS)
+    if identity:
+        raise ValueError(
+            f"'{row['id']}': {identity} name which catalogue row this is and "
+            'cannot be overridden per call. Choose the catalogue row that builds '
+            'what you want instead.')
+    read = (accepted_config_keys(row) | accepted_config_keys(merged)
+            | _PLAIN_COMMON_KEYS | CALLER_RECORD_KEYS)
+    unread = sorted(keys - read)
+    if unread:
+        raise ValueError(
+            f"'{row['id']}' ({row['family']}) does not read {unread}; refused "
+            f'rather than silently ignored. It reads: {sorted(read - CALLER_RECORD_KEYS)}')
+
+
 def _route_plant_options(resolved, config):
     """Refuse hot-water plant options on a non-composite row with no plant.
 
@@ -563,7 +605,10 @@ def build_system(model, system_name, zones, control_zone=None, remove_existing=F
     :param remove_existing: tear down HVAC serving these zones first, so the new
         system replaces rather than stacks (zone-scoped; other zones untouched)
     :param namer: 'default' or 'necb_pipe_name'
-    :param config: per-call overrides merged over the catalog row (dict or None)
+    :param config: per-call overrides merged over the catalog row (dict or
+        None). A key the row's build does not read is refused before any
+        teardown (#224); `CALLER_RECORD_KEYS` are the caller's own notes and
+        pass through unread.
     :param performance_profile: partial mapping of performance overrides,
         merged over the current builder defaults
     :param hw_plant: a plants.json id (``btap.modeling.plants()``) that
@@ -612,8 +657,10 @@ def _build_system(model, system_name, zones, control_zone=None, remove_existing=
     if config and resolved['family'] == 'composite':
         resolved = _route_composite_config(resolved, config)
     elif config:
+        row = resolved
         resolved = {**resolved, **{str(k): v for k, v in config.items()}}
         resolved = _route_plant_options(resolved, config)
+        _refuse_unread_keys(row, resolved, config)
     selection = {keyword: plant_id for keyword, plant_id
                  in (('hw_plant', hw_plant), ('chw_plant', chw_plant)) if plant_id is not None}
     if selection:
@@ -671,6 +718,7 @@ def _build_system(model, system_name, zones, control_zone=None, remove_existing=
         if top_level:
             verdict = _sizing_basis(verdict, performance_profile, _adoption)
             verdict['ground_loops'] = _connect_ground_source(model)
+            _record_build(air_loops, system_name, resolved, zones, config, selection)
         return Result(system_name=system_name, family='composite',
                       air_loops=air_loops, control_zone=control_zone, **verdict)
 
@@ -755,10 +803,22 @@ def _build_system(model, system_name, zones, control_zone=None, remove_existing=
     if top_level:
         verdict = _sizing_basis(verdict, performance_profile, _adoption)
         verdict['ground_loops'] = _connect_ground_source(model)
+        _record_build(air_loops, system_name, resolved, zones, config, selection)
     return Result(system_name=system_name, family=resolved['family'],
                   air_loops=air_loops, control_zone=control_zone,
                   grouping_evidence=getattr(system, 'grouping_evidence', None),
                   **verdict)
+
+
+def _record_build(air_loops, system_name, resolved, zones, config, selection):
+    """Write what this call built on each of its air loops (#240): the row the
+    caller asked for, the overrides it carried and the plants it chose, so
+    a recipe rebuilds the composite rather than the part its loops are named
+    after, with the same options. See `build_record`."""
+    from btap.modeling.hvac import build_record
+    carried = catalog.alias_config().get(catalog._key(system_name), {})
+    build_record.write(air_loops, build_record.describe(
+        resolved['id'], zones, config=config, carried=carried, selection=selection))
 
 
 def _connect_ground_source(model):
