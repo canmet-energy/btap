@@ -473,6 +473,8 @@ fi
 #   git -C "$REPO" status --porcelain verification/scenarios/baselines
 # and name them here.
 cd "$REPO"
+# NO `-n` here: since #310 each scenario is its own test, and the verify lane
+# runs EnergyPlus — one simulation at a time on this host (CLAUDE.md, Traps).
 if PYTHONPATH="$REPO/src:$REPO" BTAP_SCENARIO_LANES=python,verify \
    "$PY" -m pytest -q tests/necb/test_frozen_scenarios.py; then
   echo "zero drift on python,verify — PARTIAL: parity is dispatch-only"
