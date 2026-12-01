@@ -121,7 +121,16 @@ knew about. Run them all before calling the change done.
     `hvac/classify.py`. Otherwise D-115's presence check reads the zones as
     unconditioned, and AHJ-31 withholds every determination on a model that
     uses it. `stock/fingerprint.py` must also see it, as identity.
-12. **Frozen scenarios:** if one moves, stop. Re-freeze on a clean tree with
+12. **Look-alikes** (#261 step 7): `tests/stock/test_catalogue_lookalikes.py`
+    builds every row and fails when two rows' equipment fingerprints are
+    equal but undeclared.
+    - First ask whether the fingerprint SHOULD tell them apart (an identity
+      field, as the beam type and boiler lift are). Declare them only when it
+      cannot, in `tests/fixtures/catalogue_lookalikes.json`.
+    - A declaration states what differs and which equivalences hold; the test
+      re-derives both. It authorises NOTHING: a reader names the whole class,
+      and every member keeps its own adjudicated D-58 record (gate 4).
+13. **Frozen scenarios:** if one moves, stop. Re-freeze on a clean tree with
     `verification/scenarios/freeze.py` only when the move is intended, and
     say which lane moved.
 

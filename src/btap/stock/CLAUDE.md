@@ -189,4 +189,9 @@ zonal cooling has no fully correct single answer.
 
 Adding a catalogue row to satisfy any of this is FOUR gates, not one: the
 sizing sweep, the ADJUDICATED D-58 golden (never regenerated from Python, per
-D-79), the catalog-generation names, and `tests/stock/`.
+D-79), the catalog-generation names, and `tests/stock/`. Within `tests/stock/`,
+`test_catalogue_lookalikes.py` refuses a row whose equipment fingerprint
+equals another row's unless the pair is declared in
+`tests/fixtures/catalogue_lookalikes.json` (#261 step 7). A declaration
+records what is equivalent and authorises neither substitution nor NECB
+inheritance.
