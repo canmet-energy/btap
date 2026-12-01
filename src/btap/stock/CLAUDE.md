@@ -73,6 +73,27 @@ thermostats it was about to receive. And a RESOLVED group is always built —
 it names an identified system, not a guess — where the first version built
 only `accept_candidates` candidates and dropped resolved groups unlisted.
 
+## A recorded value must reach the model, or be listed (#226)
+
+The shape of #216 and #219, three more times: the writer recorded a value and
+the reader applied it differently or not at all, and the account said
+nothing. Each now round-trips onto a DIFFERENT target in
+`tests/stock/test_recorded_values_are_applied.py`:
+
+- **A setback has two ends and a direction.** Heating is occupied at its
+  HIGHER value and cooling at its LOWER one; the writer records both window
+  hours (`from > until` wraps midnight) and the verbatim `steps`, which the
+  reader rebuilds exactly. Reading the window from midnight added seven
+  occupied hours; an occupied/setback pair without `occupied_from_hour` is
+  skipped, never guessed.
+- **Setpoints go only where the source had them.** `set_zone_thermostat`
+  CREATES a thermostat, so writing model-wide equipped every floating plenum.
+  The reader applies a setpoint to the zones named in `zone_names`, or to
+  every zone only when the source gave it to every zone (`all_zones`).
+- **Glazing optics travel with the U.** `fenestration_at_conductance`
+  preserves the TARGET's SHGC and VT unless given the recipe's; an optic the
+  recipe lacks keeps the target's and is listed in `skipped`.
+
 ## A loop's NAME is not what built it (#240)
 
 A composite builds each part under the PART's row, so its loops are named
@@ -150,7 +171,7 @@ this model the generated building is arguably the better one.
 ## The identifier scores FACTS, and the fuel is not the coil medium
 
 `identify.py` ranks catalogue rows against the facts `classify.characterize`
-produces, and three of those facts are easy to misread. Each of these was a
+produces, and four of those facts are easy to misread. Each of these was a
 real defect, found 2026-11-04 by two independent agent reads of
 `gagetown_coldlake_Office_pre-1960.osm`:
 
@@ -173,6 +194,19 @@ real defect, found 2026-11-04 by two independent agent reads of
   mixed-air loop, and building one DELETES the ventilation and the economizer
   (`set_economizer_in_model` skips a loop with no controller, so the reader
   cannot restore it).
+- **`has_air_loop` is the only fact that says a group has NO loop (#220).**
+  The recipe lists `air_loops: []` beside `descriptive`, and the identifier
+  reads `descriptive` alone, so loop absence used to be INFERRED from the OA
+  method and terminal type. A PTAC-only group of the Office archetype was
+  handed a make-up-air loop, and over the catalogue a WSHP-only and a
+  VRF-only building were handed DOAS composites. `hvac.py` now states the fact
+  (and it splits signature groups), and the scorer is asymmetric: inventing a
+  loop is −4 (an air handler and its fan energy the building does not have),
+  omitting one is −1.5. A PTAC credits the `mau_ptac` family only where the
+  group HAS a loop. Which rows build a loop is mirrored in
+  `_LOOPLESS_FAMILIES`; `test_suggester_self_consistency.py` re-derives it
+  from every row's build so the mirror cannot drift. A recipe without the
+  fact keeps the old inference: absent, never defaulted.
 
 A row that OMITS a coil field is not silent when its BUILDER defaults it:
 `furnace.py` is `config.get('heating_type', 'Gas')`. `_BUILDER_COIL_DEFAULTS`

@@ -512,15 +512,29 @@ def trim_layers_to_conductance(construction, conductance):
     return construction
 
 
-def fenestration_at_conductance(model, construction, conductance):
+def fenestration_at_conductance(model, construction, conductance, *,
+                                shgc=None, visible_transmittance=None):
     """Fenestration construction at a target U — legacy-exact port of BTAP
     customize_fenestration_construction: replace with a shared SimpleGlazing
-    that preserves SHGC and visible transmittance; reuse by name."""
+    that preserves SHGC and visible transmittance; reuse by name.
+
+    ``shgc`` and ``visible_transmittance``, when given, REPLACE the values
+    read from ``construction`` instead of preserving them — a caller that
+    holds the optics it wants (a stock recipe, #226) must not inherit the
+    target's. Omitted, the legacy behaviour and names are unchanged. With
+    either given, the visible transmittance joins the reuse key, so two such
+    calls that differ only in it never share a glazing.
+    """
     construction = _as_layered(construction)
-    shgc = fenestration_solar_transmittance(construction)
-    vt = fenestration_visible_transmittance(construction)
+    explicit = shgc is not None or visible_transmittance is not None
+    if shgc is None:
+        shgc = fenestration_solar_transmittance(construction)
+    vt = (fenestration_visible_transmittance(construction)
+          if visible_transmittance is None else visible_transmittance)
     base = re.sub(r":.*\Z", "", construction.nameString())
     suffix = f"U={conductance * 0.10:.3f} SHGC={shgc:.3f}"
+    if explicit:
+        suffix += f" VT={vt:.3f}"
     name = f"{base}:{suffix}"
     existing = opt(model.getConstructionByName(name))
     if existing is not None:
