@@ -45,6 +45,30 @@ if not FULL:
     SUPPORTED = _subset(SUPPORTED, lambda cls: cls)
     REFUSED = _subset(REFUSED, lambda v: v['reason_class'])
 
+#: Pairs per generated test (#304). A per-pair loop inside ONE test method
+#: pins the whole FULL lane to a single xdist worker: on the 36-vCPU runner it
+#: was 32.9 of the parity-scenarios job's 40 minutes. Chunks let `-n auto`
+#: spread them; each pair is still its own subTest, so a failure names it.
+CHUNK = 40
+
+
+def chunks(items):
+    """``items`` (already sorted) cut into consecutive CHUNK-sized lists, so a
+    chunk's membership is stable and a failure names the same chunk."""
+    return [items[i:i + CHUNK] for i in range(0, len(items), CHUNK)]
+
+
+def add_chunked(cls, name, items, method):
+    """One ``test_<name>__NNN`` per chunk, each calling ``cls.<method>(chunk)``.
+    Returns the chunks, so a test can prove they cover ``items`` exactly."""
+    cut = chunks(items)
+    for index, chunk in enumerate(cut):
+        def test(self, chunk=chunk):
+            getattr(self, method)(chunk)
+        test.__name__ = f'test_{name}__{index:03d}'
+        setattr(cls, test.__name__, test)
+    return cut
+
 
 class TestTheListing(unittest.TestCase):
 
@@ -196,8 +220,10 @@ class TestTheSizingSweepDisclosure(unittest.TestCase):
         self.assertEqual(1, len(said))
         self.assertTrue(sizing_verified.is_verified(pair))
 
-    def test_a_combination_that_is_a_shipped_row_does_not_warn(self):
-        for pair, value in MAPPED:
+    def check_shipped_row_combinations(self, chunk):
+        """A combination that IS a shipped row does not warn (generated, one
+        test per chunk of MAPPED: see `add_chunked`)."""
+        for pair, value in chunk:
             with self.subTest(pair=pair):
                 row, kwargs = keywords_of(pair)
                 result, said, logged = self.build(row, **kwargs)
@@ -275,16 +301,21 @@ class TestThePairFixture(unittest.TestCase):
         zones = sorted_by_name(model.getThermalZones())
         return model, zones, row, kwargs
 
-    def test_every_supported_pair_builds(self):
+    def test_there_are_supported_pairs_and_every_refusal_class_is_tested(self):
         self.assertTrue(SUPPORTED)
-        for pair, _cls in SUPPORTED:
+        self.assertEqual({'R-1', 'R-2', 'R-3'}, {v['reason_class'] for _, v in REFUSED})
+
+    def check_supported_builds(self, chunk):
+        """Every supported pair builds (generated, one test per chunk)."""
+        for pair, _cls in chunk:
             with self.subTest(pair=pair):
                 model, zones, row, kwargs = self.build(pair)
                 modeling.build_system(model, row, zones, **kwargs)
 
-    def test_every_refused_pair_is_refused_before_teardown(self):
-        self.assertEqual({'R-1', 'R-2', 'R-3'}, {v['reason_class'] for _, v in REFUSED})
-        for pair, value in REFUSED:
+    def check_refused_before_teardown(self, chunk):
+        """Every refused pair is refused before teardown (generated, one test
+        per chunk)."""
+        for pair, value in chunk:
             with self.subTest(pair=pair):
                 model, zones, row, kwargs = self.build(pair)
                 modeling.build_system(model, row, zones)
@@ -294,6 +325,40 @@ class TestThePairFixture(unittest.TestCase):
                     modeling.build_system(model, row, zones, remove_existing=True, **kwargs)
                 self.assertIn(match, str(caught.exception))
                 self.assertEqual(before, str(model))
+
+
+CHUNKED = {
+    'supported': add_chunked(TestThePairFixture, 'every_supported_pair_builds',
+                             SUPPORTED, 'check_supported_builds'),
+    'refused': add_chunked(TestThePairFixture, 'every_refused_pair_is_refused_before_teardown',
+                           REFUSED, 'check_refused_before_teardown'),
+    'mapped': add_chunked(TestTheSizingSweepDisclosure, 'a_combination_that_is_a_shipped_row_does_not_warn',
+                          MAPPED, 'check_shipped_row_combinations'),
+}
+
+
+class TestTheChunksCoverEveryPairOnce(unittest.TestCase):
+    """The split must not change WHAT is asserted: the chunks of each list,
+    concatenated, are that list exactly, and there is one generated test per
+    chunk on the class that runs it."""
+
+    def test_the_chunks_are_the_list(self):
+        for name, items in (('supported', SUPPORTED), ('refused', REFUSED), ('mapped', MAPPED)):
+            with self.subTest(list=name):
+                cut = CHUNKED[name]
+                self.assertEqual(items, [x for chunk in cut for x in chunk])
+                self.assertTrue(all(0 < len(c) <= CHUNK for c in cut))
+
+    def test_one_generated_test_per_chunk(self):
+        for cls, prefix, name in (
+                (TestThePairFixture, 'test_every_supported_pair_builds__', 'supported'),
+                (TestThePairFixture, 'test_every_refused_pair_is_refused_before_teardown__',
+                 'refused'),
+                (TestTheSizingSweepDisclosure,
+                 'test_a_combination_that_is_a_shipped_row_does_not_warn__', 'mapped')):
+            with self.subTest(prefix=prefix):
+                made = [m for m in vars(cls) if m.startswith(prefix)]
+                self.assertEqual(len(CHUNKED[name]), len(made))
 
 
 class TestTheShippedVerifiedList(unittest.TestCase):

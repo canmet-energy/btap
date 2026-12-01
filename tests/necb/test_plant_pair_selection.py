@@ -111,6 +111,33 @@ def _pairs_by_id():
     return {p['id']: p for p in support.enumerate_pairs()}
 
 
+_CACHE = {}
+
+
+def _pairs_by_id_cached():
+    """`_pairs_by_id()` once per worker: the novel-pair chunks would otherwise
+    re-enumerate every pair once per chunk."""
+    if 'pairs' not in _CACHE:
+        _CACHE['pairs'] = _pairs_by_id()
+    return _CACHE['pairs']
+
+
+def _shipped_signatures():
+    if 'shipped' not in _CACHE:
+        _CACHE['shipped'] = support.shipped_signatures()
+    return _CACHE['shipped']
+
+
+#: Novel pairs per generated test (#304): the FULL lane looped over all of
+#: them inside ONE test, pinning it to a single xdist worker on the 36-vCPU
+#: runner. Each pair stays its own subTest.
+NOVEL_CHUNK = 40
+NOVEL_UNDER_TEST = (list(PINNED['supported']) + list(PINNED['withheld']) if FULL
+                    else default_pairs() + default_withheld())
+NOVEL_CHUNKS = [NOVEL_UNDER_TEST[i:i + NOVEL_CHUNK]
+                for i in range(0, len(NOVEL_UNDER_TEST), NOVEL_CHUNK)]
+
+
 def _zone_hvac(model):
     """What a teardown would change: every zone's equipment and air loops."""
     return sorted(
@@ -204,11 +231,12 @@ class TestTheEnumerationIsPinned(unittest.TestCase):
                 self.assertEqual(PINNED['shipped_findings'].get(entry['row'], []),
                                  entry['findings'])
 
-    def test_a_novel_pair_reproduces_no_shipped_row(self):
-        shipped = support.shipped_signatures()
-        pairs = _pairs_by_id()
-        novel = list(PINNED['supported']) + list(PINNED['withheld'])
-        for pid in (novel if FULL else default_pairs() + default_withheld()):
+    def check_novel_pairs(self, chunk):
+        """No novel pair reproduces a shipped row (generated, one test per
+        chunk of NOVEL_UNDER_TEST: see `_add_novel_chunks`)."""
+        shipped = _shipped_signatures()
+        pairs = _pairs_by_id_cached()
+        for pid in chunk:
             with self.subTest(pair=pid):
                 with support.catalogue(support.document_with(pairs[pid])):
                     signature = support.build_signature(pairs[pid]['base'])
@@ -379,6 +407,14 @@ def _golden_rows_under_test():
     return out
 
 
+def _add_novel_chunks():
+    for index, chunk in enumerate(NOVEL_CHUNKS):
+        def test(self, chunk=chunk):
+            self.check_novel_pairs(chunk)
+        test.__name__ = f'test_a_novel_pair_reproduces_no_shipped_row__{index:03d}'
+        setattr(TestTheEnumerationIsPinned, test.__name__, test)
+
+
 def _add_tests():
     def add(prefix, items, method):
         for index, item in enumerate(items):
@@ -400,3 +436,15 @@ def _add_tests():
 
 
 _add_tests()
+_add_novel_chunks()
+
+
+class TestTheNovelChunksCoverEveryPairOnce(unittest.TestCase):
+    """Splitting must not change what is asserted (#304)."""
+
+    def test_the_chunks_are_the_list(self):
+        self.assertTrue(NOVEL_UNDER_TEST)
+        self.assertEqual(NOVEL_UNDER_TEST, [p for c in NOVEL_CHUNKS for p in c])
+        made = [m for m in vars(TestTheEnumerationIsPinned)
+                if m.startswith('test_a_novel_pair_reproduces_no_shipped_row__')]
+        self.assertEqual(len(NOVEL_CHUNKS), len(made))
