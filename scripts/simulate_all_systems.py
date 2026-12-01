@@ -49,7 +49,10 @@ ONE AT A TIME, always. Each run loads the SDK and starts EnergyPlus, and
 this repository has already taken a 32 GB VM down by running several at once
 (CLAUDE.md, Traps). An earlier version of this docstring advertised a
 `--jobs N` flag that was never implemented (Sol, `234`); there is no
-parallel mode, and ~8 minutes for the whole catalogue is the cost.
+parallel mode. The whole catalogue `--check` took 300 s on 2026-12-01 (585 s
+that morning): since #312 the fixture is loaded ONCE per process
+(`fixture_model`, ~2.4 s) and each row builds on a clone (~0.008 s), so the
+per-row cost is the build and the sizing run, not the file read.
 """
 from __future__ import annotations
 

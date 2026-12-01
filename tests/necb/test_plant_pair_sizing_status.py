@@ -35,7 +35,8 @@ SCRIPT = REPO_ROOT / "scripts" / "simulate_plant_pairs.py"
 REMEDY = (
     "Re-run the sweep from a CLEAN tree and commit its output:\n"
     "    python3 scripts/simulate_plant_pairs.py --env-file .env --fresh\n"
-    "(remote, about 90 minutes; needs HBIX_API_KEY and HBIX_SIM_ENDPOINT, "
+    "(remote; the 2,177-pair run of 2026-12-01 spent 76 min on HBIX, most of it serial "
+    "transfers that #306 now runs 16 at a time; needs HBIX_API_KEY and HBIX_SIM_ENDPOINT, "
     "e.g. from .env). Never hand-edit the verdict.")
 
 
