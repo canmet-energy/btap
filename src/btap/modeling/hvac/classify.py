@@ -1583,6 +1583,7 @@ ZONAL_HEATING_UNITS = (
     ('to_ZoneHVACPackagedTerminalAirConditioner', ('heatingCoil',)),
     ('to_ZoneHVACPackagedTerminalHeatPump', ('heatingCoil', 'supplementalHeatingCoil')),
     ('to_ZoneHVACWaterToAirHeatPump', ('heatingCoil', 'supplementalHeatingCoil')),
+    ('to_ZoneHVACTerminalUnitVariableRefrigerantFlow', ('heatingCoil', 'supplementalHeatingCoil')),
     ('to_ZoneHVACFourPipeFanCoil', ('heatingCoil',)),
     ('to_ZoneHVACUnitHeater', ('heatingCoil',)),
     ('to_ZoneHVACUnitVentilator', ('heatingCoil',)),

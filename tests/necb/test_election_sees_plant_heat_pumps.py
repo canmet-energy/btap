@@ -289,5 +289,52 @@ class TestPrepareAnnualAsksForThem(unittest.TestCase):
         self.assertEqual([], asked)
 
 
+@needs_sdk
+class TestTheElectionSeesVrfTerminals(unittest.TestCase):
+    """#303: a VRF terminal's DX heating coil and its supplemental coil were
+    absent from the inventory, so an all-VRF proposed requested nothing and
+    never ran the 8.4.x.13.(2)(g) election, and a DOAS+VRF proposed weighed
+    only the DOAS coils."""
+
+    prepare = TestPrepareAnnualAsksForThem.prepare
+
+    def test_both_coils_of_every_vrf_terminal_reach_the_election(self):
+        from btap.audit import AuditLog
+        from btap.codes.necb import path
+        from btap.modeling.hvac import classify
+        run, asked = self.prepare('doas-vrf-ccashp-elecsupp')
+        inv = run.state["heating_election_inventory"]
+        self.assertIn(classify.COIL_VARIABLE, asked)
+        terminals = run.proposed.getZoneHVACTerminalUnitVariableRefrigerantFlows()
+        self.assertTrue(terminals)
+        expected = {}
+        for t in terminals:
+            zone = t.thermalZone().get().nameString()
+            expected.setdefault(zone, set()).update({
+                (t.heatingCoil().get().nameString(), 'hp', 'Electricity'),
+                (t.supplementalHeatingCoil().get().nameString(), 'aux', 'Electricity')})
+        self.assertEqual(expected, {
+            zone: {(e['name'], e['role'], e['fuel']) for e in entries}
+            for zone, entries in inv['zones'].items()})
+
+        sums = {classify.COIL_VARIABLE: {
+            e['name'].upper(): (9e9 if e['role'] == 'hp' else 1e9)
+            for es in inv['zones'].values() for e in es}}
+        with mock.patch.object(path.runner, 'run_period_sums',
+                               side_effect=lambda _m, v: sums.get(v, {})):
+            data = path._heating_election_data(run.proposed, inv, AuditLog())
+        for zone in expected:
+            with self.subTest(zone=zone):
+                self.assertEqual(
+                    sorted([('aux', 1e9), ('hp', 9e9)] * (len(expected[zone]) // 2)),
+                    sorted((e['role'], e['j']) for e in data['zones'][zone]))
+
+    def test_an_all_vrf_building_requests_the_coil_sums(self):
+        from btap.modeling.hvac import classify
+        run, asked = self.prepare('vrf')
+        self.assertIsNotNone(run.state["heating_election_inventory"])
+        self.assertIn(classify.COIL_VARIABLE, asked)
+
+
 if __name__ == "__main__":
     unittest.main()
