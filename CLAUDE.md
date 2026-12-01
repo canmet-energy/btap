@@ -656,14 +656,37 @@ no incident is opened. The gate makes that failure visible, not impossible.
 **`-n auto` is sized for CI, not this host.** The devcontainer sees every
 host core (48 on the reference machine) and every xdist worker imports the
 OpenStudio SDK, so one `-n auto` run is ~50 SDK-loaded processes. Three of
-those plus two EnergyPlus runs exhausted the 32 GB WSL2 VM on 2026-09-08 and
-took the VM down. The devcontainer sets `PYTEST_XDIST_AUTO_NUM_WORKERS=8`;
-keep it, never run two full suites concurrently, and run simulations one at
-a time. Since #310 each frozen scenario is its own test, so `-n` now runs the
+those plus two EnergyPlus runs were going when the 32 GB WSL2 VM went down on
+2026-09-08. Memory is the recorded cause; no kernel log survives, and a full
+disk was never ruled out. The devcontainer sets
+`PYTEST_XDIST_AUTO_NUM_WORKERS=8`; keep it. Never run two full suites
+concurrently, and run simulations one at a time, UNLESS the job limits below
+are on. Since #310 each frozen scenario is its own test, so `-n` now runs the
 ENGINE lanes' scenarios side by side: run `BTAP_SCENARIO_LANES=verify` or
 `parity` locally WITHOUT `-n` (the default `python` lane is engine-free and
 safe to parallelise). CI's 36-vCPU runner is where those lanes run with
 `-n auto`.
+
+**The job limits are ON only where their variables are set (#314).** The
+devcontainer sets `BTAP_SUITE_SLOTS=3` (parallel pytest runs, taken by the
+root `conftest.py`) and `BTAP_ENGINE_SLOTS=4` (local EnergyPlus, taken by
+`Local.execute`). Extra jobs wait for a slot. A container created before #314
+does not have the variables, and a worktree without
+`src/btap/simulation/slots.py` ignores them, so CHECK BOTH before relying on
+the limits:
+
+```bash
+echo "suite=$BTAP_SUITE_SLOTS engine=$BTAP_ENGINE_SLOTS"; ls src/btap/simulation/slots.py
+head /tmp/btap-slots-*/*    # each slot's LATEST holder; it may have finished
+```
+
+If anything is missing, the one-job-at-a-time rule applies. With both on, use
+`-n 4` while other agents are working. The limits count jobs: they do not cap
+memory or disk use, reach other containers, or cover the legacy Ruby tools
+(parity, oracle and archetype generation). Waiting counts towards a caller's
+timeout, so a timeout while other jobs run may just be a wait. New code that
+starts EnergyPlus itself must take a slot and pass it to the engine
+(`pass_fds`), as `Local.execute` does.
 
 **Local or HBIX simulation is a CONCURRENCY choice.** Remote pays for
 batches submitted together (the plant-pair sweep, remote scenario

@@ -15,7 +15,12 @@
 	"remoteUser": "vscode",
 	"containerEnv": {
 		"VSCODE": "TRUE",
-		"PYTEST_XDIST_AUTO_NUM_WORKERS": "8"
+		"PYTEST_XDIST_AUTO_NUM_WORKERS": "8",
+		// Machine-wide limits on heavy local jobs, for every agent, terminal and
+		// worktree in this container (#314, btap/simulation/slots.py). Applied
+		// when the container is created. Off in CI and for users.
+		"BTAP_SUITE_SLOTS": "3",
+		"BTAP_ENGINE_SLOTS": "4"
 	},
 	"customizations": {
 		"vscode": {

@@ -25,6 +25,13 @@ costs.
   `Remote` drives the AWS-Batch service (upload → presigned S3 PUT → submit →
   poll → results) over an injectable `Http`, so the whole backend is
   exercised offline in tests.
+- **`slots.py`** — opt-in, machine-wide job limits (#314), off unless
+  `BTAP_ENGINE_SLOTS` / `BTAP_SUITE_SLOTS` is set. `Local.execute` holds an
+  engine slot around the EnergyPlus process ONLY, and passes it the lock
+  (`pass_fds`) so a killed btap cannot free a slot under a running engine.
+  Release by CLOSING the descriptor, never with `LOCK_UN`, which would free
+  the child's lock too. It prints nothing: frozen scenarios compare stdout and
+  stderr. `Remote` takes no slot.
 - **`engine.py`** — has NO Ruby ancestor. It is the R5/D-83 engine
   resolution ladder that makes `pip install canmet-btap` sufficient.
   Read the ladder before touching anything in it.

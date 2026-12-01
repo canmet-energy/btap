@@ -139,9 +139,10 @@ def build_mutant(work: Path, index: int, target: str, old: str, new: str):
     #
     # Only `tests/` is linked. Since the src layout (#229) the one
     # pyproject.toml is at the repository root beside `tests/`, and there is no
-    # pytest.ini, setup.cfg or conftest.py at either level; the mutant runs
-    # with no ini file, which changes nothing because every run here passes its
-    # test paths explicitly.
+    # pytest.ini or setup.cfg at either level; the mutant runs with no ini
+    # file, which changes nothing because every run here passes its test paths
+    # explicitly. The root conftest.py (#314) is not linked either: it only
+    # limits PARALLEL runs, and every run here is serial.
     (root / "tests").symlink_to(REPO_ROOT / "tests")
     # `target` is relative to src/, e.g. btap/simulation/backends.py
     path = resolved

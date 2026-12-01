@@ -29,7 +29,7 @@ import urllib.request
 from pathlib import Path
 from urllib.parse import urlencode, urlsplit
 
-from btap.simulation import engine, translation
+from btap.simulation import engine, slots, translation
 
 
 class Backend:
@@ -85,9 +85,13 @@ class Local(Backend):
         # systems failed in the parallel sweep before this, every one of
         # them passing when run alone. (`openstudio run` runs E+ in the run
         # directory for the same reason.)
-        with open(run_dir / "cli.log", "w", encoding="utf-8") as log:
+        # The opt-in machine-wide limit (#314), around the engine process ONLY.
+        # `pass_fds` makes EnergyPlus hold the slot too, so killing btap does
+        # not free it while the simulation is still running.
+        with slots.slot(slots.ENGINE, label=str(run_dir)) as fds, \
+                open(run_dir / "cli.log", "w", encoding="utf-8") as log:
             ok = subprocess.run(cmd, stdout=log, stderr=subprocess.STDOUT,
-                                cwd=str(out_dir)).returncode == 0
+                                cwd=str(out_dir), pass_fds=fds).returncode == 0
 
         err_path = out_dir / "eplusout.err"
         if not err_path.is_file():

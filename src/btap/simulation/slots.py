@@ -1,0 +1,112 @@
+"""Opt-in, machine-wide limits on heavy local jobs (#314).
+
+Several agents and terminals can share one machine, each in its own worktree,
+and none of them knows what the others are running. A "pool" here is N lock
+files in one fixed directory. A job holds an `flock` on one of them while it
+runs, and waits while all N are held.
+
+OFF unless the pool's variable is set, so CI and ordinary users are unaffected:
+
+* ``BTAP_ENGINE_SLOTS`` -- local EnergyPlus processes (`Local.execute`);
+* ``BTAP_SUITE_SLOTS``  -- parallel pytest runs (the root ``conftest.py``);
+* ``BTAP_SLOT_DIR``     -- the lock directory, if not the default.
+
+What makes it safe:
+
+* **The kernel releases a lock when its last holder exits**, however it dies,
+  so nothing stale needs cleaning up. The files stay; only the lock matters.
+* **A child given the descriptor holds the lock too** (``pass_fds``). Without
+  that, killing btap would free its slot while EnergyPlus was still running.
+* **The default directory ignores TMPDIR.** Agents can have different TMPDIRs
+  and would otherwise each lock a private directory and never meet.
+* **Waiting is silent here.** Frozen scenarios compare stdout and stderr, so
+  `slot` prints nothing; a caller that can speak passes ``on_wait``. Each lock
+  file names its latest holder: ``head /tmp/btap-slots-*/*``.
+
+It limits how MANY jobs run, not their memory or disk use, and it does not
+reach other containers unless they share the directory. Waiting is not
+first-come-first-served, and it counts towards a caller's own timeout.
+"""
+
+from __future__ import annotations
+
+import contextlib
+import os
+import time
+from pathlib import Path
+
+ENGINE = "engine"
+SUITE = "suite"
+VARIABLES = {ENGINE: "BTAP_ENGINE_SLOTS", SUITE: "BTAP_SUITE_SLOTS"}
+DIRECTORY_VARIABLE = "BTAP_SLOT_DIR"
+POLL_SECONDS = 0.25
+
+
+def limit(pool):
+    """How many jobs the pool admits, or None when it is off. A bad value is
+    refused: reading it as "off" would silently remove the protection."""
+    raw = os.environ.get(VARIABLES[pool], "").strip()
+    if not raw:
+        return None
+    if not (raw.isascii() and raw.isdigit()) or int(raw) < 1:
+        raise ValueError(f"{VARIABLES[pool]}={raw!r}: use a whole number of at "
+                         "least 1, or unset it to turn the limit off")
+    return int(raw)
+
+
+def directory():
+    override = os.environ.get(DIRECTORY_VARIABLE, "").strip()
+    return Path(override) if override else Path(f"/tmp/btap-slots-{os.getuid()}")
+
+
+@contextlib.contextmanager
+def slot(pool, label="", on_wait=None):
+    """Hold one of the pool's slots, waiting for one if all are taken.
+
+    Yields the descriptors to give a child process as ``pass_fds``: empty when
+    the pool is off. ``on_wait(limit, directory)`` is called once, only if the
+    job has to wait.
+    """
+    count = limit(pool)
+    if count is None:
+        yield ()
+        return
+    try:
+        import fcntl
+    except ImportError:
+        raise RuntimeError(f"{VARIABLES[pool]} needs file locks (flock), which this "
+                           "platform does not have; unset it") from None
+
+    where = directory()
+    where.mkdir(mode=0o700, parents=True, exist_ok=True)
+    held = None
+    waited = False
+    try:
+        while held is None:
+            for index in range(count):
+                fd = os.open(where / f"{pool}.{index}",
+                             os.O_RDWR | os.O_CREAT | os.O_NOFOLLOW | os.O_CLOEXEC, 0o600)
+                try:
+                    fcntl.flock(fd, fcntl.LOCK_EX | fcntl.LOCK_NB)
+                except BlockingIOError:
+                    os.close(fd)
+                except BaseException:
+                    os.close(fd)
+                    raise
+                else:
+                    held = fd
+                    break
+            if held is None:
+                if not waited and on_wait is not None:
+                    on_wait(count, where)
+                waited = True
+                time.sleep(POLL_SECONDS)
+        os.ftruncate(held, 0)
+        os.pwrite(held, f"pid {os.getpid()} since {time.strftime('%Y-%m-%d %H:%M:%S')} "
+                        f"{label}\n".encode(), 0)
+        yield (held,)
+    finally:
+        # CLOSE, never LOCK_UN: an explicit unlock would also release the lock
+        # for a child that still holds this descriptor.
+        if held is not None:
+            os.close(held)
