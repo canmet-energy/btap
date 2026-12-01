@@ -171,7 +171,7 @@ this model the generated building is arguably the better one.
 ## The identifier scores FACTS, and the fuel is not the coil medium
 
 `identify.py` ranks catalogue rows against the facts `classify.characterize`
-produces, and three of those facts are easy to misread. Each of these was a
+produces, and four of those facts are easy to misread. Each of these was a
 real defect, found 2026-11-04 by two independent agent reads of
 `gagetown_coldlake_Office_pre-1960.osm`:
 
@@ -194,6 +194,19 @@ real defect, found 2026-11-04 by two independent agent reads of
   mixed-air loop, and building one DELETES the ventilation and the economizer
   (`set_economizer_in_model` skips a loop with no controller, so the reader
   cannot restore it).
+- **`has_air_loop` is the only fact that says a group has NO loop (#220).**
+  The recipe lists `air_loops: []` beside `descriptive`, and the identifier
+  reads `descriptive` alone, so loop absence used to be INFERRED from the OA
+  method and terminal type. A PTAC-only group of the Office archetype was
+  handed a make-up-air loop, and over the catalogue a WSHP-only and a
+  VRF-only building were handed DOAS composites. `hvac.py` now states the fact
+  (and it splits signature groups), and the scorer is asymmetric: inventing a
+  loop is −4 (an air handler and its fan energy the building does not have),
+  omitting one is −1.5. A PTAC credits the `mau_ptac` family only where the
+  group HAS a loop. Which rows build a loop is mirrored in
+  `_LOOPLESS_FAMILIES`; `test_suggester_self_consistency.py` re-derives it
+  from every row's build so the mirror cannot drift. A recipe without the
+  fact keeps the old inference: absent, never defaulted.
 
 A row that OMITS a coil field is not silent when its BUILDER defaults it:
 `furnace.py` is `config.get('heating_type', 'Gas')`. `_BUILDER_COIL_DEFAULTS`
