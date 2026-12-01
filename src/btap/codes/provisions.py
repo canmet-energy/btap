@@ -1103,6 +1103,34 @@ def _validate_document(
     return doc, "; ".join(stale) if stale else None
 
 
+#: Validated provision indexes, keyed by what validation READS. `_document`
+#: ran `_validate_document` -- a full structural and evidence check of the
+#: whole index -- on EVERY citation check: 544 of them to read the decision
+#: sources once, about 86 s, which made the decision-registry tests the
+#: slowest in the suite (#304). Validation is a pure function of the index
+#: bytes (pinned by the manifest's sha256, which is checked before this cache
+#: is consulted) and the bytes of each source the index names (re-hashed on
+#: EVERY hit), so a hit is exactly as strict as a fresh validation: a changed
+#: index, a changed or missing source, or another data root (the test-only
+#: `_set_data_root` hook) misses. Callers only read the document;
+#: `provision_index` and `check_citation` hand out deep copies.
+_VALIDATED: dict[tuple[str, ...], tuple[dict[str, Any], str | None,
+                                       tuple[tuple[str, str | None], ...]]] = {}
+
+
+def _source_fingerprints(snapshot: Path, document: dict[str, Any]
+                         ) -> tuple[tuple[str, str | None], ...]:
+    """``((path, sha256 or None if missing), ...)`` for every source the
+    (already validated) index names, in source-id order."""
+    out = []
+    for source_id, source in sorted(document["sources"].items()):
+        path = _relative_source(snapshot, source["path"],
+                                context=f"provision index sources[{source_id!r}]")
+        out.append((str(path), hashlib.sha256(path.read_bytes()).hexdigest()
+                    if path.is_file() else None))
+    return tuple(out)
+
+
 def _document(code_id: str) -> tuple[Any, dict[str, Any] | None, str | None]:
     ruleset, snapshot, manifest = _snapshot(code_id)
     relative = manifest.get("provision_index")
@@ -1132,15 +1160,23 @@ def _document(code_id: str) -> tuple[Any, dict[str, Any] | None, str | None]:
             None,
             f"{relative} hashes {actual}, manifest records {result_sha256}",
         )
-    try:
-        document = json.loads(index_bytes.decode("utf-8"))
-    except (UnicodeDecodeError, json.JSONDecodeError) as exc:
-        raise ProvisionIndexError(
-            f"{code_id} provision_index {relative!r} is not UTF-8 JSON: {exc}"
-        ) from exc
-    validated, source_stale = _validate_document(
-        document, ruleset=ruleset, snapshot=snapshot
-    )
+    key = (ruleset.family, ruleset.id, ruleset.edition, str(snapshot.resolve()),
+           str(relative), actual)
+    cached = _VALIDATED.get(key)
+    if cached is not None and _source_fingerprints(snapshot, cached[0]) == cached[2]:
+        validated, source_stale = cached[0], cached[1]
+    else:
+        try:
+            document = json.loads(index_bytes.decode("utf-8"))
+        except (UnicodeDecodeError, json.JSONDecodeError) as exc:
+            raise ProvisionIndexError(
+                f"{code_id} provision_index {relative!r} is not UTF-8 JSON: {exc}"
+            ) from exc
+        validated, source_stale = _validate_document(
+            document, ruleset=ruleset, snapshot=snapshot
+        )
+        _VALIDATED[key] = (validated, source_stale,
+                           _source_fingerprints(snapshot, validated))
     if source_stale:
         stale_problems.append(source_stale)
     return (
