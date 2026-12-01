@@ -123,6 +123,43 @@ Fast local suite:
 .venv/bin/ruff check src tests scripts
 ```
 
+### Job limits in the devcontainer
+
+Several terminals and agents can share one container, so the devcontainer
+limits how many heavy jobs run at once (#314):
+
+| Variable | Devcontainer | Limits |
+|---|---|---|
+| `BTAP_SUITE_SLOTS` | 3 | parallel pytest runs (`-n` above 0) |
+| `BTAP_ENGINE_SLOTS` | 4 | EnergyPlus processes that btap starts locally |
+
+With a variable unset, as in CI and for users, that limit is off. A container
+created before #314 needs both exported by hand, for example in `~/.bashrc`;
+then restart your terminals and agents. Code from before #314 ignores them.
+
+**"waiting for a parallel-test slot" is not a hang.** Leave the run alone: it
+starts when a slot frees up. EnergyPlus waits silently, because the frozen
+scenarios compare printed output. To see the latest job to use each slot,
+which may have finished:
+
+```bash
+head /tmp/btap-slots-*/*
+```
+
+- A slot is freed when its job ends, even if the job is killed, so there is
+  nothing to clean up. If btap is killed, a simulation it started keeps its
+  slot until that simulation ends.
+- Waiting counts towards a caller's timeout, so a timeout while other jobs are
+  running may only have been a wait.
+- The limits count jobs, not memory or disk. They do not reach other
+  containers or cover the legacy Ruby tools, and `--noconftest` or
+  `--confcutdir tests` skips the pytest one. Use `-n 4` while others are
+  working.
+- Run freezes and parity/oracle jobs one at a time, limits or not.
+
+The code is `src/btap/simulation/slots.py` and the root `conftest.py`. Before
+relying on the limits, run the checks in the root `CLAUDE.md` (Traps).
+
 Serial zero-install fallback:
 
 ```bash
