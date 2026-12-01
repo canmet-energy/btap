@@ -4,7 +4,7 @@
  "verdict_source_revision": "ea6addfaf27686ff210c8c7c96a76bf37db4af3f",
  "catalogue_sha256": "c0946630b19325e0d91053690c8b5dba4d704f6e111b35f16a246c6dd4948341",
  "plants_sha256": "2c084529bceb0caf3eee91c04430e67783c3d47d6ce5aa3657c7840b6d8dca78",
- "runtime_basis_sha256": "193103b14bd24e604d65ab9a01f6a20a384a53599e92386f3a9cdd0ceff390ed",
+ "runtime_basis_sha256": "2cf9ee54f31935f88b1a5db56d8bd9cff3e6259ad9ac37c93bafb46334f723df",
  "pairs": [
   "bb-hwbb-awhp-elecbu-lift|hot_water=hw-gshp-elec-backup",
   "bb-hwbb-awhp-elecbu-lift|hot_water=hw-gshp-gas-backup",

@@ -167,6 +167,7 @@ audit are drained and archived — see `docs/README.md`.
 - **D-116** — Unmet hours are compared per thermal block, over only the blocks conditioned for each mode (8.4.1.2.(3)/(4)) _(runtime)_
 - **D-117** — Ground-source heat-pump plant templates, ported from the campus measure; borefield sizing is a separate, optional GHEDesigner step _(runtime)_
 - **D-118** — An electric System 2 or 5 reference heats its make-up air unit by electric resistance, not gas _(runtime)_
+- **D-119** — An absorption chiller driven by purchased heat alone is purchased cooling, represented under Article 6 _(runtime)_
 
 <!-- TOC END -->
 
@@ -10004,3 +10005,123 @@ electric variant and lost the difference.
 The reference's loops keep the catalogue id as their name (D-112), so the
 name still says `gasboiler`. The selection audit's "built with" entry
 states the configured build: the boiler fuel and now the make-up air coil.
+
+<a id="d-119"></a>
+
+## D-119 — An absorption chiller driven by purchased heat is purchased cooling
+
+Proposed on #173 (2026-12-01) and put up for review in its pull request.
+Both editions' text was fetched through the codes MCP on 2026-12-01 and is
+archived at `provenance/d119_purchased_absorption.result.json` in each
+edition's snapshot.
+
+### The text
+
+NECB 2020 Article 8.4.4.10 (NECB 2025 8.4.5.10 is identical apart from its
+numbers):
+
+> (2) Where the proposed building uses purchased energy, Article 8.4.4.6.
+> shall apply to the reference building.
+>
+> (6) Where a hydronic system is installed, the cooling plant shall be
+> modeled as follows: [...] f) the types of water chillers shall be modeled
+> as being identical to those of the proposed building, [...]
+
+Article 8.4.4.6 (2025: 8.4.5.6), "Purchased Energy":
+
+> (2) Where a primary cooling system of the proposed building uses purchased
+> energy, the reference building's corresponding system shall be modeled in
+> accordance with the requirements of Article 8.4.4.10. adjusted as follows:
+> a) one air-cooled electric chiller complying with Table 8.4.3.5. shall be
+> used to represent the purchased energy equipment, and b) the total capacity
+> of the chiller, relative to the reference building's total cooling
+> capacity, shall correspond to the ratio of the proposed building's purchased
+> energy capacity divided by its total cooling capacity.
+>
+> (4) The operating schedule, priority of use and other operational
+> characteristics of the proposed building's use of purchased energy shall
+> apply to the equipment representing the purchased energy in Sentences (1)
+> to (3).
+
+### What the tool did
+
+`classify` recognised both SDK absorption chillers (#166) and traced their
+generator-loop fuels into the chilled-water plant's cooling energy types, so
+an absorption chiller on a district-steam generator already read as
+'Purchased' cooling. `_reference_target_limitations` withheld the
+determination for every absorption chiller serving a retained block,
+whatever drove it (AHJ-24), because no absorption reference could be built.
+
+Two further defects sat behind that refusal:
+
+- the generator loop counted as a heating plant, so a steam generator made
+  the building's HEATING 'purchased' and would have sent every block's
+  heating reference to the Article 6 boiler;
+- for a residential block that Table 8.4.x.7.-A copies, the D-114 swap only
+  recognised `DistrictCooling`. The reference kept the absorption chiller,
+  its generator loop and its district steam, and the comparison set the
+  proposed against itself.
+
+### What was decided
+
+Article 6.(2) turns on whether a primary cooling system "uses purchased
+energy". An absorption chiller cools by consuming heat at its generator.
+When every heat source on that generator loop is a district object, the
+energy the cooling system uses is purchased energy, just as it is for a
+district chilled-water connection; the chiller is the "purchased energy
+equipment" 6.(2)(a) replaces. 10.(2) applies Article 6 before 10.(6)(f) is
+reached, so the reference's chiller type is not copied from the proposed and
+no absorption reference is needed.
+
+This is the reading the text gives for the purchased case alone. An
+absorption chiller fired by fuel, or a generator loop on a boiler, is not
+purchased energy, so 10.(6)(f) still requires an absorption reference of the
+proposed type. That reference rests on Article 8.4.5.8 (2025: 8.4.6.8) and
+Tables 8.4.5.8.-A to -C (2025: 8.4.6.8.-A to -C), whose printed numbers are
+the same in both editions. For every absorption type, at least one printed
+polynomial fails to evaluate to unity at its own AHRI rating point (44°F
+chilled water, 85°F condenser water, part-load ratio 1): the single-effect
+capacity adjustment gives 4.47 and its part-load fuel ratio 1.243; the
+double-effect fuel-input temperature adjustment gives -21.2 and its part-load
+fuel ratio 0.340, which is also non-monotonic; and the direct-fired
+fuel-input temperature adjustment gives 7.67. Building a
+reference on those coefficients would produce a target the tool knows is
+wrong, so those cases keep AHJ-24's no determination.
+
+A MIXED generator supply (a district object and a boiler on one generator
+loop) is also kept under AHJ-24: 6.(2)(b)'s capacity ratio would split the
+chiller between purchased and non-purchased energy, and the non-purchased
+part needs the absorption reference.
+
+### How it is built
+
+- `classify` records each absorption chiller's generator loop and its fuels
+  on the chilled-water plant (`absorption_generators`), and marks a loop whose
+  only consumers are absorption generators `absorption_generator_loop`. Such
+  a loop is not counted as purchased HEATING; the chilled-water plant it
+  drives counts as purchased COOLING.
+- `_reference_target_limitations` no longer withholds for a plant whose every
+  absorption generator is fed by purchased energy alone.
+- Selection records this decision for the block, then takes D-114's
+  existing branches: a chilled-water reference receives 8.4.x.6.(2)'s
+  air-cooled chiller; a DX reference keeps its own cooling (D-114 (2),
+  AHJ-28); a copied residential block keeps its system (D-114 (1)).
+- For a copied block, `plant_loops.replace_district_cooling` now also removes
+  each purchased-heat-driven absorption chiller from the retained chilled-water
+  loop, together with its generator and condenser loops once nothing else
+  draws on them, and adds the one air-cooled chiller. The end-of-build sweep
+  now follows district heat through an absorption generator to the chilled
+  water it makes, so an absorption chiller left behind withholds the
+  determination (AHJ-29's mechanism) instead of passing silently.
+- The teardown of a built block's plant now removes a stranded absorption
+  chiller as it removes a stranded electric chiller, so its generator loop
+  does not survive into the reference.
+
+### What remains open
+
+Tracked on #173: the absorption reference itself (a defensible coefficient
+set for the printed rows, the generator-temperature mapping of EnergyPlus's
+indirect absorption model, and a physical-type input contract for single-
+versus double-effect equipment), fuel-fired and mixed generators, and
+6.(2)(b)'s capacity ratio for a plant that mixes purchased and
+non-purchased cooling.

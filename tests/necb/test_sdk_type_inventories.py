@@ -469,5 +469,186 @@ class TestAbsorptionRecognitionWithholdsAnUnsupportedTarget(unittest.TestCase):
                 self.assertEqual('AHJ-24', run.audit.entries[-1]['ahj'])
 
 
+def _absorption_served(model, generator_supply, chiller_class='ChillerAbsorptionIndirect'):
+    """`model` with an absorption plant cooling its first zone by name
+    through a radiant panel, its generator heated by `generator_supply`."""
+    import openstudio
+
+    from btap._compat import sorted_by_name
+    from tests.modeling.test_sdk_type_inventories import _absorption_plant
+
+    chilled = _absorption_plant(model, generator_supply=generator_supply,
+                                chiller_class=chiller_class)
+    zones = sorted_by_name(model.getThermalZones())
+    zone = zones[0] if zones else openstudio.model.ThermalZone(model)
+    panel = openstudio.model.ZoneHVACCoolingPanelRadiantConvectiveWater(model)
+    assert chilled.addDemandBranchForComponent(panel.coolingCoil())
+    assert panel.addToThermalZone(zone)
+    return model
+
+
+def _absorption_left(model):
+    return (list(model.getChillerAbsorptions())
+            + list(model.getChillerAbsorptionIndirects()))
+
+
+def _district_left(model):
+    return sorted(obj.iddObjectType().valueName() for obj in model.getModelObjects()
+                  if obj.iddObjectType().valueName().startswith('OS_District'))
+
+
+@needs_sdk
+class TestPurchasedHeatDrivenAbsorptionIsPurchasedCooling(unittest.TestCase):
+    """D-119 (#173): an absorption chiller whose generator heat is purchased
+    alone is a cooling system that uses purchased energy, so 8.4.x.10.(2)
+    sends it to 8.4.x.6.(2)'s air-cooled chiller instead of AHJ-24."""
+
+    def test_only_a_purchased_generator_lifts_the_absorption_gate(self):
+        import openstudio
+
+        from btap.codes.necb.hvac import reference
+        from btap.modeling.hvac import classify
+
+        for chiller_class in ('ChillerAbsorption', 'ChillerAbsorptionIndirect'):
+            for supply, gated in (('steam', False), ('water', False),
+                                  ('gas', True), ('mixed', True)):
+                with self.subTest(chiller_class=chiller_class, supply=supply):
+                    model = _absorption_served(openstudio.model.Model(), supply,
+                                               chiller_class)
+                    limitations = reference._reference_target_limitations(
+                        classify.characterize(model))
+                    self.assertEqual(
+                        ['absorption_chiller_reference_not_supported'] if gated else [],
+                        [cause['reason'] for cause in limitations])
+
+    def test_a_chilled_water_reference_carries_one_air_cooled_chiller(self):
+        from btap.audit import AuditLog
+        from btap.codes.necb import hvac
+        from tests.necb.hvac_helpers import load_fixture
+
+        for code, prefix in (('necb2020', '8.4.4'), ('necb2025', '8.4.5')):
+            with self.subTest(code=code):
+                proposed = _absorption_served(load_fixture(), 'steam')
+                audit = AuditLog()
+                result = hvac.reference_hvac(
+                    proposed, code=code, audit=audit,
+                    building={'storeys': 6, 'zone_types': {
+                        zone.nameString(): 'Office'
+                        for zone in proposed.getThermalZones()}})
+
+                self.assertEqual([], result.target_limitations)
+                rulings = [entry for entry in audit.entries
+                           if entry.get('ruling') == 'D-119']
+                self.assertEqual(
+                    [f'{prefix}.10.(2); {prefix}.6.(2)'],
+                    sorted({entry['article'] for entry in rulings}))
+                reference_model = result.model
+                self.assertEqual([], _absorption_left(reference_model))
+                self.assertEqual([], _district_left(reference_model))
+                chillers = list(reference_model.getChillerElectricEIRs())
+                self.assertTrue(chillers)
+                self.assertEqual({'AirCooled'},
+                                 {chiller.condenserType() for chiller in chillers})
+                self.assertNotIn(
+                    'Generator',
+                    [loop.nameString() for loop in reference_model.getPlantLoops()])
+
+    def test_the_performance_path_reaches_a_determination(self):
+        from btap.codes import compliance
+        from tests.necb.hvac_helpers import load_fixture
+
+        model = _absorption_served(load_fixture(), 'steam')
+        zone_types = {zone.nameString(): 'Office'
+                      for zone in model.getThermalZones()}
+        with tempfile.TemporaryDirectory(prefix='absorption-purchased-') as run_dir:
+            result = compliance.performance_compliance(
+                model, code='necb2020', simulate='none', hdd=4000,
+                building={'storeys': 6, 'zone_types': zone_types},
+                run_dir=run_dir)
+
+        self.assertNotEqual('no_determination',
+                            result.report.get('compliance_determination'))
+        self.assertNotIn('no_determination', result.report)
+
+    @staticmethod
+    def _copied_block():
+        """A residential fan-coil block Table 8.4.x.7.-A copies, its chilled
+        water made by an absorption chiller on a district-steam generator."""
+        import openstudio
+
+        from btap._compat import sorted_by_name
+        from tests.necb.hvac_helpers import proposed_with_hvac
+
+        model = proposed_with_hvac('mau-fc4-gas-gasboiler-scrollchiller')
+        chilled = None
+        for loop in sorted_by_name(model.getPlantLoops()):
+            chillers = [component.to_ChillerElectricEIR().get()
+                        for component in loop.supplyComponents()
+                        if component.to_ChillerElectricEIR().is_initialized()]
+            if chillers:
+                chilled = loop
+                for chiller in chillers:
+                    chiller.remove()
+                break
+        assert chilled is not None, 'precondition: the system has a chiller plant'
+        condenser = openstudio.model.PlantLoop(model)
+        condenser.setName('Absorber Condenser')
+        generator = openstudio.model.PlantLoop(model)
+        generator.setName('Steam Generator')
+        assert generator.addSupplyBranchForComponent(
+            openstudio.model.DistrictHeatingSteam(model))
+        absorption = openstudio.model.ChillerAbsorptionIndirect(model)
+        assert chilled.addSupplyBranchForComponent(absorption)
+        assert condenser.addDemandBranchForComponent(absorption)
+        assert absorption.addToTertiaryNode(generator.demandInletNode())
+        for space_type in model.getSpaceTypes():
+            if space_type.spaces():
+                space_type.setStandardsSpaceType('Dwelling unit')
+        return model
+
+    def _reference_of_copied_block(self):
+        from btap.audit import AuditLog
+        from btap.codes.necb import hvac
+
+        audit = AuditLog()
+        result = hvac.reference_hvac(self._copied_block(), code='necb2020',
+                                     building={'storeys': 2}, audit=audit)
+        self.assertTrue(
+            any(entry.get('ruling') == 'D-114' and 'copied' in entry['action']
+                for entry in audit.entries),
+            'precondition: the block is copied and its purchased cooling replaced')
+        return result, audit
+
+    def test_a_copied_block_loses_the_absorption_chiller_and_its_loops(self):
+        result, audit = self._reference_of_copied_block()
+
+        self.assertEqual([], result.target_limitations)
+        self.assertTrue(any(entry.get('ruling') == 'D-119' for entry in audit.entries))
+        reference_model = result.model
+        self.assertEqual([], _absorption_left(reference_model))
+        self.assertEqual([], _district_left(reference_model))
+        loops = {loop.nameString() for loop in reference_model.getPlantLoops()}
+        self.assertFalse({'Steam Generator', 'Absorber Condenser'} & loops)
+        self.assertIn('Chiller AirCooled Scroll',
+                      [chiller.nameString()
+                       for chiller in reference_model.getChillerElectricEIRs()])
+
+    def test_an_absorption_chiller_left_in_a_copied_block_withholds(self):
+        """The end-of-build sweep is the safety net: were the swap to miss
+        the absorption chiller, the steam behind it must still be seen
+        reaching the copied block."""
+        from unittest import mock
+
+        from btap.modeling.hvac.systems import plant_loops
+
+        with mock.patch.object(plant_loops, 'purchased_absorption_chillers',
+                               lambda loop: []):
+            result, _audit = self._reference_of_copied_block()
+
+        self.assertEqual(['purchased_energy_reference_not_established'],
+                         [cause['reason'] for cause in result.target_limitations])
+        self.assertTrue(_absorption_left(result.model))
+
+
 if __name__ == '__main__':
     unittest.main()

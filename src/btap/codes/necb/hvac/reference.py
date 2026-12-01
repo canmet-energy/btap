@@ -970,10 +970,37 @@ def _apply_presence(assignment, group, audit, ruleset=None):
         article=f'{prefix}.1.(5)', ruling='D-115')
 
 
+def _audit_purchased_absorption(assignment, group, facts, audit, ruleset=None):
+    """D-119: an absorption chiller whose generator heat is purchased energy
+    alone makes the cooling system one that "uses purchased energy", so
+    8.4.x.10.(2) sends it to 8.4.x.6.(2) like district chilled water, and no
+    absorption reference is built (the AHJ-24 gap is not reached). Records
+    that reading for the block's purchased-driven absorption plants, if any."""
+    plants = sorted(
+        plant['name'] for plant in facts.get('plants', ())
+        if plant['name'] in group.get('cooling_plants', ())
+        and _absorption_driven_by_purchased_energy(plant))
+    if not plants:
+        return
+    prefix = _subsection(ruleset)
+    audit.decision(
+        'selection',
+        'absorption chiller driven by purchased heat -> the cooling system '
+        f'uses purchased energy and is represented under Article {prefix}.6, '
+        'not by an absorption reference',
+        target=','.join(group['zones']),
+        inputs={'plants': plants,
+                'reference_system': assignment.reference_system},
+        article=f'{prefix}.10.(2); {prefix}.6.(2)', ruling='D-119')
+
+
 def _finalize(assignment, group, definitions, selection, facts, audit,
               hp_rules=None, proposed_annual=None, ruleset=None,
               disclosed=None, elected=None):
     if assignment.action == 'copy_proposed':
+        if 'Purchased' in (group.get('cooling_energy_types') or ()):
+            _audit_purchased_absorption(assignment, group, facts, audit,
+                                        ruleset=ruleset)
         return _copied_purchased_supply(assignment, group, selection, audit,
                                         ruleset=ruleset)
 
@@ -1187,6 +1214,8 @@ def _finalize(assignment, group, definitions, selection, facts, audit,
     purchased_cooling = bool(group['cooled']) and (
         (facts.get('purchased_energy') or {}).get('cooling')
         or 'Purchased' in group['cooling_energy_types'])
+    if purchased_cooling:
+        _audit_purchased_absorption(assignment, group, facts, audit, ruleset=ruleset)
     if purchased_cooling and assignment.reference_system in DX_COOLED_REFERENCE_SYSTEMS:
         # D-114 (2), phylroy 2026-11-29. Article 6.(2) adjusts "the reference
         # building's corresponding system", and the system Table -A (or
@@ -1289,6 +1318,19 @@ class ReferenceResult:
     conditioned_blocks: dict | None = None
 
 
+def _absorption_driven_by_purchased_energy(plant):
+    """D-119: every absorption chiller on `plant` draws its generator heat
+    from purchased energy alone, so the cooling system "uses purchased
+    energy" and 8.4.x.10.(2) sends it to Article 8.4.x.6.(2), whose air-cooled
+    electric chiller needs no absorption performance data. A chiller with an
+    unknown, fuel-fired or MIXED generator supply keeps the AHJ-24 gate: part
+    of its energy is not purchased, and that part has no established
+    reference."""
+    generators = plant.get('absorption_generators') or ()
+    return bool(generators) and all(
+        g['fuels'] == ['Purchased'] for g in generators)
+
+
 def _reference_target_limitations(facts):
     cooling_plants = {
         plant
@@ -1301,6 +1343,7 @@ def _reference_target_limitations(facts):
         if plant['name'] in cooling_plants
         if any(kind.startswith('absorption')
                for kind in plant.get('chiller_types', ()))
+        if not _absorption_driven_by_purchased_energy(plant)
     ]
     if not absorption_plants:
         return []

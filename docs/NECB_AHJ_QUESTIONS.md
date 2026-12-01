@@ -1338,9 +1338,35 @@ absorption object does not withhold a determination. The submitter is not
 asked to replace valid proposed absorption equipment, and no authority's
 approval can turn the missing reference target into a verdict.
 
-**To close it.** Issue #173 tracks the per-edition reference catalog,
-efficiency applier and serving-equipment witnesses required before this
-refusal can be retired.
+**Not reached when the generator heat is purchased (D-119, #173).** An
+absorption chiller whose generator loop is heated by district steam or
+district hot water ALONE is a cooling system that uses purchased energy, so
+8.4.x.10.(2) applies Article 8.4.x.6 before (6)(f) is reached: the reference
+carries 6.(2)(a)'s one air-cooled electric chiller (or keeps its own DX
+cooling, D-114 (2) and AHJ-28), and no absorption reference is needed. Such a
+chiller no longer withholds. A fuel-fired, electric or MIXED generator supply
+still does.
+
+**Why the catalog is not a transcription.** The reference performance curves
+of Article 8.4.5.8 (NECB 2025: 8.4.6.8) and Tables 8.4.5.8.-A to -C
+(8.4.6.8.-A to -C), whose printed numbers are the same in both editions, do
+not evaluate to unity at their own AHRI rating point (44°F chilled water,
+85°F condenser water, part-load ratio 1) for any absorption type: the
+single-effect capacity adjustment gives 4.47 and its part-load fuel ratio
+1.243, the double-effect fuel-input temperature adjustment gives -21.2 and
+its part-load fuel ratio 0.340 (non-monotonic), and the direct-fired
+fuel-input temperature adjustment gives 7.67. The payloads are archived with
+D-119 in each edition's `provenance/`. EnergyPlus's indirect absorption model
+also evaluates its fuel-input temperature curve at the GENERATOR inlet, not
+the condenser water the Code's polynomial takes, so a transcription would not
+be the Code's equation even with corrected coefficients.
+
+**To close it.** Issue #173 tracks what remains: a defensible coefficient set
+for the printed rows (an `alternative-solution` question if it departs from
+the printed numbers), a representation of the Code's condenser-temperature
+dependence, a physical-type input for single- versus double-effect
+equipment, and serving-equipment witnesses, before the refusal can be retired
+for fuel-fired and mixed generators.
 
 ## AHJ-25 — whether cooling-only plant equipment is an Article 13 heat pump
 
