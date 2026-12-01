@@ -11,9 +11,10 @@ from tests.support import FIXTURE_OSM
 
 
 def load_raw_fixture():
-    """The RAW shared fixture — thermostats, no standardsSpaceType tags, no HVAC."""
-    from btap._sdk import load_model
-    return load_model(FIXTURE_OSM)
+    """The RAW shared fixture — thermostats, no standardsSpaceType tags, no HVAC.
+    A private copy of a once-per-process load (`tests.support.load_cached`)."""
+    from tests.support import load_cached
+    return load_cached(FIXTURE_OSM)
 
 
 def load_fixture():

@@ -257,16 +257,13 @@ def _capture_backend():
 
 def _build_model(pair):
     """The pair built on the catalogue sweep's fixture, as the sweep loads it."""
-    import openstudio
 
     import btap.modeling as modeling
     from tests.necb import plant_pair_support as pps
 
-    loaded = openstudio.osversion.VersionTranslator().loadModel(
-        openstudio.toPath(str(SWEEP.FIXTURE)))
-    if not loaded.is_initialized():
+    model = SWEEP.fixture_model()       # loaded once per process (#304 step 2)
+    if model is None:
         raise RuntimeError(f"{SWEEP.FIXTURE.name} did not load")
-    model = loaded.get()
     zones = sorted(model.getThermalZones(), key=lambda z: z.nameString())
     with pps.catalogue(pps.document_with(pair)):
         modeling.build_system(model, pair["base"], zones)
