@@ -1,10 +1,11 @@
 """The R4 frozen-scenario suite — Leg B's successor (D-80 R4).
 
 Runs the manifest-declared scenarios for the selected lane(s) against the
-frozen baselines under ``verification/scenarios/`` and asserts the
-executed count equals the manifest's per-lane count (the live_leg_c
-zero-vacuity pattern: green must mean "all of them ran and matched", never
-"whatever was discovered passed").
+frozen baselines under ``verification/scenarios/``, ONE TEST PER SCENARIO so
+pytest-xdist can spread them (#304: the parity lane's 14 annual runs were one
+serial test), and asserts the generated tests are exactly the manifest's
+per-lane selection (the live_leg_c zero-vacuity pattern: green must mean "all
+of them ran and matched", never "whatever was discovered passed").
 
 Lanes: ``BTAP_SCENARIO_LANES`` (comma-separated; default ``python`` — the
 engine-free lane that runs on every PR). ``BTAP_SCENARIOS_REQUIRED=1``
@@ -15,6 +16,7 @@ FAILURE naming the remedy.
 import importlib.util
 import json
 import os
+import re
 import tempfile
 import unittest
 from pathlib import Path
@@ -253,34 +255,66 @@ class TestFrozenScenarios(unittest.TestCase):
                          "in .github/workflows/test.yml — their frozen "
                          "scenarios are silently inactive in CI")
 
-    def test_lane_scenarios(self):
-        """Every scenario in the selected lane(s), and EXACTLY that many."""
-        selected = [s for s in self.manifest["scenarios"]
+    def test_lane_selection_matches_the_manifest(self):
+        """The selected lane(s) hold EXACTLY the manifest's declared count, and
+        there is one generated test per selected scenario (#304: one test per
+        scenario, so xdist spreads them; green still means all of them ran)."""
+        selected = [s["id"] for s in self.manifest["scenarios"]
                     if s["lane"] in LANES]
         expected = sum(self.manifest["counts"].get(lane, 0) for lane in LANES)
         self.assertEqual(expected, len(selected),
                          f"lane selection {LANES} found {len(selected)} "
                          f"scenarios but the manifest declares {expected}")
         self.assertGreater(expected, 0, f"no scenarios in lanes {LANES}")
+        generated = sorted(getattr(TestFrozenScenarios, name)._scenario_id
+                           for name in vars(TestFrozenScenarios)
+                           if name.startswith("test_scenario__"))
+        self.assertEqual(sorted(selected), generated,
+                         "the generated per-scenario tests are not the lane's "
+                         "scenarios (the manifest changed after import?)")
 
-        corpus = None
-        if any("<CORPUS>" in str(s.get("argv", [])) for s in selected):
-            corpus = self.runner.ensure_corpus(self.scratch.name)
-        lone = self.runner.lone_epw(self.scratch.name)
+    @classmethod
+    def _context(cls, scenario):
+        """The corpus (generated once per worker, only if a scenario needs it)
+        and the lone EPW, shared by this worker's scenarios."""
+        if "<CORPUS>" in str(scenario.get("argv", [])) and getattr(cls, "_corpus", None) is None:
+            cls._corpus = cls.runner.ensure_corpus(cls.scratch.name)
+        if getattr(cls, "_lone", None) is None:
+            cls._lone = cls.runner.lone_epw(cls.scratch.name)
+        return getattr(cls, "_corpus", None), cls._lone
 
-        executed = 0
-        for scenario in selected:
-            with self.subTest(scenario=scenario["id"]):
-                run_dir = Path(self.scratch.name) / "runs" / scenario["id"]
-                run_dir.mkdir(parents=True, exist_ok=True)
-                ctx = self.runner.make_ctx(run_dir, corpus, lone)
-                run = self.runner.execute(scenario, run_dir, ctx)
-                problems = self.runner.compare(scenario, run, self.spec,
-                                               self.cr)
-                self.assertEqual([], problems, "\n".join(problems))
-            executed += 1
-        self.assertEqual(expected, executed,
-                         "executed-scenario count drifted from the manifest")
+    def check_scenario(self, scenario_id):
+        scenario = next(s for s in self.manifest["scenarios"] if s["id"] == scenario_id)
+        corpus, lone = self._context(scenario)
+        run_dir = Path(self.scratch.name) / "runs" / scenario_id
+        run_dir.mkdir(parents=True, exist_ok=True)
+        ctx = self.runner.make_ctx(run_dir, corpus, lone)
+        run = self.runner.execute(scenario, run_dir, ctx)
+        problems = self.runner.compare(scenario, run, self.spec, self.cr)
+        self.assertEqual([], problems, "\n".join(problems))
+
+
+def _selected_scenarios():
+    """The lane's scenario ids, read at import so each becomes its own test.
+    A missing manifest generates none; setUpClass then skips or fails the
+    class (BTAP_SCENARIOS_REQUIRED) exactly as before."""
+    manifest = SCENARIOS_DIR / "manifest.json"
+    if not manifest.is_file():
+        return []
+    data = json.loads(manifest.read_text(encoding="utf-8"))
+    return [s["id"] for s in data["scenarios"] if s["lane"] in LANES]
+
+
+def _add_scenario_tests():
+    for scenario_id in _selected_scenarios():
+        def test(self, scenario_id=scenario_id):
+            self.check_scenario(scenario_id)
+        test._scenario_id = scenario_id
+        test.__name__ = "test_scenario__" + re.sub(r"[^0-9A-Za-z]+", "_", scenario_id)
+        setattr(TestFrozenScenarios, test.__name__, test)
+
+
+_add_scenario_tests()
 
 
 if __name__ == "__main__":

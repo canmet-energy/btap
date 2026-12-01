@@ -164,7 +164,7 @@ jobs:
       packages: read
     # The tag is content-addressed; test_ci_image_pin.py keeps it current.
     container:
-      image: ghcr.io/canmet-energy/btap-ci:3.11.0-7e5ec46c7459
+      image: ghcr.io/canmet-energy/btap-ci:3.11.0-b08531885439
       credentials:
         username: ${{ github.actor }}
         password: ${{ secrets.GITHUB_TOKEN }}
@@ -271,7 +271,7 @@ jobs:
       packages: read
     # The tag is content-addressed; test_ci_image_pin.py keeps it current.
     container:
-      image: ghcr.io/canmet-energy/btap-ci:3.11.0-7e5ec46c7459
+      image: ghcr.io/canmet-energy/btap-ci:3.11.0-b08531885439
       credentials:
         username: ${{ github.actor }}
         password: ${{ secrets.GITHUB_TOKEN }}
@@ -336,7 +336,7 @@ jobs:
       contents: read
       packages: read
     container:
-      image: ghcr.io/canmet-energy/btap-ci:3.11.0-7e5ec46c7459
+      image: ghcr.io/canmet-energy/btap-ci:3.11.0-b08531885439
       credentials:
         username: ${{ github.actor }}
         password: ${{ secrets.GITHUB_TOKEN }}
@@ -413,7 +413,7 @@ jobs:
       contents: read
       packages: read
     container:
-      image: ghcr.io/canmet-energy/btap-ci:3.11.0-7e5ec46c7459
+      image: ghcr.io/canmet-energy/btap-ci:3.11.0-b08531885439
       credentials:
         username: ${{ github.actor }}
         password: ${{ secrets.GITHUB_TOKEN }}
@@ -429,7 +429,7 @@ jobs:
           PYTHONPATH="/usr/local/openstudio-3.11.0/Python" \
           BTAP_ENERGYPLUS=/usr/local/openstudio-3.11.0/EnergyPlus/energyplus \
           BTAP_SCENARIO_LANES=parity BTAP_SCENARIOS_REQUIRED=1 \
-            /opt/btap-ci/pytest/bin/python -m pytest -q tests/necb/test_frozen_scenarios.py -p no:cacheprovider
+            /opt/btap-ci/pytest/bin/python -m pytest -n auto -q tests/necb/test_frozen_scenarios.py -p no:cacheprovider
       # #261 steps 4 and 5's FULL lane: every topology x plant pair through the
       # real NECB selector, and every pair built (or refused) through
       # build_system(hw_plant=, chw_plant=) (no EnergyPlus). Dispatch-only so

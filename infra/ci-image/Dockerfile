@@ -34,6 +34,8 @@ RUN /opt/btap-ci/venv/bin/pip install -q --no-cache-dir "ghedesigner==1.5"
 
 # parity: plain pytest only, as the SmallOffice gate and Live Leg C have always
 # run — thermal bridging stays unimportable there, so those gates cannot change
-# behaviour merely because the image gained a package.
+# behaviour merely because the image gained a package. pytest-xdist (#304) only
+# distributes tests: the parity-lane frozen scenarios are one test each and ran
+# serially (6.6 min); it adds no package any gate imports.
 RUN python3 -m venv /opt/btap-ci/pytest \
- && /opt/btap-ci/pytest/bin/pip install -q --no-cache-dir pytest
+ && /opt/btap-ci/pytest/bin/pip install -q --no-cache-dir pytest pytest-xdist
