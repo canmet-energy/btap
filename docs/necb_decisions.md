@@ -2573,6 +2573,47 @@ reference topology, so the election is not re-litigated — re-electing would
 be circular (the reference would depend on a run that depends on the
 reference).
 
+**Heating-inventory follow-up (#324, 2026-12-02).** Zone-level
+`AirLoopHVACUnitarySystem` primary and supplemental coils now reach both
+characterization and the annual inventory. Their outputs remain
+`Heating Coil Heating Energy`, keyed by coil name. High-temperature radiant,
+electric low-temperature radiant, and hydronic constant-/variable-flow radiant
+use `Zone Radiant HVAC Heating Energy`, keyed by the radiant **unit** name.
+The hydronic child coil establishes fuel and plant attribution only: it is not
+counted again. High-temperature radiant follows its actual `NaturalGas` or
+`Electricity` fuel. Hybrid plants retain their measured delivered-heat split.
+The annual hooks request and read each exact inventory variable, including
+air-loop coil outputs, with the existing weather/RunPeriod-only SQL filters.
+Ideal loads remain deferred: no fuel is invented.
+
+`CoilHeatingGas` also retains its actual configured fuel in characterization
+and inventory, read through its guarded cast and plain-string `fuelType()`
+accessor. Propane and fuel oil remain distinct from natural gas through the
+largest-energy-type election; only the existing **post-election** variant
+mapping represents a propane/oil winner as gas. Unmapped fuels retain the
+existing warning and structural-proxy fallback. `CoilHeatingGasMultiStage`
+remains natural gas: it is specifically gas-fired and has no fuel accessor.
+OpenStudio's `OS:Coil:Heating:Gas` IDD declares `NaturalGas` as the default and
+explicitly admits `Propane` and `FuelOilNo2`.
+
+**Follow-up evidence.** Live HBIX retrieval of NECB 2020 8.4.4.13 and NECB
+2025 8.4.5.13 confirmed the same (2)(g) scopes and >33% proviso; this closes
+equipment/read-routing gaps, not an election-policy change. SDK 3.11.0
+headers/proxies establish the optional unitary coils and radiant accessors;
+the OpenStudio IDD restricts high-temperature radiant fuel to
+`NaturalGas`/`Electricity`. EnergyPlus **v25.2.0** registers summed J,
+`EnergyTransfer` outputs under coil names in
+[`HeatingCoils.cc`](https://github.com/NatLabRockies/EnergyPlus/blob/v25.2.0/src/EnergyPlus/HeatingCoils.cc)
+and [`DXCoils.cc`](https://github.com/NatLabRockies/EnergyPlus/blob/v25.2.0/src/EnergyPlus/DXCoils.cc),
+and under radiant unit names in
+[`HighTempRadiantSystem.cc`](https://github.com/NatLabRockies/EnergyPlus/blob/v25.2.0/src/EnergyPlus/HighTempRadiantSystem.cc)
+and [`LowTempRadiantSystem.cc`](https://github.com/NatLabRockies/EnergyPlus/blob/v25.2.0/src/EnergyPlus/LowTempRadiantSystem.cc).
+The pinned legacy realization, `f01da13a6b89e45761d1ede481fedb1c1aeb6ea0`,
+inspects supplemental coils in `NECB2011/hvac_systems.rb#coil_dx_heating_type`
+and constructs gas/electric/water supplemental coils from passed/default
+regional fuel in `hvac_system_3_and_8_single_speed.rb#add_system_3_and_8_airloop`.
+Those construction choices are context, not authority for the annual election.
+
 **Sweep gate [RAN 2026-08-02]:** `SWEEP_MODE=annual`, all 15 Toronto-electric
 archetypes, 15/15 PASS, **zero movement** — percent-of-target identical to the
 post-backlog week table on every building (none of the 15 carries a heat

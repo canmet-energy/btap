@@ -886,7 +886,8 @@ def _hydronic_coil_fuels(coil, plant_by_name):
 
 
 HEATING_COILS = [
-    ('to_CoilHeatingGas', lambda _c, _p: 'NaturalGas', False),
+    ('to_CoilHeatingGas', lambda c, _p: c.fuelType(), False),
+    # MultiStage is specifically gas-fired and has no fuelType accessor.
     ('to_CoilHeatingGasMultiStage', lambda _c, _p: 'NaturalGas', False),
     ('to_CoilHeatingDXMultiSpeed', lambda _c, _p: 'Electricity', 'air'),
     ('to_CoilHeatingElectric', lambda _c, _p: 'Electricity', None),
@@ -1251,8 +1252,8 @@ CONDITIONING_IDD = re.compile(
 #: not a classifier miss: exhaust, ventilation, energy recovery, a
 #: dehumidifier and a heat-pump WATER heater (service water). Every other
 #: `ZoneHVACComponent` subclass the SDK declares is either in `ZONAL` or, when
-#: it appears, unclassified conditioning (an ideal-loads system, a zone-level
-#: unitary system, a refrigeration air chiller).
+#: it appears, unclassified conditioning (an ideal-loads system or a
+#: refrigeration air chiller).
 NON_CONDITIONING_ZONE_EQUIPMENT = frozenset({
     'OS_Fan_ZoneExhaust',
     'OS_ZoneHVAC_EnergyRecoveryVentilator',
@@ -1442,6 +1443,7 @@ def _autosized_when_sized(component, accessor):
 
 BASEBOARD_VARIABLE = 'Baseboard Total Heating Energy'
 COIL_VARIABLE = 'Heating Coil Heating Energy'
+RADIANT_VARIABLE = 'Zone Radiant HVAC Heating Energy'
 #: The two plant-side sums that apportion a hybrid plant's delivered heat
 #: between its heating heat pump(s) and its boiler(s).
 PLANT_HEAT_PUMP_VARIABLE = 'Heat Pump Load Side Heat Transfer Energy'
@@ -1453,7 +1455,7 @@ DX_HEATING_CASTS = ('to_CoilHeatingDXSingleSpeed', 'to_CoilHeatingDXMultiSpeed',
                     'to_CoilHeatingDXVariableRefrigerantFlow',
                     'to_CoilHeatingDXVariableRefrigerantFlowFluidTemperatureControl')
 AUX_COIL_FUELS = {
-    'to_CoilHeatingGas': 'NaturalGas',
+    'to_CoilHeatingGas': 'fuel',
     'to_CoilHeatingGasMultiStage': 'NaturalGas',
     'to_CoilHeatingElectric': 'Electricity',
     'to_CoilHeatingElectricMultiStage': 'Electricity',
@@ -1481,8 +1483,8 @@ def heating_election_inventory(model):
                      between the plant's heat pump and boilers by the
                      plant's own delivered-heat split.
         All heating quantities the election compares are DELIVERED heat
-        (Heating Coil Heating Energy / Baseboard Total Heating Energy), one
-        consistent basis across fuels.
+        (Heating Coil Heating Energy / Baseboard Total Heating Energy /
+        Zone Radiant HVAC Heating Energy), one consistent basis across fuels.
 
     A plant heat pump was invisible here until #244: every terminal on a
     heat-pump hot-water plant read as `aux` with the plant's fuels joined, so
@@ -1576,8 +1578,12 @@ def _aux_coil_entry(comp, plant_by_name, hp_plants=None):
         if coil is None:
             continue
 
-        resolved = ('+'.join(_array(_hydronic_fuels(coil, plant_by_name)))
-                    if fuel == 'hydronic' else fuel)
+        if fuel == 'fuel':
+            resolved = coil.fuelType()
+        elif fuel == 'hydronic':
+            resolved = '+'.join(_array(_hydronic_fuels(coil, plant_by_name)))
+        else:
+            resolved = fuel
         entry = {'name': coil.nameString(), 'fuel': resolved}
         plant = _hydronic_plant(coil, hp_plants or {}) if fuel == 'hydronic' else None
         if plant is not None:
@@ -1587,6 +1593,25 @@ def _aux_coil_entry(comp, plant_by_name, hp_plants=None):
 
 
 def _zonal_heating_entries(eq, plant_by_name, hp_plants=None):
+    high_radiant = _try_cast(eq, 'to_ZoneHVACHighTemperatureRadiant')
+    if high_radiant is not None:
+        return [{'name': eq.nameString(), 'fuel': high_radiant.fuelType(),
+                 'variable': RADIANT_VARIABLE, 'role': 'aux'}]
+    if _try_cast(eq, 'to_ZoneHVACLowTemperatureRadiantElectric') is not None:
+        return [{'name': eq.nameString(), 'fuel': 'Electricity',
+                 'variable': RADIANT_VARIABLE, 'role': 'aux'}]
+    for cast in ('to_ZoneHVACLowTempRadiantConstFlow',
+                 'to_ZoneHVACLowTempRadiantVarFlow'):
+        radiant = _try_cast(eq, cast)
+        if radiant is not None:
+            coil = _zonal_child_coil(radiant, 'heat')
+            aux = _aux_coil_entry(coil, plant_by_name, hp_plants)
+            # EnergyPlus reports the radiant UNIT's delivered heat, not its
+            # OpenStudio-only child coil. Do not also count the coil below.
+            return ([{**aux, 'name': eq.nameString(),
+                      'variable': RADIANT_VARIABLE, 'role': 'aux'}]
+                    if aux is not None else [])
+
     if (eq.to_ZoneHVACBaseboardConvectiveElectric().is_initialized() or
             (hasattr(eq, 'to_ZoneHVACBaseboardRadiantConvectiveElectric') and
              eq.to_ZoneHVACBaseboardRadiantConvectiveElectric().is_initialized())):
@@ -1623,6 +1648,7 @@ def _zonal_heating_entries(eq, plant_by_name, hp_plants=None):
 
 
 ZONAL_HEATING_UNITS = (
+    ('to_AirLoopHVACUnitarySystem', ('heatingCoil', 'supplementalHeatingCoil')),
     ('to_ZoneHVACPackagedTerminalAirConditioner', ('heatingCoil',)),
     ('to_ZoneHVACPackagedTerminalHeatPump', ('heatingCoil', 'supplementalHeatingCoil')),
     ('to_ZoneHVACWaterToAirHeatPump', ('heatingCoil', 'supplementalHeatingCoil')),
@@ -1657,8 +1683,8 @@ def _zonal_heating_coils(eq):
                 continue
 
             coil = getattr(unit, accessor)()
-            if hasattr(coil, 'is_initialized') and coil.is_initialized():
-                coil = coil.get()
+            if hasattr(coil, 'is_initialized'):
+                coil = opt(coil)
             if not hasattr(coil, 'nameString'):
                 continue
 
@@ -1729,6 +1755,7 @@ def _terminal_facts(group, eq, plant_by_name):
 # ---------------- zonal equipment ----------------
 
 ZONAL = (
+    ('to_AirLoopHVACUnitarySystem', {'heat': 'coils', 'cool': 'coil'}),
     ('to_ZoneHVACBaseboardConvectiveWater', {'heat': 'hydronic', 'kind': 'baseboard'}),
     ('to_ZoneHVACBaseboardConvectiveElectric', {'heat': 'Electricity', 'kind': 'baseboard'}),
     ('to_ZoneHVACBaseboardRadiantConvectiveWater', {'heat': 'hydronic', 'kind': 'baseboard'}),
@@ -1744,7 +1771,7 @@ ZONAL = (
     ('to_ZoneHVACLowTempRadiantConstFlow', {'heat': 'coil', 'cool': 'coil', 'kind': 'radiant'}),
     ('to_ZoneHVACLowTempRadiantVarFlow', {'heat': 'coil', 'cool': 'coil', 'kind': 'radiant'}),
     ('to_ZoneHVACEvaporativeCoolerUnit', {'cool': 'Electricity', 'kind': 'evap_cooler'}),
-    ('to_ZoneHVACHighTemperatureRadiant', {'heat': 'Electricity', 'kind': 'radiant'}),
+    ('to_ZoneHVACHighTemperatureRadiant', {'heat': 'fuel', 'kind': 'radiant'}),
     ('to_ZoneHVACLowTemperatureRadiantElectric', {'heat': 'Electricity', 'kind': 'radiant'}),
 )
 
@@ -1789,7 +1816,12 @@ def _merge_zonal_equipment(group, zone, plant_by_name, _audit):
                 medium = _BASEBOARD_MEDIA_SPELLING.get(
                     roles['heat'], roles['heat'])
                 _union(group['baseboard_media'], [medium])
-            if roles.get('heat'):
+            if roles.get('heat') == 'coils':
+                for coil, _role in _zonal_heating_coils(unit):
+                    if not _scan_heating_component(
+                            group, coil, plant_by_name, evidence):
+                        _record_unclassified(group, coil)
+            elif roles.get('heat'):
                 fuels = _zonal_fuels(
                     unit, roles['heat'], 'heat', plant_by_name)
                 if fuels is not None:
@@ -1805,6 +1837,9 @@ def _merge_zonal_equipment(group, zone, plant_by_name, _audit):
                 if fuels is not None:
                     group['cooled'] = True
                     _union(group['cooling_energy_types'], fuels)
+                    if roles.get('heat') == 'coils' and 'Unknown' in fuels:
+                        _record_unclassified(
+                            group, _zonal_child_coil(unit, 'cool'))
                     group['evidence'].append(f"cooled: {evidence}")
                     _add_zonal_cooling_capacity(group, unit)
                     water_coil = _zonal_water_coil(unit, 'cool')
@@ -1877,6 +1912,8 @@ def _zonal_water_coil(unit, side):
 
 
 def _zonal_fuels(unit, role, side, plant_by_name):
+    if role == 'fuel':
+        return [unit.fuelType()]
     if role in ('hydronic', 'coil'):
         coil = _zonal_child_coil(unit, side)
         if coil is None:

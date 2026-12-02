@@ -568,7 +568,7 @@ def prepare_annual(run):
                          for entries in inventory["zones"].values())
                   or bool(inventory.get("plants")))
     if hp_present:
-        variables = ["Heating Coil Heating Energy", "Baseboard Total Heating Energy"]
+        variables = _heating_election_variables(inventory)
         if inventory.get("plants"):
             variables += [classify.PLANT_HEAT_PUMP_VARIABLE, classify.BOILER_VARIABLE]
         runner.request_run_period_variables(proposed, variables)
@@ -1490,6 +1490,16 @@ def _plant_heat_pump_splits(proposed, plants):
     return out
 
 
+def _heating_election_variables(inventory):
+    from btap.modeling.hvac import classify
+
+    variables = {e["variable"] for entries in inventory["zones"].values()
+                 for e in entries}
+    if inventory["loops"]:
+        variables.add(classify.COIL_VARIABLE)
+    return sorted(variables)
+
+
 def _heating_election_data(proposed, inventory, audit):
     """D-52: join the SDK heating-equipment inventory (names + fuels, from
     btap.modeling classify) with the proposed annual run's per-equipment
@@ -1497,14 +1507,11 @@ def _heating_election_data(proposed, inventory, audit):
     election consumes inside reference_hvac. SQL keys are upper-cased."""
     from btap.modeling.hvac import classify
 
-    coil = runner.run_period_sums(proposed, "Heating Coil Heating Energy")
-    baseboard = runner.run_period_sums(proposed,
-                                       "Baseboard Total Heating Energy")
+    sums = {variable: runner.run_period_sums(proposed, variable)
+            for variable in _heating_election_variables(inventory)}
 
     def lookup(name, variable):
-        source = (baseboard if variable == classify.BASEBOARD_VARIABLE
-                  else coil)
-        return source.get(name.upper(), 0.0)
+        return sums[variable].get(name.upper(), 0.0)
 
     split = _plant_heat_pump_splits(proposed, inventory.get("plants") or {})
 
