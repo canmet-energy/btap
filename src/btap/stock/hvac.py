@@ -32,6 +32,7 @@ import json
 
 from btap._compat import opt
 from btap.modeling.hvac import build_record, catalog, classify
+from btap.stock import source_plants
 
 # Facts worth carrying into a recipe for an UNRESOLVED group: enough for a
 # human to pick a catalogue system, without pretending one was identified.
@@ -64,6 +65,7 @@ _DESCRIPTIVE = (
     # Whether the loop RUNS on 100% outdoor air (#259). Two catalogue rows
     # differ only by this (`psz-gas-perzone` and `psz-gas-100oa-perzone`).
     'loop_full_outdoor_air',
+    'connected_source_plants',
 )
 
 
@@ -130,6 +132,11 @@ def hvac_section(model, audit=None):
     """
     facts = classify.characterize(model, audit=audit)
     raw = facts.get('zone_groups', [])
+    connections = source_plants.SourceConnections(model)
+    for group in raw:
+        evidence = connections.describe(group.get('zones', []))
+        if evidence is not None:
+            group['connected_source_plants'] = evidence
 
     # COLLAPSED BY SIGNATURE, per phylroy's constraint that the recipe be
     # generic rather than exhaustive. Measured on `Office_pre-1960`: 47 zone
@@ -155,7 +162,8 @@ def hvac_section(model, audit=None):
             key = ('resolved', catalog_name, group.get('family'))
         else:
             key = ('unresolved', tuple(
-                (name, _hashable(value))
+                (name, source_plants.signature(value)
+                 if name == 'connected_source_plants' else _hashable(value))
                 for name, value in _descriptive(group).items()))
         if key not in buckets:
             buckets[key] = {'groups': [], 'first': group, 'record': record}
@@ -195,6 +203,9 @@ def hvac_section(model, audit=None):
         else:
             unresolved += len(members)
             entry['descriptive'] = _descriptive(first)
+            if 'connected_source_plants' in first:
+                entry['descriptive']['connected_source_plants'] = source_plants.merge(
+                    [member['connected_source_plants'] for member in members])
             entry['evidence'] = first.get('evidence', [])[:6]
             entry['note'] = (
                 'no catalogue system identified — the air loop name does not '
