@@ -30,6 +30,7 @@ from tests.support import FIXTURES, REPO_ROOT
 
 STATUS = FIXTURES / "plant_pair_sizing_status.json"
 SELECTION = FIXTURES / "plant_pair_selection.json"
+CATALOGUE_INVENTORY = FIXTURES / "catalogue_inventory.json"
 SCRIPT = REPO_ROOT / "scripts" / "simulate_plant_pairs.py"
 RESTAMP = REPO_ROOT / "scripts" / "restamp_runtime_basis.py"
 
@@ -41,6 +42,9 @@ REMEDY = (
     "e.g. from .env), then record its builds with\n"
     "    PYTHONPATH=src python3 scripts/restamp_runtime_basis.py --record\n"
     "Never hand-edit the verdict.")
+
+CATALOGUE_COUNT = len(
+    json.loads(CATALOGUE_INVENTORY.read_text(encoding="utf-8"))["systems"])
 
 
 # Defined in the package so pytest-xdist's controller can rebuild it (#279).
@@ -92,6 +96,8 @@ class TestPlantPairSizingStatus(unittest.TestCase):
             self.assertNotIn(row["id"], self.selection["withheld"])
 
     def test_a_STALE_verdict_WARNS_rather_than_fails(self):
+        from btap.modeling.hvac import sizing_verified
+
         sweep = self.script.SWEEP
         inputs = {
             "catalogue_sha256": sweep.CATALOGUE,
@@ -101,8 +107,12 @@ class TestPlantPairSizingStatus(unittest.TestCase):
             "epw_sha256": sweep.EPW,
             "ddy_sha256": sweep.DDY,
         }
-        moved = [f"{field} ({path.name})" for field, path in inputs.items()
-                 if self.produced_by.get(field) != _sha256(path)]
+        moved = []
+        for field, path in inputs.items():
+            digest = (sizing_verified.catalogue_digest(path)
+                      if field == "catalogue_sha256" else _sha256(path))
+            if self.produced_by.get(field) != digest:
+                moved.append(f"{field} ({path.name})")
         # The SOURCES that decide a build (#273 review): a builder edit moves
         # what every pair builds without moving any data file above.
         if self.produced_by.get("sources_sha256") != self.script.sources_digest():
@@ -162,6 +172,7 @@ class TestTheRecordedBuildDigests(unittest.TestCase):
         cls.restamp = _load_script(RESTAMP, "restamp_runtime_basis_under_test")
         cls.status = json.loads(STATUS.read_text(encoding="utf-8"))
         cls.digests = json.loads(cls.restamp.DIGESTS.read_text(encoding="utf-8"))
+        cls.counts = (len(cls.status["pairs"]), CATALOGUE_COUNT)
 
     def test_they_were_recorded_for_THIS_verdict_and_every_pair_it_sized(self):
         remedy = ("re-record them on the sealed tree: "
@@ -194,7 +205,7 @@ class TestTheRecordedBuildDigests(unittest.TestCase):
         with self.assertRaisesRegex(restamp.Refused, "catalogue_sha256.*re-sweep"):
             restamp.check_inputs(status, {**current, "catalogue_sha256": "0" * 64})
 
-    def test_ONLY_a_comment_edit_to_the_catalogue_rides_along_with_a_restamp(self):
+    def test_catalogue_fingerprint_migration_rides_along_only_when_build_data_matches(self):
         restamp, status = self.restamp, self.status
         catalogue = json.loads(restamp.SWEEP.CATALOGUE.read_text(encoding="utf-8"))
         recorded = restamp.catalogue_semantics(catalogue)
@@ -220,24 +231,25 @@ class TestTheRecordedBuildDigests(unittest.TestCase):
     def test_a_restamp_moves_ONLY_the_basis_and_appends_its_note(self):
         new = "f" * 64
         after = self.restamp.restamped(self.status, new, "#205: test", "abcdef12",
-                                       (2177, 124), today="2026-12-01")
+                                       self.counts, today="2026-12-01")
         before, produced = self.status["produced_by"], after["produced_by"]
         self.assertEqual(new, produced["runtime_basis_sha256"])
         notes = produced["runtime_basis_restamp"]
         self.assertEqual(before.get("runtime_basis_restamp", []), notes[:-1])
         self.assertIn(f"(#205: test): restamped {before['runtime_basis_sha256'][:12]}",
                       notes[-1])
-        self.assertIn("2301 of 2301 identical", notes[-1])
+        total = sum(self.counts)
+        self.assertIn(f"{total} of {total} identical", notes[-1])
         moved = {k for k in produced if produced[k] != before.get(k)}
         self.assertEqual({"runtime_basis_sha256", "runtime_basis_restamp"}, moved)
         self.assertIs(after["pairs"], self.status["pairs"])
         self.assertNotEqual(new, self.status["produced_by"]["runtime_basis_sha256"],
                             "the input is not modified")
         carried = self.restamp.restamped(self.status, new, "#205: test", "abcdef12",
-                                         (2177, 124), carried={"catalogue_sha256": "e" * 64})
+                                         self.counts, carried={"catalogue_sha256": "e" * 64})
         produced = carried["produced_by"]
         self.assertEqual("e" * 64, produced["catalogue_sha256"])
-        self.assertIn("catalogue differs from the recorded one only in its comments",
+        self.assertIn("migrated to the versioned comment-free catalogue fingerprint",
                       produced["runtime_basis_restamp"][-1])
 
     def test_the_fingerprint_folds_only_run_to_run_variation(self):

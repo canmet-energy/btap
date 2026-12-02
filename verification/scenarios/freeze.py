@@ -516,9 +516,11 @@ def assemble_manifest(frozen, previous, carried, this_producer,
             # baseline frozen on one host must stay verifiable on another.
             "openstudio_cli": this_producer["openstudio_cli"],
             "producer": this_producer["producer"],
-            "producer_scope": ("this invocation only; see each scenario's "
-                               "`produced_by` for the baseline that bears "
-                               "it"),
+            "producer_scope": ("this invocation only; each scenario's "
+                               "`produced_by.source` records its source "
+                               "commit and dirty state. `source: null` marks "
+                               "legacy source provenance as unknown; never "
+                               "infer it from this corpus-wide commit"),
             "active_seals": active_seals,
             "retired_seals": retired_seals,
             "final_cross_language_attestation": final_attestation,
@@ -757,6 +759,24 @@ def invocation_producer():
         pass
     return {"producer": producer_identity(),
             "openstudio_cli": openstudio_cli}
+
+
+def scenario_producer(invocation, commit, dirty):
+    """Attach the source revision to the producer that made one scenario.
+
+    Older manifest entries have `source: null`: their original source commit
+    and dirty state cannot be attributed from the corpus-wide last-freeze
+    commit, so that provenance is explicitly unknown.
+    """
+    source = None
+    if (isinstance(commit, str) and len(commit) == 40
+            and all(char in "0123456789abcdef" for char in commit)
+            and type(dirty) is bool):
+        source = {"commit": commit, "dirty": dirty}
+    return {
+        **invocation,
+        "source": source,
+    }
 
 
 def load_freeze_environment():
@@ -1014,8 +1034,12 @@ def main(environment=None):
         # This is evidence provenance, not a host gate: no test compares it
         # against the running machine, because a baseline frozen on one host
         # must stay verifiable on another.
-        frozen.append({**sc, "baseline_sha256": hashes,
-                       "produced_by": this_producer})
+        frozen.append({
+            **sc,
+            "baseline_sha256": hashes,
+            "produced_by": scenario_producer(
+                this_producer, environment["commit"], dirty),
+        })
 
     scope_baselines = baselines if baselines is not None else Path()
     frozen = assemble_scope(frozen, carried, scope_baselines, previous, all_ids,

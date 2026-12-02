@@ -24,12 +24,12 @@ fresh `simulate_plant_pairs.py` seal, re-record them from the sealed tree
 one. A restamp leaves them alone: it is allowed only when the builds equal
 them, so they still describe what was sized.
 
-A documentation-only catalogue edit (a row's `comment`) also moves the
-verdict's `catalogue_sha256` (#330). The recording carries the catalogue's
-digest with its documentation fields removed, and a restamp carries a
-`catalogue_sha256` move only when this tree's equals it AND every build is
-identical. Any other input that moved still refuses. The catalogue verdict
-(`system_simulation_status.json`) is not covered here: re-seal it as usual.
+The catalogue digest moved from raw bytes to a versioned semantic
+fingerprint. During that one-time migration, a restamp may carry the digest
+only when the canonical catalogue matches the fixed build recording AND every
+build is identical. Comment-only edits no longer move the fingerprint. Any
+other input that moved still refuses. The catalogue sizing verdict
+(`system_simulation_status.json`) is not covered here: re-run its sweep.
 
 NORMALIZATION (version 1). Only what varies between two builds of the same
 model is removed: object handles (braced UUIDs and the 32-hex form EMS names
@@ -89,11 +89,6 @@ NORMALIZATION = 1
 #: from. When one moves, the verdict no longer covers the tree: re-sweep.
 INPUT_FIELDS = ("catalogue_sha256", "plants_sha256", "selection_sha256",
                 "fixture_sha256", "epw_sha256", "ddy_sha256")
-#: The catalogue's documentation: free text no build or selection reads
-#: (builder.py and plants.py list `comment` among a row's meta keys). An edit
-#: to these alone moves `catalogue_sha256` (#330) without moving what was sized.
-CATALOGUE_DOC_KEYS = ("comment", "alias_config_comment")
-ROW_DOC_KEYS = ("comment",)
 MAX_JOBS = 4
 
 
@@ -221,23 +216,21 @@ def check_digests_describe(status, digests, sdk):
 
 
 def catalogue_semantics(catalogue):
-    """sha256 of the parsed catalogue with its documentation fields removed
-    and keys sorted: equal for two catalogues that differ only in comments or
-    formatting."""
-    data = {k: v for k, v in catalogue.items() if k not in CATALOGUE_DOC_KEYS}
-    data["systems"] = [{k: v for k, v in row.items() if k not in ROW_DOC_KEYS}
-                       for row in catalogue["systems"]]
-    text = json.dumps(data, sort_keys=True, ensure_ascii=False, separators=(",", ":"))
+    """The recorded semantic digest, shared with the installed package."""
+    from btap.modeling.hvac import sizing_verified
+
+    text = sizing_verified.catalogue_semantics(catalogue)
     return hashlib.sha256(text.encode("utf-8")).hexdigest()
 
 
 def check_inputs(status, current, digests=None, semantics=None):
     """Refuse when the verdict no longer covers this tree's pairs and data.
 
-    Returns the input fields a restamp may move with the basis: only
-    `catalogue_sha256`, and only when this tree's catalogue `semantics` equal
-    the ones recorded for the verdict in `digests` (a documentation-only
-    edit). Every other moved input refuses."""
+    Returns the input fields a restamp may move with the basis. During the
+    migration from byte hashing to semantic catalogue hashing, it may carry
+    `catalogue_sha256` only when the canonical catalogue matches the fixed
+    build recording. After migration, comment-only edits do not move the
+    digest. Every other moved input refuses."""
     produced = status["produced_by"]
     moved = [f for f in INPUT_FIELDS if produced.get(f) != current[f]]
     carried = []
@@ -274,8 +267,9 @@ def restamped(status, new_basis, note, revision, counts, today=None, carried=Non
     today = today or datetime.date.today().isoformat()
     pairs, rows = counts
     also = "".join(
-        f" Also {field} {produced[field][:12]}… -> {new[:12]}…: the catalogue "
-        "differs from the recorded one only in its comments."
+        f" Also {field} {produced[field][:12]}… -> {new[:12]}…: migrated to "
+        "the versioned comment-free catalogue fingerprint; canonical data "
+        "matches the build recording."
         for field, new in sorted((carried or {}).items()))
     produced.update(carried or {})
     produced["runtime_basis_sha256"] = new_basis

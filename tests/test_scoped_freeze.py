@@ -209,9 +209,10 @@ class TestTheScopedFreezePOSITIVEPath(unittest.TestCase):
     """
 
     P0 = {"producer": "P0: openstudio 3.11.0 @ host-zero",
-          "openstudio_cli": "3.11.0"}
+          "openstudio_cli": "3.11.0", "source": None}
     P1 = {"producer": "P1: openstudio 3.11.0 @ host-one",
-          "openstudio_cli": "3.11.0"}
+          "openstudio_cli": "3.11.0",
+          "source": {"commit": "1" * 40, "dirty": False}}
 
     def setUp(self):
         self.freeze = _load_freeze()

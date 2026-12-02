@@ -27,6 +27,11 @@ from tests.support import HAVE_SDK
 ROOT = Path(__file__).resolve().parents[2]
 INVENTORY = json.loads((ROOT / 'tests' / 'fixtures' / 'plant_inventory.json')
                        .read_text(encoding='utf-8'))['systems']
+CATALOGUE_IDS = {
+    row['id'] for row in json.loads(
+        (ROOT / 'tests' / 'fixtures' / 'catalogue_inventory.json')
+        .read_text(encoding='utf-8'))['systems']
+}
 RAW = json.loads(catalog.SYSTEMS_PATH.read_text(encoding='utf-8'))
 
 #: The keys `build_system` passes to each plant builder, restated from
@@ -231,7 +236,13 @@ class TestTheLoaderShim(unittest.TestCase):
         before = {row['id']: catalog.resolve(row['id']) for row in catalog.rows()}
         document = {**RAW, 'systems': [as_references(r) for r in RAW['systems']]}
         referenced = sum(1 for r in document['systems'] if set(r) & set(plants.REFERENCE_FIELDS))
-        self.assertEqual(78, referenced, 'every non-composite row with a plant')
+        expected_references = sum(
+            1 for row_id, plant in INVENTORY.items()
+            if row_id in CATALOGUE_IDS
+            and (plant.get('hot_water') is not None
+                 or plant.get('chilled_water') is not None))
+        self.assertEqual(expected_references, referenced,
+                         'every non-composite row with a plant')
         exact = 0
         with catalogue(document):
             for row_id, expected in before.items():
@@ -247,9 +258,13 @@ class TestTheLoaderShim(unittest.TestCase):
                     self.assertTrue(extra)
                     self.assertEqual(set(), set(expected) - set(got))
                     self.assertLessEqual(extra, IDENTITY_KEYS['hot_water'] | IDENTITY_KEYS['chilled_water'])
-        # 42 hot-water rows leave `boiler_fuel` to its NaturalGas default,
-        # which the template states; every other row resolves identically.
-        self.assertEqual(127 - 42, exact)
+        defaulted_fuels = sum(
+            1 for row in RAW['systems']
+            if row['id'] in CATALOGUE_IDS
+            and row['family'] != 'composite'
+            and INVENTORY[row['id']].get('hot_water') == 'hw-gas-boiler'
+            and 'boiler_fuel' not in row)
+        self.assertEqual(len(CATALOGUE_IDS) - defaulted_fuels, exact)
 
     def test_a_reference_restated_at_its_own_value_is_accepted(self):
         row = {'id': 'x', 'hw_plant': 'hw-gas-boiler', 'needs_boiler': True,
@@ -395,7 +410,10 @@ class TestCompatibility(unittest.TestCase):
                 with self.subTest(row=row['id'], part=config['id']):
                     plants.check_requirements(config)
                     checked += 1
-        self.assertEqual(127 - 12 + 24, checked, '115 rows and 24 composite parts')
+        expected_configs = sum(
+            len(row['parts']) if 'parts' in row else 1
+            for row in INVENTORY.values())
+        self.assertEqual(expected_configs, checked)
 
     def test_the_requirement_applies_only_where_it_was_measured(self):
         row = dict(catalog.resolve('mau-fc4-gas-awhp-gasbu-scrollchiller'))

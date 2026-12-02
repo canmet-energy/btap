@@ -55,9 +55,14 @@ knew about. Run them all before calling the change done.
 1. **Catalogue sizing verdict:** `python3 scripts/simulate_all_systems.py`.
    - It must report N/N ok with `severe: 0`, and writes
      `tests/fixtures/system_simulation_status.json`.
-   - The verdict records `row_data_sha256` and `source_dirty`. Commit the
-     code first, then run the sweep on a CLEAN tree, then commit the verdict
-     separately.
+   - Every system row carries an input receipt for its transitive composite
+     rows, build-key-selected alias overrides and shared sizing inputs;
+     replaced parts are followed instead of the original descendants, and
+     unused alias overrides do not invalidate a receipt. The status test
+     re-reads current file inputs while retaining recorded SDK/engine/mode
+     identities; the producer also records `source_dirty`.
+     Commit the code first, then run the sweep on a CLEAN tree, then commit
+     the verdict separately.
    - `--check` re-derives the verdict without writing it.
    - The verdict also records `plants_sha256`, so a `plants.json` edit
      makes it stale too.
@@ -77,8 +82,8 @@ knew about. Run them all before calling the change done.
      `HBIX_API_KEY`; never print it.
    - The list is honoured only while `runtime_basis_sha256` matches the
      files that BUILD (`sizing_verified.basis_files()`, which excludes
-     `PRESENTATION_ONLY`). Any edit to a build module voids it until it is
-     re-swept.
+     `PRESENTATION_ONLY`). Python syntax changes void it; comments and
+     formatting do not.
    - Re-sweeping is unnecessary only when you PROVE no build moved. One
      command does the proof and the restamp (#205):
      `PYTHONPATH=src python3 scripts/restamp_runtime_basis.py --note "#NNN: why"`.
@@ -93,10 +98,12 @@ knew about. Run them all before calling the change done.
      both restamp, take main's verdict and list and re-run `--note`.
    - After a fresh seal (`--fresh` sweep), run `--record` on the clean,
      committed tree; it refuses otherwise. A restamp never re-records.
-   - A `comment`-only catalogue edit also moves `catalogue_sha256`. The
-     restamp carries that move too, but only when the catalogue minus its
-     comments equals the recorded one; re-seal the catalogue verdict
-     (`simulate_all_systems.py`) as usual.
+   - `catalogue_sha256` is a versioned semantic fingerprint: formatting and
+     the explicit catalogue comment fields do not move it, while ids,
+     aliases, row configuration and order remain significant. The catalogue
+     sizing verdict uses per-row receipts instead; a comment-only edit does
+     not change one, but a transitive row or shared-data edit requires a new
+     sweep.
    - The verdict's `sources_sha256` is NOT moved by a restamp: the proof
      covers the builds, not `btap.simulation`'s IDF preparation, and that
      field only warns.

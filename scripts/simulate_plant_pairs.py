@@ -159,9 +159,11 @@ def sources_digest():
 def input_digests():
     """What the verdict is a claim about. A change to any of these moves the
     set of pairs, how they build, or the weather they size against."""
+    from btap.modeling.hvac import sizing_verified
+
     return {
         "sources_sha256": sources_digest(),
-        "catalogue_sha256": SWEEP._sha256(SWEEP.CATALOGUE),
+        "catalogue_sha256": sizing_verified.catalogue_digest(SWEEP.CATALOGUE),
         "plants_sha256": SWEEP._sha256(SWEEP.PLANTS),
         "selection_sha256": SWEEP._sha256(SELECTION),
         "fixture_sha256": SWEEP._sha256(SWEEP.FIXTURE),

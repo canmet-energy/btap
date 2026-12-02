@@ -411,7 +411,13 @@ class TestTheShippedVerifiedList(unittest.TestCase):
             self.assertEqual(before, sizing_verified.runtime_basis_digest(copy, sdk),
                              'a byte-identical copy has the same basis')
             builder = copy / 'modeling' / 'hvac' / 'builder.py'
-            builder.write_bytes(builder.read_bytes() + b'\n')
+            original = builder.read_text(encoding='utf-8')
+            builder.write_text(original + '\n# formatting-only change\n',
+                               encoding='utf-8')
+            self.assertEqual(before, sizing_verified.runtime_basis_digest(copy, sdk),
+                             'comments and formatting do not move the AST basis')
+            builder.write_text(original + '\n_BASIS_TEST_VALUE = 1\n',
+                               encoding='utf-8')
             self.assertNotEqual(before, sizing_verified.runtime_basis_digest(copy, sdk))
         self.assertNotEqual(before, sizing_verified.runtime_basis_digest(package, 'other-sdk'),
                             'an SDK change moves it too')

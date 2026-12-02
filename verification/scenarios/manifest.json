@@ -16,7 +16,7 @@
    "openstudio_driver": "3.11.0+241b8abb4d",
    "energyplus_driver": "25.2.0-cf7368216c"
   },
-  "producer_scope": "this invocation only; see each scenario's `produced_by` for the baseline that bears it",
+  "producer_scope": "this invocation only; each scenario's `produced_by.source` records its source commit and dirty state. `source: null` marks legacy source provenance as unknown; never infer it from this corpus-wide commit",
   "active_seals": {
    "python-only:post-handoff": 31,
    "python-only": 31
@@ -99,7 +99,8 @@
      "openstudio_driver": "3.11.0+241b8abb4d",
      "energyplus_driver": "25.2.0-cf7368216c"
     },
-    "openstudio_cli": "3.11.0+241b8abb4d"
+    "openstudio_cli": "3.11.0+241b8abb4d",
+    "source": null
    }
   },
   {
@@ -159,7 +160,8 @@
      "openstudio_driver": "3.11.0+241b8abb4d",
      "energyplus_driver": "25.2.0-cf7368216c"
     },
-    "openstudio_cli": "3.11.0+241b8abb4d"
+    "openstudio_cli": "3.11.0+241b8abb4d",
+    "source": null
    }
   },
   {
@@ -219,7 +221,8 @@
      "openstudio_driver": "3.11.0+241b8abb4d",
      "energyplus_driver": "25.2.0-cf7368216c"
     },
-    "openstudio_cli": "3.11.0+241b8abb4d"
+    "openstudio_cli": "3.11.0+241b8abb4d",
+    "source": null
    }
   },
   {
@@ -279,7 +282,8 @@
      "openstudio_driver": "3.11.0+241b8abb4d",
      "energyplus_driver": "25.2.0-cf7368216c"
     },
-    "openstudio_cli": "3.11.0+241b8abb4d"
+    "openstudio_cli": "3.11.0+241b8abb4d",
+    "source": null
    }
   },
   {
@@ -339,7 +343,8 @@
      "openstudio_driver": "3.11.0+241b8abb4d",
      "energyplus_driver": "25.2.0-cf7368216c"
     },
-    "openstudio_cli": "3.11.0+241b8abb4d"
+    "openstudio_cli": "3.11.0+241b8abb4d",
+    "source": null
    }
   },
   {
@@ -399,7 +404,8 @@
      "openstudio_driver": "3.11.0+241b8abb4d",
      "energyplus_driver": "25.2.0-cf7368216c"
     },
-    "openstudio_cli": "3.11.0+241b8abb4d"
+    "openstudio_cli": "3.11.0+241b8abb4d",
+    "source": null
    }
   },
   {
@@ -459,7 +465,8 @@
      "openstudio_driver": "3.11.0+241b8abb4d",
      "energyplus_driver": "25.2.0-cf7368216c"
     },
-    "openstudio_cli": "3.11.0+241b8abb4d"
+    "openstudio_cli": "3.11.0+241b8abb4d",
+    "source": null
    }
   },
   {
@@ -519,7 +526,8 @@
      "openstudio_driver": "3.11.0+241b8abb4d",
      "energyplus_driver": "25.2.0-cf7368216c"
     },
-    "openstudio_cli": "3.11.0+241b8abb4d"
+    "openstudio_cli": "3.11.0+241b8abb4d",
+    "source": null
    }
   },
   {
@@ -579,7 +587,8 @@
      "openstudio_driver": "3.11.0+241b8abb4d",
      "energyplus_driver": "25.2.0-cf7368216c"
     },
-    "openstudio_cli": "3.11.0+241b8abb4d"
+    "openstudio_cli": "3.11.0+241b8abb4d",
+    "source": null
    }
   },
   {
@@ -639,7 +648,8 @@
      "openstudio_driver": "3.11.0+241b8abb4d",
      "energyplus_driver": "25.2.0-cf7368216c"
     },
-    "openstudio_cli": "3.11.0+241b8abb4d"
+    "openstudio_cli": "3.11.0+241b8abb4d",
+    "source": null
    }
   },
   {
@@ -699,7 +709,8 @@
      "openstudio_driver": "3.11.0+241b8abb4d",
      "energyplus_driver": "25.2.0-cf7368216c"
     },
-    "openstudio_cli": "3.11.0+241b8abb4d"
+    "openstudio_cli": "3.11.0+241b8abb4d",
+    "source": null
    }
   },
   {
@@ -759,7 +770,8 @@
      "openstudio_driver": "3.11.0+241b8abb4d",
      "energyplus_driver": "25.2.0-cf7368216c"
     },
-    "openstudio_cli": "3.11.0+241b8abb4d"
+    "openstudio_cli": "3.11.0+241b8abb4d",
+    "source": null
    }
   },
   {
@@ -819,7 +831,8 @@
      "openstudio_driver": "3.11.0+241b8abb4d",
      "energyplus_driver": "25.2.0-cf7368216c"
     },
-    "openstudio_cli": "3.11.0+241b8abb4d"
+    "openstudio_cli": "3.11.0+241b8abb4d",
+    "source": null
    }
   },
   {
@@ -879,7 +892,8 @@
      "openstudio_driver": "3.11.0+241b8abb4d",
      "energyplus_driver": "25.2.0-cf7368216c"
     },
-    "openstudio_cli": "3.11.0+241b8abb4d"
+    "openstudio_cli": "3.11.0+241b8abb4d",
+    "source": null
    }
   },
   {
@@ -939,7 +953,8 @@
      "openstudio_driver": "3.11.0+241b8abb4d",
      "energyplus_driver": "25.2.0-cf7368216c"
     },
-    "openstudio_cli": "3.11.0+241b8abb4d"
+    "openstudio_cli": "3.11.0+241b8abb4d",
+    "source": null
    }
   },
   {
@@ -999,7 +1014,8 @@
      "openstudio_driver": "3.11.0+241b8abb4d",
      "energyplus_driver": "25.2.0-cf7368216c"
     },
-    "openstudio_cli": "3.11.0+241b8abb4d"
+    "openstudio_cli": "3.11.0+241b8abb4d",
+    "source": null
    }
   },
   {
@@ -1054,7 +1070,8 @@
      "openstudio_driver": "3.11.0+241b8abb4d",
      "energyplus_driver": "25.2.0-cf7368216c"
     },
-    "openstudio_cli": "3.11.0+241b8abb4d"
+    "openstudio_cli": "3.11.0+241b8abb4d",
+    "source": null
    }
   },
   {
@@ -1109,7 +1126,8 @@
      "openstudio_driver": "3.11.0+241b8abb4d",
      "energyplus_driver": "25.2.0-cf7368216c"
     },
-    "openstudio_cli": "3.11.0+241b8abb4d"
+    "openstudio_cli": "3.11.0+241b8abb4d",
+    "source": null
    }
   },
   {
@@ -1164,7 +1182,8 @@
      "openstudio_driver": "3.11.0+241b8abb4d",
      "energyplus_driver": "25.2.0-cf7368216c"
     },
-    "openstudio_cli": "3.11.0+241b8abb4d"
+    "openstudio_cli": "3.11.0+241b8abb4d",
+    "source": null
    }
   },
   {
@@ -1219,7 +1238,8 @@
      "openstudio_driver": "3.11.0+241b8abb4d",
      "energyplus_driver": "25.2.0-cf7368216c"
     },
-    "openstudio_cli": "3.11.0+241b8abb4d"
+    "openstudio_cli": "3.11.0+241b8abb4d",
+    "source": null
    }
   },
   {
@@ -1274,7 +1294,8 @@
      "openstudio_driver": "3.11.0+241b8abb4d",
      "energyplus_driver": "25.2.0-cf7368216c"
     },
-    "openstudio_cli": "3.11.0+241b8abb4d"
+    "openstudio_cli": "3.11.0+241b8abb4d",
+    "source": null
    }
   },
   {
@@ -1329,7 +1350,8 @@
      "openstudio_driver": "3.11.0+241b8abb4d",
      "energyplus_driver": "25.2.0-cf7368216c"
     },
-    "openstudio_cli": "3.11.0+241b8abb4d"
+    "openstudio_cli": "3.11.0+241b8abb4d",
+    "source": null
    }
   },
   {
@@ -1391,7 +1413,8 @@
      "openstudio_driver": "3.11.0+241b8abb4d",
      "energyplus_driver": "25.2.0-cf7368216c"
     },
-    "openstudio_cli": "3.11.0+241b8abb4d"
+    "openstudio_cli": "3.11.0+241b8abb4d",
+    "source": null
    }
   },
   {
@@ -1453,7 +1476,8 @@
      "openstudio_driver": "3.11.0+241b8abb4d",
      "energyplus_driver": "25.2.0-cf7368216c"
     },
-    "openstudio_cli": "3.11.0+241b8abb4d"
+    "openstudio_cli": "3.11.0+241b8abb4d",
+    "source": null
    }
   },
   {
@@ -1515,7 +1539,8 @@
      "openstudio_driver": "3.11.0+241b8abb4d",
      "energyplus_driver": "25.2.0-cf7368216c"
     },
-    "openstudio_cli": "3.11.0+241b8abb4d"
+    "openstudio_cli": "3.11.0+241b8abb4d",
+    "source": null
    }
   },
   {
@@ -1577,7 +1602,8 @@
      "openstudio_driver": "3.11.0+241b8abb4d",
      "energyplus_driver": "25.2.0-cf7368216c"
     },
-    "openstudio_cli": "3.11.0+241b8abb4d"
+    "openstudio_cli": "3.11.0+241b8abb4d",
+    "source": null
    }
   },
   {
@@ -1654,7 +1680,8 @@
      "openstudio_driver": "3.11.0+241b8abb4d",
      "energyplus_driver": "25.2.0-cf7368216c"
     },
-    "openstudio_cli": "3.11.0+241b8abb4d"
+    "openstudio_cli": "3.11.0+241b8abb4d",
+    "source": null
    }
   },
   {
@@ -1731,7 +1758,8 @@
      "openstudio_driver": "3.11.0+241b8abb4d",
      "energyplus_driver": "25.2.0-cf7368216c"
     },
-    "openstudio_cli": "3.11.0+241b8abb4d"
+    "openstudio_cli": "3.11.0+241b8abb4d",
+    "source": null
    }
   },
   {
@@ -1788,7 +1816,8 @@
      "openstudio_driver": "3.11.0+241b8abb4d",
      "energyplus_driver": "25.2.0-cf7368216c"
     },
-    "openstudio_cli": "3.11.0+241b8abb4d"
+    "openstudio_cli": "3.11.0+241b8abb4d",
+    "source": null
    }
   },
   {
@@ -1860,7 +1889,8 @@
      "openstudio_driver": "3.11.0+241b8abb4d",
      "energyplus_driver": "25.2.0-cf7368216c"
     },
-    "openstudio_cli": "3.11.0+241b8abb4d"
+    "openstudio_cli": "3.11.0+241b8abb4d",
+    "source": null
    }
   },
   {
@@ -1917,7 +1947,8 @@
      "openstudio_driver": "3.11.0+241b8abb4d",
      "energyplus_driver": "25.2.0-cf7368216c"
     },
-    "openstudio_cli": "3.11.0+241b8abb4d"
+    "openstudio_cli": "3.11.0+241b8abb4d",
+    "source": null
    }
   },
   {
@@ -1974,7 +2005,8 @@
      "openstudio_driver": "3.11.0+241b8abb4d",
      "energyplus_driver": "25.2.0-cf7368216c"
     },
-    "openstudio_cli": "3.11.0+241b8abb4d"
+    "openstudio_cli": "3.11.0+241b8abb4d",
+    "source": null
    }
   },
   {
@@ -2046,7 +2078,8 @@
      "openstudio_driver": "3.11.0+241b8abb4d",
      "energyplus_driver": "25.2.0-cf7368216c"
     },
-    "openstudio_cli": "3.11.0+241b8abb4d"
+    "openstudio_cli": "3.11.0+241b8abb4d",
+    "source": null
    }
   },
   {
@@ -2118,7 +2151,8 @@
      "openstudio_driver": "3.11.0+241b8abb4d",
      "energyplus_driver": "25.2.0-cf7368216c"
     },
-    "openstudio_cli": "3.11.0+241b8abb4d"
+    "openstudio_cli": "3.11.0+241b8abb4d",
+    "source": null
    }
   },
   {
@@ -2190,7 +2224,8 @@
      "openstudio_driver": "3.11.0+241b8abb4d",
      "energyplus_driver": "25.2.0-cf7368216c"
     },
-    "openstudio_cli": "3.11.0+241b8abb4d"
+    "openstudio_cli": "3.11.0+241b8abb4d",
+    "source": null
    }
   },
   {
@@ -2247,7 +2282,8 @@
      "openstudio_driver": "3.11.0+241b8abb4d",
      "energyplus_driver": "25.2.0-cf7368216c"
     },
-    "openstudio_cli": "3.11.0+241b8abb4d"
+    "openstudio_cli": "3.11.0+241b8abb4d",
+    "source": null
    }
   },
   {
@@ -2299,7 +2335,8 @@
      "openstudio_driver": "3.11.0+241b8abb4d",
      "energyplus_driver": "25.2.0-cf7368216c"
     },
-    "openstudio_cli": "3.11.0+241b8abb4d"
+    "openstudio_cli": "3.11.0+241b8abb4d",
+    "source": null
    }
   },
   {
@@ -2341,7 +2378,8 @@
      "openstudio_driver": "3.11.0+241b8abb4d",
      "energyplus_driver": "25.2.0-cf7368216c"
     },
-    "openstudio_cli": "3.11.0+241b8abb4d"
+    "openstudio_cli": "3.11.0+241b8abb4d",
+    "source": null
    }
   },
   {
@@ -2383,7 +2421,8 @@
      "openstudio_driver": "3.11.0+241b8abb4d",
      "energyplus_driver": "25.2.0-cf7368216c"
     },
-    "openstudio_cli": "3.11.0+241b8abb4d"
+    "openstudio_cli": "3.11.0+241b8abb4d",
+    "source": null
    }
   },
   {
@@ -2426,7 +2465,8 @@
      "openstudio_driver": "3.11.0+241b8abb4d",
      "energyplus_driver": "25.2.0-cf7368216c"
     },
-    "openstudio_cli": "3.11.0+241b8abb4d"
+    "openstudio_cli": "3.11.0+241b8abb4d",
+    "source": null
    }
   },
   {
@@ -2470,7 +2510,8 @@
      "openstudio_driver": "3.11.0+241b8abb4d",
      "energyplus_driver": "25.2.0-cf7368216c"
     },
-    "openstudio_cli": "3.11.0+241b8abb4d"
+    "openstudio_cli": "3.11.0+241b8abb4d",
+    "source": null
    }
   },
   {
@@ -2520,7 +2561,8 @@
      "openstudio_driver": "3.11.0+241b8abb4d",
      "energyplus_driver": "25.2.0-cf7368216c"
     },
-    "openstudio_cli": "3.11.0+241b8abb4d"
+    "openstudio_cli": "3.11.0+241b8abb4d",
+    "source": null
    }
   },
   {
@@ -2572,7 +2614,8 @@
      "openstudio_driver": "3.11.0+241b8abb4d",
      "energyplus_driver": "25.2.0-cf7368216c"
     },
-    "openstudio_cli": "3.11.0+241b8abb4d"
+    "openstudio_cli": "3.11.0+241b8abb4d",
+    "source": null
    }
   },
   {
@@ -2624,7 +2667,8 @@
      "openstudio_driver": "3.11.0+241b8abb4d",
      "energyplus_driver": "25.2.0-cf7368216c"
     },
-    "openstudio_cli": "3.11.0+241b8abb4d"
+    "openstudio_cli": "3.11.0+241b8abb4d",
+    "source": null
    }
   },
   {
@@ -2704,7 +2748,8 @@
      "openstudio_driver": "3.11.0+241b8abb4d",
      "energyplus_driver": "25.2.0-cf7368216c"
     },
-    "openstudio_cli": "3.11.0+241b8abb4d"
+    "openstudio_cli": "3.11.0+241b8abb4d",
+    "source": null
    }
   },
   {
@@ -2767,7 +2812,8 @@
      "openstudio_driver": "3.11.0+241b8abb4d",
      "energyplus_driver": "25.2.0-cf7368216c"
     },
-    "openstudio_cli": "3.11.0+241b8abb4d"
+    "openstudio_cli": "3.11.0+241b8abb4d",
+    "source": null
    }
   },
   {
@@ -2828,7 +2874,8 @@
      "openstudio_driver": "3.11.0+241b8abb4d",
      "energyplus_driver": "25.2.0-cf7368216c"
     },
-    "openstudio_cli": "3.11.0+241b8abb4d"
+    "openstudio_cli": "3.11.0+241b8abb4d",
+    "source": null
    }
   },
   {
@@ -2860,7 +2907,8 @@
      "openstudio_driver": "3.11.0+241b8abb4d",
      "energyplus_driver": "25.2.0-cf7368216c"
     },
-    "openstudio_cli": "3.11.0+241b8abb4d"
+    "openstudio_cli": "3.11.0+241b8abb4d",
+    "source": null
    }
   },
   {
@@ -2892,7 +2940,8 @@
      "openstudio_driver": "3.11.0+241b8abb4d",
      "energyplus_driver": "25.2.0-cf7368216c"
     },
-    "openstudio_cli": "3.11.0+241b8abb4d"
+    "openstudio_cli": "3.11.0+241b8abb4d",
+    "source": null
    }
   },
   {
@@ -3013,7 +3062,8 @@
      "openstudio_driver": "3.11.0+241b8abb4d",
      "energyplus_driver": "25.2.0-cf7368216c"
     },
-    "openstudio_cli": "3.11.0+241b8abb4d"
+    "openstudio_cli": "3.11.0+241b8abb4d",
+    "source": null
    }
   },
   {
@@ -3097,7 +3147,8 @@
      "openstudio_driver": "3.11.0+241b8abb4d",
      "energyplus_driver": "25.2.0-cf7368216c"
     },
-    "openstudio_cli": "3.11.0+241b8abb4d"
+    "openstudio_cli": "3.11.0+241b8abb4d",
+    "source": null
    }
   },
   {
@@ -3184,7 +3235,8 @@
      "openstudio_driver": "3.11.0+241b8abb4d",
      "energyplus_driver": "25.2.0-cf7368216c"
     },
-    "openstudio_cli": "3.11.0+241b8abb4d"
+    "openstudio_cli": "3.11.0+241b8abb4d",
+    "source": null
    }
   },
   {
@@ -3281,7 +3333,8 @@
      "openstudio_driver": "3.11.0+241b8abb4d",
      "energyplus_driver": "25.2.0-cf7368216c"
     },
-    "openstudio_cli": "3.11.0+241b8abb4d"
+    "openstudio_cli": "3.11.0+241b8abb4d",
+    "source": null
    }
   },
   {
@@ -3398,7 +3451,8 @@
      "openstudio_driver": "3.11.0+241b8abb4d",
      "energyplus_driver": "25.2.0-cf7368216c"
     },
-    "openstudio_cli": "3.11.0+241b8abb4d"
+    "openstudio_cli": "3.11.0+241b8abb4d",
+    "source": null
    }
   },
   {
@@ -3472,7 +3526,8 @@
      "openstudio_driver": "3.11.0+241b8abb4d",
      "energyplus_driver": "25.2.0-cf7368216c"
     },
-    "openstudio_cli": "3.11.0+241b8abb4d"
+    "openstudio_cli": "3.11.0+241b8abb4d",
+    "source": null
    }
   },
   {
@@ -3545,7 +3600,8 @@
      "openstudio_driver": "3.11.0+241b8abb4d",
      "energyplus_driver": "25.2.0-cf7368216c"
     },
-    "openstudio_cli": "3.11.0+241b8abb4d"
+    "openstudio_cli": "3.11.0+241b8abb4d",
+    "source": null
    }
   },
   {
@@ -3694,7 +3750,8 @@
      "openstudio_driver": "3.11.0+241b8abb4d",
      "energyplus_driver": "25.2.0-cf7368216c"
     },
-    "openstudio_cli": "3.11.0+241b8abb4d"
+    "openstudio_cli": "3.11.0+241b8abb4d",
+    "source": null
    }
   },
   {
@@ -3810,7 +3867,8 @@
      "openstudio_driver": "3.11.0+241b8abb4d",
      "energyplus_driver": "25.2.0-cf7368216c"
     },
-    "openstudio_cli": "3.11.0+241b8abb4d"
+    "openstudio_cli": "3.11.0+241b8abb4d",
+    "source": null
    }
   },
   {
@@ -3884,7 +3942,8 @@
      "openstudio_driver": "3.11.0+241b8abb4d",
      "energyplus_driver": "25.2.0-cf7368216c"
     },
-    "openstudio_cli": "3.11.0+241b8abb4d"
+    "openstudio_cli": "3.11.0+241b8abb4d",
+    "source": null
    }
   },
   {
@@ -3993,7 +4052,8 @@
      "openstudio_driver": "3.11.0+241b8abb4d",
      "energyplus_driver": "25.2.0-cf7368216c"
     },
-    "openstudio_cli": "3.11.0+241b8abb4d"
+    "openstudio_cli": "3.11.0+241b8abb4d",
+    "source": null
    }
   },
   {
@@ -4143,7 +4203,8 @@
      "openstudio_driver": "3.11.0+241b8abb4d",
      "energyplus_driver": "25.2.0-cf7368216c"
     },
-    "openstudio_cli": "3.11.0+241b8abb4d"
+    "openstudio_cli": "3.11.0+241b8abb4d",
+    "source": null
    }
   },
   {
@@ -4235,7 +4296,8 @@
      "openstudio_driver": "3.11.0+241b8abb4d",
      "energyplus_driver": "25.2.0-cf7368216c"
     },
-    "openstudio_cli": "3.11.0+241b8abb4d"
+    "openstudio_cli": "3.11.0+241b8abb4d",
+    "source": null
    }
   }
  ],

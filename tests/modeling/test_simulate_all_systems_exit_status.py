@@ -50,6 +50,7 @@ class TestTheSweepsExitStatus(unittest.TestCase):
             verdict = {
                 "id": row["id"], "legacy_name": row["legacy_name"],
                 "family": row["family"], "status": selected, "seconds": 0.1,
+                "input_receipt": row["input_receipt"],
             }
             if selected in self.sweep.ENERGYPLUS_STATUSES:
                 verdict.update(
@@ -178,6 +179,42 @@ class TestTheSweepsExitStatus(unittest.TestCase):
         self.assertNotEqual(0, code)
         self.assertIn("MOVED", text)
 
+    def test_CHECK_reports_moved_row_inputs_even_when_status_is_unchanged(self):
+        committed = self._committed()
+        row = committed["systems"][0]
+        original_receipt = self.sweep.input_receipt
+
+        def changed_receipt(system_id, catalogue, shared_inputs):
+            receipt = original_receipt(system_id, catalogue, shared_inputs)
+            receipt["shared_inputs_sha256"] = "0" * 64
+            receipt["sha256"] = self.sweep._receipt_digest(
+                receipt["catalogue_row_sha256"],
+                receipt["shared_inputs_sha256"],
+                receipt["catalogue_dependencies"])
+            return receipt
+
+        def same_status(system, keep_dir=None, annual=False):
+            return {
+                "id": system["id"], "legacy_name": system["legacy_name"],
+                "family": system["family"], "status": row["status"],
+                "input_receipt": system["input_receipt"], "seconds": 0.1,
+                "severe": 0, "fatal": 0, "completed": True,
+            }
+
+        with mock.patch.object(self.sweep, "input_receipt",
+                              side_effect=changed_receipt), \
+                mock.patch.object(self.sweep, "simulate_one",
+                                  side_effect=same_status), \
+                mock.patch.object(
+                    sys, "argv",
+                    ["simulate_all_systems.py", "--check", "--name", row["id"]]), \
+                redirect_stdout(io.StringIO()) as out, \
+                self.assertRaises(SystemExit) as caught:
+            self.sweep.main()
+        self.assertNotEqual(0, caught.exception.code)
+        self.assertIn("input receipts that MOVED", out.getvalue())
+        self.assertIn(row["id"], out.getvalue())
+
     @needs_sdk
     def test_CHECK_exits_nonzero_for_a_failure_whose_status_did_NOT_move(self):
         """The case the ordinary one cannot reach, and it needed building.
@@ -276,6 +313,11 @@ class TestTheSweepsExitStatus(unittest.TestCase):
     def test_CHECK_replays_an_ANNUAL_verdict_in_ANNUAL_mode(self):
         committed = self._committed()
         committed["produced_by"]["mode"] = self.sweep.ANNUAL_MODE
+        catalogue = json.loads(self.sweep.CATALOGUE.read_text(encoding="utf-8"))
+        shared = self.sweep.receipt_shared_inputs(committed["produced_by"])
+        for row in committed["systems"]:
+            row["input_receipt"] = self.sweep.input_receipt(
+                row["id"], catalogue, shared)
         scratch = pathlib.Path(self.enterContext(
             __import__("tempfile").TemporaryDirectory(
                 prefix="sweep-annual-reader-")))
@@ -287,6 +329,7 @@ class TestTheSweepsExitStatus(unittest.TestCase):
             annual_arguments.append(annual)
             return {"id": row["id"], "legacy_name": row["legacy_name"],
                     "family": row["family"],
+                    "input_receipt": row["input_receipt"],
                     "status": "ok", "severe": 0, "fatal": 0,
                     "completed": True, "seconds": 0.1}
 
