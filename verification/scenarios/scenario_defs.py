@@ -981,6 +981,88 @@ SYSTEM_25_SCENARIOS = [
 ]
 
 
+#: Issue #228 item 5: until this scenario no frozen run built either shipped
+#: `needs_erv` catalogue row, so a change to the exchanger they emit was not a
+#: scenario diff — every ERV identity check in #217 had to be a purpose-built
+#: ForwardTranslator comparison instead.
+#:
+#: WHY THE VERIFY LANE, NOT THE ENGINE-FREE PYTHON LANE. Measured on the same
+#: argv at `--simulate none`: the row builds, and the frozen audit names the
+#: exchanger (`heat recovery: ... Rotary ERV` in the characterization
+#: evidence), but nothing the `none` tier writes carries a single one of the
+#: row's eleven `erv_*` values — the run dir holds only audit.json,
+#: audit.txt and report.json, and no audit entry records effectiveness, frost,
+#: bypass or power. So it would catch the exchanger VANISHING and miss every
+#: change to what it is. The sizing tier translates the proposed and leaves
+#: `proposed_sizing/in.idf` in the run dir, and the `fragments` below read the
+#: row's values off the ForwardTranslator's own output — the same evidence the
+#: #217 checks built by hand. Cost: about 15 s of EnergyPlus for both sizing
+#: runs on the five-zone seed.
+#:
+#: The ROTARY row, not the plate HRV: it is the one with a non-zero latent
+#: effectiveness, so it pins all four effectiveness fields at distinct values
+#: and the ERV-vs-HRV distinction rather than a sensible-only exchanger.
+#:
+#: The fragments are whole lines including the IDF field comment, so each one
+#: names its field; the proposed holds exactly one exchanger, and the bypass
+#: control type sits on the outdoor-air controller rather than on the
+#: exchanger. Node names are deliberately NOT pinned — they move with any
+#: unrelated topology change.
+ERV_ROW = "vav-hw-hwbb-erv-gasboiler-scrollchiller"
+
+ERV_SEAL = ("python-only:first frozen to cover a catalogue needs_erv row "
+            "(#228 item 5) — authored after the Ruby product retired; no "
+            "cross-language attestation exists for this scenario")
+
+_ERV_IDF_LINES = [
+    "HeatExchanger:AirToAir:SensibleAndLatent,\n"
+    f"  {ERV_ROW} | Thermal Zone 1 Rotary ERV, !- Name",
+    "  0.75,                                   !- Sensible Effectiveness at "
+    "100% Heating Air Flow {dimensionless}",
+    "  0.65,                                   !- Latent Effectiveness at "
+    "100% Heating Air Flow {dimensionless}",
+    "  0.75,                                   !- Sensible Effectiveness at "
+    "100% Cooling Air Flow {dimensionless}",
+    "  0.65,                                   !- Latent Effectiveness at "
+    "100% Cooling Air Flow {dimensionless}",
+    "  200,                                    !- Nominal Electric Power {W}",
+    "  Yes,                                    !- Supply Air Outlet "
+    "Temperature Control",
+    "  Rotary,                                 !- Heat Exchanger Type",
+    "  ExhaustOnly,                            !- Frost Control Type",
+    "  -23.3,                                  !- Threshold Temperature {C}",
+    "  0.167,                                  !- Initial Defrost Time "
+    "Fraction {dimensionless}",
+    "  1.44,                                   !- Rate of Defrost Time "
+    "Fraction Increase {1/K}",
+    "  Yes,                                    !- Economizer Lockout",
+    "  BypassWhenOAFlowGreaterThanMinimum,     !- Heat Recovery Bypass "
+    "Control Type",
+]
+
+ERV_SCENARIOS = [
+    {"id": "corpus-sizing-5zone-rotary-erv",
+     "lane": "verify", "kind": "cli", "replaces": [],
+     "argv": ["<SEED>", "--simulate", "sizing", "--epw", "<EPW>",
+              *FIXTURE_ARGS, "--hvac-system", ERV_ROW, "-o", "<RUN_DIR>"],
+     "env": {}, "expect_exit": 6,
+     "files": CORPUS_FILES, "text_files": CORPUS_TEXT,
+     "streams": {"stdout": "exact", "stderr": "exact"},
+     "seal": ERV_SEAL,
+     "fragments": {
+         "proposed_sizing/in.idf": {"required": _ERV_IDF_LINES},
+         # Our own authored row: it must translate and size cleanly.
+         "proposed_sizing/run/eplusout.err": {
+             "required": ["; 0 Severe Errors; Elapsed Time"]},
+     },
+     "asserts": [
+         {"op": "audit_entry", "step": "hvac", "level": "info",
+          "action": f"proposed HVAC built from the catalog: '{ERV_ROW}'",
+          "count": 1},
+     ]},
+]
+
+
 EDITION_SCENARIOS = [
     # Reference build audited at 2025: the envelope prescriptive decision
     # cites 8.4.5.1.(2) (8.4.4.1.(2) at 2020), and every emitter that
@@ -1110,7 +1192,7 @@ EDITION_SCENARIOS = [
 def all_scenarios(slugs):
     scenarios = (corpus_scenarios(slugs) + API_SCENARIOS + FAILURE_SCENARIOS
                  + VERDICT_SCENARIOS + DETERMINATION_SCENARIOS
-                 + EDITION_SCENARIOS + SYSTEM_25_SCENARIOS)
+                 + EDITION_SCENARIOS + SYSTEM_25_SCENARIOS + ERV_SCENARIOS)
     for scenario in scenarios:
         seal = scenario["seal"]
         if seal == "ruby" or seal.startswith("ruby-api:"):
