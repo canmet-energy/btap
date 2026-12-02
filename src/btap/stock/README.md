@@ -49,7 +49,10 @@ The recipe holds values, not a building. The geometry is always the target's.
 So is anything the recipe doesn't carry:
 
 - **Constructions.** The envelope section adjusts an existing assembly to the
-  recipe's U-value. A surface with no construction is skipped.
+  recipe's U-value. A surface with no construction is skipped. A glazing
+  replacement also requires valid assembly SHGC from the recipe or target;
+  otherwise its entire construction, including U and VT, is left unchanged
+  and the target is named in `skipped`.
 - **Load schedules.** The recipe carries densities, not schedules. A load
   that lands with no schedule is named in `skipped`, because EnergyPlus will
   refuse it. Give the target a schedule set first, for example with the NECB
@@ -81,6 +84,21 @@ catalogue default.
 
 ## Limits
 
+- **SHGC is an assembly property, not pane solar transmittance.** The writer
+  reads it only from a single-layer SimpleGlazing construction with finite
+  `0 < SHGC < 1`. StandardGlazing does not supply it. Incomplete class coverage
+  omits class SHGC, with known/total counts and areas in `from.shgc_coverage`
+  and named field omissions in `unreadable`; U and VT remain separate.
+  A valid authored SHGC remains legitimate input. Invalid authored values
+  are rejected and warned; preserving valid target SHGC is reported as
+  preservation, not applying source SHGC. Rounded generic cache names are
+  not proof of that preservation: a candidate with different actual SHGC
+  is replaced by fresh, checked material/construction objects without changing
+  any cached/shared object. Failed staging or assignment leaves the target
+  unchanged and is named in `skipped`.
+  **Regenerate older generated recipes from their source models:** previously
+  fabricated numeric SHGC and partial-class means cannot be distinguished
+  retrospectively from legitimate authored numbers.
 - A rebuilt model is representative of its source for loads, envelope and
   equipment performance, and only approximately for HVAC.
 - Preserving source-loop identities in a description does not preserve them

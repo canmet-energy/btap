@@ -2,6 +2,9 @@
 
 from __future__ import annotations
 
+import math
+from numbers import Real
+
 from btap._compat import opt, sorted_by_name
 from btap.modeling.envelope.constructions import film_r
 
@@ -124,23 +127,72 @@ def _u_overall(layered, surface_type, boundary):
     return 1.0 / (1.0 / conductance + films)
 
 
-def _shgc(layered):
-    """SHGC, or None when it cannot be read.
+def _valid_shgc(value):
+    return (isinstance(value, Real) and not isinstance(value, bool)
+            and 0 < value < 1 and math.isfinite(value))
 
-    Deliberately NOT `constructions.fenestration_solar_transmittance`, which
-    returns 0.60 when it finds neither a SimpleGlazing nor a StandardGlazing.
-    That default is correct when APPLYING a construction and a fabrication
-    when reading one: this writer must not report an assumed number as a
-    measured one.
+
+def _shgc(layered):
+    """Defensible assembly SHGC, or None.
+
+    WindowMaterial:SimpleGlazingSystem describes an entire glazing system.
+    StandardGlazing's solar transmittance describes a pane, not assembly SHGC.
+    A SimpleGlazing layer in a larger assembly is not that assembly's SHGC.
     """
-    simple = _simple_glazing(layered)
-    if simple is not None:
-        return simple.solarHeatGainCoefficient()
-    for layer in layered.layers():
-        standard = opt(layer.to_StandardGlazing())
-        if standard is not None:
-            return opt(standard.solarTransmittanceatNormalIncidence())
-    return None
+    if layered is None:
+        return None
+    layers = layered.layers()
+    if len(layers) != 1:
+        return None
+    simple = opt(layers[0].to_SimpleGlazing())
+    value = simple.solarHeatGainCoefficient() if simple is not None else None
+    return value if _valid_shgc(value) else None
+
+
+def _shgc_census(model, unreadable):
+    """Inventory class SHGC before either parent or sub-surface U can exclude it."""
+    rows = {}
+    for sub in sorted_by_name(model.getSubSurfaces()):
+        parent = opt(sub.surface())
+        if parent is None or parent.outsideBoundaryCondition() not in ENVELOPE_BOUNDARIES:
+            continue
+        construction = opt(sub.construction())
+        if construction is not None and construction.isOpaque():
+            continue
+        layered = (opt(construction.to_LayeredConstruction())
+                   if construction is not None else None)
+        shgc = _shgc(layered)
+        key = f'{sub.subSurfaceType()}:{parent.outsideBoundaryCondition()}'
+        rows.setdefault(key, []).append((sub.grossArea(), shgc))
+        if shgc is None:
+            unreadable.append({
+                'surface': sub.nameString(), 'field': 'shgc',
+                'why': 'assembly SHGC is unavailable: only a single-layer '
+                       'SimpleGlazing with finite 0 < SHGC < 1 is readable; '
+                       'StandardGlazing solar transmittance is not SHGC',
+            })
+    return rows
+
+
+def _aggregate_shgc(entry, rows):
+    known = [(area, value) for area, value in rows if value is not None]
+    total_area = sum(area for area, _value in rows)
+    known_area = sum(area for area, _value in known)
+    complete = len(known) == len(rows) and math.isfinite(total_area) and total_area > 0
+    entry['from']['shgc_from_surfaces'] = len(known)
+    entry['from']['shgc_coverage'] = {
+        'known_surfaces': len(known), 'total_surfaces': len(rows),
+        'known_area_m2': round(known_area, 1), 'total_area_m2': round(total_area, 1),
+        'complete': complete,
+    }
+    if complete:
+        value = sum(area * shgc for area, shgc in known) / total_area
+        rounded = round(value, 4)
+        entry['shgc'] = rounded if _valid_shgc(rounded) else value
+    else:
+        entry['from']['shgc_unavailable_reason'] = (
+            'class SHGC omitted because assembly SHGC coverage is incomplete; '
+            'known members are not extrapolated to the whole class')
 
 
 def _visible_transmittance(layered):
@@ -207,6 +259,7 @@ def envelope_section(model, audit=None):
     :returns: ``{'opaque': {...}, 'fenestration': {...}, 'unreadable': [...]}``
     """
     opaque_rows, glazed_rows, unreadable = {}, {}, []
+    shgc_rows = _shgc_census(model, unreadable)
 
     for surface in sorted_by_name(model.getSurfaces()):
         boundary = surface.outsideBoundaryCondition()
@@ -256,20 +309,23 @@ def envelope_section(model, audit=None):
             else:
                 glazed_rows.setdefault(
                     f'{sub.subSurfaceType()}:{boundary}', []).append(
-                        (sub.grossArea(), sub_u, _shgc(sub_layered),
-                         _visible_transmittance(sub_layered)))
+                        (sub.grossArea(), sub_u, _visible_transmittance(sub_layered)))
 
     section = {
         'opaque': {key: _aggregate(rows)
                    for key, rows in sorted(opaque_rows.items())},
         'fenestration': {
-            key: _aggregate(rows, extras=('shgc', 'visible_transmittance'))
+            key: _aggregate(rows, extras=('visible_transmittance',))
             for key, rows in sorted(glazed_rows.items())},
         'unreadable': unreadable,
     }
+    for key, entry in section['fenestration'].items():
+        if entry is not None:
+            _aggregate_shgc(entry, shgc_rows[key])
     if audit is not None and unreadable:
         audit.warn('recipe',
-                   f'{len(unreadable)} envelope surface(s) could not be read '
-                   'and are OMITTED from the recipe rather than defaulted',
-                   inputs={'surfaces': [u['surface'] for u in unreadable][:20]})
+                   f'{len(unreadable)} envelope surface/field read(s) are '
+                   'unavailable and OMITTED from the recipe rather than defaulted',
+                   inputs={'surfaces': [u['surface'] for u in unreadable][:20],
+                           'fields': [u.get('field', 'u_si') for u in unreadable][:20]})
     return section
