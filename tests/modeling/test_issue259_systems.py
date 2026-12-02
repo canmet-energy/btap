@@ -200,6 +200,42 @@ class TestFullOutdoorAirInOperation(unittest.TestCase):
 
 
 @needs_sdk
+class TestMixedAirReferenceHpMauSizing(unittest.TestCase):
+
+    SYSTEMS = (
+        'cvrh-ashp-gasrh-hwbb-gasboiler',
+        'cvrh-ashp-gasrh-elecbb',
+        'cvrh-ashp-elecrh-hwbb-gasboiler',
+        'cvrh-ashp-elecrh-elecbb',
+    )
+
+    def test_reference_hp_maus_keep_mixed_air_controllers_and_size_on_total_load(self):
+        for system in self.SYSTEMS:
+            with self.subTest(system=system):
+                model = _build(system)
+                (loop,) = model.getAirLoopHVACs()
+                sizing = loop.sizingSystem()
+                self.assertFalse(sizing.allOutdoorAirinCooling())
+                self.assertFalse(sizing.allOutdoorAirinHeating())
+                self.assertEqual('Total', sizing.typeofLoadtoSizeOn())
+
+                oa = loop.airLoopHVACOutdoorAirSystem()
+                self.assertTrue(oa.is_initialized(), 'the MAU retains its OA system')
+                controller = oa.get().getControllerOutdoorAir()
+                self.assertEqual(
+                    'ZoneSum',
+                    controller.controllerMechanicalVentilation().systemOutdoorAirMethod())
+                self.assertFalse(controller.minimumOutdoorAirFlowRate().is_initialized(),
+                                 'minimum OA remains autosized')
+                self.assertFalse(controller.maximumOutdoorAirFlowRate().is_initialized(),
+                                 'the controller does not impose a full-OA maximum')
+                self.assertFalse(
+                    controller.minimumFractionofOutdoorAirSchedule().is_initialized())
+                self.assertFalse(
+                    controller.maximumFractionofOutdoorAirSchedule().is_initialized())
+
+
+@needs_sdk
 class TestConfigOnlyRows(unittest.TestCase):
     """Rows 1, 2 and 4 are configurations of existing families."""
 
