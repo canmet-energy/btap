@@ -93,6 +93,10 @@ knew about. Run them all before calling the change done.
      both restamp, take main's verdict and list and re-run `--note`.
    - After a fresh seal (`--fresh` sweep), run `--record` on the clean,
      committed tree; it refuses otherwise. A restamp never re-records.
+   - A `comment`-only catalogue edit also moves `catalogue_sha256`. The
+     restamp carries that move too, but only when the catalogue minus its
+     comments equals the recorded one; re-seal the catalogue verdict
+     (`simulate_all_systems.py`) as usual.
    - The verdict's `sources_sha256` is NOT moved by a restamp: the proof
      covers the builds, not `btap.simulation`'s IDF preparation, and that
      field only warns.

@@ -5,9 +5,10 @@
  "verdict_generated_utc": "2026-12-01T00:17:25+00:00",
  "verdict_source_revision": "ea6addfaf27686ff210c8c7c96a76bf37db4af3f",
  "recorded_on": {
-  "revision": "9d6649955bb8b837bf056e751165b44570da2459",
-  "runtime_basis_sha256": "2cf9ee54f31935f88b1a5db56d8bd9cff3e6259ad9ac37c93bafb46334f723df"
+  "revision": "399767ce5ea03af40bb9dc7c71e90b65986a0a6d",
+  "runtime_basis_sha256": "d66c9d1e3bcdd801cd390902c20b7d2c46b0502b54f088ab3793ff6184d9399c"
  },
+ "catalogue_semantics_sha256": "ec3d92a3bcc20bcbc03b765b1124aca026a54650c7f00f7ef0689a65c72d2407",
  "pairs": {
   "bb-hwbb-awhp-elecbu-lift|hot_water=hw-gshp-elec-backup": "b1abee712239ce148d2d23004527f2899886fa1ee193e7978fcd84e050b9c603",
   "bb-hwbb-awhp-elecbu-lift|hot_water=hw-gshp-gas-backup": "15a98a447bffb6f0be5a8d2afe58d9423c56a95f5cf3c99871c4e8f896941ebc",
