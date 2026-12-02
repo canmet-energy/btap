@@ -1154,7 +1154,7 @@
       "id": "cvrh-ashp-gasrh-hwbb-gasboiler",
       "legacy_name": "PSZ RTU ASHP with Gas and ASHP Coils and Hot Water Baseboard with Gas Reheat",
       "aliases": [
-        "mixed-air make-up air ASHP + CAV gas reheat + hot water baseboards (gas boiler)"
+        "mixed-air CAV-reheat ASHP + gas reheat + hot water baseboards (gas boiler)"
       ],
       "family": "mau_ptac",
       "sys_abbr": "sys_1",
@@ -1164,13 +1164,13 @@
       "baseboard_type": "Hot Water",
       "needs_boiler": true,
       "origin": "necb_reference_hp",
-      "comment": "NECB reference heat pump sys1: mixed-air MAU with ASHP DX coils, CAV reheat terminals (fuel from name), baseboards"
+      "comment": "cvrh mixed-air ASHP with DX coils, CAV gas reheat, and hot water baseboards"
     },
     {
       "id": "cvrh-ashp-gasrh-elecbb",
       "legacy_name": "PSZ RTU ASHP with Gas and ASHP Coils and Electric Baseboard with Gas Reheat",
       "aliases": [
-        "mixed-air make-up air ASHP + CAV gas reheat + electric baseboards"
+        "mixed-air CAV-reheat ASHP + gas reheat + electric baseboards"
       ],
       "family": "mau_ptac",
       "sys_abbr": "sys_1",
@@ -1180,13 +1180,13 @@
       "baseboard_type": "Electric",
       "needs_boiler": false,
       "origin": "necb_reference_hp",
-      "comment": "NECB reference heat pump sys1: mixed-air MAU with ASHP DX coils, CAV reheat terminals (fuel from name), baseboards"
+      "comment": "cvrh mixed-air ASHP with DX coils, CAV gas reheat, and electric baseboards"
     },
     {
       "id": "cvrh-ashp-elecrh-hwbb-gasboiler",
       "legacy_name": "PSZ RTU ASHP with Electric and ASHP Coils and Hot Water Baseboard with Electric Reheat",
       "aliases": [
-        "mixed-air make-up air ASHP + CAV electric reheat + hot water baseboards (gas boiler)"
+        "mixed-air CAV-reheat ASHP + electric reheat + hot water baseboards (gas boiler)"
       ],
       "family": "mau_ptac",
       "sys_abbr": "sys_1",
@@ -1196,13 +1196,13 @@
       "baseboard_type": "Hot Water",
       "needs_boiler": true,
       "origin": "necb_reference_hp",
-      "comment": "NECB reference heat pump sys1: mixed-air MAU with ASHP DX coils, CAV reheat terminals (fuel from name), baseboards"
+      "comment": "cvrh mixed-air ASHP with DX coils, CAV electric reheat, and hot water baseboards"
     },
     {
       "id": "cvrh-ashp-elecrh-elecbb",
       "legacy_name": "PSZ RTU ASHP with Electric and ASHP Coils and Electric Baseboard with Electric Reheat",
       "aliases": [
-        "mixed-air make-up air ASHP + CAV electric reheat + electric baseboards"
+        "mixed-air CAV-reheat ASHP + electric reheat + electric baseboards"
       ],
       "family": "mau_ptac",
       "sys_abbr": "sys_1",
@@ -1212,7 +1212,7 @@
       "baseboard_type": "Electric",
       "needs_boiler": false,
       "origin": "necb_reference_hp",
-      "comment": "NECB reference heat pump sys1: mixed-air MAU with ASHP DX coils, CAV reheat terminals (fuel from name), baseboards"
+      "comment": "cvrh mixed-air ASHP with DX coils, CAV electric reheat, and electric baseboards"
     },
     {
       "id": "mau-ptac-hw-hwptac-gasboiler",

@@ -78,23 +78,23 @@ class TestCatalog(unittest.TestCase):
     def test_mixed_air_aliases_replace_the_old_full_outdoor_air_claim(self):
         aliases = {
             'cvrh-ashp-gasrh-hwbb-gasboiler': (
-                'mixed-air make-up air ASHP + CAV gas reheat + '
+                'mixed-air CAV-reheat ASHP + gas reheat + '
                 'hot water baseboards (gas boiler)',
                 '100% OA make-up air ASHP + CAV gas reheat + '
                 'hot water baseboards (gas boiler)',
             ),
             'cvrh-ashp-gasrh-elecbb': (
-                'mixed-air make-up air ASHP + CAV gas reheat + electric baseboards',
+                'mixed-air CAV-reheat ASHP + gas reheat + electric baseboards',
                 '100% OA make-up air ASHP + CAV gas reheat + electric baseboards',
             ),
             'cvrh-ashp-elecrh-hwbb-gasboiler': (
-                'mixed-air make-up air ASHP + CAV electric reheat + '
+                'mixed-air CAV-reheat ASHP + electric reheat + '
                 'hot water baseboards (gas boiler)',
                 '100% OA make-up air ASHP + CAV electric reheat + '
                 'hot water baseboards (gas boiler)',
             ),
             'cvrh-ashp-elecrh-elecbb': (
-                'mixed-air make-up air ASHP + CAV electric reheat + electric baseboards',
+                'mixed-air CAV-reheat ASHP + electric reheat + electric baseboards',
                 '100% OA make-up air ASHP + CAV electric reheat + electric baseboards',
             ),
         }
