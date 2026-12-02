@@ -161,6 +161,7 @@ OPTION_VALUES = MappingProxyType({
     'heating': NONE_SWITCH,
     'cooling': NONE_SWITCH,
     'per_zone': BOOL,
+    'terminal_first': BOOL,
     'all_outdoor_air': BOOL,
     'ventilation': BOOL,
     'heating_coil_type': HEATING_COIL,

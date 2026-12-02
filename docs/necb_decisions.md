@@ -8874,6 +8874,16 @@ zone with a baseboard; it moved a heat-pump reference's result, and the
 frozen scenario `determination-04-16-ashp-supp-aux-election-annual` refused to
 freeze — its pinned AHJ-14 citation and stalled capacity iteration were gone.
 
+**Generic-builder boundary.** The PSZ builder now accepts the strict-bool
+`terminal_first` option, which defaults to false. It changes no shared PSZ
+build unless explicitly enabled, and never changes the ordering of either
+heat-pump form.
+Stock reconstruction opts in only for eligible shared, non-heat-pump PSZ
+candidate and name-only builds. This is a reconstruction choice, not an
+extension of the NECB reference ruling above: recorded build recipes replay
+their recorded configuration, including false or the legacy absence of this
+option, without a new default being injected.
+
 **Why a referral, not a ruling.** Sentence 9.(3) sets terminal and
 secondary-system CAPACITIES, not an annual dispatch sequence; AHJ-15 refers
 exactly that question for System 3/4 and warns that another topology must not
