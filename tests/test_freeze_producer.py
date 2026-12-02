@@ -186,6 +186,34 @@ class TestProducerIdentity(unittest.TestCase):
         self.assertEqual(producer, invocation["producer"])
         self.assertIsNone(invocation["openstudio_cli"])
 
+    def test_scenario_producer_records_its_own_source_revision(self):
+        invocation = {"producer": {"openstudio": "3.11.0+test"},
+                      "openstudio_cli": None}
+        recorded = self.freeze.scenario_producer(
+            invocation, "a" * 40, False)
+        self.assertEqual(
+            {"commit": "a" * 40, "dirty": False}, recorded["source"])
+        self.assertEqual(invocation, {
+            key: value for key, value in recorded.items() if key != "source"})
+
+    def test_scenario_producer_does_not_infer_missing_source_revision(self):
+        invocation = {"producer": {"openstudio": "3.11.0+test"},
+                      "openstudio_cli": None}
+        self.assertIsNone(self.freeze.scenario_producer(
+            invocation, None, None)["source"])
+
+    def test_legacy_scenarios_mark_source_revision_unknown(self):
+        scenarios = json.loads(MANIFEST.read_text(encoding="utf-8"))["scenarios"]
+        for scenario in scenarios:
+            with self.subTest(scenario=scenario["id"]):
+                self.assertIn("source", scenario["produced_by"])
+                source = scenario["produced_by"]["source"]
+                if source is not None:
+                    self.assertEqual({"commit", "dirty"}, set(source))
+                    self.assertIsInstance(source["commit"], str)
+                    self.assertEqual(40, len(source["commit"]))
+                    self.assertIs(type(source["dirty"]), bool)
+
 
 class TestItIsARecordAndNotAGate(unittest.TestCase):
     """The negative property, pinned BEHAVIOURALLY. See the module docstring.

@@ -31,6 +31,7 @@ sealed on.
 
 from __future__ import annotations
 
+import ast
 import hashlib
 import json
 from pathlib import Path
@@ -41,7 +42,9 @@ VERIFIED_PATH = Path(__file__).parent / 'data' / 'sizing_verified_pairs.json'
 _PACKAGE = Path(__file__).resolve().parents[2]
 #: The suffixes `pyproject.toml` ships under a `data/` directory.
 _DATA_SUFFIXES = ('.json', '.csv', '.md', '.osm')
-
+FINGERPRINT_SCHEMA = 2
+AST_GRAMMAR_VERSION = (3, 11)
+CATALOGUE_DOCUMENTATION_KEYS = ('comment', 'alias_config_comment')
 _cache = None
 _basis = None
 
@@ -64,6 +67,77 @@ def pair_id(system_id, substitution):
 
 def _sha256(path):
     return hashlib.sha256(Path(path).read_bytes()).hexdigest()
+
+
+def _ast_value(value):
+    if isinstance(value, ast.AST):
+        fields = []
+        for name, child in ast.iter_fields(value):
+            if name == 'type_params' and child == []:
+                continue
+            fields.append((name, _ast_value(child)))
+        return [type(value).__name__, fields]
+    if isinstance(value, list):
+        return [_ast_value(child) for child in value]
+    if isinstance(value, tuple):
+        return [_ast_value(child) for child in value]
+    if value is None or isinstance(value, (str, int, bool)):
+        return value
+    if isinstance(value, float):
+        return ['float', value.hex()]
+    if isinstance(value, complex):
+        return ['complex', value.real.hex(), value.imag.hex()]
+    if isinstance(value, bytes):
+        return ['bytes', value.hex()]
+    if value is Ellipsis:
+        return ['ellipsis']
+    raise TypeError(f'unsupported AST value: {type(value).__name__}')
+
+
+def python_ast_digest(path):
+    """Hash Python syntax, not comments or formatting.
+
+    The parser uses the minimum supported grammar. Empty AST fields added by
+    later Python versions are omitted, keeping the representation stable
+    across supported interpreters. Docstrings and type comments remain part
+    of the tree and therefore remain covered.
+    """
+    path = Path(path)
+    tree = ast.parse(path.read_text(encoding='utf-8'), filename=str(path),
+                     type_comments=True, feature_version=AST_GRAMMAR_VERSION)
+    payload = json.dumps(_ast_value(tree), ensure_ascii=False,
+                         separators=(',', ':')).encode('utf-8')
+    prefix = f'btap-python-ast-v{FINGERPRINT_SCHEMA};grammar={AST_GRAMMAR_VERSION[0]}.{AST_GRAMMAR_VERSION[1]}\0'
+    return hashlib.sha256(prefix.encode('ascii') + payload).hexdigest()
+
+
+def catalogue_semantics(document):
+    """Return canonical catalogue data excluding only authored comment text."""
+    if isinstance(document, (str, Path)):
+        document = json.loads(Path(document).read_text(encoding='utf-8'))
+    data = {key: value for key, value in document.items()
+            if key not in CATALOGUE_DOCUMENTATION_KEYS}
+    data['systems'] = [
+        {key: value for key, value in row.items() if key != 'comment'}
+        for row in document['systems']
+    ]
+    return json.dumps(data, sort_keys=True, ensure_ascii=False,
+                      separators=(',', ':'))
+
+
+def catalogue_digest(document):
+    """Hash catalogue meaning while ignoring the explicit documentation fields."""
+    payload = catalogue_semantics(document).encode('utf-8')
+    return hashlib.sha256(b'btap-catalogue-semantics-v1\0' + payload).hexdigest()
+
+
+def _file_digest(root, relative):
+    path = root / relative
+    if path.suffix == '.py':
+        return python_ast_digest(path)
+    if relative == 'modeling/hvac/data/systems.json':
+        return catalogue_digest(path)
+    return _sha256(path)
 
 
 #: Modules under `modeling/hvac` that build nothing: the catalogue page
@@ -96,20 +170,28 @@ def row_data_files(package=None):
     """The DATA subset of `basis_files()`: every shipped file under
     `modeling/hvac/data/` a build may read (curves, the ccASHP speed table,
     sizing and energy-recovery tables, the catalogue and plants themselves).
-    No `.py`: the catalogue sweep's verdict records this, and D-103 keeps
-    machinery source hashes out of verdicts (code changes are caught by the
-    verify lane RE-RUNNING the sweep with `--check`)."""
+    No `.py`: D-103 keeps machinery source hashes out of verdicts (code
+    changes are caught by the verify lane RE-RUNNING the sweep with `--check`)."""
     return [rel for rel in basis_files(package) if rel.startswith('modeling/hvac/data/')]
 
 
 def row_data_digest(package=None):
-    """sha256 over `row_data_files()`, path and content (#257: a curve or
-    speed-table edit changed two rows while `systems.json` stood still, so
-    the catalogue verdict's `catalogue_sha256` could not see it)."""
+    """sha256 over all `row_data_files()`, path and normalized content."""
     root = Path(package) if package else _PACKAGE
     digest = hashlib.sha256()
     for rel in row_data_files(root):
-        digest.update(rel.encode() + b'\0' + _sha256(root / rel).encode() + b'\n')
+        digest.update(rel.encode() + b'\0' + _file_digest(root, rel).encode() + b'\n')
+    return digest.hexdigest()
+
+
+def shared_row_data_digest(package=None):
+    """Hash shared HVAC data, excluding systems.json's per-row configuration."""
+    root = Path(package) if package else _PACKAGE
+    digest = hashlib.sha256(b'btap-shared-hvac-data-v1\0')
+    for rel in row_data_files(root):
+        if rel == 'modeling/hvac/data/systems.json':
+            continue
+        digest.update(rel.encode() + b'\0' + _file_digest(root, rel).encode() + b'\n')
     return digest.hexdigest()
 
 
@@ -122,15 +204,20 @@ def _sdk_version():
 
 
 def runtime_basis_digest(package=None, sdk_version=None):
-    """sha256 over `basis_files()` (path and content) and the SDK version.
-    Computed once per process for the installed package."""
+    """sha256 over normalized `basis_files()` and the SDK version.
+
+    Python is represented by a versioned AST; systems.json is represented by
+    canonical data without its comment fields. All other data remains byte
+    hashed. Computed once per process for the installed package.
+    """
     global _basis
     if package is None and sdk_version is None and _basis is not None:
         return _basis
     root = Path(package) if package else _PACKAGE
     digest = hashlib.sha256()
+    digest.update(f'btap-runtime-basis-v{FINGERPRINT_SCHEMA}\0'.encode('ascii'))
     for rel in basis_files(root):
-        digest.update(rel.encode() + b'\0' + _sha256(root / rel).encode() + b'\n')
+        digest.update(rel.encode() + b'\0' + _file_digest(root, rel).encode() + b'\n')
     digest.update(b'openstudio\0' + (sdk_version or _sdk_version()).encode())
     value = digest.hexdigest()
     if package is None and sdk_version is None:
@@ -152,7 +239,7 @@ def verified_pairs():
     found = frozenset()
     if VERIFIED_PATH.exists():
         data = json.loads(VERIFIED_PATH.read_text(encoding='utf-8'))
-        if (data.get('catalogue_sha256') == _sha256(catalog.SYSTEMS_PATH)
+        if (data.get('catalogue_sha256') == catalogue_digest(catalog.SYSTEMS_PATH)
                 and data.get('plants_sha256') == _sha256(plants.PLANTS_PATH)
                 and data.get('runtime_basis_sha256') == basis):
             found = frozenset(data['pairs'])

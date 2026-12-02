@@ -55,9 +55,10 @@ knew about. Run them all before calling the change done.
 1. **Catalogue sizing verdict:** `python3 scripts/simulate_all_systems.py`.
    - It must report N/N ok with `severe: 0`, and writes
      `tests/fixtures/system_simulation_status.json`.
-   - The verdict records `row_data_sha256` and `source_dirty`. Commit the
-     code first, then run the sweep on a CLEAN tree, then commit the verdict
-     separately.
+   - Every system row carries an input receipt for its transitive composite
+     rows and shared sizing inputs; the producer also records `source_dirty`.
+     Commit the code first, then run the sweep on a CLEAN tree, then commit
+     the verdict separately.
    - `--check` re-derives the verdict without writing it.
    - The verdict also records `plants_sha256`, so a `plants.json` edit
      makes it stale too.
@@ -93,10 +94,12 @@ knew about. Run them all before calling the change done.
      both restamp, take main's verdict and list and re-run `--note`.
    - After a fresh seal (`--fresh` sweep), run `--record` on the clean,
      committed tree; it refuses otherwise. A restamp never re-records.
-   - A `comment`-only catalogue edit also moves `catalogue_sha256`. The
-     restamp carries that move too, but only when the catalogue minus its
-     comments equals the recorded one; re-seal the catalogue verdict
-     (`simulate_all_systems.py`) as usual.
+   - `catalogue_sha256` is a versioned semantic fingerprint: formatting and
+     the explicit catalogue comment fields do not move it, while ids,
+     aliases, row configuration and order remain significant. The catalogue
+     sizing verdict uses per-row receipts instead; a comment-only edit does
+     not change one, but a transitive row or shared-data edit requires a new
+     sweep.
    - The verdict's `sources_sha256` is NOT moved by a restamp: the proof
      covers the builds, not `btap.simulation`'s IDF preparation, and that
      field only warns.

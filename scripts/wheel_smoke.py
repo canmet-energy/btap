@@ -107,11 +107,15 @@ def run_checks() -> int:
         data = json.loads(path.read_text(encoding="utf-8"))
         assert isinstance(data.get("pairs"), list) and data["pairs"], (
             f"{path.name} carries no pairs")
-        for field, source in (("catalogue_sha256", catalog.SYSTEMS_PATH),
-                              ("plants_sha256", plants.PLANTS_PATH)):
-            digest = hashlib.sha256(Path(source).read_bytes()).hexdigest()
+        for field, digest, source_name in (
+                ("catalogue_sha256",
+                 sizing_verified.catalogue_digest(catalog.SYSTEMS_PATH),
+                 Path(catalog.SYSTEMS_PATH).name),
+                ("plants_sha256",
+                 hashlib.sha256(Path(plants.PLANTS_PATH).read_bytes()).hexdigest(),
+                 Path(plants.PLANTS_PATH).name)):
             assert data.get(field) == digest, (
-                f"{path.name} {field} does not match the wheel's {Path(source).name}, "
+                f"{path.name} {field} does not match the wheel's {source_name}, "
                 "so the list would be ignored")
         assert sizing_verified.verified_pairs() == frozenset(data["pairs"])
     check("the shipped sizing_verified_pairs.json is present, parses and matches "

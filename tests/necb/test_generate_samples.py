@@ -71,12 +71,12 @@ class TestSimulationVerdictReader(unittest.TestCase):
             "systems": [{"id": "fabricated", "status": "ok"}],
         }
         with self.assertRaisesRegex(
-                ValueError, r"schema_version 999; expected 2"):
+                ValueError, r"schema_version 999; expected 3"):
             self._read(verdict)
 
-    def test_schema_TWO_returns_only_sizing_clean_systems(self):
+    def test_schema_THREE_returns_only_sizing_clean_systems(self):
         verdict = {
-            "produced_by": {"schema_version": 2},
+            "produced_by": {"schema_version": 3},
             "systems": [
                 {"id": "clean", "legacy_name": "Clean", "status": "ok"},
                 {"id": "broken", "legacy_name": "Broken", "status": "simulation_error"},

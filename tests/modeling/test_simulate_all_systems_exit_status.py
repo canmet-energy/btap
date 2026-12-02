@@ -50,6 +50,7 @@ class TestTheSweepsExitStatus(unittest.TestCase):
             verdict = {
                 "id": row["id"], "legacy_name": row["legacy_name"],
                 "family": row["family"], "status": selected, "seconds": 0.1,
+                "input_receipt": row["input_receipt"],
             }
             if selected in self.sweep.ENERGYPLUS_STATUSES:
                 verdict.update(
@@ -287,6 +288,7 @@ class TestTheSweepsExitStatus(unittest.TestCase):
             annual_arguments.append(annual)
             return {"id": row["id"], "legacy_name": row["legacy_name"],
                     "family": row["family"],
+                    "input_receipt": row["input_receipt"],
                     "status": "ok", "severe": 0, "fatal": 0,
                     "completed": True, "seconds": 0.1}
 

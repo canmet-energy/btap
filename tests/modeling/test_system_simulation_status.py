@@ -92,50 +92,26 @@ class TestSystemSimulationStatus(unittest.TestCase):
             "the verdict must describe exactly this catalogue — re-run "
             "scripts/simulate_all_systems.py")
 
-    def test_the_verdict_was_produced_from_THIS_catalogue(self):
-        """The coupling that makes this a gate rather than a dated snapshot.
-
-        Sol's `234` B1: he changed the first catalogue row's family from
-        `psz` to `no_such_family`, keeping its public name, and every status
-        test stayed green — 6 passed, 102 subtests — while running that one
-        system gave `build_error`. Name comparison cannot see a row EDITED
-        under its own name, which is the ordinary shape of a builder
-        regression.
-
-        So the verdict records the digest of the catalogue it describes, and
-        this compares it. A row edit now fails here with an instruction to
-        re-run the sweep.
-
-        **This is a digest of the catalogue DATA, not of builder source.** A
-        source hash is the machinery-hash pattern D-103 retired: it proves
-        the code changed, not that the systems still simulate. This proves
-        the verdict and the catalogue are talking about the same set of
-        rows. It does NOT catch a change inside a builder whose catalogue
-        row is untouched — that gap is real, it is Sol's B1 second half, and
-        closing it needs the sweep to run in CI rather than another hash.
-
-        I recorded this digest and did not compare it, so the fabrication
-        "catalogue_sha256 = 000...0" passed all eight tests (measured). A
-        field nothing reads is not a check.
-        """
-        import hashlib
-
-        from btap.modeling.hvac import catalog
-
-        catalogue_path = pathlib.Path(catalog.__file__).with_name(
-            "data") / "systems.json"
-        digest = hashlib.sha256(catalogue_path.read_bytes()).hexdigest()
-        self.assertEqual(
-            digest, self.verdict["produced_by"].get("catalogue_sha256"),
-            "systems.json has changed since this verdict was produced, so "
-            "the verdict describes a catalogue that no longer exists — "
-            "re-run scripts/simulate_all_systems.py and commit the "
-            "moved verdict with the change")
+    def test_each_verdict_has_a_receipt_for_its_transitive_inputs(self):
+        catalogue = json.loads(
+            (REPO_ROOT / "src" / "btap" / "modeling" / "hvac" / "data" /
+             "systems.json").read_text(encoding="utf-8"))
+        produced = self.verdict["produced_by"]
+        shared_inputs = {
+            field: produced[field] for field in (
+                "shared_data_sha256", "plants_sha256", "fixture_sha256",
+                "epw_sha256", "ddy_sha256", "openstudio_sdk", "energyplus", "mode")
+        }
+        for row in self.rows:
+            with self.subTest(system=row["id"]):
+                self.assertEqual(
+                    self.sweep.input_receipt(row["id"], catalogue, shared_inputs),
+                    row.get("input_receipt"))
 
     def test_the_verdict_describes_THIS_PLANT_TEMPLATE_FILE(self):
         """`plants.json` is catalogue data too: a row may reference it, and
         `catalog.rows()` expands it (#261 step 3). The producer records its
-        digest beside `catalogue_sha256`.
+        digest in each row's transitive input receipt.
 
         The committed verdict predates the field, and only a full sweep can
         write it, so a verdict WITHOUT the field is accepted for now. Once a
@@ -154,22 +130,6 @@ class TestSystemSimulationStatus(unittest.TestCase):
             produced_by["plants_sha256"],
             "plants.json has changed since this verdict was produced — re-run "
             "scripts/simulate_all_systems.py and commit the moved verdict")
-
-    def test_the_verdict_describes_THIS_ROW_DATA(self):
-        """#257: the ccASHP rows' coil moved with `curves.json` and a new
-        speed table while systems.json stood still, and every test here
-        stayed green on a verdict that described the OLD coil. The producer
-        now records a digest of every data file a build reads, and this
-        compares it. Required, not optional: the field was sealed with the
-        change that introduced it."""
-        from btap.modeling.hvac import sizing_verified
-
-        self.assertEqual(
-            sizing_verified.row_data_digest(),
-            self.verdict["produced_by"].get("row_data_sha256"),
-            "a data file under btap/modeling/hvac/data/ has changed since this "
-            "verdict was produced — re-run scripts/simulate_all_systems.py and "
-            "commit the moved verdict")
 
     def test_ROW_DATA_is_data_not_builder_source(self):
         """A curve edit moves the digest; a builder `.py` edit does not
@@ -197,10 +157,32 @@ class TestSystemSimulationStatus(unittest.TestCase):
             curves.write_bytes(curves.read_bytes() + b"\n")
             self.assertNotEqual(before, sizing_verified.row_data_digest(copy))
 
+    def test_row_data_ignores_only_catalogue_documentation(self):
+        import shutil
+        import tempfile
+
+        from btap.modeling.hvac import sizing_verified
+
+        package = pathlib.Path(sizing_verified.__file__).resolve().parents[2]
+        with tempfile.TemporaryDirectory() as tmp:
+            copy = pathlib.Path(tmp) / "btap"
+            shutil.copytree(package, copy, ignore=shutil.ignore_patterns("__pycache__"))
+            catalogue = copy / "modeling" / "hvac" / "data" / "systems.json"
+            document = json.loads(catalogue.read_text(encoding="utf-8"))
+            before = sizing_verified.row_data_digest(copy)
+            document["comment"] += " changed"
+            document["systems"][0]["comment"] = "description changed"
+            catalogue.write_text(json.dumps(document), encoding="utf-8")
+            self.assertEqual(before, sizing_verified.row_data_digest(copy))
+            document["systems"][0]["id"] += "-changed"
+            catalogue.write_text(json.dumps(document), encoding="utf-8")
+            self.assertNotEqual(before, sizing_verified.row_data_digest(copy))
+
     def test_the_producer_records_the_plant_template_digest(self):
         source = (pathlib.Path(__file__).resolve().parents[2] / "scripts"
                   / "simulate_all_systems.py").read_text(encoding="utf-8")
         self.assertIn('"plants_sha256": _sha256(PLANTS)', source)
+        self.assertIn('"shared_data_sha256": _shared_data_digest()', source)
         self.assertIn('PLANTS = CATALOGUE.with_name("plants.json")', source)
 
     def test_every_row_carries_RUN_EVIDENCE_OF_THE_RIGHT_TYPE(self):
@@ -235,7 +217,8 @@ class TestSystemSimulationStatus(unittest.TestCase):
         self.assertIn(
             produced["mode"], self.sweep.SUPPORTED_MODES,
             "the mode must identify one supported sweep claim exactly")
-        for digest in ("fixture_sha256", "epw_sha256", "ddy_sha256"):
+        for digest in ("shared_data_sha256", "plants_sha256", "fixture_sha256",
+                       "epw_sha256", "ddy_sha256"):
             with self.subTest(field=digest):
                 self.assertRegex(
                     produced.get(digest, ""), r"^[0-9a-f]{64}$",
@@ -271,11 +254,14 @@ class TestSystemSimulationStatus(unittest.TestCase):
 
     def test_the_status_file_covers_every_catalog_system(self):
         from btap.modeling.hvac import catalog
-        catalog_names = sorted(r["id"] for r in catalog.rows())
-        recorded = sorted(r["id"] for r in self.rows)
-        missing = [n for n in catalog_names if n not in recorded]
-        self.assertEqual([], missing,
-                         "system(s) never simulated — re-run the sweep: " + ", ".join(missing))
+        catalog_names = {r["id"] for r in catalog.rows()}
+        recorded = {r["id"] for r in self.rows}
+        missing = sorted(catalog_names - recorded)
+        stale = sorted(recorded - catalog_names)
+        self.assertFalse(
+            missing or stale,
+            f"the verdict must cover exactly the catalogue: missing={missing[:5]}, "
+            f"stale={stale[:5]}; re-run the sweep")
 
     def test_no_system_has_newly_broken(self):
         regressions = [n for n in self.failing if n not in KNOWN_BAD]

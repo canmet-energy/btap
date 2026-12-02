@@ -21,6 +21,11 @@ SIZING by default, and `--annual` for the stronger claim. What a sizing run
 establishes is **no Severe or Fatal error on the DESIGN DAYS** — not "a model
 EnergyPlus can start", which is how I first put it and which overstates it.
 
+Each row carries a versioned input receipt over its own catalogue configuration,
+transitive composite parts, and shared model/weather/data inputs. `--check`
+re-runs the claim and refuses when a receipt moved, even if the status did not.
+Builder source is intentionally not fingerprinted; the sweep itself checks it.
+
 Fable's `234` built the counterexample, with controls:
 
     run                                   clean  severe  s
@@ -57,6 +62,7 @@ per-row cost is the build and the sizing run, not the file read.
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
 import math
 import pathlib
@@ -106,7 +112,7 @@ def catalogue_rows():
 #: unknown format instead of failing accidentally on it. The rows moved
 #: under a `systems` key once already and broke a reader that iterated the
 #: top level as a list.
-SCHEMA_VERSION = 2
+SCHEMA_VERSION = 3
 
 #: The statuses `simulate_one` can return. A closed vocabulary, so a row
 #: carrying something else is a malformed verdict rather than a new state
@@ -161,6 +167,24 @@ def validate_status_payload(payload):
         if status not in STATUSES:
             raise ValueError(
                 f"{name!r} has unsupported status {status!r}")
+        receipt = row.get("input_receipt")
+        if not isinstance(receipt, dict) or receipt.get("schema_version") != 1:
+            raise ValueError(f"{name!r}.input_receipt must use schema_version 1")
+        for field in ("catalogue_row_sha256", "shared_inputs_sha256", "sha256"):
+            if not isinstance(receipt.get(field), str) or not re.fullmatch(
+                    r"[0-9a-f]{64}", receipt[field]):
+                raise ValueError(f"{name!r}.input_receipt.{field} must be a SHA-256 digest")
+        dependencies = receipt.get("catalogue_dependencies")
+        if (not isinstance(dependencies, list)
+                or not dependencies
+                or any(not isinstance(value, str) or not value for value in dependencies)
+                or len(dependencies) != len(set(dependencies))):
+            raise ValueError(
+                f"{name!r}.input_receipt.catalogue_dependencies must be unique system ids")
+        if receipt["sha256"] != _receipt_digest(
+                receipt["catalogue_row_sha256"],
+                receipt["shared_inputs_sha256"], dependencies):
+            raise ValueError(f"{name!r}.input_receipt.sha256 does not match its components")
         seconds = row.get("seconds")
         if (isinstance(seconds, bool)
                 or not isinstance(seconds, (int, float))
@@ -188,8 +212,6 @@ def validate_status_payload(payload):
 
 
 def _sha256(path):
-    import hashlib
-
     digest = hashlib.sha256()
     with open(path, "rb") as handle:
         for block in iter(lambda: handle.read(1 << 20), b""):
@@ -197,10 +219,83 @@ def _sha256(path):
     return digest.hexdigest()
 
 
-def _row_data_digest():
+def _shared_data_digest():
     from btap.modeling.hvac import sizing_verified
 
-    return sizing_verified.row_data_digest(REPO_ROOT / "src" / "btap")
+    return sizing_verified.shared_row_data_digest(REPO_ROOT / "src" / "btap")
+
+
+def catalogue_dependencies(document, system_id):
+    """The row and recursively referenced composite parts used by its build."""
+    rows = {row["id"]: row for row in document["systems"]}
+    if len(rows) != len(document["systems"]):
+        raise ValueError("systems.json has duplicate system ids")
+    ordered = []
+    visiting = set()
+    visited = set()
+
+    def visit(name):
+        if name in visiting:
+            raise ValueError(f"composite cycle while recording {system_id!r}: {name!r}")
+        if name in visited:
+            return
+        row = rows.get(name)
+        if row is None:
+            raise ValueError(
+                f"catalogue row {system_id!r} references missing part {name!r}")
+        visiting.add(name)
+        ordered.append({
+            "id": name,
+            "row": {key: value for key, value in row.items() if key != "comment"},
+        })
+        for part in row.get("parts") or ():
+            part_id = part.get("id")
+            if not isinstance(part_id, str) or not part_id:
+                raise ValueError(
+                    f"catalogue row {name!r} has a composite part without an id")
+            visit(part_id)
+        visiting.remove(name)
+        visited.add(name)
+
+    visit(system_id)
+    return ordered
+
+
+def input_receipt(system_id, catalogue, shared_inputs):
+    """A stable per-row receipt over its transitive config and shared inputs."""
+    dependencies = catalogue_dependencies(catalogue, system_id)
+    row_payload = json.dumps(dependencies, sort_keys=True, ensure_ascii=False,
+                             separators=(",", ":")).encode("utf-8")
+    shared_payload = json.dumps(shared_inputs, sort_keys=True, ensure_ascii=False,
+                                separators=(",", ":")).encode("utf-8")
+    row_digest = hashlib.sha256(b"btap-catalogue-row-v1\0" + row_payload).hexdigest()
+    shared_digest = hashlib.sha256(
+        b"btap-sizing-shared-inputs-v1\0" + shared_payload).hexdigest()
+    dependency_ids = [row["id"] for row in dependencies]
+    return {
+        "schema_version": 1,
+        "catalogue_dependencies": dependency_ids,
+        "catalogue_row_sha256": row_digest,
+        "shared_inputs_sha256": shared_digest,
+        "sha256": _receipt_digest(row_digest, shared_digest, dependency_ids),
+    }
+
+
+def _receipt_digest(row_digest, shared_digest, dependencies):
+    payload = json.dumps(
+        {"schema_version": 1, "catalogue_dependencies": dependencies,
+         "catalogue_row_sha256": row_digest,
+         "shared_inputs_sha256": shared_digest},
+        sort_keys=True, separators=(",", ":")).encode("utf-8")
+    return hashlib.sha256(b"btap-sizing-row-receipt-v1\0" + payload).hexdigest()
+
+
+def receipt_shared_inputs(producer):
+    return {
+        field: producer[field] for field in (
+            "shared_data_sha256", "plants_sha256", "fixture_sha256", "epw_sha256",
+            "ddy_sha256", "openstudio_sdk", "energyplus", "mode")
+    }
 
 
 def _probe(command):
@@ -251,25 +346,13 @@ def producer_identity(annual=False):
         # The program whose Severe/Fatal count this verdict reports.
         "energyplus": _probe(["energyplus", "--version"]),
         "mode": ANNUAL_MODE if annual else SIZING_MODE,
-        # WHAT WAS VERIFIED. A catalogue row edited under its own name
-        # leaves every name-based check green, which is the stale-artifact
-        # attack both reviewers landed (Sol's `234` B1, Fable's `234`). This
-        # is a digest of the catalogue DATA the rows describe — not of the
-        # builder source, which is the machinery-hash pattern D-103 retired
-        # and which would prove the code changed rather than that the
-        # systems still simulate.
+        # Per-row input receipts cover each catalogue row and all composite
+        # parts it builds. Shared data and model/weather inputs are recorded
+        # here and included in every row receipt.
         "catalogue": CATALOGUE.name,
-        "catalogue_sha256": _sha256(CATALOGUE),
-        # A separate field rather than a combined digest, so the committed
-        # verdict's catalogue_sha256 stays valid until the next sweep seals
-        # this one (there is no no-simulation re-seal path).
+        "shared_data_sha256": _shared_data_digest(),
         "plants": PLANTS.name,
         "plants_sha256": _sha256(PLANTS),
-        # Every OTHER data file a row's build reads (#257: a curve and the
-        # ccASHP speed table moved two rows while systems.json stood
-        # still). Still data, not builder source — the same file list the
-        # plant-pair list's runtime basis uses, minus its `.py` and SDK.
-        "row_data_sha256": _row_data_digest(),
         "fixture": FIXTURE.name,
         "fixture_sha256": _sha256(FIXTURE),
         "epw": EPW.name,
@@ -335,7 +418,14 @@ def simulate_one(row, keep_dir=None, annual=False):
     import btap.simulation as simulation
 
     started = time.time()
-    verdict = {"id": row["id"], "legacy_name": row["legacy_name"], "family": row["family"]}
+    receipt = row.get("input_receipt")
+    if receipt is None:
+        producer = producer_identity(annual=annual)
+        catalogue = json.loads(CATALOGUE.read_text(encoding="utf-8"))
+        receipt = input_receipt(
+            row["id"], catalogue, receipt_shared_inputs(producer))
+    verdict = {"id": row["id"], "legacy_name": row["legacy_name"],
+               "family": row["family"], "input_receipt": receipt}
     work = pathlib.Path(keep_dir) if keep_dir else pathlib.Path(
         tempfile.mkdtemp(prefix="sweep-"))
     try:
@@ -459,6 +549,36 @@ def main():
     if not rows:
         sys.exit("no catalogue rows selected")
 
+    if args.check:
+        recorded = committed["produced_by"]
+        shared_inputs = receipt_shared_inputs({
+            **recorded,
+            "shared_data_sha256": _shared_data_digest(),
+            "plants_sha256": _sha256(PLANTS),
+            "fixture_sha256": _sha256(FIXTURE),
+            "epw_sha256": _sha256(EPW),
+            "ddy_sha256": _sha256(DDY),
+        })
+        producer = None
+    elif args.name or args.limit:
+        shared_inputs = {
+            "shared_data_sha256": _shared_data_digest(),
+            "plants_sha256": _sha256(PLANTS),
+            "fixture_sha256": _sha256(FIXTURE),
+            "epw_sha256": _sha256(EPW),
+            "ddy_sha256": _sha256(DDY),
+            "openstudio_sdk": "partial-run-not-recorded",
+            "energyplus": "partial-run-not-recorded",
+            "mode": ANNUAL_MODE if args.annual else SIZING_MODE,
+        }
+        producer = None
+    else:
+        producer = producer_identity(annual=args.annual)
+        shared_inputs = receipt_shared_inputs(producer)
+    catalogue = json.loads(CATALOGUE.read_text(encoding="utf-8"))
+    for row in rows:
+        row["input_receipt"] = input_receipt(row["id"], catalogue, shared_inputs)
+
     mode_label = ("annual plus sizing periods" if args.annual
                   else "sizing only")
     print(f"sweeping {len(rows)} of {len(catalogue_rows())} catalogue "
@@ -511,6 +631,16 @@ def main():
                 print(f"  catalogue has {name!r}, which the verdict does "
                       "not")
             sys.exit(1)
+        previous_receipts = {
+            row["id"]: row.get("input_receipt") for row in committed_rows}
+        moved_receipts = sorted(
+            row["id"] for row in verdicts
+            if previous_receipts.get(row["id"]) != row["input_receipt"])
+        if moved_receipts:
+            print("\ninput receipts that MOVED against the committed file:")
+            for name in moved_receipts:
+                print(f"  {name}")
+            sys.exit(1)
         if moved:
             print("\nverdicts that MOVED against the committed file:")
             for name, (was, now) in sorted(moved.items()):
@@ -536,7 +666,7 @@ def main():
         sys.exit(1 if failed else 0)
 
     payload = {
-        "produced_by": producer_identity(annual=args.annual),
+        "produced_by": producer,
         "systems": sorted(verdicts, key=lambda v: v["id"]),
     }
     STATUS.write_text(json.dumps(payload, indent=2, ensure_ascii=False)
