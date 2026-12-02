@@ -78,8 +78,8 @@ knew about. Run them all before calling the change done.
      `HBIX_API_KEY`; never print it.
    - The list is honoured only while `runtime_basis_sha256` matches the
      files that BUILD (`sizing_verified.basis_files()`, which excludes
-     `PRESENTATION_ONLY`). Any edit to a build module voids it until it is
-     re-swept.
+     `PRESENTATION_ONLY`). Python syntax changes void it; comments and
+     formatting do not.
    - Re-sweeping is unnecessary only when you PROVE no build moved. One
      command does the proof and the restamp (#205):
      `PYTHONPATH=src python3 scripts/restamp_runtime_basis.py --note "#NNN: why"`.
