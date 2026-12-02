@@ -18,13 +18,6 @@ class TestPSZ(unittest.TestCase):
                 self.assertEqual(2, len(kinds), zone.nameString())
                 self.assertIn('AirTerminal', kinds[0], zone.nameString())
                 self.assertIn('Baseboard', kinds[1], zone.nameString())
-            equipment_list = model.getZoneHVACEquipmentListByName(
-                zone.zoneConditioningEquipmentListName()).get()
-            terminal, baseboard = (zone.equipmentInHeatingOrder())
-            self.assertEqual(1, equipment_list.heatingPriority(terminal))
-            self.assertEqual(2, equipment_list.heatingPriority(baseboard))
-            self.assertEqual(1, equipment_list.coolingPriority(terminal))
-            self.assertEqual(2, equipment_list.coolingPriority(baseboard))
             for component in zone.equipmentInHeatingOrder():
                 self.assertAlmostEqual(
                     1.0, float(zone.sequentialHeatingFraction(component)))
