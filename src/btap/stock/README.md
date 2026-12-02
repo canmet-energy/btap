@@ -80,7 +80,11 @@ audits every system built from a candidate as a guess.
   and named field omissions in `unreadable`; U and VT remain separate.
   A valid authored SHGC remains legitimate input. Invalid authored values
   are rejected and warned; preserving valid target SHGC is reported as
-  preservation, not applying source SHGC.
+  preservation, not applying source SHGC. Rounded generic cache names are
+  not proof of that preservation: a candidate with different actual SHGC
+  is replaced by fresh, checked material/construction objects without changing
+  any cached/shared object. Failed staging or assignment leaves the target
+  unchanged and is named in `skipped`.
   **Regenerate older generated recipes from their source models:** previously
   fabricated numeric SHGC and partial-class means cannot be distinguished
   retrospectively from legitimate authored numbers.

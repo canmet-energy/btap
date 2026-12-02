@@ -152,13 +152,49 @@ def _apply_space_type_loads(space_type, entry, applied, skipped, audit):
         break
 
 
+def _fresh_fenestration(model, u, shgc, vt):
+    """Stage an uncached replacement without touching any shared resource.
+
+    SimpleGlazing has no thickness field; the generic primitive's inherited
+    setThickness call is a no-op. Only its supported U/SHGC/VT fields are set.
+    """
+    import openstudio
+
+    from btap._compat import opt
+
+    glazing = openstudio.model.SimpleGlazing(model)
+    for stage, setter, value in (
+            ('SHGC', glazing.setSolarHeatGainCoefficient, shgc),
+            ('U-factor', glazing.setUFactor, u),
+            ('VT', glazing.setVisibleTransmittance, vt)):
+        if not setter(value):
+            return None, f'{stage} setter REFUSED'
+
+    def properties(material):
+        return (material.uFactor(), material.solarHeatGainCoefficient(),
+                opt(material.visibleTransmittance()))
+
+    expected = (u, shgc, vt)
+    if properties(glazing) != expected:
+        return None, 'material properties do not match the requested values'
+    construction = openstudio.model.Construction(model)
+    if not construction.setLayers([glazing]):
+        return None, 'setLayers REFUSED'
+    layers = construction.layers()
+    actual = opt(layers[0].to_SimpleGlazing()) if len(layers) == 1 else None
+    if (actual is None or actual.handle() != glazing.handle()
+            or properties(actual) != expected):
+        return None, 'layer properties do not match the staged material'
+    return construction, None
+
+
 def _apply_envelope(model, envelope, applied, skipped, audit):
     """Opaque and glazed assemblies, by surface class.
 
     Each surface's construction is replaced with one at the recipe's
     conductance, through `opaque_at_conductance` /
-    `fenestration_at_conductance`, which already reuse by name so one
-    conductance produces one construction rather than one per surface.
+    `fenestration_at_conductance`. Those primitives reuse by name; a rounded
+    fenestration SHGC collision instead gets fresh, checked resources.
     """
     import openstudio
 
@@ -278,6 +314,20 @@ def _apply_envelope(model, envelope, applied, skipped, audit):
             # A fenestration U IS the overall U, so it goes through as given.
             replacement = constructions.fenestration_at_conductance(
                 model, existing, u, shgc=resolved_shgc, visible_transmittance=vt)
+            # Rounded generic names can alias both materials and constructions.
+            # Check the actual assembly value, never a name or handle, before
+            # assignment. Fresh objects cannot change any generic cache user.
+            if _shgc(opt(replacement.to_LayeredConstruction())) != resolved_shgc:
+                resolved_vt = (vt if vt is not None
+                               else constructions.fenestration_visible_transmittance(
+                                   opt(existing.to_LayeredConstruction())))
+                replacement, failed_stage = _fresh_fenestration(
+                    model, u, resolved_shgc, resolved_vt)
+                if failed_stage is not None:
+                    skipped.append(
+                        f'{sub.nameString()}: fresh fenestration replacement failed at '
+                        f'{failed_stage}; construction and U/VT unchanged')
+                    continue
             if not sub.setConstruction(replacement):
                 skipped.append(f'{sub.nameString()}: construction assignment REFUSED — '
                                'fenestration replacement not applied; U/VT unchanged')

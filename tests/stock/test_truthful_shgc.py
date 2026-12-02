@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import unittest
+from contextlib import ExitStack
 from unittest.mock import patch
 
 from btap._compat import opt
@@ -69,7 +70,7 @@ def _snapshot(window):
         standard = opt(layer.to_StandardGlazing())
         if simple is not None:
             values = (simple.uFactor(), simple.solarHeatGainCoefficient(),
-                      opt(simple.visibleTransmittance()))
+                      opt(simple.visibleTransmittance()), simple.thickness())
         elif standard is not None:
             values = (standard.thickness(), standard.thermalConductivity(),
                       opt(standard.solarTransmittanceatNormalIncidence()),
@@ -321,6 +322,145 @@ class TestTruthfulSHGCApplication(unittest.TestCase):
         self.assertTrue(any('Setter refuses' in row and 'REFUSED' in row
                             for row in account['skipped']))
         self.assertFalse(any('SHGC' in row for row in account['applied']))
+
+
+@needs_sdk
+class TestSHGCCacheSafety(unittest.TestCase):
+
+    def _observer(self, model, name, construction):
+        observer = _window(model, name)
+        observer.setSubSurfaceType('GlassDoor')
+        assert observer.setConstruction(construction)
+        return observer
+
+    def _material(self, window):
+        layer, = opt(opt(window.construction()).to_LayeredConstruction()).layers()
+        return opt(layer.to_SimpleGlazing())
+
+    def test_absent_SHGC_close_targets_do_not_share_a_rounded_material(self):
+        import openstudio
+
+        model = openstudio.model.Model()
+        first = _window(model, 'Close A', shgc=0.2301, vt=0.4)
+        second = _window(model, 'Close B', shgc=0.2302, vt=0.4)
+        observers = [
+            self._observer(model, 'Original A', opt(first.construction())),
+            self._observer(model, 'Original B', opt(second.construction())),
+        ]
+        original_snapshots = [_snapshot(observer) for observer in observers]
+        account = build_from_recipe(_authored(), model)
+        self.assertEqual((2.2, 0.2301, 0.4), _simple_values(first))
+        self.assertEqual((2.2, 0.2302, 0.4), _simple_values(second))
+        self.assertNotEqual(self._material(first).handle(), self._material(second).handle())
+        self.assertNotEqual(opt(first.construction()).handle(), opt(second.construction()).handle())
+        self.assertEqual(original_snapshots, [_snapshot(observer) for observer in observers])
+        self.assertEqual(f'{KEY}: U 2.2 VT 0.4 on 2 sub-surface(s)', account['applied'][0])
+        for name, shgc in (('Close A', 0.2301), ('Close B', 0.2302)):
+            self.assertTrue(any(name in row and f'SHGC {shgc} preserved' in row
+                                for row in account['skipped']))
+        self.assertEqual(self._material(first).thickness(), self._material(second).thickness())
+
+    def test_authored_close_classes_sharing_an_original_do_not_share_cached_construction(self):
+        import openstudio
+
+        model = openstudio.model.Model()
+        first = _window(model, 'Authored A', shgc=0.75, vt=0.81)
+        original = opt(first.construction())
+        second = _window(model, 'Authored B')
+        second.setSubSurfaceType('OperableWindow')
+        assert second.setConstruction(original)
+        observer = self._observer(model, 'Shared original', original)
+        before = _snapshot(observer)
+        recipe = _authored(shgc=0.2301)
+        recipe['envelope']['fenestration']['OperableWindow:Outdoors'] = {
+            'u_si': 2.2, 'shgc': 0.2302, 'visible_transmittance': 0.4}
+        account = build_from_recipe(recipe, model)
+        self.assertEqual((2.2, 0.2301, 0.4), _simple_values(first))
+        self.assertEqual((2.2, 0.2302, 0.4), _simple_values(second))
+        self.assertNotEqual(self._material(first).handle(), self._material(second).handle())
+        self.assertNotEqual(opt(first.construction()).handle(), opt(second.construction()).handle())
+        self.assertEqual(before, _snapshot(observer))
+        self.assertEqual([], account['skipped'])
+        for key, shgc in ((KEY, 0.2301), ('OperableWindow:Outdoors', 0.2302)):
+            self.assertIn(f'{key}: U 2.2 SHGC {shgc} VT 0.4 on 1 sub-surface(s)',
+                          account['applied'])
+
+    def test_fresh_fallback_resolves_missing_VT_from_original_not_collided_candidate(self):
+        import openstudio
+
+        model = openstudio.model.Model()
+        first = _window(model, 'Original VT A', shgc=0.2301, vt=0.4101)
+        second = _window(model, 'Original VT B', shgc=0.2302, vt=0.4102)
+        observer = self._observer(model, 'Original VT shared', opt(second.construction()))
+        before = _snapshot(observer)
+        recipe = _authored()
+        del recipe['envelope']['fenestration'][KEY]['visible_transmittance']
+        account = build_from_recipe(recipe, model)
+        self.assertEqual((2.2, 0.2301, 0.4101), _simple_values(first))
+        self.assertEqual((2.2, 0.2302, 0.4102), _simple_values(second))
+        self.assertEqual(before, _snapshot(observer))
+        self.assertTrue(any('visible_transmittance not in the recipe' in row
+                            for row in account['skipped']))
+
+    def test_fallback_refusals_and_unverified_properties_leave_originals_and_cache_unchanged(self):
+        import openstudio
+
+        from btap.modeling.envelope import constructions
+
+        cases = (
+            ('setSolarHeatGainCoefficient', False, 'SHGC setter'),
+            ('setUFactor', False, 'U-factor setter'),
+            ('setVisibleTransmittance', False, 'VT setter'),
+            ('setLayers', False, 'setLayers'),
+            ('setConstruction', False, 'assignment'),
+            ('setSolarHeatGainCoefficient', True, 'material properties'),
+            ('setLayers', True, 'layer properties'),
+        )
+        for method, result, stage in cases:
+            with self.subTest(stage=stage, result=result):
+                model = openstudio.model.Model()
+                target = _window(model, 'Fallback target', u=3.5, shgc=0.2302, vt=0.61)
+                original = opt(target.construction())
+                cached = constructions.fenestration_at_conductance(
+                    model, original, 2.2, shgc=0.2301, visible_transmittance=0.4)
+                original_observer = self._observer(model, 'Original assignment', original)
+                cache_observer = self._observer(model, 'Cached assignment', cached)
+                before = [_snapshot(window)
+                          for window in (target, original_observer, cache_observer)]
+                cache_names = (cached.nameString(), self._material(cache_observer).nameString())
+                setter = openstudio.model.SubSurface.setConstruction
+                assignments = []
+
+                def tracked_assignment(window, construction, *, assignments=assignments,
+                                       method=method, setter=setter, cached=cached):
+                    assignments.append(window.nameString())
+                    layer, = opt(construction.to_LayeredConstruction()).layers()
+                    material = opt(layer.to_SimpleGlazing())
+                    self.assertEqual((2.2, 0.2302, 0.4), (
+                        material.uFactor(), material.solarHeatGainCoefficient(),
+                        opt(material.visibleTransmittance())))
+                    self.assertNotEqual(cached.handle(), construction.handle())
+                    if method == 'setConstruction':
+                        return False
+                    return setter(window, construction)
+
+                with ExitStack() as stack:
+                    stack.enter_context(patch.object(
+                        openstudio.model.SubSurface, 'setConstruction', tracked_assignment))
+                    if method != 'setConstruction':
+                        owner = (openstudio.model.Construction if method == 'setLayers'
+                                 else openstudio.model.SimpleGlazing)
+                        stack.enter_context(patch.object(owner, method, return_value=result))
+                    account = build_from_recipe(_authored(shgc=0.2302), model)
+                self.assertEqual(before, [_snapshot(window)
+                                         for window in (target, original_observer, cache_observer)])
+                self.assertEqual(cache_names, (cached.nameString(),
+                                               self._material(cache_observer).nameString()))
+                self.assertEqual([], account['applied'])
+                self.assertTrue(any('Fallback target' in row and stage in row
+                                    for row in account['skipped']), account)
+                self.assertEqual(['Fallback target'] if method == 'setConstruction' else [],
+                                 assignments)
 
 
 if __name__ == '__main__':

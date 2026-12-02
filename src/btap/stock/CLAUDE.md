@@ -117,6 +117,17 @@ reported as preservation. With neither available, the entire replacement
 and name it in `skipped`. Applied counts include only successful assignments.
 Opaque doors and generic modeling construction behavior are unchanged.
 
+The generic primitive caches by rounded names. Before assignment, stock checks
+the candidate's actual assembly SHGC against the unrounded resolved value.
+A mismatch stages a fresh SimpleGlazing and Construction, never modifying,
+renaming or deleting generic cached resources. Its U is the recipe's, SHGC
+the resolved value, and VT the recipe's or the generic VT resolver's result
+from the ORIGINAL target construction, not the collided candidate. Supported
+material setters, actual properties, layers and final assignment are checked;
+a failed stage names the unchanged target in `skipped`. SimpleGlazing has no
+thickness field: the generic helper's inherited thickness attempt has no
+effect, and the fresh path preserves that effective setup.
+
 Older generated recipes may contain fabricated numeric SHGC or partial-class
 means. Those numbers are indistinguishable from legitimate authored input:
 regenerate the recipe from its source model rather than guessing retrospectively.
