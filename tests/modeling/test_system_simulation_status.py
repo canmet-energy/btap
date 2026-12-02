@@ -27,6 +27,7 @@ import json
 import pathlib
 import sys
 import unittest
+from unittest import mock
 
 from tests.support import FIXTURES, REPO_ROOT, needs_sdk
 
@@ -94,19 +95,68 @@ class TestSystemSimulationStatus(unittest.TestCase):
 
     def test_each_verdict_has_a_receipt_for_its_transitive_inputs(self):
         catalogue = json.loads(
-            (REPO_ROOT / "src" / "btap" / "modeling" / "hvac" / "data" /
-             "systems.json").read_text(encoding="utf-8"))
+            self.sweep.CATALOGUE.read_text(encoding="utf-8"))
         produced = self.verdict["produced_by"]
-        shared_inputs = {
-            field: produced[field] for field in (
-                "shared_data_sha256", "plants_sha256", "fixture_sha256",
-                "epw_sha256", "ddy_sha256", "openstudio_sdk", "energyplus", "mode")
-        }
+        shared_inputs = self.sweep.current_receipt_shared_inputs(produced)
         for row in self.rows:
             with self.subTest(system=row["id"]):
                 self.assertEqual(
                     self.sweep.input_receipt(row["id"], catalogue, shared_inputs),
                     row.get("input_receipt"))
+
+    def test_receipt_assertion_rejects_each_changed_file_input(self):
+        import shutil
+        import tempfile
+
+        with tempfile.TemporaryDirectory(dir=REPO_ROOT) as scratch:
+            root = pathlib.Path(scratch)
+            data = root / "src/btap/modeling/hvac/data"
+            shutil.copytree(self.sweep.CATALOGUE.parent, data)
+            weather = root / "weather"
+            weather.mkdir()
+            for path in (self.sweep.EPW, self.sweep.DDY):
+                shutil.copyfile(path, weather / path.name)
+            replacements = {
+                "REPO_ROOT": root,
+                "CATALOGUE": data / self.sweep.CATALOGUE.name,
+                "PLANTS": data / self.sweep.PLANTS.name,
+                "FIXTURE": data / self.sweep.FIXTURE.name,
+                "EPW": weather / self.sweep.EPW.name,
+                "DDY": weather / self.sweep.DDY.name,
+            }
+            with mock.patch.multiple(self.sweep, **replacements):
+                def check_receipts():
+                    reader = TestSystemSimulationStatus(
+                        "test_each_verdict_has_a_receipt_for_its_transitive_inputs")
+                    result = unittest.TestResult()
+                    with mock.patch(__name__ + "._load_sweep", return_value=self.sweep):
+                        reader.run(result)
+                    self.assertFalse(result.errors, result.errors)
+                    return result
+
+                baseline = check_receipts()
+                self.assertTrue(baseline.wasSuccessful(), baseline.failures)
+                recorded = self.sweep.receipt_shared_inputs(self.verdict["produced_by"])
+                current = self.sweep.current_receipt_shared_inputs(self.verdict["produced_by"])
+                for field in ("openstudio_sdk", "energyplus", "mode"):
+                    self.assertEqual(recorded[field], current[field])
+                for category, path in (
+                    ("shared data", data / "curves.json"),
+                    ("plants", replacements["PLANTS"]),
+                    ("fixture", replacements["FIXTURE"]),
+                    ("EPW", replacements["EPW"]),
+                    ("DDY", replacements["DDY"]),
+                ):
+                    with self.subTest(category=category):
+                        original = path.read_bytes()
+                        try:
+                            path.write_bytes(original + b"\n")
+                            # Invoke the actual committed-evidence assertion,
+                            # keeping its recorded receipts completely unchanged.
+                            changed = check_receipts()
+                            self.assertEqual(len(self.rows), len(changed.failures))
+                        finally:
+                            path.write_bytes(original)
 
     def test_the_verdict_describes_THIS_PLANT_TEMPLATE_FILE(self):
         """`plants.json` is catalogue data too: a row may reference it, and

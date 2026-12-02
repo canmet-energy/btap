@@ -56,7 +56,11 @@ knew about. Run them all before calling the change done.
    - It must report N/N ok with `severe: 0`, and writes
      `tests/fixtures/system_simulation_status.json`.
    - Every system row carries an input receipt for its transitive composite
-     rows and shared sizing inputs; the producer also records `source_dirty`.
+     rows, build-key-selected alias overrides and shared sizing inputs;
+     replaced parts are followed instead of the original descendants, and
+     unused alias overrides do not invalidate a receipt. The status test
+     re-reads current file inputs while retaining recorded SDK/engine/mode
+     identities; the producer also records `source_dirty`.
      Commit the code first, then run the sweep on a CLEAN tree, then commit
      the verdict separately.
    - `--check` re-derives the verdict without writing it.

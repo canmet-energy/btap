@@ -22,7 +22,10 @@ establishes is **no Severe or Fatal error on the DESIGN DAYS** — not "a model
 EnergyPlus can start", which is how I first put it and which overstates it.
 
 Each row carries a versioned input receipt over its own catalogue configuration,
-transitive composite parts, and shared model/weather/data inputs. `--check`
+the overrides selected by its build key, effective transitive composite parts,
+and shared model/weather/data inputs. Unused alias overrides do not invalidate
+the receipt. The status test and `--check` re-read current file-backed inputs
+while retaining the recorded SDK, engine and mode. `--check`
 re-runs the claim and refuses when a receipt moved, even if the status did not.
 Builder source is intentionally not fingerprinted; the sweep itself checks it.
 
@@ -226,36 +229,78 @@ def _shared_data_digest():
 
 
 def catalogue_dependencies(document, system_id):
-    """The row and recursively referenced composite parts used by its build."""
+    """Raw rows and carried overrides for the effective composite build."""
+    from btap.modeling.hvac import catalog
+
     rows = {row["id"]: row for row in document["systems"]}
     if len(rows) != len(document["systems"]):
         raise ValueError("systems.json has duplicate system ids")
+    keys = {}
+    for row in rows.values():
+        for name in (row["id"], row.get("legacy_name", ""),
+                     *(row.get("aliases") or ())):
+            if name:
+                key = catalog._key(name)
+                if key in keys and keys[key]["id"] != row["id"]:
+                    raise ValueError(f"catalogue key {name!r} names two systems")
+                keys[key] = row
+    carried = {
+        catalog._key(name): config
+        for name, config in (document.get("alias_config") or {}).items()
+    }
     ordered = []
     visiting = set()
     visited = set()
 
-    def visit(name):
-        if name in visiting:
-            raise ValueError(f"composite cycle while recording {system_id!r}: {name!r}")
-        if name in visited:
-            return
-        row = rows.get(name)
+    def resolve(name):
+        row = rows.get(name) or keys.get(catalog._key(name))
         if row is None:
             raise ValueError(
                 f"catalogue row {system_id!r} references missing part {name!r}")
-        visiting.add(name)
-        ordered.append({
-            "id": name,
+        return row, carried.get(catalog._key(name)) or {}
+
+    def visit(name):
+        key = catalog._key(name)
+        if key in visiting:
+            raise ValueError(f"composite cycle while recording {system_id!r}: {name!r}")
+        if key in visited:
+            return
+        row, override = resolve(name)
+        effective = {**row, **override}
+        visiting.add(key)
+        dependency = {
+            "id": row["id"],
             "row": {key: value for key, value in row.items() if key != "comment"},
-        })
-        for part in row.get("parts") or ():
+        }
+        if override:
+            dependency.update(build_key=key, alias_config=override)
+        ordered.append(dependency)
+        # Part config is retained in its parent's payload, not recursively
+        # merged here: the builder refuses caller overrides of parts/family.
+        parts = (effective.get("parts") or ()
+                 if effective.get("family") == "composite" else ())
+        for part in parts:
             part_id = part.get("id")
             if not isinstance(part_id, str) or not part_id:
                 raise ValueError(
                     f"catalogue row {name!r} has a composite part without an id")
+            config = part.get("config") or {}
+            if config:
+                from btap.modeling.hvac import builder
+
+                lower, lower_override = resolve(part_id)
+                refused_keys = (
+                    builder._COMPOSITE_REFUSED_KEYS
+                    if {**lower, **lower_override}.get("family") == "composite"
+                    else builder._PLAIN_REFUSED_KEYS)
+                refused = sorted(set(map(str, config)) & refused_keys)
+                if refused:
+                    raise ValueError(
+                        f"catalogue part {part_id!r}: {refused} cannot be "
+                        "overridden per call")
             visit(part_id)
-        visiting.remove(name)
-        visited.add(name)
+        visiting.remove(key)
+        visited.add(key)
 
     visit(system_id)
     return ordered
@@ -271,7 +316,7 @@ def input_receipt(system_id, catalogue, shared_inputs):
     row_digest = hashlib.sha256(b"btap-catalogue-row-v1\0" + row_payload).hexdigest()
     shared_digest = hashlib.sha256(
         b"btap-sizing-shared-inputs-v1\0" + shared_payload).hexdigest()
-    dependency_ids = [row["id"] for row in dependencies]
+    dependency_ids = list(dict.fromkeys(row["id"] for row in dependencies))
     return {
         "schema_version": 1,
         "catalogue_dependencies": dependency_ids,
@@ -296,6 +341,18 @@ def receipt_shared_inputs(producer):
             "shared_data_sha256", "plants_sha256", "fixture_sha256", "epw_sha256",
             "ddy_sha256", "openstudio_sdk", "energyplus", "mode")
     }
+
+
+def current_receipt_shared_inputs(producer):
+    """Re-read file inputs while retaining the recorded engine and claim."""
+    return receipt_shared_inputs({
+        **producer,
+        "shared_data_sha256": _shared_data_digest(),
+        "plants_sha256": _sha256(PLANTS),
+        "fixture_sha256": _sha256(FIXTURE),
+        "epw_sha256": _sha256(EPW),
+        "ddy_sha256": _sha256(DDY),
+    })
 
 
 def _probe(command):
@@ -551,14 +608,7 @@ def main():
 
     if args.check:
         recorded = committed["produced_by"]
-        shared_inputs = receipt_shared_inputs({
-            **recorded,
-            "shared_data_sha256": _shared_data_digest(),
-            "plants_sha256": _sha256(PLANTS),
-            "fixture_sha256": _sha256(FIXTURE),
-            "epw_sha256": _sha256(EPW),
-            "ddy_sha256": _sha256(DDY),
-        })
+        shared_inputs = current_receipt_shared_inputs(recorded)
         producer = None
     elif args.name or args.limit:
         shared_inputs = {

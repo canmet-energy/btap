@@ -3,6 +3,7 @@ import json
 import shutil
 import tempfile
 import unittest
+from copy import deepcopy
 from pathlib import Path
 
 from btap.modeling.hvac import sizing_verified
@@ -110,6 +111,89 @@ class TestSizingVerifiedFingerprints(unittest.TestCase):
             self.assertNotEqual(
                 before[name],
                 sweep.input_receipt(name, catalogue, {"shared": "b"}))
+
+    def test_receipts_select_only_the_last_normalized_build_key_override(self):
+        catalogue = {"systems": [
+            {"id": "base", "family": "baseboards", "legacy_name": "Base",
+             "aliases": ["alias one", "alias two"]},
+            {"id": "composite", "family": "composite", "parts": [{"id": "base"}]},
+            {"id": "unrelated", "family": "baseboards"},
+        ], "alias_config": {
+            " BASE ": {"baseboard_type": "ignored"},
+            "base": {"baseboard_type": "Electric"},
+            "alias one": {"baseboard_type": "Hot Water"},
+            "alias two": {"baseboard_type": "Electric"},
+        }}
+        names = ("base", "composite", "unrelated", "alias one", "alias two")
+        before = {name: sweep.input_receipt(name, catalogue, {}) for name in names}
+        self.assertEqual(before["base"], sweep.input_receipt("  BaSe  ", catalogue, {}))
+        self.assertNotEqual(before["alias one"], before["alias two"])
+        changed = deepcopy(catalogue)
+        changed["alias_config"][" BASE "]["baseboard_type"] = "first does not win"
+        changed["alias_config"]["unused alias"] = {"parts": [{"id": "missing"}]}
+        changed["alias_config_comment"] = "documentation"
+        for name in names:
+            self.assertEqual(before[name], sweep.input_receipt(name, changed, {}))
+        changed["alias_config"]["base"]["baseboard_type"] = "Hot Water"
+        for name in names:
+            with self.subTest(name=name):
+                receipt = sweep.input_receipt(name, changed, {})
+                if name in ("base", "composite"):
+                    self.assertNotEqual(before[name], receipt)
+                else:
+                    self.assertEqual(before[name], receipt)
+        changed = deepcopy(catalogue)
+        changed["systems"][1]["parts"] = [{"id": "alias one"}, {"id": "alias two"}]
+        both = sweep.input_receipt("composite", changed, {})
+        self.assertEqual(["composite", "base"], both["catalogue_dependencies"])
+        for name in ("alias one", "alias two"):
+            altered = deepcopy(changed)
+            altered["alias_config"][name]["baseboard_type"] = "changed"
+            with self.subTest(alias=name):
+                self.assertNotEqual(both, sweep.input_receipt("composite", altered, {}))
+
+    def test_receipts_follow_only_effective_replacement_descendants(self):
+        catalogue = {"systems": [
+            {"id": "root", "family": "composite", "parts": [{"id": "nested"}]},
+            {"id": "nested", "family": "composite", "parts": [{"id": "removed"}]},
+            {"id": "replacement", "family": "composite", "parts": [{"id": "leaf"}]},
+            {"id": "leaf", "family": "baseboards", "baseboard_type": "Electric"},
+            {"id": "removed", "family": "baseboards", "baseboard_type": "Electric"},
+        ], "alias_config": {"nested": {"parts": [{"id": "replacement"}]}}}
+        before = sweep.input_receipt("root", catalogue, {})
+        self.assertEqual(["root", "nested", "replacement", "leaf"],
+                         before["catalogue_dependencies"])
+        changed = deepcopy(catalogue)
+        changed["systems"][-1]["baseboard_type"] = "Hot Water"
+        self.assertEqual(before, sweep.input_receipt("root", changed, {}))
+        changed["systems"][-2]["baseboard_type"] = "Hot Water"
+        self.assertNotEqual(before, sweep.input_receipt("root", changed, {}))
+        for target, message in (("missing", "missing part"), ("root", "composite cycle")):
+            changed = deepcopy(catalogue)
+            changed["alias_config"]["nested"]["parts"] = [{"id": target}]
+            with self.subTest(target=target), self.assertRaisesRegex(ValueError, message):
+                sweep.input_receipt("root", changed, {})
+
+    def test_part_config_cannot_recursively_replace_identity_or_parts(self):
+        catalogue = {"systems": [
+            {"id": "root", "family": "composite", "parts": [{
+                "id": "nested", "config": {"parts": [{"id": "missing"}]}}]},
+            {"id": "nested", "family": "composite", "parts": [{"id": "leaf"}]},
+            {"id": "leaf", "family": "baseboards"},
+        ], "alias_config": {"nested": {"parts": [{"id": "leaf"}]}}}
+        for config in ({"parts": [{"id": "missing"}]}, {"family": "baseboards"}):
+            catalogue["systems"][0]["parts"][0]["config"] = config
+            with self.subTest(config=config), self.assertRaisesRegex(
+                    ValueError, "cannot be overridden per call"):
+                sweep.input_receipt("root", catalogue, {})
+        catalogue["systems"][0]["parts"][0]["config"] = {"needs_zone_erv": True}
+        receipt = sweep.input_receipt("root", catalogue, {})
+        self.assertEqual(["root", "nested", "leaf"], receipt["catalogue_dependencies"])
+        # A resolve-time family override wins before caller config routing:
+        # a now-plain part does not recursively build its old composite parts.
+        catalogue["alias_config"]["nested"]["family"] = "baseboards"
+        receipt = sweep.input_receipt("root", catalogue, {})
+        self.assertEqual(["root", "nested"], receipt["catalogue_dependencies"])
 
     def test_status_validator_requires_versioned_row_receipts(self):
         catalogue = {"systems": [{"id": "system"}]}
