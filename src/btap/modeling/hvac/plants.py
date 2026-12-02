@@ -68,6 +68,7 @@ IDENTITY = {
         'hw_supply': 'low_temperature',
         'boiler_part_load_curve_class': None,
         'hot_water_profile': None,
+        'boiler_type': None,
     }),
     'chilled_water': ('needs_chiller', {
         'chiller_type': 'Scroll',
@@ -80,8 +81,8 @@ IDENTITY = {
 UNLISTED = 'unlisted'
 
 #: Hot-water sources that are a HEAT-PUMP plant with one backup boiler: they
-#: take ``hw_controls`` (heat-pump control) and no boiler profile or
-#: part-load class. Only the air-to-water plant takes ``hw_supply``; the
+#: take ``hw_controls`` (heat-pump control) and no boiler profile, part-load
+#: class or ``boiler_type``. Only the air-to-water plant takes ``hw_supply``; the
 #: ground-source plant (D-117) runs the low-temperature loop only.
 HEAT_PUMP_SOURCES = ('awhp', 'gshp')
 
@@ -119,8 +120,8 @@ def _relevant(config, loop):
     """``{key: value}`` of the identity keys the builder READS for `config`'s
     plant on `loop`, defaults filled. Keys it ignores for the chosen source
     are dropped: a district plant reads no boiler fuel or chiller kind,
-    `hw_supply` applies only to a heat pump, and a heat pump takes no profile
-    or part-load class."""
+    `hw_supply` applies only to a heat pump, and a heat pump takes no profile,
+    part-load class or boiler type."""
     values = {key: config.get(key, fallback) for key, fallback in IDENTITY[loop][1].items()}
     if loop == 'hot_water':
         source = values['hw_source']
@@ -129,6 +130,8 @@ def _relevant(config, loop):
         if source in HEAT_PUMP_SOURCES:
             values.pop('boiler_part_load_curve_class')
             values.pop('hot_water_profile')
+        if source != 'boiler':
+            values.pop('boiler_type')
         if source == 'district':
             values.pop('boiler_fuel')
     elif values['chw_source'] in ('district', 'gshp'):
@@ -217,9 +220,12 @@ def _inapplicable(merged, loop):
         return []
     source = merged.get('hw_source', default('hot_water', 'hw_source'))
     if source not in HEAT_PUMP_SOURCES:
-        return sorted(k for k in ('hw_supply', 'hw_controls')
-                      if k in merged and (k == 'hw_supply' or merged[k] is not None))
-    stray = [k for k in ('boiler_part_load_curve_class', 'hot_water_profile')
+        stray = [k for k in ('hw_supply', 'hw_controls')
+                 if k in merged and (k == 'hw_supply' or merged[k] is not None)]
+        if source != 'boiler' and merged.get('boiler_type') is not None:
+            stray.append('boiler_type')
+        return sorted(stray)
+    stray = [k for k in ('boiler_part_load_curve_class', 'hot_water_profile', 'boiler_type')
              if merged.get(k) is not None]
     if source != 'awhp' and 'hw_supply' in merged:
         stray.append('hw_supply')
@@ -229,7 +235,7 @@ def _inapplicable(merged, loop):
 def _remedy(stray):
     """What a layer CAN do about lower-layer keys its plant cannot take.
     `validate_plant_config` refuses only a non-None ``hw_controls``,
-    ``boiler_part_load_curve_class`` or ``hot_water_profile``, so setting one
+    ``boiler_part_load_curve_class``, ``hot_water_profile`` or ``boiler_type``, so setting one
     to null in this layer works; it refuses ``hw_supply`` whenever the key is
     PRESENT, so no layer can clear it."""
     nullable = [k for k in stray if k != 'hw_supply']

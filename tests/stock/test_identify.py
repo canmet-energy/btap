@@ -504,6 +504,37 @@ class TestTheDistrictTieBreak(unittest.TestCase):
                             for a in gas['against']))
 
 
+class TestTheCondensingTwinNeverOutranksItsConventionalOne(unittest.TestCase):
+    """D-120 (#291): the facts carry no boiler efficiency, so the condensing
+    rows' explicit `boiler_fuel` must not lift them over their twins."""
+
+    GROUPS = {
+        'bb-hwbb': {'family_guess': 'zonal_heating_only',
+                    'heating_energy_types': ['NaturalGas'],
+                    'cooling_energy_types': [], 'zonal_units': ['baseboard'],
+                    'terminal_type': 'none'},
+        'mau-fc4-gas': {'family_guess': 'central_doas_or_cv',
+                        'heating_energy_types': ['NaturalGas'],
+                        'cooling_energy_types': ['Electricity'],
+                        'zonal_units': ['fan_coil'], 'terminal_type': 'none'},
+    }
+    TWINS = (('bb-hwbb', 'bb-hwbb-gasboiler', 'bb-hwbb-condgasboiler'),
+             ('mau-fc4-gas', 'mau-fc4-gas-gasboiler-scrollchiller',
+              'mau-fc4-gas-condgasboiler-scrollchiller'))
+
+    def test_the_conventional_twin_scores_higher(self):
+        for group, conventional, condensing in self.TWINS:
+            with self.subTest(condensing=condensing):
+                candidates = identify_candidates(
+                    {'resolved': False, 'descriptive': dict(self.GROUPS[group])},
+                    limit=200)
+                score = {c['system']: c for c in candidates}
+                self.assertLess(score[condensing]['score'],
+                                score[conventional]['score'])
+                self.assertTrue(any('condensing' in a
+                                    for a in score[condensing]['against']))
+
+
 @needs_sdk
 class TestTheTwoFieldVocabularies(unittest.TestCase):
     """Why the Gagetown systems were unreachable although the library has them.

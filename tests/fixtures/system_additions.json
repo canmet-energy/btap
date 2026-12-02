@@ -110,6 +110,21 @@
       "id": "ddvav-gas-dx",
       "date": "2026-11-28",
       "pr": "systems the catalogue could not express (#259)"
+    },
+    {
+      "id": "bb-hwbb-condgasboiler",
+      "date": "2026-12-01",
+      "pr": "condensing gas boiler plant (#291)"
+    },
+    {
+      "id": "vav-hw-hwbb-condgasboiler-scrollchiller",
+      "date": "2026-12-01",
+      "pr": "condensing gas boiler plant (#291)"
+    },
+    {
+      "id": "mau-fc4-gas-condgasboiler-scrollchiller",
+      "date": "2026-12-01",
+      "pr": "condensing gas boiler plant (#291)"
     }
   ]
 }

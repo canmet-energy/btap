@@ -168,6 +168,7 @@ audit are drained and archived — see `docs/README.md`.
 - **D-117** — Ground-source heat-pump plant templates, ported from the campus measure; borefield sizing is a separate, optional GHEDesigner step _(runtime)_
 - **D-118** — An electric System 2 or 5 reference heats its make-up air unit by electric resistance, not gas _(runtime)_
 - **D-119** — An absorption chiller driven by purchased heat alone is purchased cooling, represented under Article 6 _(runtime)_
+- **D-120** — Condensing gas-boiler plant template: a boiler_type identity key, ENERGY STAR efficiency and the NECB 2025 condensing part-load shape on a 60 C / 40 C loop _(runtime_unwired)_
 
 <!-- TOC END -->
 
@@ -10125,3 +10126,112 @@ indirect absorption model, and a physical-type input contract for single-
 versus double-effect equipment), fuel-fired and mixed generators, and
 6.(2)(b)'s capacity ratio for a plant that mixes purchased and
 non-purchased cooling.
+
+<a id="d-120"></a>
+
+## D-120 — A condensing gas-boiler plant on low-temperature hot water
+
+Issue #291, a gap #205 found: the catalogue had no condensing boiler, and
+every gas boiler it built carried the SDK defaults (nominal efficiency 0.8, no
+efficiency curve), so a condensing plant could not be represented and a
+fingerprinted condensing plant was indistinguishable from a conventional one.
+The design was posted on #291 before implementation. Both editions' text was
+fetched through the codes MCP on 2026-12-01; the pinned gem was read as
+evidence only.
+
+### What the Code says
+
+- **8.4.3.8.(1)**, the same number in NECB 2020 and 2025: "Part-load
+  performance curves for the proposed building's systems shall be consistent
+  with the equipment detailed in the building specifications." (2) falls back
+  to the curves of Subsection 8.4.5 (2020) / 8.4.6 (2025) when the
+  specification gives none.
+- **NECB 2025 Table 8.4.6.2**, row Condensing, under 8.4.6.2.(2):
+  `FHeatPLC = a + b·x + c·x² + d·T + e·T² + f·x·T`, x the part-load ratio and
+  T the return-water temperature in °F. It equals 0.99993 at full load and
+  80 °F, the inlet temperature of the DOE thermal-efficiency test (10 CFR 431
+  Subpart E Appendix A), so it is normalised at the rating point.
+- **NECB 2020 Table 8.4.5.2.-A**, row Condensing, is a function of part-load
+  ratio only. A condensing boiler saves energy only through a cold return, so
+  a PLR-only curve cannot represent the plant this issue asks for.
+- **Table 5.2.12.1.-N** (both editions): gas-fired hot-water boilers of 88 kW
+  and up, thermal efficiency at least 90 %.
+- **8.4.4.9.(4) / 8.4.5.9.(4)**: the reference heating system's energy type is
+  identical to the proposed's. Table 8.4.4.7.-A / 8.4.5.7.-A selects on
+  building type, size and that energy type. Nothing transfers the boiler
+  KIND, which is D-89's position too: a condensing proposed does not make the
+  reference condensing.
+
+### Decided
+
+1. **A new hot-water identity key, `boiler_type`.** `null` is today's boiler,
+   unchanged; `"condensing"` is the new plant. `plant_loops.validate_plant_config`
+   refuses it on a district or heat-pump source and on any boiler or backup
+   fuel but `NaturalGas`; `plants` refuses it as a stray key on those
+   templates. `boiler_part_load_curve_class` is NOT reused: it is the D-89
+   REFERENCE channel, the reference clears every proposed tag of it, and
+   neither edition's `part_load_curves` represents `condensing`.
+2. **Template `hw-gas-boiler-condensing`**: `needs_boiler`, `boiler_fuel:
+   NaturalGas`, `boiler_type: condensing`, and the hot-water profile
+   `condensing_low_temperature` — 60 °C supply and setpoint, 20 K design
+   difference, so a 40 °C design return, below the ~54 °C dew point of
+   natural-gas flue products. `requires` is empty (below).
+3. **Boiler physics**, on both boilers the plant builds:
+   - nominal thermal efficiency **0.94**, the ENERGY STAR Commercial Packaged
+     Boilers v1.0 minimum (rated under 10 CFR 431.86 at the 80 °F inlet the
+     NECB row is normalised at), above the Table 5.2.12.1.-N floor;
+   - efficiency evaluated on `EnteringBoiler` (the return water);
+   - a two-variable `Table:Lookup`, `BOILER-CONDENSING-PLF-FPLR-TRETURN`,
+     PLF(PLR, T °C) = PLR / FHeatPLC(PLR, T °F) from the NECB 2025 Condensing
+     row, on PLR 0.2–1.0 (the ENERGY STAR 5:1 turndown) by 80–180 °F (the DOE
+     test's inlet and outlet), held at its edges outside. A ratio of
+     polynomials is not an EnergyPlus polynomial, hence the table.
+     `scripts/derive_condensing_boiler_curve.py --check` re-derives it from
+     `btap/modeling/hvac/data/provenance/condensing_boiler.json` and
+     cross-checks the coefficients against the shipped NECB 2025 data.
+   The 2025 shape serves every edition: `btap.modeling` is code-agnostic, and
+   8.4.3.8.(1) asks for the equipment's curve, which is the same boiler under
+   either edition.
+4. **Reuse.** `find_hot_water` matches the boiler type, so a condensing plant
+   and a conventional plant built into one model are never merged, and the
+   boiler carries the feature `btap_boiler_type`.
+5. **Fingerprint.** A `Boiler_HotWater` whose normalised efficiency curve
+   takes two variables and is evaluated on `EnteringBoiler` gets the identity
+   field `efficiency=f(PLR,return)`. The NECB reference also evaluates on
+   `EnteringBoiler`, but with a PLR-only curve, so it stays conventional. The
+   look-alike gate (#261 step 7) passes with no declaration.
+6. **Rows**: `bb-hwbb-condgasboiler`, `vav-hw-hwbb-condgasboiler-scrollchiller`
+   and `mau-fc4-gas-condgasboiler-scrollchiller`, each its conventional
+   sibling with the plant replaced, authored with the `hw_plant` reference.
+   Each has its own hand-adjudicated D-58 record, equal to its sibling's
+   because selection reads the energy type only (above).
+
+### Evidence
+
+Annual runs, five-zone fixture, Toronto CWEC2020, each row against its
+conventional sibling and against the sibling on the 60/40 profile alone; all
+nine runs clean with no Severe. The `Table:Lookup` output EnergyPlus reported
+matched the Python evaluation (median |Δ| ≤ 2e-4).
+
+| Row | Unmet heating h (conv / conv on 60/40 / condensing) | Gas kWh (conv → condensing) | Seasonal efficiency |
+|---|---|---|---|
+| bb-hwbb | 56.5 / 53 / 53 | 40,761 → 37,317 (−8.4 %) | 0.80 → 0.880 |
+| vav-hw-hwbb … scrollchiller | 70 / 68.75 / 68.75 | 95,386 → 87,869 (−7.9 %) | 0.875 |
+| mau-fc4-gas … scrollchiller | 150 / 77 / 77 | 169,778 → 154,306 (−9.1 %) | 0.885 |
+
+No terminal loses capacity at 60 °C, so no row needs a `requires` entry
+(contrast the air-to-water plants' 55 °C finding, #252).
+
+### Limitations and follow-ups
+
+- The loop is held at a constant 60 °C, so the mean return while firing is
+  55–58 °C, mostly above the dew point. An outdoor-air reset would condense
+  more of the season; it is a follow-up, not part of this template.
+- Each of the two boilers autosizes to the full load, so mean PLR is low
+  (0.1–0.27) and much of the year sits on the table's 0.2 edge.
+- The ENERGY STAR scope is 88–733 kW; an autosized boiler outside it still
+  takes 0.94.
+- A reference that RETAINS a proposed condensing plant (a copied residential
+  block) keeps the `btap_boiler_type` feature, but the efficiency pass gives
+  its boilers the reference's efficiency and part-load curve, so nothing
+  condensing reaches the reference's energy.

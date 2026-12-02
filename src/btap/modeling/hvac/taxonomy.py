@@ -113,7 +113,8 @@ FACETS = {
     "reheat": ("hot_water", "electric", "gas", "none"),
     "zone_heating": ("hw_baseboard", "elec_baseboard", "none"),
     # the plant
-    "hw_plant": ("gas_boiler", "electric_boiler", "district", "gshp", "awhp"),
+    "hw_plant": ("gas_boiler", "condensing_gas_boiler", "electric_boiler", "district",
+                 "gshp", "awhp"),
     "chw_plant": ("water_cooled_chiller", "air_cooled_chiller", "district", "awhp", "gshp"),
     "chiller_kind": ("scroll", "centrifugal", "screw", "reciprocating", "none"),
     "heat_rejection": ("cooling_tower", "fluid_cooler", "ground", "none"),
@@ -156,7 +157,8 @@ def _baseboard(config, default=None):
 
 def _hw_plant(config):
     """builder.py: a hot-water loop only when `needs_boiler`, on `boiler_fuel`
-    (default natural gas), or district when `hw_source` says so."""
+    (default natural gas), or district when `hw_source` says so. A
+    `boiler_type: condensing` plant (D-120) is its own value."""
     if not config.get("needs_boiler"):
         return []
     if config.get("hw_source") == "district":
@@ -164,6 +166,8 @@ def _hw_plant(config):
     if config.get("hw_source") in ("awhp", "gshp"):
         # plant_loops / ground_source: a heat pump with ONE backup boiler
         return [config["hw_source"], f"{_fuel(config.get('boiler_fuel', 'NaturalGas'))}_boiler"]
+    if config.get("boiler_type") == "condensing":
+        return [f"condensing_{_fuel(config.get('boiler_fuel', 'NaturalGas'))}_boiler"]
     return [f"{_fuel(config.get('boiler_fuel', 'NaturalGas'))}_boiler"]
 
 
@@ -581,7 +585,8 @@ def facets(config):
 
 _HEAT_TOKEN = {"gas": "gas", "electric": "elec", "hot_water": "hw", "ashp": "ashp",
                "ccashp": "ccashp", "none": None}
-_PLANT_TOKEN = {"gas_boiler": "gasboiler", "electric_boiler": "elecboiler",
+_PLANT_TOKEN = {"gas_boiler": "gasboiler", "condensing_gas_boiler": "condgasboiler",
+                "electric_boiler": "elecboiler",
                 "district": "district", "gshp": "gshp", "awhp": "awhp"}
 _KIND_TOKEN = {"scroll": "scroll", "centrifugal": "centrif", "screw": "screw",
                "reciprocating": "recip"}
@@ -698,7 +703,8 @@ _TERMINAL_WORDS = {"ptac": "PTACs", "pthp": "packaged terminal heat pumps",
                    "passive_beam": "passive chilled beams",
                    "unit_heater": "unit heaters", "erv": "one ERV per zone",
                    "parallel_piu": "parallel fan-powered VAV boxes"}
-_PLANT_WORDS = {"gas_boiler": "gas boiler", "electric_boiler": "electric boiler",
+_PLANT_WORDS = {"gas_boiler": "gas boiler", "condensing_gas_boiler": "condensing gas boiler",
+                "electric_boiler": "electric boiler",
                 "district": "district heating", "gshp": "ground-source heat pump",
                 "awhp": "air-to-water heat pump"}
 

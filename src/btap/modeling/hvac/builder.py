@@ -139,7 +139,7 @@ _COMPOSITE_REFUSED_KEYS = frozenset({
 #: Read by `build_system` itself, for any part that builds a hot-water plant.
 _HW_PLANT_KEYS = frozenset({
     'hw_source', 'hw_supply', 'hw_controls', 'boiler_fuel', 'boiler_part_load_curve_class',
-    'hot_water_profile'})
+    'hot_water_profile', 'boiler_type'})
 
 #: Read by `build_system` itself, for any part that builds a chilled-water plant.
 _CHW_PLANT_KEYS = frozenset({'chiller_type', 'chw_source', 'chilled_water_profile'})
@@ -756,6 +756,7 @@ def _build_system(model, system_name, zones, control_zone=None, remove_existing=
                                         part_load_curve_class=resolved.get(
                                             'boiler_part_load_curve_class'),
                                         profile=resolved.get('hot_water_profile'),
+                                        boiler_type=resolved.get('boiler_type'),
                                         supply=resolved.get(
                                             'hw_supply', plants.default('hot_water', 'hw_supply')),
                                         controls=resolved.get('hw_controls'),

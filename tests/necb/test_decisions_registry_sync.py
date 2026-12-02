@@ -71,7 +71,7 @@ MIGRATED_IDS = (
 )
 NATIVE_STRUCTURED_IDS = (
     "D-104", "D-105", "D-106", "D-107", "D-108", "D-110", "D-111", "D-114", "D-115",
-    "D-116", "D-117", "D-118", "D-119",
+    "D-116", "D-117", "D-118", "D-119", "D-120",
 )
 STRUCTURED_IDS = MIGRATED_IDS + NATIVE_STRUCTURED_IDS
 #: Phase D decisions moved from `unverified` to the structured form; the other
@@ -172,6 +172,7 @@ STRUCTURED_RUNTIME_SHA256 = {
     "D-117": "1276dd3cc6513e6905a81c0df1019f1b4f9b1f3ff6ec0812cdf13bb258175d8a",
     "D-118": "beebf16dd7a3b897d57f9f30fa44db13a9ca41281953943ac2ab426cd62bc872",
     "D-119": "f62b2e61181e90e71b08f278093a472f49076ffd2cf78a20f2714fd64fdfe1fe",
+    "D-120": "1b074a0a04387fee13f0d4fd8eff8aaa9a5c72d62db2ab5d29c7dd480cf09bd4",
 }
 #: Each structured decision's requirement keys in AUTHORED order, as the
 #: sources record them. Phase C's 23 had them in legacy front matter; Phase
@@ -369,6 +370,10 @@ STRUCTURED_KEYS = {
     "D-117": ("ground_source_proposal_reference_needs_no_borefield",),
     "D-118": ("reference_make_up_air_heating_energy_type",),
     "D-119": ("purchased_heat_driven_absorption",),
+    "D-120": (
+        "condensing_proposal_moves_no_reference",
+        "proposed_condensing_boiler_part_load",
+    ),
 }
 #: Each structured requirement as the sources record it: its label, then its
 #: NECB 2020 and NECB 2025 citations in authored order. A requirement the
@@ -380,6 +385,16 @@ STRUCTURED_KEYS = {
 #: provision grammar would otherwise refuse as an alias. A key shared by
 #: several decisions appears once: it is one requirement.
 STRUCTURED_REQUIREMENTS = {
+    "condensing_proposal_moves_no_reference": (
+        "Reference heating for a proposed condensing gas boiler",
+        ("8.4.4.9.(4)",),
+        ("8.4.5.9.(4)",),
+    ),
+    "proposed_condensing_boiler_part_load": (
+        "Part-load performance of a proposed condensing gas boiler",
+        ("8.4.3.8.(1)",),
+        ("8.4.3.8.(1)",),
+    ),
     "purchased_heat_driven_absorption": (
         "An absorption chiller whose generator heat is purchased energy alone",
         ("8.4.4.6.(2)", "8.4.4.6.(4)", "8.4.4.10.(2)", "8.4.4.10.(6)"),
@@ -1773,10 +1788,12 @@ class TestTheCommittedProvisionView(unittest.TestCase):
     #: adds one governing both editions.
     #: D-119 (an absorption chiller driven by purchased heat alone is
     #: purchased cooling) adds one governing both editions.
-    STRUCTURED, ESTABLISHED, HELD, INCLUDED, OMITTED = 78, 0, 3, 81, 38
-    SOURCE_ROWS = 262
-    GOVERNING_ROWS = 261
-    REQUIREMENTS = 139
+    #: D-120 (the condensing gas-boiler plant, #291) adds two, each governing
+    #: both editions.
+    STRUCTURED, ESTABLISHED, HELD, INCLUDED, OMITTED = 79, 0, 3, 82, 38
+    SOURCE_ROWS = 266
+    GOVERNING_ROWS = 265
+    REQUIREMENTS = 141
 
     @classmethod
     def setUpClass(cls):

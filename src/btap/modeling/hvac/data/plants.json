@@ -86,6 +86,23 @@
       "requires": []
     },
     {
+      "id": "hw-gas-boiler-condensing",
+      "loop": "hot_water",
+      "display": "two condensing natural-gas boilers (primary and secondary) on a low-temperature 60/40 C loop",
+      "config": {
+        "needs_boiler": true,
+        "boiler_fuel": "NaturalGas",
+        "boiler_type": "condensing",
+        "hot_water_profile": {
+          "name": "condensing_low_temperature",
+          "design_exit_temperature": 60.0,
+          "design_temperature_difference": 20.0,
+          "setpoint_temperature": 60.0
+        }
+      },
+      "requires": []
+    },
+    {
       "id": "chw-scroll-water-cooled",
       "loop": "chilled_water",
       "display": "two water-cooled scroll chillers with a cooling tower",

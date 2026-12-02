@@ -94,6 +94,10 @@ SUBSET = [
     # ventilation-only loop whose blocks are neither heated nor cooled, so
     # they take no reference assignment.
     'pvav-elec-pfp', 'ddvav-gas-dx', 'doas-untempered',
+    # #291: a condensing gas boiler plant. Selection reads the energy type, not
+    # the boiler kind, so its record equals its conventional sibling's; this
+    # row also copies the proposed in the residential scenario.
+    'mau-fc4-gas-condgasboiler-scrollchiller',
 ]
 
 #: `blocks` replaced `zones` with D-101. The old key counted the zones of

@@ -125,6 +125,27 @@ _FOLLOWS_A_ZONE = frozenset({
 IMPLIED_FIELDS = {'Coil_Heating_Gas_MultiStage': ('fuelType=NaturalGas',)}
 
 
+def _boiler_efficiency_shape(boiler):
+    """``efficiency=f(PLR,return)`` for a boiler whose efficiency follows its
+    entering (return) water temperature as well as its part load: the
+    condensing boiler (D-120, #291). It is the return temperature that
+    decides whether a boiler condenses, so that is what makes it a different
+    piece of equipment. Read from the curve EnergyPlus evaluates, not from a
+    rating: the NECB reference's boilers evaluate `EnteringBoiler` too, on a
+    part-load-only curve, and stay conventional. Absent otherwise, never
+    defaulted, so every other boiler's token is unchanged."""
+    variable = opt(boiler.efficiencyCurveTemperatureEvaluationVariable())
+    curve = opt(boiler.normalizedBoilerEfficiencyCurve())
+    if (variable or '').lower() == 'enteringboiler' and curve is not None \
+            and curve.numVariables() == 2:
+        return ('efficiency=f(PLR,return)',)
+    return ()
+
+
+#: Identity fields DERIVED from more than one stored field.
+DERIVED_FIELDS = {'Boiler_HotWater': _boiler_efficiency_shape}
+
+
 #: Object types with no SDK cast found: recorded, never silently skipped.
 UNCAST = set()
 
@@ -310,6 +331,9 @@ def _token(kind, concrete):
         if callable(getter):
             fields.append(f'{field}={getter()}')
     fields.extend(IMPLIED_FIELDS.get(kind, ()))
+    derive = DERIVED_FIELDS.get(kind)
+    if derive is not None:
+        fields.extend(derive(concrete))
     return family + (f"[{','.join(fields)}]" if fields else '')
 
 
