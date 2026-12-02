@@ -126,12 +126,16 @@ class TestFreezeSealTransition(unittest.TestCase):
         #      witness for D-111 / AHJ-26 (#237's follow-up, 2026-11-20): with
         #      the System 2 reference's terminal-first order removed, its
         #      unmet hours go 79 / 15.75 -> 1280 / 1289.75 h
-        #   = 30
+        #   1  `corpus-sizing-5zone-rotary-erv`, the first frozen run to build
+        #      a catalogue `needs_erv` row (#228 item 5): before it, a change
+        #      to the exchanger either shipped ERV row emits was no scenario
+        #      diff, and #217 had to compare ForwardTranslator output by hand
+        #   = 31
         #
         # This enumeration was ALREADY one behind before sample 09: it listed
         # 4+4+2+4 = 14 beside an assertion of 15, having never recorded sample
         # 11. A provenance narrative that does not add up is not provenance.
-        self.assertEqual({"python-only:post-handoff": 31, "python-only": 30}, active)
+        self.assertEqual({"python-only:post-handoff": 31, "python-only": 31}, active)
         self.assertEqual({"ruby": 29, "ruby-api": 2}, retired)
         self.assertEqual({
             "commit": "85ab14352677093e24038d933cf1071e5b03431a",

@@ -350,7 +350,8 @@ IMMUTABLE_PROVENANCE = ("final_cross_language_attestation",
 
 #: Fields a FULL freeze may legitimately move — it owns the whole corpus, so
 #: a changed seal tally is a real result — and a SCOPE may not, because it
-#: re-ran a subset and cannot speak for the rest.
+#: re-ran a subset and cannot speak for the rest. The one exception is a
+#: scenario the scope ADDS; see `_scoped_seal_tallies`.
 SCOPE_ONLY_PROVENANCE = ("active_seals", "retired_seals")
 
 #: Declared as data so `tests/test_scoped_freeze.py` can drop one
@@ -431,6 +432,32 @@ def assemble_scope(frozen, carried, baselines, previous, all_ids, runner,
              "manifest about to describe it:\n  "
              + "\n  ".join(staged_problems))
     return frozen
+
+
+def _scoped_seal_tallies(frozen, previous):
+    """The seal tallies a SCOPED freeze may publish: the previous ones, plus
+    one `python-only` per scenario the scope ADDS with a first-freeze seal.
+
+    `main()` lets a scope name a scenario the manifest does not hold yet, and
+    the tallies are counted from every definition, so adding one necessarily
+    moves `active_seals` by exactly its seal. Refusing that made a full freeze
+    — every parity-lane annual run — the only way to add one sizing scenario
+    (#228 item 5). Nothing else may move: a re-run scenario keeps its seal, and
+    an added `post-handoff` seal would claim D-84's attestation for a scenario
+    that post-dates it, so it is not allowed for here and is refused.
+    """
+    provenance = previous.get("provenance") or {}
+    previous_ids = {sc["id"] for sc in previous.get("scenarios", [])}
+    added = sum(1 for sc in frozen
+                if sc["id"] not in previous_ids
+                and sc.get("seal", "").startswith("python-only:")
+                and sc.get("seal") != "python-only:post-handoff")
+    expected = {field: provenance.get(field) for field in SCOPE_ONLY_PROVENANCE}
+    if added and isinstance(expected["active_seals"], dict):
+        active = dict(expected["active_seals"])
+        active["python-only"] = active.get("python-only", 0) + added
+        expected["active_seals"] = active
+    return expected
 
 
 def assemble_manifest(frozen, previous, carried, this_producer,
@@ -523,8 +550,9 @@ def assemble_manifest(frozen, previous, carried, this_producer,
                  f"  was: {json.dumps(previous_provenance.get(field))}\n"
                  f"  now: {json.dumps(manifest['provenance'].get(field))}")
     if carried:
+        expected = _scoped_seal_tallies(frozen, previous)
         for field in SCOPE_ONLY_PROVENANCE:
-            if manifest["provenance"].get(field) != previous_provenance.get(field):
+            if manifest["provenance"].get(field) != expected.get(field):
                 fail("refusing to promote: a scoped freeze changed "
                      f"provenance.{field}, which describes the whole corpus "
                      "rather than the scenarios re-run.\n"

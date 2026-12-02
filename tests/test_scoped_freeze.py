@@ -566,6 +566,28 @@ class TestTheScopedProvenanceGuardEXECUTES(unittest.TestCase):
                       "the refusal must name the decision, or a maintainer "
                       "reads it as a stale-cache problem and re-runs")
 
+    def test_a_scope_may_ADD_a_first_freeze_scenario_and_no_more(self):
+        """A scope naming a NEW scenario moves `python-only` by exactly one
+        (#228 item 5); any other movement, or an added `post-handoff` seal
+        claiming D-84's attestation, is still refused."""
+        self.frozen = [{"id": "new", "lane": "verify", "files": [],
+                        "baseline_sha256": {},
+                        "seal": "python-only:first frozen for a test"}]
+        grown = {"python-only": 24, "python-only:post-handoff": 31}
+        manifest = self._assemble(active_seals=dict(grown))
+        self.assertEqual(grown, manifest["provenance"]["active_seals"])
+
+        with self.assertRaises(AssertionError) as caught:
+            self._assemble(active_seals={"python-only": 25,
+                                         "python-only:post-handoff": 31})
+        self.assertIn("active_seals", str(caught.exception))
+
+        self.frozen[0]["seal"] = "python-only:post-handoff"
+        with self.assertRaises(AssertionError) as caught:
+            self._assemble(active_seals={"python-only": 23,
+                                         "python-only:post-handoff": 32})
+        self.assertIn("active_seals", str(caught.exception))
+
     def test_the_immutable_guard_applies_to_a_SCOPE_as_well(self):
         """Both paths, so neither can be the only one wired."""
         with self.assertRaises(AssertionError) as caught:

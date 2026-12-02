@@ -2,7 +2,7 @@
  "version": 2,
  "spec_sha256": "f7d5cb76db9e77c526024a6545047ba19f6517332372b39242c64682168be76c",
  "provenance": {
-  "commit": "24d374f5b284e25f1171c1b9872ed4c3510b7a89",
+  "commit": "e45bc425c2ea43a85255d993644277e247483e4e",
   "dirty": false,
   "openstudio_cli": "3.11.0+241b8abb4d",
   "producer": {
@@ -19,7 +19,7 @@
   "producer_scope": "this invocation only; see each scenario's `produced_by` for the baseline that bears it",
   "active_seals": {
    "python-only:post-handoff": 31,
-   "python-only": 30
+   "python-only": 31
   },
   "retired_seals": {
    "ruby": 29,
@@ -38,7 +38,7 @@
  },
  "counts": {
   "python": 39,
-  "verify": 8,
+  "verify": 9,
   "parity": 14
  },
  "scenarios": [
@@ -4130,6 +4130,98 @@
     "audit.json": "c9a1662412d90340c7a83c0da75a193f1eaec6b78346df77aec4d4b84af124ff",
     "audit.txt": "fa547d4e1b5cc782999953b4f86403df0714f15e85b924a9c05a7a86adb41181",
     "report.json": "905c5f69158a10b8ab7b8a4658d3d2ef5fa659d81280081fd2b6c0ffa11289d5"
+   },
+   "produced_by": {
+    "producer": {
+     "openstudio": "3.11.0+241b8abb4d",
+     "energyplus": "25.2.0-cf7368216c",
+     "python_driver": "3.12.3",
+     "python_worker": "3.12.3",
+     "platform": "Linux-6.18.33.2-microsoft-standard-WSL2-x86_64-with-glibc2.39",
+     "container_digest": null,
+     "python_worker_executable": "/workspaces/openstudio-necb-gems/.venv/bin/python",
+     "openstudio_driver": "3.11.0+241b8abb4d",
+     "energyplus_driver": "25.2.0-cf7368216c"
+    },
+    "openstudio_cli": "3.11.0+241b8abb4d"
+   }
+  },
+  {
+   "id": "corpus-sizing-5zone-rotary-erv",
+   "lane": "verify",
+   "kind": "cli",
+   "replaces": [],
+   "argv": [
+    "<SEED>",
+    "--simulate",
+    "sizing",
+    "--epw",
+    "<EPW>",
+    "--hdd",
+    "3890",
+    "--no-report",
+    "--quiet",
+    "--space-type",
+    "Space Function/Office enclosed > 25 m2",
+    "--hvac-system",
+    "vav-hw-hwbb-erv-gasboiler-scrollchiller",
+    "-o",
+    "<RUN_DIR>"
+   ],
+   "env": {},
+   "expect_exit": 6,
+   "files": [
+    "audit.json",
+    "report.json"
+   ],
+   "text_files": {
+    "audit.txt": "normalized"
+   },
+   "streams": {
+    "stdout": "exact",
+    "stderr": "exact"
+   },
+   "seal": "python-only:first frozen to cover a catalogue needs_erv row (#228 item 5) \u2014 authored after the Ruby product retired; no cross-language attestation exists for this scenario",
+   "fragments": {
+    "proposed_sizing/in.idf": {
+     "required": [
+      "HeatExchanger:AirToAir:SensibleAndLatent,\n  vav-hw-hwbb-erv-gasboiler-scrollchiller | Thermal Zone 1 Rotary ERV, !- Name",
+      "  0.75,                                   !- Sensible Effectiveness at 100% Heating Air Flow {dimensionless}",
+      "  0.65,                                   !- Latent Effectiveness at 100% Heating Air Flow {dimensionless}",
+      "  0.75,                                   !- Sensible Effectiveness at 100% Cooling Air Flow {dimensionless}",
+      "  0.65,                                   !- Latent Effectiveness at 100% Cooling Air Flow {dimensionless}",
+      "  200,                                    !- Nominal Electric Power {W}",
+      "  Yes,                                    !- Supply Air Outlet Temperature Control",
+      "  Rotary,                                 !- Heat Exchanger Type",
+      "  ExhaustOnly,                            !- Frost Control Type",
+      "  -23.3,                                  !- Threshold Temperature {C}",
+      "  0.167,                                  !- Initial Defrost Time Fraction {dimensionless}",
+      "  1.44,                                   !- Rate of Defrost Time Fraction Increase {1/K}",
+      "  Yes,                                    !- Economizer Lockout",
+      "  BypassWhenOAFlowGreaterThanMinimum,     !- Heat Recovery Bypass Control Type"
+     ]
+    },
+    "proposed_sizing/run/eplusout.err": {
+     "required": [
+      "; 0 Severe Errors; Elapsed Time"
+     ]
+    }
+   },
+   "asserts": [
+    {
+     "op": "audit_entry",
+     "step": "hvac",
+     "level": "info",
+     "action": "proposed HVAC built from the catalog: 'vav-hw-hwbb-erv-gasboiler-scrollchiller'",
+     "count": 1
+    }
+   ],
+   "baseline_sha256": {
+    "audit.json": "f522143560055ed41a7a85badc73b56eb27e9ae6fc1a924ab389dda57df37115",
+    "audit.txt": "b847542f0b76da1b2c96a46592f0798baea3676212eee277fccc0f6bc567c072",
+    "report.json": "30cc350fe1660b5c838067f5c5b0870b257759012f1216634be8e6dd230c55d3",
+    "stderr.txt": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "stdout.txt": "2c01d54aa5d820719bb4e97b3e9b852608246ad888c04562efe73f8e50f4d3a6"
    },
    "produced_by": {
     "producer": {
