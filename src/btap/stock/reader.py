@@ -154,18 +154,54 @@ def _apply_space_type_loads(space_type, entry, applied, skipped, audit):
         break
 
 
+def _fresh_fenestration(model, u, shgc, vt):
+    """Stage an uncached replacement without touching any shared resource.
+
+    SimpleGlazing has no thickness field; the generic primitive's inherited
+    setThickness call is a no-op. Only its supported U/SHGC/VT fields are set.
+    """
+    import openstudio
+
+    from btap._compat import opt
+
+    glazing = openstudio.model.SimpleGlazing(model)
+    for stage, setter, value in (
+            ('SHGC', glazing.setSolarHeatGainCoefficient, shgc),
+            ('U-factor', glazing.setUFactor, u),
+            ('VT', glazing.setVisibleTransmittance, vt)):
+        if not setter(value):
+            return None, f'{stage} setter REFUSED'
+
+    def properties(material):
+        return (material.uFactor(), material.solarHeatGainCoefficient(),
+                opt(material.visibleTransmittance()))
+
+    expected = (u, shgc, vt)
+    if properties(glazing) != expected:
+        return None, 'material properties do not match the requested values'
+    construction = openstudio.model.Construction(model)
+    if not construction.setLayers([glazing]):
+        return None, 'setLayers REFUSED'
+    layers = construction.layers()
+    actual = opt(layers[0].to_SimpleGlazing()) if len(layers) == 1 else None
+    if (actual is None or actual.handle() != glazing.handle()
+            or properties(actual) != expected):
+        return None, 'layer properties do not match the staged material'
+    return construction, None
+
+
 def _apply_envelope(model, envelope, applied, skipped, audit):
     """Opaque and glazed assemblies, by surface class.
 
     Each surface's construction is replaced with one at the recipe's
     conductance, through `opaque_at_conductance` /
-    `fenestration_at_conductance`, which already reuse by name so one
-    conductance produces one construction rather than one per surface.
+    `fenestration_at_conductance`. Those primitives reuse by name; a rounded
+    fenestration SHGC collision instead gets fresh, checked resources.
     """
     import openstudio
 
     from btap._compat import opt
-    from btap.stock.envelope import film_class
+    from btap.stock.envelope import _shgc, _valid_shgc, film_class
 
     for key, field in sorted(envelope.get('opaque', {}).items()):
         if field is None:
@@ -237,18 +273,24 @@ def _apply_envelope(model, envelope, applied, skipped, audit):
         if field is None:
             continue
         sub_type, boundary = key.split(':', 1)
+        shgc = field.get('shgc')
+        invalid_shgc = 'shgc' in field and not _valid_shgc(shgc)
+        if invalid_shgc:
+            skipped.append(
+                f'{key}: shgc {shgc!r} REJECTED — must be a finite number with 0 < SHGC < 1')
+            if audit is not None:
+                audit.warn('recipe', f'{key}: INVALID authored SHGC REJECTED',
+                           inputs={'shgc': repr(shgc), 'required': 'finite 0 < SHGC < 1'})
+            shgc = None
         u = field.get('u_si')
         if u is None:
             skipped.append(f'{key}: no u_si')
             continue
         _warn_if_lossy({'value': u, 'from': field.get('from', {})},
                        f'{key} U-value', audit)
-        # #226: the optics travel with the U. The primitive otherwise PRESERVES
-        # the target's SHGC and visible transmittance, so different target
-        # glazing kept its own while the recipe reported the source's. An
-        # optic the writer could not read is absent, and the target's own is
-        # kept and LISTED rather than defaulted.
-        shgc = field.get('shgc')
+        # The generic primitive's StandardGlazing fallback reads solar
+        # transmittance, not assembly SHGC. Stock must resolve SHGC itself
+        # and pass it explicitly, or leave the entire construction unchanged.
         vt = field.get('visible_transmittance')
         count = 0
         for sub in sorted_by_name(model.getSubSurfaces()):
@@ -260,24 +302,51 @@ def _apply_envelope(model, envelope, applied, skipped, audit):
                 continue
             existing = opt(sub.construction())
             if existing is None:
-                skipped.append(f'{sub.nameString()}: no construction')
+                skipped.append(f'{sub.nameString()}: no construction — unsupported '
+                               'fenestration replacement; U/VT unchanged')
+                continue
+            resolved_shgc = (shgc if shgc is not None
+                             else _shgc(opt(existing.to_LayeredConstruction())))
+            if resolved_shgc is None:
+                skipped.append(
+                    f'{sub.nameString()}: unsupported fenestration replacement — neither '
+                    'the recipe nor the target has valid assembly SHGC; construction and '
+                    'U/VT unchanged')
                 continue
             # A fenestration U IS the overall U, so it goes through as given.
             replacement = constructions.fenestration_at_conductance(
-                model, existing, u, shgc=shgc, visible_transmittance=vt)
-            sub.setConstruction(replacement)
+                model, existing, u, shgc=resolved_shgc, visible_transmittance=vt)
+            # Rounded generic names can alias both materials and constructions.
+            # Check the actual assembly value, never a name or handle, before
+            # assignment. Fresh objects cannot change any generic cache user.
+            if _shgc(opt(replacement.to_LayeredConstruction())) != resolved_shgc:
+                resolved_vt = (vt if vt is not None
+                               else constructions.fenestration_visible_transmittance(
+                                   opt(existing.to_LayeredConstruction())))
+                replacement, failed_stage = _fresh_fenestration(
+                    model, u, resolved_shgc, resolved_vt)
+                if failed_stage is not None:
+                    skipped.append(
+                        f'{sub.nameString()}: fresh fenestration replacement failed at '
+                        f'{failed_stage}; construction and U/VT unchanged')
+                    continue
+            if not sub.setConstruction(replacement):
+                skipped.append(f'{sub.nameString()}: construction assignment REFUSED — '
+                               'fenestration replacement not applied; U/VT unchanged')
+                continue
             count += 1
+            if shgc is None:
+                reason = 'rejected recipe shgc' if invalid_shgc else 'shgc not in the recipe'
+                skipped.append(f'{sub.nameString()}: {reason} — target assembly '
+                               f'SHGC {resolved_shgc} preserved; no source SHGC applied')
         if count:
             optics = ''.join(
                 f' {label} {value}' for label, value in
                 (('SHGC', shgc), ('VT', vt)) if value is not None)
             applied.append(f'{key}: U {u}{optics} on {count} sub-surface(s)')
-            missing = [label for label, value in
-                       (('shgc', shgc), ('visible_transmittance', vt))
-                       if value is None]
-            if missing:
+            if vt is None:
                 skipped.append(
-                    f"{key}: {' and '.join(missing)} not in the recipe — "
+                    f"{key}: visible_transmittance not in the recipe — "
                     f"the target's own kept on {count} sub-surface(s)")
     del openstudio
 
@@ -835,6 +904,7 @@ def _build_hvac(model, groups, applied, refused, audit):
     """
     from btap.modeling.hvac import builder
 
+    built_groups = []
     for group in groups:
         candidates = group.get('candidates') or []
         zone_names = group.get('zones') or []
@@ -863,6 +933,7 @@ def _build_hvac(model, groups, applied, refused, audit):
         applied.append(
             f"HVAC {chosen['system']!r} (CANDIDATE, score "
             f"{chosen['score']}) on {len(zones)} zone(s)")
+        built_groups.append(group)
         if audit is not None:
             audit.warn('recipe',
                        'HVAC built from a CANDIDATE, not an identified '
@@ -875,6 +946,7 @@ def _build_hvac(model, groups, applied, refused, audit):
                                'zones': len(zones),
                                'matched': chosen.get('matched', [])[:4],
                                'against': chosen.get('against', [])})
+    return built_groups
 
 
 def build_from_recipe(recipe, model, *, accept_candidates=False, audit=None):
@@ -940,7 +1012,11 @@ def build_from_recipe(recipe, model, *, accept_candidates=False, audit=None):
                       applied, refused, skipped, audit)
     unresolved = [group for group in groups if not group.get('resolved')]
     if accept_candidates:
-        _build_hvac(model, unresolved, applied, refused, audit)
+        existing_hp_loops = {str(loop.handle()) for loop in model.getPlantLoops()
+                             if loop.nameString() == 'Heat Pump Loop'}
+        accepted = _build_hvac(model, unresolved, applied, refused, audit)
+        from btap.stock.source_plants import disclose_reconstruction
+        disclose_reconstruction(model, accepted, skipped, audit, existing_hp_loops)
 
     _apply_controls(model, recipe.get('controls', {}), applied, skipped, audit)
     _apply_equipment(model, recipe.get('equipment', {}), applied, skipped,

@@ -26,6 +26,7 @@ import unittest
 
 from btap.audit import AuditLog
 from btap.codes.necb import hvac
+from tests.support import needs_sdk
 
 from .support import proposed_with_hvac
 
@@ -424,6 +425,246 @@ class TestTheArticle13ElectionTRACKSTHEHEATPUMP(unittest.TestCase):
         self.assertEqual([{'Electricity': 100.0}, {'NaturalGas': 150.0}],
                          [found[0]['by_fuel'], found[1]['by_fuel']],
                          'neither loop may see the other loop\'s members')
+
+
+@needs_sdk
+class TestDeliveredEquipmentElectionScopes(unittest.TestCase):
+    """#324: equipment -> requests -> weather SQL -> BOTH-edition selection."""
+
+    built = TestTheArticle13ElectionTRACKSTHEHEATPUMP.built
+    SYS3_ASHP = TestTheArticle13ElectionTRACKSTHEHEATPUMP.SYS3_ASHP
+    GSHP = TestTheArticle13ElectionTRACKSTHEHEATPUMP.GSHP
+
+    def select(self, model, delivered, code):
+        from .test_election_sees_plant_heat_pumps import _annual_from_sql
+
+        run = _annual_from_sql(model, delivered)
+        result = hvac.reference_hvac(
+            model, code=code, building={"storeys": 2}, audit=run.audit,
+            proposed_annual=run.proposed_annual_data)
+        return run, result
+
+    def assert_election(self, run, result, zones, fuel_totals, hp_gj, code,
+                        *, sentence="(g)(i)", target_zones=None):
+        elected = max(fuel_totals, key=fuel_totals.get)
+        variant = "electric" if elected == "Electricity" else "gas"
+        elections = [e for e in run.audit.entries if "ELECTED" in e["action"]
+                     and set(e["target"].split(",")) == set(target_zones or zones)]
+        self.assertEqual(1, len(elections), [
+            (e["target"], e["action"], e.get("inputs"))
+            for e in run.audit.entries if "ELECTED" in e["action"]])
+        election = elections[0]
+        self.assertEqual(fuel_totals, election["inputs"]["by_fuel_gj"])
+        self.assertEqual(hp_gj, election["inputs"]["hp_gj"])
+        self.assertAlmostEqual(
+            round(hp_gj / (hp_gj + sum(fuel_totals.values())), 3),
+            election["inputs"]["share"])
+        self.assertEqual(len(zones), election["inputs"]["scope_zone_count"])
+        self.assertEqual(
+            sorted(loop.nameString() for loop in run.proposed.getAirLoopHVACs()
+                   if any(z.nameString() in zones for z in loop.thermalZones())),
+            sorted(election["inputs"]["scope_loops"]))
+        self.assertEqual(variant, election["value"])
+        article = "8.4.4.13" if code == "necb2020" else "8.4.5.13"
+        self.assertEqual(article + ".(2)" + sentence, election["article"])
+        assignments = [a for a in result.assignments if set(a.zones) & set(zones)]
+        self.assertEqual(
+            sorted((z,) for z in zones), sorted(tuple(a.zones) for a in assignments))
+        self.assertTrue(all(a.reference_system == "hp" for a in assignments))
+        self.assertTrue(all(a.energy_type == variant for a in assignments))
+        self.assertEqual(
+            sorted((z,) for z in zones),
+            [served for served in loop_zones(result.model)
+             if set(served) & set(zones)])
+
+    def test_every_radiant_kind_elects_over_all_blocks_with_the_unit_key(self):
+        import openstudio
+
+        from btap._compat import opt
+        from btap.modeling.hvac import classify
+
+        from .test_election_sees_plant_heat_pumps import _radiant
+
+        for code in EDITIONS:
+            for kind in ("high", "electric", "constant", "variable"):
+                with self.subTest(code=code, kind=kind):
+                    model, facts = self.built(self.SYS3_ASHP, [(0, None)])
+                    zones = ["Thermal Zone " + str(i) for i in range(1, 6)]
+                    gas = _radiant(model, opt(model.getThermalZoneByName(zones[0])),
+                                   "high", fuel="NaturalGas")
+                    plant = None
+                    if kind in ("constant", "variable"):
+                        plant = openstudio.model.PlantLoop(model)
+                        plant.sizingPlant().setLoopType("Heating")
+                        boiler = openstudio.model.BoilerHotWater(model)
+                        self.assertTrue(boiler.setFuelType("Electricity"))
+                        self.assertTrue(plant.addSupplyBranchForComponent(boiler))
+                    electric = _radiant(
+                        model, opt(model.getThermalZoneByName(zones[1])),
+                        kind, plant=plant)
+                    hourly = openstudio.model.OutputVariable(
+                        classify.RADIANT_VARIABLE, model)
+                    hourly.setReportingFrequency("Hourly")
+                    keyed = openstudio.model.OutputVariable(
+                        classify.RADIANT_VARIABLE, model)
+                    keyed.setKeyValue(gas.nameString())
+                    keyed.setReportingFrequency("RunPeriod")
+                    delivered = [
+                        (classify.COIL_VARIABLE, c.nameString(), 1000)
+                        for c in model.getCoilHeatingDXSingleSpeeds()]
+                    self.assertEqual(1, len(delivered), "one real proposed heat pump")
+                    delivered += [
+                        ("Zone Radiant HVAC Heating Energy", gas.nameString(), 10),
+                        ("Zone Radiant HVAC Heating Energy", electric.nameString(), 100),
+                        ("Heating Coil Heating Energy", gas.nameString(), 900),
+                    ]
+                    run, result = self.select(model, delivered, code)
+                    self.assert_election(
+                        run, result, zones, {"NaturalGas": 10.0, "Electricity": 100.0},
+                        1000.0, code)
+                    radiant_entries = [
+                        e for es in run.state["heating_election_inventory"]["zones"].values()
+                        for e in es if e["variable"] == classify.RADIANT_VARIABLE]
+                    self.assertEqual({gas.nameString(), electric.nameString()},
+                                     {e["name"] for e in radiant_entries})
+                    self.assertEqual(2, len(radiant_entries))
+                    self.assertEqual(
+                        {zone: (2 if zone in zones[:2] else 1) for zone in zones},
+                        {zone: len(entries) for zone, entries in
+                         run.state["heating_election_inventory"]["zones"].items()})
+                    requests = [(v.keyValue(), v.reportingFrequency().lower())
+                                for v in model.getOutputVariables()
+                                if v.variableName() == "Zone Radiant HVAC Heating Energy"]
+                    self.assertCountEqual(
+                        [("*", "hourly"), (gas.nameString(), "runperiod"),
+                         ("*", "runperiod")], requests)
+                    self.assertEqual(3, len(run.sql_queries),
+                                     "each delivered variable is read once")
+
+    def test_independent_heat_pumps_do_not_see_each_others_radiant_heat(self):
+        from btap._compat import opt
+        from btap.modeling.hvac import classify
+
+        from .test_election_sees_plant_heat_pumps import _radiant
+
+        for code in EDITIONS:
+            with self.subTest(code=code):
+                model, facts = self.built(self.SYS3_ASHP, [(0, 3), (3, None)])
+                groups = sorted(facts["zone_groups"], key=lambda g: sorted(g["zones"]))
+                delivered = [
+                    (classify.COIL_VARIABLE, c.nameString(), 1000)
+                    for c in model.getCoilHeatingDXSingleSpeeds()]
+                self.assertEqual(2, len(delivered))
+                for group, fuel in zip(groups, ("NaturalGas", "Electricity")):
+                    zone_name = min(group["zones"])
+                    radiator = _radiant(
+                        model, opt(model.getThermalZoneByName(zone_name)),
+                        "high", fuel=fuel)
+                    delivered.append((classify.RADIANT_VARIABLE,
+                                      radiator.nameString(), 50))
+                run, result = self.select(model, delivered, code)
+                for group, totals in zip(groups, (
+                        {"NaturalGas": 50.0, "Electricity": 0.0},
+                        {"NaturalGas": 0.0, "Electricity": 50.0})):
+                    self.assert_election(run, result, group["zones"],
+                                         totals, 1000.0, code)
+                self.assertEqual(2, sum("ELECTED" in e["action"]
+                                        for e in run.audit.entries))
+
+    def test_actual_source_loop_connections_pool_only_their_members(self):
+        from btap._compat import opt
+        from btap.modeling.hvac import classify
+
+        from .test_election_sees_plant_heat_pumps import _radiant
+
+        for code in EDITIONS:
+            for shared in (True, False):
+                with self.subTest(code=code, shared=shared):
+                    model, facts = self.built(
+                        self.GSHP, [(0, 3), (3, None)],
+                        rename_first_loop=None if shared else "East Heat Pump Loop")
+                    groups = sorted(facts["zone_groups"],
+                                    key=lambda g: sorted(g["zones"]))
+                    self.assertEqual(1 if shared else 2, len(model.getPlantLoops()))
+                    delivered = [
+                        (classify.COIL_VARIABLE, c.nameString(), 200)
+                        for c in model.getCoilHeatingWaterToAirHeatPumpEquationFits()]
+                    self.assertEqual(5, len(delivered))
+                    for group, fuel, gj in zip(
+                            groups, ("NaturalGas", "Electricity"), (10, 100)):
+                        radiator = _radiant(
+                            model, opt(model.getThermalZoneByName(min(group["zones"]))),
+                            "high", fuel=fuel)
+                        delivered.append((classify.RADIANT_VARIABLE,
+                                          radiator.nameString(), gj))
+                    run, result = self.select(model, delivered, code)
+                    if shared:
+                        self.assert_election(
+                            run, result, [z for g in groups for z in g["zones"]],
+                            {"NaturalGas": 10.0, "Electricity": 100.0}, 1000.0, code,
+                            sentence="(g)(ii)", target_zones=groups[0]["zones"])
+                    else:
+                        for group, totals in zip(groups, (
+                                {"NaturalGas": 10.0, "Electricity": 0.0},
+                                {"Electricity": 100.0})):
+                            self.assert_election(
+                                run, result, group["zones"], totals,
+                                200.0 * len(group["zones"]), code,
+                                sentence="(g)(ii)")
+
+    def test_hybrid_plant_splits_radiant_units_once_not_its_whole_heat_per_block(self):
+        from btap._compat import opt
+        from btap.modeling.hvac import classify
+
+        from .test_election_sees_plant_heat_pumps import _built, _radiant
+
+        for code in EDITIONS:
+            with self.subTest(code=code):
+                model = _built("bb-hwbb-awhp-gasbu")
+                for baseboard in model.getZoneHVACBaseboardConvectiveWaters():
+                    baseboard.remove()
+                plant = opt(model.getPlantLoopByName("Heat Pump Hot Water Loop"))
+                zones = ["Thermal Zone 1", "Thermal Zone 2"]
+                units = [
+                    _radiant(model, opt(model.getThermalZoneByName(zone)), kind,
+                             plant=plant)
+                    for zone, kind in zip(zones, ("constant", "variable"))]
+                delivered = [
+                    (classify.RADIANT_VARIABLE, units[0].nameString(), 10),
+                    (classify.RADIANT_VARIABLE, units[1].nameString(), 20),
+                    (classify.PLANT_HEAT_PUMP_VARIABLE, "Air-to-Water Heat Pump", 30),
+                    (classify.BOILER_VARIABLE, "Backup Boiler", 10),
+                ]
+                run, result = self.select(model, delivered, code)
+                self.assert_election(
+                    run, result, zones, {"NaturalGas": 7.5}, 22.5, code,
+                    target_zones=["Thermal Zone 1"])
+                for zone, gj in zip(zones, (10, 20)):
+                    entries = run.proposed_annual_data["zones"][zone]
+                    self.assertEqual(
+                        [("hp", "Electricity", gj * 0.75e9),
+                         ("aux", "NaturalGas", gj * 0.25e9)],
+                        [(e["role"], e["fuel"], e["j"]) for e in entries])
+                    inventory, = run.state["heating_election_inventory"]["zones"][zone]
+                    self.assertEqual(plant.nameString(), inventory["plant"])
+                self.assertEqual(3, len(run.sql_queries))
+                # A valid plant with no measured source heat has no split.
+                # Keep its terminals whole on their joined fuels; do not
+                # invent a heat-pump share or a common election scope.
+                unmeasured = [(v, n, gj if v == classify.RADIANT_VARIABLE else 0)
+                              for v, n, gj in delivered]
+                unsplit, fallback = self.select(model, unmeasured, code)
+                self.assertEqual({}, unsplit.proposed_annual_data["plant_members"])
+                for zone, gj in zip(zones, (10, 20)):
+                    entry, = unsplit.proposed_annual_data["zones"][zone]
+                    self.assertEqual("aux", entry["role"])
+                    self.assertEqual({"Electricity", "NaturalGas"},
+                                     set(entry["fuel"].split("+")))
+                    self.assertEqual(gj * 1e9, entry["j"])
+                self.assertEqual(
+                    ["gas", "gas"], [a.energy_type for a in fallback.assignments])
+                self.assertFalse(any("ELECTED" in e["action"]
+                                     for e in unsplit.audit.entries))
 
 
 class TestPurchasedEnergyStillGetsBlocks(unittest.TestCase):

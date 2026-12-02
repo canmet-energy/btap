@@ -49,7 +49,10 @@ The recipe holds values, not a building. The geometry is always the target's.
 So is anything the recipe doesn't carry:
 
 - **Constructions.** The envelope section adjusts an existing assembly to the
-  recipe's U-value. A surface with no construction is skipped.
+  recipe's U-value. A surface with no construction is skipped. A glazing
+  replacement also requires valid assembly SHGC from the recipe or target;
+  otherwise its entire construction, including U and VT, is left unchanged
+  and the target is named in `skipped`.
 - **Load schedules.** The recipe carries densities, not schedules. A load
   that lands with no schedule is named in `skipped`, because EnergyPlus will
   refuse it. Give the target a schedule set first, for example with the NECB
@@ -68,6 +71,17 @@ no name, and with `suggest_systems=True` it records ranked *candidates*. The
 reader refuses those groups unless you pass `accept_candidates=True`, and it
 audits every system built from a candidate as a guess.
 
+WSHP and VRF descriptions include `connected_source_plants`: physical
+connections from both WSHP coils, or from the VRF terminal's outdoor unit,
+with boiler fuel separate from compressor electricity. Connections carry
+recipe-wide identities and role associations, so shared and distinct loops
+remain distinguishable even when their plant equipment is identical.
+An absent field in an older recipe means **unrecorded**, not no plant.
+Known-none connections are explicit; incomplete or unread connections are
+reported as partial/unknown and cannot establish a complete plant match.
+Unsupported source configurations are disclosed rather than matched to a
+catalogue default.
+
 ## Limits
 
 - Boiler thermal efficiency is a harmonic mean weighted by authored nominal
@@ -78,8 +92,28 @@ audits every system built from a candidate as a guess.
   capacities are not harvested. Spread and weighting provenance travel with
   the value; nominal capacity shares do **not** establish annual dispatch
   equivalence or guarantee improved annual fuel use.
+- **SHGC is an assembly property, not pane solar transmittance.** The writer
+  reads it only from a single-layer SimpleGlazing construction with finite
+  `0 < SHGC < 1`. StandardGlazing does not supply it. Incomplete class coverage
+  omits class SHGC, with known/total counts and areas in `from.shgc_coverage`
+  and named field omissions in `unreadable`; U and VT remain separate.
+  A valid authored SHGC remains legitimate input. Invalid authored values
+  are rejected and warned; preserving valid target SHGC is reported as
+  preservation, not applying source SHGC. Rounded generic cache names are
+  not proof of that preservation: a candidate with different actual SHGC
+  is replaced by fresh, checked material/construction objects without changing
+  any cached/shared object. Failed staging or assignment leaves the target
+  unchanged and is named in `skipped`.
+  **Regenerate older generated recipes from their source models:** previously
+  fabricated numeric SHGC and partial-class means cannot be distinguished
+  retrospectively from legitimate authored numbers.
 - A rebuilt model is representative of its source for loads, envelope and
   equipment performance, and only approximately for HVAC.
+- Preserving source-loop identities in a description does not preserve them
+  in a build. The WSHP builder reuses `Heat Pump Loop` across accepted groups.
+  The reader checks actual connections after all accepted groups are built
+  and reports collapsed/split connections, changed plants, and unverified
+  topology in `skipped` and the audit.
 - Fan pressure rise isn't captured (#202).
 - Exhaust fans the source kept are orphaned when its HVAC is torn down
   (#201), so count Severe errors against the source before you trust a

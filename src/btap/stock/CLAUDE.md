@@ -91,8 +91,46 @@ nothing. Each now round-trips onto a DIFFERENT target in
   The reader applies a setpoint to the zones named in `zone_names`, or to
   every zone only when the source gave it to every zone (`all_zones`).
 - **Glazing optics travel with the U.** `fenestration_at_conductance`
-  preserves the TARGET's SHGC and VT unless given the recipe's; an optic the
-  recipe lacks keeps the target's and is listed in `skipped`.
+  receives the recipe's optics explicitly. Missing recipe SHGC may preserve
+  defensible target assembly SHGC, and that preservation is listed, not
+  reported as applying source SHGC. Missing VT retains the existing behavior.
+
+## Assembly SHGC is not pane solar transmittance (#335)
+
+Only a single-layer `SimpleGlazing` construction supplies defensible assembly
+SHGC here, and its value must be a finite number with `0 < SHGC < 1`.
+`StandardGlazing.solarTransmittanceatNormalIncidence()` is a pane's solar
+transmittance, NOT SHGC. We neither relabel it nor invent an assembly calculation.
+
+The SHGC census runs before parent and sub-surface U-readability exits. Its
+`from.shgc_coverage` records known/total surface counts and areas plus
+`complete`; `shgc_from_surfaces` retains the known contributor count. U and VT
+keep their separate reading and aggregation behavior. If any class member's
+assembly SHGC is unknown, the class omits `shgc` rather than extrapolating its
+known members. Named source-field omissions appear in `unreadable`.
+
+The reader passes valid authored SHGC, or defensible target SHGC, explicitly
+to the generic construction primitive. Invalid authored SHGC is REJECTED and
+warned, not treated as an absent field; any subsequent target fallback is
+reported as preservation. With neither available, the entire replacement
+(including U and VT) is unsupported: leave the target construction unchanged
+and name it in `skipped`. Applied counts include only successful assignments.
+Opaque doors and generic modeling construction behavior are unchanged.
+
+The generic primitive caches by rounded names. Before assignment, stock checks
+the candidate's actual assembly SHGC against the unrounded resolved value.
+A mismatch stages a fresh SimpleGlazing and Construction, never modifying,
+renaming or deleting generic cached resources. Its U is the recipe's, SHGC
+the resolved value, and VT the recipe's or the generic VT resolver's result
+from the ORIGINAL target construction, not the collided candidate. Supported
+material setters, actual properties, layers and final assignment are checked;
+a failed stage names the unchanged target in `skipped`. SimpleGlazing has no
+thickness field: the generic helper's inherited thickness attempt has no
+effect, and the fresh path preserves that effective setup.
+
+Older generated recipes may contain fabricated numeric SHGC or partial-class
+means. Those numbers are indistinguishable from legitimate authored input:
+regenerate the recipe from its source model rather than guessing retrospectively.
 
 ## A loop's NAME is not what built it (#240)
 
@@ -213,6 +251,22 @@ A row that OMITS a coil field is not silent when its BUILDER defaults it:
 mirrors five builders and a test re-reads their source so the mirror cannot
 drift. Heat-pump rows carry `heat_source` instead of a coil type, and
 `composite` rows delegate to `parts` — which is why the medium is a SET.
+
+**A compressor's electricity is not its source-loop boiler's fuel (#328).**
+`source_plants.py` reads actual WSHP heating AND cooling coil connections and
+VRF terminal → outdoor unit → source connections, never the classifier's
+aggregate `heat_pump_source_loops` (which includes hydronic plant heat pumps
+and can select only one WSHP coil). `connected_source_plants` retains
+recipe-wide loop identity, per-unit role associations and completeness in
+descriptions and grouping. Diagnostic names never influence scores.
+Absent legacy evidence is not known-none; partial/unknown or heterogeneous
+connections cannot establish a homogeneous plant match. The ground WSHP
+part builds no boiler, regardless of its inherited `boiler_fuel`.
+After ALL accepted groups are built, the reader checks actual associations:
+the builder reuses `Heat Pump Loop`, so grouping alone is not evidence that
+distinct source loops survived. Topology/plant substitutions and unknowns
+are listed in `skipped` and audited. These are stock-local facts; classifier,
+inventory and annual-election changes belong to #324.
 
 **One system per group is the standing limit.** `reader._build_hvac` builds
 exactly one, with `remove_existing=True`, and nothing builds the group's
