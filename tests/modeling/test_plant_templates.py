@@ -34,7 +34,7 @@ RAW = json.loads(catalog.SYSTEMS_PATH.read_text(encoding='utf-8'))
 #: plus the flag) rather than imported, so this stays stdlib.
 IDENTITY_KEYS = {
     'hot_water': {'needs_boiler', 'boiler_fuel', 'hw_source', 'hw_supply',
-                  'boiler_part_load_curve_class', 'hot_water_profile'},
+                  'boiler_part_load_curve_class', 'hot_water_profile', 'boiler_type'},
     'chilled_water': {'needs_chiller', 'chiller_type', 'chw_source', 'chilled_water_profile'},
 }
 FIELD_OF = {'hot_water': 'hw_plant', 'chilled_water': 'chw_plant'}
@@ -106,7 +106,7 @@ class TestPlantsJsonSchema(unittest.TestCase):
 
     def test_every_template_is_well_formed(self):
         templates = plants.plants()
-        self.assertEqual(16, len(templates))
+        self.assertEqual(17, len(templates))
         for plant_id, plant in templates.items():
             with self.subTest(plant=plant_id):
                 self.assertRegex(plant_id, r'^(hw|chw)-[a-z0-9]+(-[a-z0-9]+)*$')
@@ -197,8 +197,14 @@ class TestTheInventory(unittest.TestCase):
 
     def test_a_shipped_row_carries_no_reference(self):
         # Step 3 edits no row: references are the authoring form going forward.
+        # The condensing rows (#291) are the first authored after it, so they
+        # are the only rows that use it.
+        authored_with_references = {
+            'bb-hwbb-condgasboiler', 'vav-hw-hwbb-condgasboiler-scrollchiller',
+            'mau-fc4-gas-condgasboiler-scrollchiller'}
         for row in RAW['systems']:
-            self.assertFalse(set(row) & set(plants.REFERENCE_FIELDS), row['id'])
+            self.assertEqual(row['id'] in authored_with_references,
+                             bool(set(row) & set(plants.REFERENCE_FIELDS)), row['id'])
 
     def test_a_key_the_builder_ignores_is_not_identity(self):
         # A district plant reads no boiler fuel and no chiller kind
@@ -225,7 +231,7 @@ class TestTheLoaderShim(unittest.TestCase):
         before = {row['id']: catalog.resolve(row['id']) for row in catalog.rows()}
         document = {**RAW, 'systems': [as_references(r) for r in RAW['systems']]}
         referenced = sum(1 for r in document['systems'] if set(r) & set(plants.REFERENCE_FIELDS))
-        self.assertEqual(75, referenced, 'every non-composite row with a plant')
+        self.assertEqual(78, referenced, 'every non-composite row with a plant')
         exact = 0
         with catalogue(document):
             for row_id, expected in before.items():
@@ -243,7 +249,7 @@ class TestTheLoaderShim(unittest.TestCase):
                     self.assertLessEqual(extra, IDENTITY_KEYS['hot_water'] | IDENTITY_KEYS['chilled_water'])
         # 42 hot-water rows leave `boiler_fuel` to its NaturalGas default,
         # which the template states; every other row resolves identically.
-        self.assertEqual(124 - 42, exact)
+        self.assertEqual(127 - 42, exact)
 
     def test_a_reference_restated_at_its_own_value_is_accepted(self):
         row = {'id': 'x', 'hw_plant': 'hw-gas-boiler', 'needs_boiler': True,
@@ -389,7 +395,7 @@ class TestCompatibility(unittest.TestCase):
                 with self.subTest(row=row['id'], part=config['id']):
                     plants.check_requirements(config)
                     checked += 1
-        self.assertEqual(124 - 12 + 24, checked, '112 rows and 24 composite parts')
+        self.assertEqual(127 - 12 + 24, checked, '115 rows and 24 composite parts')
 
     def test_the_requirement_applies_only_where_it_was_measured(self):
         row = dict(catalog.resolve('mau-fc4-gas-awhp-gasbu-scrollchiller'))

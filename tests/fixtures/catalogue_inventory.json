@@ -973,6 +973,24 @@
    "legacy_name": "ddvav-gas-dx",
    "aliases": [],
    "d58_record_sha256": "4bc402d088f530d6d739492bdca6f77a8a44267430d3ab8f2fd99c577cc03a68"
+  },
+  {
+   "id": "bb-hwbb-condgasboiler",
+   "legacy_name": "bb-hwbb-condgasboiler",
+   "aliases": [],
+   "d58_record_sha256": "bd382e5b6ec7999ec2cd7d6234d5751957ad4bcf16e11710f1727902de55e750"
+  },
+  {
+   "id": "vav-hw-hwbb-condgasboiler-scrollchiller",
+   "legacy_name": "vav-hw-hwbb-condgasboiler-scrollchiller",
+   "aliases": [],
+   "d58_record_sha256": "75b64481e558199bc9ca07df6461ba89fc5d23a2dbc224f5bc5f07145512a852"
+  },
+  {
+   "id": "mau-fc4-gas-condgasboiler-scrollchiller",
+   "legacy_name": "mau-fc4-gas-condgasboiler-scrollchiller",
+   "aliases": [],
+   "d58_record_sha256": "20dc6b6572750e622c5a110f0bd909d965d9805c4b558525a2591f3f2e4cb77c"
   }
  ],
  "presets": [

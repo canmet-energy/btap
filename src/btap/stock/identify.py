@@ -555,6 +555,15 @@ def _score(row, group):
             against.append(f"boiler fuel {row['boiler_fuel']!r} against "
                            f'{sorted(judged)}')
 
+    # A condensing boiler is this row's defining equipment (D-120, #291), and
+    # the facts carry no boiler efficiency, so it is never established here.
+    # Larger than the +2.5 its explicit `boiler_fuel` earns, so its
+    # conventional twin outranks it on every group.
+    if row.get('boiler_type') == 'condensing':
+        score -= 3.0
+        against.append('this row builds condensing boilers; the group facts '
+                       'cannot establish one')
+
     # A district source is a different PLANT, not a different efficiency, so
     # proposing one for a building that fires its own boiler introduces an
     # energy stream the original has none of.

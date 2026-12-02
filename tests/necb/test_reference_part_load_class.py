@@ -253,6 +253,24 @@ class TestNothingElsePropagatesAClass(unittest.TestCase):
                          f"no selection but purchased heating may stamp a "
                          f"class: {found}")
 
+    def test_a_condensing_proposed_builds_a_conventional_reference(self):
+        # D-120: 8.4.4.9.(4) transfers the energy TYPE, so the catalogue's
+        # condensing plant (#291) moves no class, no type and no
+        # return-water curve into the reference.
+        reference, _ = build_reference(
+            proposed_with_hvac("bb-hwbb-condgasboiler"))
+
+        boilers = reference.getBoilerHotWaters()
+        self.assertTrue(boilers, "the gas reference must have a boiler to check")
+        for boiler in boilers:
+            with self.subTest(boiler=boiler.nameString()):
+                features = list(boiler.additionalProperties().featureNames())
+                self.assertNotIn(FEATURE, features)
+                self.assertNotIn("btap_boiler_type", features)
+                curve = boiler.normalizedBoilerEfficiencyCurve()
+                self.assertFalse(curve.is_initialized()
+                                 and curve.get().numVariables() == 2)
+
     def test_purchased_cooling_alone_stamps_the_chiller_and_not_the_boiler(self):
         # 8.4.4.6.(2) is the sibling sentence and the propagation PRECEDENT.
         # It names a chiller, not a boiler class — so a building whose

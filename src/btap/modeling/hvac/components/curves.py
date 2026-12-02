@@ -121,6 +121,8 @@ def build(model, name):
         curve = build_cubic(model, spec)
     elif curve_type == 'quadlinear':
         curve = build_quadlinear(model, spec)
+    elif curve_type == 'table_lookup':
+        curve = build_table_lookup(model, spec, name)
     else:
         raise ValueError(f"unknown curve type '{curve_type}' for '{name}'")
     curve.setName(name)
@@ -183,3 +185,32 @@ def build_cubic(model, spec):
     curve.setMinimumValueofx(spec['min_x'])
     curve.setMaximumValueofx(spec['max_x'])
     return curve
+
+
+def build_table_lookup(model, spec, name):
+    """A `Table:Lookup` over any number of independent variables, added in
+    the order the consuming object evaluates them. `output_values` lists the
+    outputs with the LAST variable varying fastest, as EnergyPlus reads them.
+    """
+    variables = spec['independent_variables']
+    expected = 1
+    for variable in variables:
+        expected *= len(variable['values'])
+    if len(spec['output_values']) != expected:
+        raise ValueError(f"'{name}' has {len(spec['output_values'])} output values, "
+                         f'not the {expected} its independent variables span')
+    table = openstudio.model.TableLookup(model)
+    for variable in variables:
+        independent = openstudio.model.TableIndependentVariable(model)
+        independent.setName(f"{name} {variable['name']}")
+        independent.setInterpolationMethod(variable['interpolation'])
+        independent.setExtrapolationMethod(variable['extrapolation'])
+        independent.setUnitType(variable['unit_type'])
+        independent.setValues([float(v) for v in variable['values']])
+        independent.setMinimumValue(float(min(variable['values'])))
+        independent.setMaximumValue(float(max(variable['values'])))
+        table.addIndependentVariable(independent)
+    table.setNormalizationMethod('None')
+    table.setOutputUnitType(spec['output_unit_type'])
+    table.setOutputValues([float(v) for v in spec['output_values']])
+    return table

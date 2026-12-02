@@ -44108,5 +44108,1093 @@
         "blocks": 1
       }
     ]
+  },
+  {
+    "id": "bb-hwbb-condgasboiler",
+    "family": "baseboards",
+    "catalog_groups": [
+      {
+        "zones": 1,
+        "family": "zonal_heating_only",
+        "heated": true,
+        "cooled": false,
+        "heat_fuels": [
+          "NaturalGas"
+        ],
+        "cool_fuels": [],
+        "hp": false,
+        "hp_sources": []
+      },
+      {
+        "zones": 1,
+        "family": "zonal_heating_only",
+        "heated": true,
+        "cooled": false,
+        "heat_fuels": [
+          "NaturalGas"
+        ],
+        "cool_fuels": [],
+        "hp": false,
+        "hp_sources": []
+      },
+      {
+        "zones": 1,
+        "family": "zonal_heating_only",
+        "heated": true,
+        "cooled": false,
+        "heat_fuels": [
+          "NaturalGas"
+        ],
+        "cool_fuels": [],
+        "hp": false,
+        "hp_sources": []
+      },
+      {
+        "zones": 1,
+        "family": "zonal_heating_only",
+        "heated": true,
+        "cooled": false,
+        "heat_fuels": [
+          "NaturalGas"
+        ],
+        "cool_fuels": [],
+        "hp": false,
+        "hp_sources": []
+      },
+      {
+        "zones": 1,
+        "family": "zonal_heating_only",
+        "heated": true,
+        "cooled": false,
+        "heat_fuels": [
+          "NaturalGas"
+        ],
+        "cool_fuels": [],
+        "hp": false,
+        "hp_sources": []
+      }
+    ],
+    "catalog_general_2storey": [
+      {
+        "system": 3,
+        "action": "build",
+        "energy_type": "gas",
+        "catalog": "psz-gas-hwbb-gasboiler",
+        "blocks": 1
+      },
+      {
+        "system": 3,
+        "action": "build",
+        "energy_type": "gas",
+        "catalog": "psz-gas-hwbb-gasboiler",
+        "blocks": 1
+      },
+      {
+        "system": 3,
+        "action": "build",
+        "energy_type": "gas",
+        "catalog": "psz-gas-hwbb-gasboiler",
+        "blocks": 1
+      },
+      {
+        "system": 3,
+        "action": "build",
+        "energy_type": "gas",
+        "catalog": "psz-gas-hwbb-gasboiler",
+        "blocks": 1
+      },
+      {
+        "system": 3,
+        "action": "build",
+        "energy_type": "gas",
+        "catalog": "psz-gas-hwbb-gasboiler",
+        "blocks": 1
+      }
+    ],
+    "catalog_general_3storey": [
+      {
+        "system": 6,
+        "action": "build",
+        "energy_type": "gas",
+        "catalog": "vav-hw-hwbb-gasboiler-scrollchiller",
+        "blocks": 1
+      },
+      {
+        "system": 6,
+        "action": "build",
+        "energy_type": "gas",
+        "catalog": "vav-hw-hwbb-gasboiler-scrollchiller",
+        "blocks": 1
+      },
+      {
+        "system": 6,
+        "action": "build",
+        "energy_type": "gas",
+        "catalog": "vav-hw-hwbb-gasboiler-scrollchiller",
+        "blocks": 1
+      },
+      {
+        "system": 6,
+        "action": "build",
+        "energy_type": "gas",
+        "catalog": "vav-hw-hwbb-gasboiler-scrollchiller",
+        "blocks": 1
+      },
+      {
+        "system": 6,
+        "action": "build",
+        "energy_type": "gas",
+        "catalog": "vav-hw-hwbb-gasboiler-scrollchiller",
+        "blocks": 1
+      }
+    ],
+    "catalog_residential": [
+      {
+        "system": 1,
+        "action": "build",
+        "energy_type": "gas",
+        "catalog": "mau-ptac-hw-hwbb-gasboiler",
+        "blocks": 1
+      },
+      {
+        "system": 1,
+        "action": "build",
+        "energy_type": "gas",
+        "catalog": "mau-ptac-hw-hwbb-gasboiler",
+        "blocks": 1
+      },
+      {
+        "system": 1,
+        "action": "build",
+        "energy_type": "gas",
+        "catalog": "mau-ptac-hw-hwbb-gasboiler",
+        "blocks": 1
+      },
+      {
+        "system": 1,
+        "action": "build",
+        "energy_type": "gas",
+        "catalog": "mau-ptac-hw-hwbb-gasboiler",
+        "blocks": 1
+      },
+      {
+        "system": 1,
+        "action": "build",
+        "energy_type": "gas",
+        "catalog": "mau-ptac-hw-hwbb-gasboiler",
+        "blocks": 1
+      }
+    ],
+    "catalog_data_processing": [
+      {
+        "system": 1,
+        "action": "build",
+        "energy_type": "gas",
+        "catalog": "mau-ptac-hw-hwbb-gasboiler",
+        "blocks": 1
+      },
+      {
+        "system": 1,
+        "action": "build",
+        "energy_type": "gas",
+        "catalog": "mau-ptac-hw-hwbb-gasboiler",
+        "blocks": 1
+      },
+      {
+        "system": 1,
+        "action": "build",
+        "energy_type": "gas",
+        "catalog": "mau-ptac-hw-hwbb-gasboiler",
+        "blocks": 1
+      },
+      {
+        "system": 1,
+        "action": "build",
+        "energy_type": "gas",
+        "catalog": "mau-ptac-hw-hwbb-gasboiler",
+        "blocks": 1
+      },
+      {
+        "system": 1,
+        "action": "build",
+        "energy_type": "gas",
+        "catalog": "mau-ptac-hw-hwbb-gasboiler",
+        "blocks": 1
+      }
+    ],
+    "scrubbed_groups": [
+      {
+        "zones": 1,
+        "family": "zonal_heating_only",
+        "heated": true,
+        "cooled": false,
+        "heat_fuels": [
+          "NaturalGas"
+        ],
+        "cool_fuels": [],
+        "hp": false,
+        "hp_sources": []
+      },
+      {
+        "zones": 1,
+        "family": "zonal_heating_only",
+        "heated": true,
+        "cooled": false,
+        "heat_fuels": [
+          "NaturalGas"
+        ],
+        "cool_fuels": [],
+        "hp": false,
+        "hp_sources": []
+      },
+      {
+        "zones": 1,
+        "family": "zonal_heating_only",
+        "heated": true,
+        "cooled": false,
+        "heat_fuels": [
+          "NaturalGas"
+        ],
+        "cool_fuels": [],
+        "hp": false,
+        "hp_sources": []
+      },
+      {
+        "zones": 1,
+        "family": "zonal_heating_only",
+        "heated": true,
+        "cooled": false,
+        "heat_fuels": [
+          "NaturalGas"
+        ],
+        "cool_fuels": [],
+        "hp": false,
+        "hp_sources": []
+      },
+      {
+        "zones": 1,
+        "family": "zonal_heating_only",
+        "heated": true,
+        "cooled": false,
+        "heat_fuels": [
+          "NaturalGas"
+        ],
+        "cool_fuels": [],
+        "hp": false,
+        "hp_sources": []
+      }
+    ],
+    "scrubbed_general_2storey": [
+      {
+        "system": 3,
+        "action": "build",
+        "energy_type": "gas",
+        "catalog": "psz-gas-hwbb-gasboiler",
+        "blocks": 1
+      },
+      {
+        "system": 3,
+        "action": "build",
+        "energy_type": "gas",
+        "catalog": "psz-gas-hwbb-gasboiler",
+        "blocks": 1
+      },
+      {
+        "system": 3,
+        "action": "build",
+        "energy_type": "gas",
+        "catalog": "psz-gas-hwbb-gasboiler",
+        "blocks": 1
+      },
+      {
+        "system": 3,
+        "action": "build",
+        "energy_type": "gas",
+        "catalog": "psz-gas-hwbb-gasboiler",
+        "blocks": 1
+      },
+      {
+        "system": 3,
+        "action": "build",
+        "energy_type": "gas",
+        "catalog": "psz-gas-hwbb-gasboiler",
+        "blocks": 1
+      }
+    ],
+    "scrubbed_general_3storey": [
+      {
+        "system": 6,
+        "action": "build",
+        "energy_type": "gas",
+        "catalog": "vav-hw-hwbb-gasboiler-scrollchiller",
+        "blocks": 1
+      },
+      {
+        "system": 6,
+        "action": "build",
+        "energy_type": "gas",
+        "catalog": "vav-hw-hwbb-gasboiler-scrollchiller",
+        "blocks": 1
+      },
+      {
+        "system": 6,
+        "action": "build",
+        "energy_type": "gas",
+        "catalog": "vav-hw-hwbb-gasboiler-scrollchiller",
+        "blocks": 1
+      },
+      {
+        "system": 6,
+        "action": "build",
+        "energy_type": "gas",
+        "catalog": "vav-hw-hwbb-gasboiler-scrollchiller",
+        "blocks": 1
+      },
+      {
+        "system": 6,
+        "action": "build",
+        "energy_type": "gas",
+        "catalog": "vav-hw-hwbb-gasboiler-scrollchiller",
+        "blocks": 1
+      }
+    ],
+    "scrubbed_residential": [
+      {
+        "system": 1,
+        "action": "build",
+        "energy_type": "gas",
+        "catalog": "mau-ptac-hw-hwbb-gasboiler",
+        "blocks": 1
+      },
+      {
+        "system": 1,
+        "action": "build",
+        "energy_type": "gas",
+        "catalog": "mau-ptac-hw-hwbb-gasboiler",
+        "blocks": 1
+      },
+      {
+        "system": 1,
+        "action": "build",
+        "energy_type": "gas",
+        "catalog": "mau-ptac-hw-hwbb-gasboiler",
+        "blocks": 1
+      },
+      {
+        "system": 1,
+        "action": "build",
+        "energy_type": "gas",
+        "catalog": "mau-ptac-hw-hwbb-gasboiler",
+        "blocks": 1
+      },
+      {
+        "system": 1,
+        "action": "build",
+        "energy_type": "gas",
+        "catalog": "mau-ptac-hw-hwbb-gasboiler",
+        "blocks": 1
+      }
+    ],
+    "scrubbed_data_processing": [
+      {
+        "system": 1,
+        "action": "build",
+        "energy_type": "gas",
+        "catalog": "mau-ptac-hw-hwbb-gasboiler",
+        "blocks": 1
+      },
+      {
+        "system": 1,
+        "action": "build",
+        "energy_type": "gas",
+        "catalog": "mau-ptac-hw-hwbb-gasboiler",
+        "blocks": 1
+      },
+      {
+        "system": 1,
+        "action": "build",
+        "energy_type": "gas",
+        "catalog": "mau-ptac-hw-hwbb-gasboiler",
+        "blocks": 1
+      },
+      {
+        "system": 1,
+        "action": "build",
+        "energy_type": "gas",
+        "catalog": "mau-ptac-hw-hwbb-gasboiler",
+        "blocks": 1
+      },
+      {
+        "system": 1,
+        "action": "build",
+        "energy_type": "gas",
+        "catalog": "mau-ptac-hw-hwbb-gasboiler",
+        "blocks": 1
+      }
+    ]
+  },
+  {
+    "id": "vav-hw-hwbb-condgasboiler-scrollchiller",
+    "family": "vav_reheat",
+    "catalog_groups": [
+      {
+        "zones": 5,
+        "family": "vav_reheat",
+        "heated": true,
+        "cooled": true,
+        "heat_fuels": [
+          "NaturalGas"
+        ],
+        "cool_fuels": [
+          "Electricity"
+        ],
+        "hp": false,
+        "hp_sources": []
+      }
+    ],
+    "catalog_general_2storey": [
+      {
+        "system": 3,
+        "action": "build",
+        "energy_type": "gas",
+        "catalog": "psz-gas-hwbb-gasboiler",
+        "blocks": 1
+      },
+      {
+        "system": 3,
+        "action": "build",
+        "energy_type": "gas",
+        "catalog": "psz-gas-hwbb-gasboiler",
+        "blocks": 1
+      },
+      {
+        "system": 3,
+        "action": "build",
+        "energy_type": "gas",
+        "catalog": "psz-gas-hwbb-gasboiler",
+        "blocks": 1
+      },
+      {
+        "system": 3,
+        "action": "build",
+        "energy_type": "gas",
+        "catalog": "psz-gas-hwbb-gasboiler",
+        "blocks": 1
+      },
+      {
+        "system": 3,
+        "action": "build",
+        "energy_type": "gas",
+        "catalog": "psz-gas-hwbb-gasboiler",
+        "blocks": 1
+      }
+    ],
+    "catalog_general_3storey": [
+      {
+        "system": 6,
+        "action": "build",
+        "energy_type": "gas",
+        "catalog": "vav-hw-hwbb-gasboiler-scrollchiller",
+        "blocks": 1
+      },
+      {
+        "system": 6,
+        "action": "build",
+        "energy_type": "gas",
+        "catalog": "vav-hw-hwbb-gasboiler-scrollchiller",
+        "blocks": 1
+      },
+      {
+        "system": 6,
+        "action": "build",
+        "energy_type": "gas",
+        "catalog": "vav-hw-hwbb-gasboiler-scrollchiller",
+        "blocks": 1
+      },
+      {
+        "system": 6,
+        "action": "build",
+        "energy_type": "gas",
+        "catalog": "vav-hw-hwbb-gasboiler-scrollchiller",
+        "blocks": 1
+      },
+      {
+        "system": 6,
+        "action": "build",
+        "energy_type": "gas",
+        "catalog": "vav-hw-hwbb-gasboiler-scrollchiller",
+        "blocks": 1
+      }
+    ],
+    "catalog_residential": [
+      {
+        "system": 1,
+        "action": "through_the_wall",
+        "energy_type": "gas",
+        "catalog": "mau-ptac-hw-hwbb-gasboiler",
+        "blocks": 1
+      },
+      {
+        "system": 1,
+        "action": "through_the_wall",
+        "energy_type": "gas",
+        "catalog": "mau-ptac-hw-hwbb-gasboiler",
+        "blocks": 1
+      },
+      {
+        "system": 1,
+        "action": "through_the_wall",
+        "energy_type": "gas",
+        "catalog": "mau-ptac-hw-hwbb-gasboiler",
+        "blocks": 1
+      },
+      {
+        "system": 1,
+        "action": "through_the_wall",
+        "energy_type": "gas",
+        "catalog": "mau-ptac-hw-hwbb-gasboiler",
+        "blocks": 1
+      },
+      {
+        "system": 1,
+        "action": "through_the_wall",
+        "energy_type": "gas",
+        "catalog": "mau-ptac-hw-hwbb-gasboiler",
+        "blocks": 1
+      }
+    ],
+    "catalog_data_processing": [
+      {
+        "system": 1,
+        "action": "build",
+        "energy_type": "gas",
+        "catalog": "mau-ptac-hw-hwbb-gasboiler",
+        "blocks": 1
+      },
+      {
+        "system": 1,
+        "action": "build",
+        "energy_type": "gas",
+        "catalog": "mau-ptac-hw-hwbb-gasboiler",
+        "blocks": 1
+      },
+      {
+        "system": 1,
+        "action": "build",
+        "energy_type": "gas",
+        "catalog": "mau-ptac-hw-hwbb-gasboiler",
+        "blocks": 1
+      },
+      {
+        "system": 1,
+        "action": "build",
+        "energy_type": "gas",
+        "catalog": "mau-ptac-hw-hwbb-gasboiler",
+        "blocks": 1
+      },
+      {
+        "system": 1,
+        "action": "build",
+        "energy_type": "gas",
+        "catalog": "mau-ptac-hw-hwbb-gasboiler",
+        "blocks": 1
+      }
+    ],
+    "scrubbed_groups": [
+      {
+        "zones": 5,
+        "family": "multizone_vav",
+        "heated": true,
+        "cooled": true,
+        "heat_fuels": [
+          "NaturalGas"
+        ],
+        "cool_fuels": [
+          "Electricity"
+        ],
+        "hp": false,
+        "hp_sources": []
+      }
+    ],
+    "scrubbed_general_2storey": [
+      {
+        "system": 3,
+        "action": "build",
+        "energy_type": "gas",
+        "catalog": "psz-gas-hwbb-gasboiler",
+        "blocks": 1
+      },
+      {
+        "system": 3,
+        "action": "build",
+        "energy_type": "gas",
+        "catalog": "psz-gas-hwbb-gasboiler",
+        "blocks": 1
+      },
+      {
+        "system": 3,
+        "action": "build",
+        "energy_type": "gas",
+        "catalog": "psz-gas-hwbb-gasboiler",
+        "blocks": 1
+      },
+      {
+        "system": 3,
+        "action": "build",
+        "energy_type": "gas",
+        "catalog": "psz-gas-hwbb-gasboiler",
+        "blocks": 1
+      },
+      {
+        "system": 3,
+        "action": "build",
+        "energy_type": "gas",
+        "catalog": "psz-gas-hwbb-gasboiler",
+        "blocks": 1
+      }
+    ],
+    "scrubbed_general_3storey": [
+      {
+        "system": 6,
+        "action": "build",
+        "energy_type": "gas",
+        "catalog": "vav-hw-hwbb-gasboiler-scrollchiller",
+        "blocks": 1
+      },
+      {
+        "system": 6,
+        "action": "build",
+        "energy_type": "gas",
+        "catalog": "vav-hw-hwbb-gasboiler-scrollchiller",
+        "blocks": 1
+      },
+      {
+        "system": 6,
+        "action": "build",
+        "energy_type": "gas",
+        "catalog": "vav-hw-hwbb-gasboiler-scrollchiller",
+        "blocks": 1
+      },
+      {
+        "system": 6,
+        "action": "build",
+        "energy_type": "gas",
+        "catalog": "vav-hw-hwbb-gasboiler-scrollchiller",
+        "blocks": 1
+      },
+      {
+        "system": 6,
+        "action": "build",
+        "energy_type": "gas",
+        "catalog": "vav-hw-hwbb-gasboiler-scrollchiller",
+        "blocks": 1
+      }
+    ],
+    "scrubbed_residential": [
+      {
+        "system": 1,
+        "action": "through_the_wall",
+        "energy_type": "gas",
+        "catalog": "mau-ptac-hw-hwbb-gasboiler",
+        "blocks": 1
+      },
+      {
+        "system": 1,
+        "action": "through_the_wall",
+        "energy_type": "gas",
+        "catalog": "mau-ptac-hw-hwbb-gasboiler",
+        "blocks": 1
+      },
+      {
+        "system": 1,
+        "action": "through_the_wall",
+        "energy_type": "gas",
+        "catalog": "mau-ptac-hw-hwbb-gasboiler",
+        "blocks": 1
+      },
+      {
+        "system": 1,
+        "action": "through_the_wall",
+        "energy_type": "gas",
+        "catalog": "mau-ptac-hw-hwbb-gasboiler",
+        "blocks": 1
+      },
+      {
+        "system": 1,
+        "action": "through_the_wall",
+        "energy_type": "gas",
+        "catalog": "mau-ptac-hw-hwbb-gasboiler",
+        "blocks": 1
+      }
+    ],
+    "scrubbed_data_processing": [
+      {
+        "system": 1,
+        "action": "build",
+        "energy_type": "gas",
+        "catalog": "mau-ptac-hw-hwbb-gasboiler",
+        "blocks": 1
+      },
+      {
+        "system": 1,
+        "action": "build",
+        "energy_type": "gas",
+        "catalog": "mau-ptac-hw-hwbb-gasboiler",
+        "blocks": 1
+      },
+      {
+        "system": 1,
+        "action": "build",
+        "energy_type": "gas",
+        "catalog": "mau-ptac-hw-hwbb-gasboiler",
+        "blocks": 1
+      },
+      {
+        "system": 1,
+        "action": "build",
+        "energy_type": "gas",
+        "catalog": "mau-ptac-hw-hwbb-gasboiler",
+        "blocks": 1
+      },
+      {
+        "system": 1,
+        "action": "build",
+        "energy_type": "gas",
+        "catalog": "mau-ptac-hw-hwbb-gasboiler",
+        "blocks": 1
+      }
+    ]
+  },
+  {
+    "id": "mau-fc4-gas-condgasboiler-scrollchiller",
+    "family": "fan_coils",
+    "catalog_groups": [
+      {
+        "zones": 5,
+        "family": "fan_coils",
+        "heated": true,
+        "cooled": true,
+        "heat_fuels": [
+          "NaturalGas"
+        ],
+        "cool_fuels": [
+          "Electricity"
+        ],
+        "hp": false,
+        "hp_sources": []
+      }
+    ],
+    "catalog_general_2storey": [
+      {
+        "system": 3,
+        "action": "build",
+        "energy_type": "gas",
+        "catalog": "psz-gas-hwbb-gasboiler",
+        "blocks": 1
+      },
+      {
+        "system": 3,
+        "action": "build",
+        "energy_type": "gas",
+        "catalog": "psz-gas-hwbb-gasboiler",
+        "blocks": 1
+      },
+      {
+        "system": 3,
+        "action": "build",
+        "energy_type": "gas",
+        "catalog": "psz-gas-hwbb-gasboiler",
+        "blocks": 1
+      },
+      {
+        "system": 3,
+        "action": "build",
+        "energy_type": "gas",
+        "catalog": "psz-gas-hwbb-gasboiler",
+        "blocks": 1
+      },
+      {
+        "system": 3,
+        "action": "build",
+        "energy_type": "gas",
+        "catalog": "psz-gas-hwbb-gasboiler",
+        "blocks": 1
+      }
+    ],
+    "catalog_general_3storey": [
+      {
+        "system": 6,
+        "action": "build",
+        "energy_type": "gas",
+        "catalog": "vav-hw-hwbb-gasboiler-scrollchiller",
+        "blocks": 1
+      },
+      {
+        "system": 6,
+        "action": "build",
+        "energy_type": "gas",
+        "catalog": "vav-hw-hwbb-gasboiler-scrollchiller",
+        "blocks": 1
+      },
+      {
+        "system": 6,
+        "action": "build",
+        "energy_type": "gas",
+        "catalog": "vav-hw-hwbb-gasboiler-scrollchiller",
+        "blocks": 1
+      },
+      {
+        "system": 6,
+        "action": "build",
+        "energy_type": "gas",
+        "catalog": "vav-hw-hwbb-gasboiler-scrollchiller",
+        "blocks": 1
+      },
+      {
+        "system": 6,
+        "action": "build",
+        "energy_type": "gas",
+        "catalog": "vav-hw-hwbb-gasboiler-scrollchiller",
+        "blocks": 1
+      }
+    ],
+    "catalog_residential": [
+      {
+        "system": null,
+        "action": "copy_proposed",
+        "energy_type": null,
+        "catalog": null,
+        "blocks": 1
+      },
+      {
+        "system": null,
+        "action": "copy_proposed",
+        "energy_type": null,
+        "catalog": null,
+        "blocks": 1
+      },
+      {
+        "system": null,
+        "action": "copy_proposed",
+        "energy_type": null,
+        "catalog": null,
+        "blocks": 1
+      },
+      {
+        "system": null,
+        "action": "copy_proposed",
+        "energy_type": null,
+        "catalog": null,
+        "blocks": 1
+      },
+      {
+        "system": null,
+        "action": "copy_proposed",
+        "energy_type": null,
+        "catalog": null,
+        "blocks": 1
+      }
+    ],
+    "catalog_data_processing": [
+      {
+        "system": 1,
+        "action": "build",
+        "energy_type": "gas",
+        "catalog": "mau-ptac-hw-hwbb-gasboiler",
+        "blocks": 1
+      },
+      {
+        "system": 1,
+        "action": "build",
+        "energy_type": "gas",
+        "catalog": "mau-ptac-hw-hwbb-gasboiler",
+        "blocks": 1
+      },
+      {
+        "system": 1,
+        "action": "build",
+        "energy_type": "gas",
+        "catalog": "mau-ptac-hw-hwbb-gasboiler",
+        "blocks": 1
+      },
+      {
+        "system": 1,
+        "action": "build",
+        "energy_type": "gas",
+        "catalog": "mau-ptac-hw-hwbb-gasboiler",
+        "blocks": 1
+      },
+      {
+        "system": 1,
+        "action": "build",
+        "energy_type": "gas",
+        "catalog": "mau-ptac-hw-hwbb-gasboiler",
+        "blocks": 1
+      }
+    ],
+    "scrubbed_groups": [
+      {
+        "zones": 5,
+        "family": "central_doas_or_cv",
+        "heated": true,
+        "cooled": true,
+        "heat_fuels": [
+          "NaturalGas"
+        ],
+        "cool_fuels": [
+          "Electricity"
+        ],
+        "hp": false,
+        "hp_sources": []
+      }
+    ],
+    "scrubbed_general_2storey": [
+      {
+        "system": 3,
+        "action": "build",
+        "energy_type": "gas",
+        "catalog": "psz-gas-hwbb-gasboiler",
+        "blocks": 1
+      },
+      {
+        "system": 3,
+        "action": "build",
+        "energy_type": "gas",
+        "catalog": "psz-gas-hwbb-gasboiler",
+        "blocks": 1
+      },
+      {
+        "system": 3,
+        "action": "build",
+        "energy_type": "gas",
+        "catalog": "psz-gas-hwbb-gasboiler",
+        "blocks": 1
+      },
+      {
+        "system": 3,
+        "action": "build",
+        "energy_type": "gas",
+        "catalog": "psz-gas-hwbb-gasboiler",
+        "blocks": 1
+      },
+      {
+        "system": 3,
+        "action": "build",
+        "energy_type": "gas",
+        "catalog": "psz-gas-hwbb-gasboiler",
+        "blocks": 1
+      }
+    ],
+    "scrubbed_general_3storey": [
+      {
+        "system": 6,
+        "action": "build",
+        "energy_type": "gas",
+        "catalog": "vav-hw-hwbb-gasboiler-scrollchiller",
+        "blocks": 1
+      },
+      {
+        "system": 6,
+        "action": "build",
+        "energy_type": "gas",
+        "catalog": "vav-hw-hwbb-gasboiler-scrollchiller",
+        "blocks": 1
+      },
+      {
+        "system": 6,
+        "action": "build",
+        "energy_type": "gas",
+        "catalog": "vav-hw-hwbb-gasboiler-scrollchiller",
+        "blocks": 1
+      },
+      {
+        "system": 6,
+        "action": "build",
+        "energy_type": "gas",
+        "catalog": "vav-hw-hwbb-gasboiler-scrollchiller",
+        "blocks": 1
+      },
+      {
+        "system": 6,
+        "action": "build",
+        "energy_type": "gas",
+        "catalog": "vav-hw-hwbb-gasboiler-scrollchiller",
+        "blocks": 1
+      }
+    ],
+    "scrubbed_residential": [
+      {
+        "system": null,
+        "action": "copy_proposed",
+        "energy_type": null,
+        "catalog": null,
+        "blocks": 1
+      },
+      {
+        "system": null,
+        "action": "copy_proposed",
+        "energy_type": null,
+        "catalog": null,
+        "blocks": 1
+      },
+      {
+        "system": null,
+        "action": "copy_proposed",
+        "energy_type": null,
+        "catalog": null,
+        "blocks": 1
+      },
+      {
+        "system": null,
+        "action": "copy_proposed",
+        "energy_type": null,
+        "catalog": null,
+        "blocks": 1
+      },
+      {
+        "system": null,
+        "action": "copy_proposed",
+        "energy_type": null,
+        "catalog": null,
+        "blocks": 1
+      }
+    ],
+    "scrubbed_data_processing": [
+      {
+        "system": 1,
+        "action": "build",
+        "energy_type": "gas",
+        "catalog": "mau-ptac-hw-hwbb-gasboiler",
+        "blocks": 1
+      },
+      {
+        "system": 1,
+        "action": "build",
+        "energy_type": "gas",
+        "catalog": "mau-ptac-hw-hwbb-gasboiler",
+        "blocks": 1
+      },
+      {
+        "system": 1,
+        "action": "build",
+        "energy_type": "gas",
+        "catalog": "mau-ptac-hw-hwbb-gasboiler",
+        "blocks": 1
+      },
+      {
+        "system": 1,
+        "action": "build",
+        "energy_type": "gas",
+        "catalog": "mau-ptac-hw-hwbb-gasboiler",
+        "blocks": 1
+      },
+      {
+        "system": 1,
+        "action": "build",
+        "energy_type": "gas",
+        "catalog": "mau-ptac-hw-hwbb-gasboiler",
+        "blocks": 1
+      }
+    ]
   }
 ]

@@ -19,8 +19,10 @@ ROWS = catalog.rows()
 
 # family => every key any row of that family may carry (frozen from the data)
 FAMILY_KEYS = {
-    'baseboards': ['baseboard_type', 'boiler_fuel', 'comment', 'family', 'hw_source', 'hw_supply', 'id', 'legacy_name',
-                   'aliases', 'needs_boiler', 'origin'],
+    # 'boiler_type' / 'hot_water_profile' since #291: the condensing rows
+    # (plants.json hw-gas-boiler-condensing, D-120).
+    'baseboards': ['baseboard_type', 'boiler_fuel', 'boiler_type', 'comment', 'family', 'hot_water_profile',
+                   'hw_source', 'hw_supply', 'id', 'legacy_name', 'aliases', 'needs_boiler', 'origin'],
     'chilled_beams': ['baseboard_type', 'beam_design_inlet_water_temperature',
                       'beam_design_outlet_water_temperature', 'beam_type',
                       'chilled_water_profile', 'chiller_type', 'chw_source',
@@ -47,7 +49,8 @@ FAMILY_KEYS = {
                         'needs_boiler', 'origin', 'plant_type', 'sizing',
                         'supp_htg_fuel', 'sys_abbr'],
     'evap_cooler': ['family', 'id', 'legacy_name', 'aliases', 'needs_boiler', 'origin'],
-    'fan_coils': ['boiler_fuel', 'chiller_type', 'comment', 'family', 'fan_coil_type', 'hw_controls', 'hw_source',
+    'fan_coils': ['boiler_fuel', 'boiler_type', 'chiller_type', 'comment', 'family', 'fan_coil_type',
+                  'hot_water_profile', 'hw_controls', 'hw_source',
                   'mau_cooling_type', 'mau_heating_coil_type', 'id', 'legacy_name', 'aliases', 'needs_boiler',
                   'needs_chiller', 'origin', 'sizing', 'sys_abbr'],
     # 'all_outdoor_air' since #259: the unit RUNS on 100% outdoor air.
@@ -64,7 +67,8 @@ FAMILY_KEYS = {
             'supp_htg_fuel', 'sys_abbr'],
     'unit_heaters': ['boiler_fuel', 'comment', 'family', 'heating_type', 'hw_source', 'hw_supply', 'id', 'legacy_name',
                      'aliases', 'needs_boiler', 'origin'],
-    'vav_reheat': ['baseboard_type', 'boiler_fuel', 'chiller_type', 'comment', 'hw_source', 'hw_supply',
+    'vav_reheat': ['baseboard_type', 'boiler_fuel', 'boiler_type', 'chiller_type', 'comment',
+                   'hot_water_profile', 'hw_source', 'hw_supply',
                    'cooling_type', 'erv_bypass_control_type',
                    'erv_defrost_time_fraction_increase_rate',
                    'erv_economizer_lockout', 'erv_frost_control_type',

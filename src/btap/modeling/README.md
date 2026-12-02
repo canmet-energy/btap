@@ -6,7 +6,7 @@ simulates. Four engines: the footprint wizards and the bar engine (verbatim
 ports from openstudio-standards), a 3D viewer (ported from
 canmet-energy/campus) and a per-storey 2D floor-plan renderer — plus, since
 the by-nature refactor (D-77), the **HVAC authoring machinery**: the
-124-system topology catalog, `build_system` / `replace_system`, the system
+127-system topology catalog, `build_system` / `replace_system`, the system
 builders, coil/curve/schedule components, `classify.characterize`,
 teardown, and the envelope authoring pieces (constructions, the
 exposed-surface census).
@@ -16,7 +16,7 @@ exposed-surface census).
 ```
 btap/modeling/
   geometry/   wizards, bar engine, footprints, plans, 3D render
-  hvac/       124-system catalog + builders (systems/, components/, data/)
+  hvac/       127-system catalog + builders (systems/, components/, data/)
   envelope/   constructions + surface census
 ```
 
@@ -63,7 +63,7 @@ source, filter, aggregates and method are in
 
 ## Finding a system
 
-The HVAC catalogue's 124 systems are organised the way a mechanical engineer
+The HVAC catalogue's 127 systems are organised the way a mechanical engineer
 browses them: **category, then system type, then variants**. Variants within a
 type differ by *facets*: what the air handler heats and cools with, the zone
 terminals, the hot- and chilled-water plant, outdoor air, heat recovery, and
@@ -228,6 +228,25 @@ pairing the builder rejects. For example, four-pipe fan coils on a 60 C
 heat-pump loop need `config={"hw_controls": {"loop_reset_c": [60, 55]}}`. The
 catalogue page (`catalog_html`) lists the plants each row accepts and writes
 the matching `build_system` line.
+
+### Condensing gas boilers
+
+`hw-gas-boiler-condensing` is two condensing natural-gas boilers on a
+low-temperature loop that leaves at 60 C and returns at 40 C (D-120). Each
+boiler is rated at 94 % thermal efficiency, the ENERGY STAR minimum. Its
+efficiency depends on both part load and return-water temperature, taken from
+NECB 2025 Table 8.4.6.2's Condensing row, so cooler return water burns less gas.
+Three catalogue rows use it:
+
+- `bb-hwbb-condgasboiler`
+- `vav-hw-hwbb-condgasboiler-scrollchiller`
+- `mau-fc4-gas-condgasboiler-scrollchiller`
+
+Other rows that build a hot-water plant can take it with `hw_plant=`.
+
+A condensing proposed boiler does not change the NECB reference. 8.4.4.9.(4)
+(2025: 8.4.5.9.(4)) carries over the heating energy TYPE, not the kind of
+equipment, so the reference keeps its non-condensing boilers.
 
 ### Ground-source heat pumps and sizing the borefield
 

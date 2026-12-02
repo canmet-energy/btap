@@ -4,7 +4,7 @@
     "family": "necb",
     "id": "necb2025"
   },
-  "generated": "2026-10-25",
+  "generated": "2026-12-02",
   "provisions": {
     "1.1.1.1": {
       "children_complete": true,
@@ -4635,6 +4635,51 @@
       ],
       "kind": "clause",
       "parent": "8.4.3.6.(1)",
+      "status": "present",
+      "title": null
+    },
+    "8.4.3.8": {
+      "children_complete": true,
+      "citation": "8.4.3.8",
+      "division": "B",
+      "evidence": [
+        {
+          "record": "articles.8.4.3.8",
+          "source": "section-8.4"
+        }
+      ],
+      "kind": "article",
+      "parent": null,
+      "status": "present",
+      "title": "Part-Load Performance Curves"
+    },
+    "8.4.3.8.(1)": {
+      "children_complete": true,
+      "citation": "8.4.3.8.(1)",
+      "division": "B",
+      "evidence": [
+        {
+          "record": "articles.8.4.3.8",
+          "source": "section-8.4"
+        }
+      ],
+      "kind": "sentence",
+      "parent": "8.4.3.8",
+      "status": "present",
+      "title": null
+    },
+    "8.4.3.8.(2)": {
+      "children_complete": true,
+      "citation": "8.4.3.8.(2)",
+      "division": "B",
+      "evidence": [
+        {
+          "record": "articles.8.4.3.8",
+          "source": "section-8.4"
+        }
+      ],
+      "kind": "sentence",
+      "parent": "8.4.3.8",
       "status": "present",
       "title": null
     },
@@ -9610,7 +9655,7 @@
     "mcp": {
       "kind": "authorized-mcp-payload",
       "path": "provenance/provisions.result.json",
-      "retrieved": "2026-10-25",
+      "retrieved": "2026-12-02",
       "sha256": "ca3894f733926276580e2ce8149fd538d3ec7d0a927f61199301f77e284f9f6d"
     },
     "section-8.4": {

@@ -3072,6 +3072,265 @@
      "reasoning": "The proposed CRAH has no heating system, so 8.4.x.1.(5) makes the reference blocks unheated: every built reference system carries heating: 'none' and needs_boiler False (no heating coil, reheat, baseboard or boiler). With no heating there is no heating energy type for 8.4.x.9.(4) to make identical, so none is elected (energy_type null) and the electric catalogue variant, which carries no plant, is built. This replaces the tool's former 'electric assumed' warning (D-115)."
     }
    ]
+  },
+  "553d442e9d86": {
+   "id": "PP-42",
+   "label": "Table -A by space type; gas; residential copy_proposed; AHJ-1; per-zone units",
+   "parts": [
+    {
+     "aspect": "reference system type",
+     "basis": "code",
+     "quotes": [
+      "sel",
+      "general",
+      "res_copy"
+     ],
+     "rulings": [
+      "D-58",
+      "D-101"
+     ],
+     "reasoning": "Table -A General Area gives System 3 at 2 storeys and System 6 at 3. Residential: heated and cooled with fan coils or packaged terminal units, which Table -A names, so the reference is identical to the proposed; nothing is selected or rebuilt for those blocks."
+    },
+    {
+     "aspect": "Data Processing: System 1",
+     "basis": "tool",
+     "quotes": [
+      "dp"
+     ],
+     "rulings": [
+      "D-58"
+     ],
+     "reasoning": "The Code decides by the proposed cooling capacity (> 20 kW: System 2). At selection time the model is NOT YET SIZED, so the tool assumes the smaller-system branch (System 1) and WARNS, as the D-58 golden records. A sized proposed above 20 kW would select System 2, which Table 8.4.x.13 does not redirect."
+    },
+    {
+     "aspect": "heating energy type",
+     "basis": "tool",
+     "quotes": [
+      "et",
+      "me"
+     ],
+     "ahj": [
+      "AHJ-1"
+     ],
+     "reasoning": "The proposed heating uses gas AND electricity. 8.4.x.9.(4) yields to (5) for more than one energy type; the tool elects ONE type, preferring the fossil one (gas). That is the tool's single-fuel substitution, registered as AHJ-1."
+    },
+    {
+     "aspect": "multi-energy capacity allocation",
+     "basis": "tool",
+     "quotes": [
+      "me"
+     ],
+     "ahj": [
+      "AHJ-1"
+     ],
+     "reasoning": "8.4.x.9.(5) requires the reference heating capacities to follow the proposed allocation per energy type. The tool does not; AHJ-1 (alternative-solution) declares that non-conforming substitution and makes the run CONDITIONAL. Disclosed, not conforming."
+    },
+    {
+     "aspect": "chiller kind and condenser",
+     "basis": "code",
+     "quotes": [
+      "sel",
+      "chiller_types"
+     ],
+     "reasoning": "Selection reads no chiller kind: Table -A selects by space type, so every chilled-water substitution inside this class yields the same record. 8.4.x.10.(6)(f) makes the reference chiller TYPES identical to the proposed's at build time, which this selection record does not cover."
+    },
+    {
+     "aspect": "condensing hot-water plant",
+     "basis": "code",
+     "quotes": [
+      "et"
+     ],
+     "rulings": [
+      "D-120"
+     ],
+     "reasoning": "The pair's boilers are condensing gas boilers (hw-gas-boiler-condensing). Selection reads the proposed heating ENERGY TYPE (8.4.x.9.(4)), not the boiler kind, so this pair selects exactly as the shipped row ptac-hwbb-gasboiler does on its own conventional gas plant: its assignments equal that row's D-58 golden, and it is PP-06 with the per-zone units' five warnings. The reference boilers are built and rated by the reference rules, never condensing (D-120)."
+    }
+   ]
+  },
+  "00c73ce3a4d9": {
+   "id": "PP-43",
+   "label": "Table -A by space type; gas; residential copy_proposed; per-zone units",
+   "parts": [
+    {
+     "aspect": "reference system type",
+     "basis": "code",
+     "quotes": [
+      "sel",
+      "general",
+      "res_copy"
+     ],
+     "rulings": [
+      "D-58",
+      "D-101"
+     ],
+     "reasoning": "Table -A General Area gives System 3 at 2 storeys and System 6 at 3. Residential: heated and cooled with fan coils or packaged terminal units, which Table -A names, so the reference is identical to the proposed; nothing is selected or rebuilt for those blocks."
+    },
+    {
+     "aspect": "Data Processing: System 1",
+     "basis": "tool",
+     "quotes": [
+      "dp"
+     ],
+     "rulings": [
+      "D-58"
+     ],
+     "reasoning": "The Code decides by the proposed cooling capacity (> 20 kW: System 2). At selection time the model is NOT YET SIZED, so the tool assumes the smaller-system branch (System 1) and WARNS, as the D-58 golden records. A sized proposed above 20 kW would select System 2, which Table 8.4.x.13 does not redirect."
+    },
+    {
+     "aspect": "heating energy type",
+     "basis": "code",
+     "quotes": [
+      "heat1",
+      "et"
+     ],
+     "reasoning": "The proposed heating uses natural gas only, so 8.4.x.9.(4) gives the gas variant."
+    },
+    {
+     "aspect": "chiller kind and condenser",
+     "basis": "code",
+     "quotes": [
+      "sel",
+      "chiller_types"
+     ],
+     "reasoning": "Selection reads no chiller kind: Table -A selects by space type, so every chilled-water substitution inside this class yields the same record. 8.4.x.10.(6)(f) makes the reference chiller TYPES identical to the proposed's at build time, which this selection record does not cover."
+    },
+    {
+     "aspect": "condensing hot-water plant",
+     "basis": "code",
+     "quotes": [
+      "et"
+     ],
+     "rulings": [
+      "D-120"
+     ],
+     "reasoning": "The pair's boilers are condensing gas boilers (hw-gas-boiler-condensing). Selection reads the proposed heating ENERGY TYPE (8.4.x.9.(4)), not the boiler kind, so this pair selects exactly as the shipped rows psz-hw-gasboiler-perzone and ptac-hwptac-gasboiler does on its own conventional gas plant: its assignments equal that row's D-58 golden, and it is PP-05 with the per-zone units' five warnings. The reference boilers are built and rated by the reference rules, never condensing (D-120)."
+    }
+   ]
+  },
+  "586d7c0c8e0e": {
+   "id": "PP-44",
+   "label": "Table -A by space type; gas; heated only; residential build S1",
+   "parts": [
+    {
+     "aspect": "reference system type",
+     "basis": "code",
+     "quotes": [
+      "sel",
+      "general",
+      "res_heat_only"
+     ],
+     "rulings": [
+      "D-58",
+      "D-101"
+     ],
+     "reasoning": "Table -A General Area gives System 3 at 2 storeys and System 6 at 3. Residential: the proposed blocks are heated only, which Table -A sends to System 1. One assignment per thermal block (D-101)."
+    },
+    {
+     "aspect": "Data Processing: System 1",
+     "basis": "code",
+     "quotes": [
+      "dp"
+     ],
+     "rulings": [
+      "D-58"
+     ],
+     "reasoning": "The proposed blocks are heated and NOT cooled, so the proposed cooling capacity is zero and Table -A's > 20 kW branch cannot apply: System 1 by the Code, and no warning is written."
+    },
+    {
+     "aspect": "heating energy type",
+     "basis": "code",
+     "quotes": [
+      "heat1",
+      "et"
+     ],
+     "reasoning": "The pair's hot water comes from the condensing gas plant alone (on a heat-pump row it REPLACES the heat-pump plant, so no heat pump remains and 8.4.x.7.(4) does not apply), and nothing else in the blocks heats, so the proposed heating uses natural gas only and 8.4.x.9.(4) gives the gas variant."
+    },
+    {
+     "aspect": "cooling presence",
+     "basis": "code",
+     "quotes": [
+      "presence"
+     ],
+     "rulings": [
+      "D-115"
+     ],
+     "reasoning": "The proposed blocks are heated and NOT cooled, so 8.4.x.1.(5) makes the reference blocks uncooled too: every built reference system carries cooling: 'none' and needs_chiller False (no cooling coil, no chiller)."
+    },
+    {
+     "aspect": "condensing hot-water plant",
+     "basis": "code",
+     "quotes": [
+      "et"
+     ],
+     "rulings": [
+      "D-120"
+     ],
+     "reasoning": "The pair's boilers are condensing gas boilers (hw-gas-boiler-condensing). Selection reads the proposed heating ENERGY TYPE (8.4.x.9.(4)), not the boiler kind, so this pair selects exactly as the shipped row uh-hw-gasboiler does on its own conventional gas plant: its assignments equal that row's D-58 golden. The reference boilers are built and rated by the reference rules, never condensing (D-120)."
+    }
+   ]
+  },
+  "aff19674d93b": {
+   "id": "PP-45",
+   "label": "Table -A by space type; gas; heated only; residential build S1; shared air handler (D-101 threshold basis)",
+   "parts": [
+    {
+     "aspect": "reference system type",
+     "basis": "code",
+     "quotes": [
+      "sel",
+      "general",
+      "res_heat_only"
+     ],
+     "rulings": [
+      "D-58",
+      "D-101"
+     ],
+     "reasoning": "Table -A General Area gives System 3 at 2 storeys and System 6 at 3. Residential: the proposed blocks are heated only, which Table -A sends to System 1. One assignment per thermal block (D-101)."
+    },
+    {
+     "aspect": "Data Processing: System 1",
+     "basis": "code",
+     "quotes": [
+      "dp"
+     ],
+     "rulings": [
+      "D-58",
+      "D-101"
+     ],
+     "reasoning": "The proposed blocks are heated and NOT cooled, so the cooling capacity is zero whether 'the proposed building or space' means the block or the shared system serving it, and Table -A's > 20 kW branch cannot apply: System 1 by the Code. The D-101 warning records that the threshold was measured over the whole serving system (one air handler serves all five blocks); at zero capacity that reading cannot change the selection."
+    },
+    {
+     "aspect": "heating energy type",
+     "basis": "code",
+     "quotes": [
+      "heat1",
+      "et"
+     ],
+     "reasoning": "The pair's hot water comes from the condensing gas plant alone (on a heat-pump row it REPLACES the heat-pump plant, so no heat pump remains and 8.4.x.7.(4) does not apply), and nothing else in the blocks heats, so the proposed heating uses natural gas only and 8.4.x.9.(4) gives the gas variant."
+    },
+    {
+     "aspect": "cooling presence",
+     "basis": "code",
+     "quotes": [
+      "presence"
+     ],
+     "rulings": [
+      "D-115"
+     ],
+     "reasoning": "The proposed blocks are heated and NOT cooled, so 8.4.x.1.(5) makes the reference blocks uncooled too: every built reference system carries cooling: 'none' and needs_chiller False (no cooling coil, no chiller)."
+    },
+    {
+     "aspect": "condensing hot-water plant",
+     "basis": "code",
+     "quotes": [
+      "et"
+     ],
+     "rulings": [
+      "D-120"
+     ],
+     "reasoning": "The pair's boilers are condensing gas boilers (hw-gas-boiler-condensing). Selection reads the proposed heating ENERGY TYPE (8.4.x.9.(4)), not the boiler kind, so this pair selects exactly as the shipped rows hv-hw-gasboiler-shared, hv-hw-100oa-gasboiler-shared and cvrh-hw-gasboiler does on its own conventional gas plant: its assignments equal that row's D-58 golden. The reference boilers are built and rated by the reference rules, never condensing (D-120)."
+    }
+   ]
   }
  },
  "withheld": {},

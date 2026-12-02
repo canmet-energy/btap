@@ -4825,6 +4825,64 @@
           ]
         }
       ]
+    },
+    {
+      "id": "D-120",
+      "title": "Condensing gas-boiler plant template: a boiler_type identity key, ENERGY STAR efficiency and the NECB 2025 condensing part-load shape on a 60 C / 40 C loop",
+      "kind": "runtime_unwired",
+      "editions": [
+        "necb2020",
+        "necb2025"
+      ],
+      "summary": "Decided for #291, 2026-12-01. The catalogue gains the plant template hw-gas-boiler-condensing and three rows that use it. A new hot-water identity key, boiler_type (null for today's boiler; 'condensing'), selects it; it is refused on district and heat-pump plants and on any fuel but natural gas, and the D-89 reference channel boiler_part_load_curve_class is not reused. Both boilers of the plant are rated at 0.94, the ENERGY STAR Commercial Packaged Boilers v1.0 minimum thermal efficiency, evaluate their efficiency on the entering (return) water temperature, and carry a two-variable Table:Lookup PLF(PLR, T_return) = PLR / FHeatPLC derived from NECB 2025 Table 8.4.6.2's Condensing row over PLR 0.2-1.0 (the ENERGY STAR 5:1 turndown) and 80-180 F. The loop is 60 C supply with a 20 K design difference, so the design return is 40 C. That representation is the proposed's equipment under 8.4.3.8.(1); it moves no reference, because reference selection and 8.4.x.9.(4) transfer the heating energy type, not the boiler kind, and the efficiency pass replaces the curve and efficiency of any boiler the reference retains. The HVAC fingerprint tells the plant from a conventional gas boiler by its curve's dependence on return temperature, so no look-alike is declared.",
+      "requirements": [
+        {
+          "id": "condensing_proposal_moves_no_reference",
+          "label": "Reference heating for a proposed condensing gas boiler",
+          "decided": "The reference heating system takes the proposed's energy type, not its boiler kind, so a condensing gas plant selects exactly the reference its conventional gas sibling selects.",
+          "sources": [
+            {
+              "code": "necb",
+              "edition": "2020",
+              "role": "governing",
+              "references": [
+                "8.4.4.9.(4)"
+              ]
+            },
+            {
+              "code": "necb",
+              "edition": "2025",
+              "role": "governing",
+              "references": [
+                "8.4.5.9.(4)"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "proposed_condensing_boiler_part_load",
+          "label": "Part-load performance of a proposed condensing gas boiler",
+          "decided": "A proposed condensing boiler's efficiency follows both part-load ratio and return-water temperature, as the specified equipment does; the shape is NECB 2025 Table 8.4.6.2's Condensing row, the Code's own model of that equipment, used for every edition because modelling is edition-agnostic.",
+          "sources": [
+            {
+              "code": "necb",
+              "edition": "2020",
+              "role": "governing",
+              "references": [
+                "8.4.3.8.(1)"
+              ]
+            },
+            {
+              "code": "necb",
+              "edition": "2025",
+              "role": "governing",
+              "references": [
+                "8.4.3.8.(1)"
+              ]
+            }
+          ]
+        }
+      ]
     }
   ]
 }

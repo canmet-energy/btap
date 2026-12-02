@@ -616,6 +616,18 @@
   "ddvav-gas-dx": {
    "hot_water": null,
    "chilled_water": null
+  },
+  "bb-hwbb-condgasboiler": {
+   "hot_water": "hw-gas-boiler-condensing",
+   "chilled_water": null
+  },
+  "vav-hw-hwbb-condgasboiler-scrollchiller": {
+   "hot_water": "hw-gas-boiler-condensing",
+   "chilled_water": "chw-scroll-water-cooled"
+  },
+  "mau-fc4-gas-condgasboiler-scrollchiller": {
+   "hot_water": "hw-gas-boiler-condensing",
+   "chilled_water": "chw-scroll-water-cooled"
   }
  }
 }

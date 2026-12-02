@@ -140,6 +140,8 @@ OPTION_VALUES = MappingProxyType({
     # A label the codes layer stamps on the boilers and later matches; the
     # modeling layer is code-neutral, so it names no classes of its own.
     'boiler_part_load_curve_class': Either(Text(), OneOf(None)),
+    # D-120: a boiler plant's kind; None is the conventional plant.
+    'boiler_type': Either(OneOf(*plant_loops.BOILER_TYPES), OneOf(None)),
     'chiller_type': OneOf('Scroll', 'Centrifugal', 'Rotary Screw', 'Reciprocating'),
     'chw_source': OneOf(*sorted(plant_loops.CHILLED_WATER_SOURCES)),
     'chilled_water_profile': Mapping(),

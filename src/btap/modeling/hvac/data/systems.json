@@ -2110,6 +2110,47 @@
       "heating_type": "Gas",
       "cooling_type": "dx",
       "comment": "Added 2026-11-28 (#259) after the HVAC taxonomy. Dual-duct VAV with a gas-fired hot deck and a two-speed DX cold deck, upstream mixed outdoor air and one dual-duct terminal per zone."
+    },
+    {
+      "id": "bb-hwbb-condgasboiler",
+      "legacy_name": "bb-hwbb-condgasboiler",
+      "aliases": [],
+      "family": "baseboards",
+      "baseboard_type": "Hot Water",
+      "hw_plant": "hw-gas-boiler-condensing",
+      "origin": "generic",
+      "comment": "Condensing gas boiler plant (plants.json hw-gas-boiler-condensing, D-120): both boilers at the ENERGY STAR minimum thermal efficiency on a 2-D efficiency table of part-load ratio and return water temperature (NECB 2025 Table 8.4.6.2, Condensing), on a low-temperature 60/40 C loop the terminals autosize for. No terminal requirement: annual, five-zone fixture, Toronto CWEC 2020, against the conventional sibling bb-hwbb-gasboiler on its own 82 C reset loop: 56.5 occupied unmet heating hours there, 53.0 here; natural gas -8.4%; seasonal boiler efficiency 0.80 -> 0.880, the mean return water while firing 56.8 C on the constant 60 C loop (#291, D-120)."
+    },
+    {
+      "id": "vav-hw-hwbb-condgasboiler-scrollchiller",
+      "legacy_name": "vav-hw-hwbb-condgasboiler-scrollchiller",
+      "aliases": [],
+      "family": "vav_reheat",
+      "sys_abbr": "sys_6",
+      "sizing": "necb_vav",
+      "heating_coil_type": "Hot Water",
+      "baseboard_type": "Hot Water",
+      "chiller_type": "Scroll",
+      "hw_plant": "hw-gas-boiler-condensing",
+      "needs_chiller": true,
+      "origin": "generic",
+      "comment": "Condensing gas boiler plant (plants.json hw-gas-boiler-condensing, D-120): both boilers at the ENERGY STAR minimum thermal efficiency on a 2-D efficiency table of part-load ratio and return water temperature (NECB 2025 Table 8.4.6.2, Condensing), on a low-temperature 60/40 C loop the terminals autosize for. No terminal requirement: annual, five-zone fixture, Toronto CWEC 2020, against the conventional sibling vav-hw-hwbb-gasboiler-scrollchiller on its own 82 C reset loop: 70.0 occupied unmet heating hours there, 68.75 here; natural gas -7.9%; seasonal boiler efficiency 0.80 -> 0.875, the mean return water while firing 58.0 C on the constant 60 C loop (#291, D-120)."
+    },
+    {
+      "id": "mau-fc4-gas-condgasboiler-scrollchiller",
+      "legacy_name": "mau-fc4-gas-condgasboiler-scrollchiller",
+      "aliases": [],
+      "family": "fan_coils",
+      "sys_abbr": "sys_2",
+      "sizing": "necb_mau",
+      "fan_coil_type": "FPFC",
+      "mau_cooling_type": "DX",
+      "mau_heating_coil_type": "Gas",
+      "chiller_type": "Scroll",
+      "hw_plant": "hw-gas-boiler-condensing",
+      "needs_chiller": true,
+      "origin": "generic",
+      "comment": "Condensing gas boiler plant (plants.json hw-gas-boiler-condensing, D-120): both boilers at the ENERGY STAR minimum thermal efficiency on a 2-D efficiency table of part-load ratio and return water temperature (NECB 2025 Table 8.4.6.2, Condensing), on a low-temperature 60/40 C loop the terminals autosize for. No terminal requirement: annual, five-zone fixture, Toronto CWEC 2020, against the conventional sibling mau-fc4-gas-gasboiler-scrollchiller on its own 82 C reset loop: 150.0 occupied unmet heating hours there, 77.0 here; natural gas -9.1%; seasonal boiler efficiency 0.80 -> 0.885, the mean return water while firing 54.7 C on the constant 60 C loop (#291, D-120)."
     }
   ]
 }

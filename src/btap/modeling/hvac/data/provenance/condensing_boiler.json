@@ -1,0 +1,42 @@
+{
+  "comment": "D-120 (#291) provenance for the condensing gas-boiler plant template (hw-gas-boiler-condensing): the rated thermal efficiency, the minimum firing rate, and the part-load / return-water-temperature curve. scripts/derive_condensing_boiler_curve.py reads this file; --check re-derives the BOILER-CONDENSING-PLF-FPLR-TRETURN table in curves.json from it, and cross-checks the coefficients against the NECB 2025 edition data the codes layer ships.",
+  "decided_by": "Copilot for #291, 2026-12-01, under D-120: rate the plant at the ENERGY STAR Commercial Packaged Boilers minimum and take its part-load shape from NECB 2025 Table 8.4.6.2's Condensing row, the Code's own fallback for a proposed boiler without manufacturer curves (8.4.3.8.(2)).",
+  "rating": {
+    "publisher": "U.S. Environmental Protection Agency, ENERGY STAR program",
+    "document": "ENERGY STAR Program Requirements for Commercial Packaged Boilers, Eligibility Criteria, Version 1.0",
+    "url": "https://www.energystar.gov/sites/default/files/Commercial%20Packaged%20Boilers%20Final%20Version%201.0.pdf",
+    "license": "A work of the United States Government (EPA), not subject to copyright in the United States (17 U.S.C. 105): public domain, as D-117 treated the ENERGY STAR Geothermal specification.",
+    "retrieved": "2026-12-01",
+    "pdf_sha256": "de9d151e83c57d09284573ea7e72c2c217b3b2a048d79e78ce1edbf23aa3ebcc",
+    "criteria": "Section 3.A: (a) Thermal Efficiency >= 94.0%; (b) Turndown Ratio >= 5:1",
+    "scope": "Section 1.A and 2.B: commercial packaged boilers of 300,000 Btu/h (88 kW) rated input and up, excluding those above 2,500,000 Btu/h (733 kW). The catalogue autosizes its boilers and does not refuse a larger one; the rating is used as the plant's efficiency whatever size it autosizes to.",
+    "test_method": "Section 4: Thermal Efficiency per 10 CFR 431.86, i.e. 10 CFR Part 431 Subpart E Appendix A",
+    "thermal_efficiency": 0.94,
+    "turndown_ratio": 5.0
+  },
+  "test_procedure": {
+    "document": "10 CFR Part 431, Subpart E, Appendix A: Uniform Test Method for the Measurement of Energy Efficiency of Commercial Packaged Boilers",
+    "url": "https://www.ecfr.gov/current/title-10/chapter-II/subchapter-D/part-431/subpart-E/appendix-Appendix%20A%20to%20Subpart%20E%20of%20Part%20431",
+    "retrieved": "2026-12-01",
+    "clause": "2.2.3 and 3.2.3, Water Temperatures: outlet 180 F +/- 2 F, inlet 80 F +/- 5 F, at full firing rate",
+    "inlet_f": 80.0,
+    "outlet_f": 180.0
+  },
+  "part_load": {
+    "code": "necb",
+    "edition": "2025",
+    "table": "Division B Table 8.4.6.2",
+    "row": "Condensing",
+    "formula": "FHeatPLC = a + b*x + c*x^2 + d*T + e*T^2 + f*x*T, x = Qpartload/Qdesign, T = boiler return-water temperature in F",
+    "coefficients": [-0.09438953, 0.90322417, 0.01546033, 0.00159778, -6.45e-06, 0.00111432],
+    "edition_data": "src/btap/codes/necb/data/necb2025/efficiencies.json, part_load_fheatplc, boiler / condensing (archived payload provenance/vintage_match/8.4.6.2.result.json)",
+    "why_this_edition": "NECB 2020 Table 8.4.5.2.-A's Condensing row is a function of part-load ratio only. A condensing boiler saves energy only through a cold return (#291), and NECB 2025's row is the Code's own model of exactly that. Modeling is edition-agnostic, so one representation is chosen; a compliance run's REFERENCE is unaffected (D-89).",
+    "normalisation": "FHeatPLC(1, 80 F) = 0.99993: the row is normalised at full load and the DOE test inlet temperature, where the rated thermal efficiency applies, so the plant's nominal efficiency is the ENERGY STAR rating unchanged.",
+    "energyplus_form": "Boiler:HotWater divides the load by Nominal Thermal Efficiency times its Normalized Boiler Efficiency Curve, so the curve is the part-load efficiency ratio PLF = x / FHeatPLC(x, T), the same conversion the NECB reference applies to the PLR-only rows (D-89). A ratio of polynomials is no EnergyPlus polynomial, so it is a Table:Lookup over (PLR, entering-water temperature in C) evaluated EXACTLY at its nodes.",
+    "domain": {
+      "plr": [0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9, 1.0],
+      "return_f": [80.0, 90.0, 100.0, 110.0, 120.0, 130.0, 140.0, 150.0, 160.0, 170.0, 180.0],
+      "why": "The Code publishes no bounds for the row. PLR from 0.2, the ENERGY STAR 5:1 minimum turndown (below it the burner cycles at minimum fire); return water from the DOE test inlet (80 F) to its outlet (180 F). Outside the box the curve is held at its edge (constant extrapolation): the polynomial gives PLF 1.106 at PLR 0.2 and 20 C, a thermal efficiency above 1.0."
+    }
+  }
+}

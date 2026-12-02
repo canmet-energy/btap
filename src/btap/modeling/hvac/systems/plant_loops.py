@@ -22,6 +22,22 @@ BOILER_PART_LOAD_CLASS_FEATURE = 'btap_part_load_curve_class'
 #: order for reuse matching, and by the codes-side D-90 staging pass
 #: (`btap.codes.necb.hvac.efficiency._plant_role`).
 BOILER_PLANT_ROLE_FEATURE = 'btap_plant_role'
+#: Feature stamped on each boiler of a plant built with a ``boiler_type``
+#: (D-120), so plant reuse tells a condensing plant from a conventional one.
+#: Unstamped boilers are the conventional plant.
+BOILER_TYPE_FEATURE = 'btap_boiler_type'
+#: The ``boiler_type`` values a boiler plant takes (D-120). None, the
+#: default, is the conventional plant every row built before it.
+BOILER_TYPES = ('condensing',)
+#: The fuels a condensing plant burns: the efficiency is the ENERGY STAR
+#: Commercial Packaged Boilers rating and the part-load shape is NECB 2025
+#: Table 8.4.6.2's, both for fuel-fired hot-water boilers; natural gas is the
+#: only one the catalogue names.
+CONDENSING_BOILER_FUELS = ('NaturalGas',)
+#: The condensing boiler's efficiency curve, f(PLR, entering water C), in
+#: data/curves.json; it carries the plant's rated thermal efficiency too
+#: (data/provenance/condensing_boiler.json, D-120).
+CONDENSING_BOILER_CURVE = 'BOILER-CONDENSING-PLF-FPLR-TRETURN'
 #: Serialized, normalized temperature/setpoint profile on an explicitly
 #: configured plant. Unstamped loops are the legacy 82/7 C plants.
 TEMPERATURE_PROFILE_FEATURE = 'btap_temperature_profile'
@@ -203,6 +219,9 @@ def validate_plant_config(config):
             raise ValueError("hw_controls applies only to hw_source 'awhp' or 'gshp'")
         plant_heat_pump_controls(hot_source, config.get('hw_supply', 'low_temperature'),
                                  config['hw_controls'])
+    if config.get('boiler_type') is not None:
+        _check_boiler_type(config['boiler_type'], hot_source,
+                           config.get('boiler_fuel', 'NaturalGas'))
     if hot_source in HEAT_PUMP_HOT_WATER_SOURCES:
         if config.get('boiler_fuel', 'NaturalGas') not in HEAT_PUMP_BACKUP_FUELS:
             raise ValueError(
@@ -223,6 +242,22 @@ def validate_plant_config(config):
         config.get('hot_water_profile'), 'hot_water')
     _normalize_temperature_profile(
         config.get('chilled_water_profile'), 'chilled_water')
+
+
+def _check_boiler_type(boiler_type, source, fuel):
+    """Refuse a ``boiler_type`` the plant cannot build (D-120)."""
+    if boiler_type is None:
+        return
+    if boiler_type not in BOILER_TYPES:
+        raise ValueError(f'boiler_type must be one of {list(BOILER_TYPES)!r} or null, '
+                         f'not {boiler_type!r}')
+    if source != 'boiler':
+        raise ValueError(f"boiler_type applies only to hw_source 'boiler', not {source!r}: "
+                         'a district plant has no boiler and a heat-pump plant has one '
+                         'backup boiler of its own')
+    if fuel not in CONDENSING_BOILER_FUELS:
+        raise ValueError(f'a condensing boiler plant burns {list(CONDENSING_BOILER_FUELS)!r}, '
+                         f'not {fuel!r}')
 
 
 def _temperature_profile_key(profile, loop_kind):
@@ -530,6 +565,34 @@ def boiler_part_load_class(loop):
     return None
 
 
+def loop_boiler_type(loop):
+    """The ``boiler_type`` the loop's boilers were built as (D-120), or None
+    for a conventional plant."""
+    from btap._compat import opt
+    for comp in loop.supplyComponents(openstudio.model.BoilerHotWater.iddObjectType()):
+        boiler = opt(comp.to_BoilerHotWater())
+        if boiler is None or not boiler.hasAdditionalProperties():
+            continue
+        feature = boiler.additionalProperties().getFeatureAsString(BOILER_TYPE_FEATURE)
+        if feature.is_initialized() and feature.get():
+            return feature.get()
+    return None
+
+
+def _condense(model, boiler):
+    """Make `boiler` the D-120 condensing boiler: the ENERGY STAR minimum
+    thermal efficiency, rated at the 80 F DOE test inlet, and an efficiency
+    that follows part-load ratio AND the entering (return) water temperature
+    (NECB 2025 Table 8.4.6.2, Condensing)."""
+    from btap.modeling.hvac.components import curves as curves_mod
+    curve = curves_mod.build(model, CONDENSING_BOILER_CURVE)
+    boiler.setNominalThermalEfficiency(
+        curves_mod.data()[CONDENSING_BOILER_CURVE]['rated_thermal_efficiency'])
+    boiler.setEfficiencyCurveTemperatureEvaluationVariable('EnteringBoiler')
+    boiler.setNormalizedBoilerEfficiencyCurve(curve)
+    boiler.additionalProperties().setFeature(BOILER_TYPE_FEATURE, 'condensing')
+
+
 def boiler_fuels(loop):
     """The boiler fuels on a loop's supply side, in supply order.
 
@@ -647,7 +710,7 @@ def _named_hot_water_loop(loop):
 
 
 def find_hot_water(model, part_load_curve_class=None, exclude=(), fuel=None,
-                   backup_fuel=None, temperature_profile=None):
+                   backup_fuel=None, temperature_profile=None, boiler_type=None):
     """Find an existing hot-water loop (one with a boiler on the supply side), or None.
 
     :param model: openstudio.model.Model
@@ -670,6 +733,7 @@ def find_hot_water(model, part_load_curve_class=None, exclude=(), fuel=None,
          and _boiler_heated(pl) and not _district_heated(pl)
          and not _heat_pump_heated(pl)
          and boiler_part_load_class(pl) == part_load_curve_class
+         and loop_boiler_type(pl) == boiler_type
          and _temperature_profile_matches(
              pl, temperature_profile, 'hot_water')
          and (fuel is None or _fuels_compatible(pl, fuel, backup_fuel))),
@@ -1055,7 +1119,8 @@ def _air_to_water_heat_pump_hot_water(model, backup_fuel, supply, reuse, exclude
 
 def hot_water(model, fuel='NaturalGas', backup_fuel=None, reuse=True, source='boiler',
               part_load_curve_class=None, exclude=(), profile=None,
-              supply='low_temperature', minimum_part_load_ratio=None, controls=None):
+              supply='low_temperature', minimum_part_load_ratio=None, controls=None,
+              boiler_type=None):
     """Build a hot-water loop: primary + secondary boiler, variable-speed pump,
     82C design exit / 16K dT, OA-reset 82C@-16C down to 60C@0C.
 
@@ -1091,11 +1156,20 @@ def hot_water(model, fuel='NaturalGas', backup_fuel=None, reuse=True, source='bo
         BACKUP boiler's fuel
     :param controls: for ``source='awhp'`` only — the ``hw_controls``
         overrides of HEAT_PUMP_CONTROL_DEFAULTS
+    :param boiler_type: for ``source='boiler'`` only — None (the conventional
+        plant) or ``'condensing'`` (D-120: both boilers rated at the ENERGY
+        STAR minimum, with an efficiency that follows part load AND return
+        water temperature). Part of the reuse identity, so a condensing plant
+        and a conventional plant are never shared.
     :return: openstudio.model.PlantLoop
     """
     if source not in HOT_WATER_SOURCES:
         raise ValueError(
             f"hot-water source must be one of {sorted(HOT_WATER_SOURCES)!r}")
+    if boiler_type is not None:
+        _check_boiler_type(boiler_type, source, fuel)
+        if backup_fuel is not None:
+            _check_boiler_type(boiler_type, source, backup_fuel)
     if source == 'gshp':
         if profile is not None:
             raise ValueError("a heat-pump plant sets its own temperatures, not a "
@@ -1136,7 +1210,8 @@ def hot_water(model, fuel='NaturalGas', backup_fuel=None, reuse=True, source='bo
             existing = find_hot_water(model, part_load_curve_class,
                                       exclude=exclude, fuel=fuel,
                                       backup_fuel=backup_fuel,
-                                      temperature_profile=profile)
+                                      temperature_profile=profile,
+                                      boiler_type=boiler_type)
         # The name fallback catches a loop that has no boiler YET. It must not
         # adopt a loop heated by a DIFFERENT SOURCE than the one asked for:
         # every loop this builder makes is named 'Hot Water Loop', district
@@ -1164,6 +1239,7 @@ def hot_water(model, fuel='NaturalGas', backup_fuel=None, reuse=True, source='bo
                  and _district_heated(pl) == (source == 'district')
                  and not (source == 'district' and _boiler_heated(pl))
                  and boiler_part_load_class(pl) == part_load_curve_class
+                 and (not _boiler_heated(pl) or loop_boiler_type(pl) == boiler_type)
                  and _temperature_profile_matches(
                      pl, profile, 'hot_water')
                  and (_boiler_heated(pl) or source == 'district'
@@ -1224,6 +1300,9 @@ def hot_water(model, fuel='NaturalGas', backup_fuel=None, reuse=True, source='bo
             for boiler in (boiler1, boiler2):
                 boiler.additionalProperties().setFeature(
                     BOILER_PART_LOAD_CLASS_FEATURE, part_load_curve_class)
+        if boiler_type == 'condensing':
+            for boiler in (boiler1, boiler2):
+                _condense(model, boiler)
         hw_loop.addSupplyBranchForComponent(boiler1)
         hw_loop.addSupplyBranchForComponent(boiler2)
 
