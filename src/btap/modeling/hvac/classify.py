@@ -886,7 +886,8 @@ def _hydronic_coil_fuels(coil, plant_by_name):
 
 
 HEATING_COILS = [
-    ('to_CoilHeatingGas', lambda _c, _p: 'NaturalGas', False),
+    ('to_CoilHeatingGas', lambda c, _p: c.fuelType(), False),
+    # MultiStage is specifically gas-fired and has no fuelType accessor.
     ('to_CoilHeatingGasMultiStage', lambda _c, _p: 'NaturalGas', False),
     ('to_CoilHeatingDXMultiSpeed', lambda _c, _p: 'Electricity', 'air'),
     ('to_CoilHeatingElectric', lambda _c, _p: 'Electricity', None),
@@ -1454,7 +1455,7 @@ DX_HEATING_CASTS = ('to_CoilHeatingDXSingleSpeed', 'to_CoilHeatingDXMultiSpeed',
                     'to_CoilHeatingDXVariableRefrigerantFlow',
                     'to_CoilHeatingDXVariableRefrigerantFlowFluidTemperatureControl')
 AUX_COIL_FUELS = {
-    'to_CoilHeatingGas': 'NaturalGas',
+    'to_CoilHeatingGas': 'fuel',
     'to_CoilHeatingGasMultiStage': 'NaturalGas',
     'to_CoilHeatingElectric': 'Electricity',
     'to_CoilHeatingElectricMultiStage': 'Electricity',
@@ -1577,8 +1578,12 @@ def _aux_coil_entry(comp, plant_by_name, hp_plants=None):
         if coil is None:
             continue
 
-        resolved = ('+'.join(_array(_hydronic_fuels(coil, plant_by_name)))
-                    if fuel == 'hydronic' else fuel)
+        if fuel == 'fuel':
+            resolved = coil.fuelType()
+        elif fuel == 'hydronic':
+            resolved = '+'.join(_array(_hydronic_fuels(coil, plant_by_name)))
+        else:
+            resolved = fuel
         entry = {'name': coil.nameString(), 'fuel': resolved}
         plant = _hydronic_plant(coil, hp_plants or {}) if fuel == 'hydronic' else None
         if plant is not None:

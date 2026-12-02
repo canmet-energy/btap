@@ -126,7 +126,8 @@ def _radiant(model, zone, kind, *, fuel="Electricity", plant=None):
 
 @needs_sdk
 class TestZoneUnitaryAnnualElection(unittest.TestCase):
-    def unitary(self, *, primary="dx", supplemental="NaturalGas"):
+    def unitary(self, *, primary="dx", supplemental="NaturalGas",
+                primary_fuel=None):
         import openstudio
 
         from btap._compat import opt
@@ -142,12 +143,16 @@ class TestZoneUnitaryAnnualElection(unittest.TestCase):
                    "unsupported": openstudio.model.CoilUserDefined}[primary]
             coil = cls(model)
             coil.setName("Unitary primary")
+            if primary_fuel is not None:
+                self.assertTrue(coil.setFuelType(primary_fuel))
             self.assertTrue(unit.setHeatingCoil(coil))
         if supplemental is not None:
-            coil = (openstudio.model.CoilHeatingGas(model)
-                    if supplemental == "NaturalGas"
-                    else openstudio.model.CoilHeatingElectric(model))
+            coil = (openstudio.model.CoilHeatingElectric(model)
+                    if supplemental == "Electricity"
+                    else openstudio.model.CoilHeatingGas(model))
             coil.setName("Unitary supplemental")
+            if supplemental not in ("NaturalGas", "Electricity"):
+                self.assertTrue(coil.setFuelType(supplemental))
             self.assertTrue(unit.setSupplementalHeatingCoil(coil))
         if primary == "dx":
             self.assertTrue(unit.setCoolingCoil(
@@ -155,6 +160,135 @@ class TestZoneUnitaryAnnualElection(unittest.TestCase):
         self.assertTrue(unit.setControllingZoneorThermostatLocation(zone))
         self.assertTrue(unit.addToThermalZone(zone))
         return model, zone, unit
+
+    def test_actual_primary_and_supplemental_combustion_fuels_are_not_natural_gas(self):
+        from btap._compat import opt
+        from btap.modeling.hvac import classify
+
+        for primary_fuel, supplemental_fuel in (
+                ("Propane", "FuelOilNo2"),
+                ("FuelOilNo2", "Propane"),
+                (None, "NaturalGas")):
+            with self.subTest(primary=primary_fuel, supplemental=supplemental_fuel):
+                model, zone, unit = self.unitary(
+                    primary="gas", primary_fuel=primary_fuel,
+                    supplemental=supplemental_fuel)
+                expected_primary = primary_fuel or "NaturalGas"
+                primary = opt(opt(unit.heatingCoil()).to_CoilHeatingGas())
+                supplemental = opt(opt(unit.supplementalHeatingCoil()).to_CoilHeatingGas())
+                self.assertEqual(expected_primary, primary.fuelType())
+                self.assertEqual(supplemental_fuel, supplemental.fuelType())
+                group = next(g for g in classify.characterize(model)["zone_groups"]
+                             if g["zones"] == [zone.nameString()])
+                self.assertEqual(
+                    {expected_primary, supplemental_fuel},
+                    set(group["heating_energy_types"]))
+                self.assertEqual(
+                    {("Unitary primary", "aux", expected_primary),
+                     ("Unitary supplemental", "aux", supplemental_fuel)},
+                    {(e["name"], e["role"], e["fuel"]) for e in
+                     classify.heating_election_inventory(model)["zones"][zone.nameString()]})
+
+    def test_distinct_combustion_fuels_reach_both_editions_before_variant_mapping(self):
+        from btap.codes.necb import hvac
+        from btap.modeling.hvac import classify
+
+        for code in ("necb2020", "necb2025"):
+            for fuel, supplemental_gj, elected in (
+                    ("Propane", 40, "electric"),
+                    ("Propane", 80, "gas"),
+                    ("FuelOilNo2", 80, "gas")):
+                with self.subTest(code=code, fuel=fuel, supplemental_gj=supplemental_gj):
+                    model, zone, unit = self.unitary(supplemental=fuel)
+                    gas_radiant = _radiant(model, zone, "high", fuel="NaturalGas")
+                    electric_radiant = _radiant(model, zone, "electric")
+                    group = next(g for g in classify.characterize(model)["zone_groups"]
+                                 if g["zones"] == [zone.nameString()])
+                    self.assertEqual(
+                        {"Electricity", "NaturalGas", fuel},
+                        set(group["heating_energy_types"]))
+                    run = _annual_from_sql(model, [
+                        ("Heating Coil Heating Energy", "Unitary primary", 100),
+                        ("Heating Coil Heating Energy", "Unitary supplemental", supplemental_gj),
+                        ("Zone Radiant HVAC Heating Energy", gas_radiant.nameString(), 30),
+                        ("Zone Radiant HVAC Heating Energy", electric_radiant.nameString(), 50),
+                    ])
+                    inventory = run.state["heating_election_inventory"]
+                    self.assertEqual(
+                        {("Unitary primary", "hp", "Electricity"),
+                         ("Unitary supplemental", "aux", fuel),
+                         (gas_radiant.nameString(), "aux", "NaturalGas"),
+                         (electric_radiant.nameString(), "aux", "Electricity")},
+                        {(e["name"], e["role"], e["fuel"])
+                         for e in inventory["zones"][zone.nameString()]})
+                    self.assertEqual(
+                        {"Heating Coil Heating Energy", "Zone Radiant HVAC Heating Energy"},
+                        {v.variableName() for v in model.getOutputVariables()})
+                    entries = run.proposed_annual_data["zones"][zone.nameString()]
+                    total_gj = 100 + supplemental_gj + 30 + 50
+                    self.assertEqual(total_gj * 1e9, sum(e["j"] for e in entries))
+                    self.assertEqual({}, run.proposed_annual_data["loops"])
+                    result = hvac.reference_hvac(
+                        model, code=code, building={"storeys": 2}, audit=run.audit,
+                        proposed_annual=run.proposed_annual_data)
+                    election, = [e for e in run.audit.entries if "ELECTED" in e["action"]]
+                    self.assertEqual(
+                        {fuel: float(supplemental_gj), "NaturalGas": 30.0, "Electricity": 50.0},
+                        election["inputs"]["by_fuel_gj"])
+                    self.assertEqual(100.0, election["inputs"]["hp_gj"])
+                    self.assertEqual(round(100 / total_gj, 3), election["inputs"]["share"])
+                    self.assertGreater(election["inputs"]["share"], 0.33)
+                    self.assertEqual([], election["inputs"]["scope_loops"])
+                    self.assertEqual(1, election["inputs"]["scope_zone_count"])
+                    self.assertEqual(zone.nameString(), election["target"])
+                    self.assertEqual(
+                        ("8.4.4.13" if code == "necb2020" else "8.4.5.13") + ".(2)(g)(i)",
+                        election["article"])
+                    self.assertEqual(elected, election["value"])
+                    self.assertEqual(
+                        [((zone.nameString(),), "hp", elected)],
+                        [(tuple(a.zones), a.reference_system, a.energy_type)
+                         for a in result.assignments])
+                    self.assertEqual(
+                        [(zone.nameString(),)],
+                        [tuple(z.nameString() for z in loop.thermalZones())
+                         for loop in result.model.getAirLoopHVACs()])
+                    self.assertEqual(
+                        elected == "gas", bool(result.model.getCoilHeatingGass()))
+                    if elected == "gas":
+                        self.assertTrue(all(c.fuelType() == "NaturalGas"
+                                            for c in result.model.getCoilHeatingGass()))
+                    else:
+                        self.assertTrue(result.model.getCoilHeatingElectrics())
+
+    def test_unmapped_combustion_winner_keeps_the_warning_and_structural_proxy(self):
+        from btap.codes.necb import hvac
+
+        for code in ("necb2020", "necb2025"):
+            with self.subTest(code=code):
+                model, zone, unit = self.unitary(supplemental="Coal")
+                radiant = _radiant(model, zone, "electric")
+                run = _annual_from_sql(model, [
+                    ("Heating Coil Heating Energy", "Unitary primary", 100),
+                    ("Heating Coil Heating Energy", "Unitary supplemental", 80),
+                    ("Zone Radiant HVAC Heating Energy", radiant.nameString(), 50),
+                ])
+                self.assertEqual(
+                    230e9, sum(e["j"] for e in
+                               run.proposed_annual_data["zones"][zone.nameString()]))
+                result = hvac.reference_hvac(
+                    model, code=code, building={"storeys": 2}, audit=run.audit,
+                    proposed_annual=run.proposed_annual_data)
+                warning, = [e for e in run.audit.entries
+                            if "maps to NO reference system variant" in e["action"]]
+                self.assertEqual("warning", warning["level"])
+                self.assertEqual({"Coal": 80.0, "Electricity": 50.0},
+                                 warning["inputs"]["by_fuel_gj"])
+                self.assertEqual(zone.nameString(), warning["target"])
+                self.assertFalse(any("ELECTED" in e["action"] for e in run.audit.entries))
+                self.assertEqual(["electric"], [a.energy_type for a in result.assignments])
+                self.assertFalse(result.model.getCoilHeatingGass())
+                self.assertTrue(result.model.getCoilHeatingElectrics())
 
     def test_both_coils_and_radiant_heat_reach_both_editions_assignments(self):
         from btap.codes.necb import hvac
