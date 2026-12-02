@@ -42,6 +42,8 @@ that here rather than from a refused compliance run.
 
 from __future__ import annotations
 
+import math
+
 from btap._compat import sorted_by_name
 from btap.modeling import loads as Loads
 from btap.modeling import shw as Shw
@@ -574,16 +576,40 @@ def _apply_equipment(model, equipment, applied, skipped, audit):
         if ua is not None:
             Shw.set_water_heater_losses(heater, ua_w_per_k=ua, audit=audit)
     boilers = equipment.get('boilers', {})
-    boiler_eff = _value(boilers.get('hw_boiler_thermal_eff'))
+    for record in boilers.get('not_mapped', []):
+        if record.get('field') == 'hw_boiler_thermal_eff':
+            skipped.append('boiler thermal efficiency omitted: ' + record['why'])
+    field = boilers.get('hw_boiler_thermal_eff')
+    boiler_eff = None
+    if field is not None:
+        try:
+            raw = field.get('value') if isinstance(field, dict) else field
+            boiler_eff = float(raw)
+            if isinstance(raw, bool) or not math.isfinite(boiler_eff) or boiler_eff <= 0:
+                raise ValueError
+        except (TypeError, ValueError, OverflowError):
+            boiler_eff = None
+            message = 'boiler thermal efficiency: must be numeric, finite and positive'
+            skipped.append(message)
+            if audit is not None:
+                audit.warn('recipe', message, target='equipment.boilers')
     if boiler_eff is not None:
+        _warn_if_lossy(field, 'boiler thermal efficiency', audit)
+        if isinstance(field, dict) and audit is not None:
+            weighting = field.get('from', {}).get('weighting', '')
+            if weighting.startswith('UNWEIGHTED'):
+                audit.warn('recipe', weighting, target='equipment.boilers')
         count = 0
         for boiler in sorted_by_name(model.getBoilerHotWaters()):
             if boiler.setNominalThermalEfficiency(float(boiler_eff)):
                 count += 1
+            else:
+                skipped.append(
+                    f'boiler thermal efficiency: {boiler.nameString()} refused it')
         if count:
             applied.append(f'boiler thermal efficiency on {count} boiler(s)')
-        else:
-            skipped.append('boiler thermal efficiency: the model refused it')
+        elif not model.getBoilerHotWaters():
+            skipped.append('boiler thermal efficiency: no target boilers')
 
     # The gap a simulation found: without this, a rebuilt DX coil keeps the
     # catalogue default and the generated building cools for free. Measured,

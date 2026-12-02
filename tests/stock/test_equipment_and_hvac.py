@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import unittest
+from unittest.mock import Mock, patch
 
 from btap.audit import AuditLog
 from btap.modeling.hvac import efficiency as Efficiency
@@ -13,6 +14,89 @@ from tests.support import needs_sdk
 
 @needs_sdk
 class TestEquipmentSection(unittest.TestCase):
+
+    def _boiler_section(self, pairs):
+        import json
+
+        import openstudio
+
+        boilers = []
+        for index, (eta, capacity) in enumerate(pairs):
+            boiler = Mock()
+            boiler.nameString.return_value = f'Boiler {index}'
+            boiler.nominalThermalEfficiency.return_value = eta
+            boiler.nominalCapacity.return_value = capacity
+            boiler.waterOutletUpperTemperatureLimit.return_value = 95.0
+            boiler.fuelType.return_value = 'NaturalGas'
+            boiler.boilerFlowMode.return_value = 'NotModulated'
+            boilers.append(boiler)
+        model, audit = openstudio.model.Model(), AuditLog()
+        with patch.object(model, 'getBoilerHotWaters', return_value=boilers):
+            section = equipment_section(model, audit=audit)
+        json.dumps(section, allow_nan=False)
+        return section['boilers'], audit
+
+    def test_boiler_efficiency_preserves_nominal_fuel_input_not_arithmetic_mean(self):
+        section, _audit = self._boiler_section([(0.8, 100000), (0.9, 300000)])
+        record = section['hw_boiler_thermal_eff']
+        self.assertEqual(0.872727, record['value'])
+        self.assertEqual(400000, record['from']['total_nominal_capacity_w'])
+        self.assertEqual((2, 0.8, 0.9),
+                         tuple(record['from'][key] for key in ('objects', 'min', 'max')))
+        self.assertNotIn('Fan', str(record))
+        self.assertIn('not annual', record['from']['note'])
+
+    def test_boiler_equal_weights_singleton_and_missing_weight_fallback(self):
+        for pairs, expected in (
+                ([(0.8, 100000), (0.9, 100000)], 0.847059),
+                ([(0.8, 100000)], 0.8),
+                ([(0.8, None), (0.9, 300000)], 0.85),
+                ([(0.8, None), (0.9, None)], 0.85)):
+            with self.subTest(pairs=pairs):
+                section, audit = self._boiler_section(pairs)
+                record = section['hw_boiler_thermal_eff']
+                self.assertEqual(expected, record['value'])
+                if any(capacity is None for _eta, capacity in pairs):
+                    self.assertTrue(record['from']['weighting'].startswith('UNWEIGHTED'))
+                    self.assertEqual(len(pairs), record['from']['objects'])
+                    self.assertTrue(audit.warnings)
+                    self.assertNotIn('fan', str(record).lower())
+
+    def test_invalid_boiler_members_prevent_even_missing_weight_fallback(self):
+        for bad in (0, -1, float('nan'), float('inf'), float('-inf'), 'bad', True):
+            for field in ('efficiency', 'capacity'):
+                with self.subTest(bad=bad, field=field):
+                    pair = (bad, 100000) if field == 'efficiency' else (0.8, bad)
+                    section, audit = self._boiler_section([pair, (0.9, None)])
+                    self.assertNotIn('hw_boiler_thermal_eff', section)
+                    diagnostic = section['not_mapped'][-1]
+                    self.assertEqual('hw_boiler_thermal_eff', diagnostic['field'])
+                    self.assertIn('Boiler 0', diagnostic['why'])
+                    self.assertTrue(audit.warnings)
+        section, _audit = self._boiler_section([(None, None), (0.9, 300000)])
+        self.assertNotIn('hw_boiler_thermal_eff', section)
+
+    def test_boiler_unreadable_capacity_is_not_missing(self):
+        optional = Mock()
+        optional.is_initialized.side_effect = RuntimeError('cannot read')
+        section, _audit = self._boiler_section([(0.8, optional), (0.9, None)])
+        self.assertNotIn('hw_boiler_thermal_eff', section)
+        self.assertIn('nominal capacity unreadable', section['not_mapped'][-1]['why'])
+
+    def test_boiler_tiny_values_and_overflowing_totals_stay_positive_finite_json(self):
+        section, _audit = self._boiler_section([(1e-10, 1e-10)])
+        self.assertEqual(1e-10, section['hw_boiler_thermal_eff']['value'])
+        self.assertEqual(1e-10, section['hw_boiler_thermal_eff']['from']['min'])
+        section, _audit = self._boiler_section([(0.8, 1e308), (0.9, 1e308)])
+        self.assertEqual(0.847059, section['hw_boiler_thermal_eff']['value'])
+        self.assertIn('capacity_total_note', section['hw_boiler_thermal_eff']['from'])
+        for pairs in ([(1e-300, 100000), (1e300, 100000)],
+                      [(0.8, 1e-300), (0.9, 1e300)]):
+            section, _audit = self._boiler_section(pairs)
+            self.assertNotIn('hw_boiler_thermal_eff', section)
+            self.assertIn('unrepresentable', section['not_mapped'][-1]['why'])
+        section, _audit = self._boiler_section([(0.1, 100000), (0.9, 300000)])
+        self.assertIn('spread_warning', section['hw_boiler_thermal_eff']['from'])
 
     def test_fan_efficiencies_are_grouped_BY_CLASS(self):
         """Forty fans are one `fan_total_eff` in a recipe, not forty."""

@@ -70,6 +70,14 @@ audits every system built from a candidate as a guess.
 
 ## Limits
 
+- Boiler thermal efficiency is a harmonic mean weighted by authored nominal
+  **delivered** capacity: `sum(Q) / sum(Q / eta)`. All efficiencies and present
+  capacities must be finite and positive; otherwise the whole efficiency is
+  omitted with named diagnostics. Genuinely missing capacities retain the
+  explicitly disclosed existing arithmetic mean across all boilers. Autosized
+  capacities are not harvested. Spread and weighting provenance travel with
+  the value; nominal capacity shares do **not** establish annual dispatch
+  equivalence or guarantee improved annual fuel use.
 - A rebuilt model is representative of its source for loads, envelope and
   equipment performance, and only approximately for HVAC.
 - Fan pressure rise isn't captured (#202).

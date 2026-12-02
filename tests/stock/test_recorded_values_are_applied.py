@@ -20,6 +20,7 @@ The fourth finding, a resolved HVAC group never built, was already closed by
 from __future__ import annotations
 
 import unittest
+from unittest.mock import Mock, patch
 
 from btap.audit import AuditLog
 from btap.stock import build_from_recipe, write_recipe
@@ -261,6 +262,129 @@ class TestGlazingOpticsTravelWithTheU(unittest.TestCase):
         self.assertEqual((2.2, 0.30, 0.75), self._optics(window))
         self.assertTrue(any('visible_transmittance not in the recipe' in row
                             for row in account['skipped']), account['skipped'])
+
+
+@needs_sdk
+class TestBoilerEfficiencyRoundTrip(unittest.TestCase):
+
+    def _target(self):
+        import openstudio
+
+        model = openstudio.model.Model()
+        boilers = {}
+        for name in ('Target A', 'Target B'):
+            boiler = openstudio.model.BoilerHotWater(model)
+            boiler.setName(name)
+            boiler.setNominalCapacity(250000)
+            boiler.setNominalThermalEfficiency(0.7)
+            boilers[name] = boiler
+        return model, boilers
+
+    def test_writer_json_reader_applies_every_target_without_changing_other_fields(self):
+        import json
+
+        import openstudio
+
+        source = openstudio.model.Model()
+        for eta, capacity in ((0.8, 100000), (0.9, 300000)):
+            boiler = openstudio.model.BoilerHotWater(source)
+            boiler.setNominalThermalEfficiency(eta)
+            boiler.setNominalCapacity(capacity)
+        recipe = json.loads(json.dumps(write_recipe(source), allow_nan=False))
+        target, boilers = self._target()
+        before = {name: (boiler.nominalCapacity().get(), boiler.fuelType(),
+                         boiler.waterOutletUpperTemperatureLimit(),
+                         boiler.normalizedBoilerEfficiencyCurve().empty())
+                  for name, boiler in boilers.items()}
+        account = build_from_recipe(recipe, target)
+        self.assertIn('boiler thermal efficiency on 2 boiler(s)', account['applied'])
+        for name, boiler in boilers.items():
+            self.assertEqual(0.872727, boiler.nominalThermalEfficiency())
+            self.assertEqual(before[name], (
+                boiler.nominalCapacity().get(), boiler.fuelType(),
+                boiler.waterOutletUpperTemperatureLimit(),
+                boiler.normalizedBoilerEfficiencyCurve().empty()))
+        self.assertEqual(0.872727, write_recipe(target)['equipment']['boilers']
+                         ['hw_boiler_thermal_eff']['value'])
+
+    def test_omitted_invalid_and_legacy_recipe_values(self):
+        for value in (None, {}, {'value': None}, 0, -1, float('nan'), float('inf'),
+                      'bad', True, 0.82, {'value': 0.83}):
+            with self.subTest(value=value):
+                target, boilers = self._target()
+                record = {'hw_boiler_thermal_eff': value}
+                if value is None:
+                    record = {'not_mapped': [
+                        {'field': 'hw_boiler_thermal_eff', 'why': 'Source A: invalid capacity'}]}
+                recipe = {'schema': SCHEMA, 'equipment': {'boilers': record}}
+                audit = AuditLog()
+                account = build_from_recipe(recipe, target, audit=audit)
+                valid = value == 0.82 or value == {'value': 0.83}
+                expected = (value if isinstance(value, float) else value['value']) if valid else 0.7
+                for boiler in boilers.values():
+                    self.assertEqual(expected, boiler.nominalThermalEfficiency())
+                if not valid:
+                    self.assertTrue(account['skipped'])
+                    self.assertTrue(audit.warnings)
+
+    def test_missing_capacity_fallback_and_spread_are_disclosed_on_read(self):
+        import openstudio
+
+        source = openstudio.model.Model()
+        for eta in (0.4, 0.9):
+            boiler = openstudio.model.BoilerHotWater(source)
+            boiler.setNominalThermalEfficiency(eta)
+            boiler.autosizeNominalCapacity()
+        recipe = write_recipe(source)
+        target, boilers = self._target()
+        audit = AuditLog()
+        build_from_recipe(recipe, target, audit=audit)
+        self.assertTrue(any('UNWEIGHTED' in entry['action'] for entry in audit.warnings))
+        self.assertTrue(any('lossy' in entry['action'] for entry in audit.warnings))
+        for boiler in boilers.values():
+            self.assertEqual(0.65, boiler.nominalThermalEfficiency())
+
+    def test_named_setter_refusals_do_not_hide_partial_success(self):
+        for success in (True, False):
+            with self.subTest(success=success):
+                target, _boilers = self._target()
+                accepted, refused = Mock(), Mock()
+                accepted.nameString.return_value = 'Accepted'
+                accepted.setNominalThermalEfficiency.return_value = success
+                refused.nameString.return_value = 'Refused'
+                refused.setNominalThermalEfficiency.return_value = False
+                recipe = {'schema': SCHEMA, 'equipment': {'boilers': {
+                    'hw_boiler_thermal_eff': 0.82}}}
+                with patch.object(target, 'getBoilerHotWaters', return_value=[accepted, refused]):
+                    account = build_from_recipe(recipe, target)
+                self.assertIn('boiler thermal efficiency: Refused refused it', account['skipped'])
+                self.assertEqual(success, 'boiler thermal efficiency on 1 boiler(s)'
+                                 in account['applied'])
+                if not success:
+                    self.assertIn('boiler thermal efficiency: Accepted refused it', account['skipped'])
+
+    def test_efficiency_reaches_the_boiler_created_by_real_hvac_reconstruction(self):
+        from btap.modeling import build_system
+        from tests.support import load_fixture
+
+        source = load_fixture()
+        zones = {zone.nameString(): zone for zone in source.getThermalZones()}
+        build_system(source, 'psz-gas-hwbb-gasboiler', list(zones.values()))
+        for boiler in source.getBoilerHotWaters():
+            boiler.setNominalThermalEfficiency(0.81)
+            boiler.setNominalCapacity(100000)
+        recipe = write_recipe(source)
+        self.assertTrue(recipe['hvac']['zone_groups'])
+        target = load_fixture()
+        self.assertEqual(0, len(target.getBoilerHotWaters()))
+        account = build_from_recipe(recipe, target)
+        self.assertFalse(account['refused'], account)
+        self.assertGreater(len(target.getBoilerHotWaters()), 0)
+        for boiler in target.getBoilerHotWaters():
+            self.assertEqual(0.81, boiler.nominalThermalEfficiency())
+        self.assertTrue(any(row.startswith('HVAC ') for row in account['applied']))
+        self.assertTrue(any(row.startswith('boiler thermal efficiency on ')
+                            for row in account['applied']))
 
 
 if __name__ == '__main__':
