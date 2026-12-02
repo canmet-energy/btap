@@ -24,6 +24,13 @@ fresh `simulate_plant_pairs.py` seal, re-record them from the sealed tree
 one. A restamp leaves them alone: it is allowed only when the builds equal
 them, so they still describe what was sized.
 
+A documentation-only catalogue edit (a row's `comment`) also moves the
+verdict's `catalogue_sha256` (#330). The recording carries the catalogue's
+digest with its documentation fields removed, and a restamp carries a
+`catalogue_sha256` move only when this tree's equals it AND every build is
+identical. Any other input that moved still refuses. The catalogue verdict
+(`system_simulation_status.json`) is not covered here: re-seal it as usual.
+
 NORMALIZATION (version 1). Only what varies between two builds of the same
 model is removed: object handles (braced UUIDs and the 32-hex form EMS names
 embed), comments, whitespace, and the order of objects, which follows the
@@ -82,6 +89,11 @@ NORMALIZATION = 1
 #: from. When one moves, the verdict no longer covers the tree: re-sweep.
 INPUT_FIELDS = ("catalogue_sha256", "plants_sha256", "selection_sha256",
                 "fixture_sha256", "epw_sha256", "ddy_sha256")
+#: The catalogue's documentation: free text no build or selection reads
+#: (builder.py and plants.py list `comment` among a row's meta keys). An edit
+#: to these alone moves `catalogue_sha256` (#330) without moving what was sized.
+CATALOGUE_DOC_KEYS = ("comment", "alias_config_comment")
+ROW_DOC_KEYS = ("comment",)
 MAX_JOBS = 4
 
 
@@ -208,14 +220,38 @@ def check_digests_describe(status, digests, sdk):
                       f"{sdk!r}); the basis covers the SDK, so re-sweep")
 
 
-def check_inputs(status, current):
-    """Refuse when the verdict no longer covers this tree's pairs and data."""
+def catalogue_semantics(catalogue):
+    """sha256 of the parsed catalogue with its documentation fields removed
+    and keys sorted: equal for two catalogues that differ only in comments or
+    formatting."""
+    data = {k: v for k, v in catalogue.items() if k not in CATALOGUE_DOC_KEYS}
+    data["systems"] = [{k: v for k, v in row.items() if k not in ROW_DOC_KEYS}
+                       for row in catalogue["systems"]]
+    text = json.dumps(data, sort_keys=True, ensure_ascii=False, separators=(",", ":"))
+    return hashlib.sha256(text.encode("utf-8")).hexdigest()
+
+
+def check_inputs(status, current, digests=None, semantics=None):
+    """Refuse when the verdict no longer covers this tree's pairs and data.
+
+    Returns the input fields a restamp may move with the basis: only
+    `catalogue_sha256`, and only when this tree's catalogue `semantics` equal
+    the ones recorded for the verdict in `digests` (a documentation-only
+    edit). Every other moved input refuses."""
     produced = status["produced_by"]
     moved = [f for f in INPUT_FIELDS if produced.get(f) != current[f]]
+    carried = []
+    if ("catalogue_sha256" in moved and semantics is not None
+            and (digests or {}).get("catalogue_semantics_sha256") == semantics):
+        moved.remove("catalogue_sha256")
+        carried.append("catalogue_sha256")
     if moved:
-        raise Refused(f"the verdict was sealed against other inputs ({', '.join(moved)}); "
-                      "no proof can restamp that: re-sweep "
+        why = (" (catalogue_sha256: more than its comments moved)"
+               if "catalogue_sha256" in moved and semantics is not None else "")
+        raise Refused(f"the verdict was sealed against other inputs ({', '.join(moved)})"
+                      f"{why}; no proof can restamp that: re-sweep "
                       "(scripts/simulate_plant_pairs.py --env-file .env --fresh)")
+    return carried
 
 
 def compare(recorded, built):
@@ -229,19 +265,25 @@ def compare(recorded, built):
     return moved
 
 
-def restamped(status, new_basis, note, revision, counts, today=None):
-    """`status` with `runtime_basis_sha256` set to `new_basis` and a
+def restamped(status, new_basis, note, revision, counts, today=None, carried=None):
+    """`status` with `runtime_basis_sha256` set to `new_basis`, any `carried`
+    input field (name -> new digest, see check_inputs) set too, and a
     `runtime_basis_restamp` note appended. Pure: does not write."""
     produced = dict(status["produced_by"])
     old = produced["runtime_basis_sha256"]
     today = today or datetime.date.today().isoformat()
     pairs, rows = counts
+    also = "".join(
+        f" Also {field} {produced[field][:12]}… -> {new[:12]}…: the catalogue "
+        "differs from the recorded one only in its comments."
+        for field, new in sorted((carried or {}).items()))
+    produced.update(carried or {})
     produced["runtime_basis_sha256"] = new_basis
     produced["runtime_basis_restamp"] = [*produced.get("runtime_basis_restamp", []), (
-        f"{today} ({note}): restamped {old[:12]}… -> {new_basis[:12]}…. No re-sweep: "
-        f"scripts/restamp_runtime_basis.py built all {pairs} sized pairs and all {rows} "
-        f"catalogue rows on {revision}, forward-translated each and compared it "
-        f"(normalization {NORMALIZATION}) with {DIGESTS.name}, recorded for this "
+        f"{today} ({note}): restamped {old[:12]}… -> {new_basis[:12]}….{also} No "
+        f"re-sweep: scripts/restamp_runtime_basis.py built all {pairs} sized pairs and "
+        f"all {rows} catalogue rows on {revision}, forward-translated each and compared "
+        f"it (normalization {NORMALIZATION}) with {DIGESTS.name}, recorded for this "
         f"verdict: {pairs + rows} of {pairs + rows} identical.")]
     return {**status, "produced_by": produced}
 
@@ -258,6 +300,10 @@ def _revision():
     head = PAIRS._git("rev-parse", "HEAD").strip() or "unknown"
     dirty = bool(PAIRS._git("status", "--porcelain").strip())
     return head, dirty
+
+
+def _semantics():
+    return catalogue_semantics(json.loads(SWEEP.CATALOGUE.read_text(encoding="utf-8")))
 
 
 def _write_json(path, payload):
@@ -298,17 +344,20 @@ def record(status, jobs):
         "verdict_generated_utc": produced["generated_utc"],
         "verdict_source_revision": produced["source_revision"],
         "recorded_on": {"revision": head, "runtime_basis_sha256": basis},
+        "catalogue_semantics_sha256": _semantics(),
         "pairs": dict(sorted(built["pairs"].items())),
         "rows": dict(sorted(built["rows"].items())),
     })
 
 
 def prove(status, jobs):
-    """Build everything and compare. Returns (basis, built counts) or refuses."""
+    """Build everything and compare. Returns (basis, built counts, carried
+    input digests) or refuses."""
     digests = json.loads(DIGESTS.read_text(encoding="utf-8"))
     sdk = _sdk()
     check_digests_describe(status, digests, sdk)
-    check_inputs(status, PAIRS.input_digests())
+    current = PAIRS.input_digests()
+    carried = {f: current[f] for f in check_inputs(status, current, digests, _semantics())}
     basis = PAIRS._runtime_basis(sdk)
     todo = tasks()
     print(f"building {len(todo)} pair(s) and row(s), {jobs} worker(s)", flush=True)
@@ -322,7 +371,7 @@ def prove(status, jobs):
                       "restamp; re-sweep (scripts/simulate_plant_pairs.py --env-file "
                       ".env --fresh) and then --record")
     print(f"all {len(todo)} builds identical to the recorded verdict's", flush=True)
-    return basis, (len(built["pairs"]), len(built["rows"]))
+    return basis, (len(built["pairs"]), len(built["rows"])), carried
 
 
 def main(argv=None):
@@ -346,19 +395,24 @@ def main(argv=None):
         record(status, args.jobs)
         return
     stamped = status["produced_by"]["runtime_basis_sha256"]
-    basis, counts = prove(status, args.jobs)
-    if args.check:
-        print("the stamped basis is current" if basis == stamped else
-              f"restampable: {stamped[:12]}… -> {basis[:12]}…")
+    basis, counts, carried = prove(status, args.jobs)
+    if basis == stamped and not carried:
+        print("the stamped basis is current; nothing to restamp")
         return
-    if basis == stamped:
-        print("the stamped basis is already this tree's; nothing to restamp")
+    moves = [f"runtime_basis_sha256 {stamped[:12]}… -> {basis[:12]}…"] + [
+        f"{f} {status['produced_by'][f][:12]}… -> {v[:12]}… (comments only)"
+        for f, v in sorted(carried.items())]
+    if args.check:
+        print("restampable: " + "; ".join(moves))
         return
     head, dirty = _revision()
     revision = head[:8] + (" with uncommitted changes" if dirty else "")
-    status = restamped(status, basis, args.note, revision, counts)
+    status = restamped(status, basis, args.note, revision, counts, carried=carried)
     _write_json(PAIRS.STATUS, status)
     PAIRS.write_verified(status)
+    if carried:
+        print("the catalogue moved: also re-seal the catalogue verdict "
+              "(scripts/simulate_all_systems.py), which this proof does not cover")
 
 
 if __name__ == "__main__":

@@ -194,6 +194,29 @@ class TestTheRecordedBuildDigests(unittest.TestCase):
         with self.assertRaisesRegex(restamp.Refused, "catalogue_sha256.*re-sweep"):
             restamp.check_inputs(status, {**current, "catalogue_sha256": "0" * 64})
 
+    def test_ONLY_a_comment_edit_to_the_catalogue_rides_along_with_a_restamp(self):
+        restamp, status = self.restamp, self.status
+        catalogue = json.loads(restamp.SWEEP.CATALOGUE.read_text(encoding="utf-8"))
+        recorded = restamp.catalogue_semantics(catalogue)
+        self.assertEqual(recorded, self.digests["catalogue_semantics_sha256"],
+                         "the recording describes this catalogue; re-record (--record)")
+        current = {f: status["produced_by"][f] for f in restamp.INPUT_FIELDS}
+        moved = {**current, "catalogue_sha256": "0" * 64}
+        row = catalogue["systems"][0]
+        commented = {**catalogue, "comment": "x",
+                     "systems": [{**row, "comment": "reworded"}, *catalogue["systems"][1:]]}
+        self.assertEqual(recorded, restamp.catalogue_semantics(commented))
+        self.assertEqual(["catalogue_sha256"], restamp.check_inputs(
+            status, moved, self.digests, restamp.catalogue_semantics(commented)))
+        configured = {**catalogue,
+                      "systems": [{**row, "family": "moved"}, *catalogue["systems"][1:]]}
+        with self.assertRaisesRegex(restamp.Refused, "more than its comments"):
+            restamp.check_inputs(status, moved, self.digests,
+                                 restamp.catalogue_semantics(configured))
+        with self.assertRaisesRegex(restamp.Refused, "plants_sha256"):
+            restamp.check_inputs(status, {**moved, "plants_sha256": "0" * 64},
+                                 self.digests, recorded)
+
     def test_a_restamp_moves_ONLY_the_basis_and_appends_its_note(self):
         new = "f" * 64
         after = self.restamp.restamped(self.status, new, "#205: test", "abcdef12",
@@ -210,6 +233,12 @@ class TestTheRecordedBuildDigests(unittest.TestCase):
         self.assertIs(after["pairs"], self.status["pairs"])
         self.assertNotEqual(new, self.status["produced_by"]["runtime_basis_sha256"],
                             "the input is not modified")
+        carried = self.restamp.restamped(self.status, new, "#205: test", "abcdef12",
+                                         (2177, 124), carried={"catalogue_sha256": "e" * 64})
+        produced = carried["produced_by"]
+        self.assertEqual("e" * 64, produced["catalogue_sha256"])
+        self.assertIn("catalogue differs from the recorded one only in its comments",
+                      produced["runtime_basis_restamp"][-1])
 
     def test_the_fingerprint_folds_only_run_to_run_variation(self):
         def idf(handle, limits_ref, upper="1"):
