@@ -163,7 +163,7 @@ def _apply_envelope(model, envelope, applied, skipped, audit):
     import openstudio
 
     from btap._compat import opt
-    from btap.stock.envelope import film_class
+    from btap.stock.envelope import _shgc, _valid_shgc, film_class
 
     for key, field in sorted(envelope.get('opaque', {}).items()):
         if field is None:
@@ -235,18 +235,24 @@ def _apply_envelope(model, envelope, applied, skipped, audit):
         if field is None:
             continue
         sub_type, boundary = key.split(':', 1)
+        shgc = field.get('shgc')
+        invalid_shgc = 'shgc' in field and not _valid_shgc(shgc)
+        if invalid_shgc:
+            skipped.append(
+                f'{key}: shgc {shgc!r} REJECTED — must be a finite number with 0 < SHGC < 1')
+            if audit is not None:
+                audit.warn('recipe', f'{key}: INVALID authored SHGC REJECTED',
+                           inputs={'shgc': repr(shgc), 'required': 'finite 0 < SHGC < 1'})
+            shgc = None
         u = field.get('u_si')
         if u is None:
             skipped.append(f'{key}: no u_si')
             continue
         _warn_if_lossy({'value': u, 'from': field.get('from', {})},
                        f'{key} U-value', audit)
-        # #226: the optics travel with the U. The primitive otherwise PRESERVES
-        # the target's SHGC and visible transmittance, so different target
-        # glazing kept its own while the recipe reported the source's. An
-        # optic the writer could not read is absent, and the target's own is
-        # kept and LISTED rather than defaulted.
-        shgc = field.get('shgc')
+        # The generic primitive's StandardGlazing fallback reads solar
+        # transmittance, not assembly SHGC. Stock must resolve SHGC itself
+        # and pass it explicitly, or leave the entire construction unchanged.
         vt = field.get('visible_transmittance')
         count = 0
         for sub in sorted_by_name(model.getSubSurfaces()):
@@ -258,24 +264,37 @@ def _apply_envelope(model, envelope, applied, skipped, audit):
                 continue
             existing = opt(sub.construction())
             if existing is None:
-                skipped.append(f'{sub.nameString()}: no construction')
+                skipped.append(f'{sub.nameString()}: no construction — unsupported '
+                               'fenestration replacement; U/VT unchanged')
+                continue
+            resolved_shgc = (shgc if shgc is not None
+                             else _shgc(opt(existing.to_LayeredConstruction())))
+            if resolved_shgc is None:
+                skipped.append(
+                    f'{sub.nameString()}: unsupported fenestration replacement — neither '
+                    'the recipe nor the target has valid assembly SHGC; construction and '
+                    'U/VT unchanged')
                 continue
             # A fenestration U IS the overall U, so it goes through as given.
             replacement = constructions.fenestration_at_conductance(
-                model, existing, u, shgc=shgc, visible_transmittance=vt)
-            sub.setConstruction(replacement)
+                model, existing, u, shgc=resolved_shgc, visible_transmittance=vt)
+            if not sub.setConstruction(replacement):
+                skipped.append(f'{sub.nameString()}: construction assignment REFUSED — '
+                               'fenestration replacement not applied; U/VT unchanged')
+                continue
             count += 1
+            if shgc is None:
+                reason = 'rejected recipe shgc' if invalid_shgc else 'shgc not in the recipe'
+                skipped.append(f'{sub.nameString()}: {reason} — target assembly '
+                               f'SHGC {resolved_shgc} preserved; no source SHGC applied')
         if count:
             optics = ''.join(
                 f' {label} {value}' for label, value in
                 (('SHGC', shgc), ('VT', vt)) if value is not None)
             applied.append(f'{key}: U {u}{optics} on {count} sub-surface(s)')
-            missing = [label for label, value in
-                       (('shgc', shgc), ('visible_transmittance', vt))
-                       if value is None]
-            if missing:
+            if vt is None:
                 skipped.append(
-                    f"{key}: {' and '.join(missing)} not in the recipe — "
+                    f"{key}: visible_transmittance not in the recipe — "
                     f"the target's own kept on {count} sub-surface(s)")
     del openstudio
 
