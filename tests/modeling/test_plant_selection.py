@@ -389,7 +389,11 @@ class TestTheShippedVerifiedList(unittest.TestCase):
         # sources they are equal, or nothing would ever be verified.
         from btap.modeling.hvac import sizing_verified
         shipped = json.loads(sizing_verified.VERIFIED_PATH.read_text(encoding='utf-8'))
-        self.assertEqual(sizing_verified.runtime_basis_digest(), shipped['runtime_basis_sha256'])
+        self.assertEqual(
+            sizing_verified.runtime_basis_digest(), shipped['runtime_basis_sha256'],
+            'a build module moved: prove no build changed and restamp with '
+            'PYTHONPATH=src python3 scripts/restamp_runtime_basis.py --note "#NNN: why", '
+            'or re-sweep if it refuses (src/btap/modeling/CLAUDE.md, gate 3)')
         self.assertTrue(sizing_verified.verified_pairs())
 
     def test_a_BUILDER_edit_moves_the_basis(self):
@@ -421,6 +425,42 @@ class TestTheShippedVerifiedList(unittest.TestCase):
         with mock.patch.object(sizing_verified, 'runtime_basis_digest', return_value='0' * 64):
             self.assertFalse(sizing_verified.is_verified(pair))
         self.assertTrue(sizing_verified.is_verified(pair))
+
+
+@needs_sdk
+class TestTheRecordedBuildsReproduce(unittest.TestCase):
+    """#205: a restamp is proved by rebuilding every pair and row and matching
+    `plant_pair_build_digests.json`. While this tree's basis IS the stamped
+    one (TestTheShippedVerifiedList pins that), a sample of builds must match
+    them already, through the script's own build, or a proof could never pass
+    and a stale record would go unnoticed."""
+
+    def test_a_sample_of_pairs_and_rows_builds_to_its_recorded_digest(self):
+        import importlib.util
+        import sys
+
+        from btap.modeling.hvac import sizing_verified
+        from tests.support import REPO_ROOT
+        spec = importlib.util.spec_from_file_location(
+            'restamp_runtime_basis_for_sample', REPO_ROOT / 'scripts' / 'restamp_runtime_basis.py')
+        script = importlib.util.module_from_spec(spec)
+        sys.modules['restamp_runtime_basis_for_sample'] = script
+        spec.loader.exec_module(script)
+        status = json.loads(script.PAIRS.STATUS.read_text(encoding='utf-8'))
+        if sizing_verified.runtime_basis_digest() != status['produced_by']['runtime_basis_sha256']:
+            self.skipTest('basis not restamped yet; TestTheShippedVerifiedList fails for that')
+        recorded = json.loads(script.DIGESTS.read_text(encoding='utf-8'))
+        todo = script.tasks()
+        pairs = [t for t in todo if t[0] == 'pair']
+        rows = [t for t in todo if t[0] == 'row']
+        # Spread over the families, plus MAU fan-coil pairs, whose duplicate
+        # ScheduleTypeLimits naming varies run to run (#296).
+        sample = (pairs[::150] + [t for t in pairs if t[1]['id'].startswith('mau-fc')][:3]
+                  + rows[::25])
+        for kind, key, digest in map(script.build_digest, sample):
+            with self.subTest(**{kind: key}):
+                self.assertEqual(recorded[kind + 's'][key], digest,
+                                 'run scripts/restamp_runtime_basis.py --check')
 
 
 @needs_sdk

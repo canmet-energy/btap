@@ -79,10 +79,27 @@ knew about. Run them all before calling the change done.
      files that BUILD (`sizing_verified.basis_files()`, which excludes
      `PRESENTATION_ONLY`). Any edit to a build module voids it until it is
      re-swept.
-   - Re-sweeping is unnecessary only when you PROVE no build moved.
-     #296 is the worked example: build every pair on both trees and compare
-     the normalized IDFs. Then restamp, adding a `runtime_basis_restamp`
-     note.
+   - Re-sweeping is unnecessary only when you PROVE no build moved. One
+     command does the proof and the restamp (#205):
+     `PYTHONPATH=src python3 scripts/restamp_runtime_basis.py --note "#NNN: why"`.
+     It builds every sized pair and every catalogue row, forward-translates
+     each and compares it with `tests/fixtures/plant_pair_build_digests.json`,
+     the builds RECORDED for the sealed verdict. Only if all are identical
+     does it restamp, append a `runtime_basis_restamp` note and re-export
+     the list. `--check` proves without writing. About four minutes at the
+     default four workers.
+   - Comparing against the recorded builds, not a second tree, means a
+     restamp does not go stale when another branch merges. If two branches
+     both restamp, take main's verdict and list and re-run `--note`.
+   - After a fresh seal (`--fresh` sweep), run `--record` on the clean,
+     committed tree; it refuses otherwise. A restamp never re-records.
+   - A `comment`-only catalogue edit also moves `catalogue_sha256`. The
+     restamp carries that move too, but only when the catalogue minus its
+     comments equals the recorded one; re-seal the catalogue verdict
+     (`simulate_all_systems.py`) as usual.
+   - The verdict's `sources_sha256` is NOT moved by a restamp: the proof
+     covers the builds, not `btap.simulation`'s IDF preparation, and that
+     field only warns.
 4. **The D-58 reference-selection golden**
    (`tests/fixtures/reference_selection_matrix.json`) is ADJUDICATED, never
    regenerated.

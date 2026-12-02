@@ -31,24 +31,26 @@ from tests.support import FIXTURES, REPO_ROOT
 STATUS = FIXTURES / "plant_pair_sizing_status.json"
 SELECTION = FIXTURES / "plant_pair_selection.json"
 SCRIPT = REPO_ROOT / "scripts" / "simulate_plant_pairs.py"
+RESTAMP = REPO_ROOT / "scripts" / "restamp_runtime_basis.py"
 
 REMEDY = (
     "Re-run the sweep from a CLEAN tree and commit its output:\n"
     "    python3 scripts/simulate_plant_pairs.py --env-file .env --fresh\n"
     "(remote; the 2,177-pair run of 2026-12-01 spent 76 min on HBIX, most of it serial "
     "transfers that #306 now runs 16 at a time; needs HBIX_API_KEY and HBIX_SIM_ENDPOINT, "
-    "e.g. from .env). Never hand-edit the verdict.")
+    "e.g. from .env), then record its builds with\n"
+    "    PYTHONPATH=src python3 scripts/restamp_runtime_basis.py --record\n"
+    "Never hand-edit the verdict.")
 
 
 # Defined in the package so pytest-xdist's controller can rebuild it (#279).
 from btap.modeling.hvac.sizing_verified import StaleVerdictWarning  # noqa: E402
 
 
-def _load_script():
-    spec = importlib.util.spec_from_file_location(
-        "plant_pair_sweep_under_test", SCRIPT)
+def _load_script(path=SCRIPT, name="plant_pair_sweep_under_test"):
+    spec = importlib.util.spec_from_file_location(name, path)
     module = importlib.util.module_from_spec(spec)
-    sys.modules["plant_pair_sweep_under_test"] = module
+    sys.modules[name] = module
     spec.loader.exec_module(module)
     return module
 
@@ -147,6 +149,112 @@ class TestPlantPairSizingStatus(unittest.TestCase):
                 if status == "ok":
                     self.assertEqual((row["severe"], row["fatal"], row["completed"]),
                                      (0, 0, True))
+
+
+class TestTheRecordedBuildDigests(unittest.TestCase):
+    """#205: a runtime-basis restamp is proved against build digests recorded
+    for the sealed verdict (`scripts/restamp_runtime_basis.py`), not against
+    another branch's tree. They must describe THIS verdict, and the proof's
+    decisions must refuse what a restamp cannot carry."""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.restamp = _load_script(RESTAMP, "restamp_runtime_basis_under_test")
+        cls.status = json.loads(STATUS.read_text(encoding="utf-8"))
+        cls.digests = json.loads(cls.restamp.DIGESTS.read_text(encoding="utf-8"))
+
+    def test_they_were_recorded_for_THIS_verdict_and_every_pair_it_sized(self):
+        remedy = ("re-record them on the sealed tree: "
+                  "python3 scripts/restamp_runtime_basis.py --record")
+        self.restamp.check_digests_describe(
+            self.status, self.digests, self.digests["openstudio_sdk"])
+        self.assertEqual(sorted(r["id"] for r in self.status["pairs"]),
+                         sorted(self.digests["pairs"]), remedy)
+        self.assertTrue(self.digests["rows"])
+        for digest in (*self.digests["pairs"].values(), *self.digests["rows"].values()):
+            self.assertRegex(digest, r"^[0-9a-f]{64}$", "a recorded build failed")
+
+    def test_ANY_moved_missing_or_new_build_refuses_the_restamp(self):
+        recorded = {"pairs": {"a|x=1": "1", "b|x=1": "2"}, "rows": {"r": "3"}}
+        self.assertEqual([], self.restamp.compare(recorded, recorded))
+        built = {"pairs": {"a|x=1": "1", "c|x=1": "2"}, "rows": {"r": "4"}}
+        self.assertEqual(["pair b|x=1", "pair c|x=1", "row r"],
+                         self.restamp.compare(recorded, built))
+
+    def test_another_verdict_SDK_or_input_set_refuses_before_building(self):
+        restamp, status = self.restamp, self.status
+        sdk = self.digests["openstudio_sdk"]
+        other = {**self.digests, "verdict_generated_utc": "2000-01-01T00:00:00+00:00"}
+        with self.assertRaisesRegex(restamp.Refused, "another verdict"):
+            restamp.check_digests_describe(status, other, sdk)
+        with self.assertRaisesRegex(restamp.Refused, "SDK moved"):
+            restamp.check_digests_describe(status, self.digests, "4.0.0")
+        current = {f: status["produced_by"][f] for f in restamp.INPUT_FIELDS}
+        restamp.check_inputs(status, current)
+        with self.assertRaisesRegex(restamp.Refused, "catalogue_sha256.*re-sweep"):
+            restamp.check_inputs(status, {**current, "catalogue_sha256": "0" * 64})
+
+    def test_ONLY_a_comment_edit_to_the_catalogue_rides_along_with_a_restamp(self):
+        restamp, status = self.restamp, self.status
+        catalogue = json.loads(restamp.SWEEP.CATALOGUE.read_text(encoding="utf-8"))
+        recorded = restamp.catalogue_semantics(catalogue)
+        self.assertEqual(recorded, self.digests["catalogue_semantics_sha256"],
+                         "the recording describes this catalogue; re-record (--record)")
+        current = {f: status["produced_by"][f] for f in restamp.INPUT_FIELDS}
+        moved = {**current, "catalogue_sha256": "0" * 64}
+        row = catalogue["systems"][0]
+        commented = {**catalogue, "comment": "x",
+                     "systems": [{**row, "comment": "reworded"}, *catalogue["systems"][1:]]}
+        self.assertEqual(recorded, restamp.catalogue_semantics(commented))
+        self.assertEqual(["catalogue_sha256"], restamp.check_inputs(
+            status, moved, self.digests, restamp.catalogue_semantics(commented)))
+        configured = {**catalogue,
+                      "systems": [{**row, "family": "moved"}, *catalogue["systems"][1:]]}
+        with self.assertRaisesRegex(restamp.Refused, "more than its comments"):
+            restamp.check_inputs(status, moved, self.digests,
+                                 restamp.catalogue_semantics(configured))
+        with self.assertRaisesRegex(restamp.Refused, "plants_sha256"):
+            restamp.check_inputs(status, {**moved, "plants_sha256": "0" * 64},
+                                 self.digests, recorded)
+
+    def test_a_restamp_moves_ONLY_the_basis_and_appends_its_note(self):
+        new = "f" * 64
+        after = self.restamp.restamped(self.status, new, "#205: test", "abcdef12",
+                                       (2177, 124), today="2026-12-01")
+        before, produced = self.status["produced_by"], after["produced_by"]
+        self.assertEqual(new, produced["runtime_basis_sha256"])
+        notes = produced["runtime_basis_restamp"]
+        self.assertEqual(before.get("runtime_basis_restamp", []), notes[:-1])
+        self.assertIn(f"(#205: test): restamped {before['runtime_basis_sha256'][:12]}",
+                      notes[-1])
+        self.assertIn("2301 of 2301 identical", notes[-1])
+        moved = {k for k in produced if produced[k] != before.get(k)}
+        self.assertEqual({"runtime_basis_sha256", "runtime_basis_restamp"}, moved)
+        self.assertIs(after["pairs"], self.status["pairs"])
+        self.assertNotEqual(new, self.status["produced_by"]["runtime_basis_sha256"],
+                            "the input is not modified")
+        carried = self.restamp.restamped(self.status, new, "#205: test", "abcdef12",
+                                         (2177, 124), carried={"catalogue_sha256": "e" * 64})
+        produced = carried["produced_by"]
+        self.assertEqual("e" * 64, produced["catalogue_sha256"])
+        self.assertIn("catalogue differs from the recorded one only in its comments",
+                      produced["runtime_basis_restamp"][-1])
+
+    def test_the_fingerprint_folds_only_run_to_run_variation(self):
+        def idf(handle, limits_ref, upper="1"):
+            return (f"ScheduleTypeLimits,Fractional,0,1,Continuous;\n"
+                    f"ScheduleTypeLimits,Fractional 1,0,{upper},Continuous;\n"
+                    f"Schedule:Constant,Always On,{limits_ref},1; ! {handle}\n"
+                    f"Fan:OnOff,Fan {{{handle}}},Always On;\n")
+        fingerprint = self.restamp.fingerprint
+        base = fingerprint(idf("01234567-89ab-cdef-0123-456789abcdef", "Fractional"))
+        # Another handle, and the OTHER of two identical limits objects (#296).
+        self.assertEqual(base, fingerprint(
+            idf("fedcba98-7654-3210-fedc-ba9876543210", "Fractional 1")))
+        # Limits that DIFFER stay distinguishable, which a suffix fold is not.
+        self.assertNotEqual(
+            fingerprint(idf("01234567-89ab-cdef-0123-456789abcdef", "Fractional", "2")),
+            fingerprint(idf("01234567-89ab-cdef-0123-456789abcdef", "Fractional 1", "2")))
 
 
 if __name__ == "__main__":
