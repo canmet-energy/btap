@@ -150,7 +150,10 @@ class TestTheThreeUReadingRoutes(unittest.TestCase):
         entry = section['fenestration']['FixedWindow:Outdoors']
         # Material conductance 0.9/0.003 = 300 W/m2K, so U is film-dominated.
         self.assertGreater(entry['u_si'], 3.0)
-        self.assertEqual([], section['unreadable'])
+        self.assertNotIn('shgc', entry, 'solar transmittance is not assembly SHGC')
+        self.assertEqual(1, len(section['unreadable']))
+        self.assertEqual('shgc', section['unreadable'][0]['field'])
+        self.assertEqual(sub.nameString(), section['unreadable'][0]['surface'])
 
 
 @needs_sdk

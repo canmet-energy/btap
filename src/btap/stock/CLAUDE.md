@@ -91,8 +91,46 @@ nothing. Each now round-trips onto a DIFFERENT target in
   The reader applies a setpoint to the zones named in `zone_names`, or to
   every zone only when the source gave it to every zone (`all_zones`).
 - **Glazing optics travel with the U.** `fenestration_at_conductance`
-  preserves the TARGET's SHGC and VT unless given the recipe's; an optic the
-  recipe lacks keeps the target's and is listed in `skipped`.
+  receives the recipe's optics explicitly. Missing recipe SHGC may preserve
+  defensible target assembly SHGC, and that preservation is listed, not
+  reported as applying source SHGC. Missing VT retains the existing behavior.
+
+## Assembly SHGC is not pane solar transmittance (#335)
+
+Only a single-layer `SimpleGlazing` construction supplies defensible assembly
+SHGC here, and its value must be a finite number with `0 < SHGC < 1`.
+`StandardGlazing.solarTransmittanceatNormalIncidence()` is a pane's solar
+transmittance, NOT SHGC. We neither relabel it nor invent an assembly calculation.
+
+The SHGC census runs before parent and sub-surface U-readability exits. Its
+`from.shgc_coverage` records known/total surface counts and areas plus
+`complete`; `shgc_from_surfaces` retains the known contributor count. U and VT
+keep their separate reading and aggregation behavior. If any class member's
+assembly SHGC is unknown, the class omits `shgc` rather than extrapolating its
+known members. Named source-field omissions appear in `unreadable`.
+
+The reader passes valid authored SHGC, or defensible target SHGC, explicitly
+to the generic construction primitive. Invalid authored SHGC is REJECTED and
+warned, not treated as an absent field; any subsequent target fallback is
+reported as preservation. With neither available, the entire replacement
+(including U and VT) is unsupported: leave the target construction unchanged
+and name it in `skipped`. Applied counts include only successful assignments.
+Opaque doors and generic modeling construction behavior are unchanged.
+
+The generic primitive caches by rounded names. Before assignment, stock checks
+the candidate's actual assembly SHGC against the unrounded resolved value.
+A mismatch stages a fresh SimpleGlazing and Construction, never modifying,
+renaming or deleting generic cached resources. Its U is the recipe's, SHGC
+the resolved value, and VT the recipe's or the generic VT resolver's result
+from the ORIGINAL target construction, not the collided candidate. Supported
+material setters, actual properties, layers and final assignment are checked;
+a failed stage names the unchanged target in `skipped`. SimpleGlazing has no
+thickness field: the generic helper's inherited thickness attempt has no
+effect, and the fresh path preserves that effective setup.
+
+Older generated recipes may contain fabricated numeric SHGC or partial-class
+means. Those numbers are indistinguishable from legitimate authored input:
+regenerate the recipe from its source model rather than guessing retrospectively.
 
 ## A loop's NAME is not what built it (#240)
 
