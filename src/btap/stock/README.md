@@ -71,6 +71,17 @@ no name, and with `suggest_systems=True` it records ranked *candidates*. The
 reader refuses those groups unless you pass `accept_candidates=True`, and it
 audits every system built from a candidate as a guess.
 
+WSHP and VRF descriptions include `connected_source_plants`: physical
+connections from both WSHP coils, or from the VRF terminal's outdoor unit,
+with boiler fuel separate from compressor electricity. Connections carry
+recipe-wide identities and role associations, so shared and distinct loops
+remain distinguishable even when their plant equipment is identical.
+An absent field in an older recipe means **unrecorded**, not no plant.
+Known-none connections are explicit; incomplete or unread connections are
+reported as partial/unknown and cannot establish a complete plant match.
+Unsupported source configurations are disclosed rather than matched to a
+catalogue default.
+
 ## Limits
 
 - **SHGC is an assembly property, not pane solar transmittance.** The writer
@@ -90,6 +101,11 @@ audits every system built from a candidate as a guess.
   retrospectively from legitimate authored numbers.
 - A rebuilt model is representative of its source for loads, envelope and
   equipment performance, and only approximately for HVAC.
+- Preserving source-loop identities in a description does not preserve them
+  in a build. The WSHP builder reuses `Heat Pump Loop` across accepted groups.
+  The reader checks actual connections after all accepted groups are built
+  and reports collapsed/split connections, changed plants, and unverified
+  topology in `skipped` and the audit.
 - Fan pressure rise isn't captured (#202).
 - Exhaust fans the source kept are orphaned when its HVAC is torn down
   (#201), so count Severe errors against the source before you trust a

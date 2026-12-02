@@ -99,7 +99,8 @@ FAMILY_CANDIDATES = {
 #: implies. `None` means the kind is carried as an ATTRIBUTE of a bigger row
 #: (`baseboard_type`) rather than by a family of its own.
 _ZONAL_FAMILY = {'unit_heater': 'unit_heaters', 'ptac': 'mau_ptac',
-                 'fan_coil': 'fan_coils', 'baseboard': None}
+                 'fan_coil': 'fan_coils', 'baseboard': None,
+                 'wshp': 'wshp', 'vrf_terminal': 'vrf'}
 
 
 
@@ -184,6 +185,90 @@ def facts_terminal(group):
     return group.get('terminal_type')
 
 
+def _source_parts(row, depth=0):
+    """Effective source-unit configs, including composite part overrides."""
+    if depth > 3:
+        raise row_facts.CatalogFactError('source-unit composite nesting exceeds three')
+    family = row.get('family')
+    if family in ('wshp', 'vrf'):
+        return [row]
+    parts = []
+    for part in row.get('parts') or ():
+        effective = dict(catalog.resolve(part.get('id') or part['name']))
+        effective.update(part.get('config') or {})
+        parts.extend(_source_parts(effective, depth + 1))
+    return parts
+
+
+def _score_source_plants(parts, group, matched, against):
+    evidence = group.get('connected_source_plants')
+    score = 0.0
+    for part in parts:
+        kind = 'wshp' if part['family'] == 'wshp' else 'vrf_terminal'
+        if evidence is None:
+            against.append(f'{kind} source plant evidence unrecorded; agreement unverified')
+            continue
+        units = [unit for unit in evidence['units'] if unit['kind'] == kind]
+        if not units:
+            continue
+        if any(unit['unread'] for unit in units):
+            against.append(f'{kind} source connections partial/unknown; '
+                           'no homogeneous source-plant agreement established')
+            continue
+        if kind == 'vrf_terminal':
+            if all(unit.get('condenser_type') == 'AirCooled'
+                   and unit['edges']['condenser']['state'] == 'known_none'
+                   for unit in units):
+                matched.append('VRF outdoor units are air-cooled with no source plant')
+                score += 1.0
+            else:
+                against.append('this row builds air-cooled VRF; observed condenser/source '
+                               'configuration is unsupported by this row')
+                score -= 2.0
+            continue
+        loops = set()
+        for unit in units:
+            edges = unit['edges']
+            if any(edges[role]['state'] != 'connected' for role in ('heating', 'cooling')):
+                break
+            loops.update(edges[role]['loop'] for role in ('heating', 'cooling'))
+        else:
+            if len(loops) == 1:
+                plant = evidence['plants'][loops.pop()]
+                if plant['status'] != 'complete':
+                    against.append('connected WSHP source equipment partial/unknown; '
+                                   'source-plant agreement unverified')
+                    continue
+                rejection = part.get('heat_rejection', 'fluid_cooler')
+                # The ground branch never builds a boiler, even if the inherited
+                # row still carries boiler_fuel.
+                boiler = (set() if rejection == 'ground' else
+                          _fuel_tokens([part.get('boiler_fuel', 'NaturalGas')]))
+                observed = _fuel_tokens(plant['boiler_fuels'])
+                if observed == boiler and (observed or not plant['boiler_fuels']):
+                    score += 2.5
+                    matched.append('connected WSHP source boiler fuel matches '
+                                   f'{sorted(boiler) or "no boiler"}')
+                else:
+                    score -= 2.0
+                    against.append('connected WSHP source boiler fuel '
+                                   f'{plant["boiler_fuels"]} differs from '
+                                   f'{sorted(boiler) or "no boiler"}; substitution required')
+                if plant['rejection_types'] == [rejection]:
+                    score += 1.0
+                    matched.append(f'connected WSHP source rejection matches {rejection}')
+                else:
+                    score -= 2.0
+                    against.append('connected WSHP source rejection '
+                                   f'{plant["rejection_types"]} differs from {rejection}; '
+                                   'substitution required')
+                continue
+        score -= 2.0
+        against.append('WSHP role/unit connections are incomplete or heterogeneous; '
+                       'this row builds both coils on one shared Heat Pump Loop')
+    return score
+
+
 
 
 
@@ -205,6 +290,7 @@ def _score(row, group):
     cool = _fuel_tokens(group.get('cooling_energy_types'))
     zonal = set(group.get('zonal_units') or ())
     family = row.get('family')
+    source_parts = _source_parts(row)
 
     # The family is the strongest single signal, and it is already filtered by
     # the caller, so agreement here is assumed rather than scored.
@@ -229,6 +315,11 @@ def _score(row, group):
     if family == 'fan_coils' and 'fan_coil' not in zonal:
         score -= 3.0
         against.append('this row builds fan coils; the group has none')
+    for kind, expected in (('wshp', 'wshp'), ('vrf_terminal', 'vrf')):
+        if family == expected and kind not in zonal:
+            score -= 3.0
+            against.append(f'this row builds {kind}; the group has none')
+    score += _score_source_plants(source_parts, group, matched, against)
 
     # TWO FIELD VOCABULARIES, and reading only one made the campus rows
     # unreachable. The NECB-shaped rows describe an air handler by
@@ -532,7 +623,7 @@ def _score(row, group):
     # Nine catalogue rows declare `boiler_fuel` and one declares
     # `hw_source: district`; both were being ignored.
     boiler_fuel = _fuel_tokens([row.get('boiler_fuel')]
-                               if row.get('boiler_fuel') else [])
+                               if row.get('boiler_fuel') and family != 'wshp' else [])
     # A heat-pump row's boiler is its BACKUP, and the heat pump explains the
     # group's electricity by itself. Where the group also burns a fuel no
     # catalogue row burns, that fuel is what the backup burns, so the backup

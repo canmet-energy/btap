@@ -878,6 +878,7 @@ def _build_hvac(model, groups, applied, refused, audit):
     """
     from btap.modeling.hvac import builder
 
+    built_groups = []
     for group in groups:
         candidates = group.get('candidates') or []
         zone_names = group.get('zones') or []
@@ -906,6 +907,7 @@ def _build_hvac(model, groups, applied, refused, audit):
         applied.append(
             f"HVAC {chosen['system']!r} (CANDIDATE, score "
             f"{chosen['score']}) on {len(zones)} zone(s)")
+        built_groups.append(group)
         if audit is not None:
             audit.warn('recipe',
                        'HVAC built from a CANDIDATE, not an identified '
@@ -918,6 +920,7 @@ def _build_hvac(model, groups, applied, refused, audit):
                                'zones': len(zones),
                                'matched': chosen.get('matched', [])[:4],
                                'against': chosen.get('against', [])})
+    return built_groups
 
 
 def build_from_recipe(recipe, model, *, accept_candidates=False, audit=None):
@@ -983,7 +986,11 @@ def build_from_recipe(recipe, model, *, accept_candidates=False, audit=None):
                       applied, refused, skipped, audit)
     unresolved = [group for group in groups if not group.get('resolved')]
     if accept_candidates:
-        _build_hvac(model, unresolved, applied, refused, audit)
+        existing_hp_loops = {str(loop.handle()) for loop in model.getPlantLoops()
+                             if loop.nameString() == 'Heat Pump Loop'}
+        accepted = _build_hvac(model, unresolved, applied, refused, audit)
+        from btap.stock.source_plants import disclose_reconstruction
+        disclose_reconstruction(model, accepted, skipped, audit, existing_hp_loops)
 
     _apply_controls(model, recipe.get('controls', {}), applied, skipped, audit)
     _apply_equipment(model, recipe.get('equipment', {}), applied, skipped,

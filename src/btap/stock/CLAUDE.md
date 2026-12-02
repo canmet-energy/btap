@@ -252,6 +252,22 @@ mirrors five builders and a test re-reads their source so the mirror cannot
 drift. Heat-pump rows carry `heat_source` instead of a coil type, and
 `composite` rows delegate to `parts` — which is why the medium is a SET.
 
+**A compressor's electricity is not its source-loop boiler's fuel (#328).**
+`source_plants.py` reads actual WSHP heating AND cooling coil connections and
+VRF terminal → outdoor unit → source connections, never the classifier's
+aggregate `heat_pump_source_loops` (which includes hydronic plant heat pumps
+and can select only one WSHP coil). `connected_source_plants` retains
+recipe-wide loop identity, per-unit role associations and completeness in
+descriptions and grouping. Diagnostic names never influence scores.
+Absent legacy evidence is not known-none; partial/unknown or heterogeneous
+connections cannot establish a homogeneous plant match. The ground WSHP
+part builds no boiler, regardless of its inherited `boiler_fuel`.
+After ALL accepted groups are built, the reader checks actual associations:
+the builder reuses `Heat Pump Loop`, so grouping alone is not evidence that
+distinct source loops survived. Topology/plant substitutions and unknowns
+are listed in `skipped` and audited. These are stock-local facts; classifier,
+inventory and annual-election changes belong to #324.
+
 **One system per group is the standing limit.** `reader._build_hvac` builds
 exactly one, with `remove_existing=True`, and nothing builds the group's
 baseboards or PTACs afterwards. So a row carrying no baseboards DROPS them,
