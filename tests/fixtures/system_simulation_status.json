@@ -1,39 +1,56 @@
 {
   "produced_by": {
-    "schema_version": 2,
+    "schema_version": 3,
     "openstudio_sdk": "3.11.0+241b8abb4d",
     "energyplus": "EnergyPlus, Version 25.2.0-cf7368216c",
     "mode": "sizing-only (design days from the DDY; no run period)",
     "catalogue": "systems.json",
-    "catalogue_sha256": "56f88dadc813de1aad058e4b7d82052a4491dc621804f2405f80f11ed3777bea",
+    "shared_data_sha256": "7026179610f6cc02a068ec602e65344fd0e24cf9ad53418b397d58da9de6b347",
     "plants": "plants.json",
     "plants_sha256": "2f219af86ad844815474a63d325c1cc77cbf87e30577da578f482edfbffcfb49",
-    "row_data_sha256": "9217665032f6963c941f305113a880e60a1a9d8593f8bfe1b181d7c5ec383ef6",
     "fixture": "5ZoneNoHVAC.osm",
     "fixture_sha256": "532d43e6fedb08425f4bb0450c7f2bb1219d53f1db74d4ba09f8db6d39c38aed",
     "epw": "CAN_ON_Toronto.Intl.AP.716240_CWEC2020.epw",
     "epw_sha256": "b062d77fec9ae2cba62909507bab80c83572a2cb2aa9d92e0000d0cb6b2ac4bc",
     "ddy": "CAN_ON_Toronto.Intl.AP.716240_CWEC2020.ddy",
     "ddy_sha256": "39a3a0bbcf759b36d2545d1348afa47f9bbbd74dce02f478cc68052634c75238",
-    "source_revision": "500aa9f37c11e19b4898e834da19706b553494ec",
+    "source_revision": "395fc261c86fb1437494ca282266caef3764bd24",
     "source_dirty": false,
-    "generated_utc": "2026-12-02T01:21:35+00:00"
+    "generated_utc": "2026-12-02T14:44:12+00:00"
   },
   "systems": [
     {
       "id": "bb-elecbb",
       "legacy_name": "Baseboard electric",
       "family": "baseboards",
+      "input_receipt": {
+        "schema_version": 1,
+        "catalogue_dependencies": [
+          "bb-elecbb"
+        ],
+        "catalogue_row_sha256": "7dfaead6db375c2f3bc8f9b12ec2e048ee29bf89a2f75399b8da42eb1edf75a6",
+        "shared_inputs_sha256": "a92906405445a821b60befeba3d665edaf778931f8b75642c55658d6ea228654",
+        "sha256": "b80dbdd12042fe06834688ab9437c4c1f4c3a2e73b04b597467522a99fc07a37"
+      },
       "status": "ok",
       "severe": 0,
       "fatal": 0,
       "completed": true,
-      "seconds": 2.1
+      "seconds": 2.0
     },
     {
       "id": "bb-hwbb-awhp-elecbu",
       "legacy_name": "bb-hwbb-awhp-elecbu",
       "family": "baseboards",
+      "input_receipt": {
+        "schema_version": 1,
+        "catalogue_dependencies": [
+          "bb-hwbb-awhp-elecbu"
+        ],
+        "catalogue_row_sha256": "1b6339c9c3fac3643ea886a0bcd2fd7269f196492c00fdaea64b7ce895e30843",
+        "shared_inputs_sha256": "a92906405445a821b60befeba3d665edaf778931f8b75642c55658d6ea228654",
+        "sha256": "825cf6bff5392629fcfabbdc0935882b9150e36b5f42695d7f2044fa84404af5"
+      },
       "status": "ok",
       "severe": 0,
       "fatal": 0,
@@ -44,16 +61,34 @@
       "id": "bb-hwbb-awhp-elecbu-lift",
       "legacy_name": "bb-hwbb-awhp-elecbu-lift",
       "family": "baseboards",
+      "input_receipt": {
+        "schema_version": 1,
+        "catalogue_dependencies": [
+          "bb-hwbb-awhp-elecbu-lift"
+        ],
+        "catalogue_row_sha256": "265e2bd334fada99fa2c7ceffc90f7624d89a59e2a76f2a67423c73873a41d50",
+        "shared_inputs_sha256": "a92906405445a821b60befeba3d665edaf778931f8b75642c55658d6ea228654",
+        "sha256": "09c2bd013c122a48c647bcb7448cb60e656a5ae8e870c2072b05fe9afe2c379c"
+      },
       "status": "ok",
       "severe": 0,
       "fatal": 0,
       "completed": true,
-      "seconds": 2.1
+      "seconds": 2.0
     },
     {
       "id": "bb-hwbb-awhp-gasbu",
       "legacy_name": "bb-hwbb-awhp-gasbu",
       "family": "baseboards",
+      "input_receipt": {
+        "schema_version": 1,
+        "catalogue_dependencies": [
+          "bb-hwbb-awhp-gasbu"
+        ],
+        "catalogue_row_sha256": "0a9c5c5c718e8333be6fbb6062ec1791f00f5aef8591215c1a1643cd7131f225",
+        "shared_inputs_sha256": "a92906405445a821b60befeba3d665edaf778931f8b75642c55658d6ea228654",
+        "sha256": "31b65fdc68809d61bbc65689bcffc53a8b2d90e195f8e94e5f3938d6bddeac5f"
+      },
       "status": "ok",
       "severe": 0,
       "fatal": 0,
@@ -64,16 +99,34 @@
       "id": "bb-hwbb-awhp-gasbu-lift",
       "legacy_name": "bb-hwbb-awhp-gasbu-lift",
       "family": "baseboards",
+      "input_receipt": {
+        "schema_version": 1,
+        "catalogue_dependencies": [
+          "bb-hwbb-awhp-gasbu-lift"
+        ],
+        "catalogue_row_sha256": "5872933c2b885341bed20bc61f27e16e2944e77662e928ae702c6b85134b0ff3",
+        "shared_inputs_sha256": "a92906405445a821b60befeba3d665edaf778931f8b75642c55658d6ea228654",
+        "sha256": "d3dfee85a7c2e0b936805cd17cb588236136bfb3768c61f10342798ec5fe64e7"
+      },
       "status": "ok",
       "severe": 0,
       "fatal": 0,
       "completed": true,
-      "seconds": 2.0
+      "seconds": 2.1
     },
     {
       "id": "bb-hwbb-condgasboiler",
       "legacy_name": "bb-hwbb-condgasboiler",
       "family": "baseboards",
+      "input_receipt": {
+        "schema_version": 1,
+        "catalogue_dependencies": [
+          "bb-hwbb-condgasboiler"
+        ],
+        "catalogue_row_sha256": "7caad4db1b5ebdbc2d52b699818286ab38a1668133cb784ca3a6097e9bc4fcd9",
+        "shared_inputs_sha256": "a92906405445a821b60befeba3d665edaf778931f8b75642c55658d6ea228654",
+        "sha256": "04ed170e6daee75404932e02b8d349005dcdc2425744e93a27b2dc1461308055"
+      },
       "status": "ok",
       "severe": 0,
       "fatal": 0,
@@ -84,26 +137,34 @@
       "id": "bb-hwbb-district",
       "legacy_name": "Baseboard district hot water",
       "family": "baseboards",
+      "input_receipt": {
+        "schema_version": 1,
+        "catalogue_dependencies": [
+          "bb-hwbb-district"
+        ],
+        "catalogue_row_sha256": "fe5e18a0a64752ac5f1c4902f29ea7d205a7e7b0dfa9a2dc9f18b0736556fb48",
+        "shared_inputs_sha256": "a92906405445a821b60befeba3d665edaf778931f8b75642c55658d6ea228654",
+        "sha256": "ede1edbc1664e16c5cd017d85d1bd3e4bfdb3ab4e30f80e7a49edac2abed0671"
+      },
       "status": "ok",
       "severe": 0,
       "fatal": 0,
       "completed": true,
-      "seconds": 2.0
+      "seconds": 1.9
     },
     {
       "id": "bb-hwbb-gasboiler",
       "legacy_name": "Baseboard gas boiler",
       "family": "baseboards",
-      "status": "ok",
-      "severe": 0,
-      "fatal": 0,
-      "completed": true,
-      "seconds": 2.0
-    },
-    {
-      "id": "crah-acscrollchiller",
-      "legacy_name": "Recirculating CRAH chilled water with humidity control",
-      "family": "crah",
+      "input_receipt": {
+        "schema_version": 1,
+        "catalogue_dependencies": [
+          "bb-hwbb-gasboiler"
+        ],
+        "catalogue_row_sha256": "de62a936989e4e772f436874aceecc567274af09e754801bdcdd92719a984976",
+        "shared_inputs_sha256": "a92906405445a821b60befeba3d665edaf778931f8b75642c55658d6ea228654",
+        "sha256": "93d8806ac318c19510d67c428cd5f0ca93c6b7a3826d89cbdde11351c0f08b37"
+      },
       "status": "ok",
       "severe": 0,
       "fatal": 0,
@@ -111,9 +172,37 @@
       "seconds": 2.1
     },
     {
+      "id": "crah-acscrollchiller",
+      "legacy_name": "Recirculating CRAH chilled water with humidity control",
+      "family": "crah",
+      "input_receipt": {
+        "schema_version": 1,
+        "catalogue_dependencies": [
+          "crah-acscrollchiller"
+        ],
+        "catalogue_row_sha256": "c2e9ed723707a6eecd62c6f353aea4ef844ebdc9d56673c9cd6051d40cab765d",
+        "shared_inputs_sha256": "a92906405445a821b60befeba3d665edaf778931f8b75642c55658d6ea228654",
+        "sha256": "b18c377ba14b6379f0d74c400ac34284c804a8d57e928d4bb07b48f790b3366e"
+      },
+      "status": "ok",
+      "severe": 0,
+      "fatal": 0,
+      "completed": true,
+      "seconds": 2.0
+    },
+    {
       "id": "cvrh-ashp-elecrh-elecbb",
       "legacy_name": "PSZ RTU ASHP with Electric and ASHP Coils and Electric Baseboard with Electric Reheat",
       "family": "mau_ptac",
+      "input_receipt": {
+        "schema_version": 1,
+        "catalogue_dependencies": [
+          "cvrh-ashp-elecrh-elecbb"
+        ],
+        "catalogue_row_sha256": "c020556a25b7c715541f48fe148cfe5f87d77ec8c7cdb67aadae430fab28ee1a",
+        "shared_inputs_sha256": "a92906405445a821b60befeba3d665edaf778931f8b75642c55658d6ea228654",
+        "sha256": "7995f2ae1fdcc59e861560469288d822fd505652e0032d335b0a3dc2884a9f0c"
+      },
       "status": "ok",
       "severe": 0,
       "fatal": 0,
@@ -124,6 +213,15 @@
       "id": "cvrh-ashp-elecrh-hwbb-gasboiler",
       "legacy_name": "PSZ RTU ASHP with Electric and ASHP Coils and Hot Water Baseboard with Electric Reheat",
       "family": "mau_ptac",
+      "input_receipt": {
+        "schema_version": 1,
+        "catalogue_dependencies": [
+          "cvrh-ashp-elecrh-hwbb-gasboiler"
+        ],
+        "catalogue_row_sha256": "2b7e18fbd9049c13fceec9744b5601ab7d646421a7bd75baa6e058e0abd4c25c",
+        "shared_inputs_sha256": "a92906405445a821b60befeba3d665edaf778931f8b75642c55658d6ea228654",
+        "sha256": "4a6353d8ae3130d3e9d069d1035d0853360a507688f6bcd60ad4d8d1f78a3e70"
+      },
       "status": "ok",
       "severe": 0,
       "fatal": 0,
@@ -134,6 +232,15 @@
       "id": "cvrh-ashp-gasrh-elecbb",
       "legacy_name": "PSZ RTU ASHP with Gas and ASHP Coils and Electric Baseboard with Gas Reheat",
       "family": "mau_ptac",
+      "input_receipt": {
+        "schema_version": 1,
+        "catalogue_dependencies": [
+          "cvrh-ashp-gasrh-elecbb"
+        ],
+        "catalogue_row_sha256": "1edc1aa277da182daef7eed712f7a7b29c707fed394297962435e63a204ae855",
+        "shared_inputs_sha256": "a92906405445a821b60befeba3d665edaf778931f8b75642c55658d6ea228654",
+        "sha256": "4a26b40c2354aff3aedef371a7d12df2d7aec7b65d31d4e88b3ca38c4b77780b"
+      },
       "status": "ok",
       "severe": 0,
       "fatal": 0,
@@ -144,6 +251,15 @@
       "id": "cvrh-ashp-gasrh-hwbb-gasboiler",
       "legacy_name": "PSZ RTU ASHP with Gas and ASHP Coils and Hot Water Baseboard with Gas Reheat",
       "family": "mau_ptac",
+      "input_receipt": {
+        "schema_version": 1,
+        "catalogue_dependencies": [
+          "cvrh-ashp-gasrh-hwbb-gasboiler"
+        ],
+        "catalogue_row_sha256": "10d0178060accb9e758bd865124be9718b216aff6c3d52efd027ddd94167b4cd",
+        "shared_inputs_sha256": "a92906405445a821b60befeba3d665edaf778931f8b75642c55658d6ea228654",
+        "sha256": "6e99884bbe5be62ca91a8c50e91b6e6d781b222ed45898f30c61a699e660f320"
+      },
       "status": "ok",
       "severe": 0,
       "fatal": 0,
@@ -154,6 +270,15 @@
       "id": "cvrh-hw-gasboiler",
       "legacy_name": "Shared hot water air handler with water reheat",
       "family": "furnace",
+      "input_receipt": {
+        "schema_version": 1,
+        "catalogue_dependencies": [
+          "cvrh-hw-gasboiler"
+        ],
+        "catalogue_row_sha256": "15cb3795b84baa9c6d6e14f558893246094aa4ece17ac32b9299f883b9f142f3",
+        "shared_inputs_sha256": "a92906405445a821b60befeba3d665edaf778931f8b75642c55658d6ea228654",
+        "sha256": "f45a7fef1a9735f5a4e5d3f87324a910d8fb555539c789be2120820b606cc4b6"
+      },
       "status": "ok",
       "severe": 0,
       "fatal": 0,
@@ -164,16 +289,34 @@
       "id": "ddvav-gas-dx",
       "legacy_name": "ddvav-gas-dx",
       "family": "dual_duct",
+      "input_receipt": {
+        "schema_version": 1,
+        "catalogue_dependencies": [
+          "ddvav-gas-dx"
+        ],
+        "catalogue_row_sha256": "984d03765299446b2de1691b1f31770c7a6f3330cc70ee3f46e8ebb617e206da",
+        "shared_inputs_sha256": "a92906405445a821b60befeba3d665edaf778931f8b75642c55658d6ea228654",
+        "sha256": "5f06cd39b4c9c6df7647ff99da2835ee171008d33f91a06d559eb8717b3796d0"
+      },
       "status": "ok",
       "severe": 0,
       "fatal": 0,
       "completed": true,
-      "seconds": 2.0
+      "seconds": 2.1
     },
     {
       "id": "ddvav-hw-gasboiler-scrollchiller",
       "legacy_name": "Dual-duct VAV with gas boiler and water-cooled chiller",
       "family": "dual_duct",
+      "input_receipt": {
+        "schema_version": 1,
+        "catalogue_dependencies": [
+          "ddvav-hw-gasboiler-scrollchiller"
+        ],
+        "catalogue_row_sha256": "68100c348bec003f204c3b9b6a3c3b9c061a472ca2b3cef352828c75fa3b3e2f",
+        "shared_inputs_sha256": "a92906405445a821b60befeba3d665edaf778931f8b75642c55658d6ea228654",
+        "sha256": "29334351e48e84a98feacda08961248aa1238721a930693a119b8c899774ad1b"
+      },
       "status": "ok",
       "severe": 0,
       "fatal": 0,
@@ -184,6 +327,15 @@
       "id": "doas-acb-elec-elecbb-acscrollchiller",
       "legacy_name": "DOAS with active chilled beams and electric baseboards",
       "family": "chilled_beams",
+      "input_receipt": {
+        "schema_version": 1,
+        "catalogue_dependencies": [
+          "doas-acb-elec-elecbb-acscrollchiller"
+        ],
+        "catalogue_row_sha256": "27c62275b4ec3d97a7bd814d23494c28de0e05e29d9056710ef3aecd4fb9fb81",
+        "shared_inputs_sha256": "a92906405445a821b60befeba3d665edaf778931f8b75642c55658d6ea228654",
+        "sha256": "93ca7673b8573db469a6e88b3c23c2946e6964ac25da5c99c92c92f9d9349fd4"
+      },
       "status": "ok",
       "severe": 0,
       "fatal": 0,
@@ -194,6 +346,15 @@
       "id": "doas-elec",
       "legacy_name": "DOAS ventilation only",
       "family": "doas",
+      "input_receipt": {
+        "schema_version": 1,
+        "catalogue_dependencies": [
+          "doas-elec"
+        ],
+        "catalogue_row_sha256": "eecbf4c4f5fe216a91474f688f5c7ed0c28d242458811dbc5ce34b03e4b4c8c7",
+        "shared_inputs_sha256": "a92906405445a821b60befeba3d665edaf778931f8b75642c55658d6ea228654",
+        "sha256": "5960db17ddaf96410e1f99e2016d178918d15570337072f5b7ecc87e39d0ece3"
+      },
       "status": "ok",
       "severe": 0,
       "fatal": 0,
@@ -204,56 +365,15 @@
       "id": "doas-fc4-ashp-elecsupp-awhp-elecboiler",
       "legacy_name": "hs16_ashp_cawhp_fancoils",
       "family": "ecm_hp_fancoils",
-      "status": "ok",
-      "severe": 0,
-      "fatal": 0,
-      "completed": true,
-      "seconds": 2.4
-    },
-    {
-      "id": "doas-fc4-elec-district-acscrollchiller",
-      "legacy_name": "DOAS with fan coil air-cooled chiller with district hot water",
-      "family": "composite",
-      "status": "ok",
-      "severe": 0,
-      "fatal": 0,
-      "completed": true,
-      "seconds": 2.5
-    },
-    {
-      "id": "doas-fc4-elec-district-districtchw",
-      "legacy_name": "DOAS with fan coil district chilled water with district hot water",
-      "family": "composite",
-      "status": "ok",
-      "severe": 0,
-      "fatal": 0,
-      "completed": true,
-      "seconds": 2.5
-    },
-    {
-      "id": "doas-fc4-elec-district-scrollchiller",
-      "legacy_name": "DOAS with fan coil chiller with district hot water",
-      "family": "composite",
-      "status": "ok",
-      "severe": 0,
-      "fatal": 0,
-      "completed": true,
-      "seconds": 2.8
-    },
-    {
-      "id": "doas-fc4-elec-gasboiler-acscrollchiller",
-      "legacy_name": "DOAS with fan coil air-cooled chiller with boiler",
-      "family": "composite",
-      "status": "ok",
-      "severe": 0,
-      "fatal": 0,
-      "completed": true,
-      "seconds": 2.7
-    },
-    {
-      "id": "doas-fc4-elec-gasboiler-districtchw",
-      "legacy_name": "DOAS with fan coil district chilled water with boiler",
-      "family": "composite",
+      "input_receipt": {
+        "schema_version": 1,
+        "catalogue_dependencies": [
+          "doas-fc4-ashp-elecsupp-awhp-elecboiler"
+        ],
+        "catalogue_row_sha256": "9b26b91e06ab1b536d406852d6adf1101b9fa1e19fc92647128211a12f14cb98",
+        "shared_inputs_sha256": "a92906405445a821b60befeba3d665edaf778931f8b75642c55658d6ea228654",
+        "sha256": "4d95898b280b801601f3caa2fdbf7119deba743e4eaf5a1521ece49f56019668"
+      },
       "status": "ok",
       "severe": 0,
       "fatal": 0,
@@ -261,9 +381,125 @@
       "seconds": 2.6
     },
     {
+      "id": "doas-fc4-elec-district-acscrollchiller",
+      "legacy_name": "DOAS with fan coil air-cooled chiller with district hot water",
+      "family": "composite",
+      "input_receipt": {
+        "schema_version": 1,
+        "catalogue_dependencies": [
+          "doas-fc4-elec-district-acscrollchiller",
+          "doas-elec",
+          "mau-fc4-gas-gasboiler-scrollchiller"
+        ],
+        "catalogue_row_sha256": "c64bd8b431d8285a35a1d7f02f37d4aa4bb19314a2d446f7d95766ba72caf833",
+        "shared_inputs_sha256": "a92906405445a821b60befeba3d665edaf778931f8b75642c55658d6ea228654",
+        "sha256": "897f3bc94a6245dc151eac474dc0f06edb7795956cb1a639c7397fb5d6032dbf"
+      },
+      "status": "ok",
+      "severe": 0,
+      "fatal": 0,
+      "completed": true,
+      "seconds": 2.6
+    },
+    {
+      "id": "doas-fc4-elec-district-districtchw",
+      "legacy_name": "DOAS with fan coil district chilled water with district hot water",
+      "family": "composite",
+      "input_receipt": {
+        "schema_version": 1,
+        "catalogue_dependencies": [
+          "doas-fc4-elec-district-districtchw",
+          "doas-elec",
+          "mau-fc4-gas-gasboiler-scrollchiller"
+        ],
+        "catalogue_row_sha256": "778e1154b4fc65f94971f1c2d41c54b037b8aa55bee66b690bb7cfa8a7f32e1a",
+        "shared_inputs_sha256": "a92906405445a821b60befeba3d665edaf778931f8b75642c55658d6ea228654",
+        "sha256": "909e21a5161ac8b7f4f46e3cbf9fe03c0a621976bfdd21d998e315211cc1db53"
+      },
+      "status": "ok",
+      "severe": 0,
+      "fatal": 0,
+      "completed": true,
+      "seconds": 2.4
+    },
+    {
+      "id": "doas-fc4-elec-district-scrollchiller",
+      "legacy_name": "DOAS with fan coil chiller with district hot water",
+      "family": "composite",
+      "input_receipt": {
+        "schema_version": 1,
+        "catalogue_dependencies": [
+          "doas-fc4-elec-district-scrollchiller",
+          "doas-elec",
+          "mau-fc4-gas-gasboiler-scrollchiller"
+        ],
+        "catalogue_row_sha256": "e1410a97d31eeb62d3fb7d43fb17dd16ab6dbfcdecc48081268f3cafff0616b5",
+        "shared_inputs_sha256": "a92906405445a821b60befeba3d665edaf778931f8b75642c55658d6ea228654",
+        "sha256": "51e95f37610a1c9c163854f5f2540d1fe6a561a93df2545b4c68b38077da3a84"
+      },
+      "status": "ok",
+      "severe": 0,
+      "fatal": 0,
+      "completed": true,
+      "seconds": 2.6
+    },
+    {
+      "id": "doas-fc4-elec-gasboiler-acscrollchiller",
+      "legacy_name": "DOAS with fan coil air-cooled chiller with boiler",
+      "family": "composite",
+      "input_receipt": {
+        "schema_version": 1,
+        "catalogue_dependencies": [
+          "doas-fc4-elec-gasboiler-acscrollchiller",
+          "doas-elec",
+          "mau-fc4-gas-gasboiler-scrollchiller"
+        ],
+        "catalogue_row_sha256": "8a0f21f79b61fb745643588fb60bb794ed6d973ee589b346a2121c60d1cf91cb",
+        "shared_inputs_sha256": "a92906405445a821b60befeba3d665edaf778931f8b75642c55658d6ea228654",
+        "sha256": "648e2ce6337d4457e96f199132e65183cfdd429b6adbb5ac8bd2a71a88fcd696"
+      },
+      "status": "ok",
+      "severe": 0,
+      "fatal": 0,
+      "completed": true,
+      "seconds": 2.5
+    },
+    {
+      "id": "doas-fc4-elec-gasboiler-districtchw",
+      "legacy_name": "DOAS with fan coil district chilled water with boiler",
+      "family": "composite",
+      "input_receipt": {
+        "schema_version": 1,
+        "catalogue_dependencies": [
+          "doas-fc4-elec-gasboiler-districtchw",
+          "doas-elec",
+          "mau-fc4-gas-gasboiler-scrollchiller"
+        ],
+        "catalogue_row_sha256": "48e0c5f1a5943da9461e0d8c1d1c0a342a9b638d259f8dd7818945a2d40fb996",
+        "shared_inputs_sha256": "a92906405445a821b60befeba3d665edaf778931f8b75642c55658d6ea228654",
+        "sha256": "1d5ed4b6d06f8259d1bae3c38faf6c35f3f0d321fbf0494ce16a18fac45e8eba"
+      },
+      "status": "ok",
+      "severe": 0,
+      "fatal": 0,
+      "completed": true,
+      "seconds": 2.5
+    },
+    {
       "id": "doas-fc4-elec-gasboiler-scrollchiller",
       "legacy_name": "DOAS with fan coil chiller with boiler",
       "family": "composite",
+      "input_receipt": {
+        "schema_version": 1,
+        "catalogue_dependencies": [
+          "doas-fc4-elec-gasboiler-scrollchiller",
+          "doas-elec",
+          "mau-fc4-gas-gasboiler-scrollchiller"
+        ],
+        "catalogue_row_sha256": "6b68ca63f3fa7cb634253c3e672b40e0dabb2872027d74207b8b655833d1eb95",
+        "shared_inputs_sha256": "a92906405445a821b60befeba3d665edaf778931f8b75642c55658d6ea228654",
+        "sha256": "2559bc94a8e8db94f2c9a13dff8374742d47e4e57c861dc346ef83bc1f10b3c2"
+      },
       "status": "ok",
       "severe": 0,
       "fatal": 0,
@@ -274,46 +510,91 @@
       "id": "doas-fc4-hw-chw-awhp-elecboiler",
       "legacy_name": "hs15_cawhp_fancoils",
       "family": "ecm_hp_fancoils",
+      "input_receipt": {
+        "schema_version": 1,
+        "catalogue_dependencies": [
+          "doas-fc4-hw-chw-awhp-elecboiler"
+        ],
+        "catalogue_row_sha256": "5336aeed18f325c45a78d214e92608d2b3b3e69cd0c3deddedb70f3340a0881e",
+        "shared_inputs_sha256": "a92906405445a821b60befeba3d665edaf778931f8b75642c55658d6ea228654",
+        "sha256": "5ca2eb99cd2fca84cdf222c70c8d2f299c933ed04f041919134b89b41cae8704"
+      },
       "status": "ok",
       "severe": 0,
       "fatal": 0,
       "completed": true,
-      "seconds": 2.5
+      "seconds": 2.4
     },
     {
       "id": "doas-fc4-hw-chw-gshp-elecboiler",
       "legacy_name": "hs14_cgshp_fancoils",
       "family": "ecm_hp_fancoils",
+      "input_receipt": {
+        "schema_version": 1,
+        "catalogue_dependencies": [
+          "doas-fc4-hw-chw-gshp-elecboiler"
+        ],
+        "catalogue_row_sha256": "f9e9dc2fefef8241fa0ab99b0d4b157b95d951ffa8adbec69c586d1b407659fc",
+        "shared_inputs_sha256": "a92906405445a821b60befeba3d665edaf778931f8b75642c55658d6ea228654",
+        "sha256": "24adf7b20f5d6e317926e085eb739809ef5b7812299a8be2114d130b49e14db7"
+      },
       "status": "ok",
       "severe": 0,
       "fatal": 0,
       "completed": true,
-      "seconds": 2.6
+      "seconds": 2.7
     },
     {
       "id": "doas-pcb-elec-elecbb-acscrollchiller",
       "legacy_name": "DOAS with passive chilled beams and electric baseboards",
       "family": "chilled_beams",
+      "input_receipt": {
+        "schema_version": 1,
+        "catalogue_dependencies": [
+          "doas-pcb-elec-elecbb-acscrollchiller"
+        ],
+        "catalogue_row_sha256": "d0461d411ac679883bbc2f78ef92509c9c3bf250b3f7b7023c19c7efe0c0df0c",
+        "shared_inputs_sha256": "a92906405445a821b60befeba3d665edaf778931f8b75642c55658d6ea228654",
+        "sha256": "27c7db8009dc0944cfa50d92e9a02d79a39876ad2ec0de9738e88a7638a89d19"
+      },
       "status": "ok",
       "severe": 0,
       "fatal": 0,
       "completed": true,
-      "seconds": 2.2
+      "seconds": 2.3
     },
     {
       "id": "doas-ptac-ashp-elecsupp-elecbb",
       "legacy_name": "hs12_ashp_baseboard",
       "family": "ecm_ashp_baseboard",
+      "input_receipt": {
+        "schema_version": 1,
+        "catalogue_dependencies": [
+          "doas-ptac-ashp-elecsupp-elecbb"
+        ],
+        "catalogue_row_sha256": "c64ec543280d19cf6d851f2388a3dc52d8afbb8d904116dbee7393f9277c86a7",
+        "shared_inputs_sha256": "a92906405445a821b60befeba3d665edaf778931f8b75642c55658d6ea228654",
+        "sha256": "334e8156c601bb6ebfaff1e2468a3eaaea6c371c04d291fdf7ee66e493f5df8d"
+      },
       "status": "ok",
       "severe": 0,
       "fatal": 0,
       "completed": true,
-      "seconds": 2.2
+      "seconds": 2.3
     },
     {
       "id": "doas-ptac-ccashp-elecsupp-elecbb",
       "legacy_name": "hs09_ccashp_baseboard",
       "family": "ecm_ashp_baseboard",
+      "input_receipt": {
+        "schema_version": 1,
+        "catalogue_dependencies": [
+          "doas-ptac-ccashp-elecsupp-elecbb"
+        ],
+        "catalogue_row_sha256": "ba30d168aef58718a58a7ebeeffb2403673061572cae51880f118a1bce0ac688",
+        "shared_inputs_sha256": "a92906405445a821b60befeba3d665edaf778931f8b75642c55658d6ea228654",
+        "sha256": "8c06e4d63b7356f5debbb1896439437f46d79d601cbf8457370d71e27537e0be"
+      },
       "status": "ok",
       "severe": 0,
       "fatal": 0,
@@ -324,6 +605,15 @@
       "id": "doas-pthp-ashp-elecsupp",
       "legacy_name": "hs11_ashp_pthp",
       "family": "doas_pthp",
+      "input_receipt": {
+        "schema_version": 1,
+        "catalogue_dependencies": [
+          "doas-pthp-ashp-elecsupp"
+        ],
+        "catalogue_row_sha256": "2ecfcf5fa2fc344601ee86f6cafc2176c7127c99008b0486e3534dd277c9fa3f",
+        "shared_inputs_sha256": "a92906405445a821b60befeba3d665edaf778931f8b75642c55658d6ea228654",
+        "sha256": "64372894961537f6204a814ee57357947a54e96788f7b6b7f79bafb2ac9fc9a4"
+      },
       "status": "ok",
       "severe": 0,
       "fatal": 0,
@@ -334,36 +624,74 @@
       "id": "doas-untempered",
       "legacy_name": "doas-untempered",
       "family": "doas",
+      "input_receipt": {
+        "schema_version": 1,
+        "catalogue_dependencies": [
+          "doas-untempered"
+        ],
+        "catalogue_row_sha256": "4bdebd2296c68185da551e587a7c5d192e0644ed3b406e437f87027219d5fad0",
+        "shared_inputs_sha256": "a92906405445a821b60befeba3d665edaf778931f8b75642c55658d6ea228654",
+        "sha256": "9feeb741e20af935b761f6ddce3c43bb8c7d49680ad7045489356068bea98296"
+      },
       "status": "ok",
       "severe": 0,
       "fatal": 0,
       "completed": true,
-      "seconds": 2.0
+      "seconds": 2.1
     },
     {
       "id": "doas-vrf-ashp-elecsupp",
       "legacy_name": "hs13_ashp_vrf",
       "family": "ecm_doas_vrf",
+      "input_receipt": {
+        "schema_version": 1,
+        "catalogue_dependencies": [
+          "doas-vrf-ashp-elecsupp"
+        ],
+        "catalogue_row_sha256": "7d55d13d9441585f420951dd4e190ebf4b30b2caba7456f3eee31178cb0712e5",
+        "shared_inputs_sha256": "a92906405445a821b60befeba3d665edaf778931f8b75642c55658d6ea228654",
+        "sha256": "fb1609dcfa3b0e241104c5bbabac0e414d5ffbff1631fcc17482917abfa80418"
+      },
       "status": "ok",
       "severe": 0,
       "fatal": 0,
       "completed": true,
-      "seconds": 2.9
+      "seconds": 2.8
     },
     {
       "id": "doas-vrf-ccashp-elecsupp",
       "legacy_name": "hs08_ccashp_vrf",
       "family": "ecm_doas_vrf",
+      "input_receipt": {
+        "schema_version": 1,
+        "catalogue_dependencies": [
+          "doas-vrf-ccashp-elecsupp"
+        ],
+        "catalogue_row_sha256": "7650c26d76e5d3dfc57e1bd5fed0b0e49d84237b01217612315c49fbae3a0c9d",
+        "shared_inputs_sha256": "a92906405445a821b60befeba3d665edaf778931f8b75642c55658d6ea228654",
+        "sha256": "5d06daa81911f4c50e80052e443380e8dafba914e4e85969a97b9f3b2df75eab"
+      },
       "status": "ok",
       "severe": 0,
       "fatal": 0,
       "completed": true,
-      "seconds": 3.0
+      "seconds": 2.8
     },
     {
       "id": "doas-vrf-elec",
       "legacy_name": "DOAS with VRF",
       "family": "composite",
+      "input_receipt": {
+        "schema_version": 1,
+        "catalogue_dependencies": [
+          "doas-vrf-elec",
+          "doas-elec",
+          "vrf"
+        ],
+        "catalogue_row_sha256": "d3f7767633d287e469cc28997d809a4aabd1ebc8a85f6890856f3d30874ba2b0",
+        "shared_inputs_sha256": "a92906405445a821b60befeba3d665edaf778931f8b75642c55658d6ea228654",
+        "sha256": "8e9986d61320da07a3f310ab1bd7aa8e7bc45164023359910c68209358da9a12"
+      },
       "status": "ok",
       "severe": 0,
       "fatal": 0,
@@ -374,26 +702,59 @@
       "id": "doas-wshp-elec-gasboiler-fluidcooler",
       "legacy_name": "DOAS with water source heat pumps fluid cooler with boiler",
       "family": "composite",
+      "input_receipt": {
+        "schema_version": 1,
+        "catalogue_dependencies": [
+          "doas-wshp-elec-gasboiler-fluidcooler",
+          "doas-elec",
+          "wshp-gasboiler"
+        ],
+        "catalogue_row_sha256": "841386633d6785885a1f973373db0a9ea677525c1ae22db6aa9eb84c3a2e19c4",
+        "shared_inputs_sha256": "a92906405445a821b60befeba3d665edaf778931f8b75642c55658d6ea228654",
+        "sha256": "59973cfe0ccd99b3db6401f9e778bdadf8cf68a314730973ab5ce905d6f8beba"
+      },
       "status": "ok",
       "severe": 0,
       "fatal": 0,
       "completed": true,
-      "seconds": 2.5
+      "seconds": 2.4
     },
     {
       "id": "doas-wshp-elec-gasboiler-tower",
       "legacy_name": "DOAS with water source heat pumps cooling tower with boiler",
       "family": "composite",
+      "input_receipt": {
+        "schema_version": 1,
+        "catalogue_dependencies": [
+          "doas-wshp-elec-gasboiler-tower",
+          "doas-elec",
+          "wshp-gasboiler"
+        ],
+        "catalogue_row_sha256": "3ef633a565f8feb677271b29c0fdff869b1f204e639cbaba61b9257e1894fbba",
+        "shared_inputs_sha256": "a92906405445a821b60befeba3d665edaf778931f8b75642c55658d6ea228654",
+        "sha256": "957bac2c79bd2f4b1c96a9acf442a5fbfc442629a1364919f77129d79d740377"
+      },
       "status": "ok",
       "severe": 0,
       "fatal": 0,
       "completed": true,
-      "seconds": 2.5
+      "seconds": 2.4
     },
     {
       "id": "doas-wshp-elec-groundloop",
       "legacy_name": "DOAS with water source heat pumps with ground source heat pump",
       "family": "composite",
+      "input_receipt": {
+        "schema_version": 1,
+        "catalogue_dependencies": [
+          "doas-wshp-elec-groundloop",
+          "doas-elec",
+          "wshp-gasboiler"
+        ],
+        "catalogue_row_sha256": "f3b7480bbe5e1f3268762c3640bcb7f1cac7f984e28b2b0c50edc6e296a20340",
+        "shared_inputs_sha256": "a92906405445a821b60befeba3d665edaf778931f8b75642c55658d6ea228654",
+        "sha256": "f4b4ff09238ab248b27b6072711c027628b9942f633e5b6de10850651e3166f4"
+      },
       "status": "ok",
       "severe": 0,
       "fatal": 0,
@@ -404,6 +765,15 @@
       "id": "evap",
       "legacy_name": "Direct evap coolers with no heat",
       "family": "evap_cooler",
+      "input_receipt": {
+        "schema_version": 1,
+        "catalogue_dependencies": [
+          "evap"
+        ],
+        "catalogue_row_sha256": "44bfd3cf5fc99523dca74b69fd646503164961e03029ab154a1c3a81eaac225b",
+        "shared_inputs_sha256": "a92906405445a821b60befeba3d665edaf778931f8b75642c55658d6ea228654",
+        "sha256": "3754390294cff69c35aa582c8e68057b12aeca7baf9e492c93e34a810cc8e4be"
+      },
       "status": "ok",
       "severe": 0,
       "fatal": 0,
@@ -414,26 +784,55 @@
       "id": "evap-elecbb",
       "legacy_name": "Direct evap coolers with baseboard electric",
       "family": "composite",
+      "input_receipt": {
+        "schema_version": 1,
+        "catalogue_dependencies": [
+          "evap-elecbb",
+          "evap",
+          "bb-elecbb"
+        ],
+        "catalogue_row_sha256": "e31d4f42c5da06e9ff8f2d4d9246ae9fe6b60eb20ae2d27593429468933ebf5b",
+        "shared_inputs_sha256": "a92906405445a821b60befeba3d665edaf778931f8b75642c55658d6ea228654",
+        "sha256": "0e0e43acebae3266ecd67715c0f6167f0e69badfad3fc4e205c5d3e04dc81b59"
+      },
       "status": "ok",
       "severe": 0,
       "fatal": 0,
       "completed": true,
-      "seconds": 2.2
+      "seconds": 2.3
     },
     {
       "id": "furnace-gas",
       "legacy_name": "Forced air furnace",
       "family": "furnace",
+      "input_receipt": {
+        "schema_version": 1,
+        "catalogue_dependencies": [
+          "furnace-gas"
+        ],
+        "catalogue_row_sha256": "31dc82c41aa4243777852b7376450a8c916ce3c1df94cf182c5a783fe1be7a77",
+        "shared_inputs_sha256": "a92906405445a821b60befeba3d665edaf778931f8b75642c55658d6ea228654",
+        "sha256": "df48e385ad8478af0f1351bf4f1e3e1f2145078e031c31ecd6c90238b4c5c104"
+      },
       "status": "ok",
       "severe": 0,
       "fatal": 0,
       "completed": true,
-      "seconds": 2.2
+      "seconds": 2.1
     },
     {
       "id": "furnace-gas-dx-nooa-shared",
       "legacy_name": "Shared furnace with DX cooling and no outdoor air",
       "family": "furnace",
+      "input_receipt": {
+        "schema_version": 1,
+        "catalogue_dependencies": [
+          "furnace-gas-dx-nooa-shared"
+        ],
+        "catalogue_row_sha256": "345607fd30e4454ea14f2e28766f1c20a3463f81349763e825824e8f4edb9041",
+        "shared_inputs_sha256": "a92906405445a821b60befeba3d665edaf778931f8b75642c55658d6ea228654",
+        "sha256": "2a62bf1e9bb24b32b2e94e98ff02cb25cc9099be547d136b88f56960a93f9b1a"
+      },
       "status": "ok",
       "severe": 0,
       "fatal": 0,
@@ -444,46 +843,72 @@
       "id": "hv-elec",
       "legacy_name": "hv-elec",
       "family": "furnace",
+      "input_receipt": {
+        "schema_version": 1,
+        "catalogue_dependencies": [
+          "hv-elec"
+        ],
+        "catalogue_row_sha256": "08cd64ec13e780fe3b79bd22cc56e1b20a66900d7faeed6b3b2c9974d59b2bfb",
+        "shared_inputs_sha256": "a92906405445a821b60befeba3d665edaf778931f8b75642c55658d6ea228654",
+        "sha256": "846ecdc8adee9db9985ed8e05fee253bb77d06b6f86cbfa216bf1e69c0fdf422"
+      },
       "status": "ok",
       "severe": 0,
       "fatal": 0,
       "completed": true,
-      "seconds": 2.2
+      "seconds": 2.1
     },
     {
       "id": "hv-hw-100oa-gasboiler-shared",
       "legacy_name": "hv-hw-100oa-gasboiler-shared",
       "family": "furnace",
+      "input_receipt": {
+        "schema_version": 1,
+        "catalogue_dependencies": [
+          "hv-hw-100oa-gasboiler-shared"
+        ],
+        "catalogue_row_sha256": "1bf9c725e3262713a9190f477d17419414fa6523f31c572c29a45ae988e9c967",
+        "shared_inputs_sha256": "a92906405445a821b60befeba3d665edaf778931f8b75642c55658d6ea228654",
+        "sha256": "60e88faeb0c0c3e9d40884931d358e7d7e9701882b56ff22f409bd9ca366abd9"
+      },
       "status": "ok",
       "severe": 0,
       "fatal": 0,
       "completed": true,
-      "seconds": 2.1
+      "seconds": 2.0
     },
     {
       "id": "hv-hw-gasboiler-shared",
       "legacy_name": "Shared hot water heating-only air handler",
       "family": "furnace",
+      "input_receipt": {
+        "schema_version": 1,
+        "catalogue_dependencies": [
+          "hv-hw-gasboiler-shared"
+        ],
+        "catalogue_row_sha256": "a75b069c5eb8b228e42d5c5b06b76b65740dd941354cedf0ed36a0b179502b08",
+        "shared_inputs_sha256": "a92906405445a821b60befeba3d665edaf778931f8b75642c55658d6ea228654",
+        "sha256": "afeed72cdbdfa2e1418600d60ba173b7ac0cb936da2054b454ae5d03eed9a501"
+      },
       "status": "ok",
       "severe": 0,
       "fatal": 0,
       "completed": true,
-      "seconds": 2.1
+      "seconds": 2.0
     },
     {
       "id": "mau-fc2-gas-chw-gasboiler-centrifchiller",
       "legacy_name": "TPFC MAU Chilled Water Coils with Centrifugal Chiller",
       "family": "fan_coils",
-      "status": "ok",
-      "severe": 0,
-      "fatal": 0,
-      "completed": true,
-      "seconds": 2.6
-    },
-    {
-      "id": "mau-fc2-gas-chw-gasboiler-recipchiller",
-      "legacy_name": "TPFC MAU Chilled Water Coils with Reciprocating Chiller",
-      "family": "fan_coils",
+      "input_receipt": {
+        "schema_version": 1,
+        "catalogue_dependencies": [
+          "mau-fc2-gas-chw-gasboiler-centrifchiller"
+        ],
+        "catalogue_row_sha256": "c91e3e7f0f48ea4db794a798dc4e703289e104467f62702903a5c0cda9bd1d74",
+        "shared_inputs_sha256": "a92906405445a821b60befeba3d665edaf778931f8b75642c55658d6ea228654",
+        "sha256": "6788e9385e0ddd60ad336cd22d37613c22458b2fe62b9fd6796d1f82ae985ce9"
+      },
       "status": "ok",
       "severe": 0,
       "fatal": 0,
@@ -491,19 +916,56 @@
       "seconds": 2.7
     },
     {
-      "id": "mau-fc2-gas-chw-gasboiler-screwchiller",
-      "legacy_name": "TPFC MAU Chilled Water Coils with Rotary Screw Chiller",
+      "id": "mau-fc2-gas-chw-gasboiler-recipchiller",
+      "legacy_name": "TPFC MAU Chilled Water Coils with Reciprocating Chiller",
       "family": "fan_coils",
+      "input_receipt": {
+        "schema_version": 1,
+        "catalogue_dependencies": [
+          "mau-fc2-gas-chw-gasboiler-recipchiller"
+        ],
+        "catalogue_row_sha256": "388d480d2613e67d2c7c6652cfc785a7e941a82fa8e44301c69dc0f29af05703",
+        "shared_inputs_sha256": "a92906405445a821b60befeba3d665edaf778931f8b75642c55658d6ea228654",
+        "sha256": "6ec72973d47ba2673702380e7d69da7ba25ac2588b759614bd0ca25dc7e4a746"
+      },
       "status": "ok",
       "severe": 0,
       "fatal": 0,
       "completed": true,
-      "seconds": 2.5
+      "seconds": 2.8
+    },
+    {
+      "id": "mau-fc2-gas-chw-gasboiler-screwchiller",
+      "legacy_name": "TPFC MAU Chilled Water Coils with Rotary Screw Chiller",
+      "family": "fan_coils",
+      "input_receipt": {
+        "schema_version": 1,
+        "catalogue_dependencies": [
+          "mau-fc2-gas-chw-gasboiler-screwchiller"
+        ],
+        "catalogue_row_sha256": "e43c506b31ff9ad1f280b7c1f69965123004bbb6e0d02af5427cdb3c3c5189bb",
+        "shared_inputs_sha256": "a92906405445a821b60befeba3d665edaf778931f8b75642c55658d6ea228654",
+        "sha256": "362ee60e48cbf61017d14abd67bfd55091688f0edeea9bbcb66d5f24acb08a6c"
+      },
+      "status": "ok",
+      "severe": 0,
+      "fatal": 0,
+      "completed": true,
+      "seconds": 2.7
     },
     {
       "id": "mau-fc2-gas-chw-gasboiler-scrollchiller",
       "legacy_name": "TPFC MAU Chilled Water Coils with Scroll Chiller",
       "family": "fan_coils",
+      "input_receipt": {
+        "schema_version": 1,
+        "catalogue_dependencies": [
+          "mau-fc2-gas-chw-gasboiler-scrollchiller"
+        ],
+        "catalogue_row_sha256": "75f3b487c3a3eed0a8720dc81a780ce68c6a655613949fd609131c212e04827a",
+        "shared_inputs_sha256": "a92906405445a821b60befeba3d665edaf778931f8b75642c55658d6ea228654",
+        "sha256": "2864abe4fe96f0f7125e99f90bf58fbe2efe70b6c662580f8a103288a21f6651"
+      },
       "status": "ok",
       "severe": 0,
       "fatal": 0,
@@ -514,26 +976,15 @@
       "id": "mau-fc2-gas-gasboiler-centrifchiller",
       "legacy_name": "TPFC MAU DX Coils with Centrifugal Chiller",
       "family": "fan_coils",
-      "status": "ok",
-      "severe": 0,
-      "fatal": 0,
-      "completed": true,
-      "seconds": 2.7
-    },
-    {
-      "id": "mau-fc2-gas-gasboiler-recipchiller",
-      "legacy_name": "TPFC MAU DX Coils with Reciprocating Chiller",
-      "family": "fan_coils",
-      "status": "ok",
-      "severe": 0,
-      "fatal": 0,
-      "completed": true,
-      "seconds": 2.5
-    },
-    {
-      "id": "mau-fc2-gas-gasboiler-screwchiller",
-      "legacy_name": "TPFC MAU DX Coils with Rotary Screw Chiller",
-      "family": "fan_coils",
+      "input_receipt": {
+        "schema_version": 1,
+        "catalogue_dependencies": [
+          "mau-fc2-gas-gasboiler-centrifchiller"
+        ],
+        "catalogue_row_sha256": "d8dba238e0d7f058de9a15e0de79c9bf494279f6a7cdad7c23ff0538f4c85c8b",
+        "shared_inputs_sha256": "a92906405445a821b60befeba3d665edaf778931f8b75642c55658d6ea228654",
+        "sha256": "568fd3052e4c664c7585d5c0c5d48c7c45f13968d6e5aba662e8cbf05d6c4ce3"
+      },
       "status": "ok",
       "severe": 0,
       "fatal": 0,
@@ -541,9 +992,56 @@
       "seconds": 2.6
     },
     {
+      "id": "mau-fc2-gas-gasboiler-recipchiller",
+      "legacy_name": "TPFC MAU DX Coils with Reciprocating Chiller",
+      "family": "fan_coils",
+      "input_receipt": {
+        "schema_version": 1,
+        "catalogue_dependencies": [
+          "mau-fc2-gas-gasboiler-recipchiller"
+        ],
+        "catalogue_row_sha256": "8e8651089cee66b2bc8f900fe7ec19fe27c47c1b964b2df626a498f9a0d39e68",
+        "shared_inputs_sha256": "a92906405445a821b60befeba3d665edaf778931f8b75642c55658d6ea228654",
+        "sha256": "9fdff5b0666f2530cf3f8959085ea9aa3ecc0e77decb69f8524ea73cdf7da2d2"
+      },
+      "status": "ok",
+      "severe": 0,
+      "fatal": 0,
+      "completed": true,
+      "seconds": 2.6
+    },
+    {
+      "id": "mau-fc2-gas-gasboiler-screwchiller",
+      "legacy_name": "TPFC MAU DX Coils with Rotary Screw Chiller",
+      "family": "fan_coils",
+      "input_receipt": {
+        "schema_version": 1,
+        "catalogue_dependencies": [
+          "mau-fc2-gas-gasboiler-screwchiller"
+        ],
+        "catalogue_row_sha256": "ad74b41c107c83677da4df6faf6a68f43f64254e065616514019c31e3a951fb7",
+        "shared_inputs_sha256": "a92906405445a821b60befeba3d665edaf778931f8b75642c55658d6ea228654",
+        "sha256": "0957c153b8ce6386a58eeb23265bedb390dcd33011de30d2fda3b853c2d36464"
+      },
+      "status": "ok",
+      "severe": 0,
+      "fatal": 0,
+      "completed": true,
+      "seconds": 2.7
+    },
+    {
       "id": "mau-fc2-gas-gasboiler-scrollchiller",
       "legacy_name": "TPFC MAU DX Coils with Scroll Chiller",
       "family": "fan_coils",
+      "input_receipt": {
+        "schema_version": 1,
+        "catalogue_dependencies": [
+          "mau-fc2-gas-gasboiler-scrollchiller"
+        ],
+        "catalogue_row_sha256": "49eb2eea569c4a774d4d6a69aa680510c201992d30af864bf480e8fd3eac5589",
+        "shared_inputs_sha256": "a92906405445a821b60befeba3d665edaf778931f8b75642c55658d6ea228654",
+        "sha256": "f990ceba32d3f74552b3334ea99a3917357a15ea44a8620a9f326b17965a556f"
+      },
       "status": "ok",
       "severe": 0,
       "fatal": 0,
@@ -554,6 +1052,15 @@
       "id": "mau-fc4-elec-awhp-elecbu-scrollchiller",
       "legacy_name": "mau-fc4-elec-awhp-elecbu-scrollchiller",
       "family": "fan_coils",
+      "input_receipt": {
+        "schema_version": 1,
+        "catalogue_dependencies": [
+          "mau-fc4-elec-awhp-elecbu-scrollchiller"
+        ],
+        "catalogue_row_sha256": "4f80afac43ba40c54c38f39018209d7225b37d9849b56998b16e469d7191db85",
+        "shared_inputs_sha256": "a92906405445a821b60befeba3d665edaf778931f8b75642c55658d6ea228654",
+        "sha256": "d693d0e1f75606f24ca7f9c01056ae0517b000898c893df9fee6e69b0a2a714c"
+      },
       "status": "ok",
       "severe": 0,
       "fatal": 0,
@@ -564,6 +1071,34 @@
       "id": "mau-fc4-gas-awhp-gasbu-scrollchiller",
       "legacy_name": "mau-fc4-gas-awhp-gasbu-scrollchiller",
       "family": "fan_coils",
+      "input_receipt": {
+        "schema_version": 1,
+        "catalogue_dependencies": [
+          "mau-fc4-gas-awhp-gasbu-scrollchiller"
+        ],
+        "catalogue_row_sha256": "939575501bd00c3881171eac270d15d69cc8ddefceef70ee0c3140767ea462a4",
+        "shared_inputs_sha256": "a92906405445a821b60befeba3d665edaf778931f8b75642c55658d6ea228654",
+        "sha256": "1c243151990fc1dc0c8d2f9312a2481d15016de58c357de8c138f65cbdd95a53"
+      },
+      "status": "ok",
+      "severe": 0,
+      "fatal": 0,
+      "completed": true,
+      "seconds": 2.6
+    },
+    {
+      "id": "mau-fc4-gas-chw-gasboiler-centrifchiller",
+      "legacy_name": "FPFC MAU Chilled Water Coils with Centrifugal Chiller",
+      "family": "fan_coils",
+      "input_receipt": {
+        "schema_version": 1,
+        "catalogue_dependencies": [
+          "mau-fc4-gas-chw-gasboiler-centrifchiller"
+        ],
+        "catalogue_row_sha256": "3438574310cf9fa94ea215dfd4719aeaf552c4773db5fb342b94a3aa38dd70d5",
+        "shared_inputs_sha256": "a92906405445a821b60befeba3d665edaf778931f8b75642c55658d6ea228654",
+        "sha256": "60734f19e65ede28f613326f3099fa796caff946745f35344019f58c6df2d4a6"
+      },
       "status": "ok",
       "severe": 0,
       "fatal": 0,
@@ -571,49 +1106,75 @@
       "seconds": 2.7
     },
     {
-      "id": "mau-fc4-gas-chw-gasboiler-centrifchiller",
-      "legacy_name": "FPFC MAU Chilled Water Coils with Centrifugal Chiller",
+      "id": "mau-fc4-gas-chw-gasboiler-recipchiller",
+      "legacy_name": "FPFC MAU Chilled Water Coils with Reciprocating Chiller",
       "family": "fan_coils",
+      "input_receipt": {
+        "schema_version": 1,
+        "catalogue_dependencies": [
+          "mau-fc4-gas-chw-gasboiler-recipchiller"
+        ],
+        "catalogue_row_sha256": "a22a42f864a492bb052f7d6f1f66a535942cca54815fa8df9e4e7073f5ce364a",
+        "shared_inputs_sha256": "a92906405445a821b60befeba3d665edaf778931f8b75642c55658d6ea228654",
+        "sha256": "3d3acc485d69060efbc8b35534274b6bf11d99b4e656114d6dc8c566e22f2860"
+      },
       "status": "ok",
       "severe": 0,
       "fatal": 0,
       "completed": true,
       "seconds": 2.6
-    },
-    {
-      "id": "mau-fc4-gas-chw-gasboiler-recipchiller",
-      "legacy_name": "FPFC MAU Chilled Water Coils with Reciprocating Chiller",
-      "family": "fan_coils",
-      "status": "ok",
-      "severe": 0,
-      "fatal": 0,
-      "completed": true,
-      "seconds": 2.5
     },
     {
       "id": "mau-fc4-gas-chw-gasboiler-screwchiller",
       "legacy_name": "FPFC MAU Chilled Water Coils with Rotary Screw Chiller",
       "family": "fan_coils",
+      "input_receipt": {
+        "schema_version": 1,
+        "catalogue_dependencies": [
+          "mau-fc4-gas-chw-gasboiler-screwchiller"
+        ],
+        "catalogue_row_sha256": "aff9e68c87d675c05863833497e49a8d4b5ba2d45bbb1c112c30a2a4e20123bb",
+        "shared_inputs_sha256": "a92906405445a821b60befeba3d665edaf778931f8b75642c55658d6ea228654",
+        "sha256": "85565d1cf9e3f3687d68814c3711c8d768c284b959ba277e0c2ef5feef351799"
+      },
       "status": "ok",
       "severe": 0,
       "fatal": 0,
       "completed": true,
-      "seconds": 2.6
+      "seconds": 2.7
     },
     {
       "id": "mau-fc4-gas-chw-gasboiler-scrollchiller",
       "legacy_name": "FPFC MAU Chilled Water Coils with Scroll Chiller",
       "family": "fan_coils",
+      "input_receipt": {
+        "schema_version": 1,
+        "catalogue_dependencies": [
+          "mau-fc4-gas-chw-gasboiler-scrollchiller"
+        ],
+        "catalogue_row_sha256": "9648ab9334138f79f701a54d599b4cd446596347e2487c7f2aec568e9a1da9de",
+        "shared_inputs_sha256": "a92906405445a821b60befeba3d665edaf778931f8b75642c55658d6ea228654",
+        "sha256": "0c60ddd033e3d9cde0f1f54109e44fd776512b91b8c43b5ee1bbe637570b5ce6"
+      },
       "status": "ok",
       "severe": 0,
       "fatal": 0,
       "completed": true,
-      "seconds": 2.6
+      "seconds": 2.7
     },
     {
       "id": "mau-fc4-gas-condgasboiler-scrollchiller",
       "legacy_name": "mau-fc4-gas-condgasboiler-scrollchiller",
       "family": "fan_coils",
+      "input_receipt": {
+        "schema_version": 1,
+        "catalogue_dependencies": [
+          "mau-fc4-gas-condgasboiler-scrollchiller"
+        ],
+        "catalogue_row_sha256": "6c641734ea750a210656ea824551d1de56a3e384129156eb04b59f2f8cd4a58a",
+        "shared_inputs_sha256": "a92906405445a821b60befeba3d665edaf778931f8b75642c55658d6ea228654",
+        "sha256": "bbd59fbccc4bf909861270f88fef4ea7f89317a933d3da3401b7bf6e6498ed80"
+      },
       "status": "ok",
       "severe": 0,
       "fatal": 0,
@@ -624,6 +1185,15 @@
       "id": "mau-fc4-gas-gasboiler-centrifchiller",
       "legacy_name": "FPFC MAU DX Coils with Centrifugal Chiller",
       "family": "fan_coils",
+      "input_receipt": {
+        "schema_version": 1,
+        "catalogue_dependencies": [
+          "mau-fc4-gas-gasboiler-centrifchiller"
+        ],
+        "catalogue_row_sha256": "3a062059742ac7068c3ad41558c6eb770879e928ef6ec9448425641858886928",
+        "shared_inputs_sha256": "a92906405445a821b60befeba3d665edaf778931f8b75642c55658d6ea228654",
+        "sha256": "c8022ae597b5b29cc7568bbd5eb290d3cdb29a57571fd0518c3429d6a50584ad"
+      },
       "status": "ok",
       "severe": 0,
       "fatal": 0,
@@ -634,16 +1204,34 @@
       "id": "mau-fc4-gas-gasboiler-recipchiller",
       "legacy_name": "FPFC MAU DX Coils with Reciprocating Chiller",
       "family": "fan_coils",
+      "input_receipt": {
+        "schema_version": 1,
+        "catalogue_dependencies": [
+          "mau-fc4-gas-gasboiler-recipchiller"
+        ],
+        "catalogue_row_sha256": "ab91c3d0a133de0ff1d2c7a7f3b9fb7c80d2727127c22de847527951cf672f5e",
+        "shared_inputs_sha256": "a92906405445a821b60befeba3d665edaf778931f8b75642c55658d6ea228654",
+        "sha256": "011bdb2ea5adc07f5c71c936505cd7387609e45d6df6f754e5858ee51ad0798a"
+      },
       "status": "ok",
       "severe": 0,
       "fatal": 0,
       "completed": true,
-      "seconds": 2.7
+      "seconds": 2.6
     },
     {
       "id": "mau-fc4-gas-gasboiler-screwchiller",
       "legacy_name": "FPFC MAU DX Coils with Rotary Screw Chiller",
       "family": "fan_coils",
+      "input_receipt": {
+        "schema_version": 1,
+        "catalogue_dependencies": [
+          "mau-fc4-gas-gasboiler-screwchiller"
+        ],
+        "catalogue_row_sha256": "5ee475d66b387568c7b8563a2798d510f3a9991c4aae66697209f1e959f11a39",
+        "shared_inputs_sha256": "a92906405445a821b60befeba3d665edaf778931f8b75642c55658d6ea228654",
+        "sha256": "12cc878866d4193a7802c64d557438a708103fd16622e12f27592b36856f93d5"
+      },
       "status": "ok",
       "severe": 0,
       "fatal": 0,
@@ -654,16 +1242,34 @@
       "id": "mau-fc4-gas-gasboiler-scrollchiller",
       "legacy_name": "FPFC MAU DX Coils with Scroll Chiller",
       "family": "fan_coils",
+      "input_receipt": {
+        "schema_version": 1,
+        "catalogue_dependencies": [
+          "mau-fc4-gas-gasboiler-scrollchiller"
+        ],
+        "catalogue_row_sha256": "472fd5693929c395436305e922038a667d499161daefdcbbadad85916929081c",
+        "shared_inputs_sha256": "a92906405445a821b60befeba3d665edaf778931f8b75642c55658d6ea228654",
+        "sha256": "004f27e5e4d26d24c937757e5acd77cbd151edfc6e726ecbe13559f9faa58088"
+      },
       "status": "ok",
       "severe": 0,
       "fatal": 0,
       "completed": true,
-      "seconds": 2.6
+      "seconds": 2.7
     },
     {
       "id": "mau-ptac-elec-elecbb",
       "legacy_name": "PSZ MAU Electric and DX Coils and Electric Baseboard with PTAC",
       "family": "mau_ptac",
+      "input_receipt": {
+        "schema_version": 1,
+        "catalogue_dependencies": [
+          "mau-ptac-elec-elecbb"
+        ],
+        "catalogue_row_sha256": "bebe2befbc72efd9940149741bf8bf156d89b4057f18772e055c4614bd03f196",
+        "shared_inputs_sha256": "a92906405445a821b60befeba3d665edaf778931f8b75642c55658d6ea228654",
+        "sha256": "5133e68ef3a7833b495c6e93f0d765f9a2900b153c6b9e3acf73110531249c9a"
+      },
       "status": "ok",
       "severe": 0,
       "fatal": 0,
@@ -674,6 +1280,53 @@
       "id": "mau-ptac-elec-hwbb-gasboiler",
       "legacy_name": "PSZ MAU Electric and DX Coils and Hot Water Baseboard with PTAC",
       "family": "mau_ptac",
+      "input_receipt": {
+        "schema_version": 1,
+        "catalogue_dependencies": [
+          "mau-ptac-elec-hwbb-gasboiler"
+        ],
+        "catalogue_row_sha256": "9b17930701dc8048472905865ad13327843be88ccddba48c7cbc03e89e8f96d5",
+        "shared_inputs_sha256": "a92906405445a821b60befeba3d665edaf778931f8b75642c55658d6ea228654",
+        "sha256": "651c8ab6fb4af687678df74dc91ab2107f78c2e7a0e932cf19066f2fdca25191"
+      },
+      "status": "ok",
+      "severe": 0,
+      "fatal": 0,
+      "completed": true,
+      "seconds": 2.3
+    },
+    {
+      "id": "mau-ptac-hw-elecbb-gasboiler",
+      "legacy_name": "PSZ MAU Hot Water and DX Coils and Electric Baseboard with PTAC",
+      "family": "mau_ptac",
+      "input_receipt": {
+        "schema_version": 1,
+        "catalogue_dependencies": [
+          "mau-ptac-hw-elecbb-gasboiler"
+        ],
+        "catalogue_row_sha256": "7644f856c9a4bbd68276f41968cf93084bdac3d57ccea899154ec8c26e128003",
+        "shared_inputs_sha256": "a92906405445a821b60befeba3d665edaf778931f8b75642c55658d6ea228654",
+        "sha256": "afd379e8dff00d43b889d9ff79f7b8e65435eed8b68628f96fabfc52679f7d14"
+      },
+      "status": "ok",
+      "severe": 0,
+      "fatal": 0,
+      "completed": true,
+      "seconds": 2.3
+    },
+    {
+      "id": "mau-ptac-hw-hwbb-gasboiler",
+      "legacy_name": "PSZ MAU Hot Water and DX Coils and Hot Water Baseboard with PTAC",
+      "family": "mau_ptac",
+      "input_receipt": {
+        "schema_version": 1,
+        "catalogue_dependencies": [
+          "mau-ptac-hw-hwbb-gasboiler"
+        ],
+        "catalogue_row_sha256": "002a5e2efa3cce24f22cad17e181cecd58371a696d7c4572cc5c5e0a081c48de",
+        "shared_inputs_sha256": "a92906405445a821b60befeba3d665edaf778931f8b75642c55658d6ea228654",
+        "sha256": "b0830a0724f9c74be375f84820961cfa5ec70c0c0b88df35359fa88e13880acb"
+      },
       "status": "ok",
       "severe": 0,
       "fatal": 0,
@@ -681,39 +1334,37 @@
       "seconds": 2.2
     },
     {
-      "id": "mau-ptac-hw-elecbb-gasboiler",
-      "legacy_name": "PSZ MAU Hot Water and DX Coils and Electric Baseboard with PTAC",
-      "family": "mau_ptac",
-      "status": "ok",
-      "severe": 0,
-      "fatal": 0,
-      "completed": true,
-      "seconds": 2.4
-    },
-    {
-      "id": "mau-ptac-hw-hwbb-gasboiler",
-      "legacy_name": "PSZ MAU Hot Water and DX Coils and Hot Water Baseboard with PTAC",
-      "family": "mau_ptac",
-      "status": "ok",
-      "severe": 0,
-      "fatal": 0,
-      "completed": true,
-      "seconds": 2.4
-    },
-    {
       "id": "mau-ptac-hw-hwptac-gasboiler",
       "legacy_name": "PSZ MAU Hot Water with water-heated PTAC",
       "family": "mau_ptac",
+      "input_receipt": {
+        "schema_version": 1,
+        "catalogue_dependencies": [
+          "mau-ptac-hw-hwptac-gasboiler"
+        ],
+        "catalogue_row_sha256": "61107ab6d2f70b39021f9c2bbe83e79979dc0546fd12a5895963c79eb4f19679",
+        "shared_inputs_sha256": "a92906405445a821b60befeba3d665edaf778931f8b75642c55658d6ea228654",
+        "sha256": "7022c7d92d723ed5f898168a301fc116ecf6d054d6aad54dc6d6cef90c69b8ee"
+      },
       "status": "ok",
       "severe": 0,
       "fatal": 0,
       "completed": true,
-      "seconds": 2.4
+      "seconds": 2.3
     },
     {
       "id": "psz-ashp-elecsupp-elecbb",
       "legacy_name": "PSZ RTU ASHP with Electric and ASHP with Electric Supp. Heat Coils and Electric Baseboard",
       "family": "psz",
+      "input_receipt": {
+        "schema_version": 1,
+        "catalogue_dependencies": [
+          "psz-ashp-elecsupp-elecbb"
+        ],
+        "catalogue_row_sha256": "476c8b5339fea42da24a99e3e6b2713e9862ab1ca51ce27023f916d80ca226cb",
+        "shared_inputs_sha256": "a92906405445a821b60befeba3d665edaf778931f8b75642c55658d6ea228654",
+        "sha256": "54ecd3d48edb942730182acf982f53685fc0a61fcb007606f8dfbeb86a38bfac"
+      },
       "status": "ok",
       "severe": 0,
       "fatal": 0,
@@ -724,26 +1375,53 @@
       "id": "psz-ashp-elecsupp-hwbb-gasboiler",
       "legacy_name": "PSZ RTU ASHP with Electric and ASHP with Electric Supp. Heat Coils and Hot Water Baseboard",
       "family": "psz",
+      "input_receipt": {
+        "schema_version": 1,
+        "catalogue_dependencies": [
+          "psz-ashp-elecsupp-hwbb-gasboiler"
+        ],
+        "catalogue_row_sha256": "1ddfaa2c559835834a5374b4e72c5afcece41bfef7b2aaf4f8c4b5b3b4d8a3b0",
+        "shared_inputs_sha256": "a92906405445a821b60befeba3d665edaf778931f8b75642c55658d6ea228654",
+        "sha256": "b57a92edde5511fde0c408ec2d6f3b2103e99c1e430654940fd27599e17fbafe"
+      },
       "status": "ok",
       "severe": 0,
       "fatal": 0,
       "completed": true,
-      "seconds": 2.5
+      "seconds": 2.4
     },
     {
       "id": "psz-ashp-elecsupp-perzone",
       "legacy_name": "psz-ashp-elecsupp-perzone",
       "family": "psz",
+      "input_receipt": {
+        "schema_version": 1,
+        "catalogue_dependencies": [
+          "psz-ashp-elecsupp-perzone"
+        ],
+        "catalogue_row_sha256": "405ccf7e63d6c579d6293f0d01b90c0e40317cd4be49b884488a02529692905b",
+        "shared_inputs_sha256": "a92906405445a821b60befeba3d665edaf778931f8b75642c55658d6ea228654",
+        "sha256": "fe1407a0308ff11d8ba098f5578f572d0d0f7f558f463abfb68f470d46b385d4"
+      },
       "status": "ok",
       "severe": 0,
       "fatal": 0,
       "completed": true,
-      "seconds": 2.3
+      "seconds": 2.4
     },
     {
       "id": "psz-ashp-gassupp-elecbb",
       "legacy_name": "PSZ RTU ASHP with Gas and ASHP with Gas Supp. Heat Coils and Electric Baseboard",
       "family": "psz",
+      "input_receipt": {
+        "schema_version": 1,
+        "catalogue_dependencies": [
+          "psz-ashp-gassupp-elecbb"
+        ],
+        "catalogue_row_sha256": "11657c96f9275e131deb195a0d73341ae7d95ced480170eccf8e375d04ec8637",
+        "shared_inputs_sha256": "a92906405445a821b60befeba3d665edaf778931f8b75642c55658d6ea228654",
+        "sha256": "538a0c9307004b2325556bc8c331cd465cfb31383ed50381e1ad668fc00c8df2"
+      },
       "status": "ok",
       "severe": 0,
       "fatal": 0,
@@ -754,16 +1432,34 @@
       "id": "psz-ashp-gassupp-hwbb-gasboiler",
       "legacy_name": "PSZ RTU ASHP with Gas and ASHP with Gas Supp. Heat Coils and Hot Water Baseboard",
       "family": "psz",
+      "input_receipt": {
+        "schema_version": 1,
+        "catalogue_dependencies": [
+          "psz-ashp-gassupp-hwbb-gasboiler"
+        ],
+        "catalogue_row_sha256": "bf8b973613880199103fa4aeccd67852633c9119a0d514e42f6e51aeff555718",
+        "shared_inputs_sha256": "a92906405445a821b60befeba3d665edaf778931f8b75642c55658d6ea228654",
+        "sha256": "5d4cb1d0d2ee40c2802a6f5c93bcec158459456f32af214b1266633c3fedb8e8"
+      },
       "status": "ok",
       "severe": 0,
       "fatal": 0,
       "completed": true,
-      "seconds": 2.5
+      "seconds": 2.4
     },
     {
       "id": "psz-elec-elecbb",
       "legacy_name": "PSZ RTU Electric and DX Coils and Electric Baseboard",
       "family": "psz",
+      "input_receipt": {
+        "schema_version": 1,
+        "catalogue_dependencies": [
+          "psz-elec-elecbb"
+        ],
+        "catalogue_row_sha256": "07d30af7c966eb0384a67ccf708988f0d617701d7cd183151415af7982b50318",
+        "shared_inputs_sha256": "a92906405445a821b60befeba3d665edaf778931f8b75642c55658d6ea228654",
+        "sha256": "c26507d76ee9d5e2ceffe8fac18afa4446256c84647b8e8c93b583b92fa7fee7"
+      },
       "status": "ok",
       "severe": 0,
       "fatal": 0,
@@ -774,16 +1470,15 @@
       "id": "psz-elec-elecbb-perzone",
       "legacy_name": "PSZ-AC with electric baseboard heat",
       "family": "psz",
-      "status": "ok",
-      "severe": 0,
-      "fatal": 0,
-      "completed": true,
-      "seconds": 2.2
-    },
-    {
-      "id": "psz-elec-hwbb-gasboiler",
-      "legacy_name": "PSZ RTU Electric and DX Coils and Hot Water Baseboard",
-      "family": "psz",
+      "input_receipt": {
+        "schema_version": 1,
+        "catalogue_dependencies": [
+          "psz-elec-elecbb-perzone"
+        ],
+        "catalogue_row_sha256": "f585c5e3a9ffa4b4348c80ab479a7c8c134b1a7c8d8231f1092bb2529c76ceca",
+        "shared_inputs_sha256": "a92906405445a821b60befeba3d665edaf778931f8b75642c55658d6ea228654",
+        "sha256": "63da167716a114cdc67bf1bef3648ccfb9d2e1d24a8d9bead8a0d8c627762188"
+      },
       "status": "ok",
       "severe": 0,
       "fatal": 0,
@@ -791,19 +1486,56 @@
       "seconds": 2.4
     },
     {
-      "id": "psz-elec-perzone",
-      "legacy_name": "PSZ-AC with electric coil",
+      "id": "psz-elec-hwbb-gasboiler",
+      "legacy_name": "PSZ RTU Electric and DX Coils and Hot Water Baseboard",
       "family": "psz",
+      "input_receipt": {
+        "schema_version": 1,
+        "catalogue_dependencies": [
+          "psz-elec-hwbb-gasboiler"
+        ],
+        "catalogue_row_sha256": "6ee42e0af7a16f683e62faf84e9337093a2d1465386244fa38a84dded0abd5b1",
+        "shared_inputs_sha256": "a92906405445a821b60befeba3d665edaf778931f8b75642c55658d6ea228654",
+        "sha256": "b0061891cb1962a1849de48aeb3daad187222e6012c27d41fcede2efef5aeaeb"
+      },
       "status": "ok",
       "severe": 0,
       "fatal": 0,
       "completed": true,
-      "seconds": 2.3
+      "seconds": 2.7
+    },
+    {
+      "id": "psz-elec-perzone",
+      "legacy_name": "PSZ-AC with electric coil",
+      "family": "psz",
+      "input_receipt": {
+        "schema_version": 1,
+        "catalogue_dependencies": [
+          "psz-elec-perzone"
+        ],
+        "catalogue_row_sha256": "7dfd51c730432bacf43c50a3712cd31b5620fe7a1fe9c91d161f1b2909ed4a9f",
+        "shared_inputs_sha256": "a92906405445a821b60befeba3d665edaf778931f8b75642c55658d6ea228654",
+        "sha256": "5269c4523a5bd10a8cd6dc0fa6fb7acee58799e49aca26f0867983bc3c396c36"
+      },
+      "status": "ok",
+      "severe": 0,
+      "fatal": 0,
+      "completed": true,
+      "seconds": 2.2
     },
     {
       "id": "psz-gas-100oa-perzone",
       "legacy_name": "psz-gas-100oa-perzone",
       "family": "psz",
+      "input_receipt": {
+        "schema_version": 1,
+        "catalogue_dependencies": [
+          "psz-gas-100oa-perzone"
+        ],
+        "catalogue_row_sha256": "f99051fa6e49c0b0961d2a0757498a24d59f45065532f7a7c47fca3b830ace2c",
+        "shared_inputs_sha256": "a92906405445a821b60befeba3d665edaf778931f8b75642c55658d6ea228654",
+        "sha256": "ee5e7a96a981c9d63ea71811d657658fba47455497bb0feba59a87ca9b3a5b59"
+      },
       "status": "ok",
       "severe": 0,
       "fatal": 0,
@@ -814,6 +1546,53 @@
       "id": "psz-gas-elecbb",
       "legacy_name": "PSZ RTU Gas and DX Coils and Electric Baseboard",
       "family": "psz",
+      "input_receipt": {
+        "schema_version": 1,
+        "catalogue_dependencies": [
+          "psz-gas-elecbb"
+        ],
+        "catalogue_row_sha256": "ffc0d0687c2de4db315d9410fab195b80af70260ecbdea31bf6bca2daa65e207",
+        "shared_inputs_sha256": "a92906405445a821b60befeba3d665edaf778931f8b75642c55658d6ea228654",
+        "sha256": "6c3dcf0ae7cc0f5fbb552b870671797c9415cf4eec3bc4ef7039017bbe579158"
+      },
+      "status": "ok",
+      "severe": 0,
+      "fatal": 0,
+      "completed": true,
+      "seconds": 2.6
+    },
+    {
+      "id": "psz-gas-hwbb-gasboiler",
+      "legacy_name": "PSZ RTU Gas and DX Coils and Hot Water Baseboard",
+      "family": "psz",
+      "input_receipt": {
+        "schema_version": 1,
+        "catalogue_dependencies": [
+          "psz-gas-hwbb-gasboiler"
+        ],
+        "catalogue_row_sha256": "124d598c9f66990f339c5dcddedace4990b37094080452e5f7bda0481c58a108",
+        "shared_inputs_sha256": "a92906405445a821b60befeba3d665edaf778931f8b75642c55658d6ea228654",
+        "sha256": "6fb682af976b8012cceb41d872e0926de6d976b9a5d16f918f28c3fda3c97ccd"
+      },
+      "status": "ok",
+      "severe": 0,
+      "fatal": 0,
+      "completed": true,
+      "seconds": 9.0
+    },
+    {
+      "id": "psz-gas-perzone",
+      "legacy_name": "PSZ-AC with gas coil",
+      "family": "psz",
+      "input_receipt": {
+        "schema_version": 1,
+        "catalogue_dependencies": [
+          "psz-gas-perzone"
+        ],
+        "catalogue_row_sha256": "04225e99d5832f8f88670e80884f8e8df218024864a324a956ef26ce98ccee02",
+        "shared_inputs_sha256": "a92906405445a821b60befeba3d665edaf778931f8b75642c55658d6ea228654",
+        "sha256": "72c0fc09adf0c2a8948084c30395017e960447176ec6539cf407b11228295c3d"
+      },
       "status": "ok",
       "severe": 0,
       "fatal": 0,
@@ -821,29 +1600,56 @@
       "seconds": 2.1
     },
     {
-      "id": "psz-gas-hwbb-gasboiler",
-      "legacy_name": "PSZ RTU Gas and DX Coils and Hot Water Baseboard",
-      "family": "psz",
-      "status": "ok",
-      "severe": 0,
-      "fatal": 0,
-      "completed": true,
-      "seconds": 8.4
-    },
-    {
-      "id": "psz-gas-perzone",
-      "legacy_name": "PSZ-AC with gas coil",
-      "family": "psz",
-      "status": "ok",
-      "severe": 0,
-      "fatal": 0,
-      "completed": true,
-      "seconds": 2.2
-    },
-    {
       "id": "psz-hw-gasboiler-perzone",
       "legacy_name": "PSZ-AC with gas boiler",
       "family": "psz",
+      "input_receipt": {
+        "schema_version": 1,
+        "catalogue_dependencies": [
+          "psz-hw-gasboiler-perzone"
+        ],
+        "catalogue_row_sha256": "e2e5a49f908ce5245d07e23a532c44b208025881967b08e324af500f8c495b3c",
+        "shared_inputs_sha256": "a92906405445a821b60befeba3d665edaf778931f8b75642c55658d6ea228654",
+        "sha256": "75361390f115d4dfabc1f8973ce873d6c0434eb2794b5b3ecfd559b88bb4bd07"
+      },
+      "status": "ok",
+      "severe": 0,
+      "fatal": 0,
+      "completed": true,
+      "seconds": 2.5
+    },
+    {
+      "id": "psz-hw-hwbb-awhp-gasbu",
+      "legacy_name": "psz-hw-hwbb-awhp-gasbu",
+      "family": "psz",
+      "input_receipt": {
+        "schema_version": 1,
+        "catalogue_dependencies": [
+          "psz-hw-hwbb-awhp-gasbu"
+        ],
+        "catalogue_row_sha256": "5bf30bfd27a7fefcc7710ba2a1c35884ef5b708ae52f97ceff0dc5521f0fd3e7",
+        "shared_inputs_sha256": "a92906405445a821b60befeba3d665edaf778931f8b75642c55658d6ea228654",
+        "sha256": "4df7b2b70e93bb4f09df340d8f9d2fa56c2cea9e65f21e9ea39355fd944f4910"
+      },
+      "status": "ok",
+      "severe": 0,
+      "fatal": 0,
+      "completed": true,
+      "seconds": 2.5
+    },
+    {
+      "id": "psz-hw-hwbb-gasboiler",
+      "legacy_name": "Shared PSZ with gas boiler coils and hot water baseboard",
+      "family": "psz",
+      "input_receipt": {
+        "schema_version": 1,
+        "catalogue_dependencies": [
+          "psz-hw-hwbb-gasboiler"
+        ],
+        "catalogue_row_sha256": "32dd5d4f77a52609ce94897c8ced8da0ade2ab8187c5551636401926e235b56a",
+        "shared_inputs_sha256": "a92906405445a821b60befeba3d665edaf778931f8b75642c55658d6ea228654",
+        "sha256": "9e5bbcb483fddab543c425350ca36023814f23320e0e4c18996f0037b887eaaa"
+      },
       "status": "ok",
       "severe": 0,
       "fatal": 0,
@@ -851,29 +1657,18 @@
       "seconds": 2.4
     },
     {
-      "id": "psz-hw-hwbb-awhp-gasbu",
-      "legacy_name": "psz-hw-hwbb-awhp-gasbu",
-      "family": "psz",
-      "status": "ok",
-      "severe": 0,
-      "fatal": 0,
-      "completed": true,
-      "seconds": 2.6
-    },
-    {
-      "id": "psz-hw-hwbb-gasboiler",
-      "legacy_name": "Shared PSZ with gas boiler coils and hot water baseboard",
-      "family": "psz",
-      "status": "ok",
-      "severe": 0,
-      "fatal": 0,
-      "completed": true,
-      "seconds": 2.6
-    },
-    {
       "id": "ptac-elecbb",
       "legacy_name": "PTAC with baseboard electric",
       "family": "zone_terminal",
+      "input_receipt": {
+        "schema_version": 1,
+        "catalogue_dependencies": [
+          "ptac-elecbb"
+        ],
+        "catalogue_row_sha256": "31bad7a5edd55f9324bca0b10c66050869f93758c088f6701634a3ca79aa030a",
+        "shared_inputs_sha256": "a92906405445a821b60befeba3d665edaf778931f8b75642c55658d6ea228654",
+        "sha256": "09006741da0186df6c12a7cd9998bbdc970cffb0bde1d79202e988e63228e6d6"
+      },
       "status": "ok",
       "severe": 0,
       "fatal": 0,
@@ -884,6 +1679,15 @@
       "id": "ptac-hwbb-gasboiler",
       "legacy_name": "PTAC with baseboard gas boiler",
       "family": "zone_terminal",
+      "input_receipt": {
+        "schema_version": 1,
+        "catalogue_dependencies": [
+          "ptac-hwbb-gasboiler"
+        ],
+        "catalogue_row_sha256": "a829d8573adb6f9d374f4d358d8f0fc7cd0b6f0e79ff55b88189ead908cd7992",
+        "shared_inputs_sha256": "a92906405445a821b60befeba3d665edaf778931f8b75642c55658d6ea228654",
+        "sha256": "813058f0a87f24201ca0ae177b46f8c4aa6821d9272b9f31920900d5d5b123cd"
+      },
       "status": "ok",
       "severe": 0,
       "fatal": 0,
@@ -894,36 +1698,15 @@
       "id": "ptac-hwptac-gasboiler",
       "legacy_name": "ptac-hwptac-gasboiler",
       "family": "zone_terminal",
-      "status": "ok",
-      "severe": 0,
-      "fatal": 0,
-      "completed": true,
-      "seconds": 2.1
-    },
-    {
-      "id": "pthp",
-      "legacy_name": "PTHP",
-      "family": "zone_terminal",
-      "status": "ok",
-      "severe": 0,
-      "fatal": 0,
-      "completed": true,
-      "seconds": 2.1
-    },
-    {
-      "id": "pvav-elec-pfp",
-      "legacy_name": "pvav-elec-pfp",
-      "family": "vav_reheat",
-      "status": "ok",
-      "severe": 0,
-      "fatal": 0,
-      "completed": true,
-      "seconds": 2.0
-    },
-    {
-      "id": "pvav-hw-gasboiler",
-      "legacy_name": "PVAV with gas boiler reheat",
-      "family": "vav_reheat",
+      "input_receipt": {
+        "schema_version": 1,
+        "catalogue_dependencies": [
+          "ptac-hwptac-gasboiler"
+        ],
+        "catalogue_row_sha256": "956e52ce6665ae85fef2959466a5cc8d99ae9af445917f2c1fea321863639634",
+        "shared_inputs_sha256": "a92906405445a821b60befeba3d665edaf778931f8b75642c55658d6ea228654",
+        "sha256": "1f0f8d35d43c9ab7e71691bcd11a2c857d7a51823be6278ff404e4ea1b257ca6"
+      },
       "status": "ok",
       "severe": 0,
       "fatal": 0,
@@ -931,19 +1714,94 @@
       "seconds": 2.3
     },
     {
-      "id": "pvav-hw-hwbb-awhp-elecbu",
-      "legacy_name": "pvav-hw-hwbb-awhp-elecbu",
-      "family": "vav_reheat",
+      "id": "pthp",
+      "legacy_name": "PTHP",
+      "family": "zone_terminal",
+      "input_receipt": {
+        "schema_version": 1,
+        "catalogue_dependencies": [
+          "pthp"
+        ],
+        "catalogue_row_sha256": "0649db1ae7d3d40488a03da2985e6d3dd39cb8d248ebbcc8602fe8a6d7936310",
+        "shared_inputs_sha256": "a92906405445a821b60befeba3d665edaf778931f8b75642c55658d6ea228654",
+        "sha256": "418dd4880c9070dab242d413c53fcee92ad5e7aefb36ad0365e003514a036bda"
+      },
       "status": "ok",
       "severe": 0,
       "fatal": 0,
       "completed": true,
-      "seconds": 2.4
+      "seconds": 2.2
+    },
+    {
+      "id": "pvav-elec-pfp",
+      "legacy_name": "pvav-elec-pfp",
+      "family": "vav_reheat",
+      "input_receipt": {
+        "schema_version": 1,
+        "catalogue_dependencies": [
+          "pvav-elec-pfp"
+        ],
+        "catalogue_row_sha256": "f53479de73bcd7f630a03ee9928792c9afb47cd49043f4a8acbc6a929c7ab417",
+        "shared_inputs_sha256": "a92906405445a821b60befeba3d665edaf778931f8b75642c55658d6ea228654",
+        "sha256": "320e1959306a0139c864747a4add02952d6764da4c2cef644b69f50ce2f4273f"
+      },
+      "status": "ok",
+      "severe": 0,
+      "fatal": 0,
+      "completed": true,
+      "seconds": 2.1
+    },
+    {
+      "id": "pvav-hw-gasboiler",
+      "legacy_name": "PVAV with gas boiler reheat",
+      "family": "vav_reheat",
+      "input_receipt": {
+        "schema_version": 1,
+        "catalogue_dependencies": [
+          "pvav-hw-gasboiler"
+        ],
+        "catalogue_row_sha256": "0a2b23c625aed12f3254d48d79b5dc54284d1316d383048a37bbf96d5c104a3f",
+        "shared_inputs_sha256": "a92906405445a821b60befeba3d665edaf778931f8b75642c55658d6ea228654",
+        "sha256": "38b4b7084978caf964249ee244fae9b764fea18c1cdde1d08ff58932d2be496c"
+      },
+      "status": "ok",
+      "severe": 0,
+      "fatal": 0,
+      "completed": true,
+      "seconds": 2.2
+    },
+    {
+      "id": "pvav-hw-hwbb-awhp-elecbu",
+      "legacy_name": "pvav-hw-hwbb-awhp-elecbu",
+      "family": "vav_reheat",
+      "input_receipt": {
+        "schema_version": 1,
+        "catalogue_dependencies": [
+          "pvav-hw-hwbb-awhp-elecbu"
+        ],
+        "catalogue_row_sha256": "b9385eaf859b66083c2144134672cd1975a0604f693a6e206fc812d477e0bda2",
+        "shared_inputs_sha256": "a92906405445a821b60befeba3d665edaf778931f8b75642c55658d6ea228654",
+        "sha256": "16ec73a2f63be5e8785fb86187435893414daebf5d3abae38b3fd4bde29fb55c"
+      },
+      "status": "ok",
+      "severe": 0,
+      "fatal": 0,
+      "completed": true,
+      "seconds": 2.2
     },
     {
       "id": "pvav-hw-hwbb-awhp-gasbu",
       "legacy_name": "pvav-hw-hwbb-awhp-gasbu",
       "family": "vav_reheat",
+      "input_receipt": {
+        "schema_version": 1,
+        "catalogue_dependencies": [
+          "pvav-hw-hwbb-awhp-gasbu"
+        ],
+        "catalogue_row_sha256": "817381dc0bde22ebfc6df32a070518ce3ddb8d00b83a65b3feba09c7a962bac2",
+        "shared_inputs_sha256": "a92906405445a821b60befeba3d665edaf778931f8b75642c55658d6ea228654",
+        "sha256": "718b42648019b29bb85ba981012fa812b5c43973ed994433eae615e4039627f4"
+      },
       "status": "ok",
       "severe": 0,
       "fatal": 0,
@@ -954,6 +1812,15 @@
       "id": "pvav-hw-hwbb-gasboiler",
       "legacy_name": "PVAV with gas boiler reheat and hot water baseboard",
       "family": "vav_reheat",
+      "input_receipt": {
+        "schema_version": 1,
+        "catalogue_dependencies": [
+          "pvav-hw-hwbb-gasboiler"
+        ],
+        "catalogue_row_sha256": "fb616a5c2b568fa4ca5cdebe3ff7f9bdac18b24b6a361d78177b013cff4a8c84",
+        "shared_inputs_sha256": "a92906405445a821b60befeba3d665edaf778931f8b75642c55658d6ea228654",
+        "sha256": "f25992409a1e64a2e613c91768b756f5bbaa82fa9b8e72339d8969da7cb0e411"
+      },
       "status": "ok",
       "severe": 0,
       "fatal": 0,
@@ -964,16 +1831,36 @@
       "id": "pvav-hw-hwbb-hrv-gasboiler",
       "legacy_name": "PVAV with gas boiler reheat and plate HRV",
       "family": "vav_reheat",
+      "input_receipt": {
+        "schema_version": 1,
+        "catalogue_dependencies": [
+          "pvav-hw-hwbb-hrv-gasboiler"
+        ],
+        "catalogue_row_sha256": "5b03e188eabb5ab440a28bf9eefdad1554aae38c0dca6b2c0a4bfc6e2913c762",
+        "shared_inputs_sha256": "a92906405445a821b60befeba3d665edaf778931f8b75642c55658d6ea228654",
+        "sha256": "cdbaf26d5d6039e2036a0e3681262f6e733e0c6b203dfcddf719fc4299499658"
+      },
       "status": "ok",
       "severe": 0,
       "fatal": 0,
       "completed": true,
-      "seconds": 2.4
+      "seconds": 2.2
     },
     {
       "id": "splitac-dx-elecbb-nooa",
       "legacy_name": "Residential AC with baseboard electric",
       "family": "composite",
+      "input_receipt": {
+        "schema_version": 1,
+        "catalogue_dependencies": [
+          "splitac-dx-elecbb-nooa",
+          "furnace-gas",
+          "bb-elecbb"
+        ],
+        "catalogue_row_sha256": "860dc5d82011f95556dc4f8ceffe70ec113747dcb4c89ed3ea012f61c25b5519",
+        "shared_inputs_sha256": "a92906405445a821b60befeba3d665edaf778931f8b75642c55658d6ea228654",
+        "sha256": "459351f8394d5d19c4b1e465d5c54d94cf3682bfaefcb18878dd906d6522c341"
+      },
       "status": "ok",
       "severe": 0,
       "fatal": 0,
@@ -984,6 +1871,15 @@
       "id": "uh-elec",
       "legacy_name": "Electric unit heaters",
       "family": "unit_heaters",
+      "input_receipt": {
+        "schema_version": 1,
+        "catalogue_dependencies": [
+          "uh-elec"
+        ],
+        "catalogue_row_sha256": "a2d76ab284d473f3bafb503324aa914eea4340336227ecd7b87c3f938e420757",
+        "shared_inputs_sha256": "a92906405445a821b60befeba3d665edaf778931f8b75642c55658d6ea228654",
+        "sha256": "6aec6a8ad307f0100cfdcb6f8bc3193d12b6ea137ee47803139d0e52eee35cb2"
+      },
       "status": "ok",
       "severe": 0,
       "fatal": 0,
@@ -994,26 +1890,15 @@
       "id": "uh-gas",
       "legacy_name": "Gas unit heaters",
       "family": "unit_heaters",
-      "status": "ok",
-      "severe": 0,
-      "fatal": 0,
-      "completed": true,
-      "seconds": 2.1
-    },
-    {
-      "id": "uh-hw-awhp-elecbu",
-      "legacy_name": "uh-hw-awhp-elecbu",
-      "family": "unit_heaters",
-      "status": "ok",
-      "severe": 0,
-      "fatal": 0,
-      "completed": true,
-      "seconds": 2.1
-    },
-    {
-      "id": "uh-hw-awhp-gasbu",
-      "legacy_name": "uh-hw-awhp-gasbu",
-      "family": "unit_heaters",
+      "input_receipt": {
+        "schema_version": 1,
+        "catalogue_dependencies": [
+          "uh-gas"
+        ],
+        "catalogue_row_sha256": "49e85d353b667d3f026d3af6ebac2d5809925e7ba9ab35c9dd85335e5b24b6f4",
+        "shared_inputs_sha256": "a92906405445a821b60befeba3d665edaf778931f8b75642c55658d6ea228654",
+        "sha256": "dacdee176ed8f47eeff9ee69e4f9bd09eb72a3ce64eb5fa5c1ef3394df529339"
+      },
       "status": "ok",
       "severe": 0,
       "fatal": 0,
@@ -1021,19 +1906,75 @@
       "seconds": 2.0
     },
     {
-      "id": "uh-hw-gasboiler",
-      "legacy_name": "Hot water unit heaters",
+      "id": "uh-hw-awhp-elecbu",
+      "legacy_name": "uh-hw-awhp-elecbu",
       "family": "unit_heaters",
+      "input_receipt": {
+        "schema_version": 1,
+        "catalogue_dependencies": [
+          "uh-hw-awhp-elecbu"
+        ],
+        "catalogue_row_sha256": "ed52517165f405266bd60e5126a8a36cdc5a1dc3a9db7c9baf8f7d6ca8ac6659",
+        "shared_inputs_sha256": "a92906405445a821b60befeba3d665edaf778931f8b75642c55658d6ea228654",
+        "sha256": "2b99102c33577f7ac3fc99678c37bf54f9c943aa7ac0b55ed269c65e29bfea62"
+      },
       "status": "ok",
       "severe": 0,
       "fatal": 0,
       "completed": true,
-      "seconds": 2.2
+      "seconds": 2.0
+    },
+    {
+      "id": "uh-hw-awhp-gasbu",
+      "legacy_name": "uh-hw-awhp-gasbu",
+      "family": "unit_heaters",
+      "input_receipt": {
+        "schema_version": 1,
+        "catalogue_dependencies": [
+          "uh-hw-awhp-gasbu"
+        ],
+        "catalogue_row_sha256": "91d53c09daa41e00c7ad72ebce6840a705c556ae561d512d82e44b9e637ac0e9",
+        "shared_inputs_sha256": "a92906405445a821b60befeba3d665edaf778931f8b75642c55658d6ea228654",
+        "sha256": "768654eaa7cd9184a5b865298109364810626980645d7fef3d2f175e60d91257"
+      },
+      "status": "ok",
+      "severe": 0,
+      "fatal": 0,
+      "completed": true,
+      "seconds": 2.1
+    },
+    {
+      "id": "uh-hw-gasboiler",
+      "legacy_name": "Hot water unit heaters",
+      "family": "unit_heaters",
+      "input_receipt": {
+        "schema_version": 1,
+        "catalogue_dependencies": [
+          "uh-hw-gasboiler"
+        ],
+        "catalogue_row_sha256": "6f333e507a2911e5c19d6dca510b2059f2e6f118a9b5a58b4a369babd0dea486",
+        "shared_inputs_sha256": "a92906405445a821b60befeba3d665edaf778931f8b75642c55658d6ea228654",
+        "sha256": "68b84298cea5b7ad007ba9af01165c9047977b4c46bc4c592a03f956ae28c6b6"
+      },
+      "status": "ok",
+      "severe": 0,
+      "fatal": 0,
+      "completed": true,
+      "seconds": 2.1
     },
     {
       "id": "vav-elec-elecbb-centrifchiller",
       "legacy_name": "MZ BU RTU Electric Heating Coil Centrifugal Chiller and Electric Baseboard",
       "family": "vav_reheat",
+      "input_receipt": {
+        "schema_version": 1,
+        "catalogue_dependencies": [
+          "vav-elec-elecbb-centrifchiller"
+        ],
+        "catalogue_row_sha256": "b5bfeb238bf0b12618b51cdc50de80d8d8bfc8db06536d4491cd3f79bc674745",
+        "shared_inputs_sha256": "a92906405445a821b60befeba3d665edaf778931f8b75642c55658d6ea228654",
+        "sha256": "e478e3938060da46f5415e57d7c7a1afaaf9c36f78e6e92ca470de82ef92238e"
+      },
       "status": "ok",
       "severe": 0,
       "fatal": 0,
@@ -1044,26 +1985,53 @@
       "id": "vav-elec-elecbb-recipchiller",
       "legacy_name": "MZ BU RTU Electric Heating Coil Reciprocating Chiller and Electric Baseboard",
       "family": "vav_reheat",
+      "input_receipt": {
+        "schema_version": 1,
+        "catalogue_dependencies": [
+          "vav-elec-elecbb-recipchiller"
+        ],
+        "catalogue_row_sha256": "d4714fd54af5d3ba5c664bd55e9b8d255dba3096cc9a9f9586ffaa4564432588",
+        "shared_inputs_sha256": "a92906405445a821b60befeba3d665edaf778931f8b75642c55658d6ea228654",
+        "sha256": "6b56953d0f077138d4f0d08e13ca695869bb4341dce5bee46bc48082ac522a33"
+      },
       "status": "ok",
       "severe": 0,
       "fatal": 0,
       "completed": true,
-      "seconds": 2.3
+      "seconds": 2.2
     },
     {
       "id": "vav-elec-elecbb-screwchiller",
       "legacy_name": "MZ BU RTU Electric Heating Coil Rotary Screw Chiller and Electric Baseboard",
       "family": "vav_reheat",
+      "input_receipt": {
+        "schema_version": 1,
+        "catalogue_dependencies": [
+          "vav-elec-elecbb-screwchiller"
+        ],
+        "catalogue_row_sha256": "dd088e6a37dcaca4ba8082823fb7fd237d209c6da18039962c2300d7db050476",
+        "shared_inputs_sha256": "a92906405445a821b60befeba3d665edaf778931f8b75642c55658d6ea228654",
+        "sha256": "930a029d2dfa1781f47221151e9b891ea5672b531164c1c5463d1877db80cc28"
+      },
       "status": "ok",
       "severe": 0,
       "fatal": 0,
       "completed": true,
-      "seconds": 2.4
+      "seconds": 2.2
     },
     {
       "id": "vav-elec-elecbb-scrollchiller",
       "legacy_name": "MZ BU RTU Electric Heating Coil Scroll Chiller and Electric Baseboard",
       "family": "vav_reheat",
+      "input_receipt": {
+        "schema_version": 1,
+        "catalogue_dependencies": [
+          "vav-elec-elecbb-scrollchiller"
+        ],
+        "catalogue_row_sha256": "296471189fb4d1a61d38b66babc38e81579d602366b548a7f1d2946ac62e3861",
+        "shared_inputs_sha256": "a92906405445a821b60befeba3d665edaf778931f8b75642c55658d6ea228654",
+        "sha256": "56ec1d051e318524340f248b61fe75f4411d50ebefaee72de98cd1b119c01376"
+      },
       "status": "ok",
       "severe": 0,
       "fatal": 0,
@@ -1074,16 +2042,34 @@
       "id": "vav-elec-hwbb-gasboiler-centrifchiller",
       "legacy_name": "MZ BU RTU Electric Heating Coil Centrifugal Chiller and Hot Water Baseboard",
       "family": "vav_reheat",
+      "input_receipt": {
+        "schema_version": 1,
+        "catalogue_dependencies": [
+          "vav-elec-hwbb-gasboiler-centrifchiller"
+        ],
+        "catalogue_row_sha256": "8b50cd5b4ae6c70465fc10bd69344e12bd8c6740ee2e92f3d675c089c17e9c35",
+        "shared_inputs_sha256": "a92906405445a821b60befeba3d665edaf778931f8b75642c55658d6ea228654",
+        "sha256": "8852fd92f6063097d3e977a8717c8a982e77ec56cc0c5a7059830963a534a203"
+      },
       "status": "ok",
       "severe": 0,
       "fatal": 0,
       "completed": true,
-      "seconds": 2.5
+      "seconds": 2.4
     },
     {
       "id": "vav-elec-hwbb-gasboiler-recipchiller",
       "legacy_name": "MZ BU RTU Electric Heating Coil Reciprocating Chiller and Hot Water Baseboard",
       "family": "vav_reheat",
+      "input_receipt": {
+        "schema_version": 1,
+        "catalogue_dependencies": [
+          "vav-elec-hwbb-gasboiler-recipchiller"
+        ],
+        "catalogue_row_sha256": "199283d0392248dce9eaab4fb67ebea374ce20b1d3ffc9ee5dcc942d464e898a",
+        "shared_inputs_sha256": "a92906405445a821b60befeba3d665edaf778931f8b75642c55658d6ea228654",
+        "sha256": "4adcff48eda7442652e4b92971837c97d4b1f59efa61c02ced9d3ad13fc36c14"
+      },
       "status": "ok",
       "severe": 0,
       "fatal": 0,
@@ -1094,6 +2080,15 @@
       "id": "vav-elec-hwbb-gasboiler-screwchiller",
       "legacy_name": "MZ BU RTU Electric Heating Coil Rotary Screw Chiller and Hot Water Baseboard",
       "family": "vav_reheat",
+      "input_receipt": {
+        "schema_version": 1,
+        "catalogue_dependencies": [
+          "vav-elec-hwbb-gasboiler-screwchiller"
+        ],
+        "catalogue_row_sha256": "aa8fa63e2ce1d55226e7dbd003569452c90d93dda9ee0a9cfafad299d57d9081",
+        "shared_inputs_sha256": "a92906405445a821b60befeba3d665edaf778931f8b75642c55658d6ea228654",
+        "sha256": "0cf12bb98bbe19a636619f65ad9d5517c3a4d02cc14d20d30de50ad3ee1ef5a5"
+      },
       "status": "ok",
       "severe": 0,
       "fatal": 0,
@@ -1104,26 +2099,53 @@
       "id": "vav-elec-hwbb-gasboiler-scrollchiller",
       "legacy_name": "MZ BU RTU Electric Heating Coil Scroll Chiller and Hot Water Baseboard",
       "family": "vav_reheat",
+      "input_receipt": {
+        "schema_version": 1,
+        "catalogue_dependencies": [
+          "vav-elec-hwbb-gasboiler-scrollchiller"
+        ],
+        "catalogue_row_sha256": "94683479196693974f22b17d204016272b64b3b8a55f18bd28b8e45d58f2a659",
+        "shared_inputs_sha256": "a92906405445a821b60befeba3d665edaf778931f8b75642c55658d6ea228654",
+        "sha256": "df8fcbed290e661c36d3f67b6ebe91567ffe439b3fe7b70ca43f8b0d286bf79e"
+      },
       "status": "ok",
       "severe": 0,
       "fatal": 0,
       "completed": true,
-      "seconds": 2.4
+      "seconds": 2.5
     },
     {
       "id": "vav-elec-pfp-scrollchiller",
       "legacy_name": "vav-elec-pfp-scrollchiller",
       "family": "vav_reheat",
+      "input_receipt": {
+        "schema_version": 1,
+        "catalogue_dependencies": [
+          "vav-elec-pfp-scrollchiller"
+        ],
+        "catalogue_row_sha256": "43a1571e29862a687416a0de691204185870ba282ed48468a27bbd1e7e8489c2",
+        "shared_inputs_sha256": "a92906405445a821b60befeba3d665edaf778931f8b75642c55658d6ea228654",
+        "sha256": "02d120dfbe7a05bc9de15e8884c7940c346f9e313192e84e552f481da63839ab"
+      },
       "status": "ok",
       "severe": 0,
       "fatal": 0,
       "completed": true,
-      "seconds": 2.3
+      "seconds": 2.2
     },
     {
       "id": "vav-hw-elecbb-gasboiler-centrifchiller",
       "legacy_name": "MZ BU RTU Hot Water Heating Coil Centrifugal Chiller and Electric Baseboard",
       "family": "vav_reheat",
+      "input_receipt": {
+        "schema_version": 1,
+        "catalogue_dependencies": [
+          "vav-hw-elecbb-gasboiler-centrifchiller"
+        ],
+        "catalogue_row_sha256": "0aa219cfdbbd4ce24cbd5c9d276f4233ee5a423534d24e5b82aeb460c6c0a65d",
+        "shared_inputs_sha256": "a92906405445a821b60befeba3d665edaf778931f8b75642c55658d6ea228654",
+        "sha256": "1e987648a0ec541f5da8a97f92f67da3d9c54649f995546a08d19734a7582d10"
+      },
       "status": "ok",
       "severe": 0,
       "fatal": 0,
@@ -1134,16 +2156,34 @@
       "id": "vav-hw-elecbb-gasboiler-recipchiller",
       "legacy_name": "MZ BU RTU Hot Water Heating Coil Reciprocating Chiller and Electric Baseboard",
       "family": "vav_reheat",
+      "input_receipt": {
+        "schema_version": 1,
+        "catalogue_dependencies": [
+          "vav-hw-elecbb-gasboiler-recipchiller"
+        ],
+        "catalogue_row_sha256": "2f369ca9e910e8fa596cf0b3fa5039d25576d7bfb9a991a4de2dcb83cbaade14",
+        "shared_inputs_sha256": "a92906405445a821b60befeba3d665edaf778931f8b75642c55658d6ea228654",
+        "sha256": "d7416a0e1df51227d9748e830363fea5a467761b04e88b4067602bdfbfb76e60"
+      },
       "status": "ok",
       "severe": 0,
       "fatal": 0,
       "completed": true,
-      "seconds": 2.3
+      "seconds": 2.4
     },
     {
       "id": "vav-hw-elecbb-gasboiler-screwchiller",
       "legacy_name": "MZ BU RTU Hot Water Heating Coil Rotary Screw Chiller and Electric Baseboard",
       "family": "vav_reheat",
+      "input_receipt": {
+        "schema_version": 1,
+        "catalogue_dependencies": [
+          "vav-hw-elecbb-gasboiler-screwchiller"
+        ],
+        "catalogue_row_sha256": "461f70a7c57ac14b7256a9cf3b0a00079fa56b8390e747511bd0db7a2d147c9c",
+        "shared_inputs_sha256": "a92906405445a821b60befeba3d665edaf778931f8b75642c55658d6ea228654",
+        "sha256": "4ad720cac1317e6fd943a9f56666d5cf06842387ba02e96e85b9983040f1d1ca"
+      },
       "status": "ok",
       "severe": 0,
       "fatal": 0,
@@ -1154,6 +2194,15 @@
       "id": "vav-hw-elecbb-gasboiler-scrollchiller",
       "legacy_name": "MZ BU RTU Hot Water Heating Coil Scroll Chiller and Electric Baseboard",
       "family": "vav_reheat",
+      "input_receipt": {
+        "schema_version": 1,
+        "catalogue_dependencies": [
+          "vav-hw-elecbb-gasboiler-scrollchiller"
+        ],
+        "catalogue_row_sha256": "746a42499b56496f1d710996ebed665f2809f50da9d1612a22c6481a5a9e9c61",
+        "shared_inputs_sha256": "a92906405445a821b60befeba3d665edaf778931f8b75642c55658d6ea228654",
+        "sha256": "79c5003301dfa4363ced4179f7cfabc89ba1f02c47c1ee0a1461fd39ad98622b"
+      },
       "status": "ok",
       "severe": 0,
       "fatal": 0,
@@ -1164,6 +2213,15 @@
       "id": "vav-hw-gasboiler-scrollchiller",
       "legacy_name": "VAV chiller with gas boiler reheat",
       "family": "vav_reheat",
+      "input_receipt": {
+        "schema_version": 1,
+        "catalogue_dependencies": [
+          "vav-hw-gasboiler-scrollchiller"
+        ],
+        "catalogue_row_sha256": "188a211edb903ce08919b93b46a948acf6068f05a797cc68492fd488e5cb3cfc",
+        "shared_inputs_sha256": "a92906405445a821b60befeba3d665edaf778931f8b75642c55658d6ea228654",
+        "sha256": "bc36b2bdb36f8a514d9740ba67e3d43d75581ade11fcb3aacd789ef7851e6c9f"
+      },
       "status": "ok",
       "severe": 0,
       "fatal": 0,
@@ -1174,16 +2232,34 @@
       "id": "vav-hw-hwbb-awhp-elecbu-scrollchiller",
       "legacy_name": "vav-hw-hwbb-awhp-elecbu-scrollchiller",
       "family": "vav_reheat",
+      "input_receipt": {
+        "schema_version": 1,
+        "catalogue_dependencies": [
+          "vav-hw-hwbb-awhp-elecbu-scrollchiller"
+        ],
+        "catalogue_row_sha256": "e178b3920ddcfc0aca7fb9222adb51cbbb9f3e37c107947b461c23fd94a0bdcd",
+        "shared_inputs_sha256": "a92906405445a821b60befeba3d665edaf778931f8b75642c55658d6ea228654",
+        "sha256": "08a1606e6ddad40048b13c963c74340b50b633434f9e4416a4dac7a46753f7ca"
+      },
       "status": "ok",
       "severe": 0,
       "fatal": 0,
       "completed": true,
-      "seconds": 2.4
+      "seconds": 2.5
     },
     {
       "id": "vav-hw-hwbb-awhp-gasbu-scrollchiller",
       "legacy_name": "vav-hw-hwbb-awhp-gasbu-scrollchiller",
       "family": "vav_reheat",
+      "input_receipt": {
+        "schema_version": 1,
+        "catalogue_dependencies": [
+          "vav-hw-hwbb-awhp-gasbu-scrollchiller"
+        ],
+        "catalogue_row_sha256": "14ed53c9c1c8ebf3d424bb740c88408b2400e32ec804285f65d7d418d5bb517b",
+        "shared_inputs_sha256": "a92906405445a821b60befeba3d665edaf778931f8b75642c55658d6ea228654",
+        "sha256": "bb7b56ff293cd9e81d9917041e77a277b975662c88377b2570c8ce81cc3bbfb2"
+      },
       "status": "ok",
       "severe": 0,
       "fatal": 0,
@@ -1194,6 +2270,15 @@
       "id": "vav-hw-hwbb-condgasboiler-scrollchiller",
       "legacy_name": "vav-hw-hwbb-condgasboiler-scrollchiller",
       "family": "vav_reheat",
+      "input_receipt": {
+        "schema_version": 1,
+        "catalogue_dependencies": [
+          "vav-hw-hwbb-condgasboiler-scrollchiller"
+        ],
+        "catalogue_row_sha256": "ff5f3a7d58207b9aa0289416e9ba12e7d1f6be4188631d149af7c2e008ca09bd",
+        "shared_inputs_sha256": "a92906405445a821b60befeba3d665edaf778931f8b75642c55658d6ea228654",
+        "sha256": "485c40dcf37d1038828e14abe889119da09e656b1c053e8674dad55e97b85f06"
+      },
       "status": "ok",
       "severe": 0,
       "fatal": 0,
@@ -1204,6 +2289,15 @@
       "id": "vav-hw-hwbb-erv-gasboiler-scrollchiller",
       "legacy_name": "VAV chiller with gas boiler reheat and rotary ERV",
       "family": "vav_reheat",
+      "input_receipt": {
+        "schema_version": 1,
+        "catalogue_dependencies": [
+          "vav-hw-hwbb-erv-gasboiler-scrollchiller"
+        ],
+        "catalogue_row_sha256": "0fd81cb907446fa90987f0da37045e1d2a7e95079cbd7d56ca33b50e8db13103",
+        "shared_inputs_sha256": "a92906405445a821b60befeba3d665edaf778931f8b75642c55658d6ea228654",
+        "sha256": "7a5dbd95d3b1a9aaf536135aba0daba7dbd3e54ae8bc69251165e82773e902fd"
+      },
       "status": "ok",
       "severe": 0,
       "fatal": 0,
@@ -1214,6 +2308,15 @@
       "id": "vav-hw-hwbb-gasboiler-centrifchiller",
       "legacy_name": "MZ BU RTU Hot Water Heating Coil Centrifugal Chiller and Hot Water Baseboard",
       "family": "vav_reheat",
+      "input_receipt": {
+        "schema_version": 1,
+        "catalogue_dependencies": [
+          "vav-hw-hwbb-gasboiler-centrifchiller"
+        ],
+        "catalogue_row_sha256": "807a71337ad797cb71a8b12212c4a6afc6987448cbc5535a9e2fc7053e378030",
+        "shared_inputs_sha256": "a92906405445a821b60befeba3d665edaf778931f8b75642c55658d6ea228654",
+        "sha256": "3b7089cc987a6346868442c96d9930ebcba7a6fe0a1b79f685adb575d0519b30"
+      },
       "status": "ok",
       "severe": 0,
       "fatal": 0,
@@ -1224,16 +2327,34 @@
       "id": "vav-hw-hwbb-gasboiler-recipchiller",
       "legacy_name": "MZ BU RTU Hot Water Heating Coil Reciprocating Chiller and Hot Water Baseboard",
       "family": "vav_reheat",
+      "input_receipt": {
+        "schema_version": 1,
+        "catalogue_dependencies": [
+          "vav-hw-hwbb-gasboiler-recipchiller"
+        ],
+        "catalogue_row_sha256": "f1586986ec0c1694aa0a1d69f8e54cf45205654bfd8b69ca5954bd50cd0e41b6",
+        "shared_inputs_sha256": "a92906405445a821b60befeba3d665edaf778931f8b75642c55658d6ea228654",
+        "sha256": "c70583aff18ec457108f5e7fa424ad257ef73674a001519ea7e7ebe67b334254"
+      },
       "status": "ok",
       "severe": 0,
       "fatal": 0,
       "completed": true,
-      "seconds": 2.4
+      "seconds": 2.5
     },
     {
       "id": "vav-hw-hwbb-gasboiler-screwchiller",
       "legacy_name": "MZ BU RTU Hot Water Heating Coil Rotary Screw Chiller and Hot Water Baseboard",
       "family": "vav_reheat",
+      "input_receipt": {
+        "schema_version": 1,
+        "catalogue_dependencies": [
+          "vav-hw-hwbb-gasboiler-screwchiller"
+        ],
+        "catalogue_row_sha256": "c65a1254d9bb53e641a427cd31cc11fd76216c32078469922cd35d8c9bec822b",
+        "shared_inputs_sha256": "a92906405445a821b60befeba3d665edaf778931f8b75642c55658d6ea228654",
+        "sha256": "64d3c95f59f395b348754b2e2fb82ac0896a6b5ca07d8934c200542e81942a3f"
+      },
       "status": "ok",
       "severe": 0,
       "fatal": 0,
@@ -1244,6 +2365,15 @@
       "id": "vav-hw-hwbb-gasboiler-scrollchiller",
       "legacy_name": "MZ BU RTU Hot Water Heating Coil Scroll Chiller and Hot Water Baseboard",
       "family": "vav_reheat",
+      "input_receipt": {
+        "schema_version": 1,
+        "catalogue_dependencies": [
+          "vav-hw-hwbb-gasboiler-scrollchiller"
+        ],
+        "catalogue_row_sha256": "c8be46de7cfe597ec66067339c073ae74785724f40ebf0dc4eccdcc4ad2e69d1",
+        "shared_inputs_sha256": "a92906405445a821b60befeba3d665edaf778931f8b75642c55658d6ea228654",
+        "sha256": "0b5b9d665f127ebc8a48588053c46a4ddf634afd84740452afd6d41f4df317d6"
+      },
       "status": "ok",
       "severe": 0,
       "fatal": 0,
@@ -1254,16 +2384,34 @@
       "id": "vrf",
       "legacy_name": "VRF",
       "family": "vrf",
+      "input_receipt": {
+        "schema_version": 1,
+        "catalogue_dependencies": [
+          "vrf"
+        ],
+        "catalogue_row_sha256": "2c5367922da3a471183298611b7427524960c9ab683cb2f648fcafb5b951680f",
+        "shared_inputs_sha256": "a92906405445a821b60befeba3d665edaf778931f8b75642c55658d6ea228654",
+        "sha256": "ade8adb73483d5469621bcb8017adc148a2f56970fe426f6e44836749c58d38c"
+      },
       "status": "ok",
       "severe": 0,
       "fatal": 0,
       "completed": true,
-      "seconds": 2.3
+      "seconds": 2.2
     },
     {
       "id": "windowac-elecbb",
       "legacy_name": "Window AC with baseboard electric",
       "family": "zone_terminal",
+      "input_receipt": {
+        "schema_version": 1,
+        "catalogue_dependencies": [
+          "windowac-elecbb"
+        ],
+        "catalogue_row_sha256": "3a8f3bd61390a17716468009da8fdfcc28d2972d63df1b9c75a605e84178faa1",
+        "shared_inputs_sha256": "a92906405445a821b60befeba3d665edaf778931f8b75642c55658d6ea228654",
+        "sha256": "158027826ef5808c661f51fd90564b7991e578dd90eb41baf5b16c7c2278429f"
+      },
       "status": "ok",
       "severe": 0,
       "fatal": 0,
@@ -1274,6 +2422,15 @@
       "id": "wshp-gasboiler",
       "legacy_name": "Water source heat pumps",
       "family": "wshp",
+      "input_receipt": {
+        "schema_version": 1,
+        "catalogue_dependencies": [
+          "wshp-gasboiler"
+        ],
+        "catalogue_row_sha256": "637249bc0e5729145361c4dd5fe5cdc3961634b3dcc5d3e06ecd5c0f1b0acdf7",
+        "shared_inputs_sha256": "a92906405445a821b60befeba3d665edaf778931f8b75642c55658d6ea228654",
+        "sha256": "8e587099d44fd7bf0371c973e9690a439375c208b2182541034a3c406abe09a5"
+      },
       "status": "ok",
       "severe": 0,
       "fatal": 0,
@@ -1284,11 +2441,20 @@
       "id": "zone-erv",
       "legacy_name": "Zone ERVs",
       "family": "zone_ervs",
+      "input_receipt": {
+        "schema_version": 1,
+        "catalogue_dependencies": [
+          "zone-erv"
+        ],
+        "catalogue_row_sha256": "a3f74c1bdfecbd6a8fff1a993dc1aad0377e14dcfab55e28fca7029098b8b726",
+        "shared_inputs_sha256": "a92906405445a821b60befeba3d665edaf778931f8b75642c55658d6ea228654",
+        "sha256": "f0e9876d880c73ee0e42d6be2db845be24a798750b24cf788ac9cc27929fa3de"
+      },
       "status": "ok",
       "severe": 0,
       "fatal": 0,
       "completed": true,
-      "seconds": 2.1
+      "seconds": 2.0
     }
   ]
 }
