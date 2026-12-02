@@ -84,6 +84,14 @@ catalogue default.
 
 ## Limits
 
+- Boiler thermal efficiency is a harmonic mean weighted by authored nominal
+  **delivered** capacity: `sum(Q) / sum(Q / eta)`. All efficiencies and present
+  capacities must be finite and positive; otherwise the whole efficiency is
+  omitted with named diagnostics. Genuinely missing capacities retain the
+  explicitly disclosed existing arithmetic mean across all boilers. Autosized
+  capacities are not harvested. Spread and weighting provenance travel with
+  the value; nominal capacity shares do **not** establish annual dispatch
+  equivalence or guarantee improved annual fuel use.
 - **SHGC is an assembly property, not pane solar transmittance.** The writer
   reads it only from a single-layer SimpleGlazing construction with finite
   `0 < SHGC < 1`. StandardGlazing does not supply it. Incomplete class coverage

@@ -11,6 +11,8 @@ reported so a reader can see when that single number is a poor summary.
 
 from __future__ import annotations
 
+import math
+
 from btap._compat import opt, sorted_by_name
 from btap.modeling.hvac.efficiency import fan_design_flow, fan_pressure_rise
 
@@ -254,13 +256,89 @@ def _water_heaters(model):
     return out
 
 
+def _positive_boiler_number(boiler, accessor, *, optional=False):
+    try:
+        raw = getattr(boiler, accessor)()
+        value = _num(raw)
+    except (AttributeError, TypeError, ValueError, OverflowError, RuntimeError):
+        return None, 'unreadable'
+    if value is None:
+        return None, None if optional else 'missing'
+    if isinstance(raw, bool) or not math.isfinite(value) or value <= 0:
+        return None, 'must be finite and positive'
+    return value, None
+
+
+def _boiler_efficiency(boilers):
+    rows, problems, missing = [], [], []
+    for boiler in boilers:
+        name = boiler.nameString()
+        eta, error = _positive_boiler_number(boiler, 'nominalThermalEfficiency')
+        if error:
+            problems.append(f'{name}: nominal thermal efficiency {error}')
+        capacity, error = _positive_boiler_number(
+            boiler, 'nominalCapacity', optional=True)
+        if error:
+            problems.append(f'{name}: nominal capacity {error}')
+        elif capacity is None:
+            missing.append(name)
+        rows.append((eta, capacity))
+    if problems:
+        return None, '; '.join(problems)
+
+    values = [eta for eta, _capacity in rows]
+    lo, hi = min(values), max(values)
+    provenance = {'objects': len(rows),
+                  'min': round(lo, 6) or lo, 'max': round(hi, 6) or hi,
+                  'note': 'Nominal delivered-capacity shares are not annual '
+                          'dispatch equivalence; one value cannot reproduce '
+                          'each boiler.'}
+    if missing:
+        # Scale before summing, including for the existing arithmetic fallback.
+        mean = hi * (math.fsum(eta / hi for eta in values) / len(rows))
+        provenance['weighting'] = (
+            f'UNWEIGHTED — {len(missing)} of {len(rows)} carry no '
+            'nominal_capacity_w; existing arithmetic mean used. This does '
+            'not preserve nominal fuel input or annual dispatch.')
+        provenance['missing_capacity_objects'] = missing
+    else:
+        capacities = [capacity for _eta, capacity in rows]
+        scale = max(capacities)
+        weights = [capacity / scale for capacity in capacities]
+        total_weight = math.fsum(weights)
+        # Scaling by the smallest efficiency keeps reciprocal terms finite.
+        terms = [weight * (lo / eta) for weight, eta in zip(weights, values)]
+        denominator = math.fsum(terms) / total_weight
+        if any(term <= 0 for term in terms) or denominator <= 0:
+            return None, 'nominal capacity/efficiency reduction is unrepresentable'
+        mean = lo / denominator
+        provenance['weighting'] = (
+            'harmonic mean weighted by nominal delivered capacity '
+            '(nominal_capacity_w)')
+        total = scale * total_weight
+        if math.isfinite(total):
+            provenance['total_nominal_capacity_w'] = round(total, 6) or total
+        else:
+            provenance['capacity_total_note'] = (
+                'Total nominal capacity exceeds the finite JSON numeric range.')
+    if not math.isfinite(mean) or mean <= 0:
+        return None, 'nominal capacity/efficiency reduction is unrepresentable'
+    ratio = hi / lo
+    if math.isfinite(ratio):
+        provenance['spread_ratio'] = round(ratio, 2)
+    if ratio > SPREAD_WARNING_RATIO:
+        provenance['spread_warning'] = (
+            f'{len(rows)} boilers have a wide efficiency spread; one value '
+            'is a lossy summary, not annual dispatch equivalence')
+    return {'value': round(mean, 6) or mean, 'from': provenance}, None
+
+
 def _boilers(model):
     boilers = sorted_by_name(model.getBoilerHotWaters())
     if not boilers:
         return None
     out = {}
-    efficiency = _aggregate(
-        [_num(b.nominalThermalEfficiency()) for b in boilers], 'boilers')
+    efficiency, problem = _boiler_efficiency(boilers)
     if efficiency is not None:
         out['hw_boiler_thermal_eff'] = efficiency
     # NOT osruby's `hw_boiler_design_water_outlet_temperature`. `BoilerHotWater`
@@ -285,6 +363,9 @@ def _boilers(model):
                 'design supply temperature belongs to the plant loop setpoint '
                 'manager, so it is not a boiler property to read'},
     ]
+    if problem:
+        out['not_mapped'].append(
+            {'field': 'hw_boiler_thermal_eff', 'why': problem})
     return out
 
 
@@ -374,6 +455,15 @@ def equipment_section(model, audit=None):
         if got is not None:
             section[key] = got
     if audit is not None:
+        boilers = section.get('boilers', {})
+        for record in boilers.get('not_mapped', []):
+            if record['field'] == 'hw_boiler_thermal_eff':
+                audit.warn('recipe', 'boiler thermal efficiency omitted: '
+                           + record['why'], target='equipment.boilers')
+        record = boilers.get('hw_boiler_thermal_eff', {})
+        weighting = record.get('from', {}).get('weighting', '')
+        if weighting.startswith('UNWEIGHTED'):
+            audit.warn('recipe', weighting, target='equipment.boilers')
         audit.info('recipe', 'equipment and plant read',
                    inputs={'sections': sorted(section)})
     return section
