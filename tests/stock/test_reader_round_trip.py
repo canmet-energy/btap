@@ -205,5 +205,90 @@ class TestARecipeRebuildsWhatWasBuilt(unittest.TestCase):
         self.assertTrue(any("NAME only" in w["action"] for w in audit.warnings))
 
 
+@needs_sdk
+class TestStockPSZTerminalFirstReconstruction(unittest.TestCase):
+
+    def recipe(self, group):
+        from btap.stock.writer import SCHEMA
+        return {'schema': SCHEMA, 'hvac': {'zone_groups': [group]}}
+
+    def all_zone_names(self, model):
+        from btap._compat import sorted_by_name
+        return [zone.nameString() for zone in sorted_by_name(model.getThermalZones())]
+
+    def assert_terminal_first(self, model):
+        for zone in model.getThermalZones():
+            order = zone.equipmentInHeatingOrder()
+            kinds = [item.iddObjectType().valueName() for item in order]
+            self.assertEqual(2, len(kinds), zone.nameString())
+            self.assertIn('AirTerminal', kinds[0], zone.nameString())
+            self.assertIn('Baseboard', kinds[1], zone.nameString())
+
+    def test_accepted_candidate_opts_in_and_records_the_config(self):
+        from btap import stock
+        from btap.audit import AuditLog
+        from btap.modeling.hvac import build_record
+
+        target, audit = _geometry(), AuditLog()
+        group = {'resolved': False, 'zones': self.all_zone_names(target),
+                 'candidates': [{'system': 'psz-gas-elecbb', 'score': 8.0,
+                                 'family': 'psz', 'origin': 'catalogue'}]}
+        account = stock.build_from_recipe(
+            self.recipe(group), target, accept_candidates=True, audit=audit)
+        self.assertEqual([], account['refused'])
+        self.assert_terminal_first(target)
+        [loop] = target.getAirLoopHVACs()
+        self.assertEqual({'terminal_first': True},
+                         build_record.read(loop)['config'])
+        [entry] = [item for item in audit.warnings
+                   if 'CANDIDATE' in item['action']]
+        self.assertEqual({'terminal_first': True}, entry['inputs']['config'])
+
+    def test_eligible_name_only_reconstruction_opts_in_and_audits_it(self):
+        from btap import stock
+        from btap.audit import AuditLog
+        from btap.modeling.hvac import build_record
+
+        target, audit = _geometry(), AuditLog()
+        group = {'resolved': True, 'system': 'psz-gas-elecbb',
+                 'identified_by': 'air loop name',
+                 'zones': self.all_zone_names(target),
+                 'air_loops': ['legacy shared PSZ']}
+        account = stock.build_from_recipe(self.recipe(group), target, audit=audit)
+        self.assertEqual([], account['refused'])
+        self.assert_terminal_first(target)
+        [loop] = target.getAirLoopHVACs()
+        self.assertEqual({'terminal_first': True},
+                         build_record.read(loop)['config'])
+        [entry] = [item for item in audit.warnings
+                   if 'NAME only' in item['action']]
+        self.assertEqual({'terminal_first': True}, entry['inputs']['config'])
+
+    def test_recorded_config_false_and_legacy_absence_are_replayed_exactly(self):
+        from btap import stock
+        from btap.audit import AuditLog
+        from btap.modeling.hvac import build_record
+
+        for config in ({}, {'terminal_first': False}):
+            with self.subTest(config=config):
+                target, audit = _geometry(), AuditLog()
+                group = {'resolved': True, 'system': 'psz-gas-elecbb',
+                         'identified_by': 'build record',
+                         'zones': self.all_zone_names(target),
+                         'config': config}
+                account = stock.build_from_recipe(
+                    self.recipe(group), target, audit=audit)
+                self.assertEqual([], account['refused'])
+                [loop] = target.getAirLoopHVACs()
+                self.assertEqual(config, build_record.read(loop)['config'])
+                for zone in target.getThermalZones():
+                    first = zone.equipmentInHeatingOrder()[0]
+                    self.assertIn('Baseboard', first.iddObjectType().valueName())
+                [entry] = [item for item in audit.entries
+                           if item['action'] ==
+                           'HVAC built from the identified catalogue system']
+                self.assertEqual(config or None, entry['inputs']['config'])
+
+
 if __name__ == "__main__":
     unittest.main()

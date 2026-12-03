@@ -574,7 +574,7 @@
    "id": "cvrh-ashp-gasrh-hwbb-gasboiler",
    "legacy_name": "PSZ RTU ASHP with Gas and ASHP Coils and Hot Water Baseboard with Gas Reheat",
    "aliases": [
-    "100% OA make-up air ASHP + CAV gas reheat + hot water baseboards (gas boiler)"
+    "mixed-air CAV-reheat ASHP + gas reheat + hot water baseboards (gas boiler)"
    ],
    "d58_record_sha256": "73ca6785d26bb93193032bc39453f023f06ce646e50586a49cc8af6d7e973157"
   },
@@ -582,7 +582,7 @@
    "id": "cvrh-ashp-gasrh-elecbb",
    "legacy_name": "PSZ RTU ASHP with Gas and ASHP Coils and Electric Baseboard with Gas Reheat",
    "aliases": [
-    "100% OA make-up air ASHP + CAV gas reheat + electric baseboards"
+    "mixed-air CAV-reheat ASHP + gas reheat + electric baseboards"
    ],
    "d58_record_sha256": "73ca6785d26bb93193032bc39453f023f06ce646e50586a49cc8af6d7e973157"
   },
@@ -590,7 +590,7 @@
    "id": "cvrh-ashp-elecrh-hwbb-gasboiler",
    "legacy_name": "PSZ RTU ASHP with Electric and ASHP Coils and Hot Water Baseboard with Electric Reheat",
    "aliases": [
-    "100% OA make-up air ASHP + CAV electric reheat + hot water baseboards (gas boiler)"
+    "mixed-air CAV-reheat ASHP + electric reheat + hot water baseboards (gas boiler)"
    ],
    "d58_record_sha256": "73ca6785d26bb93193032bc39453f023f06ce646e50586a49cc8af6d7e973157"
   },
@@ -598,7 +598,7 @@
    "id": "cvrh-ashp-elecrh-elecbb",
    "legacy_name": "PSZ RTU ASHP with Electric and ASHP Coils and Electric Baseboard with Electric Reheat",
    "aliases": [
-    "100% OA make-up air ASHP + CAV electric reheat + electric baseboards"
+    "mixed-air CAV-reheat ASHP + electric reheat + electric baseboards"
    ],
    "d58_record_sha256": "ee5a95f808950448112068b0ce9e961a65a4b88f279db6114e1edfe84561bc5c"
   },

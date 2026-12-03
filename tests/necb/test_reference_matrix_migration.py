@@ -18,8 +18,9 @@ against the hashes recorded when they were retired — and then run unchanged.
 Later decisions may change a golden VALUE (D-115: `energy_type` on the unheated
 rows). Each such edit is recorded in `golden_readjudications.json` and reversed
 here before the proofs run, so they still reproduce their recorded bytes and
-any unrecorded change still fails them. A later edit to a row's documentation
-`comment` is recorded the same way, in `catalogue_comment_edits.json`.
+any unrecorded change still fails them. Later catalogue-row edits are likewise
+recorded and reversed: comments in `catalogue_comment_edits.json`, and aliases
+or sizing selectors in `catalogue_post_retirement_edits.json`.
 """
 
 from __future__ import annotations
@@ -37,6 +38,8 @@ READJUDICATIONS = json.loads(
     (FIXTURES / "golden_readjudications.json").read_text(encoding="utf-8"))["edits"]
 COMMENT_EDITS = json.loads(
     (FIXTURES / "catalogue_comment_edits.json").read_text(encoding="utf-8"))["edits"]
+CATALOGUE_EDITS = json.loads(
+    (FIXTURES / "catalogue_post_retirement_edits.json").read_text(encoding="utf-8"))["edits"]
 #: Rows added AFTER the rename and the retirement; neither proof's "before"
 #: file contained them.
 ADDED = {a["id"] for a in json.loads(
@@ -64,10 +67,18 @@ def catalogue_before_retirement():
     rows = [dict(r) for r in data["systems"] if r["id"] not in ADDED]
     by_id = {r["id"]: r for r in rows}
     for edit in reversed(COMMENT_EDITS):
-        row = by_id[edit["id"]]
-        if edit["field"] != "comment" or row.get("comment") != edit["to"]:
+        row = by_id.get(edit["id"])
+        if (row is None or edit["field"] != "comment" or "comment" not in row
+                or row["comment"] != edit["to"]):
             raise AssertionError(f"{edit['id']}: unrecorded or non-comment edit {edit}")
         row["comment"] = edit["from"]
+    for edit in reversed(CATALOGUE_EDITS):
+        row = by_id.get(edit["id"])
+        field = edit["field"]
+        if (row is None or field not in ("aliases", "sizing") or field not in row
+                or row[field] != edit["to"]):
+            raise AssertionError(f"{edit['id']}: unrecorded or invalid catalogue edit {edit}")
+        row[field] = edit["from"]
     for item in RETIREMENTS["retired"]:
         old = item["row"]
         added = [old["id"], old["legacy_name"], *old["aliases"]]
@@ -193,6 +204,63 @@ class TestTheGoldenRenameIsARelabelling(unittest.TestCase):
 
 
 class TestNoRowsConfigurationMoved(unittest.TestCase):
+
+    def test_only_the_recorded_catalogue_edits_are_allowed(self):
+        expected_edits = [
+            {"id": "cvrh-ashp-gasrh-hwbb-gasboiler", "field": "aliases",
+             "from": ["100% OA make-up air ASHP + CAV gas reheat + hot water baseboards (gas boiler)"],
+             "to": ["mixed-air CAV-reheat ASHP + gas reheat + hot water baseboards (gas boiler)"]},
+            {"id": "cvrh-ashp-gasrh-hwbb-gasboiler", "field": "sizing",
+             "from": "necb_mau_hp", "to": "necb_mau_hp_mixed_air"},
+            {"id": "cvrh-ashp-gasrh-elecbb", "field": "aliases",
+             "from": ["100% OA make-up air ASHP + CAV gas reheat + electric baseboards"],
+             "to": ["mixed-air CAV-reheat ASHP + gas reheat + electric baseboards"]},
+            {"id": "cvrh-ashp-gasrh-elecbb", "field": "sizing",
+             "from": "necb_mau_hp", "to": "necb_mau_hp_mixed_air"},
+            {"id": "cvrh-ashp-elecrh-hwbb-gasboiler", "field": "aliases",
+             "from": ["100% OA make-up air ASHP + CAV electric reheat + hot water baseboards (gas boiler)"],
+             "to": ["mixed-air CAV-reheat ASHP + electric reheat + hot water baseboards (gas boiler)"]},
+            {"id": "cvrh-ashp-elecrh-hwbb-gasboiler", "field": "sizing",
+             "from": "necb_mau_hp", "to": "necb_mau_hp_mixed_air"},
+            {"id": "cvrh-ashp-elecrh-elecbb", "field": "aliases",
+             "from": ["100% OA make-up air ASHP + CAV electric reheat + electric baseboards"],
+             "to": ["mixed-air CAV-reheat ASHP + electric reheat + electric baseboards"]},
+            {"id": "cvrh-ashp-elecrh-elecbb", "field": "sizing",
+             "from": "necb_mau_hp", "to": "necb_mau_hp_mixed_air"},
+        ]
+        self.assertEqual(expected_edits, CATALOGUE_EDITS)
+
+        expected_comments = {
+            "cvrh-ashp-gasrh-hwbb-gasboiler": (
+                "NECB reference heat pump sys1: 100% OA MAU with ASHP DX coils, CAV reheat terminals (fuel from name), baseboards",
+                "cvrh mixed-air ASHP with DX coils, CAV gas reheat, and hot water baseboards",
+            ),
+            "cvrh-ashp-gasrh-elecbb": (
+                "NECB reference heat pump sys1: 100% OA MAU with ASHP DX coils, CAV reheat terminals (fuel from name), baseboards",
+                "cvrh mixed-air ASHP with DX coils, CAV gas reheat, and electric baseboards",
+            ),
+            "cvrh-ashp-elecrh-hwbb-gasboiler": (
+                "NECB reference heat pump sys1: 100% OA MAU with ASHP DX coils, CAV reheat terminals (fuel from name), baseboards",
+                "cvrh mixed-air ASHP with DX coils, CAV electric reheat, and hot water baseboards",
+            ),
+            "cvrh-ashp-elecrh-elecbb": (
+                "NECB reference heat pump sys1: 100% OA MAU with ASHP DX coils, CAV reheat terminals (fuel from name), baseboards",
+                "cvrh mixed-air ASHP with DX coils, CAV electric reheat, and electric baseboards",
+            ),
+        }
+        comments_by_id = {edit["id"]: edit for edit in COMMENT_EDITS}
+        self.assertEqual({"zone-erv", *expected_comments}, set(comments_by_id))
+        self.assertEqual(len(expected_comments) + 1, len(COMMENT_EDITS))
+        self.assertEqual(
+            expected_comments,
+            {system_id: (comments_by_id[system_id]["from"], comments_by_id[system_id]["to"])
+             for system_id in expected_comments},
+        )
+        self.assertTrue(all(
+            comments_by_id[system_id]["field"] == "comment"
+            and comments_by_id[system_id]["issue"] == "#323"
+            for system_id in expected_comments
+        ))
 
     def test_every_row_builds_what_it_built_before(self):
         projection = {}

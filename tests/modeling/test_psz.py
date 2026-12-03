@@ -10,6 +10,100 @@ SYS4 = 'PSZ RTU with exhaust Gas and DX Coils and Electric Baseboard'
 
 @needs_sdk
 class TestPSZ(unittest.TestCase):
+    def assert_shared_terminal_first(self, model, zones):
+        for zone in zones:
+            for order in (zone.equipmentInHeatingOrder(),
+                          zone.equipmentInCoolingOrder()):
+                kinds = [item.iddObjectType().valueName() for item in order]
+                self.assertEqual(2, len(kinds), zone.nameString())
+                self.assertIn('AirTerminal', kinds[0], zone.nameString())
+                self.assertIn('Baseboard', kinds[1], zone.nameString())
+            for component in zone.equipmentInHeatingOrder():
+                self.assertAlmostEqual(
+                    1.0, float(zone.sequentialHeatingFraction(component)))
+                self.assertAlmostEqual(
+                    1.0, float(zone.sequentialCoolingFraction(component)))
+
+    def test_shared_psz_terminal_first_is_an_explicit_opt_in(self):
+        from btap._compat import sorted_by_name
+
+        model = load_fixture()
+        zones = sorted_by_name(model.getThermalZones())
+        modeling.build_system(model, ELECTRIC, zones,
+                              config={'terminal_first': True})
+        self.assert_shared_terminal_first(model, zones)
+
+    def test_shared_psz_keeps_legacy_order_without_the_opt_in(self):
+        from btap._compat import sorted_by_name
+
+        model = load_fixture()
+        zones = sorted_by_name(model.getThermalZones())
+        modeling.build_system(model, ELECTRIC, zones)
+        for zone in zones:
+            order = [item.iddObjectType().valueName()
+                     for item in zone.equipmentInHeatingOrder()]
+            self.assertEqual(2, len(order), zone.nameString())
+            self.assertIn('Baseboard', order[0], zone.nameString())
+            self.assertIn('AirTerminal', order[1], zone.nameString())
+
+    def test_single_zone_and_per_zone_builds_keep_terminal_first(self):
+        from btap._compat import sorted_by_name
+
+        for per_zone in (False, True):
+            with self.subTest(per_zone=per_zone):
+                model = load_fixture()
+                zones = sorted_by_name(model.getThermalZones())
+                if per_zone:
+                    modeling.build_system(
+                        model, ELECTRIC, zones, config={'per_zone': True})
+                else:
+                    for zone in zones:
+                        modeling.build_system(model, ELECTRIC, [zone])
+                self.assertEqual(len(zones), len(model.getAirLoopHVACs()))
+                for zone in zones:
+                    order = [item.iddObjectType().valueName()
+                             for item in zone.equipmentInHeatingOrder()]
+                    self.assertEqual(2, len(order), zone.nameString())
+                    self.assertIn('AirTerminal', order[0], zone.nameString())
+                    self.assertIn('Baseboard', order[1], zone.nameString())
+
+    def test_no_baseboard_or_no_heating_does_not_apply_terminal_dispatch(self):
+        from btap._compat import sorted_by_name
+
+        for config in ({'baseboard_type': 'None'},
+                       {'heating': 'none'}):
+            with self.subTest(config=config):
+                model = load_fixture()
+                zones = sorted_by_name(model.getThermalZones())
+                modeling.build_system(
+                    model, ELECTRIC, zones,
+                    config={**config, 'terminal_first': True})
+                self.assertEqual(0, len(model.getZoneHVACBaseboardConvectiveElectrics()))
+                for zone in zones:
+                    order = [item.iddObjectType().valueName()
+                             for item in zone.equipmentInHeatingOrder()]
+                    self.assertEqual(1, len(order), zone.nameString())
+                    self.assertIn('AirTerminal', order[0], zone.nameString())
+                    self.assertEqual(1, len(zone.equipmentInCoolingOrder()))
+
+    def test_both_heat_pump_markers_remain_excluded(self):
+        from btap._compat import sorted_by_name
+
+        for system, config in (
+                ('psz-ashp-gassupp-elecbb', {'terminal_first': True}),
+                (ELECTRIC, {'heating_coil_type': 'DX',
+                            'terminal_first': True})):
+            with self.subTest(system=system, config=config):
+                model = load_fixture()
+                zones = sorted_by_name(model.getThermalZones())
+                modeling.build_system(model, system, zones, config=config)
+                for zone in zones:
+                    order = [item.iddObjectType().valueName()
+                             for item in zone.equipmentInHeatingOrder()]
+                    self.assertEqual(2, len(order), zone.nameString())
+                    self.assertIn('Baseboard', order[0], zone.nameString())
+                    self.assertIn('AirTerminal', order[1], zone.nameString())
+
     def test_electric_psz_builds_on_bare_zones(self):
         from btap._compat import sorted_by_name
 

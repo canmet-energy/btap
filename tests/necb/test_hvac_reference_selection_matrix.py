@@ -100,6 +100,13 @@ SUBSET = [
     'mau-fc4-gas-condgasboiler-scrollchiller',
 ]
 
+MIXED_AIR_REFERENCE_HP_ROWS = (
+    'cvrh-ashp-gasrh-hwbb-gasboiler',
+    'cvrh-ashp-gasrh-elecbb',
+    'cvrh-ashp-elecrh-hwbb-gasboiler',
+    'cvrh-ashp-elecrh-elecbb',
+)
+
 #: `blocks` replaced `zones` with D-101. The old key counted the zones of
 #: ONE assignment under serving-set grouping; this one counts the thermal
 #: blocks of one assignment with every assignment listed, so the schema
@@ -261,6 +268,41 @@ class TestReferenceSelectionMatrix(unittest.TestCase):
         self.assertEqual(
             [], missing,
             'catalog systems missing from the adjudicated golden (new system added? re-run D-58)')
+
+    def test_mixed_air_reference_hp_rows_keep_the_psz_redirect_in_both_editions(self):
+        scenario = SCENARIOS['general_2storey']
+        for name in MIXED_AIR_REFERENCE_HP_ROWS:
+            expected_row = next(row for row in self.golden if row['id'] == name)
+            expected = self.normalize(expected_row['catalog_general_2storey'])
+            self.assertTrue(expected)
+            self.assertTrue(all(item['catalog'].startswith('psz-ashp-')
+                                for item in expected))
+            for item in expected:
+                self.assertEqual('necb_psz_hp',
+                                 catalog.row_for(item['catalog'])['sizing'])
+
+            model = load_fixture()
+            zones = sorted_zones(model)
+            modeling.build_system(model, name, zones)
+            facts = modeling.characterize(model, audit=None)
+            zone_names = [zone.nameString() for zone in zones]
+            building = {
+                'storeys': scenario['storeys'],
+                'zone_types': {zone_name: scenario['type'] for zone_name in zone_names},
+                'winter_design_temp_c': -20,
+            }
+            for code in CODES:
+                with self.subTest(system=name, code=code):
+                    assignments = hvac.select_reference_systems(
+                        facts=facts, building=building, code=code, audit=None)
+                    actual = [{
+                        'system': assignment.reference_system,
+                        'action': str(assignment.action),
+                        'energy_type': assignment.energy_type,
+                        'catalog': assignment.catalog_name,
+                        'blocks': len(assignment.zones),
+                    } for assignment in assignments]
+                    self.assertEqual(expected, actual)
 
 
 def _add_per_system_tests():

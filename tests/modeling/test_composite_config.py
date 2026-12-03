@@ -147,6 +147,8 @@ class TestAnOptionTakesOnlyAValueItRecognises(unittest.TestCase):
                 ('psz-gas-elecbb', {'per_zone': 'maybe'}),
                 ('psz-gas-elecbb', {'per_zone': 1}),
                 ('psz-gas-elecbb', {'heating': False}),
+                ('psz-gas-elecbb', {'terminal_first': 'true'}),
+                ('psz-gas-elecbb', {'terminal_first': 1}),
                 ('vav-elec-elecbb-scrollchiller', {'needs_erv': 'banana'}),
                 ('psz-gas-elecbb', {'erv_profile': 'nonsense'}),
                 ('psz-gas-elecbb', {'sys_abbr': ''}),

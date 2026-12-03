@@ -11,23 +11,19 @@
   "fixture": "5ZoneNoHVAC.osm",
   "epw": "CAN_ON_Toronto.Intl.AP.716240_CWEC2020.epw",
   "ddy": "CAN_ON_Toronto.Intl.AP.716240_CWEC2020.ddy",
-  "sources_sha256": "e6cb501cf532c8f4098ed7f8271cfd81de51df6aa525d4cfdf45cc8aa0d8c192",
-  "catalogue_sha256": "ec8d9bb4f1e12195700ddc9807dfccefc066f705d9c6ca61cd77002eb87a6e59",
+  "sources_sha256": "d6fc342ec799d5438366b40e25bc21c84f4ced0c39ae2909d9bf8534b8365514",
+  "catalogue_sha256": "9d1c9124d6bd309b90902aaeb88aaf963bacc0a0c6a2bc5ab7754238440cfb4e",
   "plants_sha256": "2f219af86ad844815474a63d325c1cc77cbf87e30577da578f482edfbffcfb49",
   "selection_sha256": "de061e14a9a97b9943f8aa998fbc44ed93c4e9df871fec053038d50f25ba0ef9",
   "fixture_sha256": "532d43e6fedb08425f4bb0450c7f2bb1219d53f1db74d4ba09f8db6d39c38aed",
   "epw_sha256": "b062d77fec9ae2cba62909507bab80c83572a2cb2aa9d92e0000d0cb6b2ac4bc",
   "ddy_sha256": "39a3a0bbcf759b36d2545d1348afa47f9bbbd74dce02f478cc68052634c75238",
-  "runtime_basis_sha256": "cd0f2e9a07f6b0ba00c336386e14b76d7af1101010a8fe12d9b21c7c2f894a04",
+  "runtime_basis_sha256": "48b8c35822396930dbf5bf2b3740d96cc36f0a7e13cf01e1a335ae563be9c506",
   "withheld_skipped": 0,
   "withheld_reason": "withheld outcomes await adjudication (#267); they are not sized until they are supported",
-  "source_revision": "cd17925e4eeeab4c5d3507e74ea27a9c3454f116",
+  "source_revision": "d6499d952bf8721f2cb143fdf75ea51f4c03da01",
   "source_dirty": false,
-  "generated_utc": "2026-12-02T02:01:48+00:00",
-  "runtime_basis_restamp": [
-   "2026-12-02 (#205: versioned AST and semantic catalogue fingerprints): restamped 9c914daf2e14… -> bd52b5f85f9d…. Also catalogue_sha256 56f88dadc813… -> ec8d9bb4f1e1…: migrated to the versioned comment-free catalogue fingerprint; canonical data matches the build recording. No re-sweep: scripts/restamp_runtime_basis.py built all 2622 sized pairs and all 127 catalogue rows on 97f16bf4, forward-translated each and compared it (normalization 1) with plant_pair_build_digests.json, recorded for this verdict: 2749 of 2749 identical.",
-   "2026-12-02 (#324: unitary/radiant inventory and actual combustion fuel attribution; unchanged model builds): restamped bd52b5f85f9d… -> cd0f2e9a07f6…. No re-sweep: scripts/restamp_runtime_basis.py built all 2622 sized pairs and all 127 catalogue rows on 969865e8, forward-translated each and compared it (normalization 1) with plant_pair_build_digests.json, recorded for this verdict: 2749 of 2749 identical."
-  ]
+  "generated_utc": "2026-12-03T15:13:27+00:00"
  },
  "pairs": [
   {

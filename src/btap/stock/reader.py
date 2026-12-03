@@ -802,6 +802,26 @@ def _name_only_refusal(model, group, system, zones):
     return None
 
 
+def _stock_reconstruction_config(system, zones, config=None):
+    """Opt eligible shared, non-heat-pump PSZ stock builds into terminal-first
+    ordering. Recorded builds never pass through this helper: their config is
+    the source of truth, including an explicit false or an absent option.
+    """
+    from btap.modeling.hvac import catalog
+
+    row = catalog.resolve(system)
+    effective = {**row, **(config or {})}
+    if (row['family'] != 'psz'
+            or len(zones) <= 1
+            or effective.get('per_zone') is True
+            or effective.get('heat_source') == 'ashp'
+            or effective.get('heating_coil_type') == 'DX'
+            or str(effective.get('heating')) == 'none'
+            or effective.get('baseboard_type') in (None, 'None')):
+        return config
+    return {**(config or {}), 'terminal_first': True}
+
+
 def _build_identified(model, groups, applied, refused, skipped, audit):
     """Build each RESOLVED group's identified catalogue system (#237).
 
@@ -849,14 +869,17 @@ def _build_identified(model, groups, applied, refused, skipped, audit):
                 'be checked against the source')
             continue
         plants = group.get('plants') or {}
+        config = group.get('config')
         try:
             if not recorded:
                 reason = _name_only_refusal(model, group, system, zones)
                 if reason is not None:
                     refused.append(f'HVAC {system!r} on {len(zones)} zone(s): {reason}')
                     continue
+                config = _stock_reconstruction_config(system, zones, config)
+            passed_config = config or None
             builder.build_system(model, system, zones, remove_existing=True,
-                                 config=group.get('config') or None,
+                                 config=passed_config,
                                  hw_plant=plants.get('hw_plant'),
                                  chw_plant=plants.get('chw_plant'))
         except Exception as exc:
@@ -873,9 +896,8 @@ def _build_identified(model, groups, applied, refused, skipped, audit):
         if audit is None:
             continue
         inputs = {'zones': len(zones), 'zones_in_recipe': len(zone_names),
-                  'identified_by': group.get('identified_by', 'air loop name')}
-        if group.get('config'):
-            inputs['config'] = group['config']
+                  'identified_by': group.get('identified_by', 'air loop name'),
+                  'config': passed_config}
         if plants:
             inputs['plants'] = plants
         if recorded:
@@ -922,9 +944,13 @@ def _build_hvac(model, groups, applied, refused, audit):
                 f"HVAC {chosen['system']!r}: none of its "
                 f'{len(zone_names)} zone(s) exist in this geometry')
             continue
+        config = None
         try:
+            config = _stock_reconstruction_config(chosen['system'], zones)
+            passed_config = config or None
             builder.build_system(model, chosen['system'],
-                                 [z for z in zones], remove_existing=True)
+                                 [z for z in zones], remove_existing=True,
+                                 config=passed_config)
         except Exception as exc:
             refused.append(
                 f"HVAC {chosen['system']!r} on {len(zones)} zone(s): the "
@@ -944,6 +970,7 @@ def _build_hvac(model, groups, applied, refused, audit):
                                'family': chosen.get('family'),
                                'origin': chosen.get('origin'),
                                'zones': len(zones),
+                               'config': passed_config,
                                'matched': chosen.get('matched', [])[:4],
                                'against': chosen.get('against', [])})
     return built_groups

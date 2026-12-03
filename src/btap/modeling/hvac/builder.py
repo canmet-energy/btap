@@ -196,7 +196,7 @@ FAMILY_CONFIG_KEYS = {
         'reference_hp', 'sizing', 'supp_htg_fuel', 'sys_abbr'}) | _CENTRAL_ERV_KEYS,
     'psz': frozenset({
         'all_outdoor_air', 'baseboard_type', 'cooling', 'heat_source', 'heating',
-        'heating_coil_type', 'per_zone',
+        'heating_coil_type', 'per_zone', 'terminal_first',
         'sizing', 'staged_coils', 'supp_htg_fuel', 'sys_abbr'}) | _CENTRAL_ERV_KEYS,
     'unit_heaters': frozenset({'heating_type'}),
     'vav_reheat': frozenset({

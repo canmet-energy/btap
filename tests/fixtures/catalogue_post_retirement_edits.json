@@ -1,0 +1,69 @@
+{
+  "schema_version": 1,
+  "edits": [
+    {
+      "id": "cvrh-ashp-gasrh-hwbb-gasboiler",
+      "field": "aliases",
+      "from": [
+        "100% OA make-up air ASHP + CAV gas reheat + hot water baseboards (gas boiler)"
+      ],
+      "to": [
+        "mixed-air CAV-reheat ASHP + gas reheat + hot water baseboards (gas boiler)"
+      ]
+    },
+    {
+      "id": "cvrh-ashp-gasrh-hwbb-gasboiler",
+      "field": "sizing",
+      "from": "necb_mau_hp",
+      "to": "necb_mau_hp_mixed_air"
+    },
+    {
+      "id": "cvrh-ashp-gasrh-elecbb",
+      "field": "aliases",
+      "from": [
+        "100% OA make-up air ASHP + CAV gas reheat + electric baseboards"
+      ],
+      "to": [
+        "mixed-air CAV-reheat ASHP + gas reheat + electric baseboards"
+      ]
+    },
+    {
+      "id": "cvrh-ashp-gasrh-elecbb",
+      "field": "sizing",
+      "from": "necb_mau_hp",
+      "to": "necb_mau_hp_mixed_air"
+    },
+    {
+      "id": "cvrh-ashp-elecrh-hwbb-gasboiler",
+      "field": "aliases",
+      "from": [
+        "100% OA make-up air ASHP + CAV electric reheat + hot water baseboards (gas boiler)"
+      ],
+      "to": [
+        "mixed-air CAV-reheat ASHP + electric reheat + hot water baseboards (gas boiler)"
+      ]
+    },
+    {
+      "id": "cvrh-ashp-elecrh-hwbb-gasboiler",
+      "field": "sizing",
+      "from": "necb_mau_hp",
+      "to": "necb_mau_hp_mixed_air"
+    },
+    {
+      "id": "cvrh-ashp-elecrh-elecbb",
+      "field": "aliases",
+      "from": [
+        "100% OA make-up air ASHP + CAV electric reheat + electric baseboards"
+      ],
+      "to": [
+        "mixed-air CAV-reheat ASHP + electric reheat + electric baseboards"
+      ]
+    },
+    {
+      "id": "cvrh-ashp-elecrh-elecbb",
+      "field": "sizing",
+      "from": "necb_mau_hp",
+      "to": "necb_mau_hp_mixed_air"
+    }
+  ]
+}
