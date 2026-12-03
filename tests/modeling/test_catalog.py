@@ -101,7 +101,7 @@ class TestCatalog(unittest.TestCase):
         rows = {row['id']: row for row in catalog.rows()}
         for system_id, (corrected_alias, old_alias) in aliases.items():
             with self.subTest(system=system_id):
-                self.assertIn(corrected_alias, rows[system_id]['aliases'])
+                self.assertEqual((corrected_alias,), tuple(rows[system_id]['aliases']))
                 self.assertEqual(system_id, catalog.resolve(corrected_alias)['id'])
                 self.assertEqual(system_id, catalog.resolve(rows[system_id]['legacy_name'])['id'])
                 with self.assertRaisesRegex(ValueError, 'unknown system name'):
