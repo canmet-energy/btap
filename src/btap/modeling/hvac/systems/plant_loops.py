@@ -5,6 +5,7 @@ from __future__ import annotations
 
 import json
 import re
+from collections.abc import Mapping
 
 import openstudio
 
@@ -154,8 +155,8 @@ def _normalize_temperature_profile(profile, loop_kind):
     """
     if profile is None:
         return None
-    if not isinstance(profile, dict):
-        raise ValueError(f'{loop_kind} temperature profile must be a dict')
+    if not isinstance(profile, Mapping):
+        raise ValueError(f'{loop_kind} temperature profile must be a mapping')
 
     required = {
         'name',
@@ -808,7 +809,7 @@ def heat_pump_controls(supply, controls=None):
     if supply not in HOT_WATER_SUPPLY_MODES:
         raise ValueError(f"hw_supply must be one of {list(HOT_WATER_SUPPLY_MODES)!r}")
     controls = {} if controls is None else controls
-    if not isinstance(controls, dict):
+    if not isinstance(controls, Mapping):
         raise ValueError('hw_controls must be a mapping')
     unknown = sorted(set(map(str, controls)) - HEAT_PUMP_CONTROL_KEYS)
     if unknown:
@@ -915,7 +916,7 @@ def plant_heat_pump_controls(source, supply, controls=None):
     `GROUND_SOURCE_CONTROL_KEYS`, on the low-temperature loop."""
     if source == 'gshp':
         controls = {} if controls is None else controls
-        if not isinstance(controls, dict):
+        if not isinstance(controls, Mapping):
             raise ValueError('hw_controls must be a mapping')
         unused = sorted(set(map(str, controls)) - GROUND_SOURCE_CONTROL_KEYS)
         if unused:

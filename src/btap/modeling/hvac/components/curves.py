@@ -8,6 +8,7 @@ from pathlib import Path
 import openstudio
 
 from btap._compat import opt
+from btap.modeling.hvac._cache import freeze_json
 
 DATA_PATH = Path(__file__).parent.parent / 'data' / 'curves.json'
 
@@ -23,7 +24,7 @@ _data = None
 def data():
     global _data
     if _data is None:
-        _data = json.loads(DATA_PATH.read_text(encoding='utf-8'))['curves']
+        _data = freeze_json(json.loads(DATA_PATH.read_text(encoding='utf-8'))['curves'])
     return _data
 
 

@@ -8,12 +8,12 @@ otherwise a system would be named for equipment it does not build.
 
 from __future__ import annotations
 
-import copy
 import re
 import unittest
 from collections import defaultdict
 
 from btap.modeling.hvac import catalog, taxonomy
+from btap.modeling.hvac._cache import thaw_json
 
 ROWS = catalog.rows()
 ID_RE = re.compile(r"^[a-z][a-z0-9]*(-[a-z0-9]+)*$")
@@ -145,7 +145,7 @@ class TestFacetsFollowTheirFields(unittest.TestCase):
         for name, field, value, facet in self.CASES:
             with self.subTest(row=name, field=field):
                 before = taxonomy.facets(row(name))
-                mutated = copy.deepcopy(row(name))
+                mutated = thaw_json(row(name))
                 if value is None:
                     mutated.pop(field)
                 else:

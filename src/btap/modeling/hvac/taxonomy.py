@@ -32,6 +32,7 @@ from __future__ import annotations
 import json
 import pathlib
 import re
+from collections.abc import Mapping
 
 from btap.modeling.hvac import catalog
 
@@ -836,7 +837,7 @@ def display_parts(config):
         # the loop's design temperature: plant_loops.HEAT_PUMP_LOOP_RESET_DEFAULTS
         # unless `hw_controls` overrides it (Fable, review of #250)
         controls = config.get("hw_controls") or {}
-        if not isinstance(controls, dict):
+        if not isinstance(controls, Mapping):
             raise ValueError(f"{config.get('id')}: hw_controls must be a mapping")
         reset = controls.get("loop_reset_c")
         if reset is None:

@@ -29,6 +29,7 @@ from types import MappingProxyType
 import openstudio
 
 from btap._compat import opt
+from btap.modeling.hvac._cache import freeze_json, thaw_json
 
 ERV_TYPES = ('Plate', 'Rotary')
 ERV_FROST_CONTROLS = (
@@ -110,10 +111,7 @@ def profiles():
         import json
 
         data = json.loads(_PROFILES_FILE.read_text(encoding='utf-8'))
-        _profiles_cache = MappingProxyType({
-            name: MappingProxyType(dict(values))
-            for name, values in data['profiles'].items()
-        })
+        _profiles_cache = freeze_json(data['profiles'])
     return _profiles_cache
 
 
@@ -144,7 +142,7 @@ def resolve_energy_recovery(config):
         `erv_profile_used` so a caller and the audit can report WHICH profile
         a build came from, named or defaulted.
     """
-    merged = dict(config)
+    merged = thaw_json(config)
     name = merged.pop('erv_profile', None)
     available = profiles()
     if name is None:

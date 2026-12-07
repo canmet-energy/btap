@@ -51,7 +51,10 @@ fan-coil builders their own questions.
 from __future__ import annotations
 
 import json
+from collections.abc import Mapping
 from pathlib import Path
+
+from btap.modeling.hvac._cache import freeze_json, thaw_json
 
 PLANTS_PATH = Path(__file__).parent / 'data' / 'plants.json'
 
@@ -94,8 +97,7 @@ _TEMPLATE_KEYS = frozenset({'id', 'loop', 'display', 'config', 'requires'})
 _REQUIREMENT_KEYS = frozenset({'serves', 'loop_reset_c', 'reason', 'source'})
 _RESET_BOUNDS = frozenset({'cold_equals_c', 'mild_at_least_c'})
 
-_plants = None
-_by_identity = None
+_cache_state = None
 
 
 def default(loop, key):
@@ -109,7 +111,7 @@ def _canonical(value):
         return value
     if isinstance(value, (int, float)):
         return float(value)
-    if isinstance(value, dict):
+    if isinstance(value, Mapping):
         return json.dumps({str(k): _canonical(v) for k, v in value.items()}, sort_keys=True)
     if isinstance(value, (list, tuple)):
         return json.dumps([_canonical(v) for v in value])
@@ -153,7 +155,7 @@ def filled(plant):
     """A template's DEFAULT-FILLED identity: its flag and every identity key
     its plant reads, at the builder default where the template states none."""
     flag = IDENTITY[plant['loop']][0]
-    return {flag: True, **_relevant(plant['config'], plant['loop'])}
+    return thaw_json({flag: True, **_relevant(plant['config'], plant['loop'])})
 
 
 def _validate(plants):
@@ -198,18 +200,30 @@ def _validate(plants):
     return by_id, by_identity
 
 
+def _cached_state():
+    """The complete immutable pair of plant indexes, published atomically."""
+    global _cache_state
+    state = _cache_state
+    if state is None:
+        data = json.loads(PLANTS_PATH.read_text(encoding='utf-8'))['plants']
+        by_id, by_identity = _validate(data)
+        frozen_by_id = {plant_id: freeze_json(plant)
+                        for plant_id, plant in by_id.items()}
+        state = (freeze_json(frozen_by_id), freeze_json({
+            identity: frozen_by_id[plant['id']]
+            for identity, plant in by_identity.items()
+        }))
+        _cache_state = state
+    return state
+
+
 def plants():
     """``{id: template}``, validated on first load."""
-    global _plants, _by_identity
-    if _plants is None:
-        data = json.loads(PLANTS_PATH.read_text(encoding='utf-8'))['plants']
-        _plants, _by_identity = _validate(data)
-    return _plants
+    return _cached_state()[0]
 
 
 def _templates_by_identity():
-    plants()
-    return _by_identity
+    return _cached_state()[1]
 
 
 def _inapplicable(merged, loop):
@@ -268,7 +282,8 @@ def expand(layer, where='a catalogue row', lower=None):
     refs = {field: layer[field] for field in REFERENCE_FIELDS if field in layer}
     if not refs:
         return layer
-    out = {key: value for key, value in layer.items() if key not in REFERENCE_FIELDS}
+    out = thaw_json({key: value for key, value in layer.items()
+                     if key not in REFERENCE_FIELDS})
     explicit = dict(out)
     templates = plants()
     for field, plant_id in refs.items():
@@ -282,7 +297,7 @@ def expand(layer, where='a catalogue row', lower=None):
             raise ValueError(
                 f'{where}: {field} must name a {loop} plant, and {plant_id!r} is '
                 f"a {plant['loop']} plant")
-        base = plant['config'] if lower is None else filled(plant)
+        base = thaw_json(plant['config']) if lower is None else filled(plant)
         merged = {**base, **out}
         if identity(merged, loop) != identity(plant['config'], loop):
             flag, keys = IDENTITY[loop]
@@ -395,7 +410,7 @@ META_KEYS = frozenset({'id', 'legacy_name', 'aliases', 'display', 'comment', 'or
 def effective(config):
     """`config` as it builds: plant defaults filled, an unset ``hw_controls``
     dropped, and the naming keys removed."""
-    out = dict(config)
+    out = thaw_json(config)
     for flag, keys in IDENTITY.values():
         if out.get(flag):
             for key, value in keys.items():
@@ -429,7 +444,7 @@ def select(config, selection, where):
     terminal is wired to a plant is the family builder's decision, so a plant
     on a row whose terminals use none would be a loop nothing serves.
     """
-    out = dict(config)
+    out = thaw_json(config)
     templates = plants()
     for keyword, plant_id in selection.items():
         loop = SELECT_KEYWORDS[keyword]

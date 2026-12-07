@@ -292,7 +292,7 @@ class TestTheAdditionsAreRecorded(unittest.TestCase):
             if row["id"] in ADDED:
                 with self.subTest(id=row["id"]):
                     self.assertEqual(row["id"], row["legacy_name"])
-                    self.assertEqual([], row["aliases"])
+                    self.assertEqual((), tuple(row["aliases"]))
 
 
 if __name__ == "__main__":
