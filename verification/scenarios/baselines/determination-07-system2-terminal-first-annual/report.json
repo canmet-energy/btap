@@ -226,7 +226,7 @@
     "article": "8.4.4.9.(3); 8.4.2.10.(2)",
     "target": "Thermal Zone 1,Thermal Zone 2,Thermal Zone 3,Thermal Zone 4,Thermal Zone 5",
     "detail": "zone dispatch: the make-up-air terminal runs before the fan coil",
-    "entry_index": 76
+    "entry_index": 82
    },
    {
     "id": "AHJ-14",
@@ -235,7 +235,7 @@
     "article": "NECB 2020 Table 5.2.12.1.-O; 8.4.5.3.",
     "target": "Coil Heating Gas 1",
     "detail": "gas heating coil efficiency applied",
-    "entry_index": 262
+    "entry_index": 268
    },
    {
     "id": "AHJ-14",
@@ -244,7 +244,7 @@
     "article": "NECB 2020 Table 5.2.12.1.-O; 8.4.5.3.",
     "target": "Coil Heating Gas 1 0kBtu/hr 0.95 AFUE",
     "detail": "gas heating coil efficiency applied",
-    "entry_index": 290
+    "entry_index": 296
    },
    {
     "id": "AHJ-14",
@@ -253,7 +253,7 @@
     "article": "NECB 2020 Table 5.2.12.1.-N; 8.4.5.2.",
     "target": "Primary Boiler",
     "detail": "boiler efficiency applied",
-    "entry_index": 304
+    "entry_index": 310
    },
    {
     "id": "AHJ-7",
@@ -262,7 +262,7 @@
     "article": "Table 8.4.5.5.-C",
     "target": "Primary Chiller WaterCooled Scroll",
     "detail": "published water-cooled chiller EIR_FT coefficients are NOT used literally \u2014 corrected coefficients applied as an alternative solution",
-    "entry_index": 306
+    "entry_index": 312
    },
    {
     "id": "AHJ-7",
@@ -271,7 +271,7 @@
     "article": "Table 8.4.5.5.-C",
     "target": "Secondary Chiller WaterCooled Scroll",
     "detail": "published water-cooled chiller EIR_FT coefficients are NOT used literally \u2014 corrected coefficients applied as an alternative solution",
-    "entry_index": 308
+    "entry_index": 314
    },
    {
     "id": "AHJ-22",
@@ -280,7 +280,7 @@
     "article": "8.4.5.6.(1)",
     "target": "Cooling Tower Single Speed 1",
     "detail": "prescribed cooling-tower capacity equations are NOT installed \u2014 the engine Merkel effectiveness-NTU model is retained as an alternative solution",
-    "entry_index": 310
+    "entry_index": 316
    },
    {
     "id": "AHJ-14",
@@ -289,7 +289,7 @@
     "article": "NECB 2020 Table 5.2.12.1.-O; 8.4.5.3.",
     "target": "Coil Heating Gas 1 0kBtu/hr 0.95 AFUE 0kBtu/hr 0.95 AFUE",
     "detail": "gas heating coil efficiency applied",
-    "entry_index": 312
+    "entry_index": 318
    }
   ]
  },

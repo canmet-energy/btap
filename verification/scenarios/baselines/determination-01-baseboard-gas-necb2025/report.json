@@ -148,7 +148,7 @@
     "article": "8.4.5.9.(3); 8.4.2.10.(2)",
     "target": "Thermal Zone 1",
     "detail": "zone dispatch: the rooftop air terminal runs before the baseboard",
-    "entry_index": 36
+    "entry_index": 41
    },
    {
     "id": "AHJ-15",
@@ -157,7 +157,7 @@
     "article": "8.4.5.9.(3); 8.4.2.10.(2)",
     "target": "Thermal Zone 2",
     "detail": "zone dispatch: the rooftop air terminal runs before the baseboard",
-    "entry_index": 42
+    "entry_index": 47
    },
    {
     "id": "AHJ-15",
@@ -166,7 +166,7 @@
     "article": "8.4.5.9.(3); 8.4.2.10.(2)",
     "target": "Thermal Zone 3",
     "detail": "zone dispatch: the rooftop air terminal runs before the baseboard",
-    "entry_index": 48
+    "entry_index": 53
    },
    {
     "id": "AHJ-15",
@@ -175,7 +175,7 @@
     "article": "8.4.5.9.(3); 8.4.2.10.(2)",
     "target": "Thermal Zone 4",
     "detail": "zone dispatch: the rooftop air terminal runs before the baseboard",
-    "entry_index": 54
+    "entry_index": 59
    },
    {
     "id": "AHJ-15",
@@ -184,7 +184,7 @@
     "article": "8.4.5.9.(3); 8.4.2.10.(2)",
     "target": "Thermal Zone 5",
     "detail": "zone dispatch: the rooftop air terminal runs before the baseboard",
-    "entry_index": 60
+    "entry_index": 65
    },
    {
     "id": "AHJ-14",
@@ -193,7 +193,7 @@
     "article": "NECB 2025 Table 5.2.12.1.-N; 8.4.6.2.",
     "target": "Primary Boiler",
     "detail": "boiler efficiency applied",
-    "entry_index": 222
+    "entry_index": 227
    },
    {
     "id": "AHJ-14",
@@ -202,7 +202,7 @@
     "article": "NECB 2025 Table 5.2.12.1.-O; 8.4.6.3.",
     "target": "CoilHeatingGasMultiStage_gas",
     "detail": "staged gas heating efficiency applied to every stage",
-    "entry_index": 230
+    "entry_index": 235
    },
    {
     "id": "AHJ-14",
@@ -211,7 +211,7 @@
     "article": "NECB 2025 Table 5.2.12.1.-O; 8.4.6.3.",
     "target": "CoilHeatingGasMultiStage_gas 1",
     "detail": "staged gas heating efficiency applied to every stage",
-    "entry_index": 231
+    "entry_index": 236
    },
    {
     "id": "AHJ-14",
@@ -220,7 +220,7 @@
     "article": "NECB 2025 Table 5.2.12.1.-O; 8.4.6.3.",
     "target": "CoilHeatingGasMultiStage_gas 2",
     "detail": "staged gas heating efficiency applied to every stage",
-    "entry_index": 232
+    "entry_index": 237
    },
    {
     "id": "AHJ-14",
@@ -229,7 +229,7 @@
     "article": "NECB 2025 Table 5.2.12.1.-O; 8.4.6.3.",
     "target": "CoilHeatingGasMultiStage_gas 3",
     "detail": "staged gas heating efficiency applied to every stage",
-    "entry_index": 233
+    "entry_index": 238
    },
    {
     "id": "AHJ-14",
@@ -238,7 +238,7 @@
     "article": "NECB 2025 Table 5.2.12.1.-O; 8.4.6.3.",
     "target": "CoilHeatingGasMultiStage_gas 4",
     "detail": "staged gas heating efficiency applied to every stage",
-    "entry_index": 234
+    "entry_index": 239
    }
   ]
  },

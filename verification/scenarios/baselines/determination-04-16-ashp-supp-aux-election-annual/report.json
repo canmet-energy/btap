@@ -160,7 +160,7 @@
     "article": "8.4.4.13.(2)(g)(i)",
     "target": "Thermal Zone 1",
     "detail": "auxiliary heating energy type ELECTED from the proposed run's simulated period: the terminal/aux energy type with the largest energy use over that period is NaturalGas (23.91 GJ delivered), and the heat pump's 54.0% share exceeds the 33% proviso ((h) inapplicable: the source is classified air/water/ground)",
-    "entry_index": 20
+    "entry_index": 21
    },
    {
     "id": "AHJ-1",
@@ -169,7 +169,7 @@
     "article": "8.4.4.9.(5)",
     "target": "Thermal Zone 1",
     "detail": "UNRESOLVED: the heating equipment serving this group uses MORE THAN ONE ENERGY TYPE. 8.4.4.9.(5) requires the reference heating capacities to follow the proposed energy-type allocation, and this tool does NOT compute or enforce that allocation \u2014 it elects ONE energy type for the group. Whether the reference happens to match the proposed allocation is therefore NOT VERIFIED here, in either direction, and a passing annual result is not evidence that it does",
-    "entry_index": 21
+    "entry_index": 22
    },
    {
     "id": "AHJ-2",
@@ -178,7 +178,7 @@
     "article": "8.4.4.13.(2)(g)(i)",
     "target": "Thermal Zone 2",
     "detail": "auxiliary heating energy type ELECTED from the proposed run's simulated period: the terminal/aux energy type with the largest energy use over that period is NaturalGas (14.33 GJ delivered), and the heat pump's 52.6% share exceeds the 33% proviso ((h) inapplicable: the source is classified air/water/ground)",
-    "entry_index": 24
+    "entry_index": 26
    },
    {
     "id": "AHJ-1",
@@ -187,7 +187,7 @@
     "article": "8.4.4.9.(5)",
     "target": "Thermal Zone 2",
     "detail": "UNRESOLVED: the heating equipment serving this group uses MORE THAN ONE ENERGY TYPE. 8.4.4.9.(5) requires the reference heating capacities to follow the proposed energy-type allocation, and this tool does NOT compute or enforce that allocation \u2014 it elects ONE energy type for the group. Whether the reference happens to match the proposed allocation is therefore NOT VERIFIED here, in either direction, and a passing annual result is not evidence that it does",
-    "entry_index": 25
+    "entry_index": 27
    },
    {
     "id": "AHJ-2",
@@ -196,7 +196,7 @@
     "article": "8.4.4.13.(2)(g)(i)",
     "target": "Thermal Zone 3",
     "detail": "auxiliary heating energy type ELECTED from the proposed run's simulated period: the terminal/aux energy type with the largest energy use over that period is NaturalGas (33.69 GJ delivered), and the heat pump's 53.7% share exceeds the 33% proviso ((h) inapplicable: the source is classified air/water/ground)",
-    "entry_index": 28
+    "entry_index": 31
    },
    {
     "id": "AHJ-1",
@@ -205,7 +205,7 @@
     "article": "8.4.4.9.(5)",
     "target": "Thermal Zone 3",
     "detail": "UNRESOLVED: the heating equipment serving this group uses MORE THAN ONE ENERGY TYPE. 8.4.4.9.(5) requires the reference heating capacities to follow the proposed energy-type allocation, and this tool does NOT compute or enforce that allocation \u2014 it elects ONE energy type for the group. Whether the reference happens to match the proposed allocation is therefore NOT VERIFIED here, in either direction, and a passing annual result is not evidence that it does",
-    "entry_index": 29
+    "entry_index": 32
    },
    {
     "id": "AHJ-2",
@@ -214,7 +214,7 @@
     "article": "8.4.4.13.(2)(g)(i)",
     "target": "Thermal Zone 4",
     "detail": "auxiliary heating energy type ELECTED from the proposed run's simulated period: the terminal/aux energy type with the largest energy use over that period is NaturalGas (14.26 GJ delivered), and the heat pump's 52.5% share exceeds the 33% proviso ((h) inapplicable: the source is classified air/water/ground)",
-    "entry_index": 32
+    "entry_index": 36
    },
    {
     "id": "AHJ-1",
@@ -223,7 +223,7 @@
     "article": "8.4.4.9.(5)",
     "target": "Thermal Zone 4",
     "detail": "UNRESOLVED: the heating equipment serving this group uses MORE THAN ONE ENERGY TYPE. 8.4.4.9.(5) requires the reference heating capacities to follow the proposed energy-type allocation, and this tool does NOT compute or enforce that allocation \u2014 it elects ONE energy type for the group. Whether the reference happens to match the proposed allocation is therefore NOT VERIFIED here, in either direction, and a passing annual result is not evidence that it does",
-    "entry_index": 33
+    "entry_index": 37
    },
    {
     "id": "AHJ-2",
@@ -232,7 +232,7 @@
     "article": "8.4.4.13.(2)(g)(i)",
     "target": "Thermal Zone 5",
     "detail": "auxiliary heating energy type ELECTED from the proposed run's simulated period: the terminal/aux energy type with the largest energy use over that period is NaturalGas (16.65 GJ delivered), and the heat pump's 63.8% share exceeds the 33% proviso ((h) inapplicable: the source is classified air/water/ground)",
-    "entry_index": 36
+    "entry_index": 41
    },
    {
     "id": "AHJ-1",
@@ -241,7 +241,7 @@
     "article": "8.4.4.9.(5)",
     "target": "Thermal Zone 5",
     "detail": "UNRESOLVED: the heating equipment serving this group uses MORE THAN ONE ENERGY TYPE. 8.4.4.9.(5) requires the reference heating capacities to follow the proposed energy-type allocation, and this tool does NOT compute or enforce that allocation \u2014 it elects ONE energy type for the group. Whether the reference happens to match the proposed allocation is therefore NOT VERIFIED here, in either direction, and a passing annual result is not evidence that it does",
-    "entry_index": 37
+    "entry_index": 42
    },
    {
     "id": "AHJ-14",
@@ -250,7 +250,7 @@
     "article": "NECB 2020 Table 5.2.12.1.-N; 8.4.5.2.",
     "target": "Primary Boiler",
     "detail": "boiler efficiency applied",
-    "entry_index": 237
+    "entry_index": 242
    },
    {
     "id": "AHJ-14",
@@ -259,7 +259,7 @@
     "article": "NECB 2020 Table 5.2.12.1.-O; 8.4.5.3.",
     "target": "Coil Heating Gas 1",
     "detail": "gas heating coil efficiency applied",
-    "entry_index": 265
+    "entry_index": 270
    },
    {
     "id": "AHJ-14",
@@ -268,7 +268,7 @@
     "article": "NECB 2020 Table 5.2.12.1.-O; 8.4.5.3.",
     "target": "Coil Heating Gas 2",
     "detail": "gas heating coil efficiency applied",
-    "entry_index": 266
+    "entry_index": 271
    },
    {
     "id": "AHJ-14",
@@ -277,7 +277,7 @@
     "article": "NECB 2020 Table 5.2.12.1.-O; 8.4.5.3.",
     "target": "Coil Heating Gas 3",
     "detail": "gas heating coil efficiency applied",
-    "entry_index": 267
+    "entry_index": 272
    },
    {
     "id": "AHJ-14",
@@ -286,7 +286,7 @@
     "article": "NECB 2020 Table 5.2.12.1.-O; 8.4.5.3.",
     "target": "Coil Heating Gas 4",
     "detail": "gas heating coil efficiency applied",
-    "entry_index": 268
+    "entry_index": 273
    },
    {
     "id": "AHJ-14",
@@ -295,7 +295,7 @@
     "article": "NECB 2020 Table 5.2.12.1.-O; 8.4.5.3.",
     "target": "Coil Heating Gas 5",
     "detail": "gas heating coil efficiency applied",
-    "entry_index": 269
+    "entry_index": 274
    }
   ]
  },

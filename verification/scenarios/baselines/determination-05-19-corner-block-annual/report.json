@@ -186,7 +186,7 @@
     "article": "Table 8.4.4.7.-B Note (3)",
     "target": "Thermal Zone 1",
     "detail": "corner thermal blocks assigned to ONE facade group by largest exterior wall area, with an N/E/S/W tie-break \u2014 Note (3) says only that blocks are grouped by facade orientation and supplies neither the metric nor the tie-break, so this assignment is ours",
-    "entry_index": 25
+    "entry_index": 29
    },
    {
     "id": "AHJ-14",
@@ -195,7 +195,7 @@
     "article": "NECB 2020 Table 5.2.12.1.-N; 8.4.5.2.",
     "target": "Primary Boiler",
     "detail": "boiler efficiency applied",
-    "entry_index": 226
+    "entry_index": 230
    },
    {
     "id": "AHJ-7",
@@ -204,7 +204,7 @@
     "article": "Table 8.4.5.5.-C",
     "target": "Primary Chiller WaterCooled Scroll",
     "detail": "published water-cooled chiller EIR_FT coefficients are NOT used literally \u2014 corrected coefficients applied as an alternative solution",
-    "entry_index": 228
+    "entry_index": 232
    },
    {
     "id": "AHJ-7",
@@ -213,7 +213,7 @@
     "article": "Table 8.4.5.5.-C",
     "target": "Secondary Chiller WaterCooled Scroll",
     "detail": "published water-cooled chiller EIR_FT coefficients are NOT used literally \u2014 corrected coefficients applied as an alternative solution",
-    "entry_index": 230
+    "entry_index": 234
    },
    {
     "id": "AHJ-22",
@@ -222,7 +222,7 @@
     "article": "8.4.5.6.(1)",
     "target": "Cooling Tower Single Speed 1",
     "detail": "prescribed cooling-tower capacity equations are NOT installed \u2014 the engine Merkel effectiveness-NTU model is retained as an alternative solution",
-    "entry_index": 232
+    "entry_index": 236
    }
   ]
  },

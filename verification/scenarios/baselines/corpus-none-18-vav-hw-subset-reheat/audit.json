@@ -266,6 +266,151 @@
  },
  {
   "step": "selection",
+  "target": "Thermal Zone 1",
+  "action": "space-type categories resolved for thermal block",
+  "inputs": {
+   "spaces": [
+    {
+     "space": "Story 1 South Perimeter Space",
+     "building_type": "Space Function",
+     "space_type": "Office enclosed > 25 m2",
+     "catalog_alias": null,
+     "catalog_category": "General Area",
+     "effective_category": "General Area",
+     "floor_area_m2": 161.9151,
+     "basis": "NECB space-type catalog classification",
+     "ruling": "D-121",
+     "unresolved_override": null
+    }
+   ],
+   "category_floor_area_m2": {
+    "General Area": 161.9151
+   }
+  },
+  "value": "General Area",
+  "article": "Table 8.4.4.7.-A",
+  "ruling": "D-121",
+  "building": "reference building",
+  "level": "info"
+ },
+ {
+  "step": "selection",
+  "target": "Thermal Zone 2",
+  "action": "space-type categories resolved for thermal block",
+  "inputs": {
+   "spaces": [
+    {
+     "space": "Story 1 West Perimeter Space",
+     "building_type": "Space Function",
+     "space_type": "Office enclosed > 25 m2",
+     "catalog_alias": null,
+     "catalog_category": "General Area",
+     "effective_category": "General Area",
+     "floor_area_m2": 70.5151,
+     "basis": "NECB space-type catalog classification",
+     "ruling": "D-121",
+     "unresolved_override": null
+    }
+   ],
+   "category_floor_area_m2": {
+    "General Area": 70.5151
+   }
+  },
+  "value": "General Area",
+  "article": "Table 8.4.4.7.-A",
+  "ruling": "D-121",
+  "building": "reference building",
+  "level": "info"
+ },
+ {
+  "step": "selection",
+  "target": "Thermal Zone 3",
+  "action": "space-type categories resolved for thermal block",
+  "inputs": {
+   "spaces": [
+    {
+     "space": "Story 1 North Perimeter Space",
+     "building_type": "Space Function",
+     "space_type": "Office enclosed > 25 m2",
+     "catalog_alias": null,
+     "catalog_category": "General Area",
+     "effective_category": "General Area",
+     "floor_area_m2": 161.9151,
+     "basis": "NECB space-type catalog classification",
+     "ruling": "D-121",
+     "unresolved_override": null
+    }
+   ],
+   "category_floor_area_m2": {
+    "General Area": 161.9151
+   }
+  },
+  "value": "General Area",
+  "article": "Table 8.4.4.7.-A",
+  "ruling": "D-121",
+  "building": "reference building",
+  "level": "info"
+ },
+ {
+  "step": "selection",
+  "target": "Thermal Zone 4",
+  "action": "space-type categories resolved for thermal block",
+  "inputs": {
+   "spaces": [
+    {
+     "space": "Story 1 East Perimeter Space",
+     "building_type": "Space Function",
+     "space_type": "Office enclosed > 25 m2",
+     "catalog_alias": null,
+     "catalog_category": "General Area",
+     "effective_category": "General Area",
+     "floor_area_m2": 70.5151,
+     "basis": "NECB space-type catalog classification",
+     "ruling": "D-121",
+     "unresolved_override": null
+    }
+   ],
+   "category_floor_area_m2": {
+    "General Area": 70.5151
+   }
+  },
+  "value": "General Area",
+  "article": "Table 8.4.4.7.-A",
+  "ruling": "D-121",
+  "building": "reference building",
+  "level": "info"
+ },
+ {
+  "step": "selection",
+  "target": "Thermal Zone 5",
+  "action": "space-type categories resolved for thermal block",
+  "inputs": {
+   "spaces": [
+    {
+     "space": "Story 1 Core Space",
+     "building_type": "Space Function",
+     "space_type": "Office enclosed > 25 m2",
+     "catalog_alias": null,
+     "catalog_category": "General Area",
+     "effective_category": "General Area",
+     "floor_area_m2": 335.1396,
+     "basis": "NECB space-type catalog classification",
+     "ruling": "D-121",
+     "unresolved_override": null
+    }
+   ],
+   "category_floor_area_m2": {
+    "General Area": 335.1396
+   }
+  },
+  "value": "General Area",
+  "article": "Table 8.4.4.7.-A",
+  "ruling": "D-121",
+  "building": "reference building",
+  "level": "info"
+ },
+ {
+  "step": "selection",
   "target": "Thermal Zone 1,Thermal Zone 2,Thermal Zone 3,Thermal Zone 4,Thermal Zone 5",
   "action": "UNRESOLVED: the heating equipment serving this group uses MORE THAN ONE ENERGY TYPE. 8.4.4.9.(5) requires the reference heating capacities to follow the proposed energy-type allocation, and this tool does NOT compute or enforce that allocation \u2014 it elects ONE energy type for the group. Whether the reference happens to match the proposed allocation is therefore NOT VERIFIED here, in either direction, and a passing annual result is not evidence that it does",
   "inputs": {
@@ -1246,7 +1391,7 @@
   "action": "HVAC System Selection (Tables -A/-B) \u2014 implemented: Category election per Table -A (space type + storeys + cooling-kW threshold), closest-type fallback per sentence (3), residential special rules (D-34: heat-pump blocks take the sentence-(4) ASHP redirect before the compatible-cooling copy; water-loop HPs fall back to the Table -A rules per D-37), HP redirect per sentence (4), and the D-39 System 5 conditional (Table -B heating 'None' honoured for cooled-but-unheated blocks; 8.4.4.1.(5) presence override keeps the changeover heating when the proposed block heats).",
   "inputs": {
    "status": "implemented",
-   "decisions_citing": 10,
+   "decisions_citing": 15,
    "code": [
     "src/btap/codes/necb/hvac/reference.py#select_reference_systems",
     "src/btap/codes/necb/hvac/reference.py#_assign"
