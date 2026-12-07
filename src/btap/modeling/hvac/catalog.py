@@ -14,11 +14,12 @@ Python builtin (the facade's public spelling is ``systems()`` either way).
 
 from __future__ import annotations
 
-import copy
 import heapq
 import json
 import re
 from pathlib import Path
+
+from btap.modeling.hvac._cache import freeze_json, thaw_json
 
 SYSTEMS_PATH = Path(__file__).parent / 'data' / 'systems.json'
 SIZING_PATH = Path(__file__).parent / 'data' / 'sizing.json'
@@ -59,7 +60,7 @@ def rows():
                         lower=lower)}
                 new_parts.append(part)
             expanded[position] = {**row, 'parts': new_parts}
-        _rows = expanded
+        _rows = tuple(freeze_json(row) for row in expanded)
     return _rows
 
 
@@ -83,14 +84,15 @@ def alias_config():
                         'reference cannot be expanded')
                 value = plants.expand(value, f'alias_config {name!r}', lower=lower)
             carried[_key(name)] = value
-        _alias_config = carried
+        _alias_config = freeze_json(carried)
     return _alias_config
 
 
 def sizing_blocks():
     global _sizing_blocks
     if _sizing_blocks is None:
-        _sizing_blocks = json.loads(SIZING_PATH.read_text(encoding='utf-8'))['sizing']
+        _sizing_blocks = freeze_json(
+            json.loads(SIZING_PATH.read_text(encoding='utf-8'))['sizing'])
     return _sizing_blocks
 
 
@@ -133,7 +135,8 @@ def index():
 
     for row in rows():
         check(row, [row['id']])
-    _index = mapping
+    from types import MappingProxyType
+    _index = MappingProxyType(mapping)
     return _index
 
 
@@ -189,7 +192,7 @@ def list_systems(filter=None, family=None, **facet_filters):
             # A DEEP copy: the row's nested values (`hw_controls`, `parts`)
             # are the process-wide cache's own, and a caller editing one would
             # change every later build of that row in the process (#285).
-            result.append({**copy.deepcopy(row), 'display': taxonomy.display(row),
+            result.append({**thaw_json(row), 'display': taxonomy.display(row),
                            'facets': facets})
     if isinstance(filter, str):
         words = filter.casefold().split()
@@ -227,14 +230,15 @@ def resolve(name):
     # dicts — `hw_controls`, `parts`, the sizing block — so a caller editing
     # `resolve(name)['hw_controls']['loop_reset_c']` changed every later
     # build of that row in the same process.
-    config = copy.deepcopy({**row, **carried})
+    config = thaw_json(row)
+    config.update(thaw_json(carried))
     if isinstance(row.get('sizing'), str):
         block = sizing_blocks().get(row['sizing'])
         if block is None:
             raise ValueError(
                 f"systems.json row '{row['id']}' references unknown sizing block "
                 f"'{row['sizing']}'")
-        config['sizing'] = copy.deepcopy(block)
+        config['sizing'] = thaw_json(block)
     from btap.modeling.hvac import taxonomy
     config['display'] = taxonomy.display({**row, **carried})
     return config

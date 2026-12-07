@@ -32,15 +32,18 @@ from __future__ import annotations
 import hashlib
 import json
 
+from btap.modeling.hvac._cache import thaw_json
+
 #: The `AdditionalProperties` feature name.
 FEATURE = 'btap_catalog_build'
 
 
 def describe(system_id, zones, config=None, carried=None, selection=None):
     """The record for one call, as a dict (see the module docstring)."""
-    overrides = {**(carried or {}), **{str(k): v for k, v in (config or {}).items()}}
+    overrides = thaw_json(carried or {})
+    overrides.update({str(k): thaw_json(v) for k, v in (config or {}).items()})
     record = {'system': system_id, 'config': overrides,
-              'plants': dict(sorted((selection or {}).items()))}
+              'plants': dict(sorted(thaw_json(selection or {}).items()))}
     try:
         json.dumps(overrides, sort_keys=True, allow_nan=False)
     except (TypeError, ValueError):

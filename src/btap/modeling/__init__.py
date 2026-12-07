@@ -675,7 +675,8 @@ def _record_hvac_build(system_name, zones, result, kwargs, audit, *, replaced):
         # An old name is accepted as input and never emitted (D-112): the
         # trail says which id it meant, and names the id from here on. A
         # RETIRED name also carries the config that made it distinct (D-113).
-        carried = catalog.alias_config().get(catalog._key(system_name)) or {}
+        from btap.modeling.hvac._cache import thaw_json
+        carried = thaw_json(catalog.alias_config().get(catalog._key(system_name)) or {})
         extra = ("" if not carried else " with "
                  + ", ".join(f"{k}={v}" for k, v in sorted(carried.items())))
         audit.info("hvac", f"legacy name '{system_name}' resolved to {system_id}{extra}",

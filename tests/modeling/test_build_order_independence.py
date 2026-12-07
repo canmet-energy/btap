@@ -81,7 +81,7 @@ class TestBuildOrderIndependence(unittest.TestCase):
         _fresh_catalogue(self)
 
     @staticmethod
-    def _idf(system):
+    def _idf(system, **kwargs):
         import openstudio
 
         from btap import modeling
@@ -90,7 +90,7 @@ class TestBuildOrderIndependence(unittest.TestCase):
         from tests.support import load_fixture
 
         model = load_fixture()
-        modeling.build_system(model, system, sorted_by_name(model.getThermalZones()))
+        modeling.build_system(model, system, sorted_by_name(model.getThermalZones()), **kwargs)
         return normalized_idf(str(openstudio.energyplus.ForwardTranslator().translateModel(model)))
 
     def test_the_row_builds_the_same_after_each_predecessor(self):
@@ -115,6 +115,12 @@ class TestBuildOrderIndependence(unittest.TestCase):
         fresh = self._idf(TARGET)
         catalog.resolve(TARGET)['hw_controls']['loop_reset_c'] = [60, 57]
         self.assertEqual(fresh, self._idf(TARGET))
+
+    def test_baseline_custom_baseline_build_order_is_independent(self):
+        baseline = self._idf(TARGET)
+        custom = self._idf(TARGET, config={'hw_controls': {'loop_reset_c': [60, 57]}})
+        self.assertNotEqual(baseline, custom)
+        self.assertEqual(baseline, self._idf(TARGET))
 
 
 if __name__ == '__main__':

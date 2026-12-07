@@ -1,7 +1,13 @@
+import json
 import unittest
+from concurrent.futures import ThreadPoolExecutor
+from threading import Event, Lock
+from types import MappingProxyType, SimpleNamespace
+from unittest import mock
 
 import btap.modeling as modeling
-from btap.modeling.hvac import catalog
+from btap.audit import AuditLog
+from btap.modeling.hvac import build_record, catalog, plants
 
 
 class TestCatalog(unittest.TestCase):
@@ -31,6 +37,131 @@ class TestCatalog(unittest.TestCase):
         self.assertEqual('TemperatureDifference',
                          config['sizing']['zone_cooling_design_supply_air_temperature_input_method'])
         self.assertEqual(1.1, config['sizing']['zone_cooling_sizing_factor'])
+
+    def test_cached_catalogue_is_deeply_frozen_and_public_configs_are_independent(self):
+        row = catalog.row_for('mau-fc4-gas-awhp-gasbu-scrollchiller')
+        self.assertIsInstance(row['hw_controls']['loop_reset_c'], tuple)
+        with self.assertRaises(TypeError):
+            row['hw_controls']['loop_reset_c'] = (60, 57)
+        with self.assertRaises(TypeError):
+            catalog.index()['mau-fc4-gas-awhp-gasbu-scrollchiller'] = {}
+
+        first = catalog.resolve(row['id'])
+        second = catalog.resolve(row['id'])
+        first['hw_controls']['loop_reset_c'][1] = 57
+        self.assertEqual([60, 55], second['hw_controls']['loop_reset_c'])
+        self.assertIsInstance(second['hw_controls']['loop_reset_c'], list)
+
+    def test_plants_cache_is_deeply_frozen_and_identity_accepts_mappings(self):
+        template = plants.plants()['hw-awhp-gas-backup']
+        with self.assertRaises(TypeError):
+            template['requires'][0]['loop_reset_c']['cold_equals_c'] = 59
+        by_identity = plants._templates_by_identity()
+        with self.assertRaises(TypeError):
+            by_identity[next(iter(by_identity))] = {}
+
+        profile = {'name': 'custom', 'temperatures': {'values': [40, 45]}}
+        frozen_profile = MappingProxyType({
+            'name': profile['name'],
+            'temperatures': MappingProxyType({'values': (40, 45)}),
+        })
+        config = {'needs_boiler': True, 'hot_water_profile': profile}
+        frozen_config = MappingProxyType({
+            'needs_boiler': True, 'hot_water_profile': frozen_profile,
+        })
+        self.assertEqual(plants.identity(config, 'hot_water'),
+                         plants.identity(frozen_config, 'hot_water'))
+
+    def test_concurrent_initialization_never_exposes_half_the_plant_cache(self):
+        state_ready = Event()
+        allow_publish = Event()
+        pause_lock = Lock()
+        paused = False
+        real_freeze = plants.freeze_json
+
+        def pause_before_identity_index_freeze(value):
+            nonlocal paused
+            frozen = real_freeze(value)
+            if value and isinstance(next(iter(value)), tuple):
+                with pause_lock:
+                    should_pause = not paused
+                    paused = True
+                if should_pause:
+                    state_ready.set()
+                    if not allow_publish.wait(timeout=5):
+                        raise TimeoutError('timed out waiting to publish plant indexes')
+            return frozen
+
+        config = {
+            'needs_boiler': True,
+            'hw_source': 'boiler',
+            'boiler_fuel': 'NaturalGas',
+        }
+        with (mock.patch.object(plants, '_cache_state', None),
+              mock.patch.object(plants, 'freeze_json', pause_before_identity_index_freeze),
+              ThreadPoolExecutor(max_workers=2) as workers):
+            initializer = workers.submit(plants._templates_by_identity)
+            self.assertTrue(state_ready.wait(timeout=5), 'initializer did not reach publication')
+            try:
+                reader = workers.submit(plants.plant_of, config)
+                self.assertIsNotNone(reader.result(timeout=5)['hot_water'])
+            finally:
+                allow_publish.set()
+            self.assertTrue(initializer.result(timeout=5))
+
+    def test_plant_loop_control_and_profile_readers_accept_mappings(self):
+        from btap.modeling.hvac.systems import plant_loops
+
+        controls = MappingProxyType({'loop_reset_c': (60, 55)})
+        resolved = plant_loops.heat_pump_controls('low_temperature', controls)
+        self.assertEqual((60.0, 55.0), resolved['loop_reset_c'])
+
+        profile = MappingProxyType({
+            'name': 'custom',
+            'design_exit_temperature': 40,
+            'design_temperature_difference': 5,
+            'setpoint_temperature': 40,
+        })
+        self.assertEqual(
+            40.0,
+            plant_loops._normalize_temperature_profile(profile, 'hot_water')[
+                'design_exit_temperature'])
+
+    def test_select_thaws_nested_config_values(self):
+        config = MappingProxyType({
+            'needs_boiler': True,
+            'hw_source': 'boiler',
+            'boiler_fuel': 'NaturalGas',
+            'hw_controls': MappingProxyType({'loop_reset_c': (60, 55)}),
+        })
+        selected = plants.select(
+            config, {'hw_plant': 'hw-awhp-gas-backup'}, 'test config')
+        self.assertEqual([60, 55], selected['hw_controls']['loop_reset_c'])
+        selected['hw_controls']['loop_reset_c'][1] = 57
+        self.assertEqual((60, 55), config['hw_controls']['loop_reset_c'])
+
+    def test_build_record_serializes_deeply_frozen_alias_overrides(self):
+        carried = MappingProxyType({
+            'hw_controls': MappingProxyType({'loop_reset_c': (60, 55)}),
+        })
+        record = build_record.describe(
+            'system-id', [], carried=carried,
+            selection=MappingProxyType({'hw_plant': 'hw-awhp-gas-backup'}))
+        json.dumps(record)
+        self.assertEqual([60, 55], record['config']['hw_controls']['loop_reset_c'])
+        record['config']['hw_controls']['loop_reset_c'][1] = 57
+        self.assertEqual((60, 55), carried['hw_controls']['loop_reset_c'])
+
+    def test_audit_serializes_cached_alias_overrides(self):
+        audit = AuditLog()
+        modeling._record_hvac_build(
+            'psz-gas-hwbb-gasboiler-necbs4', [],
+            SimpleNamespace(plant_selection={}, sizing_status='verified',
+                            ground_loops=[], air_loops=[]),
+            {}, audit, replaced=False)
+        entry = next(e for e in audit.entries if 'legacy name' in e['action'])
+        self.assertEqual({'sys_abbr': 'sys_4'}, entry['inputs']['config'])
+        json.dumps(audit.entries)
 
     def test_reference_hp_mau_rows_use_a_dedicated_mixed_air_sizing_preset(self):
         expected_ids = {

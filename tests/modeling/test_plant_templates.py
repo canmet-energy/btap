@@ -168,7 +168,7 @@ class TestPlantsJsonSchema(unittest.TestCase):
                            'mau-fc4-elec-awhp-elecbu-scrollchiller'):
                 self.assertIn(row_id, requirement['source'])
                 self.assertEqual({'loop_reset_c': [60, 55]},
-                                 catalog.row_for(row_id)['hw_controls'])
+                                 catalog.resolve(row_id)['hw_controls'])
 
 
 class TestTheInventory(unittest.TestCase):
