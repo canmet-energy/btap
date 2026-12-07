@@ -9,7 +9,7 @@ the framing sentences are this generator's.
 The register holds every question in four statuses. Two of them need
 no authority — `ruled` is settled, and `tool-gap` is a defect for us
 to close, not a question for anyone else. This document is the other
-two: **11 `referral`** entries, where the
+two: **12 `referral`** entries, where the
 Code's text does not decide the question, and
 **3 `alternative-solution`**
 entries, where it does decide and this tool does not meet it — which
@@ -324,6 +324,35 @@ An annual result whose reference reaches this branch, where a district-cooled
 block is assigned a DX reference system, is `conditional` on the authority
 accepting that reading. Systems 2, 5 and 6, which have chilled-water plants,
 take the air-cooled chiller and are not affected.
+
+### AHJ-32 — closest type for mixed or insufficiently classified thermal blocks
+
+- **Editions:** necb2020, necb2025
+- **Article:** NECB 2020 8.4.4.7.(1)-(3) and Table 8.4.4.7.-A; NECB 2025 8.4.5.7.(1)-(3) and Table 8.4.5.7.-A.
+- **Makes a run conditional:** yes, where the category affects system selection
+
+**The question.** What category governs when a thermal block contains
+multiple listed space types, and which Table -A type most closely corresponds
+to catalog identities that do not distinguish their actual use?
+
+**Established by.** The #344 review of both editions' selection text, the
+edition-specific space-type catalogs, D-45, and the NECB 2020 User's Guide
+Example 8-4. The guide's context-specific examples inform closest-type choices
+but do not establish universal classifications.
+
+**Runtime.** cited in `reference.py`: mixed-category blocks, missing catalog
+identities and unresolved closest-type mappings cite `AHJ-32`.
+
+**What the tool does meanwhile.** It builds a provisional reference using the
+largest floor-area category in a mixed block, an alphabetical tie-break, or
+General Area where no category can be resolved. It records the contributing
+spaces and basis and returns a conditional determination; it does not prompt,
+remove spaces, or transfer floor area.
+
+**To close it.** Establish the governing category-selection rule for mixed
+thermal blocks and the applicable classifications for ambiguous arena/support
+types, including whether and how Sentence (2)'s adjacency, load and schedule
+conditions are met in the reference model.
 
 ---
 

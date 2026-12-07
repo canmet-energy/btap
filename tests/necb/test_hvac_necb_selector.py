@@ -5,10 +5,11 @@ model needed (but the catalog resolution test touches the SDK-free catalog)."""
 from __future__ import annotations
 
 import copy
+import re
 import unittest
 
 from btap.audit import AuditLog
-from btap.codes.necb import hvac
+from btap.codes.necb import hvac, loads
 from btap.modeling.hvac import catalog
 
 
@@ -45,14 +46,162 @@ def facts_for(*groups):
             'purchased_energy': {'heating': False, 'cooling': False}}
 
 
-def select(groups, zone_types, storeys=1, audit=None, **building_extra):
-    building = {'storeys': storeys, 'zone_types': zone_types}
+_TEST_SPACE_TYPES = {
+    'Office - enclosed': ('Space Function', 'Office enclosed <= 25 m2', 'General Area'),
+    'Office': ('Space Function', 'Office enclosed <= 25 m2', 'General Area'),
+    'Classroom/lecture/training': (
+        'Space Function', 'Classroom/Lecture hall/Training room other',
+        'Assembly Area'),
+    'Data centre': (
+        'Space Function', 'Computer/Server room-sch-A', 'Wildcard'),
+    'Storage garage': (
+        'Space Function', 'Storage garage interior', 'Warehouse Area'),
+    'Warehouse - med/blk': (
+        'Space Function', 'Warehouse storage area medium to bulky palletized items',
+        'Warehouse Area'),
+    'Warehouse - refrigerated': (
+        'Space Function', 'Warehouse storage area medium to bulky palletized items',
+        'Warehouse Area'),
+    'Food preparation': (
+        'Space Function', 'Food preparation area', 'Supermarket/Food Services Area'),
+    'Dwelling units general': (
+        'Space Function', 'Dwelling units general', 'Residential/Accomodation Area'),
+    'Hotel/Motel - rooms': (
+        'Hotel/Motel', 'WholeBuilding', 'Residential/Accomodation Area'),
+    'Multi-unit residential': (
+        'Space Function', 'Dwelling units general', 'Residential/Accomodation Area'),
+    'Museum archives': (
+        'Museum', 'WholeBuilding', 'Historical Collections Area'),
+    'Museum general exhibition area': (
+        'Space Function', 'Museum general exhibition area', 'Historical Collections Area'),
+    'Museum restoration room': (
+        'Space Function', 'Museum restoration room', 'Historical Collections Area'),
+    'Washroom - other': (
+        'Space Function', 'Washroom - other-sch-A', 'Wildcard'),
+    'Convention centre exhibit space': (
+        'Space Function', 'Convention centre exhibit space', 'Assembly Area'),
+    'Zamboni staging pit': (
+        'Space Function', 'Zamboni staging pit', 'Not in catalog'),
+}
+
+
+def _zone_space_types_for(zone_types):
+    out = {}
+    for zone, label in zone_types.items():
+        building_type, space_type, category = _TEST_SPACE_TYPES[label]
+        out[zone] = [{
+            'space': f'{zone} space',
+            'building_type': building_type,
+            'space_type': space_type,
+            'catalog_category': category,
+            'floor_area_m2': 100.0,
+        }]
+    return out
+
+
+def select(groups, zone_types=None, storeys=1, audit=None, **building_extra):
+    building = {'storeys': storeys}
+    if zone_types is not None:
+        building['zone_space_types'] = _zone_space_types_for(zone_types)
     building.update(building_extra)
     return hvac.select_reference_systems(facts=facts_for(*groups), building=building,
                                          code='necb2020', audit=audit)
 
 
 class TestNecbSelector(unittest.TestCase):
+
+    def test_exact_catalog_overrides_and_wildcard_mappings_both_editions(self):
+        from btap.codes.necb.hvac import reference
+
+        for edition in ('2020', '2025'):
+            rules = hvac.rules(edition)['selection']
+            catalog_pairs = {
+                tuple(pair) for pair in loads.SpaceTypes.list_pairs(edition)
+            }
+            for label, identity in rules['zone_type_aliases'].items():
+                with self.subTest(edition=edition, zone_type_alias=label):
+                    self.assertIn((identity['building_type'], identity['space_type']),
+                                  catalog_pairs)
+            for override in rules['catalog_category_overrides']:
+                with self.subTest(edition=edition, override=override['space_type']):
+                    self.assertIn((override['building_type'], override['space_type']),
+                                  catalog_pairs)
+            for mapping in rules['closest_space_types'].values():
+                self.assertIn(mapping['category'],
+                              {row['category'] for row in rules['categories']})
+
+            for building_type, space_type, expected in (
+                    ('Space Function',
+                     'Classroom/Lecture hall/Training room other',
+                     'Assembly Area'),
+                    ('Space Function', 'Storage garage interior', 'Automotive Area'),
+                    ('Space Function', 'Museum general exhibition area', 'Assembly Area'),
+                    ('Space Function', 'Museum restoration room',
+                     'Historical Collections Area'),
+                    ('Sports arena', 'WholeBuilding', 'Indoor Arena'),
+                    ('Space Function', 'Washroom - other-sch-A', 'General Area'),
+                    ('Space Function',
+                     'Washroom - space designed to ANSI/IES RP-28 '
+                     '(used primarily by residents)-sch-A',
+                     'Residential/Accommodation Area'),
+                    ('Space Function', 'Computer/Server room-sch-A',
+                     'Data Processing Area')):
+                with self.subTest(edition=edition, space_type=space_type):
+                    catalog_record = loads.SpaceTypes.record(
+                        building_type, space_type, edition=edition)
+                    audit = AuditLog()
+                    category = reference._category_for(
+                        {'zones': ['Z1']},
+                        {'zone_space_types': {'Z1': [{
+                            'building_type': building_type,
+                            'space_type': space_type,
+                            'catalog_category': catalog_record[
+                                'necb_hvac_system_selection_type'],
+                            'floor_area_m2': 10.0,
+                        }]}},
+                        rules, audit)
+                    self.assertEqual(expected, category)
+                    if building_type == 'Sports arena':
+                        self.assertTrue(any(
+                            entry.get('ahj') == 'AHJ-32'
+                            for entry in audit.warnings))
+
+            wildcard_bases = {
+                re.sub(r'-sch-[A-K]\Z', '', record['space_type'])
+                for record in loads.table(edition, 'space_types')
+                if record['necb_hvac_system_selection_type'] == 'Wildcard'
+            }
+            self.assertEqual(wildcard_bases, set(rules['closest_space_types']))
+
+    def test_mixed_categories_are_order_invariant_and_conditional(self):
+        from btap.codes.necb.hvac import reference
+
+        records = [
+            {'space': 'Office', 'building_type': 'Space Function',
+             'space_type': 'Office enclosed <= 25 m2',
+             'catalog_category': 'General Area', 'floor_area_m2': 70.0},
+            {'space': 'Classroom', 'building_type': 'Space Function',
+             'space_type': 'Classroom/lecture/training room',
+             'catalog_category': 'Assembly Area', 'floor_area_m2': 30.0},
+        ]
+        selection = hvac.rules('2020')['selection']
+        audit = AuditLog()
+        category = reference._category_for(
+            {'zones': ['Z1']}, {'zone_space_types': {'Z1': records}},
+            selection, audit)
+        reverse = reference._category_for(
+            {'zones': ['Z1']}, {'zone_space_types': {'Z1': list(reversed(records))}},
+            selection, AuditLog())
+
+        self.assertEqual('General Area', category)
+        self.assertEqual(category, reverse)
+        self.assertTrue(any(entry.get('ahj') == 'AHJ-32'
+                            for entry in audit.warnings))
+        category_entry = next(
+            entry for entry in audit.entries
+            if entry.get('action') == 'space-type categories resolved for thermal block')
+        self.assertEqual({'Assembly Area': 30.0, 'General Area': 70.0},
+                         category_entry['inputs']['category_floor_area_m2'])
 
     # "General Area: office, banking, healthcare clinic, library, retail/mall ...
     #  Maximum 2 storeys -> System 3; More than 2 storeys -> System 6" (Table 8.4.4.7.-A)
@@ -228,14 +377,15 @@ class TestNecbSelector(unittest.TestCase):
         a = select([group(heat_fuels=['Purchased'])], {'Z1': 'Office'})[0]
         self.assertEqual('gas', a.energy_type)
 
-    # 8.4.4.7.(3): "If the building or space type ... is not listed in Table 8.4.4.7.-A,
-    #  the type that most closely corresponds ... shall be used" (default + warning)
+    # 8.4.4.7.(3): an unlisted exact catalog identity uses a disclosed
+    # provisional category and makes the determination conditional.
     def test_unlisted_space_type_defaults_with_warning(self):
         audit = AuditLog()
         a = select([group()], {'Z1': 'Zamboni staging pit'}, audit=audit)[0]
         self.assertEqual('General Area', a.category)
         self.assertTrue(any('8.4.4.7.(3)' in str(w.get('article') or '')
                             for w in audit.warnings))
+        self.assertTrue(any(w.get('ahj') == 'AHJ-32' for w in audit.warnings))
 
     def test_unconditioned_groups_get_no_assignment(self):
         a = select([group(heated=False, cooled=False, heat_fuels=[], cooling_kw=0.0)],
@@ -284,16 +434,18 @@ class TestNecbSelector(unittest.TestCase):
         convention = select([group(zones=['Z1'])], {'Z1': 'Convention centre exhibit space'})
         self.assertEqual('Assembly Area', convention[0].category)
 
-        # Order-independence: the gallery must NOT rely on Assembly Area being
-        # scanned before Historical Collections. Reverse the category list and the
-        # answers must not move (the bare 'museum' keyword used to decide this).
+        # Order-independence: the exact D-45 override does not depend on the
+        # position of either category in the ruleset.
         ruleset = copy.deepcopy(hvac.rules('2020'))
         ruleset['selection']['categories'].reverse()
-        reversed_row = next(cat for cat in ruleset['selection']['categories']
-                            if any(kw.lower() in 'museum general exhibition area'
-                                   for kw in cat['keywords']))
-        self.assertEqual('Assembly Area', reversed_row['category'],
-                         'gallery still elects Assembly Area with the category list reversed')
+        from btap.codes.necb.hvac import reference
+
+        reversed_category = reference._category_for(
+            {'zones': ['Z1'], 'air_loop': 'L1'},
+            {'zone_space_types': _zone_space_types_for(
+                {'Z1': 'Museum general exhibition area'})},
+            ruleset['selection'], AuditLog())
+        self.assertEqual('Assembly Area', reversed_category)
 
         museum_notes = [e for e in audit.entries if e.get('ruling') == 'D-45']
         self.assertEqual(2, len(museum_notes),

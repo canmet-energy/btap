@@ -288,6 +288,15 @@
         "necb2020",
         "necb2025"
       ]
+    },
+    {
+      "id": "AHJ-32",
+      "title": "closest type for mixed or insufficiently classified thermal blocks",
+      "status": "referral",
+      "editions": [
+        "necb2020",
+        "necb2025"
+      ]
     }
   ]
 }

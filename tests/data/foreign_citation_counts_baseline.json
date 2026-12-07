@@ -25,7 +25,7 @@
       "cited": 3
     },
     "_selection_table_citation(selection)": {
-      "cited": 1,
+      "cited": 2,
       "warn": 2
     },
     "art[\"article\"]": {
@@ -33,7 +33,7 @@
       "warn": 1
     },
     "article": {
-      "cited": 20,
+      "cited": 21,
       "warn": 22
     },
     "caps['article']": {
@@ -367,5 +367,8 @@
     "8.4.4.6.(2)": {
       "warn": 1
     }
+    },
+    "_provenance": [
+      "Re-baselined for issue #344 / D-121. The old cross-zone majority warning was unreachable for a per-block selector; its replacement explicitly warns for mixed categories, while the old unmatched-label warning is replaced with an unresolved-record disclosure. Both cite Article 8.4.x.7.(3) through the `article` binding, keeping that warning count at 22. The new category-resolution audit cites the closest-type sentence and Table -A, increasing `article`/cited 20->21 and `_selection_table_citation(selection)`/cited 1->2. No static foreign citation was removed."
+    ]
   }
-}

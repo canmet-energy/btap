@@ -313,8 +313,8 @@ usefully, for each partial article's specific gap.
 ## Decisions and assumptions
 
 Where the code needs interpreting, the interpretation is written down rather than
-buried in the source. **120 decisions** are recorded in
-**[necb_decisions.md](docs/necb_decisions.md)** — 67 of them
+buried in the source. **121 decisions** are recorded in
+**[necb_decisions.md](docs/necb_decisions.md)** — 68 of them
 active at runtime, tagging the audit entries they govern.
 
 A decision records what the code says, how we read it, what we rejected, and why.
@@ -324,7 +324,7 @@ energy is represented.
 
 The HTML report's **"Decisions and assumptions applied"** appendix lists the ones
 that actually fired in *your* run — so a reviewer sees the judgement calls that
-affected this building, not all 120.
+affected this building, not all 121.
 
 ---
 
@@ -352,8 +352,9 @@ That distinction is the point of the register. Calling a tool gap an
 ambiguity would launder a defect as a question for someone else, and twelve
 decisions Sol audited were rejected as referrals for exactly that reason.
 
-**Fourteen of them change what a run reports: AHJ-1, AHJ-2, AHJ-3, AHJ-7,
-AHJ-10, AHJ-11, AHJ-12, AHJ-14, AHJ-15, AHJ-16, AHJ-22, AHJ-25, AHJ-26 and AHJ-28.** Where they apply,
+**Fifteen of them change what a run reports: AHJ-1, AHJ-2, AHJ-3, AHJ-7,
+AHJ-10, AHJ-11, AHJ-12, AHJ-14, AHJ-15, AHJ-16, AHJ-22, AHJ-25, AHJ-26,
+AHJ-28 and AHJ-32.** Where they apply,
 the verdict is still reported, marked as not a determination, and the report
 names what your authority must accept:
 

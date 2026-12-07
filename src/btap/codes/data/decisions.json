@@ -4883,6 +4883,47 @@
           ]
         }
       ]
+    },
+    {
+      "id": "D-121",
+      "title": "Resolve reference HVAC categories from exact space catalog identities",
+      "kind": "runtime",
+      "editions": [
+        "necb2020",
+        "necb2025"
+      ],
+      "summary": "For #344, reference HVAC selection reads every floor-area space in each already-established thermal block by its exact NECB building-type/space-type pair. The catalog category is used after explicit label aliases and code-backed overrides; Wildcard rows use an authored closest-type map, never System 4 by default or inheritance from the building. A block with multiple categories receives a provisional largest-floor-area category, with alphabetical tie-break for repeatability, and an AHJ-32 conditional determination because the Code does not prescribe that aggregation. Unmapped types also receive a disclosed General Area provisional target and AHJ-32. No space is removed or transferred under 8.4.x.7.(2); that optional simplification requires its own adjacency, load and schedule predicates.",
+      "requirements": [
+        {
+          "id": "reference_hvac_category_selection",
+          "label": "Reference HVAC category selection from space-type identities",
+          "decided": "The exact catalog pair is the input to category selection. Explicit Table -A and D-45 overrides apply; Wildcard types use the authored closest-type map. Mixed-category blocks and unresolved identities build a disclosed provisional target but require AHJ acceptance.",
+          "sources": [
+            {
+              "code": "necb",
+              "edition": "2020",
+              "role": "governing",
+              "references": [
+                "8.4.4.7.(1)",
+                "8.4.4.7.(2)",
+                "8.4.4.7.(3)",
+                "Table 8.4.4.7.-A"
+              ]
+            },
+            {
+              "code": "necb",
+              "edition": "2025",
+              "role": "governing",
+              "references": [
+                "8.4.5.7.(1)",
+                "8.4.5.7.(2)",
+                "8.4.5.7.(3)",
+                "Table 8.4.5.7.-A"
+              ]
+            }
+          ]
+        }
+      ]
     }
   ]
 }

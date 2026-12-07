@@ -112,6 +112,7 @@ nonconformity with 8.4.x.9.(6)(e).
 | AHJ-29 | 8.4.x.6 purchased energy behind a heat exchanger in a copied block | tool-gap | necb2020, necb2025 | no |
 | AHJ-30 | 8.4.x.1.(5) an uncooled block on reference System 2 or 5 | tool-gap | necb2020, necb2025 | no |
 | AHJ-31 | 8.4.x.1.(5) conditioning equipment the classifier does not recognise | tool-gap | necb2020, necb2025 | no |
+| AHJ-32 | 8.4.x.7.(1)-(3) closest type for mixed or insufficiently classified thermal blocks | referral | necb2020, necb2025 | yes, where the category affects system selection |
 
 ## AHJ-29 — purchased energy behind a heat exchanger in a copied residential block
 
@@ -1586,3 +1587,41 @@ component types.
 
 **To close it.** Add the named types to `btap.modeling.hvac.classify`'s
 heating or cooling scan.
+
+## AHJ-32 — closest type for mixed or insufficiently classified thermal blocks
+
+**Article.** NECB 2020 8.4.4.7.(1)-(3) and Table 8.4.4.7.-A; NECB 2025
+8.4.5.7.(1)-(3) and Table 8.4.5.7.-A.
+
+**The ambiguity.** What category governs when a thermal block contains
+multiple listed space types, and which Table -A type most closely corresponds
+to catalog identities that do not distinguish their actual use?
+
+**Status: `referral`.** Sentence (1) selects a system for each thermal block
+from its building or space type, and Sentence (3) directs an unlisted type to
+the type that most closely corresponds to the block. The text does not specify
+how to select one category when a thermal block contains multiple listed
+categories, nor does the NECB catalog distinguish ice-rink/curling sports
+arenas from other arena uses. Sentence (2) permits a type occupying at most
+10% of conditioned area to be omitted only when its area is added to an
+adjacent type with similar space loads and operating schedules; that optional
+permission does not itself resolve which category applies.
+
+**Established by.** The #344 review of both editions' selection text, the
+edition-specific space-type catalogs, D-45, and the NECB 2020 User's Guide
+Example 8-4. The guide's context-specific examples inform closest-type choices
+but do not establish universal classifications.
+
+**Runtime.** cited in `reference.py`: mixed-category blocks, missing catalog
+identities and unresolved closest-type mappings cite `AHJ-32`.
+
+**What the tool does meanwhile.** It builds a provisional reference using the
+largest floor-area category in a mixed block, an alphabetical tie-break, or
+General Area where no category can be resolved. It records the contributing
+spaces and basis and returns a conditional determination; it does not prompt,
+remove spaces, or transfer floor area.
+
+**To close it.** Establish the governing category-selection rule for mixed
+thermal blocks and the applicable classifications for ambiguous arena/support
+types, including whether and how Sentence (2)'s adjacency, load and schedule
+conditions are met in the reference model.

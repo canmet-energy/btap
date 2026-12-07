@@ -169,6 +169,7 @@ audit are drained and archived — see `docs/README.md`.
 - **D-118** — An electric System 2 or 5 reference heats its make-up air unit by electric resistance, not gas _(runtime)_
 - **D-119** — An absorption chiller driven by purchased heat alone is purchased cooling, represented under Article 6 _(runtime)_
 - **D-120** — Condensing gas-boiler plant template: a boiler_type identity key, ENERGY STAR efficiency and the NECB 2025 condensing part-load shape on a 60 C / 40 C loop _(runtime_unwired)_
+- **D-121** — Resolve reference HVAC categories from exact space catalog identities _(runtime)_
 
 <!-- TOC END -->
 
@@ -10286,3 +10287,75 @@ No terminal loses capacity at 60 °C, so no row needs a `requires` entry
   block) keeps the `btap_boiler_type` feature, but the efficiency pass gives
   its boilers the reference's efficiency and part-load curve, so nothing
   condensing reaches the reference's energy.
+
+<a id="d-121"></a>
+
+## D-121 — Resolve reference HVAC categories from exact space catalog identities
+
+### Evidence
+
+The selection sentence assigns a system to each thermal block using that
+block's building or space type. Sentence 8.4.x.7.(3) supplies the closest-type
+rule for an unlisted type. The NECB space-type catalog already keys each row
+by the exact `standardsBuildingType` / `standardsSpaceType` pair; a display-name
+substring is not that identity. The pinned `openstudio-standards` implementation
+also resolves this exact pair before using its HVAC selection field
+(`autozone.rb`, `get_space_type` and the selection path around lines 692-725),
+but its separate wet/wildcard System 4 routes are legacy conventions, not
+Code authority.
+
+NECB 2020 and 2025 use the same Table -A categories. Their selection article
+numbers differ, so the category mappings are stored independently in each
+edition's `reference_rules.json`. The catalog's spelling variants for
+Residential/Accommodation and Supermarket/Food Service are normalized there.
+Storage garages are explicitly Automotive Area in Table -A even where the
+catalog says Warehouse Area. D-45 continues to govern museum exhibition and
+restoration spaces.
+
+The catalog's `Wildcard` value is a classification state, not a system
+selection. Known wildcard families use an explicit closest-type map. The
+mapping is contextual: resident-designated corridors and washrooms take the
+residential category; hospital and manufacturing corridors take their
+corresponding categories; otherwise-unqualified corridors, stairs and
+washrooms take General Area; computer/server rooms take Data Processing Area;
+and electrical/mechanical rooms take Warehouse Area. Existing proposed
+exhaust fans and transfer-air connections remain separate from this category
+choice. NECB 2020 User's Guide Example 8-4 gives bathrooms/change rooms as
+General Area and maintenance/storage as Warehouse; those are contextual
+precedents, not a universal rule that every washroom or service room has that
+category.
+
+### Runtime policy
+
+1. Read every floor-area space in each already-established thermal block.
+   Resolve its exact building-type/space-type pair against the selected
+   edition's catalog; do not choose the first space or a zone-count majority.
+2. Apply the edition's explicit exact-pair overrides and aliases, then the
+   authored closest-type map for known Wildcard families. Never select System 4
+   solely because a row is Wildcard.
+3. If a thermal block contains multiple categories, choose the category with
+   the greatest summed floor area as a provisional unattended target. Break an
+   exact area tie alphabetically so that space order and rules-file ordering
+   cannot change the run. Record all spaces, areas, the candidate and the
+   rationale; cite AHJ-32 so the compliance determination is conditional.
+   This is not a settled NECB rule and is not reported as a definitive target.
+4. If a space has no supported category or no catalog identity is available,
+   use General Area only as a provisional build target, disclose the exact
+   unresolved records and cite AHJ-32. Do not stop a server-side run or ask a
+   runtime user.
+
+Sentence 8.4.x.7.(2) permits an area of 10% or less of total conditioned space
+to be excluded from the energy model only if its area is added to an adjacent
+type with similar space loads and operating schedules. This selector does
+not exercise that optional modeling simplification: it does not remove a space,
+move area, infer adjacency, or claim that a size threshold alone satisfies the
+Code's load and schedule predicates.
+
+### Limitations
+
+The current data catalog does not distinguish an ice-rink/curling arena from
+other sports-arena uses. Those exact catalog identities use Indoor Arena as
+the closest provisional Table -A type and cite AHJ-32. The authority must also
+confirm the largest-area choice where multiple Table -A categories coexist
+inside one thermal block, including cases where Sentence 8.4.x.7.(2) might
+permit a different model representation.
