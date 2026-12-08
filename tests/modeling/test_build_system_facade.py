@@ -122,5 +122,108 @@ class TestTheBuildIsAudited(unittest.TestCase):
         self.assertEqual(1, len(list(result.air_loops)))
 
 
+@needs_sdk
+class TestAirLoopControls(unittest.TestCase):
+    DOAS = "doas-vrf-ccashp-elecsupp"
+
+    def schedule(self, model):
+        import openstudio
+
+        schedule = openstudio.model.ScheduleRuleset(model)
+        day = schedule.defaultDaySchedule()
+        for hour, value in ((8, 0), (18, 1), (24, 0)):
+            day.addValue(openstudio.Time(0, hour, 0, 0), value)
+        return schedule
+
+    def setUp(self):
+        self.model = load_fixture()
+        self.zones = _zones(self.model)
+        old = modeling.build_system(self.model, DEFAULT_SHARED, self.zones,
+                                    control_zone="heating")
+        self.old_handles = {loop.handle() for loop in old.air_loops}
+        old_schedule = self.schedule(self.model)
+        for loop in old.air_loops:
+            self.assertTrue(loop.setAvailabilitySchedule(old_schedule))
+            self.assertTrue(loop.setNightCycleControlType("CycleOnAny"))
+
+    def assert_replaced(self, result):
+        self.assertEqual(1, len(result.air_loops))
+        self.assertTrue(self.old_handles.isdisjoint(loop.handle() for loop in result.air_loops))
+        self.assertEqual({loop.handle() for loop in result.air_loops},
+                         {loop.handle() for loop in self.model.getAirLoopHVACs()})
+
+    def test_explicit_schedule_and_night_cycle_on_the_replacement(self):
+        schedule = self.schedule(self.model)
+        result = modeling.build_system(
+            self.model, self.DOAS, self.zones, remove_existing=True,
+            availability_schedule=schedule, night_cycle="CycleOnAny")
+        self.assert_replaced(result)
+        for loop in result.air_loops:
+            self.assertEqual(schedule.handle(), loop.availabilitySchedule().handle())
+            self.assertEqual("CycleOnAny", loop.nightCycleControlType())
+            managers = [m.to_AvailabilityManagerNightCycle() for m in loop.availabilityManagers()]
+            night_cycles = [m.get() for m in managers if m.is_initialized()]
+            self.assertEqual(["CycleOnAny"], [m.controlType() for m in night_cycles])
+            for manager in night_cycles:
+                fan_schedule = manager.fanSchedule()
+                self.assertTrue(fan_schedule.is_initialized())
+                self.assertEqual(schedule.handle(), fan_schedule.get().handle())
+
+    def test_scheduled_ventilation_replacement_can_stay_off_at_night(self):
+        schedule = self.schedule(self.model)
+        result = modeling.replace_system(
+            self.model, self.DOAS, self.zones,
+            availability_schedule=schedule, night_cycle="StayOff")
+        self.assert_replaced(result)
+        for loop in result.air_loops:
+            self.assertEqual(schedule.handle(), loop.availabilitySchedule().handle())
+            self.assertEqual("StayOff", loop.nightCycleControlType())
+            self.assertFalse(any(m.to_AvailabilityManagerNightCycle().is_initialized()
+                                 for m in loop.availabilityManagers()))
+
+    def test_controls_apply_to_every_new_loop(self):
+        schedule = self.schedule(self.model)
+        result = modeling.replace_system(
+            self.model, DEFAULT_SHARED, self.zones, config={"per_zone": True},
+            availability_schedule=schedule, night_cycle="CycleOnAnyZoneFansOnly")
+        self.assertEqual(len(self.zones), len(result.air_loops))
+        for loop in result.air_loops:
+            self.assertEqual(schedule.handle(), loop.availabilitySchedule().handle())
+            self.assertEqual("CycleOnAnyZoneFansOnly", loop.nightCycleControlType())
+
+    def test_replacement_without_overrides_does_not_inherit_old_controls(self):
+        result = modeling.replace_system(self.model, self.DOAS, self.zones)
+        self.assert_replaced(result)
+        for loop in result.air_loops:
+            self.assertEqual(self.model.alwaysOnDiscreteSchedule().handle(),
+                             loop.availabilitySchedule().handle())
+            self.assertEqual("StayOff", loop.nightCycleControlType())
+            self.assertFalse(any(m.to_AvailabilityManagerNightCycle().is_initialized()
+                                 for m in loop.availabilityManagers()))
+
+    def test_invalid_controls_are_refused_before_existing_hvac_is_removed(self):
+        import openstudio
+
+        other_model = openstudio.model.Model()
+        for kwargs, message in (
+            ({"availability_schedule": self.schedule(other_model)}, "availability_schedule"),
+            ({"availability_schedule": "not a schedule"}, "availability_schedule"),
+            ({"night_cycle": "CycleOnAnything"}, "night_cycle"),
+        ):
+            with self.subTest(message=message):
+                with self.assertRaisesRegex(ValueError, message):
+                    modeling.replace_system(self.model, self.DOAS, self.zones, **kwargs)
+                self.assertEqual(self.old_handles,
+                                 {loop.handle() for loop in self.model.getAirLoopHVACs()})
+
+    def test_non_default_controls_are_not_covered_by_the_plant_sizing_verdict(self):
+        with self.assertWarnsRegex(UserWarning, "non-default air-loop controls"):
+            result = modeling.replace_system(
+                self.model, DEFAULT_SHARED, self.zones, control_zone="heating",
+                availability_schedule=self.schedule(self.model), hw_plant="hw-gas-boiler")
+        self.assertEqual(DEFAULT_SHARED, result.catalogue_row)
+        self.assertEqual("unverified", result.sizing_status)
+
+
 if __name__ == "__main__":
     unittest.main()

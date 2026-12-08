@@ -521,6 +521,14 @@ def build_system(model, system_name, zones, *, performance_profile=None,
 
     ``audit``, when given, records the build and that warning.
 
+    **Air-loop controls.** Pass ``availability_schedule=`` with an OpenStudio
+    Schedule from ``model``, and ``night_cycle="CycleOnAny"`` to let any
+    served zone call for operation outside scheduled hours. Use
+    ``night_cycle="StayOff"`` to keep night cycling disabled. These options
+    apply to every new air loop in the result, not zone equipment. Omit
+    both to keep the builder defaults (always available, no night cycling).
+    ``remove_existing=True`` does not copy controls from replaced loops.
+
     **Choosing a plant.** ``hw_plant=`` / ``chw_plant=`` replace the row's
     hot-water / chilled-water plant with one from :func:`plants`, e.g.
     ``build_system(model, "vav-hw-hwbb-gasboiler-scrollchiller", zones,
