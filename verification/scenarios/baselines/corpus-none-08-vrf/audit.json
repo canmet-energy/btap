@@ -2699,7 +2699,8 @@
   "action": "lights set",
   "inputs": {
    "lpd_w_per_ft2": 0.6596,
-   "type": "NECB_Default"
+   "type": "NECB_Default",
+   "reference_control_factor": 1.0
   },
   "article": "4.2.1.6.",
   "building": "reference building",
@@ -2822,11 +2823,12 @@
  },
  {
   "step": "coverage",
-  "action": "Occupancy/personal control factors (trade-off path) \u2014 implemented: the Focc/Fpers factors ship as space-type keys and drive the sensor-schedule synthesis",
+  "action": "Occupancy/personal control factors (trade-off path) \u2014 implemented: the Focc/Fpers factors ship as space-type keys and drive proposed schedule synthesis and the reference installed-power multiplier",
   "inputs": {
    "status": "implemented",
    "decisions_citing": 0,
    "code": [
+    "src/btap/codes/necb/lighting/apply_lights.py#_apply_to_space_type",
     "src/btap/codes/necb/lighting/apply_lights.py#_synthesize_sensor_ruleset"
    ]
   },
@@ -2865,18 +2867,18 @@
  },
  {
   "step": "coverage",
-  "action": "Occupancy/personal control factors in the reference \u2014 partial. Applied: applied via the sensor-schedule synthesis (schedule modulation) rather than a constant power multiplier. Gaps: strict reading multiplies installed power by Focc x Fpers",
+  "action": "Occupancy/personal control factors in the reference \u2014 implemented: reference installed lighting power is multiplied by Focc x Fpers while the proposed operating schedule is retained (D-122)",
   "inputs": {
-   "status": "partial",
+   "status": "implemented",
    "decisions_citing": 1,
    "code": [
-    "src/btap/codes/necb/lighting/apply_lights.py#_wire_lighting_schedule",
-    "src/btap/codes/necb/lighting/apply_lights.py#_synthesize_sensor_ruleset"
+    "src/btap/codes/necb/lighting/apply_lights.py#_apply_to_space_type",
+    "src/btap/codes/necb/lighting/reference.py#_reference_lighting"
    ]
   },
   "article": "8.4.4.5.(3)",
   "building": "reference building",
-  "level": "warning"
+  "level": "info"
  },
  {
   "step": "coverage",
@@ -2923,8 +2925,9 @@
  },
  {
   "step": "lighting_reference",
-  "action": "reference interior lighting set to the Part 4 allowance (space-type LPDs)",
-  "article": "8.4.4.5.(1)",
+  "action": "reference interior lighting uses the proposed schedule; Part 4 allowance and occupancy/personal-control factors set the installed power",
+  "article": "8.4.4.5.(1); 8.4.4.5.(3); 8.4.4.2.(1)",
+  "ruling": "D-122",
   "building": "reference building",
   "level": "decision"
  },
@@ -2937,13 +2940,6 @@
   "article": "8.4.4.5.(2)",
   "building": "reference building",
   "level": "decision"
- },
- {
-  "step": "lighting_reference",
-  "action": "occupancy/personal-control factors applied via the sensor-schedule synthesis (schedule modulation of the Table 4.3.2.10 factors \u2014 legacy NECB2015+ interpretation of the power-multiplier wording)",
-  "article": "8.4.4.5.(3); 4.3.2.10.",
-  "building": "reference building",
-  "level": "info"
  },
  {
   "step": "lighting_reference",
