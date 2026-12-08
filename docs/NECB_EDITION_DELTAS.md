@@ -39,10 +39,11 @@ there rather than silently dropped from the comparison.
 | tables/daylighting_controls_4_2_1_6 (`tables/daylighting_controls_4_2_1_6.json`) | 541 | 0 | 0 | 0 | 0 |
 | tables/exterior_lighting (`tables/exterior_lighting.json`) | 159 | 0 | 0 | 0 | 0 |
 | tables/led_lighting (`tables/led_lighting.json`) | 1848 | 0 | 0 | 0 | 0 |
+| tables/legacy_space_type_translations (`tables/legacy_space_type_translations.json`) | 1863 | 0 | 0 | 0 | 0 |
 | tables/schedules (`tables/schedules.json`) | 7473 | 0 | 0 | 0 | 0 |
 | tables/space_types (`tables/space_types.json`) | 24024 | 0 | 0 | 0 | 0 |
 | tables/table_c1 (`tables/table_c1.json`) | 8827 | 0 | 0 | 0 | 0 |
-| **Total** | **46178** | **60** | **120** | **439** | **48** |
+| **Total** | **48041** | **60** | **120** | **439** | **48** |
 
 ## necb2020 → necb2025
 
@@ -811,6 +812,13 @@ _No renumbering or value changes — every leaf is identical._
 
 <details>
 <summary><b>tables/led_lighting</b> (`tables/led_lighting.json`) — 1848 leaves: 1848 identical, 0 renumbered, 0 changed, 0 added, 0 removed (click to expand)</summary>
+
+_No renumbering or value changes — every leaf is identical._
+
+</details>
+
+<details>
+<summary><b>tables/legacy_space_type_translations</b> (`tables/legacy_space_type_translations.json`) — 1863 leaves: 1863 identical, 0 renumbered, 0 changed, 0 added, 0 removed (click to expand)</summary>
 
 _No renumbering or value changes — every leaf is identical._
 
