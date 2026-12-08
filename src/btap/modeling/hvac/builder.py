@@ -180,10 +180,11 @@ FAMILY_CONFIG_KEYS = {
     'ecm_ashp_baseboard': frozenset({
         'air_eqpt', 'baseboard_type', 'sizing', 'supp_htg_fuel', 'sys_abbr',
         'vent_type'}),
-    'ecm_doas_vrf': frozenset({'air_eqpt', 'sizing', 'supp_htg_fuel', 'sys_abbr'}),
+    'ecm_doas_vrf': frozenset({
+        'air_eqpt', 'sizing', 'supp_htg_fuel', 'sys_abbr'}) | _CENTRAL_ERV_KEYS,
     'ecm_hp_fancoils': frozenset({
         'air_eqpt', 'boiler_fuel', 'plant_type', 'sizing', 'supp_htg_fuel',
-        'sys_abbr'}),
+        'sys_abbr'}) | _CENTRAL_ERV_KEYS,
     'evap_cooler': _CENTRAL_ERV_KEYS,
     'fan_coils': frozenset({
         'fan_coil_type', 'heating', 'mau', 'mau_cooling_type',

@@ -131,13 +131,14 @@ def air_heating_eqpt(model, type_, hw_loop=None):
 
 def assemble(model, zones, *, air_eqpt=None, htg_type=None, clg_type=None,
              supp_htg_type='none', spm_type, supply_fan_type,
-             return_fan=False, hw_loop=None):
+             return_fan=False, hw_loop=None, attach_oa=None):
     """Assemble an ECM air loop: components added at the supply outlet in the legacy
     order (clg, htg, supp, fan, spm), OA system (ZoneSum) at the inlet, optional VV
     return fan on the return-air node.
 
     :param spm_type: 'scheduled' (20C), 'single_zone_reheat' (13/43), 'warmest' (13/22)
     :param supply_fan_type: 'constant_volume' or 'variable_volume'
+    :param attach_oa: optional OA-system attachment hook, e.g. for central recovery
     :return: [air_loop, clg_coil, htg_coil, return_fan]
     """
     air_loop = openstudio.model.AirLoopHVAC(model)
@@ -180,8 +181,11 @@ def assemble(model, zones, *, air_eqpt=None, htg_type=None, clg_type=None,
     oa_controller = openstudio.model.ControllerOutdoorAir(model)
     oa_controller.autosizeMinimumOutdoorAirFlowRate()
     oa_controller.controllerMechanicalVentilation().setSystemOutdoorAirMethod('ZoneSum')
-    openstudio.model.AirLoopHVACOutdoorAirSystem(model, oa_controller).addToNode(
-        air_loop.supplyInletNode())
+    oa_system = openstudio.model.AirLoopHVACOutdoorAirSystem(model, oa_controller)
+    if attach_oa is None:
+        oa_system.addToNode(air_loop.supplyInletNode())
+    else:
+        attach_oa(model, oa_system, air_loop.supplyInletNode())
 
     rfan = None
     if return_fan:
