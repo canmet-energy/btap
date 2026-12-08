@@ -6,7 +6,7 @@ import json
 import warnings
 from collections.abc import Mapping
 
-from btap._compat import opt, sorted_by_name
+from btap._compat import opt
 
 _CATALOGUE_ROWS = None
 _CATALOGUE = None
@@ -20,8 +20,8 @@ def _plain(value):
     return value
 
 
-def _catalogue(model, rows):
-    """Build one fingerprint per catalogue row on disposable model clones."""
+def _catalogue(rows):
+    """Build one fingerprint per row on a lightweight probe model."""
     global _CATALOGUE_ROWS, _CATALOGUE
     row_key = tuple((row['id'], json.dumps(_plain(row), sort_keys=True,
                                            separators=(',', ':')))
@@ -29,25 +29,31 @@ def _catalogue(model, rows):
     if _CATALOGUE_ROWS == row_key:
         return _CATALOGUE
 
-    zones = [zone for zone in sorted_by_name(model.getThermalZones())
-             if not zone.thermostatSetpointDualSetpoint().empty()]
-    if not zones:
-        raise ValueError(
-            'fingerprint shadow comparison needs a thermal zone with a thermostat')
-    zone_name = zones[0].nameString()
+    import openstudio
 
     from btap.modeling.hvac import builder
     from btap.stock import fingerprint
 
+    base = openstudio.model.Model()
+    if not base.getBuilding().setStandardsNumberOfAboveGroundStories(1):
+        raise RuntimeError('the fingerprint probe could not set its storey count')
+    zone = openstudio.model.ThermalZone(base)
+    zone_name = 'Fingerprint Probe Zone'
+    if not zone.setName(zone_name):
+        raise RuntimeError('the fingerprint probe could not name its zone')
+    thermostat = openstudio.model.ThermostatSetpointDualSetpoint(base)
+    if not zone.setThermostatSetpointDualSetpoint(thermostat):
+        raise RuntimeError('the fingerprint probe could not add its thermostat')
+
     catalogue = {}
     for row in rows:
-        probe = model.clone(True).to_Model()
-        zone = opt(probe.getThermalZoneByName(zone_name))
-        if zone is None:
+        probe = base.clone(True).to_Model()
+        probe_zone = opt(probe.getThermalZoneByName(zone_name))
+        if probe_zone is None:
             raise RuntimeError(f'thermal zone {zone_name!r} did not survive cloning')
         with warnings.catch_warnings():
             warnings.simplefilter('ignore')
-            builder.build_system(probe, row['id'], [zone], remove_existing=True)
+            builder.build_system(probe, row['id'], [probe_zone], remove_existing=True)
         components = dict(fingerprint.model_components(probe))
         if zone_name not in components:
             raise RuntimeError(
@@ -75,7 +81,7 @@ def compare_hvac(model, section):
     from btap.stock.identify import identify_candidates
 
     rows = catalog.rows()
-    catalogue = _catalogue(model, rows)
+    catalogue = _catalogue(rows)
     components = dict(fingerprint.model_components(model))
 
     for group in groups:

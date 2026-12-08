@@ -38,6 +38,23 @@ def _components(model):
 @needs_sdk
 class TestFingerprintShadow(unittest.TestCase):
 
+    def test_shadow_catalogue_does_not_need_a_source_thermostat(self):
+        import openstudio
+
+        from btap import stock
+
+        model = openstudio.model.Model()
+        zone = openstudio.model.ThermalZone(model)
+        zone.setName('Z1')
+        loop = openstudio.model.AirLoopHVAC(model)
+        loop.setName('Hand-built loop')
+        loop.addBranchForZone(zone)
+        recipe = stock.write_recipe(model, shadow_fingerprint=True)
+        unresolved = [group for group in recipe['hvac']['zone_groups']
+                      if not group.get('resolved')]
+        self.assertTrue(unresolved)
+        self.assertTrue(all('shadow' in group for group in unresolved))
+
     def test_shadow_compares_real_zone_components_without_resolving_them(self):
         from btap import stock
 
