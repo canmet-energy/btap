@@ -21,6 +21,7 @@ boundary.
 """
 import unittest
 
+from btap._compat import opt
 from btap.modeling import build_system
 from btap.modeling.hvac import catalog, energy_recovery
 from tests.necb.hvac_helpers import load_fixture, sorted_zones
@@ -162,6 +163,28 @@ class TestTheProfilesThemselves(unittest.TestCase):
 
 @needs_sdk
 class TestProfilesReachTheModel(unittest.TestCase):
+    def test_ecm_doas_recovery_is_opt_in_and_attached_to_outdoor_air(self):
+        for system in ('doas-fc4-hw-chw-awhp-elecboiler', 'doas-vrf-ccashp-elecsupp'):
+            for enabled in (False, True):
+                with self.subTest(system=system, enabled=enabled):
+                    model = load_fixture()
+                    config = {'needs_erv': True, 'erv_profile': 'plate_hrv'} if enabled else None
+                    result = build_system(model, system, sorted_zones(model), config=config)
+                    [loop] = result.air_loops
+                    oa = opt(loop.airLoopHVACOutdoorAirSystem())
+                    self.assertIsNotNone(oa)
+                    exchangers = model.getHeatExchangerAirToAirSensibleAndLatents()
+                    if not enabled:
+                        self.assertFalse(exchangers)
+                        continue
+                    [hx] = exchangers
+                    self.assertIn(hx.handle(), {c.handle() for c in oa.oaComponents()})
+                    self.assertEqual('Plate', hx.heatExchangerType())
+                    self.assertEqual('ExhaustOnly', hx.frostControlType())
+                    self.assertAlmostEqual(-13.3, hx.thresholdTemperature())
+                    self.assertAlmostEqual(0.75, hx.sensibleEffectivenessat100HeatingAirFlow())
+                    self.assertAlmostEqual(0.0, hx.latentEffectivenessat100HeatingAirFlow())
+
     def test_a_profile_sets_the_exchanger_on_the_ZONAL_path(self):
         model = load_fixture()
         build_system(model, _a_row_of('baseboards'), sorted_zones(model),

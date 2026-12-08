@@ -31,7 +31,8 @@ class DoasVrf(BaseSystem):
                                     supp_htg_type=supp,
                                     spm_type='scheduled',
                                     supply_fan_type='constant_volume',
-                                    hw_loop=hw_loop)[0]
+                                    hw_loop=hw_loop,
+                                    attach_oa=self.attach_oa_system)[0]
         self.apply_system_sizing(air_loop)
 
         for zone in sorted_by_name(zones):

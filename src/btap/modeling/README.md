@@ -490,8 +490,11 @@ dew point plus a 2 K margin. Each zone dew point is evaluated once into an EMS
 variable before comparison; inline `@TdpFnWPb` evaluation in an Erl `IF`
 produced 2265 psychrometric failures per annual run in EnergyPlus 25.2. Plant
 loops are reused only when their source and full temperature profile match.
-Existing VRF and DOAS+VRF systems already enable heat recovery; that behavior
-is tested rather than exposed as a duplicate row.
+Existing VRF and DOAS+VRF systems already enable refrigerant-side heat
+recovery. Separately, ECM DOAS + VRF and ECM DOAS + fan-coil systems can add
+an air-side exchanger on the outdoor-air stream with
+`config={'needs_erv': True, 'erv_profile': 'plate_hrv'}`. By default, neither
+adds an air-side exchanger.
 
 All five rows must complete the standard five-zone annual simulation cleanly,
 consume both heating and cooling energy, and remain at or below 100 occupied
