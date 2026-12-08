@@ -25,7 +25,7 @@
       "cited": 3
     },
     "_selection_table_citation(selection)": {
-      "cited": 2,
+      "cited": 3,
       "warn": 2
     },
     "art[\"article\"]": {
@@ -33,8 +33,8 @@
       "warn": 1
     },
     "article": {
-      "cited": 21,
-      "warn": 22
+      "cited": 20,
+      "warn": 21
     },
     "caps['article']": {
       "cited": 1
@@ -72,6 +72,9 @@
     },
     "f\"{heat_pump_article_base(rules_data.get('selection') or {})}.(2)(b)\"": {
       "cited": 1
+    },
+    "f\"{_selection_article_base(selection)}.(1)\"": {
+      "warn": 1
     },
     "f\"{prefix}.5.(1); 4.2.1.6.\"": {
       "warn": 1
@@ -126,6 +129,10 @@
     },
     "presence_article": {
       "cited": 1
+    },
+    "note": {
+      "cited": 3,
+      "warn": 1
     },
     "purchased_heating['article']": {
       "cited": 1
@@ -319,7 +326,7 @@
       "cited": 1
     },
     "8.4.4.7.(1)": {
-      "warn": 1
+      "warn": 2
     },
     "Division A 1.4.1.2.(1)": {
       "cited": 2,
@@ -369,6 +376,7 @@
     }
     },
     "_provenance": [
-      "Re-baselined for issue #344 / D-121. The old cross-zone majority warning was unreachable for a per-block selector; its replacement explicitly warns for mixed categories, while the old unmatched-label warning is replaced with an unresolved-record disclosure. Both cite Article 8.4.x.7.(3) through the `article` binding, keeping that warning count at 22. The new category-resolution audit cites the closest-type sentence and Table -A, increasing `article`/cited 20->21 and `_selection_table_citation(selection)`/cited 1->2. No static foreign citation was removed."
+      "Re-baselined for issue #344 / D-121. The old cross-zone majority warning was unreachable for a per-block selector; its replacement explicitly warns for mixed categories, while the old unmatched-label warning is replaced with an unresolved-record disclosure. Both cite Article 8.4.x.7.(3) through the `article` binding, keeping that warning count at 22. The new category-resolution audit cites the closest-type sentence and Table -A, increasing `article`/cited 20->21 and `_selection_table_citation(selection)`/cited 1->2. No static foreign citation was removed.",
+      "Re-baselined 2026-12-08 for the Table -A Note (2) implementation in #344 / D-121. Removing the former largest-area provisional path also removes its generic `article`-bound info and warning sites (cited 21->20, warn 22->21); the replacement cites the edition-derived Table -A for category-equivalence and incompatibility notices. The added warning calls are keyed by `f\"{_selection_article_base(selection)}.(1)\"` and the literal `8.4.4.7.(1)`. Three accepted/moot ancillary audit entries and one declaration warning use `note`, adding four dynamic sites; `_selection_table_citation(selection)` gains one cited site. The dynamic total rises 135->139, and no existing runtime requirement is left without its replacement citation."
     ]
   }

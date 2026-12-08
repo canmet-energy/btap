@@ -340,19 +340,34 @@ edition-specific space-type catalogs, D-45, and the NECB 2020 User's Guide
 Example 8-4. The guide's context-specific examples inform closest-type choices
 but do not establish universal classifications.
 
-**Runtime.** cited in `reference.py`: mixed-category blocks, missing catalog
-identities and unresolved closest-type mappings cite `AHJ-32`.
+**Runtime.** cited in `reference.py` and `path.py`: mixed-category blocks,
+missing catalog identities and unresolved closest-type mappings cite `AHJ-32`;
+incompatible mixed-category systems withhold the determination.
 
-**What the tool does meanwhile.** It builds a provisional reference using the
-largest floor-area category in a mixed block, an alphabetical tie-break, or
-General Area where no category can be resolved. It records the contributing
-spaces and basis and returns a conditional determination; it does not prompt,
+**What the tool does meanwhile.** Exact catalog identities, explicit
+overrides and authored closest-type mappings determine each space's category.
+When multiple categories in one thermal block select the same reference HVAC
+system, that system is established and the category equivalence is disclosed.
+When they select incompatible systems, the tool records a deterministic
+diagnostic candidate but does not claim it as the reference target; it withholds
+the determination until the governing category is established. A
+space the submitter declares ancillary under Table -A Note (2)
+(`building['ancillary_spaces']`, CLI `--ancillary-spaces FILE`) takes its
+host's category once the model shows it shares a thermal zone or a matched
+interior surface with the host's space type (Note (1) vicinity) and has less
+floor area than that region; such a block is resolved by D-121 and does not
+cite this entry. A declaration the model contradicts is refused at
+preflight (exit 3). It never uses floor-area majority or ordering as a
+category rule. An unresolved individual catalog type still uses
+General Area only as a disclosed provisional target. The tool does not prompt,
 remove spaces, or transfer floor area.
 
-**To close it.** Establish the governing category-selection rule for mixed
-thermal blocks and the applicable classifications for ambiguous arena/support
-types, including whether and how Sentence (2)'s adjacency, load and schedule
-conditions are met in the reference model.
+**To close it.** Establish the governing target for a mixed block whose
+spaces are comparable rather than ancillary, where Table -A Notes (1) and (2)
+do not resolve incompatible systems, and the applicable classifications for
+ambiguous arena/support types. Whether a declared space is "small" and
+"serves" its host rests on the submitter's declaration, because the Code
+gives no threshold; an authority may still question a declaration.
 
 ---
 

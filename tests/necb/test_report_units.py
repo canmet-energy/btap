@@ -568,7 +568,7 @@ class TestTheRulingsAppendixReadsOnlyTitleAndSummary(unittest.TestCase):
 
 
 #: The decisions represented as structured requirements (Phase C's 23, Phase
-#: D's 42, and native D-104 through D-108, D-110, D-111 and D-114 to D-120), in id order.
+#: D's 42, and native D-104 through D-108, D-110, D-111 and D-114 to D-121), in id order.
 #: tests/necb/test_decisions_registry_sync.py pins the same set as MIGRATED_IDS.
 MIGRATED = ("D-02", "D-03", "D-04", "D-05", "D-06", "D-07", "D-09", "D-11",
             "D-12", "D-13", "D-14", "D-15", "D-17", "D-18", "D-19", "D-21",
@@ -580,7 +580,8 @@ MIGRATED = ("D-02", "D-03", "D-04", "D-05", "D-06", "D-07", "D-09", "D-11",
             "D-90", "D-91", "D-92", "D-93", "D-97", "D-99", "D-100", "D-101",
             "D-102",
             "D-104", "D-105", "D-106", "D-107", "D-108", "D-110", "D-111",
-            "D-114", "D-115", "D-116", "D-117", "D-118", "D-119", "D-120")
+            "D-114", "D-115", "D-116", "D-117", "D-118", "D-119", "D-120",
+            "D-121")
 
 
 def migrated_audit():

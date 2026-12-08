@@ -444,6 +444,11 @@ class TestEveryRegisteredEditionHasARefusalCitation(unittest.TestCase):
                     'chiller_types': ['absorption_indirect'],
                 }],
             },
+            'mixed_reference_hvac_categories_not_resolved': {
+                'reason': 'mixed_reference_hvac_categories_not_resolved',
+                'blocks': ['Zone 1'],
+                'candidate_systems': [],
+            },
         }
 
         for code in sorted(_registered_necb_ids()):

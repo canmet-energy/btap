@@ -43,6 +43,7 @@
       "Warehouse - med/blk": {"building_type": "Space Function", "space_type": "Warehouse storage area medium to bulky palletized items"},
       "Warehouse - refrigerated": {"building_type": "Space Function", "space_type": "Warehouse storage area medium to bulky palletized items"},
       "Warehouse storage": {"building_type": "Space Function", "space_type": "Warehouse storage area medium to bulky palletized items"},
+      "warehouse": {"building_type": "Space Function", "space_type": "Warehouse storage area medium to bulky palletized items"},
       "Storage garage": {"building_type": "Space Function", "space_type": "Storage garage interior"},
       "Food preparation": {"building_type": "Space Function", "space_type": "Food preparation area"},
       "Museum archive": {"building_type": "Museum", "space_type": "WholeBuilding"},
