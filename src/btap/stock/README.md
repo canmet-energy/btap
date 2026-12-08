@@ -60,16 +60,20 @@ So is anything the recipe doesn't carry:
 - **Zone names**, for HVAC. Each HVAC group is matched to the target's thermal
   zones by name. A group whose zones aren't in the target is refused.
 
-## HVAC: identified, or a candidate
+## HVAC: identified or fingerprinted
 
 The writer names a zone group's catalogue system only when it can identify
 it, as it can for any system built with `btap.modeling.build_system`. Those
 groups are rebuilt with `remove_existing=True`.
 
-For a hand-built model it usually can't identify the system. It then records
-no name, and with `suggest_systems=True` it records ranked *candidates*. The
-reader refuses those groups unless you pass `accept_candidates=True`, and it
-audits every system built from a candidate as a guess.
+For a hand-built model, schema 3 records each unresolved zone's equipment
+fingerprint against the catalogue. The reader automatically builds a unique,
+fully determined match or composition, preflighting all plans on a clone
+before changing the target. Ambiguous matches, unresolved notes, alternatives,
+and missing results remain refused. The candidate ranker remains available
+as a separate legacy browsing API; recipes no longer use it to identify or
+build systems. Schema 1 and 2 recipes remain readable; schema-2 compositions
+can still be explicitly built with `accept_composed=True`.
 
 WSHP and VRF descriptions include `connected_source_plants`: physical
 connections from both WSHP coils, or from the VRF terminal's outdoor unit,

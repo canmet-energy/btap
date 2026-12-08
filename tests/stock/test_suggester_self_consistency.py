@@ -1,17 +1,17 @@
 """How often can the suggester recover the row that BUILT a model?
 
 #221. Build each catalogue row on a fixture, scrub the loop and plant NAMES so
-the name-recognition path cannot answer, write the recipe, and ask whether the
-row that built the model comes back as the top candidate for every one of its
-groups. The scrub is the one
+the name-recognition path cannot answer, and ask whether the row that built
+the model comes back as the top candidate for every unresolved group. The
+scrub is the one
 `tests/necb/test_hvac_reference_selection_matrix.py` uses, so the scorer is
 forced onto the facts.
 
 This is NOT a fidelity requirement. `btap/stock/CLAUDE.md` is explicit that a
 generated building is "representative for loads, envelope and equipment
-performance, and only approximately for HVAC", and `suggest_systems=` and
-`accept_candidates=` are both off by default. A perfect score is neither
-expected nor wanted here.
+performance, and only approximately for HVAC". The candidate ranker is a
+separate browsing API; recipes and reconstruction no longer consume it. A
+perfect score is neither expected nor wanted here.
 
 **The property is that the number never silently falls.** The counts are
 pinned as floors. A change that improves identification raises them and the
@@ -62,7 +62,7 @@ TOP_5_FLOOR = 81
 
 
 def _recover(name):
-    """Build `name`, scrub the names, and report whether it comes back.
+    """Build `name`, scrub the names, and score its unresolved groups.
 
     :returns: ``(top1, top5, air_loops, tops)``: the number of air loops the
         row built, and each unresolved group's top candidate.

@@ -1,10 +1,8 @@
-"""#221: three facts the model states that the suggester could not see.
+"""#221: guard the standalone legacy ranker against contradictory suggestions.
 
-`identify.py` is a SUGGESTION mechanism — `suggest_systems=` and
-`accept_candidates=` are both off by default, and approximate HVAC is the
-documented contract (`btap/stock/CLAUDE.md`). So none of these corrupted a
-default-path build. Each made a suggestion that contradicted something
-`characterize` had already measured, which is worth refusing on its own terms.
+Recipe writing and reconstruction now use fingerprints, not this ranker.
+These tests keep the separately callable browsing API from contradicting
+facts that `characterize` already measured.
 
 Found by two independent agent reviews on 2026-11-06; the first was found by
 both of them separately.

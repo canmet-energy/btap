@@ -4,7 +4,7 @@ Four defects stopped that round trip, each silent or misleading:
 
 - a RESOLVED HVAC group — the identified system, not a guess, and what every
   model built with btap's own builder produces — was neither built nor
-  listed; only `accept_candidates` candidates were ever built;
+  listed by the first reader version;
 - thermostats were applied AFTER HVAC, and the builder refuses zones without
   one, so on a fresh target the HVAC was refused for lack of the thermostats
   it was about to receive;
@@ -65,6 +65,15 @@ class TestRoundTrip(unittest.TestCase):
         self.assertEqual(10, len(target.getAirLoopHVACs()))
         self.assertTrue(any(e["action"] == "HVAC built from the identified catalogue system"
                             and e["level"] == "decision" for e in audit.entries))
+
+    def test_a_schema_one_recipe_still_decodes(self):
+        from btap import stock
+
+        recipe = dict(self.recipe, schema=1)
+        target = _geometry(loads=False)
+        account = stock.build_from_recipe(recipe, target)
+        self.assertEqual([], account["refused"])
+        self.assertEqual(10, len(target.getAirLoopHVACs()))
 
     def test_an_identified_system_whose_zones_are_absent_is_refused(self):
         import openstudio
@@ -224,25 +233,18 @@ class TestStockPSZTerminalFirstReconstruction(unittest.TestCase):
             self.assertIn('AirTerminal', kinds[0], zone.nameString())
             self.assertIn('Baseboard', kinds[1], zone.nameString())
 
-    def test_accepted_candidate_opts_in_and_records_the_config(self):
+    def test_legacy_candidate_data_is_not_used_to_build_hvac(self):
         from btap import stock
-        from btap.audit import AuditLog
-        from btap.modeling.hvac import build_record
 
-        target, audit = _geometry(), AuditLog()
+        target = _geometry()
         group = {'resolved': False, 'zones': self.all_zone_names(target),
                  'candidates': [{'system': 'psz-gas-elecbb', 'score': 8.0,
                                  'family': 'psz', 'origin': 'catalogue'}]}
-        account = stock.build_from_recipe(
-            self.recipe(group), target, accept_candidates=True, audit=audit)
-        self.assertEqual([], account['refused'])
-        self.assert_terminal_first(target)
-        [loop] = target.getAirLoopHVACs()
-        self.assertEqual({'terminal_first': True},
-                         build_record.read(loop)['config'])
-        [entry] = [item for item in audit.warnings
-                   if 'CANDIDATE' in item['action']]
-        self.assertEqual({'terminal_first': True}, entry['inputs']['config'])
+        recipe = self.recipe(group)
+        recipe['schema'] = 1
+        account = stock.build_from_recipe(recipe, target)
+        self.assertTrue(account['refused'])
+        self.assertFalse(target.getAirLoopHVACs())
 
     def test_eligible_name_only_reconstruction_opts_in_and_audits_it(self):
         from btap import stock

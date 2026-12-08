@@ -1,4 +1,4 @@
-"""#328: unit-specific source evidence survives writing, scoring and acceptance."""
+"""#328: unit-specific source evidence survives fingerprint reconstruction."""
 
 import copy
 import unittest
@@ -53,14 +53,15 @@ class TestSourcePlantIdentification(unittest.TestCase):
         for system, kind in (('wshp-gasboiler', 'wshp'), ('vrf', 'vrf_terminal')):
             with self.subTest(system=system):
                 source = _built(system)
-                recipe = write_recipe(source, suggest_systems=True)
+                recipe = write_recipe(source)
                 for group in recipe['hvac']['zone_groups']:
                     self.assertFalse(group['resolved'])
-                    self.assertEqual(system, group['candidates'][0]['system'])
                     self.assertEqual(['Electricity'], group['descriptive']['heating_energy_types'])
+                    self.assertTrue(set(group['zones']).issubset(
+                        recipe['hvac']['fingerprint']['by_zone']))
                 target = load_fixture()
                 audit = AuditLog()
-                result = build_from_recipe(recipe, target, accept_candidates=True, audit=audit)
+                result = build_from_recipe(recipe, target, audit=audit)
                 self.assertFalse(result['refused'])
                 self.assertFalse([line for line in result['skipped'] if 'source topology' in line])
                 facts = SourceConnections(target)
@@ -79,11 +80,9 @@ class TestSourcePlantIdentification(unittest.TestCase):
                 else:
                     self.assertEqual({}, facts.plants)
                     self.assertEqual(1, len(target.getAirConditionerVariableRefrigerantFlows()))
-                self.assertTrue(any('CANDIDATE' in line for line in result['applied']))
-                self.assertTrue(any('CANDIDATE' in entry['action']
+                self.assertTrue(any('FINGERPRINT' in line for line in result['applied']))
+                self.assertTrue(any('fingerprint' in entry['action']
                                     for entry in audit.entries))
-                refusal = build_from_recipe(recipe, load_fixture())
-                self.assertTrue(refusal['refused'])
 
     def test_both_coils_are_read_when_cooling_is_unconnected(self):
         model = _built()
@@ -116,8 +115,7 @@ class TestSourcePlantIdentification(unittest.TestCase):
         hit = _scores(group)['wshp-gasboiler']
         self.assertTrue(any('heterogeneous' in line for line in hit['against']))
         self.assertFalse(any('source boiler fuel matches' in line for line in hit['matched']))
-        result = build_from_recipe(write_recipe(model, suggest_systems=True),
-                                   load_fixture(), accept_candidates=True)
+        result = build_from_recipe(write_recipe(model), load_fixture())
         self.assertTrue(any('COLLAPSED' in line for line in result['skipped']))
 
     def test_distinct_equal_loops_remain_distinct_and_acceptance_discloses_reuse(self):
@@ -130,10 +128,10 @@ class TestSourcePlantIdentification(unittest.TestCase):
         identities = [set(group['descriptive']['connected_source_plants']['plants'])
                       for group in groups]
         self.assertFalse(identities[0] & identities[1])
-        recipe = write_recipe(model, suggest_systems=True)
+        recipe = write_recipe(model)
         target = load_fixture()
         audit = AuditLog()
-        result = build_from_recipe(recipe, target, accept_candidates=True, audit=audit)
+        result = build_from_recipe(recipe, target, audit=audit)
         self.assertFalse(result['refused'])
         self.assertTrue(any('COLLAPSED' in line and 'Heat Pump Loop' in line
                             for line in result['skipped']))
@@ -155,11 +153,13 @@ class TestSourcePlantIdentification(unittest.TestCase):
         self.assertEqual({('NaturalGas',), ('Electricity',)}, fuels)
         target = load_fixture()
         build_system(target, 'wshp-gasboiler', sorted_zones(target))
-        result = build_from_recipe(write_recipe(source, suggest_systems=True), target,
-                                   accept_candidates=True)
-        self.assertTrue(any('COLLAPSED' in line for line in result['skipped']))
+        result = build_from_recipe(write_recipe(source), target)
+        self.assertTrue(any('Thermal Zone 1' in line
+                            and 'not a unique match' in line
+                            for line in result['refused']))
         self.assertTrue(any('existing target Heat Pump Loop' in line for line in result['skipped']))
-        self.assertTrue(any('source plant differs' in line for line in result['skipped']))
+        self.assertFalse(any('source plant differs' in line
+                             for line in result['skipped']))
         actual = SourceConnections(target)
         self.assertEqual(1, len(actual.plants))
         for units in actual.by_zone.values():

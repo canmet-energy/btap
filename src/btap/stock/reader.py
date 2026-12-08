@@ -20,17 +20,15 @@ the model.
 applied as its single value AND the warning is re-emitted: averaging 76 walls
 into one number does not become safe because the number is now being written.
 
-**An unresolved system cannot be built.** A `resolved: false` zone group is
-REFUSED by name rather than built from `family_guess`, which `classify.py`
-states is a guess. This is the rule the writer exists to protect, and the
-reader is where it would be broken.
+**An ambiguous system cannot be built.** Schema-3 recipes fingerprint each
+unresolved zone. The reader builds only a unique, fully determined match;
+ambiguity, missing facts, and alternative compositions are explicitly
+refused rather than guessed from `family_guess`.
 
 **A RESOLVED system is always built** (#237). A `resolved: true` group names
-the catalogue system the writer identified — not a guess — so it needs no
-`accept_candidates`. The first version built only candidates, so a resolved
-group (the best case, and what every model built with btap's own builder
-produces) was neither built nor listed: writing a recipe from a btap-built
-model and rebuilding from it dropped all its HVAC in silence.
+the catalogue system the writer identified — not a guess. A resolved group
+(the best case, and what every model built with btap's own builder produces)
+must never be dropped.
 
 **Scaling factors are not accepted.** The writer declares them unrecoverable,
 so a recipe cannot ask for one; only the absolute form is applied.
@@ -42,6 +40,7 @@ that here rather than from a refused compliance run.
 
 from __future__ import annotations
 
+import json
 import math
 
 from btap._compat import sorted_by_name
@@ -911,89 +910,393 @@ def _build_identified(model, groups, applied, refused, skipped, audit):
                        target=system, inputs=inputs)
 
 
-def _build_hvac(model, groups, applied, refused, audit):
-    """Build HVAC from ACCEPTED candidates, auditing each as a candidate.
+def _composed_parts(result):
+    """Return a uniquely identified composed system, or None if it is unsafe."""
+    if (not isinstance(result, dict)
+            or result.get('outcome') != 'composed'
+            or result.get('alternatives') != []
+            or result.get('undetermined')
+            or result.get('notes')):
+        return None
+    parts = result.get('parts')
+    if not isinstance(parts, list) or len(parts) < 2:
+        return None
+    systems = []
+    for part in parts:
+        candidates = part.get('systems') if isinstance(part, dict) else None
+        if (not isinstance(candidates, list) or len(candidates) != 1
+                or not isinstance(candidates[0], str) or not candidates[0]):
+            return None
+        systems.append(candidates[0])
+    return tuple(systems)
 
-    Reached only when the caller passes `accept_candidates=True`. A group with
-    no candidate is still refused: accepting candidates does not mean
-    inventing one where the identifier proposed none.
 
-    `build_system(..., remove_existing=True)` tears down whatever serves those
-    zones first, which is what makes this a GENERATION rather than an overlay.
-    The earlier simulation comparison was an overlay — the original HVAC was
-    inherited untouched — and that is why its -2.53% described only the 14% of
-    site energy the recipe actually rebuilt.
+def _build_shadow_composed(model, groups, applied, refused, skipped, audit):
+    """Build only unique composed fingerprints, after preflighting every part.
+
+    All groups that describe the same target zone are reconciled first. This
+    avoids rebuilding a composition once for each classifier view of it.
     """
     from btap.modeling.hvac import builder
 
-    built_groups = []
+    target_zones = {zone.nameString(): zone
+                    for zone in sorted_by_name(model.getThermalZones())}
+    choices = {}
+    group_ids = {}
     for group in groups:
-        candidates = group.get('candidates') or []
-        zone_names = group.get('zones') or []
-        if not candidates:
-            refused.append(
-                f'HVAC for {len(zone_names)} zone(s): no candidate to accept '
-                '— the identifier proposed none, and accepting candidates '
-                'does not mean inventing one')
+        shadow = group.get('shadow')
+        if shadow is None:
             continue
-        chosen = candidates[0]
-        zones = [z for z in sorted_by_name(model.getThermalZones())
-                 if z.nameString() in set(zone_names)]
-        if not zones:
+        version = shadow.get('version') if isinstance(shadow, dict) else None
+        if version != 1:
             refused.append(
-                f"HVAC {chosen['system']!r}: none of its "
-                f'{len(zone_names)} zone(s) exist in this geometry')
+                f'HVAC shadow data version {version!r} is not supported; '
+                'the group remains unresolved')
             continue
-        config = None
+        by_zone = shadow.get('by_zone')
+        if not isinstance(by_zone, dict):
+            refused.append(
+                'HVAC shadow data has no per-zone results; the group remains unresolved')
+            continue
+        for zone_name in group.get('zones') or []:
+            entry = by_zone.get(zone_name)
+            result = entry.get('fingerprint') if isinstance(entry, dict) else None
+            if not isinstance(result, dict) or result.get('outcome') != 'composed':
+                continue
+            systems = _composed_parts(result)
+            if systems is None:
+                refused.append(
+                    f"HVAC composition for zone {zone_name!r}: the fingerprint "
+                    'has ambiguous parts or alternative covers and remains unresolved')
+                continue
+            if zone_name not in target_zones:
+                skipped.append(
+                    f"HVAC composition for zone {zone_name!r}: the target geometry "
+                    'has no zone with this name')
+                continue
+            choices.setdefault(zone_name, set()).add(systems)
+            group_ids.setdefault((zone_name, systems), set()).add(id(group))
+
+    built = {}
+    buckets = {}
+    for zone_name, alternatives in choices.items():
+        if len(alternatives) != 1:
+            refused.append(
+                f"HVAC composition for zone {zone_name!r}: recipe groups contain "
+                'conflicting fingerprint results and remain unresolved')
+            continue
+        systems = next(iter(alternatives))
+        buckets.setdefault(systems, set()).add(zone_name)
+
+    def build_parts(target_model, systems, zones):
+        for index, system in enumerate(systems):
+            builder.build_system(target_model, system, zones,
+                                 remove_existing=(index == 0))
+
+    if not buckets:
+        return built
+
+    probe = model.clone(True).to_Model()
+    probe_zones_by_name = {
+        zone.nameString(): zone
+        for zone in sorted_by_name(probe.getThermalZones())
+    }
+    import warnings
+    for systems, zone_names in sorted(buckets.items()):
+        probe_zones = [probe_zones_by_name.get(name) for name in sorted(zone_names)]
+        if any(zone is None for zone in probe_zones):
+            raise RuntimeError('a target zone did not survive cloning the model')
         try:
-            config = _stock_reconstruction_config(chosen['system'], zones)
-            passed_config = config or None
-            builder.build_system(model, chosen['system'],
-                                 [z for z in zones], remove_existing=True,
-                                 config=passed_config)
+            with warnings.catch_warnings():
+                warnings.simplefilter('ignore')
+                build_parts(probe, systems, probe_zones)
         except Exception as exc:
             refused.append(
-                f"HVAC {chosen['system']!r} on {len(zones)} zone(s): the "
-                f'builder refused it — {type(exc).__name__}: {exc}')
-            continue
+                f"HVAC composition {systems!r} on {len(zone_names)} zone(s): preflight "
+                f"refused it before the target changed — {type(exc).__name__}: {exc}")
+            return {}
+
+    for systems, zone_names in sorted(buckets.items()):
+        zones = [target_zones[name] for name in sorted(zone_names)]
+        try:
+            build_parts(model, systems, zones)
+        except Exception as exc:
+            raise RuntimeError(
+                f"HVAC composition {systems!r} failed after successful preflight; "
+                'the target may be partially changed') from exc
+
         applied.append(
-            f"HVAC {chosen['system']!r} (CANDIDATE, score "
-            f"{chosen['score']}) on {len(zones)} zone(s)")
-        built_groups.append(group)
+            f"HVAC composition {' + '.join(repr(system) for system in systems)} "
+            f"(FINGERPRINT COMPOSED) on {len(zones)} zone(s)")
+        for zone_name in zone_names:
+            for group_id in group_ids.get((zone_name, systems), ()):
+                built.setdefault(group_id, set()).add(zone_name)
         if audit is not None:
-            audit.warn('recipe',
-                       'HVAC built from a CANDIDATE, not an identified '
-                       'system — the recipe reported no catalogue system for '
-                       'these zones and this is a ranked guess',
-                       target=chosen['system'],
-                       inputs={'score': chosen['score'],
-                               'family': chosen.get('family'),
-                               'origin': chosen.get('origin'),
-                               'zones': len(zones),
-                               'config': passed_config,
-                               'matched': chosen.get('matched', [])[:4],
-                               'against': chosen.get('against', [])})
-    return built_groups
+            audit.decision(
+                'recipe', 'HVAC built from a uniquely composed fingerprint',
+                target=' + '.join(systems),
+                inputs={'systems': list(systems), 'zones': len(zones),
+                        'preflighted_all_parts': True,
+                        'teardown_count': 1})
+    return built
 
 
-def build_from_recipe(recipe, model, *, accept_candidates=False, audit=None):
+def _fingerprint_plan(result):
+    """Return one safe system plan, or explain why the result stays unresolved."""
+    if not isinstance(result, dict):
+        return None, 'no fingerprint result was recorded'
+    if result.get('notes'):
+        return None, f"fingerprint has unresolved notes: {result['notes']!r}"
+    outcome = result.get('outcome')
+    if outcome == 'match':
+        systems = result.get('systems')
+        if (result.get('undetermined') or not isinstance(systems, list)
+                or len(systems) != 1
+                or not isinstance(systems[0], str) or not systems[0]):
+            return None, 'fingerprint match is ambiguous or undetermined'
+        return (systems[0],), None
+    if outcome == 'composed':
+        systems = _composed_parts(result)
+        if systems is None:
+            return None, 'fingerprint composition has ambiguous parts or alternatives'
+        return systems, None
+    if outcome == 'unserved':
+        return None, 'source fingerprint has no serving HVAC equipment'
+    return None, f'fingerprint outcome {outcome!r} is not a unique match'
+
+
+def _accepted_source_groups(groups, built_zones):
+    """Combine source-plant evidence for the zones actually reconstructed."""
+    from btap.stock import source_plants
+
+    units, plants, zonal_units = {}, {}, set()
+    for group in groups:
+        selected_zones = built_zones.get(id(group), set())
+        if not selected_zones:
+            continue
+        description = group.get('descriptive') or {}
+        zonal_units.update(description.get('zonal_units') or [])
+        evidence = description.get('connected_source_plants')
+        if not isinstance(evidence, dict):
+            continue
+        selected = [unit for unit in evidence.get('units', [])
+                    if unit.get('zone') in selected_zones]
+        for unit in selected:
+            units[json.dumps(unit, sort_keys=True)] = unit
+            for edge in unit.get('edges', {}).values():
+                if edge.get('state') == 'connected':
+                    key = edge.get('loop')
+                    if key in evidence.get('plants', {}):
+                        plants[key] = evidence['plants'][key]
+
+    if not units and not zonal_units:
+        return []
+    selected_units = list(units.values())
+    combined = {
+        'zones': sorted({unit['zone'] for unit in selected_units}),
+        'descriptive': {'zonal_units': sorted(zonal_units)},
+    }
+    if selected_units:
+        combined['descriptive']['connected_source_plants'] = {
+            'status': source_plants._status(selected_units, plants),
+            'units': selected_units,
+            'plants': plants,
+        }
+    return [combined]
+
+
+def _build_fingerprinted(model, section, groups, applied, refused, skipped, audit):
+    """Build only unique, fully determined per-zone fingerprint results."""
+    from btap.modeling.hvac import builder
+
+    fingerprint_data = section.get('fingerprint')
+    by_zone = (fingerprint_data.get('by_zone')
+               if isinstance(fingerprint_data, dict)
+               and fingerprint_data.get('version') == 1 else None)
+    if not isinstance(by_zone, dict):
+        for _group in groups:
+            refused.append(
+                'HVAC fingerprint data is missing or unsupported; '
+                'the group remains unresolved')
+        return {}, {id(group): set(group.get('zones') or []) for group in groups}
+
+    target_zones = {zone.nameString(): zone
+                    for zone in sorted_by_name(model.getThermalZones())}
+    handled, choices, group_ids = {}, {}, {}
+    for group in groups:
+        zone_names = sorted(set(group.get('zones') or []))
+        handled[id(group)] = set()
+        if not zone_names:
+            continue
+        present = [name for name in zone_names if name in target_zones]
+        missing = [name for name in zone_names if name not in target_zones]
+        handled[id(group)].update(missing)
+        if not present:
+            handled[id(group)].update(zone_names)
+            refused.append(
+                f"HVAC for {len(zone_names)} zone(s): none of the source zones "
+                'exist in this geometry')
+            continue
+        if missing:
+            skipped.append(
+                f"HVAC: {len(missing)} source zone(s) are absent from this geometry")
+        for zone_name in present:
+            handled[id(group)].add(zone_name)
+            plan, reason = _fingerprint_plan(by_zone.get(zone_name))
+            if plan is None:
+                refused.append(
+                    f"HVAC for zone {zone_name!r}: {reason}; it remains unresolved")
+                continue
+            choices.setdefault(zone_name, set()).add(plan)
+            group_ids.setdefault((zone_name, plan), set()).add(id(group))
+
+    buckets = {}
+    conflicts = set()
+    for zone_name, alternatives in choices.items():
+        if len(alternatives) != 1:
+            conflicts.add(zone_name)
+            refused.append(
+                f"HVAC for zone {zone_name!r}: recipe groups contain conflicting "
+                'fingerprint plans and remain unresolved')
+            continue
+        plan = next(iter(alternatives))
+        buckets.setdefault(plan, set()).add(zone_name)
+
+    for zone_name in conflicts:
+        for plan in choices[zone_name]:
+            for group_id in group_ids.get((zone_name, plan), ()):
+                handled.setdefault(group_id, set()).add(zone_name)
+
+    def build_plan(target_model, systems, zones):
+        for index, system in enumerate(systems):
+            builder.build_system(target_model, system, zones,
+                                 remove_existing=(index == 0))
+
+    if not buckets:
+        return {}, handled
+
+    probe = model.clone(True).to_Model()
+    probe_zones = {zone.nameString(): zone
+                   for zone in sorted_by_name(probe.getThermalZones())}
+    import warnings
+    failures = {}
+    for systems, zone_names in sorted(buckets.items()):
+        zones = [probe_zones.get(name) for name in sorted(zone_names)]
+        if any(zone is None for zone in zones):
+            raise RuntimeError('a target zone did not survive cloning the model')
+        try:
+            with warnings.catch_warnings():
+                warnings.simplefilter('ignore')
+                build_plan(probe, systems, zones)
+        except Exception as exc:
+            failures[systems] = exc
+    if failures:
+        for systems, zone_names in sorted(buckets.items()):
+            failure = failures.get(systems)
+            if failure is not None:
+                detail = (f'preflight refused it before the target changed — '
+                          f'{type(failure).__name__}: {failure}')
+            else:
+                detail = ('withheld because another fingerprint plan failed '
+                          'preflight; the target was left unchanged')
+            for zone_name in sorted(zone_names):
+                refused.append(
+                    f"HVAC plan {systems!r} for zone {zone_name!r}: {detail}")
+        return {}, handled
+
+    existing_hp_loops = {
+        str(loop.handle()) for loop in model.getPlantLoops()
+        if loop.nameString() == 'Heat Pump Loop'
+    }
+    built = {}
+    for systems, zone_names in sorted(buckets.items()):
+        zones = [target_zones[name] for name in sorted(zone_names)]
+        try:
+            build_plan(model, systems, zones)
+        except Exception as exc:
+            raise RuntimeError(
+                f'fingerprint HVAC plan {systems!r} failed after successful '
+                'preflight; the target may be partially changed') from exc
+        outcome = 'unique fingerprint match' if len(systems) == 1 else \
+            'uniquely composed fingerprint'
+        applied.append(
+            f"HVAC {' + '.join(repr(system) for system in systems)} "
+            f"({outcome.upper()}) on {len(zones)} zone(s)")
+        for zone_name in zone_names:
+            for group_id in group_ids.get((zone_name, systems), ()):
+                built.setdefault(group_id, set()).add(zone_name)
+        if audit is not None:
+            audit.decision(
+                'recipe', f'HVAC built from a {outcome}',
+                target=' + '.join(systems),
+                inputs={'systems': list(systems), 'zones': len(zones),
+                        'preflighted_all_parts': True,
+                        'teardown_count': 1})
+
+    accepted = _accepted_source_groups(groups, built)
+    if accepted:
+        from btap.stock.source_plants import disclose_reconstruction
+        disclose_reconstruction(model, accepted, skipped, audit, existing_hp_loops)
+    return built, handled
+
+
+def _remaining_groups(groups, built):
+    """Remove zones already rebuilt from every classifier view of a group."""
+    remaining = []
+    for group in groups:
+        original_zones = group.get('zones') or []
+        if not original_zones:
+            remaining.append(group)
+            continue
+        zones = [name for name in original_zones
+                 if name not in built.get(id(group), set())]
+        if zones:
+            entry = dict(group)
+            entry['zones'] = zones
+            remaining.append(entry)
+    return remaining
+
+
+def _shadow_match_refusals(group):
+    """Explain why a shadow match was not promoted to an identification."""
+    shadow = group.get('shadow')
+    by_zone = shadow.get('by_zone') if isinstance(shadow, dict) else None
+    if (not isinstance(shadow, dict) or shadow.get('version') != 1
+            or not isinstance(by_zone, dict)):
+        return [], set()
+    refusals, zones = [], set()
+    for zone_name in sorted(group.get('zones') or []):
+        entry = by_zone.get(zone_name)
+        result = entry.get('fingerprint') if isinstance(entry, dict) else None
+        if not isinstance(result, dict) or result.get('outcome') != 'match':
+            continue
+        systems = result.get('systems') or []
+        zones.add(zone_name)
+        if result.get('undetermined') or len(systems) != 1:
+            refusals.append(
+                f"HVAC for zone {zone_name!r}: fingerprint match is ambiguous "
+                f"or undetermined ({systems!r}); it remains unresolved")
+        else:
+            refusals.append(
+                f"HVAC for zone {zone_name!r}: fingerprint match "
+                f"{systems[0]!r} is shadow-only and is not promoted")
+    return refusals, zones
+
+
+def build_from_recipe(recipe, model, *, accept_composed=False, audit=None):
     """Apply ``recipe`` to ``model``, which supplies the geometry.
 
     :returns: ``{'applied': [...], 'skipped': [...], 'refused': [...]}`` —
         a per-field account, because a caller has to be able to see which half
         of a recipe reached the model.
-    :param accept_candidates: build HVAC from each unresolved group's TOP
-        ranked candidate instead of refusing it. OFF by default: a candidate
-        is a guess, `classify.py` establishes that structural identification
-        cannot be made reliable, and a caller has to say so deliberately.
-        Every system built this way is audited as a candidate, with its score
-        and the facts that went AGAINST it.
+    :param accept_composed: build uniquely composed fingerprint results from
+        a schema-2 shadow recipe. Schema-3 fingerprints are used automatically.
     :raises RecipeError: on an unknown schema.
     """
     schema = recipe.get('schema')
-    if schema != SCHEMA:
+    if schema not in (1, 2, SCHEMA):
         raise RecipeError(
-            f'recipe schema {schema!r} is not {SCHEMA} — refusing rather than '
+            f'recipe schema {schema!r} is not supported — refusing rather than '
             'guessing which fields moved')
 
     applied, skipped, refused = [], [], []
@@ -1038,26 +1341,33 @@ def build_from_recipe(recipe, model, *, accept_candidates=False, audit=None):
     _build_identified(model, [g for g in groups if g.get('resolved')],
                       applied, refused, skipped, audit)
     unresolved = [group for group in groups if not group.get('resolved')]
-    if accept_candidates:
-        existing_hp_loops = {str(loop.handle()) for loop in model.getPlantLoops()
-                             if loop.nameString() == 'Heat Pump Loop'}
-        accepted = _build_hvac(model, unresolved, applied, refused, audit)
-        from btap.stock.source_plants import disclose_reconstruction
-        disclose_reconstruction(model, accepted, skipped, audit, existing_hp_loops)
+    if schema == SCHEMA:
+        _, handled = _build_fingerprinted(
+            model, recipe.get('hvac', {}), unresolved, applied, refused,
+            skipped, audit)
+        unresolved = _remaining_groups(unresolved, handled)
+    else:
+        rebuilt = (_build_shadow_composed(model, unresolved, applied, refused,
+                                          skipped, audit)
+                   if accept_composed and schema == 2 else {})
+        unresolved = _remaining_groups(unresolved, rebuilt)
 
     _apply_controls(model, recipe.get('controls', {}), applied, skipped, audit)
     _apply_equipment(model, recipe.get('equipment', {}), applied, skipped,
                      audit)
 
-    if not accept_candidates:
-        for group in unresolved:
-            refused.append(
-                f"HVAC for {len(group.get('zones', []))} zone(s) "
-                f"({', '.join(group.get('zones', [])[:3])}…): the recipe "
-                'reports no catalogue system, and family_guess is a guess — '
-                'building from it would produce a system the source model is '
-                'not. Pass accept_candidates=True to build from the ranked '
-                'candidate instead.')
+    for group in unresolved:
+        shadow_refusals, matched_zones = (
+            _shadow_match_refusals(group) if schema == 2 else ([], set()))
+        refused.extend(shadow_refusals)
+        remaining_zones = [name for name in group.get('zones', [])
+                           if name not in matched_zones]
+        if group.get('zones') and not remaining_zones:
+            continue
+        refused.append(
+            f"HVAC for {len(remaining_zones)} zone(s) "
+            f"({', '.join(remaining_zones[:3])}…): no unique, fully determined "
+            'fingerprint identifies a system; the group remains unresolved')
 
     untagged = (recipe.get('space_types', {}).get('from', {})
                 .get('untagged_space_types', 0))
