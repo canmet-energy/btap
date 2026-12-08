@@ -10,7 +10,7 @@ The comparison runs offline against payloads retrieved from the building-codes M
 
 ## Matrix
 
-The rows are derived from the manifests, not listed by hand: an output appears here when its `provenance` entry's `source` is neither `mcp:necb:<this edition>` nor a `self:` declaration — 7 in `necb2020` and 7 in `necb2025`. `necb2025`'s `efficiencies.json` is added explicitly: its EQUIPMENT tables are this edition's own retrieval, but its performance CURVES are inherited, and only those are compared.
+The rows are derived from the manifests, not listed by hand: an output appears here when its `provenance` entry's `source` is neither `mcp:necb:<this edition>` nor a `self:` declaration — 8 in `necb2020` and 8 in `necb2025`. `necb2025`'s `efficiencies.json` is added explicitly: its EQUIPMENT tables are this edition's own retrieval, but its performance CURVES are inherited, and only those are compared.
 
 **The verdict column is coarse on purpose.** `differs` means "not byte-for-byte what this edition publishes" and says nothing about the SIZE of the difference — which is what an adoption decision turns on. Read the counts and the differing leaves below before treating a row as a numeric change.
 
@@ -20,6 +20,7 @@ The rows are derived from the manifests, not listed by hand: an output appears h
 | `necb2020` | `lighting_rules.json` | `oracle:f01da13a6b89e45761d1ede481fedb1c1aeb6ea0` | `4.2.1.6`, `4.3.2.10.-A`, `4.3.2.10.-B`, `section 4.2.2.2`, … (6 total) | **differs** |
 | `necb2020` | `shw_rules.json` | `oracle:f01da13a6b89e45761d1ede481fedb1c1aeb6ea0` | `6.2.2.1`, `section 8.4.5.9` | **differs** |
 | `necb2020` | `tables/led_lighting.json` | `oracle:f01da13a6b89e45761d1ede481fedb1c1aeb6ea0` | `4.2.1.6`, `4.2.1.5` | **differs** |
+| `necb2020` | `tables/legacy_space_type_translations.json` | `oracle:f01da13a6b89e45761d1ede481fedb1c1aeb6ea0` | — | **not comparable without a mapping** |
 | `necb2020` | `tables/schedules.json` | `oracle:f01da13a6b89e45761d1ede481fedb1c1aeb6ea0` | `A-8.4.3.2.(1)-A`, `A-8.4.3.2.(1)-B`, `A-8.4.3.2.(1)-C`, `A-8.4.3.2.(1)-D`, … (11 total) | **identical** |
 | `necb2020` | `tables/space_types.json` | `oracle:f01da13a6b89e45761d1ede481fedb1c1aeb6ea0` | `A-8.4.3.2.(2)-A`, `A-8.4.3.2.(2)-B`, `4.2.1.6`, `4.2.1.5`, `4.3.2.10.-A` | **differs** |
 | `necb2020` | `tables/table_c1.json` | `oracle:f01da13a6b89e45761d1ede481fedb1c1aeb6ea0` | `C-1` | **differs** |
@@ -28,11 +29,12 @@ The rows are derived from the manifests, not listed by hand: an output appears h
 | `necb2025` | `shw_rules.json` | `oracle:f01da13a6b89e45761d1ede481fedb1c1aeb6ea0` | `6.2.2.1`, `section 8.4.6.9` | **differs** |
 | `necb2025` | `tables/exterior_lighting.json` | `mcp:necb:2020` | `4.2.3.1.-A`, `4.2.3.1.-B`, `4.2.3.1.-C`, `4.2.3.1.-D`, `4.2.3.1.-E` | **differs** |
 | `necb2025` | `tables/led_lighting.json` | `oracle:f01da13a6b89e45761d1ede481fedb1c1aeb6ea0` | `4.2.1.6`, `4.2.1.5` | **differs** |
+| `necb2025` | `tables/legacy_space_type_translations.json` | `oracle:f01da13a6b89e45761d1ede481fedb1c1aeb6ea0` | — | **not comparable without a mapping** |
 | `necb2025` | `tables/schedules.json` | `oracle:f01da13a6b89e45761d1ede481fedb1c1aeb6ea0` | `A-8.4.3.2.(1)(b)-A`, `A-8.4.3.2.(1)(b)-B`, `A-8.4.3.2.(1)(b)-C`, `A-8.4.3.2.(1)(b)-D`, … (11 total) | **identical** |
 | `necb2025` | `tables/space_types.json` | `oracle:f01da13a6b89e45761d1ede481fedb1c1aeb6ea0` | `A-8.4.3.2.(2)-A`, `A-8.4.3.2.(2)-B`, `4.2.1.6`, `4.2.1.5`, `4.3.2.10.-A` | **differs** |
 | `necb2025` | `tables/table_c1.json` | `oracle:f01da13a6b89e45761d1ede481fedb1c1aeb6ea0` | `C-1` | **differs** |
 
-Totals: **2** identical, **13** differs.
+Totals: **2** identical, **13** differs, **2** not comparable without a mapping.
 
 ## Per file
 
@@ -296,6 +298,14 @@ Totals: **2** identical, **13** differs.
 - `lighting_fraction_visible`
 
 </details>
+
+### `necb2020` — `tables/legacy_space_type_translations.json`
+
+- **Verdict:** not comparable without a mapping
+- **Recorded source:** `oracle:f01da13a6b89e45761d1ede481fedb1c1aeb6ea0`
+- **Edition tables fetched:** _none_
+
+> no own-edition source table is declared for this output
 
 ### `necb2020` — `tables/schedules.json`
 
@@ -1093,6 +1103,14 @@ Differing leaves by kind:
 - `lighting_fraction_visible`
 
 </details>
+
+### `necb2025` — `tables/legacy_space_type_translations.json`
+
+- **Verdict:** not comparable without a mapping
+- **Recorded source:** `oracle:f01da13a6b89e45761d1ede481fedb1c1aeb6ea0`
+- **Edition tables fetched:** _none_
+
+> no own-edition source table is declared for this output
 
 ### `necb2025` — `tables/schedules.json`
 
