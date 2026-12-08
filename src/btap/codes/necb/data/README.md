@@ -437,6 +437,16 @@ Each edition holds its own copy of every table it uses.
   (`led_lighting.json` drops `lighting_standard` for the same reason). Units are
   IP as in legacy (documented in the provenance block); the apply layer converts
   exactly as legacy does.
+- `legacy_space_type_translations.json` — the edition-local NECB2011-to-current
+  tag crosswalk generated from the pinned legacy upgrade map and its NECB2011
+  schedule-letter data. It is not normative code data: runtime uses it only to
+  recognize legacy tags, resolve area/geometry/schedule ambiguities, and
+  disclose lossy mappings before the normal space-type pre-flight. The exact
+  source revision and hashes are recorded in the manifest; the needed
+  NECB2011-to-NECB2020 map columns and schedule letters are retained as
+  provenance-scoped excerpts. Each edition also retains its own target catalog
+  pairs for the manifest's inherited-source check. Regenerate or check with
+  `scripts/generate_necb_legacy_space_types.py`.
 - `schedules.json` — the 240 `NECB-<letter>-<category>` schedule records (Hourly
   24-value rows per `day_types` token + Constant records), vendored from the
   merged standards_data (the schedules table is inherited from NECB2015 —

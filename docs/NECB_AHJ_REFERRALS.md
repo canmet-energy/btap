@@ -9,7 +9,7 @@ the framing sentences are this generator's.
 The register holds every question in four statuses. Two of them need
 no authority — `ruled` is settled, and `tool-gap` is a defect for us
 to close, not a question for anyone else. This document is the other
-two: **11 `referral`** entries, where the
+two: **12 `referral`** entries, where the
 Code's text does not decide the question, and
 **3 `alternative-solution`**
 entries, where it does decide and this tool does not meet it — which
@@ -324,6 +324,50 @@ An annual result whose reference reaches this branch, where a district-cooled
 block is assigned a DX reference system, is `conditional` on the authority
 accepting that reading. Systems 2, 5 and 6, which have chilled-water plants,
 take the air-cooled chiller and are not affected.
+
+### AHJ-32 — closest type for mixed or insufficiently classified thermal blocks
+
+- **Editions:** necb2020, necb2025
+- **Article:** NECB 2020 8.4.4.7.(1)-(3) and Table 8.4.4.7.-A; NECB 2025 8.4.5.7.(1)-(3) and Table 8.4.5.7.-A.
+- **Makes a run conditional:** yes, where the category affects system selection
+
+**The question.** What category governs when a thermal block contains
+multiple listed space types, and which Table -A type most closely corresponds
+to catalog identities that do not distinguish their actual use?
+
+**Established by.** The #344 review of both editions' selection text, the
+edition-specific space-type catalogs, D-45, and the NECB 2020 User's Guide
+Example 8-4. The guide's context-specific examples inform closest-type choices
+but do not establish universal classifications.
+
+**Runtime.** cited in `reference.py` and `path.py`: mixed-category blocks,
+missing catalog identities and unresolved closest-type mappings cite `AHJ-32`;
+incompatible mixed-category systems withhold the determination.
+
+**What the tool does meanwhile.** Exact catalog identities, explicit
+overrides and authored closest-type mappings determine each space's category.
+When multiple categories in one thermal block select the same reference HVAC
+system, that system is established and the category equivalence is disclosed.
+When they select incompatible systems, the tool records a deterministic
+diagnostic candidate but does not claim it as the reference target; it withholds
+the determination until the governing category is established. A
+space the submitter declares ancillary under Table -A Note (2)
+(`building['ancillary_spaces']`, CLI `--ancillary-spaces FILE`) takes its
+host's category once the model shows it shares a thermal zone or a matched
+interior surface with the host's space type (Note (1) vicinity) and has less
+floor area than that region; such a block is resolved by D-121 and does not
+cite this entry. A declaration the model contradicts is refused at
+preflight (exit 3). It never uses floor-area majority or ordering as a
+category rule. An unresolved individual catalog type still uses
+General Area only as a disclosed provisional target. The tool does not prompt,
+remove spaces, or transfer floor area.
+
+**To close it.** Establish the governing target for a mixed block whose
+spaces are comparable rather than ancillary, where Table -A Notes (1) and (2)
+do not resolve incompatible systems, and the applicable classifications for
+ambiguous arena/support types. Whether a declared space is "small" and
+"serves" its host rests on the submitter's declaration, because the Code
+gives no threshold; an authority may still question a declaration.
 
 ---
 

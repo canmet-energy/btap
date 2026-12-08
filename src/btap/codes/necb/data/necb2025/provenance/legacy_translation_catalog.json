@@ -1,0 +1,1241 @@
+{
+  "provenance": {
+    "edition": "2025",
+    "source_path": "tables/space_types.json",
+    "source_sha256": "3b3bba2aa078a1308f024fd32ebb6239c3d2ca5a67016454b426c5fa0efd2965",
+    "table": [
+      {
+        "building_type": "Automotive facility",
+        "space_type": "WholeBuilding"
+      },
+      {
+        "building_type": "Convention centre",
+        "space_type": "WholeBuilding"
+      },
+      {
+        "building_type": "Courthouse",
+        "space_type": "WholeBuilding"
+      },
+      {
+        "building_type": "Dining - bar lounge/leisure",
+        "space_type": "WholeBuilding"
+      },
+      {
+        "building_type": "Dining - cafeteria/fast food",
+        "space_type": "WholeBuilding"
+      },
+      {
+        "building_type": "Dining - family",
+        "space_type": "WholeBuilding"
+      },
+      {
+        "building_type": "Dormitory",
+        "space_type": "WholeBuilding"
+      },
+      {
+        "building_type": "Exercise centre",
+        "space_type": "WholeBuilding"
+      },
+      {
+        "building_type": "Fire station",
+        "space_type": "WholeBuilding"
+      },
+      {
+        "building_type": "Gymnasium",
+        "space_type": "WholeBuilding"
+      },
+      {
+        "building_type": "Health care clinic",
+        "space_type": "WholeBuilding"
+      },
+      {
+        "building_type": "Hospital",
+        "space_type": "WholeBuilding"
+      },
+      {
+        "building_type": "Hotel/Motel",
+        "space_type": "WholeBuilding"
+      },
+      {
+        "building_type": "Library",
+        "space_type": "WholeBuilding"
+      },
+      {
+        "building_type": "Long-term care - dwelling units",
+        "space_type": "WholeBuilding"
+      },
+      {
+        "building_type": "Long-term care - other",
+        "space_type": "WholeBuilding"
+      },
+      {
+        "building_type": "Manufacturing facility",
+        "space_type": "WholeBuilding"
+      },
+      {
+        "building_type": "Motion picture theatre",
+        "space_type": "WholeBuilding"
+      },
+      {
+        "building_type": "Multi-unit residential building",
+        "space_type": "WholeBuilding"
+      },
+      {
+        "building_type": "Museum",
+        "space_type": "WholeBuilding"
+      },
+      {
+        "building_type": "Office",
+        "space_type": "WholeBuilding"
+      },
+      {
+        "building_type": "Penitentiary",
+        "space_type": "WholeBuilding"
+      },
+      {
+        "building_type": "Performing arts theatre",
+        "space_type": "WholeBuilding"
+      },
+      {
+        "building_type": "Police station",
+        "space_type": "WholeBuilding"
+      },
+      {
+        "building_type": "Post office",
+        "space_type": "WholeBuilding"
+      },
+      {
+        "building_type": "Religious building",
+        "space_type": "WholeBuilding"
+      },
+      {
+        "building_type": "Retail area",
+        "space_type": "WholeBuilding"
+      },
+      {
+        "building_type": "School/university",
+        "space_type": "WholeBuilding"
+      },
+      {
+        "building_type": "Space Function",
+        "space_type": "- undefined -"
+      },
+      {
+        "building_type": "Space Function",
+        "space_type": "Atrium (6 =< height <= 12m)-sch-A"
+      },
+      {
+        "building_type": "Space Function",
+        "space_type": "Atrium (6 =< height <= 12m)-sch-B"
+      },
+      {
+        "building_type": "Space Function",
+        "space_type": "Atrium (6 =< height <= 12m)-sch-C"
+      },
+      {
+        "building_type": "Space Function",
+        "space_type": "Atrium (6 =< height <= 12m)-sch-D"
+      },
+      {
+        "building_type": "Space Function",
+        "space_type": "Atrium (6 =< height <= 12m)-sch-E"
+      },
+      {
+        "building_type": "Space Function",
+        "space_type": "Atrium (6 =< height <= 12m)-sch-F"
+      },
+      {
+        "building_type": "Space Function",
+        "space_type": "Atrium (6 =< height <= 12m)-sch-G"
+      },
+      {
+        "building_type": "Space Function",
+        "space_type": "Atrium (6 =< height <= 12m)-sch-H"
+      },
+      {
+        "building_type": "Space Function",
+        "space_type": "Atrium (6 =< height <= 12m)-sch-I"
+      },
+      {
+        "building_type": "Space Function",
+        "space_type": "Atrium (6 =< height <= 12m)-sch-J"
+      },
+      {
+        "building_type": "Space Function",
+        "space_type": "Atrium (6 =< height <= 12m)-sch-K"
+      },
+      {
+        "building_type": "Space Function",
+        "space_type": "Atrium (height < 6m)-sch-A"
+      },
+      {
+        "building_type": "Space Function",
+        "space_type": "Atrium (height < 6m)-sch-B"
+      },
+      {
+        "building_type": "Space Function",
+        "space_type": "Atrium (height < 6m)-sch-C"
+      },
+      {
+        "building_type": "Space Function",
+        "space_type": "Atrium (height < 6m)-sch-D"
+      },
+      {
+        "building_type": "Space Function",
+        "space_type": "Atrium (height < 6m)-sch-E"
+      },
+      {
+        "building_type": "Space Function",
+        "space_type": "Atrium (height < 6m)-sch-F"
+      },
+      {
+        "building_type": "Space Function",
+        "space_type": "Atrium (height < 6m)-sch-G"
+      },
+      {
+        "building_type": "Space Function",
+        "space_type": "Atrium (height < 6m)-sch-H"
+      },
+      {
+        "building_type": "Space Function",
+        "space_type": "Atrium (height < 6m)-sch-I"
+      },
+      {
+        "building_type": "Space Function",
+        "space_type": "Atrium (height < 6m)-sch-J"
+      },
+      {
+        "building_type": "Space Function",
+        "space_type": "Atrium (height < 6m)-sch-K"
+      },
+      {
+        "building_type": "Space Function",
+        "space_type": "Atrium (height > 12m)-sch-A"
+      },
+      {
+        "building_type": "Space Function",
+        "space_type": "Atrium (height > 12m)-sch-B"
+      },
+      {
+        "building_type": "Space Function",
+        "space_type": "Atrium (height > 12m)-sch-C"
+      },
+      {
+        "building_type": "Space Function",
+        "space_type": "Atrium (height > 12m)-sch-D"
+      },
+      {
+        "building_type": "Space Function",
+        "space_type": "Atrium (height > 12m)-sch-E"
+      },
+      {
+        "building_type": "Space Function",
+        "space_type": "Atrium (height > 12m)-sch-F"
+      },
+      {
+        "building_type": "Space Function",
+        "space_type": "Atrium (height > 12m)-sch-G"
+      },
+      {
+        "building_type": "Space Function",
+        "space_type": "Atrium (height > 12m)-sch-H"
+      },
+      {
+        "building_type": "Space Function",
+        "space_type": "Atrium (height > 12m)-sch-I"
+      },
+      {
+        "building_type": "Space Function",
+        "space_type": "Atrium (height > 12m)-sch-J"
+      },
+      {
+        "building_type": "Space Function",
+        "space_type": "Atrium (height > 12m)-sch-K"
+      },
+      {
+        "building_type": "Space Function",
+        "space_type": "Audience seating area permanent - auditorium"
+      },
+      {
+        "building_type": "Space Function",
+        "space_type": "Audience seating area permanent - convention centre"
+      },
+      {
+        "building_type": "Space Function",
+        "space_type": "Audience seating area permanent - gymnasium"
+      },
+      {
+        "building_type": "Space Function",
+        "space_type": "Audience seating area permanent - motion picture theatre"
+      },
+      {
+        "building_type": "Space Function",
+        "space_type": "Audience seating area permanent - other-sch-A"
+      },
+      {
+        "building_type": "Space Function",
+        "space_type": "Audience seating area permanent - other-sch-B"
+      },
+      {
+        "building_type": "Space Function",
+        "space_type": "Audience seating area permanent - other-sch-C"
+      },
+      {
+        "building_type": "Space Function",
+        "space_type": "Audience seating area permanent - other-sch-D"
+      },
+      {
+        "building_type": "Space Function",
+        "space_type": "Audience seating area permanent - other-sch-E"
+      },
+      {
+        "building_type": "Space Function",
+        "space_type": "Audience seating area permanent - other-sch-F"
+      },
+      {
+        "building_type": "Space Function",
+        "space_type": "Audience seating area permanent - other-sch-G"
+      },
+      {
+        "building_type": "Space Function",
+        "space_type": "Audience seating area permanent - other-sch-H"
+      },
+      {
+        "building_type": "Space Function",
+        "space_type": "Audience seating area permanent - other-sch-I"
+      },
+      {
+        "building_type": "Space Function",
+        "space_type": "Audience seating area permanent - other-sch-J"
+      },
+      {
+        "building_type": "Space Function",
+        "space_type": "Audience seating area permanent - other-sch-K"
+      },
+      {
+        "building_type": "Space Function",
+        "space_type": "Audience seating area permanent - penitentiary"
+      },
+      {
+        "building_type": "Space Function",
+        "space_type": "Audience seating area permanent - performing arts theatre"
+      },
+      {
+        "building_type": "Space Function",
+        "space_type": "Audience seating area permanent - religious building"
+      },
+      {
+        "building_type": "Space Function",
+        "space_type": "Audience seating area permanent - sports arena"
+      },
+      {
+        "building_type": "Space Function",
+        "space_type": "Banking activity area and offices"
+      },
+      {
+        "building_type": "Space Function",
+        "space_type": "Classroom/Lecture hall/Training room - Penitentary"
+      },
+      {
+        "building_type": "Space Function",
+        "space_type": "Classroom/Lecture hall/Training room other"
+      },
+      {
+        "building_type": "Space Function",
+        "space_type": "Computer/Server room-sch-A"
+      },
+      {
+        "building_type": "Space Function",
+        "space_type": "Computer/Server room-sch-B"
+      },
+      {
+        "building_type": "Space Function",
+        "space_type": "Computer/Server room-sch-C"
+      },
+      {
+        "building_type": "Space Function",
+        "space_type": "Computer/Server room-sch-D"
+      },
+      {
+        "building_type": "Space Function",
+        "space_type": "Computer/Server room-sch-E"
+      },
+      {
+        "building_type": "Space Function",
+        "space_type": "Computer/Server room-sch-F"
+      },
+      {
+        "building_type": "Space Function",
+        "space_type": "Computer/Server room-sch-G"
+      },
+      {
+        "building_type": "Space Function",
+        "space_type": "Computer/Server room-sch-H"
+      },
+      {
+        "building_type": "Space Function",
+        "space_type": "Computer/Server room-sch-I"
+      },
+      {
+        "building_type": "Space Function",
+        "space_type": "Computer/Server room-sch-J"
+      },
+      {
+        "building_type": "Space Function",
+        "space_type": "Computer/Server room-sch-K"
+      },
+      {
+        "building_type": "Space Function",
+        "space_type": "Conference/Meeting/Multi-purpose room"
+      },
+      {
+        "building_type": "Space Function",
+        "space_type": "Confinement cell"
+      },
+      {
+        "building_type": "Space Function",
+        "space_type": "Convention centre exhibit space"
+      },
+      {
+        "building_type": "Space Function",
+        "space_type": "Copy/Print room"
+      },
+      {
+        "building_type": "Space Function",
+        "space_type": "Corridor/Transition area - hospital-sch-A"
+      },
+      {
+        "building_type": "Space Function",
+        "space_type": "Corridor/Transition area - hospital-sch-B"
+      },
+      {
+        "building_type": "Space Function",
+        "space_type": "Corridor/Transition area - hospital-sch-C"
+      },
+      {
+        "building_type": "Space Function",
+        "space_type": "Corridor/Transition area - hospital-sch-D"
+      },
+      {
+        "building_type": "Space Function",
+        "space_type": "Corridor/Transition area - hospital-sch-E"
+      },
+      {
+        "building_type": "Space Function",
+        "space_type": "Corridor/Transition area - hospital-sch-F"
+      },
+      {
+        "building_type": "Space Function",
+        "space_type": "Corridor/Transition area - hospital-sch-G"
+      },
+      {
+        "building_type": "Space Function",
+        "space_type": "Corridor/Transition area - hospital-sch-H"
+      },
+      {
+        "building_type": "Space Function",
+        "space_type": "Corridor/Transition area - hospital-sch-I"
+      },
+      {
+        "building_type": "Space Function",
+        "space_type": "Corridor/Transition area - hospital-sch-J"
+      },
+      {
+        "building_type": "Space Function",
+        "space_type": "Corridor/Transition area - hospital-sch-K"
+      },
+      {
+        "building_type": "Space Function",
+        "space_type": "Corridor/Transition area - manufacturing facility-sch-A"
+      },
+      {
+        "building_type": "Space Function",
+        "space_type": "Corridor/Transition area - manufacturing facility-sch-B"
+      },
+      {
+        "building_type": "Space Function",
+        "space_type": "Corridor/Transition area - manufacturing facility-sch-C"
+      },
+      {
+        "building_type": "Space Function",
+        "space_type": "Corridor/Transition area - manufacturing facility-sch-D"
+      },
+      {
+        "building_type": "Space Function",
+        "space_type": "Corridor/Transition area - manufacturing facility-sch-E"
+      },
+      {
+        "building_type": "Space Function",
+        "space_type": "Corridor/Transition area - manufacturing facility-sch-F"
+      },
+      {
+        "building_type": "Space Function",
+        "space_type": "Corridor/Transition area - manufacturing facility-sch-G"
+      },
+      {
+        "building_type": "Space Function",
+        "space_type": "Corridor/Transition area - manufacturing facility-sch-H"
+      },
+      {
+        "building_type": "Space Function",
+        "space_type": "Corridor/Transition area - manufacturing facility-sch-I"
+      },
+      {
+        "building_type": "Space Function",
+        "space_type": "Corridor/Transition area - manufacturing facility-sch-J"
+      },
+      {
+        "building_type": "Space Function",
+        "space_type": "Corridor/Transition area - manufacturing facility-sch-K"
+      },
+      {
+        "building_type": "Space Function",
+        "space_type": "Corridor/Transition area - space designed to ANSI/IES RP-28 (and used primarily by residents)-sch-A"
+      },
+      {
+        "building_type": "Space Function",
+        "space_type": "Corridor/Transition area - space designed to ANSI/IES RP-28 (and used primarily by residents)-sch-B"
+      },
+      {
+        "building_type": "Space Function",
+        "space_type": "Corridor/Transition area - space designed to ANSI/IES RP-28 (and used primarily by residents)-sch-C"
+      },
+      {
+        "building_type": "Space Function",
+        "space_type": "Corridor/Transition area - space designed to ANSI/IES RP-28 (and used primarily by residents)-sch-D"
+      },
+      {
+        "building_type": "Space Function",
+        "space_type": "Corridor/Transition area - space designed to ANSI/IES RP-28 (and used primarily by residents)-sch-E"
+      },
+      {
+        "building_type": "Space Function",
+        "space_type": "Corridor/Transition area - space designed to ANSI/IES RP-28 (and used primarily by residents)-sch-F"
+      },
+      {
+        "building_type": "Space Function",
+        "space_type": "Corridor/Transition area - space designed to ANSI/IES RP-28 (and used primarily by residents)-sch-G"
+      },
+      {
+        "building_type": "Space Function",
+        "space_type": "Corridor/Transition area - space designed to ANSI/IES RP-28 (and used primarily by residents)-sch-H"
+      },
+      {
+        "building_type": "Space Function",
+        "space_type": "Corridor/Transition area - space designed to ANSI/IES RP-28 (and used primarily by residents)-sch-I"
+      },
+      {
+        "building_type": "Space Function",
+        "space_type": "Corridor/Transition area - space designed to ANSI/IES RP-28 (and used primarily by residents)-sch-J"
+      },
+      {
+        "building_type": "Space Function",
+        "space_type": "Corridor/Transition area - space designed to ANSI/IES RP-28 (and used primarily by residents)-sch-K"
+      },
+      {
+        "building_type": "Space Function",
+        "space_type": "Corridor/Transition area other-sch-A"
+      },
+      {
+        "building_type": "Space Function",
+        "space_type": "Corridor/Transition area other-sch-B"
+      },
+      {
+        "building_type": "Space Function",
+        "space_type": "Corridor/Transition area other-sch-C"
+      },
+      {
+        "building_type": "Space Function",
+        "space_type": "Corridor/Transition area other-sch-D"
+      },
+      {
+        "building_type": "Space Function",
+        "space_type": "Corridor/Transition area other-sch-E"
+      },
+      {
+        "building_type": "Space Function",
+        "space_type": "Corridor/Transition area other-sch-F"
+      },
+      {
+        "building_type": "Space Function",
+        "space_type": "Corridor/Transition area other-sch-G"
+      },
+      {
+        "building_type": "Space Function",
+        "space_type": "Corridor/Transition area other-sch-H"
+      },
+      {
+        "building_type": "Space Function",
+        "space_type": "Corridor/Transition area other-sch-I"
+      },
+      {
+        "building_type": "Space Function",
+        "space_type": "Corridor/Transition area other-sch-J"
+      },
+      {
+        "building_type": "Space Function",
+        "space_type": "Corridor/Transition area other-sch-K"
+      },
+      {
+        "building_type": "Space Function",
+        "space_type": "Courtroom"
+      },
+      {
+        "building_type": "Space Function",
+        "space_type": "Dining area - bar lounge/leisure dining"
+      },
+      {
+        "building_type": "Space Function",
+        "space_type": "Dining area - cafeteria/fast food dining"
+      },
+      {
+        "building_type": "Space Function",
+        "space_type": "Dining area - family dining"
+      },
+      {
+        "building_type": "Space Function",
+        "space_type": "Dining area - other"
+      },
+      {
+        "building_type": "Space Function",
+        "space_type": "Dining area - penitentiary"
+      },
+      {
+        "building_type": "Space Function",
+        "space_type": "Dining area - space designed to ANSI/IES RP-28 (used primarily by residents)"
+      },
+      {
+        "building_type": "Space Function",
+        "space_type": "Dormitory living quarters"
+      },
+      {
+        "building_type": "Space Function",
+        "space_type": "Dressing/Fitting room - performing arts theatre"
+      },
+      {
+        "building_type": "Space Function",
+        "space_type": "Dwelling units general"
+      },
+      {
+        "building_type": "Space Function",
+        "space_type": "Dwelling units long-term"
+      },
+      {
+        "building_type": "Space Function",
+        "space_type": "Electrical/Mechanical room-sch-A"
+      },
+      {
+        "building_type": "Space Function",
+        "space_type": "Electrical/Mechanical room-sch-B"
+      },
+      {
+        "building_type": "Space Function",
+        "space_type": "Electrical/Mechanical room-sch-C"
+      },
+      {
+        "building_type": "Space Function",
+        "space_type": "Electrical/Mechanical room-sch-D"
+      },
+      {
+        "building_type": "Space Function",
+        "space_type": "Electrical/Mechanical room-sch-E"
+      },
+      {
+        "building_type": "Space Function",
+        "space_type": "Electrical/Mechanical room-sch-F"
+      },
+      {
+        "building_type": "Space Function",
+        "space_type": "Electrical/Mechanical room-sch-G"
+      },
+      {
+        "building_type": "Space Function",
+        "space_type": "Electrical/Mechanical room-sch-H"
+      },
+      {
+        "building_type": "Space Function",
+        "space_type": "Electrical/Mechanical room-sch-I"
+      },
+      {
+        "building_type": "Space Function",
+        "space_type": "Electrical/Mechanical room-sch-J"
+      },
+      {
+        "building_type": "Space Function",
+        "space_type": "Electrical/Mechanical room-sch-K"
+      },
+      {
+        "building_type": "Space Function",
+        "space_type": "Emergency vehicle garage"
+      },
+      {
+        "building_type": "Space Function",
+        "space_type": "Fire station sleeping quarters"
+      },
+      {
+        "building_type": "Space Function",
+        "space_type": "Food preparation area"
+      },
+      {
+        "building_type": "Space Function",
+        "space_type": "Guest room"
+      },
+      {
+        "building_type": "Space Function",
+        "space_type": "Gymnasium/Fitness centre exercise area"
+      },
+      {
+        "building_type": "Space Function",
+        "space_type": "Gymnasium/Fitness centre playing area"
+      },
+      {
+        "building_type": "Space Function",
+        "space_type": "Health care facility exam/treatment room"
+      },
+      {
+        "building_type": "Space Function",
+        "space_type": "Health care facility imaging room"
+      },
+      {
+        "building_type": "Space Function",
+        "space_type": "Health care facility medical supply room"
+      },
+      {
+        "building_type": "Space Function",
+        "space_type": "Health care facility nursery"
+      },
+      {
+        "building_type": "Space Function",
+        "space_type": "Health care facility nurses station"
+      },
+      {
+        "building_type": "Space Function",
+        "space_type": "Health care facility operating room"
+      },
+      {
+        "building_type": "Space Function",
+        "space_type": "Health care facility patient room"
+      },
+      {
+        "building_type": "Space Function",
+        "space_type": "Health care facility physical therapy room"
+      },
+      {
+        "building_type": "Space Function",
+        "space_type": "Health care facility recovery room"
+      },
+      {
+        "building_type": "Space Function",
+        "space_type": "Laboratory - classrooms"
+      },
+      {
+        "building_type": "Space Function",
+        "space_type": "Laboratory - other"
+      },
+      {
+        "building_type": "Space Function",
+        "space_type": "Laundry/Washing area"
+      },
+      {
+        "building_type": "Space Function",
+        "space_type": "Library reading area"
+      },
+      {
+        "building_type": "Space Function",
+        "space_type": "Library stacks"
+      },
+      {
+        "building_type": "Space Function",
+        "space_type": "Loading dock interior"
+      },
+      {
+        "building_type": "Space Function",
+        "space_type": "Lobby - elevator"
+      },
+      {
+        "building_type": "Space Function",
+        "space_type": "Lobby - hotel"
+      },
+      {
+        "building_type": "Space Function",
+        "space_type": "Lobby - motion picture theatre"
+      },
+      {
+        "building_type": "Space Function",
+        "space_type": "Lobby - other"
+      },
+      {
+        "building_type": "Space Function",
+        "space_type": "Lobby - performing arts theatre"
+      },
+      {
+        "building_type": "Space Function",
+        "space_type": "Lobby - space designed to ANSI/IES RP-28 (used primarily by residents)"
+      },
+      {
+        "building_type": "Space Function",
+        "space_type": "Locker room-sch-A"
+      },
+      {
+        "building_type": "Space Function",
+        "space_type": "Locker room-sch-B"
+      },
+      {
+        "building_type": "Space Function",
+        "space_type": "Locker room-sch-C"
+      },
+      {
+        "building_type": "Space Function",
+        "space_type": "Locker room-sch-D"
+      },
+      {
+        "building_type": "Space Function",
+        "space_type": "Locker room-sch-E"
+      },
+      {
+        "building_type": "Space Function",
+        "space_type": "Locker room-sch-F"
+      },
+      {
+        "building_type": "Space Function",
+        "space_type": "Locker room-sch-G"
+      },
+      {
+        "building_type": "Space Function",
+        "space_type": "Locker room-sch-H"
+      },
+      {
+        "building_type": "Space Function",
+        "space_type": "Locker room-sch-I"
+      },
+      {
+        "building_type": "Space Function",
+        "space_type": "Locker room-sch-J"
+      },
+      {
+        "building_type": "Space Function",
+        "space_type": "Locker room-sch-K"
+      },
+      {
+        "building_type": "Space Function",
+        "space_type": "Lounge/Break room - health care facility"
+      },
+      {
+        "building_type": "Space Function",
+        "space_type": "Lounge/Break room - other"
+      },
+      {
+        "building_type": "Space Function",
+        "space_type": "Manufacturing facility detailed manufacturing area"
+      },
+      {
+        "building_type": "Space Function",
+        "space_type": "Manufacturing facility equipment room"
+      },
+      {
+        "building_type": "Space Function",
+        "space_type": "Manufacturing facility extra high bay area (> 15 m floor-to-ceiling height)"
+      },
+      {
+        "building_type": "Space Function",
+        "space_type": "Manufacturing facility high bay area (7.5 to 15 m floor-to-ceiling height)"
+      },
+      {
+        "building_type": "Space Function",
+        "space_type": "Manufacturing facility low bay area (< 7.5 m floor-to-ceiling height)"
+      },
+      {
+        "building_type": "Space Function",
+        "space_type": "Museum general exhibition area"
+      },
+      {
+        "building_type": "Space Function",
+        "space_type": "Museum restoration room"
+      },
+      {
+        "building_type": "Space Function",
+        "space_type": "Office enclosed <= 25 m2"
+      },
+      {
+        "building_type": "Space Function",
+        "space_type": "Office enclosed > 25 m2"
+      },
+      {
+        "building_type": "Space Function",
+        "space_type": "Office open plan"
+      },
+      {
+        "building_type": "Space Function",
+        "space_type": "Pharmacy area"
+      },
+      {
+        "building_type": "Space Function",
+        "space_type": "Post office sorting area"
+      },
+      {
+        "building_type": "Space Function",
+        "space_type": "Religious building fellowship hall"
+      },
+      {
+        "building_type": "Space Function",
+        "space_type": "Religious building worship/pulpit/choir area"
+      },
+      {
+        "building_type": "Space Function",
+        "space_type": "Retail facility dressing/fitting room"
+      },
+      {
+        "building_type": "Space Function",
+        "space_type": "Retail facility mall concourse"
+      },
+      {
+        "building_type": "Space Function",
+        "space_type": "Sales area"
+      },
+      {
+        "building_type": "Space Function",
+        "space_type": "Seating area general-sch-A"
+      },
+      {
+        "building_type": "Space Function",
+        "space_type": "Seating area general-sch-B"
+      },
+      {
+        "building_type": "Space Function",
+        "space_type": "Seating area general-sch-C"
+      },
+      {
+        "building_type": "Space Function",
+        "space_type": "Seating area general-sch-D"
+      },
+      {
+        "building_type": "Space Function",
+        "space_type": "Seating area general-sch-E"
+      },
+      {
+        "building_type": "Space Function",
+        "space_type": "Seating area general-sch-F"
+      },
+      {
+        "building_type": "Space Function",
+        "space_type": "Seating area general-sch-G"
+      },
+      {
+        "building_type": "Space Function",
+        "space_type": "Seating area general-sch-H"
+      },
+      {
+        "building_type": "Space Function",
+        "space_type": "Seating area general-sch-I"
+      },
+      {
+        "building_type": "Space Function",
+        "space_type": "Seating area general-sch-J"
+      },
+      {
+        "building_type": "Space Function",
+        "space_type": "Seating area general-sch-K"
+      },
+      {
+        "building_type": "Space Function",
+        "space_type": "Space designed to ANSI/IES RP-28 chapel (used primarily by residents)"
+      },
+      {
+        "building_type": "Space Function",
+        "space_type": "Space designed to ANSI/IES RP-28 recreation room (used primarily by residents)"
+      },
+      {
+        "building_type": "Space Function",
+        "space_type": "Sports arena playing area class I facility(4)"
+      },
+      {
+        "building_type": "Space Function",
+        "space_type": "Sports arena playing area class II facility(4)"
+      },
+      {
+        "building_type": "Space Function",
+        "space_type": "Sports arena playing area class III facility(4)"
+      },
+      {
+        "building_type": "Space Function",
+        "space_type": "Sports arena playing area class IV facility(4)"
+      },
+      {
+        "building_type": "Space Function",
+        "space_type": "Stairway/Stairwell-sch-A"
+      },
+      {
+        "building_type": "Space Function",
+        "space_type": "Stairway/Stairwell-sch-B"
+      },
+      {
+        "building_type": "Space Function",
+        "space_type": "Stairway/Stairwell-sch-C"
+      },
+      {
+        "building_type": "Space Function",
+        "space_type": "Stairway/Stairwell-sch-D"
+      },
+      {
+        "building_type": "Space Function",
+        "space_type": "Stairway/Stairwell-sch-E"
+      },
+      {
+        "building_type": "Space Function",
+        "space_type": "Stairway/Stairwell-sch-F"
+      },
+      {
+        "building_type": "Space Function",
+        "space_type": "Stairway/Stairwell-sch-G"
+      },
+      {
+        "building_type": "Space Function",
+        "space_type": "Stairway/Stairwell-sch-H"
+      },
+      {
+        "building_type": "Space Function",
+        "space_type": "Stairway/Stairwell-sch-I"
+      },
+      {
+        "building_type": "Space Function",
+        "space_type": "Stairway/Stairwell-sch-J"
+      },
+      {
+        "building_type": "Space Function",
+        "space_type": "Stairway/Stairwell-sch-K"
+      },
+      {
+        "building_type": "Space Function",
+        "space_type": "Storage garage interior"
+      },
+      {
+        "building_type": "Space Function",
+        "space_type": "Storage room < 5 m2-sch-A"
+      },
+      {
+        "building_type": "Space Function",
+        "space_type": "Storage room < 5 m2-sch-B"
+      },
+      {
+        "building_type": "Space Function",
+        "space_type": "Storage room < 5 m2-sch-C"
+      },
+      {
+        "building_type": "Space Function",
+        "space_type": "Storage room < 5 m2-sch-D"
+      },
+      {
+        "building_type": "Space Function",
+        "space_type": "Storage room < 5 m2-sch-E"
+      },
+      {
+        "building_type": "Space Function",
+        "space_type": "Storage room < 5 m2-sch-F"
+      },
+      {
+        "building_type": "Space Function",
+        "space_type": "Storage room < 5 m2-sch-G"
+      },
+      {
+        "building_type": "Space Function",
+        "space_type": "Storage room < 5 m2-sch-H"
+      },
+      {
+        "building_type": "Space Function",
+        "space_type": "Storage room < 5 m2-sch-I"
+      },
+      {
+        "building_type": "Space Function",
+        "space_type": "Storage room < 5 m2-sch-J"
+      },
+      {
+        "building_type": "Space Function",
+        "space_type": "Storage room < 5 m2-sch-K"
+      },
+      {
+        "building_type": "Space Function",
+        "space_type": "Storage room >= 5 m2-sch-A"
+      },
+      {
+        "building_type": "Space Function",
+        "space_type": "Storage room >= 5 m2-sch-B"
+      },
+      {
+        "building_type": "Space Function",
+        "space_type": "Storage room >= 5 m2-sch-C"
+      },
+      {
+        "building_type": "Space Function",
+        "space_type": "Storage room >= 5 m2-sch-D"
+      },
+      {
+        "building_type": "Space Function",
+        "space_type": "Storage room >= 5 m2-sch-E"
+      },
+      {
+        "building_type": "Space Function",
+        "space_type": "Storage room >= 5 m2-sch-F"
+      },
+      {
+        "building_type": "Space Function",
+        "space_type": "Storage room >= 5 m2-sch-G"
+      },
+      {
+        "building_type": "Space Function",
+        "space_type": "Storage room >= 5 m2-sch-H"
+      },
+      {
+        "building_type": "Space Function",
+        "space_type": "Storage room >= 5 m2-sch-I"
+      },
+      {
+        "building_type": "Space Function",
+        "space_type": "Storage room >= 5 m2-sch-J"
+      },
+      {
+        "building_type": "Space Function",
+        "space_type": "Storage room >= 5 m2-sch-K"
+      },
+      {
+        "building_type": "Space Function",
+        "space_type": "Transportation facility airport concourse"
+      },
+      {
+        "building_type": "Space Function",
+        "space_type": "Transportation facility baggage/carousel area"
+      },
+      {
+        "building_type": "Space Function",
+        "space_type": "Transportation facility terminal ticket counter"
+      },
+      {
+        "building_type": "Space Function",
+        "space_type": "Vehicle maintenance area"
+      },
+      {
+        "building_type": "Space Function",
+        "space_type": "Warehouse storage area medium to bulky palletized items"
+      },
+      {
+        "building_type": "Space Function",
+        "space_type": "Warehouse storage area small hand-carried items(4)"
+      },
+      {
+        "building_type": "Space Function",
+        "space_type": "Washroom - other-sch-A"
+      },
+      {
+        "building_type": "Space Function",
+        "space_type": "Washroom - other-sch-B"
+      },
+      {
+        "building_type": "Space Function",
+        "space_type": "Washroom - other-sch-C"
+      },
+      {
+        "building_type": "Space Function",
+        "space_type": "Washroom - other-sch-D"
+      },
+      {
+        "building_type": "Space Function",
+        "space_type": "Washroom - other-sch-E"
+      },
+      {
+        "building_type": "Space Function",
+        "space_type": "Washroom - other-sch-F"
+      },
+      {
+        "building_type": "Space Function",
+        "space_type": "Washroom - other-sch-G"
+      },
+      {
+        "building_type": "Space Function",
+        "space_type": "Washroom - other-sch-H"
+      },
+      {
+        "building_type": "Space Function",
+        "space_type": "Washroom - other-sch-I"
+      },
+      {
+        "building_type": "Space Function",
+        "space_type": "Washroom - other-sch-J"
+      },
+      {
+        "building_type": "Space Function",
+        "space_type": "Washroom - space designed to ANSI/IES RP-28 (used primarily by residents)-sch-A"
+      },
+      {
+        "building_type": "Space Function",
+        "space_type": "Washroom - space designed to ANSI/IES RP-28 (used primarily by residents)-sch-B"
+      },
+      {
+        "building_type": "Space Function",
+        "space_type": "Washroom - space designed to ANSI/IES RP-28 (used primarily by residents)-sch-C"
+      },
+      {
+        "building_type": "Space Function",
+        "space_type": "Washroom - space designed to ANSI/IES RP-28 (used primarily by residents)-sch-D"
+      },
+      {
+        "building_type": "Space Function",
+        "space_type": "Washroom - space designed to ANSI/IES RP-28 (used primarily by residents)-sch-E"
+      },
+      {
+        "building_type": "Space Function",
+        "space_type": "Washroom - space designed to ANSI/IES RP-28 (used primarily by residents)-sch-F"
+      },
+      {
+        "building_type": "Space Function",
+        "space_type": "Washroom - space designed to ANSI/IES RP-28 (used primarily by residents)-sch-G"
+      },
+      {
+        "building_type": "Space Function",
+        "space_type": "Washroom - space designed to ANSI/IES RP-28 (used primarily by residents)-sch-H"
+      },
+      {
+        "building_type": "Space Function",
+        "space_type": "Washroom - space designed to ANSI/IES RP-28 (used primarily by residents)-sch-I"
+      },
+      {
+        "building_type": "Space Function",
+        "space_type": "Washroom - space designed to ANSI/IES RP-28 (used primarily by residents)-sch-J"
+      },
+      {
+        "building_type": "Space Function",
+        "space_type": "Washroom - space designed to ANSI/IES RP-28 (used primarily by residents)-sch-K"
+      },
+      {
+        "building_type": "Space Function",
+        "space_type": "Washroom other-sch-K"
+      },
+      {
+        "building_type": "Space Function",
+        "space_type": "Workshop"
+      },
+      {
+        "building_type": "Sports arena",
+        "space_type": "WholeBuilding"
+      },
+      {
+        "building_type": "Storage garage",
+        "space_type": "WholeBuilding"
+      },
+      {
+        "building_type": "Town hall",
+        "space_type": "WholeBuilding"
+      },
+      {
+        "building_type": "Transportation facility",
+        "space_type": "WholeBuilding"
+      },
+      {
+        "building_type": "Warehouse",
+        "space_type": "WholeBuilding"
+      },
+      {
+        "building_type": "Workshop",
+        "space_type": "WholeBuilding"
+      }
+    ]
+  }
+}

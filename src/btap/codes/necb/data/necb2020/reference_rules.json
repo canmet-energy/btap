@@ -23,6 +23,147 @@
     "article": "8.4.4.7.(1)",
     "default_category": "General Area",
     "default_category_article": "8.4.4.7.(3): 'If the building or space type ... is not listed in Table 8.4.4.7.-A, the type that most closely corresponds to that thermal block shall be used'",
+    "catalog_category_aliases": {
+      "Residential/Accomodation Area": "Residential/Accommodation Area",
+      "Supermarket/Food Services Area": "Supermarket/Food Service Area"
+    },
+    "zone_type_aliases": {
+      "office": {"building_type": "Space Function", "space_type": "Office enclosed <= 25 m2"},
+      "Office": {"building_type": "Space Function", "space_type": "Office enclosed <= 25 m2"},
+      "Office - enclosed": {"building_type": "Space Function", "space_type": "Office enclosed <= 25 m2"},
+      "Office - open plan": {"building_type": "Space Function", "space_type": "Office open plan"},
+      "Hotel/Motel": {"building_type": "Hotel/Motel", "space_type": "WholeBuilding"},
+      "Hotel/Motel - rooms": {"building_type": "Hotel/Motel", "space_type": "WholeBuilding"},
+      "Multi-unit residential": {"building_type": "Space Function", "space_type": "Dwelling units general"},
+      "Dwelling unit": {"building_type": "Space Function", "space_type": "Dwelling units general"},
+      "Dwelling units general": {"building_type": "Space Function", "space_type": "Dwelling units general"},
+      "Data centre": {"building_type": "Space Function", "space_type": "Computer/Server room-sch-A"},
+      "Data center": {"building_type": "Space Function", "space_type": "Computer/Server room-sch-A"},
+      "Computer/Server room": {"building_type": "Space Function", "space_type": "Computer/Server room-sch-A"},
+      "Warehouse - med/blk": {"building_type": "Space Function", "space_type": "Warehouse storage area medium to bulky palletized items"},
+      "Warehouse - refrigerated": {"building_type": "Space Function", "space_type": "Warehouse storage area medium to bulky palletized items"},
+      "Warehouse storage": {"building_type": "Space Function", "space_type": "Warehouse storage area medium to bulky palletized items"},
+      "warehouse": {"building_type": "Space Function", "space_type": "Warehouse storage area medium to bulky palletized items"},
+      "Storage garage": {"building_type": "Space Function", "space_type": "Storage garage interior"},
+      "Food preparation": {"building_type": "Space Function", "space_type": "Food preparation area"},
+      "Museum archive": {"building_type": "Museum", "space_type": "WholeBuilding"},
+      "Museum archives": {"building_type": "Museum", "space_type": "WholeBuilding"},
+      "Ice rink": {"building_type": "Sports arena", "space_type": "WholeBuilding"},
+      "ice rink": {"building_type": "Sports arena", "space_type": "WholeBuilding"},
+      "Classroom/lecture/training": {"building_type": "Space Function", "space_type": "Classroom/Lecture hall/Training room other"}
+    },
+    "catalog_category_overrides": [
+      {
+        "building_type": "Storage garage",
+        "space_type": "WholeBuilding",
+        "category": "Automotive Area",
+        "basis": "Table 8.4.4.7.-A explicitly lists storage garages under Automotive Area"
+      },
+      {
+        "building_type": "Space Function",
+        "space_type": "Storage garage interior",
+        "category": "Automotive Area",
+        "basis": "Table 8.4.4.7.-A explicitly lists storage garages under Automotive Area"
+      },
+      {
+        "building_type": "Space Function",
+        "space_type": "Museum general exhibition area",
+        "category": "Assembly Area",
+        "basis": "D-45 treats a public museum exhibition as the Table -A exhibit space",
+        "ruling": "D-45"
+      },
+      {
+        "building_type": "Space Function",
+        "space_type": "Museum restoration room",
+        "category": "Historical Collections Area",
+        "basis": "D-45 treats restoration/conservation as collections space",
+        "ruling": "D-45"
+      },
+      {
+        "building_type": "Sports arena",
+        "space_type": "WholeBuilding",
+        "category": "Indoor Arena",
+        "basis": "Sports arena is the closest Table -A type; ice-rink/curling use is not encoded",
+        "conditional": true
+      },
+      {
+        "building_type": "Space Function",
+        "space_type": "Audience seating area permanent - sports arena",
+        "category": "Indoor Arena",
+        "basis": "Sports arena is the closest Table -A type; ice-rink/curling use is not encoded",
+        "conditional": true
+      },
+      {
+        "building_type": "Space Function",
+        "space_type": "Sports arena playing area class I facility(4)",
+        "category": "Indoor Arena",
+        "basis": "Sports arena is the closest Table -A type; ice-rink/curling use is not encoded",
+        "conditional": true
+      },
+      {
+        "building_type": "Space Function",
+        "space_type": "Sports arena playing area class II facility(4)",
+        "category": "Indoor Arena",
+        "basis": "Sports arena is the closest Table -A type; ice-rink/curling use is not encoded",
+        "conditional": true
+      },
+      {
+        "building_type": "Space Function",
+        "space_type": "Sports arena playing area class III facility(4)",
+        "category": "Indoor Arena",
+        "basis": "Sports arena is the closest Table -A type; ice-rink/curling use is not encoded",
+        "conditional": true
+      },
+      {
+        "building_type": "Space Function",
+        "space_type": "Sports arena playing area class IV facility(4)",
+        "category": "Indoor Arena",
+        "basis": "Sports arena is the closest Table -A type; ice-rink/curling use is not encoded",
+        "conditional": true
+      }
+    ],
+    "closest_space_types": {
+      "Computer/Server room": {
+        "category": "Data Processing Area",
+        "basis": "server/computer rooms most closely correspond to the Table -A Data Processing Area"
+      },
+      "Corridor/Transition area - hospital": {
+        "category": "Hospital Area",
+        "basis": "the catalog identity explicitly limits the corridor to a hospital"
+      },
+      "Corridor/Transition area - manufacturing facility": {
+        "category": "Industrial Area",
+        "basis": "the catalog identity explicitly limits the corridor to a manufacturing facility"
+      },
+      "Corridor/Transition area - space designed to ANSI/IES RP-28 (and used primarily by residents)": {
+        "category": "Residential/Accommodation Area",
+        "basis": "the catalog identity explicitly limits the corridor to resident accommodation"
+      },
+      "Corridor/Transition area other": {
+        "category": "General Area",
+        "basis": "an otherwise unqualified corridor most closely corresponds to General Area"
+      },
+      "Electrical/Mechanical room": {
+        "category": "Warehouse Area",
+        "basis": "a service/utility room most closely corresponds to the Table -A storage/warehouse type"
+      },
+      "Stairway/Stairwell": {
+        "category": "General Area",
+        "basis": "an otherwise unqualified stair is assigned the general-use category"
+      },
+      "Washroom - space designed to ANSI/IES RP-28 (used primarily by residents)": {
+        "category": "Residential/Accommodation Area",
+        "basis": "the catalog identity explicitly limits the washroom to resident accommodation"
+      },
+      "Washroom - other": {
+        "category": "General Area",
+        "basis": "an otherwise unqualified washroom most closely corresponds to General Area"
+      },
+      "Washroom other": {
+        "category": "General Area",
+        "basis": "an otherwise unqualified washroom most closely corresponds to General Area"
+      }
+    },
     "categories": [
       {
         "category": "Assembly Area",
@@ -667,9 +808,10 @@
         "article": "8.4.4.2.",
         "title": "Operating Schedules, Internal Loads and Service Water Heating Loads",
         "status": "satisfied_by_clone",
-        "how": "The reference model is a clone of the proposed model: schedules and internal/SHW loads remain identical, as required.",
+        "how": "The reference is cloned from the proposed. Schedules remain identical; D-122 explicitly assigns the inherited effective schedule to newly created reference Lights so EnergyPlus receives it.",
         "code": [
-          "src/btap/codes/necb/hvac/reference.py#_clone_model"
+          "src/btap/codes/necb/hvac/reference.py#_clone_model",
+          "src/btap/codes/necb/lighting/apply_lights.py#_set_reference_schedules"
         ]
       },
       {

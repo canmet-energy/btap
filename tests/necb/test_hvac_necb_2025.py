@@ -27,11 +27,33 @@ def group(zones=None, heated=True, cooled=True, heat_fuels=None,
             'terminal_type': 'none', 'design_cooling_kw': cooling_kw, 'evidence': []}
 
 
+def _selection_records(zone_types):
+    types = {
+        'Office - enclosed': ('Office enclosed <= 25 m2', 'General Area'),
+        'Data centre': ('Computer/Server room-sch-A', 'Wildcard'),
+        'Warehouse - med/blk': (
+            'Warehouse storage area medium to bulky palletized items', 'Warehouse Area'),
+        'Multi-unit residential': (
+            'Dwelling units general', 'Residential/Accomodation Area'),
+    }
+    return {
+        zone: [{
+            'space': f'{zone} space',
+            'building_type': 'Space Function',
+            'space_type': types[label][0],
+            'catalog_category': types[label][1],
+            'floor_area_m2': 100.0,
+        }]
+        for zone, label in zone_types.items()
+    }
+
+
 def select(groups, zone_types, storeys=1, code='necb2025'):
     return hvac.select_reference_systems(
         facts={'built_by_gem': False, 'zone_groups': groups, 'plants': [],
                'purchased_energy': {'heating': False, 'cooling': False}},
-        building={'storeys': storeys, 'zone_types': zone_types}, code=code)
+        building={'storeys': storeys,
+                  'zone_space_types': _selection_records(zone_types)}, code=code)
 
 
 @needs_sdk

@@ -97,6 +97,12 @@ ALLOWLIST = {
         "why": ("the surviving sweep asks the pinned oracle generator under "
                 "verification/ to produce proposed archetypes"),
     },
+    "scripts/generate_necb_legacy_space_types.py": {
+        "refs": ["legacy_pin"],
+        "retires": "R6-oracle-boundary",
+        "why": ("regenerates the authored NECB2011-to-NECB2020/2025 tag "
+                "crosswalk from the permanent pinned legacy source data"),
+    },
     # --- developer scripts -------------------------------------------------
     "scripts/oracle_prep.py": {
         "refs": ["verification/"],

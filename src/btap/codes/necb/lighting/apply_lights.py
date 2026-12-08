@@ -23,7 +23,7 @@ from datetime import datetime
 
 import openstudio
 
-from btap._compat import ruby_round, sorted_by_name
+from btap._compat import opt, ruby_round, sorted_by_name
 from btap.audit import AuditLog, emit_coverage
 from btap.codes import resolve
 from btap.codes.necb import lighting as _lighting
@@ -62,7 +62,7 @@ def apply_lights(model, code='necb2020', lights_type='NECB_Default',
 
 
 def _apply_lights(model, ruleset, lights_type='NECB_Default', lights_scale=1.0,
-                  audit=None):
+                  audit=None, use_proposed_schedules=False):
     """The Part 4 interior-lighting pass against ONE resolved edition (Stage 6)."""
     audit = audit if audit is not None else AuditLog()
     if lights_type is None or lights_type == 'none':
@@ -77,7 +77,8 @@ def _apply_lights(model, ruleset, lights_type='NECB_Default', lights_scale=1.0,
     for space_type in sorted_by_name(model.getSpaceTypes()):
         if not _is_plenum(space_type):
             eligible += 1
-        if _apply_to_space_type(model, space_type, ruleset, lights_type, lights_scale, audit):
+        if _apply_to_space_type(model, space_type, ruleset, lights_type,
+                                lights_scale, audit, use_proposed_schedules):
             applied += 1
     # applied vs eligible: a numerator alone hid a total no-op — 3-of-10 and
     # 10-of-10 were indistinguishable in the log (how the reference-LPD
@@ -113,6 +114,9 @@ def unmatched_space_types(model, code):
 
 def _unmatched_space_types(model, ruleset):
     from btap.codes.necb.loads import space_types as SpaceTypes
+    from btap.codes.necb.loads.legacy_translation import (
+        undefined_is_unconditioned_unlit,
+    )
 
     result = []
     for space_type in sorted_by_name(model.getSpaceTypes()):
@@ -125,7 +129,9 @@ def _unmatched_space_types(model, ruleset):
         standards_type = standards.get() if standards.is_initialized() else None
         record = SpaceTypes.find(building_type=building_type, space_type=standards_type,
                                  edition=ruleset.edition)
-        if not (record is None or SpaceTypes.is_undefined(record)):
+        if (record is not None
+                and (not SpaceTypes.is_undefined(record)
+                     or undefined_is_unconditioned_unlit(space_type))):
             continue
 
         result.append({'name': space_type.nameString(), 'building_type': building_type,
@@ -133,8 +139,12 @@ def _unmatched_space_types(model, ruleset):
     return result
 
 
-def _apply_to_space_type(model, space_type, ruleset, lights_type, lights_scale, audit):
+def _apply_to_space_type(model, space_type, ruleset, lights_type, lights_scale,
+                         audit, use_proposed_schedules=False):
     from btap.codes.necb.loads import space_types as SpaceTypes
+    from btap.codes.necb.loads.legacy_translation import (
+        undefined_is_unconditioned_unlit,
+    )
 
     name = space_type.nameString()
     if _is_plenum(space_type):
@@ -148,12 +158,19 @@ def _apply_to_space_type(model, space_type, ruleset, lights_type, lights_scale, 
                              edition=ruleset.edition)
     if record is None or SpaceTypes.is_undefined(record):
         if _is_consequential(space_type):
-            audit.warn('lighting',
-                       f"space type '{name}' [{_inspect(building_type)}, "
-                       f"{_inspect(standards_type)}] has no NECB "
-                       f"{ruleset.edition} record — interior lighting power NOT applied; any existing Lights are left "
-                       'untouched, so a reference built from this model would keep the proposed LPD verbatim',
-                       article='4.2.1.6.')
+            if (record is not None and SpaceTypes.is_undefined(record)
+                    and undefined_is_unconditioned_unlit(space_type)):
+                audit.info(
+                    'lighting',
+                    f"undefined unconditioned space type '{name}' has no "
+                    'Lights; no lighting power is present to transform')
+            else:
+                audit.warn('lighting',
+                           f"space type '{name}' [{_inspect(building_type)}, "
+                           f"{_inspect(standards_type)}] has no NECB "
+                           f"{ruleset.edition} record — interior lighting power NOT applied; any existing Lights are left "
+                           'untouched, so a reference built from this model would keep the proposed LPD verbatim',
+                           article='4.2.1.6.')
         return False
 
     lpd = _f(record['lighting_per_area'])
@@ -169,6 +186,15 @@ def _apply_to_space_type(model, space_type, ruleset, lights_type, lights_scale, 
 
     applied_lpd_w_ft2 = None
     fractions = record
+    control_factor = 1.0
+    if use_proposed_schedules:
+        threshold = _f(ruleset.rules("lighting")[
+            "sensor_schedule_lpd_threshold_w_per_ft2"])
+        if lpd > threshold:
+            occupancy_factor = (1.0 - _f(record["rel_absence_occ"])
+                                * _f(record["occ_sense"]))
+            personal_factor = 1.0 - _f(record["personal_control"])
+            control_factor = occupancy_factor * personal_factor
 
     if lpd != 0.0:
         if lights_type == 'LED':
@@ -178,11 +204,12 @@ def _apply_to_space_type(model, space_type, ruleset, lights_type, lights_scale, 
                 raise ValueError(
                     f"no LED lighting data for ['{building_type}', '{standards_type}']")
 
-            applied_lpd_w_ft2 = _led_lpd_w_ft2(space_type, standards_type, led, ruleset,
-                                               audit) * lights_scale
+            applied_lpd_w_ft2 = (_led_lpd_w_ft2(
+                space_type, standards_type, led, ruleset, audit)
+                * lights_scale * control_factor)
             fractions = led
         else:
-            applied_lpd_w_ft2 = lpd * lights_scale
+            applied_lpd_w_ft2 = lpd * lights_scale * control_factor
 
     # Down to the primitive (phase 0 of the stock plan). The NECB part — the
     # catalogue record, the LED branch, `_led_lpd_w_ft2`, the scale factor and
@@ -195,12 +222,14 @@ def _apply_to_space_type(model, space_type, ruleset, lights_type, lights_scale, 
     # and not on the instance.
     # audit=None because this site emits the 'lights set' entry below, and the
     # primitive's duplicate-removal note would move every frozen baseline.
+    existing_lights = {str(light.handle()) for light in space_type.lights()}
     suffix = ' - LED lighting' if lights_type == 'LED' else ''
     Loads.set_lighting(
         space_type,
         watts_per_area_si=(None if applied_lpd_w_ft2 is None else
                            openstudio.convert(applied_lpd_w_ft2, 'W/ft^2', 'W/m^2').get()),
-        watts_per_person=(per_person if per_person != 0.0 else None),
+        watts_per_person=(per_person * control_factor
+                          if per_person != 0.0 else None),
         return_air_fraction=_f(fractions['lighting_fraction_to_return_air']) or None,
         radiant=_f(fractions['lighting_fraction_radiant']) or None,
         visible=_f(fractions['lighting_fraction_visible']) or None,
@@ -208,15 +237,60 @@ def _apply_to_space_type(model, space_type, ruleset, lights_type, lights_scale, 
         instances=[light for light in sorted_by_name(space_type.lights())
                    if 'Additional' not in light.nameString()])
 
-    _add_additional_lights(space_type, record)
-    _wire_lighting_schedule(model, space_type, record, ruleset, audit)
+    _add_additional_lights(space_type, record, multiplier=control_factor)
+    if use_proposed_schedules:
+        _set_reference_schedules(
+            model, space_type, record, ruleset,
+            [light for light in space_type.lights()
+             if str(light.handle()) not in existing_lights], audit)
+    else:
+        _wire_lighting_schedule(model, space_type, record, ruleset, audit)
 
     audit.info('lighting', 'lights set', target=name,
                inputs={'lpd_w_per_ft2': (None if applied_lpd_w_ft2 is None
                                          else ruby_round(applied_lpd_w_ft2, 4)),
-                       'type': lights_type},
+                       'type': lights_type,
+                       **({'reference_control_factor': ruby_round(control_factor, 4)}
+                          if use_proposed_schedules else {})},
                article='4.2.1.6.' if building_type == 'Space Function' else '4.2.1.5.')
     return True
+
+
+def _set_reference_schedules(model, space_type, record, ruleset, new_lights,
+                             audit):
+    """Keep the model's effective schedule on new reference lights.
+
+    A SpaceType with no proposed Lights has no light instance whose schedule
+    can be cloned. Resolve its inherited default schedule explicitly so
+    EnergyPlus receives a schedule name; only fall back to the catalog
+    lighting schedule when the model supplies no effective schedule.
+    """
+    from btap.codes.necb.loads import schedules as Schedules
+
+    for light in new_lights:
+        if not light.isScheduleDefaulted():
+            continue
+        schedule = opt(light.schedule())
+        if schedule is None:
+            schedule_name = record["lighting_schedule"]
+            if not schedule_name:
+                raise ValueError(
+                    f"no proposed or catalog lighting schedule for "
+                    f"{space_type.nameString()!r}")
+            schedule = Schedules._add(
+                model, schedule_name, ruleset, audit=audit)
+            audit.warn(
+                "lighting_reference",
+                "no effective proposed lighting schedule exists for new "
+                "reference Lights; using the catalog lighting schedule",
+                target=space_type.nameString(),
+                inputs={"schedule": schedule_name},
+                article=(f"8.4.3.2.(1); "
+                         f"{ruleset.article('reference_subsection')}.2.(1)"))
+        if not light.setSchedule(schedule):
+            raise ValueError(
+                f"could not set the reference lighting schedule for "
+                f"{light.nameString()!r}")
 
 
 def _led_lpd_w_ft2(space_type, standards_type, led, ruleset, audit):
@@ -252,7 +326,7 @@ def _max_space_height(space_type):
     return height
 
 
-def _add_additional_lights(space_type, record):
+def _add_additional_lights(space_type, record, multiplier=1.0):
     additional = _f(record['additional_lighting_per_area'])
     if additional == 0.0:
         return
@@ -264,7 +338,8 @@ def _add_additional_lights(space_type, record):
     # instances and cannot disturb the main one.
     Loads.set_lighting(
         space_type,
-        watts_per_area_si=openstudio.convert(additional, 'W/ft^2', 'W/m^2').get(),
+        watts_per_area_si=openstudio.convert(
+            additional * multiplier, 'W/ft^2', 'W/m^2').get(),
         return_air_fraction=_f(record['lighting_fraction_to_return_air']) or None,
         radiant=_f(record['lighting_fraction_radiant']) or None,
         visible=_f(record['lighting_fraction_visible']) or None,

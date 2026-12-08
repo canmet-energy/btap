@@ -96,7 +96,8 @@ class TestExteriorAndReference(unittest.TestCase):
                         "daylighting gaps are loud when reference_daylighting did NOT run "
                         "(the default)")
         self.assertTrue(any("8.4.4.5.(3)" in str(e.get("article"))
-                            and "schedule modulation" in e["action"] for e in audit.entries))
+                            and e.get("ruling") == "D-122"
+                            for e in audit.entries))
 
     # The (5)-(12) warning is CONDITIONAL: reference_daylighting.py models and
     # audits those sentences itself, so when the caller runs it (the umbrella's
@@ -133,6 +134,70 @@ class TestExteriorAndReference(unittest.TestCase):
         lighting.reference_lighting(model, code="necb2025", audit=audit)
         self.assertTrue(any("8.4.5.5.(1)" in str(e.get("article")) for e in audit.entries),
                         "2025 renumbered citations")
+
+    def test_reference_lighting_keeps_proposed_schedule_and_applies_control_factor_to_power(self):
+        import openstudio
+
+        from btap.audit import AuditLog
+        from btap.codes.necb import lighting
+        from btap.codes.necb.loads import space_types as SpaceTypes
+
+        pair = ["Space Function", "Laboratory - classrooms"]
+        model = openstudio.model.Model()
+        st = tagged_space_type(model, *pair)
+        default_set = openstudio.model.DefaultScheduleSet(model)
+        schedule = openstudio.model.ScheduleConstant(model)
+        schedule.setName("Site-specific lighting operation")
+        schedule.setValue(0.37)
+        default_set.setLightingSchedule(schedule)
+        st.setDefaultScheduleSet(default_set)
+
+        audit = AuditLog()
+        lighting.reference_lighting(model, code="necb2020", audit=audit)
+
+        record = SpaceTypes.record(*pair, edition="2020")
+        lights = next(light for light in st.lights()
+                      if light.nameString() == f"{st.nameString()} Lights")
+        self.assertFalse(lights.isScheduleDefaulted())
+        self.assertEqual(schedule.handle(), lights.schedule().get().handle())
+        factor = ((1 - float(record["rel_absence_occ"])
+                   * float(record["occ_sense"]))
+                  * (1 - float(record["personal_control"])))
+        expected_lpd = openstudio.convert(
+            float(record["lighting_per_area"]) * factor,
+            "W/ft^2", "W/m^2").get()
+        self.assertAlmostEqual(
+            expected_lpd,
+            lights.lightsDefinition().wattsperSpaceFloorArea().get(),
+            delta=1e-9)
+        self.assertTrue(any(e.get("ruling") == "D-122"
+                            and "proposed effective schedule" in e.get("action", "")
+                            for e in audit.entries))
+
+    def test_reference_lights_use_catalog_schedule_when_model_has_no_effective_one(self):
+        import openstudio
+
+        from btap.audit import AuditLog
+        from btap.codes.necb import lighting
+        from btap.codes.necb.loads import space_types as SpaceTypes
+
+        pair = ["Space Function", "Office enclosed > 25 m2"]
+        model = openstudio.model.Model()
+        st = tagged_space_type(model, *pair)
+        audit = AuditLog()
+
+        lighting.reference_lighting(model, code="necb2020", audit=audit)
+
+        light = next(light for light in st.lights()
+                     if light.nameString() == f"{st.nameString()} Lights")
+        record = SpaceTypes.record(*pair, edition="2020")
+        self.assertFalse(light.isScheduleDefaulted())
+        self.assertEqual(record["lighting_schedule"],
+                         light.schedule().get().nameString())
+        self.assertTrue(any(
+            warning["step"] == "lighting_reference"
+            and "no effective proposed lighting schedule" in warning["action"]
+            for warning in audit.warnings))
 
     # The shared umbrella fixture (5ZoneNoHVAC) has ASHRAE-named, NECB-untagged
     # space types used by real floor-area spaces. reference_lighting must REFUSE

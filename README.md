@@ -157,8 +157,33 @@ against the NECB catalog, so the tool checks that **before** spending an hour
 simulating, and names every type it could not match along with the closest
 catalog entries.
 
-Models from BTAP or openstudio-standards already carry the right tags. Models
-built by hand in the OpenStudio Application usually do not. Two ways forward:
+Models built by hand in the OpenStudio Application usually do not carry NECB
+tags. Recognized NECB2011 tags are translated automatically, with an audit
+warning for each changed mapping. To force translation when all tags also
+exist in the selected edition, pass `--space-type-vintage NECB2011`. Schedule
+assignments already on the proposed model are preserved; the reference
+lighting power is adjusted without replacing those schedules.
+
+Office and storage mappings that depend on area use each space's measured
+floor area. A shared SpaceType spanning both sides of a threshold is refused;
+split it into separate SpaceTypes. Ambiguous space functions need an explicit
+override file:
+
+```json
+{
+  "overrides": [
+    {
+      "source": ["TBD", "WholeBuilding"],
+      "destination": ["Long-term care - other", "WholeBuilding"]
+    }
+  ]
+}
+```
+
+Pass it with `--space-type-overrides overrides.json`. Mappings that discard
+food-preparation hood or refrigerated-warehouse distinctions also require
+`--kitchen-hood-zones` or `--refrigerated-zones` to name every affected
+thermal zone. Two ways forward for models without usable NECB tags:
 
 - tag the model — set `standardsBuildingType` and `standardsSpaceType` on each
   space type to NECB catalog names; or
@@ -178,7 +203,7 @@ derived from what your model states, a pass or a fail would be a number
 without a target behind it. The report's `no_determination` block names every
 reason, and the terminal prints each one with its own fix.
 
-Two reasons exist today.
+The terminal and report name each reason that applied; three of them follow.
 
 **"reference system not established for a residential block."** NECB Table
 8.4.4.7.-A models the reference identically to the proposed where a
@@ -238,6 +263,27 @@ Two ways forward:
   model. It does not fail silently, though: the run warns that it saw a
   declaration it could not read and lists what it accepts, so a typo says so
   instead of sending you back to retype the same value.
+
+**"reference HVAC category not resolved for a mixed block."** One thermal
+block holds spaces whose NECB Table 8.4.x.7.-A categories select different
+reference systems — say an office with a server room on the same zone. The
+table does not say which governs, and the tool will not pick by floor area.
+If the smaller spaces are ancillary to the larger type (Table -A Note (2): a
+conference room serving offices), declare them in a JSON file mapping each
+ancillary space to a space of the type it serves, and pass it with
+`--ancillary-spaces FILE`:
+
+```json
+{"Server room": "Open office"}
+```
+
+The tool accepts a declaration only if the model shows the space is in the
+same vicinity — it shares a thermal zone or a matched interior surface with
+the host's space type — and has less floor area than that region. The
+declared space then gets the host's reference HVAC system; its lighting and
+loads keep its own type. A declaration the model contradicts stops the run
+before simulation (exit 3) and says why. Spaces that are comparable rather
+than ancillary stay withheld (AHJ-32).
 
 **"building energy target not established."** Your model uses a
 whole-foundation method — `GroundFCfactorMethod` or
@@ -313,8 +359,8 @@ usefully, for each partial article's specific gap.
 ## Decisions and assumptions
 
 Where the code needs interpreting, the interpretation is written down rather than
-buried in the source. **120 decisions** are recorded in
-**[necb_decisions.md](docs/necb_decisions.md)** — 67 of them
+buried in the source. **122 decisions** are recorded in
+**[necb_decisions.md](docs/necb_decisions.md)** — 69 of them
 active at runtime, tagging the audit entries they govern.
 
 A decision records what the code says, how we read it, what we rejected, and why.
@@ -324,7 +370,7 @@ energy is represented.
 
 The HTML report's **"Decisions and assumptions applied"** appendix lists the ones
 that actually fired in *your* run — so a reviewer sees the judgement calls that
-affected this building, not all 120.
+affected this building, not all 122.
 
 ---
 
@@ -352,8 +398,9 @@ That distinction is the point of the register. Calling a tool gap an
 ambiguity would launder a defect as a question for someone else, and twelve
 decisions Sol audited were rejected as referrals for exactly that reason.
 
-**Fourteen of them change what a run reports: AHJ-1, AHJ-2, AHJ-3, AHJ-7,
-AHJ-10, AHJ-11, AHJ-12, AHJ-14, AHJ-15, AHJ-16, AHJ-22, AHJ-25, AHJ-26 and AHJ-28.** Where they apply,
+**Fifteen of them change what a run reports: AHJ-1, AHJ-2, AHJ-3, AHJ-7,
+AHJ-10, AHJ-11, AHJ-12, AHJ-14, AHJ-15, AHJ-16, AHJ-22, AHJ-25, AHJ-26,
+AHJ-28 and AHJ-32.** Where they apply,
 the verdict is still reported, marked as not a determination, and the report
 names what your authority must accept:
 

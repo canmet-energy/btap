@@ -189,6 +189,7 @@ def run(model, *, code="necb2020", weather=None, building=None,
         # or the run directory exists, so a refusal costs nothing.
         return code_path.alternate_path(
             model, str(path), ruleset=ruleset, weather=weather, hdd=hdd,
+            building=building,
             run_dir=run_dir, simulate=simulate, run_period=run_period,
             archetypes_map=archetypes_map,
             process_loads_kwh=process_loads_kwh, costing=costing, city=city,

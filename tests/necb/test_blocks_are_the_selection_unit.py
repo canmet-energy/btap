@@ -36,13 +36,46 @@ MULTIZONE_PROPOSED = 'vav-hw-hwbb-gasboiler-scrollchiller'
 
 EDITIONS = ('necb2020', 'necb2025')
 
+_SPACE_TYPE_FIXTURES = {
+    'Office - enclosed': ('Space Function', 'Office enclosed > 25 m2'),
+    'Office - open plan': ('Space Function', 'Office open plan'),
+    'Dwelling unit': ('Space Function', 'Dwelling units general'),
+    'Computer/Server room': ('Space Function', 'Computer/Server room-sch-A'),
+    'Museum archive': ('Museum', 'WholeBuilding'),
+}
+
+
+def selection_building(space_type, zone='Zone 1'):
+    catalog_types = {
+        'Office - enclosed': ('Office enclosed <= 25 m2', 'General Area'),
+        'Dwelling unit': ('Dwelling units general', 'Residential/Accomodation Area'),
+        'Computer/Server room': ('Computer/Server room-sch-A', 'Wildcard'),
+    }
+    catalog_type, category = catalog_types.get(
+        space_type, (space_type, 'Not in catalog'))
+    return {'storeys': 2, 'zone_space_types': {zone: [{
+        'space': f'{zone} space',
+        'building_type': 'Space Function',
+        'space_type': catalog_type,
+        'catalog_category': category,
+        'floor_area_m2': 100.0,
+    }]}}
+
 
 def reference_of(proposed, *, code='necb2020', storeys=2, space_type=None,
                  **building):
-    if space_type is not None:
-        for st in proposed.getSpaceTypes():
-            if st.spaces():
-                st.setStandardsSpaceType(space_type)
+    for st in proposed.getSpaceTypes():
+        if not st.spaces():
+            continue
+        current = (st.standardsSpaceType().get()
+                   if st.standardsSpaceType().is_initialized() else None)
+        requested = space_type or current
+        identity = _SPACE_TYPE_FIXTURES.get(requested)
+        if identity is None and space_type is not None:
+            identity = ('Space Function', space_type)
+        if identity:
+            st.setStandardsBuildingType(identity[0])
+            st.setStandardsSpaceType(identity[1])
     audit = AuditLog()
     result = hvac.reference_hvac(proposed, code=code,
                                  building=dict(building, storeys=storeys),
@@ -956,7 +989,10 @@ class TestTheCoolingThresholdBASISIsDeclared(unittest.TestCase):
                  'heat_pump': False, 'heat_pump_sources': [],
                  'heat_pump_source_loops': []}
         building = {'storeys': 2,
-                    'zone_types': {z: 'Computer/Server room' for z in serving}}
+                    'zone_space_types': {
+                        z: selection_building('Computer/Server room', z)[
+                            'zone_space_types'][z]
+                        for z in serving}}
         audit = AuditLog()
         selection = self.rule_selection()
         category = ref._category_for(group, building, selection, audit)
@@ -2363,7 +2399,7 @@ class TestTheAssignmentDoesNotALIASTheGroupsZones(unittest.TestCase):
                          'heat_pump': False, 'heat_pump_sources': [],
                          'heat_pump_source_loops': [],
                          'zonal_units': False, 'loop_dx_cooling': False}
-                building = {'storeys': 2, 'zone_types': {'Zone 1': space_type}}
+                building = selection_building(space_type)
                 audit = AuditLog()
                 category = ref._category_for(group, building, selection, audit)
                 assignment = ref._assign(group, category, building, selection,

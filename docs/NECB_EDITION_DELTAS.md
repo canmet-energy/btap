@@ -30,7 +30,7 @@ there rather than silently dropped from the comparison.
 | File | Identical | Renumbered | Changed | Added | Removed |
 |---|---|---|---|---|---|
 | envelope (`envelope_rules.json`) | 75 | 2 | 0 | 0 | 0 |
-| hvac (`reference_rules.json`) | 326 | 30 | 1 | 1 | 0 |
+| hvac (`reference_rules.json`) | 440 | 32 | 1 | 1 | 0 |
 | hvac_efficiencies (`efficiencies.json`) | 2709 | 24 | 114 | 438 | 48 |
 | lighting (`lighting_rules.json`) | 6 | 0 | 0 | 0 | 0 |
 | loads (`loads_rules.json`) | 0 | 1 | 0 | 0 | 0 |
@@ -39,10 +39,11 @@ there rather than silently dropped from the comparison.
 | tables/daylighting_controls_4_2_1_6 (`tables/daylighting_controls_4_2_1_6.json`) | 541 | 0 | 0 | 0 | 0 |
 | tables/exterior_lighting (`tables/exterior_lighting.json`) | 159 | 0 | 0 | 0 | 0 |
 | tables/led_lighting (`tables/led_lighting.json`) | 1848 | 0 | 0 | 0 | 0 |
+| tables/legacy_space_type_translations (`tables/legacy_space_type_translations.json`) | 1863 | 0 | 0 | 0 | 0 |
 | tables/schedules (`tables/schedules.json`) | 7473 | 0 | 0 | 0 | 0 |
 | tables/space_types (`tables/space_types.json`) | 24024 | 0 | 0 | 0 | 0 |
 | tables/table_c1 (`tables/table_c1.json`) | 8827 | 0 | 0 | 0 | 0 |
-| **Total** | **46064** | **58** | **120** | **439** | **48** |
+| **Total** | **48041** | **60** | **120** | **439** | **48** |
 
 ## necb2020 → necb2025
 
@@ -59,7 +60,7 @@ there rather than silently dropped from the comparison.
 </details>
 
 <details>
-<summary><b>hvac</b> (`reference_rules.json`) — 358 leaves: 326 identical, 30 renumbered, 1 changed, 1 added, 0 removed (click to expand)</summary>
+<summary><b>hvac</b> (`reference_rules.json`) — 474 leaves: 440 identical, 32 renumbered, 1 changed, 1 added, 0 removed (click to expand)</summary>
 
 #### Renumbered
 
@@ -83,6 +84,8 @@ there rather than silently dropped from the comparison.
 | `hydronic_pumps.table_article` | Table 8.4.4.14. | `hydronic_pumps.table_article` | Table 8.4.5.14. |
 | `oversizing.article` | 8.4.4.8.(1)-(2) | `oversizing.article` | 8.4.5.8.(1)-(2) |
 | `selection.article` | 8.4.4.7.(1) | `selection.article` | 8.4.5.7.(1) |
+| `selection.catalog_category_overrides.0.basis` | Table 8.4.4.7.-A explicitly lists storage garages under Automotive Area | `selection.catalog_category_overrides.0.basis` | Table 8.4.5.7.-A explicitly lists storage garages under Automotive Area |
+| `selection.catalog_category_overrides.1.basis` | Table 8.4.4.7.-A explicitly lists storage garages under Automotive Area | `selection.catalog_category_overrides.1.basis` | Table 8.4.5.7.-A explicitly lists storage garages under Automotive Area |
 | `selection.categories.10.rules.0.article` | 8.4.4.7.-A: 'food preparation with kitchen hood or vented appliance -> System 4' | `selection.categories.10.rules.0.article` | 8.4.5.7.-A: 'food preparation with kitchen hood or vented appliance -> System 4' |
 | `selection.categories.11.rules.0.article` | 8.4.4.7.-A: 'All sizes of refrigerated space -> System 5' | `selection.categories.11.rules.0.article` | 8.4.5.7.-A: 'All sizes of refrigerated space -> System 5' |
 | `selection.categories.2.rules.0.article` | 8.4.4.7.-A: 'Where the proposed building or space has a cooling capacity exceeding 20 kW, the reference building or space shall use System 2' | `selection.categories.2.rules.0.article` | 8.4.5.7.-A: 'Where the proposed building or space has a cooling capacity exceeding 20 kW, the reference building or space shall use System 2' |
@@ -809,6 +812,13 @@ _No renumbering or value changes — every leaf is identical._
 
 <details>
 <summary><b>tables/led_lighting</b> (`tables/led_lighting.json`) — 1848 leaves: 1848 identical, 0 renumbered, 0 changed, 0 added, 0 removed (click to expand)</summary>
+
+_No renumbering or value changes — every leaf is identical._
+
+</details>
+
+<details>
+<summary><b>tables/legacy_space_type_translations</b> (`tables/legacy_space_type_translations.json`) — 1863 leaves: 1863 identical, 0 renumbered, 0 changed, 0 added, 0 removed (click to expand)</summary>
 
 _No renumbering or value changes — every leaf is identical._
 

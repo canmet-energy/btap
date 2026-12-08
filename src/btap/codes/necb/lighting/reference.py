@@ -3,9 +3,9 @@ performance path):
   (1) installed interior lighting power = the Part 4 allowance
       (apply_lights with NECB_Default IS the allowance)
   (2) dwelling units at 5 W/m2
-  (3) occupancy/personal-control factors (Table 4.3.2.10) — applied via the
-      sensor-schedule synthesis (schedule modulation), the legacy NECB2015+
-      interpretation of the power-multiplier wording
+  (3) occupancy/personal-control factors (Table 4.3.2.10) — multiplied into
+      installed reference power; operating schedules remain identical to the
+      proposed where present
   (4) radiant/convective/return-air fractions identical to proposed — holds
       by construction (same space-type records drive both models)
   (5)-(12) daylighting geometry + photocontrols — modeled by the SEPARATE
@@ -70,17 +70,27 @@ def _reference_lighting(model, ruleset, daylighting=False, audit=None):
             '(btap.codes.necb.loads assign_space_types, or correct standardsBuildingType/standardsSpaceType) — '
             'proceeding would silently keep the proposed lighting power in the reference.')
 
-    ApplyLights._apply_lights(model, ruleset, lights_type='NECB_Default',
-                              audit=audit)
-    audit.decision('lighting_reference',
-                   'reference interior lighting set to the Part 4 allowance (space-type LPDs)',
-                   article=f"{prefix}.5.(1)")
+    ApplyLights._apply_lights(
+        model, ruleset, lights_type='NECB_Default', audit=audit,
+        use_proposed_schedules=True)
+    audit.decision(
+        'lighting_reference',
+        'reference lighting retains the proposed effective schedule; a '
+        'catalog schedule fills only a missing schedule on new reference Lights',
+        article=f"8.4.3.2.(1); {ruleset.article('reference_subsection')}.2.(1)",
+        ruling="D-122")
+    audit.info(
+        'lighting_reference',
+        'reference installed lighting power uses the Part 4 allowance',
+        article=f"{prefix}.5.(1)")
+    audit.decision(
+        'lighting_reference',
+        'reference installed lighting power is multiplied by occupancy and '
+        'personal-control factors',
+        article=f"{prefix}.5.(3); 4.3.2.10.",
+        ruling="D-122")
 
     _apply_dwelling_rule(model, ruleset, prefix, audit)
-    audit.info('lighting_reference',
-               'occupancy/personal-control factors applied via the sensor-schedule synthesis '
-               '(schedule modulation of the Table 4.3.2.10 factors — legacy NECB2015+ interpretation '
-               'of the power-multiplier wording)', article=f"{prefix}.5.(3); 4.3.2.10.")
     audit.info('lighting_reference',
                'lighting heat fractions identical to proposed by construction (same space-type records)',
                article=f"{prefix}.5.(4)")

@@ -4883,6 +4883,107 @@
           ]
         }
       ]
+    },
+    {
+      "id": "D-121",
+      "title": "Resolve reference HVAC categories from exact space catalog identities",
+      "kind": "runtime",
+      "editions": [
+        "necb2020",
+        "necb2025"
+      ],
+      "summary": "For #344, reference HVAC selection reads every floor-area space in each already-established thermal block by its exact NECB building-type/space-type pair. The catalog category is used after explicit label aliases and code-backed overrides; Wildcard rows use an authored closest-type map, never System 4 by default or inheritance from the building. Multiple categories that select the same reference system do not create a target conflict. A space the submitter declares ancillary under Table -A Note (2) takes its host's category once the model verifies the Note (1) vicinity (a shared thermal zone or matched interior surface) and that the space is smaller than the host's region; a contradicted declaration is refused at preflight. If categories still select incompatible systems, the run builds a diagnostic candidate, discloses the conflict and withholds a determination under AHJ-32; it does not use a floor-area majority or alphabetical order as a code rule. Unmapped types use a disclosed General Area provisional target and AHJ-32. No space is removed or transferred under 8.4.x.7.(2); that optional simplification requires its own adjacency, load and schedule predicates.",
+      "requirements": [
+        {
+          "id": "reference_hvac_category_selection",
+          "label": "Reference HVAC category selection from space-type identities",
+          "decided": "The exact catalog pair is the input to category selection. Explicit Table -A and D-45 overrides apply; Wildcard types use the authored closest-type map. Categories that select the same reference system are equivalent for the target. A declared Table -A Note (2) ancillary space takes its host's category when the model shows it lies among, and is smaller than, the host's space type. An unresolved mixed block with incompatible reference systems is diagnostic only and produces no determination.",
+          "sources": [
+            {
+              "code": "necb",
+              "edition": "2020",
+              "role": "governing",
+              "references": [
+                "8.4.4.7.(1)",
+                "8.4.4.7.(2)",
+                "8.4.4.7.(3)",
+                "Table 8.4.4.7.-A"
+              ]
+            },
+            {
+              "code": "necb",
+              "edition": "2025",
+              "role": "governing",
+              "references": [
+                "8.4.5.7.(1)",
+                "8.4.5.7.(2)",
+                "8.4.5.7.(3)",
+                "Table 8.4.5.7.-A"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "D-122",
+      "title": "Reference lighting retains the proposed schedule and applies control factors to power",
+      "kind": "runtime",
+      "editions": [
+        "necb2020",
+        "necb2025"
+      ],
+      "summary": "The reference building keeps the proposed effective lighting schedule, while its Part 4 lighting allowance is multiplied by the applicable occupancy and personal-control factors as installed power. A catalog schedule fills only a missing schedule on newly created reference Lights.",
+      "requirements": [
+        {
+          "id": "reference_lighting_control_factors",
+          "label": "Occupancy and personal-control factors reduce reference installed lighting power",
+          "decided": "The reference installed lighting power is multiplied by the occupancy factor and the personal-control factor; these factors do not replace the proposed operating schedule.",
+          "sources": [
+            {
+              "code": "necb",
+              "edition": "2020",
+              "role": "governing",
+              "references": [
+                "8.4.4.5.(3)"
+              ]
+            },
+            {
+              "code": "necb",
+              "edition": "2025",
+              "role": "governing",
+              "references": [
+                "8.4.5.5.(3)"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "reference_lighting_operating_schedule",
+          "label": "Reference lighting operating schedule follows the proposed building",
+          "decided": "The reference lighting schedule follows the proposed effective schedule; the catalog schedule fills only a missing schedule on newly created Lights.",
+          "sources": [
+            {
+              "code": "necb",
+              "edition": "2020",
+              "role": "governing",
+              "references": [
+                "8.4.3.2.(1)",
+                "8.4.4.2.(1)"
+              ]
+            },
+            {
+              "code": "necb",
+              "edition": "2025",
+              "role": "governing",
+              "references": [
+                "8.4.3.2.(1)",
+                "8.4.5.2.(1)"
+              ]
+            }
+          ]
+        }
+      ]
     }
   ]
 }

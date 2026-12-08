@@ -1,0 +1,4177 @@
+{
+  "source_revision": "f01da13a6b89e45761d1ede481fedb1c1aeb6ea0",
+  "source_map_sha256": "897a693c44e8d6ed421dae697be84367366614e51d8eef4c3183a7dbf0e0f86b",
+  "source_schedule_data_sha256": "92ec5941fc4273aafa3aa8ad9bf61f8718f35e650dfb0b5fdcf38eb8698edf7c",
+  "table": [
+    {
+      "source": [
+        "Automotive facility",
+        "WholeBuilding"
+      ],
+      "schedule_letter": "E",
+      "targets": [
+        [
+          "Automotive facility",
+          "WholeBuilding"
+        ]
+      ],
+      "classification": "unchanged",
+      "resolver": null,
+      "required_declarations": []
+    },
+    {
+      "source": [
+        "Convention centre",
+        "WholeBuilding"
+      ],
+      "schedule_letter": "C",
+      "targets": [
+        [
+          "Convention centre",
+          "WholeBuilding"
+        ]
+      ],
+      "classification": "unchanged",
+      "resolver": null,
+      "required_declarations": []
+    },
+    {
+      "source": [
+        "Courthouse",
+        "WholeBuilding"
+      ],
+      "schedule_letter": "A",
+      "targets": [
+        [
+          "Courthouse",
+          "WholeBuilding"
+        ]
+      ],
+      "classification": "unchanged",
+      "resolver": null,
+      "required_declarations": []
+    },
+    {
+      "source": [
+        "Dining - bar/lounge",
+        "WholeBuilding"
+      ],
+      "schedule_letter": "B",
+      "targets": [
+        [
+          "Dining - bar lounge/leisure",
+          "WholeBuilding"
+        ]
+      ],
+      "classification": "function_change",
+      "resolver": null,
+      "required_declarations": []
+    },
+    {
+      "source": [
+        "Dining - cafeteria",
+        "WholeBuilding"
+      ],
+      "schedule_letter": "B",
+      "targets": [
+        [
+          "Dining - cafeteria/fast food",
+          "WholeBuilding"
+        ]
+      ],
+      "classification": "function_change",
+      "resolver": null,
+      "required_declarations": []
+    },
+    {
+      "source": [
+        "Dining - family",
+        "WholeBuilding"
+      ],
+      "schedule_letter": "B",
+      "targets": [
+        [
+          "Dining - family",
+          "WholeBuilding"
+        ]
+      ],
+      "classification": "unchanged",
+      "resolver": null,
+      "required_declarations": []
+    },
+    {
+      "source": [
+        "Dormitory",
+        "WholeBuilding"
+      ],
+      "schedule_letter": "G",
+      "targets": [
+        [
+          "Dormitory",
+          "WholeBuilding"
+        ]
+      ],
+      "classification": "unchanged",
+      "resolver": null,
+      "required_declarations": []
+    },
+    {
+      "source": [
+        "Exercise centre",
+        "WholeBuilding"
+      ],
+      "schedule_letter": "B",
+      "targets": [
+        [
+          "Exercise centre",
+          "WholeBuilding"
+        ]
+      ],
+      "classification": "unchanged",
+      "resolver": null,
+      "required_declarations": []
+    },
+    {
+      "source": [
+        "Fire station",
+        "WholeBuilding"
+      ],
+      "schedule_letter": "F",
+      "targets": [
+        [
+          "Fire station",
+          "WholeBuilding"
+        ]
+      ],
+      "classification": "unchanged",
+      "resolver": null,
+      "required_declarations": []
+    },
+    {
+      "source": [
+        "Gymnasium",
+        "WholeBuilding"
+      ],
+      "schedule_letter": "B",
+      "targets": [
+        [
+          "Gymnasium",
+          "WholeBuilding"
+        ]
+      ],
+      "classification": "unchanged",
+      "resolver": null,
+      "required_declarations": []
+    },
+    {
+      "source": [
+        "Health-care clinic",
+        "WholeBuilding"
+      ],
+      "schedule_letter": "A",
+      "targets": [
+        [
+          "Health care clinic",
+          "WholeBuilding"
+        ]
+      ],
+      "classification": "rename",
+      "resolver": null,
+      "required_declarations": []
+    },
+    {
+      "source": [
+        "Hospital",
+        "WholeBuilding"
+      ],
+      "schedule_letter": "H",
+      "targets": [
+        [
+          "Hospital",
+          "WholeBuilding"
+        ]
+      ],
+      "classification": "unchanged",
+      "resolver": null,
+      "required_declarations": []
+    },
+    {
+      "source": [
+        "Hotel",
+        "WholeBuilding"
+      ],
+      "schedule_letter": "F",
+      "targets": [
+        [
+          "Hotel/Motel",
+          "WholeBuilding"
+        ]
+      ],
+      "classification": "function_change",
+      "resolver": null,
+      "required_declarations": []
+    },
+    {
+      "source": [
+        "Library",
+        "WholeBuilding"
+      ],
+      "schedule_letter": "C",
+      "targets": [
+        [
+          "Library",
+          "WholeBuilding"
+        ]
+      ],
+      "classification": "unchanged",
+      "resolver": null,
+      "required_declarations": []
+    },
+    {
+      "source": [
+        "Manufacturing facility",
+        "WholeBuilding"
+      ],
+      "schedule_letter": "A",
+      "targets": [
+        [
+          "Manufacturing facility",
+          "WholeBuilding"
+        ]
+      ],
+      "classification": "unchanged",
+      "resolver": null,
+      "required_declarations": []
+    },
+    {
+      "source": [
+        "Motel",
+        "WholeBuilding"
+      ],
+      "schedule_letter": "F",
+      "targets": [
+        [
+          "Hotel/Motel",
+          "WholeBuilding"
+        ]
+      ],
+      "classification": "function_change",
+      "resolver": null,
+      "required_declarations": []
+    },
+    {
+      "source": [
+        "Motion picture theatre",
+        "WholeBuilding"
+      ],
+      "schedule_letter": "C",
+      "targets": [
+        [
+          "Motion picture theatre",
+          "WholeBuilding"
+        ]
+      ],
+      "classification": "unchanged",
+      "resolver": null,
+      "required_declarations": []
+    },
+    {
+      "source": [
+        "Multi-unit residential",
+        "WholeBuilding"
+      ],
+      "schedule_letter": "G",
+      "targets": [
+        [
+          "Multi-unit residential building",
+          "WholeBuilding"
+        ]
+      ],
+      "classification": "function_change",
+      "resolver": null,
+      "required_declarations": []
+    },
+    {
+      "source": [
+        "Museum",
+        "WholeBuilding"
+      ],
+      "schedule_letter": "C",
+      "targets": [
+        [
+          "Museum",
+          "WholeBuilding"
+        ]
+      ],
+      "classification": "unchanged",
+      "resolver": null,
+      "required_declarations": []
+    },
+    {
+      "source": [
+        "Office",
+        "WholeBuilding"
+      ],
+      "schedule_letter": "A",
+      "targets": [
+        [
+          "Office",
+          "WholeBuilding"
+        ]
+      ],
+      "classification": "unchanged",
+      "resolver": null,
+      "required_declarations": []
+    },
+    {
+      "source": [
+        "Parking garage",
+        "WholeBuilding"
+      ],
+      "schedule_letter": "H",
+      "targets": [
+        [
+          "Storage garage",
+          "WholeBuilding"
+        ]
+      ],
+      "classification": "function_change",
+      "resolver": null,
+      "required_declarations": []
+    },
+    {
+      "source": [
+        "Penitentiary",
+        "WholeBuilding"
+      ],
+      "schedule_letter": "H",
+      "targets": [
+        [
+          "Penitentiary",
+          "WholeBuilding"
+        ]
+      ],
+      "classification": "unchanged",
+      "resolver": null,
+      "required_declarations": []
+    },
+    {
+      "source": [
+        "Performing arts theatre",
+        "WholeBuilding"
+      ],
+      "schedule_letter": "C",
+      "targets": [
+        [
+          "Performing arts theatre",
+          "WholeBuilding"
+        ]
+      ],
+      "classification": "unchanged",
+      "resolver": null,
+      "required_declarations": []
+    },
+    {
+      "source": [
+        "Police station",
+        "WholeBuilding"
+      ],
+      "schedule_letter": "H",
+      "targets": [
+        [
+          "Police station",
+          "WholeBuilding"
+        ]
+      ],
+      "classification": "unchanged",
+      "resolver": null,
+      "required_declarations": []
+    },
+    {
+      "source": [
+        "Post office",
+        "WholeBuilding"
+      ],
+      "schedule_letter": "A",
+      "targets": [
+        [
+          "Post office",
+          "WholeBuilding"
+        ]
+      ],
+      "classification": "unchanged",
+      "resolver": null,
+      "required_declarations": []
+    },
+    {
+      "source": [
+        "Religious",
+        "WholeBuilding"
+      ],
+      "schedule_letter": "I",
+      "targets": [
+        [
+          "Religious building",
+          "WholeBuilding"
+        ]
+      ],
+      "classification": "function_change",
+      "resolver": null,
+      "required_declarations": []
+    },
+    {
+      "source": [
+        "Retail",
+        "WholeBuilding"
+      ],
+      "schedule_letter": "C",
+      "targets": [
+        [
+          "Retail area",
+          "WholeBuilding"
+        ]
+      ],
+      "classification": "function_change",
+      "resolver": null,
+      "required_declarations": []
+    },
+    {
+      "source": [
+        "School/university",
+        "WholeBuilding"
+      ],
+      "schedule_letter": "D",
+      "targets": [
+        [
+          "School/university",
+          "WholeBuilding"
+        ]
+      ],
+      "classification": "unchanged",
+      "resolver": null,
+      "required_declarations": []
+    },
+    {
+      "source": [
+        "Space Function",
+        "- undefined -"
+      ],
+      "schedule_letter": null,
+      "targets": [
+        [
+          "Space Function",
+          "- undefined -"
+        ]
+      ],
+      "classification": "unchanged",
+      "resolver": null,
+      "required_declarations": []
+    },
+    {
+      "source": [
+        "Space Function",
+        "Atrium - H < 13m"
+      ],
+      "schedule_letter": "C",
+      "targets": [
+        [
+          "Space Function",
+          "Atrium (6 =< height <= 12m)-sch-A"
+        ],
+        [
+          "Space Function",
+          "Atrium (6 =< height <= 12m)-sch-B"
+        ],
+        [
+          "Space Function",
+          "Atrium (6 =< height <= 12m)-sch-C"
+        ],
+        [
+          "Space Function",
+          "Atrium (6 =< height <= 12m)-sch-D"
+        ],
+        [
+          "Space Function",
+          "Atrium (6 =< height <= 12m)-sch-E"
+        ],
+        [
+          "Space Function",
+          "Atrium (6 =< height <= 12m)-sch-F"
+        ],
+        [
+          "Space Function",
+          "Atrium (6 =< height <= 12m)-sch-G"
+        ],
+        [
+          "Space Function",
+          "Atrium (6 =< height <= 12m)-sch-H"
+        ],
+        [
+          "Space Function",
+          "Atrium (6 =< height <= 12m)-sch-I"
+        ],
+        [
+          "Space Function",
+          "Atrium (6 =< height <= 12m)-sch-J"
+        ],
+        [
+          "Space Function",
+          "Atrium (6 =< height <= 12m)-sch-K"
+        ],
+        [
+          "Space Function",
+          "Atrium (height < 6m)-sch-A"
+        ],
+        [
+          "Space Function",
+          "Atrium (height < 6m)-sch-B"
+        ],
+        [
+          "Space Function",
+          "Atrium (height < 6m)-sch-C"
+        ],
+        [
+          "Space Function",
+          "Atrium (height < 6m)-sch-D"
+        ],
+        [
+          "Space Function",
+          "Atrium (height < 6m)-sch-E"
+        ],
+        [
+          "Space Function",
+          "Atrium (height < 6m)-sch-F"
+        ],
+        [
+          "Space Function",
+          "Atrium (height < 6m)-sch-G"
+        ],
+        [
+          "Space Function",
+          "Atrium (height < 6m)-sch-H"
+        ],
+        [
+          "Space Function",
+          "Atrium (height < 6m)-sch-I"
+        ],
+        [
+          "Space Function",
+          "Atrium (height < 6m)-sch-J"
+        ],
+        [
+          "Space Function",
+          "Atrium (height < 6m)-sch-K"
+        ]
+      ],
+      "classification": "ambiguous",
+      "resolver": "atrium_geometry_and_schedule",
+      "required_declarations": []
+    },
+    {
+      "source": [
+        "Space Function",
+        "Atrium - H > 13m"
+      ],
+      "schedule_letter": "C",
+      "targets": [
+        [
+          "Space Function",
+          "Atrium (height > 12m)-sch-A"
+        ],
+        [
+          "Space Function",
+          "Atrium (height > 12m)-sch-B"
+        ],
+        [
+          "Space Function",
+          "Atrium (height > 12m)-sch-C"
+        ],
+        [
+          "Space Function",
+          "Atrium (height > 12m)-sch-D"
+        ],
+        [
+          "Space Function",
+          "Atrium (height > 12m)-sch-E"
+        ],
+        [
+          "Space Function",
+          "Atrium (height > 12m)-sch-F"
+        ],
+        [
+          "Space Function",
+          "Atrium (height > 12m)-sch-G"
+        ],
+        [
+          "Space Function",
+          "Atrium (height > 12m)-sch-H"
+        ],
+        [
+          "Space Function",
+          "Atrium (height > 12m)-sch-I"
+        ],
+        [
+          "Space Function",
+          "Atrium (height > 12m)-sch-J"
+        ],
+        [
+          "Space Function",
+          "Atrium (height > 12m)-sch-K"
+        ]
+      ],
+      "classification": "ambiguous",
+      "resolver": "atrium_geometry_and_schedule",
+      "required_declarations": []
+    },
+    {
+      "source": [
+        "Space Function",
+        "Audience - auditorium"
+      ],
+      "schedule_letter": "C",
+      "targets": [
+        [
+          "Space Function",
+          "Audience seating area permanent - auditorium"
+        ]
+      ],
+      "classification": "function_change",
+      "resolver": null,
+      "required_declarations": []
+    },
+    {
+      "source": [
+        "Space Function",
+        "Audience - motion picture"
+      ],
+      "schedule_letter": "C",
+      "targets": [
+        [
+          "Space Function",
+          "Audience seating area permanent - motion picture theatre"
+        ]
+      ],
+      "classification": "function_change",
+      "resolver": null,
+      "required_declarations": []
+    },
+    {
+      "source": [
+        "Space Function",
+        "Audience - performance arts"
+      ],
+      "schedule_letter": "C",
+      "targets": [
+        [
+          "Space Function",
+          "Audience seating area permanent - performing arts theatre"
+        ]
+      ],
+      "classification": "function_change",
+      "resolver": null,
+      "required_declarations": []
+    },
+    {
+      "source": [
+        "Space Function",
+        "Automotive - repair"
+      ],
+      "schedule_letter": "E",
+      "targets": [
+        [
+          "Space Function",
+          "Vehicle maintenance area"
+        ]
+      ],
+      "classification": "function_change",
+      "resolver": null,
+      "required_declarations": []
+    },
+    {
+      "source": [
+        "Space Function",
+        "Bank - banking and offices"
+      ],
+      "schedule_letter": "A",
+      "targets": [
+        [
+          "Space Function",
+          "Banking activity area and offices"
+        ]
+      ],
+      "classification": "function_change",
+      "resolver": null,
+      "required_declarations": []
+    },
+    {
+      "source": [
+        "Space Function",
+        "Classroom/lecture/training"
+      ],
+      "schedule_letter": "D",
+      "targets": [
+        [
+          "Space Function",
+          "Classroom/Lecture hall/Training room other"
+        ]
+      ],
+      "classification": "function_change",
+      "resolver": null,
+      "required_declarations": []
+    },
+    {
+      "source": [
+        "Space Function",
+        "Conf./meet./multi-purpose"
+      ],
+      "schedule_letter": "C",
+      "targets": [
+        [
+          "Space Function",
+          "Conference/Meeting/Multi-purpose room"
+        ]
+      ],
+      "classification": "function_change",
+      "resolver": null,
+      "required_declarations": []
+    },
+    {
+      "source": [
+        "Space Function",
+        "Convention centre - audience"
+      ],
+      "schedule_letter": "C",
+      "targets": [
+        [
+          "Space Function",
+          "Audience seating area permanent - convention centre"
+        ]
+      ],
+      "classification": "function_change",
+      "resolver": null,
+      "required_declarations": []
+    },
+    {
+      "source": [
+        "Space Function",
+        "Convention centre - exhibit"
+      ],
+      "schedule_letter": "C",
+      "targets": [
+        [
+          "Space Function",
+          "Convention centre exhibit space"
+        ]
+      ],
+      "classification": "function_change",
+      "resolver": null,
+      "required_declarations": []
+    },
+    {
+      "source": [
+        "Space Function",
+        "Corr. < 2.4m wide-sch-A"
+      ],
+      "schedule_letter": "A",
+      "targets": [
+        [
+          "Space Function",
+          "Corridor/Transition area other-sch-A"
+        ]
+      ],
+      "classification": "function_change",
+      "resolver": null,
+      "required_declarations": []
+    },
+    {
+      "source": [
+        "Space Function",
+        "Corr. < 2.4m wide-sch-B"
+      ],
+      "schedule_letter": "B",
+      "targets": [
+        [
+          "Space Function",
+          "Corridor/Transition area other-sch-B"
+        ]
+      ],
+      "classification": "function_change",
+      "resolver": null,
+      "required_declarations": []
+    },
+    {
+      "source": [
+        "Space Function",
+        "Corr. < 2.4m wide-sch-C"
+      ],
+      "schedule_letter": "C",
+      "targets": [
+        [
+          "Space Function",
+          "Corridor/Transition area other-sch-C"
+        ]
+      ],
+      "classification": "function_change",
+      "resolver": null,
+      "required_declarations": []
+    },
+    {
+      "source": [
+        "Space Function",
+        "Corr. < 2.4m wide-sch-D"
+      ],
+      "schedule_letter": "D",
+      "targets": [
+        [
+          "Space Function",
+          "Corridor/Transition area other-sch-D"
+        ]
+      ],
+      "classification": "function_change",
+      "resolver": null,
+      "required_declarations": []
+    },
+    {
+      "source": [
+        "Space Function",
+        "Corr. < 2.4m wide-sch-E"
+      ],
+      "schedule_letter": "E",
+      "targets": [
+        [
+          "Space Function",
+          "Corridor/Transition area other-sch-E"
+        ]
+      ],
+      "classification": "function_change",
+      "resolver": null,
+      "required_declarations": []
+    },
+    {
+      "source": [
+        "Space Function",
+        "Corr. < 2.4m wide-sch-F"
+      ],
+      "schedule_letter": "F",
+      "targets": [
+        [
+          "Space Function",
+          "Corridor/Transition area other-sch-F"
+        ]
+      ],
+      "classification": "function_change",
+      "resolver": null,
+      "required_declarations": []
+    },
+    {
+      "source": [
+        "Space Function",
+        "Corr. < 2.4m wide-sch-G"
+      ],
+      "schedule_letter": "G",
+      "targets": [
+        [
+          "Space Function",
+          "Corridor/Transition area other-sch-G"
+        ]
+      ],
+      "classification": "function_change",
+      "resolver": null,
+      "required_declarations": []
+    },
+    {
+      "source": [
+        "Space Function",
+        "Corr. < 2.4m wide-sch-H"
+      ],
+      "schedule_letter": "H",
+      "targets": [
+        [
+          "Space Function",
+          "Corridor/Transition area other-sch-H"
+        ]
+      ],
+      "classification": "function_change",
+      "resolver": null,
+      "required_declarations": []
+    },
+    {
+      "source": [
+        "Space Function",
+        "Corr. < 2.4m wide-sch-I"
+      ],
+      "schedule_letter": "I",
+      "targets": [
+        [
+          "Space Function",
+          "Corridor/Transition area other-sch-I"
+        ]
+      ],
+      "classification": "function_change",
+      "resolver": null,
+      "required_declarations": []
+    },
+    {
+      "source": [
+        "Space Function",
+        "Corr. >= 2.4m wide-sch-A"
+      ],
+      "schedule_letter": "A",
+      "targets": [
+        [
+          "Space Function",
+          "Corridor/Transition area other-sch-A"
+        ]
+      ],
+      "classification": "function_change",
+      "resolver": null,
+      "required_declarations": []
+    },
+    {
+      "source": [
+        "Space Function",
+        "Corr. >= 2.4m wide-sch-B"
+      ],
+      "schedule_letter": "B",
+      "targets": [
+        [
+          "Space Function",
+          "Corridor/Transition area other-sch-B"
+        ]
+      ],
+      "classification": "function_change",
+      "resolver": null,
+      "required_declarations": []
+    },
+    {
+      "source": [
+        "Space Function",
+        "Corr. >= 2.4m wide-sch-C"
+      ],
+      "schedule_letter": "C",
+      "targets": [
+        [
+          "Space Function",
+          "Corridor/Transition area other-sch-C"
+        ]
+      ],
+      "classification": "function_change",
+      "resolver": null,
+      "required_declarations": []
+    },
+    {
+      "source": [
+        "Space Function",
+        "Corr. >= 2.4m wide-sch-D"
+      ],
+      "schedule_letter": "D",
+      "targets": [
+        [
+          "Space Function",
+          "Corridor/Transition area other-sch-D"
+        ]
+      ],
+      "classification": "function_change",
+      "resolver": null,
+      "required_declarations": []
+    },
+    {
+      "source": [
+        "Space Function",
+        "Corr. >= 2.4m wide-sch-E"
+      ],
+      "schedule_letter": "E",
+      "targets": [
+        [
+          "Space Function",
+          "Corridor/Transition area other-sch-E"
+        ]
+      ],
+      "classification": "function_change",
+      "resolver": null,
+      "required_declarations": []
+    },
+    {
+      "source": [
+        "Space Function",
+        "Corr. >= 2.4m wide-sch-F"
+      ],
+      "schedule_letter": "F",
+      "targets": [
+        [
+          "Space Function",
+          "Corridor/Transition area other-sch-F"
+        ]
+      ],
+      "classification": "function_change",
+      "resolver": null,
+      "required_declarations": []
+    },
+    {
+      "source": [
+        "Space Function",
+        "Corr. >= 2.4m wide-sch-G"
+      ],
+      "schedule_letter": "G",
+      "targets": [
+        [
+          "Space Function",
+          "Corridor/Transition area other-sch-G"
+        ]
+      ],
+      "classification": "function_change",
+      "resolver": null,
+      "required_declarations": []
+    },
+    {
+      "source": [
+        "Space Function",
+        "Corr. >= 2.4m wide-sch-H"
+      ],
+      "schedule_letter": "H",
+      "targets": [
+        [
+          "Space Function",
+          "Corridor/Transition area other-sch-H"
+        ]
+      ],
+      "classification": "function_change",
+      "resolver": null,
+      "required_declarations": []
+    },
+    {
+      "source": [
+        "Space Function",
+        "Corr. >= 2.4m wide-sch-I"
+      ],
+      "schedule_letter": "I",
+      "targets": [
+        [
+          "Space Function",
+          "Corridor/Transition area other-sch-I"
+        ]
+      ],
+      "classification": "function_change",
+      "resolver": null,
+      "required_declarations": []
+    },
+    {
+      "source": [
+        "Space Function",
+        "Courthouse - cell"
+      ],
+      "schedule_letter": "H",
+      "targets": [
+        [
+          "Space Function",
+          "Confinement cell"
+        ]
+      ],
+      "classification": "function_change",
+      "resolver": null,
+      "required_declarations": []
+    },
+    {
+      "source": [
+        "Space Function",
+        "Courthouse - chambers"
+      ],
+      "schedule_letter": "A",
+      "targets": [
+        [
+          "Space Function",
+          "Courtroom"
+        ]
+      ],
+      "classification": "function_change",
+      "resolver": null,
+      "required_declarations": []
+    },
+    {
+      "source": [
+        "Space Function",
+        "Courthouse - courtroom"
+      ],
+      "schedule_letter": "A",
+      "targets": [
+        [
+          "Space Function",
+          "Courtroom"
+        ]
+      ],
+      "classification": "function_change",
+      "resolver": null,
+      "required_declarations": []
+    },
+    {
+      "source": [
+        "Space Function",
+        "Dining - bar lounge/leisure"
+      ],
+      "schedule_letter": "B",
+      "targets": [
+        [
+          "Space Function",
+          "Dining area - bar lounge/leisure dining"
+        ]
+      ],
+      "classification": "function_change",
+      "resolver": null,
+      "required_declarations": []
+    },
+    {
+      "source": [
+        "Space Function",
+        "Dining - family space"
+      ],
+      "schedule_letter": "B",
+      "targets": [
+        [
+          "Space Function",
+          "Dining area - family dining"
+        ]
+      ],
+      "classification": "function_change",
+      "resolver": null,
+      "required_declarations": []
+    },
+    {
+      "source": [
+        "Space Function",
+        "Dining - other"
+      ],
+      "schedule_letter": "B",
+      "targets": [
+        [
+          "Space Function",
+          "Dining area - other"
+        ]
+      ],
+      "classification": "function_change",
+      "resolver": null,
+      "required_declarations": []
+    },
+    {
+      "source": [
+        "Space Function",
+        "Dormitory - living quarters"
+      ],
+      "schedule_letter": "G",
+      "targets": [
+        [
+          "Space Function",
+          "Dormitory living quarters"
+        ]
+      ],
+      "classification": "rename",
+      "resolver": null,
+      "required_declarations": []
+    },
+    {
+      "source": [
+        "Space Function",
+        "Dress./fitt. - performance arts"
+      ],
+      "schedule_letter": "C",
+      "targets": [
+        [
+          "Space Function",
+          "Dressing/Fitting room - performing arts theatre"
+        ],
+        [
+          "Space Function",
+          "Retail facility dressing/fitting room"
+        ]
+      ],
+      "classification": "ambiguous",
+      "resolver": "performance_arts_dressing",
+      "required_declarations": []
+    },
+    {
+      "source": [
+        "Space Function",
+        "Dwelling Unit(s)"
+      ],
+      "schedule_letter": "G",
+      "targets": [
+        [
+          "Space Function",
+          "Dwelling units general"
+        ]
+      ],
+      "classification": "function_change",
+      "resolver": null,
+      "required_declarations": []
+    },
+    {
+      "source": [
+        "Space Function",
+        "Electrical/Mechanical-sch-A"
+      ],
+      "schedule_letter": "A",
+      "targets": [
+        [
+          "Space Function",
+          "Electrical/Mechanical room-sch-A"
+        ]
+      ],
+      "classification": "function_change",
+      "resolver": null,
+      "required_declarations": []
+    },
+    {
+      "source": [
+        "Space Function",
+        "Electrical/Mechanical-sch-B"
+      ],
+      "schedule_letter": "B",
+      "targets": [
+        [
+          "Space Function",
+          "Electrical/Mechanical room-sch-B"
+        ]
+      ],
+      "classification": "function_change",
+      "resolver": null,
+      "required_declarations": []
+    },
+    {
+      "source": [
+        "Space Function",
+        "Electrical/Mechanical-sch-C"
+      ],
+      "schedule_letter": "C",
+      "targets": [
+        [
+          "Space Function",
+          "Electrical/Mechanical room-sch-C"
+        ]
+      ],
+      "classification": "function_change",
+      "resolver": null,
+      "required_declarations": []
+    },
+    {
+      "source": [
+        "Space Function",
+        "Electrical/Mechanical-sch-D"
+      ],
+      "schedule_letter": "D",
+      "targets": [
+        [
+          "Space Function",
+          "Electrical/Mechanical room-sch-D"
+        ]
+      ],
+      "classification": "function_change",
+      "resolver": null,
+      "required_declarations": []
+    },
+    {
+      "source": [
+        "Space Function",
+        "Electrical/Mechanical-sch-E"
+      ],
+      "schedule_letter": "E",
+      "targets": [
+        [
+          "Space Function",
+          "Electrical/Mechanical room-sch-E"
+        ]
+      ],
+      "classification": "function_change",
+      "resolver": null,
+      "required_declarations": []
+    },
+    {
+      "source": [
+        "Space Function",
+        "Electrical/Mechanical-sch-F"
+      ],
+      "schedule_letter": "F",
+      "targets": [
+        [
+          "Space Function",
+          "Electrical/Mechanical room-sch-F"
+        ]
+      ],
+      "classification": "function_change",
+      "resolver": null,
+      "required_declarations": []
+    },
+    {
+      "source": [
+        "Space Function",
+        "Electrical/Mechanical-sch-G"
+      ],
+      "schedule_letter": "G",
+      "targets": [
+        [
+          "Space Function",
+          "Electrical/Mechanical room-sch-G"
+        ]
+      ],
+      "classification": "function_change",
+      "resolver": null,
+      "required_declarations": []
+    },
+    {
+      "source": [
+        "Space Function",
+        "Electrical/Mechanical-sch-H"
+      ],
+      "schedule_letter": "H",
+      "targets": [
+        [
+          "Space Function",
+          "Electrical/Mechanical room-sch-H"
+        ]
+      ],
+      "classification": "function_change",
+      "resolver": null,
+      "required_declarations": []
+    },
+    {
+      "source": [
+        "Space Function",
+        "Electrical/Mechanical-sch-I"
+      ],
+      "schedule_letter": "I",
+      "targets": [
+        [
+          "Space Function",
+          "Electrical/Mechanical room-sch-I"
+        ]
+      ],
+      "classification": "function_change",
+      "resolver": null,
+      "required_declarations": []
+    },
+    {
+      "source": [
+        "Space Function",
+        "Fire station - engine room"
+      ],
+      "schedule_letter": "H",
+      "targets": [
+        [
+          "Space Function",
+          "Emergency vehicle garage"
+        ]
+      ],
+      "classification": "function_change",
+      "resolver": null,
+      "required_declarations": []
+    },
+    {
+      "source": [
+        "Space Function",
+        "Fire station - quarters"
+      ],
+      "schedule_letter": "G",
+      "targets": [
+        [
+          "Space Function",
+          "Fire station sleeping quarters"
+        ]
+      ],
+      "classification": "function_change",
+      "resolver": null,
+      "required_declarations": []
+    },
+    {
+      "source": [
+        "Space Function",
+        "Food preparation"
+      ],
+      "schedule_letter": "B",
+      "targets": [
+        [
+          "Space Function",
+          "Food preparation area"
+        ]
+      ],
+      "classification": "function_change",
+      "resolver": null,
+      "required_declarations": []
+    },
+    {
+      "source": [
+        "Space Function",
+        "Food preparation - vented"
+      ],
+      "schedule_letter": "B",
+      "targets": [
+        [
+          "Space Function",
+          "Food preparation area"
+        ]
+      ],
+      "classification": "function_change",
+      "resolver": null,
+      "required_declarations": [
+        "kitchen_hood_zones"
+      ]
+    },
+    {
+      "source": [
+        "Space Function",
+        "Gym - audience"
+      ],
+      "schedule_letter": "B",
+      "targets": [
+        [
+          "Space Function",
+          "Audience seating area permanent - gymnasium"
+        ]
+      ],
+      "classification": "function_change",
+      "resolver": null,
+      "required_declarations": []
+    },
+    {
+      "source": [
+        "Space Function",
+        "Gym - fitness"
+      ],
+      "schedule_letter": "B",
+      "targets": [
+        [
+          "Space Function",
+          "Gymnasium/Fitness centre exercise area"
+        ]
+      ],
+      "classification": "function_change",
+      "resolver": null,
+      "required_declarations": []
+    },
+    {
+      "source": [
+        "Space Function",
+        "Gym - play"
+      ],
+      "schedule_letter": "B",
+      "targets": [
+        [
+          "Space Function",
+          "Gymnasium/Fitness centre playing area"
+        ]
+      ],
+      "classification": "function_change",
+      "resolver": null,
+      "required_declarations": []
+    },
+    {
+      "source": [
+        "Space Function",
+        "Hospital - emergency"
+      ],
+      "schedule_letter": "H",
+      "targets": [
+        [
+          "Space Function",
+          "Health care facility exam/treatment room"
+        ]
+      ],
+      "classification": "function_change",
+      "resolver": null,
+      "required_declarations": []
+    },
+    {
+      "source": [
+        "Space Function",
+        "Hospital - exam"
+      ],
+      "schedule_letter": "C",
+      "targets": [
+        [
+          "Space Function",
+          "Health care facility exam/treatment room"
+        ]
+      ],
+      "classification": "function_change",
+      "resolver": null,
+      "required_declarations": []
+    },
+    {
+      "source": [
+        "Space Function",
+        "Hospital - laundry/washing"
+      ],
+      "schedule_letter": "C",
+      "targets": [
+        [
+          "Space Function",
+          "Laundry/Washing area"
+        ]
+      ],
+      "classification": "function_change",
+      "resolver": null,
+      "required_declarations": []
+    },
+    {
+      "source": [
+        "Space Function",
+        "Hospital - lounge/recreation"
+      ],
+      "schedule_letter": "B",
+      "targets": [
+        [
+          "Space Function",
+          "Lounge/Break room - health care facility"
+        ]
+      ],
+      "classification": "function_change",
+      "resolver": null,
+      "required_declarations": []
+    },
+    {
+      "source": [
+        "Space Function",
+        "Hospital - medical supply"
+      ],
+      "schedule_letter": "H",
+      "targets": [
+        [
+          "Space Function",
+          "Health care facility medical supply room"
+        ]
+      ],
+      "classification": "function_change",
+      "resolver": null,
+      "required_declarations": []
+    },
+    {
+      "source": [
+        "Space Function",
+        "Hospital - nursery"
+      ],
+      "schedule_letter": "H",
+      "targets": [
+        [
+          "Space Function",
+          "Health care facility nursery"
+        ]
+      ],
+      "classification": "function_change",
+      "resolver": null,
+      "required_declarations": []
+    },
+    {
+      "source": [
+        "Space Function",
+        "Hospital - nurses station"
+      ],
+      "schedule_letter": "H",
+      "targets": [
+        [
+          "Space Function",
+          "Health care facility nurses station"
+        ]
+      ],
+      "classification": "function_change",
+      "resolver": null,
+      "required_declarations": []
+    },
+    {
+      "source": [
+        "Space Function",
+        "Hospital - operating room"
+      ],
+      "schedule_letter": "H",
+      "targets": [
+        [
+          "Space Function",
+          "Health care facility operating room"
+        ]
+      ],
+      "classification": "function_change",
+      "resolver": null,
+      "required_declarations": []
+    },
+    {
+      "source": [
+        "Space Function",
+        "Hospital - patient room"
+      ],
+      "schedule_letter": "H",
+      "targets": [
+        [
+          "Space Function",
+          "Health care facility patient room"
+        ]
+      ],
+      "classification": "function_change",
+      "resolver": null,
+      "required_declarations": []
+    },
+    {
+      "source": [
+        "Space Function",
+        "Hospital - pharmacy"
+      ],
+      "schedule_letter": "C",
+      "targets": [
+        [
+          "Space Function",
+          "Pharmacy area"
+        ]
+      ],
+      "classification": "function_change",
+      "resolver": null,
+      "required_declarations": []
+    },
+    {
+      "source": [
+        "Space Function",
+        "Hospital - physical therapy"
+      ],
+      "schedule_letter": "C",
+      "targets": [
+        [
+          "Space Function",
+          "Health care facility physical therapy room"
+        ]
+      ],
+      "classification": "function_change",
+      "resolver": null,
+      "required_declarations": []
+    },
+    {
+      "source": [
+        "Space Function",
+        "Hospital - radiology/imaging"
+      ],
+      "schedule_letter": "H",
+      "targets": [
+        [
+          "Space Function",
+          "Health care facility imaging room"
+        ]
+      ],
+      "classification": "function_change",
+      "resolver": null,
+      "required_declarations": []
+    },
+    {
+      "source": [
+        "Space Function",
+        "Hospital - recovery"
+      ],
+      "schedule_letter": "H",
+      "targets": [
+        [
+          "Space Function",
+          "Health care facility recovery room"
+        ]
+      ],
+      "classification": "function_change",
+      "resolver": null,
+      "required_declarations": []
+    },
+    {
+      "source": [
+        "Space Function",
+        "Hospital corr. < 2.4m-sch-A"
+      ],
+      "schedule_letter": "A",
+      "targets": [
+        [
+          "Space Function",
+          "Corridor/Transition area - hospital-sch-A"
+        ]
+      ],
+      "classification": "function_change",
+      "resolver": null,
+      "required_declarations": []
+    },
+    {
+      "source": [
+        "Space Function",
+        "Hospital corr. < 2.4m-sch-B"
+      ],
+      "schedule_letter": "B",
+      "targets": [
+        [
+          "Space Function",
+          "Corridor/Transition area - hospital-sch-B"
+        ]
+      ],
+      "classification": "function_change",
+      "resolver": null,
+      "required_declarations": []
+    },
+    {
+      "source": [
+        "Space Function",
+        "Hospital corr. < 2.4m-sch-C"
+      ],
+      "schedule_letter": "C",
+      "targets": [
+        [
+          "Space Function",
+          "Corridor/Transition area - hospital-sch-C"
+        ]
+      ],
+      "classification": "function_change",
+      "resolver": null,
+      "required_declarations": []
+    },
+    {
+      "source": [
+        "Space Function",
+        "Hospital corr. < 2.4m-sch-D"
+      ],
+      "schedule_letter": "D",
+      "targets": [
+        [
+          "Space Function",
+          "Corridor/Transition area - hospital-sch-D"
+        ]
+      ],
+      "classification": "function_change",
+      "resolver": null,
+      "required_declarations": []
+    },
+    {
+      "source": [
+        "Space Function",
+        "Hospital corr. < 2.4m-sch-E"
+      ],
+      "schedule_letter": "E",
+      "targets": [
+        [
+          "Space Function",
+          "Corridor/Transition area - hospital-sch-E"
+        ]
+      ],
+      "classification": "function_change",
+      "resolver": null,
+      "required_declarations": []
+    },
+    {
+      "source": [
+        "Space Function",
+        "Hospital corr. < 2.4m-sch-F"
+      ],
+      "schedule_letter": "F",
+      "targets": [
+        [
+          "Space Function",
+          "Corridor/Transition area - hospital-sch-F"
+        ]
+      ],
+      "classification": "function_change",
+      "resolver": null,
+      "required_declarations": []
+    },
+    {
+      "source": [
+        "Space Function",
+        "Hospital corr. < 2.4m-sch-G"
+      ],
+      "schedule_letter": "G",
+      "targets": [
+        [
+          "Space Function",
+          "Corridor/Transition area - hospital-sch-G"
+        ]
+      ],
+      "classification": "function_change",
+      "resolver": null,
+      "required_declarations": []
+    },
+    {
+      "source": [
+        "Space Function",
+        "Hospital corr. < 2.4m-sch-H"
+      ],
+      "schedule_letter": "H",
+      "targets": [
+        [
+          "Space Function",
+          "Corridor/Transition area - hospital-sch-H"
+        ]
+      ],
+      "classification": "function_change",
+      "resolver": null,
+      "required_declarations": []
+    },
+    {
+      "source": [
+        "Space Function",
+        "Hospital corr. < 2.4m-sch-I"
+      ],
+      "schedule_letter": "I",
+      "targets": [
+        [
+          "Space Function",
+          "Corridor/Transition area - hospital-sch-I"
+        ]
+      ],
+      "classification": "function_change",
+      "resolver": null,
+      "required_declarations": []
+    },
+    {
+      "source": [
+        "Space Function",
+        "Hospital corr. >= 2.4m-sch-A"
+      ],
+      "schedule_letter": "A",
+      "targets": [
+        [
+          "Space Function",
+          "Corridor/Transition area - hospital-sch-A"
+        ]
+      ],
+      "classification": "function_change",
+      "resolver": null,
+      "required_declarations": []
+    },
+    {
+      "source": [
+        "Space Function",
+        "Hospital corr. >= 2.4m-sch-B"
+      ],
+      "schedule_letter": "B",
+      "targets": [
+        [
+          "Space Function",
+          "Corridor/Transition area - hospital-sch-B"
+        ]
+      ],
+      "classification": "function_change",
+      "resolver": null,
+      "required_declarations": []
+    },
+    {
+      "source": [
+        "Space Function",
+        "Hospital corr. >= 2.4m-sch-C"
+      ],
+      "schedule_letter": "C",
+      "targets": [
+        [
+          "Space Function",
+          "Corridor/Transition area - hospital-sch-C"
+        ]
+      ],
+      "classification": "function_change",
+      "resolver": null,
+      "required_declarations": []
+    },
+    {
+      "source": [
+        "Space Function",
+        "Hospital corr. >= 2.4m-sch-D"
+      ],
+      "schedule_letter": "D",
+      "targets": [
+        [
+          "Space Function",
+          "Corridor/Transition area - hospital-sch-D"
+        ]
+      ],
+      "classification": "function_change",
+      "resolver": null,
+      "required_declarations": []
+    },
+    {
+      "source": [
+        "Space Function",
+        "Hospital corr. >= 2.4m-sch-E"
+      ],
+      "schedule_letter": "E",
+      "targets": [
+        [
+          "Space Function",
+          "Corridor/Transition area - hospital-sch-E"
+        ]
+      ],
+      "classification": "function_change",
+      "resolver": null,
+      "required_declarations": []
+    },
+    {
+      "source": [
+        "Space Function",
+        "Hospital corr. >= 2.4m-sch-F"
+      ],
+      "schedule_letter": "F",
+      "targets": [
+        [
+          "Space Function",
+          "Corridor/Transition area - hospital-sch-F"
+        ]
+      ],
+      "classification": "function_change",
+      "resolver": null,
+      "required_declarations": []
+    },
+    {
+      "source": [
+        "Space Function",
+        "Hospital corr. >= 2.4m-sch-G"
+      ],
+      "schedule_letter": "G",
+      "targets": [
+        [
+          "Space Function",
+          "Corridor/Transition area - hospital-sch-G"
+        ]
+      ],
+      "classification": "function_change",
+      "resolver": null,
+      "required_declarations": []
+    },
+    {
+      "source": [
+        "Space Function",
+        "Hospital corr. >= 2.4m-sch-H"
+      ],
+      "schedule_letter": "H",
+      "targets": [
+        [
+          "Space Function",
+          "Corridor/Transition area - hospital-sch-H"
+        ]
+      ],
+      "classification": "function_change",
+      "resolver": null,
+      "required_declarations": []
+    },
+    {
+      "source": [
+        "Space Function",
+        "Hospital corr. >= 2.4m-sch-I"
+      ],
+      "schedule_letter": "I",
+      "targets": [
+        [
+          "Space Function",
+          "Corridor/Transition area - hospital-sch-I"
+        ]
+      ],
+      "classification": "function_change",
+      "resolver": null,
+      "required_declarations": []
+    },
+    {
+      "source": [
+        "Space Function",
+        "Hotel/Motel - dining"
+      ],
+      "schedule_letter": "B",
+      "targets": [
+        [
+          "Space Function",
+          "Dining area - other"
+        ]
+      ],
+      "classification": "function_change",
+      "resolver": null,
+      "required_declarations": []
+    },
+    {
+      "source": [
+        "Space Function",
+        "Hotel/Motel - lobby"
+      ],
+      "schedule_letter": "H",
+      "targets": [
+        [
+          "Space Function",
+          "Lobby - hotel"
+        ]
+      ],
+      "classification": "function_change",
+      "resolver": null,
+      "required_declarations": []
+    },
+    {
+      "source": [
+        "Space Function",
+        "Hotel/Motel - rooms"
+      ],
+      "schedule_letter": "F",
+      "targets": [
+        [
+          "Space Function",
+          "Guest room"
+        ]
+      ],
+      "classification": "function_change",
+      "resolver": null,
+      "required_declarations": []
+    },
+    {
+      "source": [
+        "Space Function",
+        "Hway lodging - dining"
+      ],
+      "schedule_letter": "B",
+      "targets": [
+        [
+          "Space Function",
+          "Dining area - other"
+        ]
+      ],
+      "classification": "function_change",
+      "resolver": null,
+      "required_declarations": []
+    },
+    {
+      "source": [
+        "Space Function",
+        "Hway lodging - rooms"
+      ],
+      "schedule_letter": "F",
+      "targets": [
+        [
+          "Space Function",
+          "Guest room"
+        ]
+      ],
+      "classification": "function_change",
+      "resolver": null,
+      "required_declarations": []
+    },
+    {
+      "source": [
+        "Space Function",
+        "Lab - classrooms"
+      ],
+      "schedule_letter": "D",
+      "targets": [
+        [
+          "Space Function",
+          "Laboratory - classrooms"
+        ]
+      ],
+      "classification": "function_change",
+      "resolver": null,
+      "required_declarations": []
+    },
+    {
+      "source": [
+        "Space Function",
+        "Lab - research"
+      ],
+      "schedule_letter": "A",
+      "targets": [
+        [
+          "Space Function",
+          "Laboratory - other"
+        ]
+      ],
+      "classification": "function_change",
+      "resolver": null,
+      "required_declarations": []
+    },
+    {
+      "source": [
+        "Space Function",
+        "Library - cataloging"
+      ],
+      "schedule_letter": "C",
+      "targets": [
+        [
+          "Space Function",
+          "Library stacks"
+        ]
+      ],
+      "classification": "function_change",
+      "resolver": null,
+      "required_declarations": []
+    },
+    {
+      "source": [
+        "Space Function",
+        "Library - reading"
+      ],
+      "schedule_letter": "C",
+      "targets": [
+        [
+          "Space Function",
+          "Library reading area"
+        ]
+      ],
+      "classification": "function_change",
+      "resolver": null,
+      "required_declarations": []
+    },
+    {
+      "source": [
+        "Space Function",
+        "Library - stacks"
+      ],
+      "schedule_letter": "C",
+      "targets": [
+        [
+          "Space Function",
+          "Library stacks"
+        ]
+      ],
+      "classification": "rename",
+      "resolver": null,
+      "required_declarations": []
+    },
+    {
+      "source": [
+        "Space Function",
+        "Lobby - elevator"
+      ],
+      "schedule_letter": "C",
+      "targets": [
+        [
+          "Space Function",
+          "Lobby - elevator"
+        ]
+      ],
+      "classification": "unchanged",
+      "resolver": null,
+      "required_declarations": []
+    },
+    {
+      "source": [
+        "Space Function",
+        "Lobby - motion picture"
+      ],
+      "schedule_letter": "C",
+      "targets": [
+        [
+          "Space Function",
+          "Lobby - motion picture theatre"
+        ]
+      ],
+      "classification": "function_change",
+      "resolver": null,
+      "required_declarations": []
+    },
+    {
+      "source": [
+        "Space Function",
+        "Lobby - other"
+      ],
+      "schedule_letter": "C",
+      "targets": [
+        [
+          "Space Function",
+          "Lobby - other"
+        ]
+      ],
+      "classification": "unchanged",
+      "resolver": null,
+      "required_declarations": []
+    },
+    {
+      "source": [
+        "Space Function",
+        "Lobby - performance arts"
+      ],
+      "schedule_letter": "C",
+      "targets": [
+        [
+          "Space Function",
+          "Lobby - performing arts theatre"
+        ]
+      ],
+      "classification": "function_change",
+      "resolver": null,
+      "required_declarations": []
+    },
+    {
+      "source": [
+        "Space Function",
+        "Locker room-sch-A"
+      ],
+      "schedule_letter": "A",
+      "targets": [
+        [
+          "Space Function",
+          "Locker room-sch-A"
+        ]
+      ],
+      "classification": "unchanged",
+      "resolver": null,
+      "required_declarations": []
+    },
+    {
+      "source": [
+        "Space Function",
+        "Locker room-sch-B"
+      ],
+      "schedule_letter": "B",
+      "targets": [
+        [
+          "Space Function",
+          "Locker room-sch-B"
+        ]
+      ],
+      "classification": "unchanged",
+      "resolver": null,
+      "required_declarations": []
+    },
+    {
+      "source": [
+        "Space Function",
+        "Locker room-sch-C"
+      ],
+      "schedule_letter": "C",
+      "targets": [
+        [
+          "Space Function",
+          "Locker room-sch-C"
+        ]
+      ],
+      "classification": "unchanged",
+      "resolver": null,
+      "required_declarations": []
+    },
+    {
+      "source": [
+        "Space Function",
+        "Locker room-sch-D"
+      ],
+      "schedule_letter": "D",
+      "targets": [
+        [
+          "Space Function",
+          "Locker room-sch-D"
+        ]
+      ],
+      "classification": "unchanged",
+      "resolver": null,
+      "required_declarations": []
+    },
+    {
+      "source": [
+        "Space Function",
+        "Locker room-sch-E"
+      ],
+      "schedule_letter": "E",
+      "targets": [
+        [
+          "Space Function",
+          "Locker room-sch-E"
+        ]
+      ],
+      "classification": "unchanged",
+      "resolver": null,
+      "required_declarations": []
+    },
+    {
+      "source": [
+        "Space Function",
+        "Locker room-sch-F"
+      ],
+      "schedule_letter": "F",
+      "targets": [
+        [
+          "Space Function",
+          "Locker room-sch-F"
+        ]
+      ],
+      "classification": "unchanged",
+      "resolver": null,
+      "required_declarations": []
+    },
+    {
+      "source": [
+        "Space Function",
+        "Locker room-sch-G"
+      ],
+      "schedule_letter": "G",
+      "targets": [
+        [
+          "Space Function",
+          "Locker room-sch-G"
+        ]
+      ],
+      "classification": "unchanged",
+      "resolver": null,
+      "required_declarations": []
+    },
+    {
+      "source": [
+        "Space Function",
+        "Locker room-sch-H"
+      ],
+      "schedule_letter": "H",
+      "targets": [
+        [
+          "Space Function",
+          "Locker room-sch-H"
+        ]
+      ],
+      "classification": "unchanged",
+      "resolver": null,
+      "required_declarations": []
+    },
+    {
+      "source": [
+        "Space Function",
+        "Locker room-sch-I"
+      ],
+      "schedule_letter": "I",
+      "targets": [
+        [
+          "Space Function",
+          "Locker room-sch-I"
+        ]
+      ],
+      "classification": "unchanged",
+      "resolver": null,
+      "required_declarations": []
+    },
+    {
+      "source": [
+        "Space Function",
+        "Lounge/recreation"
+      ],
+      "schedule_letter": "B",
+      "targets": [
+        [
+          "Space Function",
+          "Lounge/Break room - other"
+        ]
+      ],
+      "classification": "function_change",
+      "resolver": null,
+      "required_declarations": []
+    },
+    {
+      "source": [
+        "Space Function",
+        "Mfg - 7.5 <= bay H <= 15m"
+      ],
+      "schedule_letter": "A",
+      "targets": [
+        [
+          "Space Function",
+          "Manufacturing facility high bay area (7.5 to 15 m floor-to-ceiling height)"
+        ]
+      ],
+      "classification": "function_change",
+      "resolver": null,
+      "required_declarations": []
+    },
+    {
+      "source": [
+        "Space Function",
+        "Mfg - bay H < 7.5m"
+      ],
+      "schedule_letter": "A",
+      "targets": [
+        [
+          "Space Function",
+          "Manufacturing facility low bay area (< 7.5 m floor-to-ceiling height)"
+        ]
+      ],
+      "classification": "function_change",
+      "resolver": null,
+      "required_declarations": []
+    },
+    {
+      "source": [
+        "Space Function",
+        "Mfg - bay H > 15m"
+      ],
+      "schedule_letter": "A",
+      "targets": [
+        [
+          "Space Function",
+          "Manufacturing facility extra high bay area (> 15 m floor-to-ceiling height)"
+        ]
+      ],
+      "classification": "function_change",
+      "resolver": null,
+      "required_declarations": []
+    },
+    {
+      "source": [
+        "Space Function",
+        "Mfg - corr. < 2.4m-sch-A"
+      ],
+      "schedule_letter": "A",
+      "targets": [
+        [
+          "Space Function",
+          "Corridor/Transition area - manufacturing facility-sch-A"
+        ]
+      ],
+      "classification": "function_change",
+      "resolver": null,
+      "required_declarations": []
+    },
+    {
+      "source": [
+        "Space Function",
+        "Mfg - corr. < 2.4m-sch-B"
+      ],
+      "schedule_letter": "B",
+      "targets": [
+        [
+          "Space Function",
+          "Corridor/Transition area - manufacturing facility-sch-B"
+        ]
+      ],
+      "classification": "function_change",
+      "resolver": null,
+      "required_declarations": []
+    },
+    {
+      "source": [
+        "Space Function",
+        "Mfg - corr. < 2.4m-sch-C"
+      ],
+      "schedule_letter": "C",
+      "targets": [
+        [
+          "Space Function",
+          "Corridor/Transition area - manufacturing facility-sch-C"
+        ]
+      ],
+      "classification": "function_change",
+      "resolver": null,
+      "required_declarations": []
+    },
+    {
+      "source": [
+        "Space Function",
+        "Mfg - corr. < 2.4m-sch-D"
+      ],
+      "schedule_letter": "D",
+      "targets": [
+        [
+          "Space Function",
+          "Corridor/Transition area - manufacturing facility-sch-D"
+        ]
+      ],
+      "classification": "function_change",
+      "resolver": null,
+      "required_declarations": []
+    },
+    {
+      "source": [
+        "Space Function",
+        "Mfg - corr. < 2.4m-sch-E"
+      ],
+      "schedule_letter": "E",
+      "targets": [
+        [
+          "Space Function",
+          "Corridor/Transition area - manufacturing facility-sch-E"
+        ]
+      ],
+      "classification": "function_change",
+      "resolver": null,
+      "required_declarations": []
+    },
+    {
+      "source": [
+        "Space Function",
+        "Mfg - corr. < 2.4m-sch-F"
+      ],
+      "schedule_letter": "F",
+      "targets": [
+        [
+          "Space Function",
+          "Corridor/Transition area - manufacturing facility-sch-F"
+        ]
+      ],
+      "classification": "function_change",
+      "resolver": null,
+      "required_declarations": []
+    },
+    {
+      "source": [
+        "Space Function",
+        "Mfg - corr. < 2.4m-sch-G"
+      ],
+      "schedule_letter": "G",
+      "targets": [
+        [
+          "Space Function",
+          "Corridor/Transition area - manufacturing facility-sch-G"
+        ]
+      ],
+      "classification": "function_change",
+      "resolver": null,
+      "required_declarations": []
+    },
+    {
+      "source": [
+        "Space Function",
+        "Mfg - corr. < 2.4m-sch-H"
+      ],
+      "schedule_letter": "H",
+      "targets": [
+        [
+          "Space Function",
+          "Corridor/Transition area - manufacturing facility-sch-H"
+        ]
+      ],
+      "classification": "function_change",
+      "resolver": null,
+      "required_declarations": []
+    },
+    {
+      "source": [
+        "Space Function",
+        "Mfg - corr. < 2.4m-sch-I"
+      ],
+      "schedule_letter": "I",
+      "targets": [
+        [
+          "Space Function",
+          "Corridor/Transition area - manufacturing facility-sch-I"
+        ]
+      ],
+      "classification": "function_change",
+      "resolver": null,
+      "required_declarations": []
+    },
+    {
+      "source": [
+        "Space Function",
+        "Mfg - corr. >= 2.4m-sch-A"
+      ],
+      "schedule_letter": "A",
+      "targets": [
+        [
+          "Space Function",
+          "Corridor/Transition area - manufacturing facility-sch-A"
+        ]
+      ],
+      "classification": "function_change",
+      "resolver": null,
+      "required_declarations": []
+    },
+    {
+      "source": [
+        "Space Function",
+        "Mfg - corr. >= 2.4m-sch-B"
+      ],
+      "schedule_letter": "B",
+      "targets": [
+        [
+          "Space Function",
+          "Corridor/Transition area - manufacturing facility-sch-B"
+        ]
+      ],
+      "classification": "function_change",
+      "resolver": null,
+      "required_declarations": []
+    },
+    {
+      "source": [
+        "Space Function",
+        "Mfg - corr. >= 2.4m-sch-C"
+      ],
+      "schedule_letter": "C",
+      "targets": [
+        [
+          "Space Function",
+          "Corridor/Transition area - manufacturing facility-sch-C"
+        ]
+      ],
+      "classification": "function_change",
+      "resolver": null,
+      "required_declarations": []
+    },
+    {
+      "source": [
+        "Space Function",
+        "Mfg - corr. >= 2.4m-sch-D"
+      ],
+      "schedule_letter": "D",
+      "targets": [
+        [
+          "Space Function",
+          "Corridor/Transition area - manufacturing facility-sch-D"
+        ]
+      ],
+      "classification": "function_change",
+      "resolver": null,
+      "required_declarations": []
+    },
+    {
+      "source": [
+        "Space Function",
+        "Mfg - corr. >= 2.4m-sch-E"
+      ],
+      "schedule_letter": "E",
+      "targets": [
+        [
+          "Space Function",
+          "Corridor/Transition area - manufacturing facility-sch-E"
+        ]
+      ],
+      "classification": "function_change",
+      "resolver": null,
+      "required_declarations": []
+    },
+    {
+      "source": [
+        "Space Function",
+        "Mfg - corr. >= 2.4m-sch-F"
+      ],
+      "schedule_letter": "F",
+      "targets": [
+        [
+          "Space Function",
+          "Corridor/Transition area - manufacturing facility-sch-F"
+        ]
+      ],
+      "classification": "function_change",
+      "resolver": null,
+      "required_declarations": []
+    },
+    {
+      "source": [
+        "Space Function",
+        "Mfg - corr. >= 2.4m-sch-G"
+      ],
+      "schedule_letter": "G",
+      "targets": [
+        [
+          "Space Function",
+          "Corridor/Transition area - manufacturing facility-sch-G"
+        ]
+      ],
+      "classification": "function_change",
+      "resolver": null,
+      "required_declarations": []
+    },
+    {
+      "source": [
+        "Space Function",
+        "Mfg - corr. >= 2.4m-sch-H"
+      ],
+      "schedule_letter": "H",
+      "targets": [
+        [
+          "Space Function",
+          "Corridor/Transition area - manufacturing facility-sch-H"
+        ]
+      ],
+      "classification": "function_change",
+      "resolver": null,
+      "required_declarations": []
+    },
+    {
+      "source": [
+        "Space Function",
+        "Mfg - corr. >= 2.4m-sch-I"
+      ],
+      "schedule_letter": "I",
+      "targets": [
+        [
+          "Space Function",
+          "Corridor/Transition area - manufacturing facility-sch-I"
+        ]
+      ],
+      "classification": "function_change",
+      "resolver": null,
+      "required_declarations": []
+    },
+    {
+      "source": [
+        "Space Function",
+        "Mfg - detailed"
+      ],
+      "schedule_letter": "A",
+      "targets": [
+        [
+          "Space Function",
+          "Manufacturing facility detailed manufacturing area"
+        ]
+      ],
+      "classification": "function_change",
+      "resolver": null,
+      "required_declarations": []
+    },
+    {
+      "source": [
+        "Space Function",
+        "Mfg - equipment"
+      ],
+      "schedule_letter": "A",
+      "targets": [
+        [
+          "Space Function",
+          "Manufacturing facility equipment room"
+        ]
+      ],
+      "classification": "function_change",
+      "resolver": null,
+      "required_declarations": []
+    },
+    {
+      "source": [
+        "Space Function",
+        "Museum - exhibition"
+      ],
+      "schedule_letter": "C",
+      "targets": [
+        [
+          "Space Function",
+          "Museum general exhibition area"
+        ]
+      ],
+      "classification": "function_change",
+      "resolver": null,
+      "required_declarations": []
+    },
+    {
+      "source": [
+        "Space Function",
+        "Museum - restoration"
+      ],
+      "schedule_letter": "A",
+      "targets": [
+        [
+          "Space Function",
+          "Museum restoration room"
+        ]
+      ],
+      "classification": "function_change",
+      "resolver": null,
+      "required_declarations": []
+    },
+    {
+      "source": [
+        "Space Function",
+        "Office - enclosed"
+      ],
+      "schedule_letter": "A",
+      "targets": [
+        [
+          "Space Function",
+          "Office enclosed <= 25 m2"
+        ],
+        [
+          "Space Function",
+          "Office enclosed > 25 m2"
+        ]
+      ],
+      "classification": "ambiguous",
+      "resolver": "office_area_25_m2",
+      "required_declarations": []
+    },
+    {
+      "source": [
+        "Space Function",
+        "Office - enclosed - occsens"
+      ],
+      "schedule_letter": "A",
+      "targets": [
+        [
+          "Space Function",
+          "Office enclosed <= 25 m2"
+        ],
+        [
+          "Space Function",
+          "Office enclosed > 25 m2"
+        ]
+      ],
+      "classification": "ambiguous",
+      "resolver": "office_area_25_m2",
+      "required_declarations": []
+    },
+    {
+      "source": [
+        "Space Function",
+        "Office - open plan"
+      ],
+      "schedule_letter": "A",
+      "targets": [
+        [
+          "Space Function",
+          "Office open plan"
+        ]
+      ],
+      "classification": "rename",
+      "resolver": null,
+      "required_declarations": []
+    },
+    {
+      "source": [
+        "Space Function",
+        "Parking garage space"
+      ],
+      "schedule_letter": "H",
+      "targets": [
+        [
+          "Space Function",
+          "Storage garage interior"
+        ]
+      ],
+      "classification": "function_change",
+      "resolver": null,
+      "required_declarations": []
+    },
+    {
+      "source": [
+        "Space Function",
+        "Penitentiary - audience"
+      ],
+      "schedule_letter": "C",
+      "targets": [
+        [
+          "Space Function",
+          "Audience seating area permanent - penitentiary"
+        ]
+      ],
+      "classification": "function_change",
+      "resolver": null,
+      "required_declarations": []
+    },
+    {
+      "source": [
+        "Space Function",
+        "Penitentiary - classroom"
+      ],
+      "schedule_letter": "D",
+      "targets": [
+        [
+          "Space Function",
+          "Classroom/Lecture hall/Training room - Penitentary"
+        ]
+      ],
+      "classification": "function_change",
+      "resolver": null,
+      "required_declarations": []
+    },
+    {
+      "source": [
+        "Space Function",
+        "Penitentiary - dining"
+      ],
+      "schedule_letter": "B",
+      "targets": [
+        [
+          "Space Function",
+          "Dining area - penitentiary"
+        ]
+      ],
+      "classification": "function_change",
+      "resolver": null,
+      "required_declarations": []
+    },
+    {
+      "source": [
+        "Space Function",
+        "Post office sorting"
+      ],
+      "schedule_letter": "A",
+      "targets": [
+        [
+          "Space Function",
+          "Post office sorting area"
+        ]
+      ],
+      "classification": "function_change",
+      "resolver": null,
+      "required_declarations": []
+    },
+    {
+      "source": [
+        "Space Function",
+        "Religious - audience"
+      ],
+      "schedule_letter": "I",
+      "targets": [
+        [
+          "Space Function",
+          "Audience seating area permanent - religious building"
+        ]
+      ],
+      "classification": "function_change",
+      "resolver": null,
+      "required_declarations": []
+    },
+    {
+      "source": [
+        "Space Function",
+        "Religious - fellowship hall"
+      ],
+      "schedule_letter": "C",
+      "targets": [
+        [
+          "Space Function",
+          "Religious building fellowship hall"
+        ]
+      ],
+      "classification": "function_change",
+      "resolver": null,
+      "required_declarations": []
+    },
+    {
+      "source": [
+        "Space Function",
+        "Religious - pulpit/choir"
+      ],
+      "schedule_letter": "I",
+      "targets": [
+        [
+          "Space Function",
+          "Religious building worship/pulpit/choir area"
+        ]
+      ],
+      "classification": "function_change",
+      "resolver": null,
+      "required_declarations": []
+    },
+    {
+      "source": [
+        "Space Function",
+        "Retail - dressing/fitting"
+      ],
+      "schedule_letter": "C",
+      "targets": [
+        [
+          "Space Function",
+          "Retail facility dressing/fitting room"
+        ]
+      ],
+      "classification": "function_change",
+      "resolver": null,
+      "required_declarations": []
+    },
+    {
+      "source": [
+        "Space Function",
+        "Retail - mall concourse"
+      ],
+      "schedule_letter": "C",
+      "targets": [
+        [
+          "Space Function",
+          "Retail facility mall concourse"
+        ]
+      ],
+      "classification": "function_change",
+      "resolver": null,
+      "required_declarations": []
+    },
+    {
+      "source": [
+        "Space Function",
+        "Retail - sales"
+      ],
+      "schedule_letter": "C",
+      "targets": [
+        [
+          "Space Function",
+          "Sales area"
+        ]
+      ],
+      "classification": "function_change",
+      "resolver": null,
+      "required_declarations": []
+    },
+    {
+      "source": [
+        "Space Function",
+        "Sales area"
+      ],
+      "schedule_letter": "C",
+      "targets": [
+        [
+          "Space Function",
+          "Sales area"
+        ]
+      ],
+      "classification": "unchanged",
+      "resolver": null,
+      "required_declarations": []
+    },
+    {
+      "source": [
+        "Space Function",
+        "Sports arena - audience"
+      ],
+      "schedule_letter": "B",
+      "targets": [
+        [
+          "Space Function",
+          "Audience seating area permanent - sports arena"
+        ]
+      ],
+      "classification": "function_change",
+      "resolver": null,
+      "required_declarations": []
+    },
+    {
+      "source": [
+        "Space Function",
+        "Sports arena - court c1"
+      ],
+      "schedule_letter": "B",
+      "targets": [
+        [
+          "Space Function",
+          "Sports arena playing area class I facility(4)"
+        ]
+      ],
+      "classification": "function_change",
+      "resolver": null,
+      "required_declarations": []
+    },
+    {
+      "source": [
+        "Space Function",
+        "Sports arena - court c2"
+      ],
+      "schedule_letter": "B",
+      "targets": [
+        [
+          "Space Function",
+          "Sports arena playing area class II facility(4)"
+        ]
+      ],
+      "classification": "function_change",
+      "resolver": null,
+      "required_declarations": []
+    },
+    {
+      "source": [
+        "Space Function",
+        "Sports arena - court c3"
+      ],
+      "schedule_letter": "B",
+      "targets": [
+        [
+          "Space Function",
+          "Sports arena playing area class III facility(4)"
+        ]
+      ],
+      "classification": "function_change",
+      "resolver": null,
+      "required_declarations": []
+    },
+    {
+      "source": [
+        "Space Function",
+        "Sports arena - court c4"
+      ],
+      "schedule_letter": "B",
+      "targets": [
+        [
+          "Space Function",
+          "Sports arena playing area class IV facility(4)"
+        ]
+      ],
+      "classification": "function_change",
+      "resolver": null,
+      "required_declarations": []
+    },
+    {
+      "source": [
+        "Space Function",
+        "Sports arena - ring"
+      ],
+      "schedule_letter": "B",
+      "targets": [
+        [
+          "Space Function",
+          "Sports arena playing area class I facility(4)"
+        ]
+      ],
+      "classification": "function_change",
+      "resolver": null,
+      "required_declarations": []
+    },
+    {
+      "source": [
+        "Space Function",
+        "Stairway-sch-A"
+      ],
+      "schedule_letter": "A",
+      "targets": [
+        [
+          "Space Function",
+          "Stairway/Stairwell-sch-A"
+        ]
+      ],
+      "classification": "function_change",
+      "resolver": null,
+      "required_declarations": []
+    },
+    {
+      "source": [
+        "Space Function",
+        "Stairway-sch-B"
+      ],
+      "schedule_letter": "B",
+      "targets": [
+        [
+          "Space Function",
+          "Stairway/Stairwell-sch-B"
+        ]
+      ],
+      "classification": "function_change",
+      "resolver": null,
+      "required_declarations": []
+    },
+    {
+      "source": [
+        "Space Function",
+        "Stairway-sch-C"
+      ],
+      "schedule_letter": "C",
+      "targets": [
+        [
+          "Space Function",
+          "Stairway/Stairwell-sch-C"
+        ]
+      ],
+      "classification": "function_change",
+      "resolver": null,
+      "required_declarations": []
+    },
+    {
+      "source": [
+        "Space Function",
+        "Stairway-sch-D"
+      ],
+      "schedule_letter": "D",
+      "targets": [
+        [
+          "Space Function",
+          "Stairway/Stairwell-sch-D"
+        ]
+      ],
+      "classification": "function_change",
+      "resolver": null,
+      "required_declarations": []
+    },
+    {
+      "source": [
+        "Space Function",
+        "Stairway-sch-E"
+      ],
+      "schedule_letter": "E",
+      "targets": [
+        [
+          "Space Function",
+          "Stairway/Stairwell-sch-E"
+        ]
+      ],
+      "classification": "function_change",
+      "resolver": null,
+      "required_declarations": []
+    },
+    {
+      "source": [
+        "Space Function",
+        "Stairway-sch-F"
+      ],
+      "schedule_letter": "F",
+      "targets": [
+        [
+          "Space Function",
+          "Stairway/Stairwell-sch-F"
+        ]
+      ],
+      "classification": "function_change",
+      "resolver": null,
+      "required_declarations": []
+    },
+    {
+      "source": [
+        "Space Function",
+        "Stairway-sch-G"
+      ],
+      "schedule_letter": "G",
+      "targets": [
+        [
+          "Space Function",
+          "Stairway/Stairwell-sch-G"
+        ]
+      ],
+      "classification": "function_change",
+      "resolver": null,
+      "required_declarations": []
+    },
+    {
+      "source": [
+        "Space Function",
+        "Stairway-sch-H"
+      ],
+      "schedule_letter": "H",
+      "targets": [
+        [
+          "Space Function",
+          "Stairway/Stairwell-sch-H"
+        ]
+      ],
+      "classification": "function_change",
+      "resolver": null,
+      "required_declarations": []
+    },
+    {
+      "source": [
+        "Space Function",
+        "Stairway-sch-I"
+      ],
+      "schedule_letter": "I",
+      "targets": [
+        [
+          "Space Function",
+          "Stairway/Stairwell-sch-I"
+        ]
+      ],
+      "classification": "function_change",
+      "resolver": null,
+      "required_declarations": []
+    },
+    {
+      "source": [
+        "Space Function",
+        "Storage area"
+      ],
+      "schedule_letter": "E",
+      "targets": [
+        [
+          "Space Function",
+          "Storage room < 5 m2-sch-A"
+        ],
+        [
+          "Space Function",
+          "Storage room < 5 m2-sch-B"
+        ],
+        [
+          "Space Function",
+          "Storage room < 5 m2-sch-C"
+        ],
+        [
+          "Space Function",
+          "Storage room < 5 m2-sch-D"
+        ],
+        [
+          "Space Function",
+          "Storage room < 5 m2-sch-E"
+        ],
+        [
+          "Space Function",
+          "Storage room < 5 m2-sch-F"
+        ],
+        [
+          "Space Function",
+          "Storage room < 5 m2-sch-G"
+        ],
+        [
+          "Space Function",
+          "Storage room < 5 m2-sch-H"
+        ],
+        [
+          "Space Function",
+          "Storage room < 5 m2-sch-I"
+        ],
+        [
+          "Space Function",
+          "Storage room < 5 m2-sch-J"
+        ],
+        [
+          "Space Function",
+          "Storage room < 5 m2-sch-K"
+        ],
+        [
+          "Space Function",
+          "Storage room >= 5 m2-sch-A"
+        ],
+        [
+          "Space Function",
+          "Storage room >= 5 m2-sch-B"
+        ],
+        [
+          "Space Function",
+          "Storage room >= 5 m2-sch-C"
+        ],
+        [
+          "Space Function",
+          "Storage room >= 5 m2-sch-D"
+        ],
+        [
+          "Space Function",
+          "Storage room >= 5 m2-sch-E"
+        ],
+        [
+          "Space Function",
+          "Storage room >= 5 m2-sch-F"
+        ],
+        [
+          "Space Function",
+          "Storage room >= 5 m2-sch-G"
+        ],
+        [
+          "Space Function",
+          "Storage room >= 5 m2-sch-H"
+        ],
+        [
+          "Space Function",
+          "Storage room >= 5 m2-sch-I"
+        ],
+        [
+          "Space Function",
+          "Storage room >= 5 m2-sch-J"
+        ],
+        [
+          "Space Function",
+          "Storage room >= 5 m2-sch-K"
+        ]
+      ],
+      "classification": "ambiguous",
+      "resolver": "storage_area_5_m2_and_schedule",
+      "required_declarations": []
+    },
+    {
+      "source": [
+        "Space Function",
+        "Storage area - occsens"
+      ],
+      "schedule_letter": "E",
+      "targets": [
+        [
+          "Space Function",
+          "Storage room < 5 m2-sch-A"
+        ],
+        [
+          "Space Function",
+          "Storage room < 5 m2-sch-B"
+        ],
+        [
+          "Space Function",
+          "Storage room < 5 m2-sch-C"
+        ],
+        [
+          "Space Function",
+          "Storage room < 5 m2-sch-D"
+        ],
+        [
+          "Space Function",
+          "Storage room < 5 m2-sch-E"
+        ],
+        [
+          "Space Function",
+          "Storage room < 5 m2-sch-F"
+        ],
+        [
+          "Space Function",
+          "Storage room < 5 m2-sch-G"
+        ],
+        [
+          "Space Function",
+          "Storage room < 5 m2-sch-H"
+        ],
+        [
+          "Space Function",
+          "Storage room < 5 m2-sch-I"
+        ],
+        [
+          "Space Function",
+          "Storage room < 5 m2-sch-J"
+        ],
+        [
+          "Space Function",
+          "Storage room < 5 m2-sch-K"
+        ],
+        [
+          "Space Function",
+          "Storage room >= 5 m2-sch-A"
+        ],
+        [
+          "Space Function",
+          "Storage room >= 5 m2-sch-B"
+        ],
+        [
+          "Space Function",
+          "Storage room >= 5 m2-sch-C"
+        ],
+        [
+          "Space Function",
+          "Storage room >= 5 m2-sch-D"
+        ],
+        [
+          "Space Function",
+          "Storage room >= 5 m2-sch-E"
+        ],
+        [
+          "Space Function",
+          "Storage room >= 5 m2-sch-F"
+        ],
+        [
+          "Space Function",
+          "Storage room >= 5 m2-sch-G"
+        ],
+        [
+          "Space Function",
+          "Storage room >= 5 m2-sch-H"
+        ],
+        [
+          "Space Function",
+          "Storage room >= 5 m2-sch-I"
+        ],
+        [
+          "Space Function",
+          "Storage room >= 5 m2-sch-J"
+        ],
+        [
+          "Space Function",
+          "Storage room >= 5 m2-sch-K"
+        ]
+      ],
+      "classification": "ambiguous",
+      "resolver": "storage_area_5_m2_and_schedule",
+      "required_declarations": []
+    },
+    {
+      "source": [
+        "Space Function",
+        "Storage area - refrigerated"
+      ],
+      "schedule_letter": "E",
+      "targets": [
+        [
+          "Space Function",
+          "Storage room < 5 m2-sch-A"
+        ],
+        [
+          "Space Function",
+          "Storage room < 5 m2-sch-B"
+        ],
+        [
+          "Space Function",
+          "Storage room < 5 m2-sch-C"
+        ],
+        [
+          "Space Function",
+          "Storage room < 5 m2-sch-D"
+        ],
+        [
+          "Space Function",
+          "Storage room < 5 m2-sch-E"
+        ],
+        [
+          "Space Function",
+          "Storage room < 5 m2-sch-F"
+        ],
+        [
+          "Space Function",
+          "Storage room < 5 m2-sch-G"
+        ],
+        [
+          "Space Function",
+          "Storage room < 5 m2-sch-H"
+        ],
+        [
+          "Space Function",
+          "Storage room < 5 m2-sch-I"
+        ],
+        [
+          "Space Function",
+          "Storage room < 5 m2-sch-J"
+        ],
+        [
+          "Space Function",
+          "Storage room < 5 m2-sch-K"
+        ],
+        [
+          "Space Function",
+          "Storage room >= 5 m2-sch-A"
+        ],
+        [
+          "Space Function",
+          "Storage room >= 5 m2-sch-B"
+        ],
+        [
+          "Space Function",
+          "Storage room >= 5 m2-sch-C"
+        ],
+        [
+          "Space Function",
+          "Storage room >= 5 m2-sch-D"
+        ],
+        [
+          "Space Function",
+          "Storage room >= 5 m2-sch-E"
+        ],
+        [
+          "Space Function",
+          "Storage room >= 5 m2-sch-F"
+        ],
+        [
+          "Space Function",
+          "Storage room >= 5 m2-sch-G"
+        ],
+        [
+          "Space Function",
+          "Storage room >= 5 m2-sch-H"
+        ],
+        [
+          "Space Function",
+          "Storage room >= 5 m2-sch-I"
+        ],
+        [
+          "Space Function",
+          "Storage room >= 5 m2-sch-J"
+        ],
+        [
+          "Space Function",
+          "Storage room >= 5 m2-sch-K"
+        ]
+      ],
+      "classification": "ambiguous",
+      "resolver": "storage_area_5_m2_and_schedule",
+      "required_declarations": [
+        "refrigerated_zones"
+      ]
+    },
+    {
+      "source": [
+        "Space Function",
+        "Storage area - refrigerated - occsens"
+      ],
+      "schedule_letter": "E",
+      "targets": [
+        [
+          "Space Function",
+          "Storage room < 5 m2-sch-A"
+        ],
+        [
+          "Space Function",
+          "Storage room < 5 m2-sch-B"
+        ],
+        [
+          "Space Function",
+          "Storage room < 5 m2-sch-C"
+        ],
+        [
+          "Space Function",
+          "Storage room < 5 m2-sch-D"
+        ],
+        [
+          "Space Function",
+          "Storage room < 5 m2-sch-E"
+        ],
+        [
+          "Space Function",
+          "Storage room < 5 m2-sch-F"
+        ],
+        [
+          "Space Function",
+          "Storage room < 5 m2-sch-G"
+        ],
+        [
+          "Space Function",
+          "Storage room < 5 m2-sch-H"
+        ],
+        [
+          "Space Function",
+          "Storage room < 5 m2-sch-I"
+        ],
+        [
+          "Space Function",
+          "Storage room < 5 m2-sch-J"
+        ],
+        [
+          "Space Function",
+          "Storage room < 5 m2-sch-K"
+        ],
+        [
+          "Space Function",
+          "Storage room >= 5 m2-sch-A"
+        ],
+        [
+          "Space Function",
+          "Storage room >= 5 m2-sch-B"
+        ],
+        [
+          "Space Function",
+          "Storage room >= 5 m2-sch-C"
+        ],
+        [
+          "Space Function",
+          "Storage room >= 5 m2-sch-D"
+        ],
+        [
+          "Space Function",
+          "Storage room >= 5 m2-sch-E"
+        ],
+        [
+          "Space Function",
+          "Storage room >= 5 m2-sch-F"
+        ],
+        [
+          "Space Function",
+          "Storage room >= 5 m2-sch-G"
+        ],
+        [
+          "Space Function",
+          "Storage room >= 5 m2-sch-H"
+        ],
+        [
+          "Space Function",
+          "Storage room >= 5 m2-sch-I"
+        ],
+        [
+          "Space Function",
+          "Storage room >= 5 m2-sch-J"
+        ],
+        [
+          "Space Function",
+          "Storage room >= 5 m2-sch-K"
+        ]
+      ],
+      "classification": "ambiguous",
+      "resolver": "storage_area_5_m2_and_schedule",
+      "required_declarations": [
+        "refrigerated_zones"
+      ]
+    },
+    {
+      "source": [
+        "Space Function",
+        "TBD"
+      ],
+      "schedule_letter": null,
+      "targets": [
+        [
+          "Space Function",
+          "Computer/Server room-sch-A"
+        ],
+        [
+          "Space Function",
+          "Computer/Server room-sch-B"
+        ],
+        [
+          "Space Function",
+          "Computer/Server room-sch-C"
+        ],
+        [
+          "Space Function",
+          "Computer/Server room-sch-D"
+        ],
+        [
+          "Space Function",
+          "Computer/Server room-sch-E"
+        ],
+        [
+          "Space Function",
+          "Computer/Server room-sch-F"
+        ],
+        [
+          "Space Function",
+          "Computer/Server room-sch-G"
+        ],
+        [
+          "Space Function",
+          "Computer/Server room-sch-H"
+        ],
+        [
+          "Space Function",
+          "Computer/Server room-sch-I"
+        ],
+        [
+          "Space Function",
+          "Computer/Server room-sch-J"
+        ],
+        [
+          "Space Function",
+          "Computer/Server room-sch-K"
+        ]
+      ],
+      "classification": "ambiguous",
+      "resolver": "schedule_letter",
+      "required_declarations": []
+    },
+    {
+      "source": [
+        "Space Function",
+        "Transp. baggage"
+      ],
+      "schedule_letter": "H",
+      "targets": [
+        [
+          "Space Function",
+          "Transportation facility baggage/carousel area"
+        ]
+      ],
+      "classification": "function_change",
+      "resolver": null,
+      "required_declarations": []
+    },
+    {
+      "source": [
+        "Space Function",
+        "Transp. concourse"
+      ],
+      "schedule_letter": "H",
+      "targets": [
+        [
+          "Space Function",
+          "Transportation facility airport concourse"
+        ]
+      ],
+      "classification": "function_change",
+      "resolver": null,
+      "required_declarations": []
+    },
+    {
+      "source": [
+        "Space Function",
+        "Transp. counter"
+      ],
+      "schedule_letter": "H",
+      "targets": [
+        [
+          "Space Function",
+          "Transportation facility terminal ticket counter"
+        ]
+      ],
+      "classification": "function_change",
+      "resolver": null,
+      "required_declarations": []
+    },
+    {
+      "source": [
+        "Space Function",
+        "Transp. seating"
+      ],
+      "schedule_letter": "H",
+      "targets": [
+        [
+          "Space Function",
+          "Audience seating area permanent - other-sch-A"
+        ],
+        [
+          "Space Function",
+          "Audience seating area permanent - other-sch-B"
+        ],
+        [
+          "Space Function",
+          "Audience seating area permanent - other-sch-C"
+        ],
+        [
+          "Space Function",
+          "Audience seating area permanent - other-sch-D"
+        ],
+        [
+          "Space Function",
+          "Audience seating area permanent - other-sch-E"
+        ],
+        [
+          "Space Function",
+          "Audience seating area permanent - other-sch-F"
+        ],
+        [
+          "Space Function",
+          "Audience seating area permanent - other-sch-G"
+        ],
+        [
+          "Space Function",
+          "Audience seating area permanent - other-sch-H"
+        ],
+        [
+          "Space Function",
+          "Audience seating area permanent - other-sch-I"
+        ],
+        [
+          "Space Function",
+          "Audience seating area permanent - other-sch-J"
+        ],
+        [
+          "Space Function",
+          "Audience seating area permanent - other-sch-K"
+        ]
+      ],
+      "classification": "ambiguous",
+      "resolver": "schedule_letter",
+      "required_declarations": []
+    },
+    {
+      "source": [
+        "Space Function",
+        "Warehouse - fine"
+      ],
+      "schedule_letter": "A",
+      "targets": [
+        [
+          "Space Function",
+          "Warehouse storage area small hand-carried items(4)"
+        ]
+      ],
+      "classification": "function_change",
+      "resolver": null,
+      "required_declarations": []
+    },
+    {
+      "source": [
+        "Space Function",
+        "Warehouse - fine - refrigerated"
+      ],
+      "schedule_letter": "A",
+      "targets": [
+        [
+          "Space Function",
+          "Warehouse storage area small hand-carried items(4)"
+        ]
+      ],
+      "classification": "function_change",
+      "resolver": null,
+      "required_declarations": [
+        "refrigerated_zones"
+      ]
+    },
+    {
+      "source": [
+        "Space Function",
+        "Warehouse - med/blk"
+      ],
+      "schedule_letter": "A",
+      "targets": [
+        [
+          "Space Function",
+          "Warehouse storage area medium to bulky palletized items"
+        ]
+      ],
+      "classification": "function_change",
+      "resolver": null,
+      "required_declarations": []
+    },
+    {
+      "source": [
+        "Space Function",
+        "Warehouse - med/blk - refrigerated"
+      ],
+      "schedule_letter": "A",
+      "targets": [
+        [
+          "Space Function",
+          "Warehouse storage area medium to bulky palletized items"
+        ]
+      ],
+      "classification": "function_change",
+      "resolver": null,
+      "required_declarations": [
+        "refrigerated_zones"
+      ]
+    },
+    {
+      "source": [
+        "Space Function",
+        "Warehouse - med/blk2"
+      ],
+      "schedule_letter": "A",
+      "targets": [
+        [
+          "Space Function",
+          "Warehouse storage area medium to bulky palletized items"
+        ]
+      ],
+      "classification": "function_change",
+      "resolver": null,
+      "required_declarations": []
+    },
+    {
+      "source": [
+        "Space Function",
+        "Warehouse - med/blk2 - refrigerated"
+      ],
+      "schedule_letter": "A",
+      "targets": [
+        [
+          "Space Function",
+          "Warehouse storage area medium to bulky palletized items"
+        ]
+      ],
+      "classification": "function_change",
+      "resolver": null,
+      "required_declarations": [
+        "refrigerated_zones"
+      ]
+    },
+    {
+      "source": [
+        "Space Function",
+        "Washroom-sch-A"
+      ],
+      "schedule_letter": "A",
+      "targets": [
+        [
+          "Space Function",
+          "Washroom - other-sch-A"
+        ]
+      ],
+      "classification": "function_change",
+      "resolver": null,
+      "required_declarations": []
+    },
+    {
+      "source": [
+        "Space Function",
+        "Washroom-sch-B"
+      ],
+      "schedule_letter": "B",
+      "targets": [
+        [
+          "Space Function",
+          "Washroom - other-sch-B"
+        ]
+      ],
+      "classification": "function_change",
+      "resolver": null,
+      "required_declarations": []
+    },
+    {
+      "source": [
+        "Space Function",
+        "Washroom-sch-C"
+      ],
+      "schedule_letter": "C",
+      "targets": [
+        [
+          "Space Function",
+          "Washroom - other-sch-C"
+        ]
+      ],
+      "classification": "function_change",
+      "resolver": null,
+      "required_declarations": []
+    },
+    {
+      "source": [
+        "Space Function",
+        "Washroom-sch-D"
+      ],
+      "schedule_letter": "D",
+      "targets": [
+        [
+          "Space Function",
+          "Washroom - other-sch-D"
+        ]
+      ],
+      "classification": "function_change",
+      "resolver": null,
+      "required_declarations": []
+    },
+    {
+      "source": [
+        "Space Function",
+        "Washroom-sch-E"
+      ],
+      "schedule_letter": "E",
+      "targets": [
+        [
+          "Space Function",
+          "Washroom - other-sch-E"
+        ]
+      ],
+      "classification": "function_change",
+      "resolver": null,
+      "required_declarations": []
+    },
+    {
+      "source": [
+        "Space Function",
+        "Washroom-sch-F"
+      ],
+      "schedule_letter": "F",
+      "targets": [
+        [
+          "Space Function",
+          "Washroom - other-sch-F"
+        ]
+      ],
+      "classification": "function_change",
+      "resolver": null,
+      "required_declarations": []
+    },
+    {
+      "source": [
+        "Space Function",
+        "Washroom-sch-G"
+      ],
+      "schedule_letter": "G",
+      "targets": [
+        [
+          "Space Function",
+          "Washroom - other-sch-G"
+        ]
+      ],
+      "classification": "function_change",
+      "resolver": null,
+      "required_declarations": []
+    },
+    {
+      "source": [
+        "Space Function",
+        "Washroom-sch-H"
+      ],
+      "schedule_letter": "H",
+      "targets": [
+        [
+          "Space Function",
+          "Washroom - other-sch-H"
+        ]
+      ],
+      "classification": "function_change",
+      "resolver": null,
+      "required_declarations": []
+    },
+    {
+      "source": [
+        "Space Function",
+        "Washroom-sch-I"
+      ],
+      "schedule_letter": "I",
+      "targets": [
+        [
+          "Space Function",
+          "Washroom - other-sch-I"
+        ]
+      ],
+      "classification": "function_change",
+      "resolver": null,
+      "required_declarations": []
+    },
+    {
+      "source": [
+        "Space Function",
+        "Workshop space"
+      ],
+      "schedule_letter": "A",
+      "targets": [
+        [
+          "Space Function",
+          "Workshop"
+        ]
+      ],
+      "classification": "function_change",
+      "resolver": null,
+      "required_declarations": []
+    },
+    {
+      "source": [
+        "Sports arena",
+        "WholeBuilding"
+      ],
+      "schedule_letter": "B",
+      "targets": [
+        [
+          "Sports arena",
+          "WholeBuilding"
+        ]
+      ],
+      "classification": "unchanged",
+      "resolver": null,
+      "required_declarations": []
+    },
+    {
+      "source": [
+        "TBD",
+        "WholeBuilding"
+      ],
+      "schedule_letter": null,
+      "targets": [
+        [
+          "Long-term care - dwelling units",
+          "WholeBuilding"
+        ],
+        [
+          "Long-term care - other",
+          "WholeBuilding"
+        ]
+      ],
+      "classification": "ambiguous",
+      "resolver": "explicit_override",
+      "required_declarations": []
+    },
+    {
+      "source": [
+        "Town hall",
+        "WholeBuilding"
+      ],
+      "schedule_letter": "D",
+      "targets": [
+        [
+          "Town hall",
+          "WholeBuilding"
+        ]
+      ],
+      "classification": "unchanged",
+      "resolver": null,
+      "required_declarations": []
+    },
+    {
+      "source": [
+        "Transportation",
+        "WholeBuilding"
+      ],
+      "schedule_letter": "H",
+      "targets": [
+        [
+          "Transportation facility",
+          "WholeBuilding"
+        ]
+      ],
+      "classification": "function_change",
+      "resolver": null,
+      "required_declarations": []
+    },
+    {
+      "source": [
+        "Warehouse",
+        "WholeBuilding"
+      ],
+      "schedule_letter": "A",
+      "targets": [
+        [
+          "Warehouse",
+          "WholeBuilding"
+        ]
+      ],
+      "classification": "unchanged",
+      "resolver": null,
+      "required_declarations": []
+    },
+    {
+      "source": [
+        "Warehouse - refrigerated",
+        "WholeBuilding"
+      ],
+      "schedule_letter": "A",
+      "targets": [
+        [
+          "Warehouse",
+          "WholeBuilding"
+        ]
+      ],
+      "classification": "function_change",
+      "resolver": null,
+      "required_declarations": [
+        "refrigerated_zones"
+      ]
+    },
+    {
+      "source": [
+        "Workshop",
+        "WholeBuilding"
+      ],
+      "schedule_letter": "A",
+      "targets": [
+        [
+          "Workshop",
+          "WholeBuilding"
+        ]
+      ],
+      "classification": "unchanged",
+      "resolver": null,
+      "required_declarations": []
+    }
+  ]
+}

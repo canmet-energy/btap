@@ -19,6 +19,21 @@ options:
                         thermal zones that are refrigerated space; the model
                         cannot express this, and Table 8.4.x.7.-A selects
                         System 5 for them
+  --kitchen-hood-zones NAME[,NAME...]
+                        thermal zones containing food preparation with a
+                        kitchen hood or vented appliance
+  --space-type-vintage {NECB2011}
+                        force translation of NECB2011 space-type tags to the
+                        selected edition
+  --space-type-overrides FILE
+                        JSON {"overrides":[{"source":[building,space],"destina
+                        tion":[building,space]}]} for ambiguous or unlisted
+                        legacy space types
+  --ancillary-spaces FILE
+                        JSON {"ancillary space": "host space"}: small spaces
+                        that serve larger spaces of another type and take
+                        their reference HVAC system (Table 8.4.x.7.-A Note
+                        (2)); each is checked against the model
   --simulate {annual,sizing,none}
                         annual (default), sizing, or none
   --ground-model {kiva,simple}

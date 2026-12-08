@@ -154,7 +154,7 @@
     "article": "8.4.4.9.(5); 8.4.4.9.(6)",
     "target": "Thermal Zone 1",
     "detail": "UNRESOLVED: the PROPOSED heating system puts MORE THAN ONE ENERGY TYPE on ONE BOILER PLANT that carries every energy type the group uses. What the REFERENCE plant ends up with is not established here: it depends on the selected system variant and on a post-sizing staging pass that acts on primary/secondary ROLE blind to energy type and whose effect differs by capacity band and by whether any role is recognised at all. Whether that conflicts with 8.4.4.9.(6) is NOT established here, because its applicable subclause depends on the reference plant capacity. NEITHER 8.4.4.9.(5)'s capacity-ratio clause (a) nor its operating-priority clause (b) is computed or enforced, so the allocation is NOT VERIFIED in either direction, and a passing annual result is not evidence that it is satisfied",
-    "entry_index": 19
+    "entry_index": 20
    },
    {
     "id": "AHJ-3",
@@ -163,7 +163,7 @@
     "article": "8.4.4.9.(6)",
     "target": "Hot Water Loop",
     "detail": "UNRESOLVED: ONE hydronic heating plant carries every energy type the serving systems use, so 8.4.4.9.(6) bands a requirement on the REFERENCE plant by its heating capacity \u2014 which does not exist at selection time, so no subclause is claimed. How many reference boiler plants correspond to this proposed plant is an N:1 correspondence question the acceptable-solution text does not settle",
-    "entry_index": 20
+    "entry_index": 21
    },
    {
     "id": "AHJ-1",
@@ -172,7 +172,7 @@
     "article": "8.4.4.9.(5); 8.4.4.9.(6)",
     "target": "Thermal Zone 2",
     "detail": "UNRESOLVED: the PROPOSED heating system puts MORE THAN ONE ENERGY TYPE on ONE BOILER PLANT that carries every energy type the group uses. What the REFERENCE plant ends up with is not established here: it depends on the selected system variant and on a post-sizing staging pass that acts on primary/secondary ROLE blind to energy type and whose effect differs by capacity band and by whether any role is recognised at all. Whether that conflicts with 8.4.4.9.(6) is NOT established here, because its applicable subclause depends on the reference plant capacity. NEITHER 8.4.4.9.(5)'s capacity-ratio clause (a) nor its operating-priority clause (b) is computed or enforced, so the allocation is NOT VERIFIED in either direction, and a passing annual result is not evidence that it is satisfied",
-    "entry_index": 23
+    "entry_index": 25
    },
    {
     "id": "AHJ-1",
@@ -181,7 +181,7 @@
     "article": "8.4.4.9.(5); 8.4.4.9.(6)",
     "target": "Thermal Zone 3",
     "detail": "UNRESOLVED: the PROPOSED heating system puts MORE THAN ONE ENERGY TYPE on ONE BOILER PLANT that carries every energy type the group uses. What the REFERENCE plant ends up with is not established here: it depends on the selected system variant and on a post-sizing staging pass that acts on primary/secondary ROLE blind to energy type and whose effect differs by capacity band and by whether any role is recognised at all. Whether that conflicts with 8.4.4.9.(6) is NOT established here, because its applicable subclause depends on the reference plant capacity. NEITHER 8.4.4.9.(5)'s capacity-ratio clause (a) nor its operating-priority clause (b) is computed or enforced, so the allocation is NOT VERIFIED in either direction, and a passing annual result is not evidence that it is satisfied",
-    "entry_index": 26
+    "entry_index": 29
    },
    {
     "id": "AHJ-1",
@@ -190,7 +190,7 @@
     "article": "8.4.4.9.(5); 8.4.4.9.(6)",
     "target": "Thermal Zone 4",
     "detail": "UNRESOLVED: the PROPOSED heating system puts MORE THAN ONE ENERGY TYPE on ONE BOILER PLANT that carries every energy type the group uses. What the REFERENCE plant ends up with is not established here: it depends on the selected system variant and on a post-sizing staging pass that acts on primary/secondary ROLE blind to energy type and whose effect differs by capacity band and by whether any role is recognised at all. Whether that conflicts with 8.4.4.9.(6) is NOT established here, because its applicable subclause depends on the reference plant capacity. NEITHER 8.4.4.9.(5)'s capacity-ratio clause (a) nor its operating-priority clause (b) is computed or enforced, so the allocation is NOT VERIFIED in either direction, and a passing annual result is not evidence that it is satisfied",
-    "entry_index": 29
+    "entry_index": 33
    },
    {
     "id": "AHJ-1",
@@ -199,7 +199,7 @@
     "article": "8.4.4.9.(5); 8.4.4.9.(6)",
     "target": "Thermal Zone 5",
     "detail": "UNRESOLVED: the PROPOSED heating system puts MORE THAN ONE ENERGY TYPE on ONE BOILER PLANT that carries every energy type the group uses. What the REFERENCE plant ends up with is not established here: it depends on the selected system variant and on a post-sizing staging pass that acts on primary/secondary ROLE blind to energy type and whose effect differs by capacity band and by whether any role is recognised at all. Whether that conflicts with 8.4.4.9.(6) is NOT established here, because its applicable subclause depends on the reference plant capacity. NEITHER 8.4.4.9.(5)'s capacity-ratio clause (a) nor its operating-priority clause (b) is computed or enforced, so the allocation is NOT VERIFIED in either direction, and a passing annual result is not evidence that it is satisfied",
-    "entry_index": 32
+    "entry_index": 37
    },
    {
     "id": "AHJ-14",
@@ -208,7 +208,7 @@
     "article": "NECB 2020 Table 5.2.12.1.-N; 8.4.5.2.",
     "target": "Primary Boiler",
     "detail": "boiler efficiency applied",
-    "entry_index": 227
+    "entry_index": 232
    },
    {
     "id": "AHJ-14",
@@ -217,7 +217,7 @@
     "article": "NECB 2020 Table 5.2.12.1.-O; 8.4.5.3.",
     "target": "CoilHeatingGasMultiStage_gas",
     "detail": "staged gas heating efficiency applied to every stage",
-    "entry_index": 235
+    "entry_index": 240
    },
    {
     "id": "AHJ-14",
@@ -226,7 +226,7 @@
     "article": "NECB 2020 Table 5.2.12.1.-O; 8.4.5.3.",
     "target": "CoilHeatingGasMultiStage_gas 1",
     "detail": "staged gas heating efficiency applied to every stage",
-    "entry_index": 236
+    "entry_index": 241
    },
    {
     "id": "AHJ-14",
@@ -235,7 +235,7 @@
     "article": "NECB 2020 Table 5.2.12.1.-O; 8.4.5.3.",
     "target": "CoilHeatingGasMultiStage_gas 2",
     "detail": "staged gas heating efficiency applied to every stage",
-    "entry_index": 237
+    "entry_index": 242
    },
    {
     "id": "AHJ-14",
@@ -244,7 +244,7 @@
     "article": "NECB 2020 Table 5.2.12.1.-O; 8.4.5.3.",
     "target": "CoilHeatingGasMultiStage_gas 3",
     "detail": "staged gas heating efficiency applied to every stage",
-    "entry_index": 238
+    "entry_index": 243
    },
    {
     "id": "AHJ-14",
@@ -253,7 +253,7 @@
     "article": "NECB 2020 Table 5.2.12.1.-O; 8.4.5.3.",
     "target": "CoilHeatingGasMultiStage_gas 4",
     "detail": "staged gas heating efficiency applied to every stage",
-    "entry_index": 239
+    "entry_index": 244
    }
   ]
  },

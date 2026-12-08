@@ -108,7 +108,12 @@ def test_manifest_inventory_and_every_code_ref_resolves():
     #
     # 329 -> 339 under #272: both editions' 8.4.x.6.(2) rows gained the five
     # D-114 / #277 surfaces that decide purchased cooling's representation.
-    assert len(refs) == 339
+    #
+    # #336 / D-122 adds four allowance pointers, two reference-lighting
+    # pointers and two explicit operating-schedule pointers; schedule
+    # synthesis/wiring pointers shrink by four as proposed schedules are
+    # preserved instead.
+    assert len(refs) == 343
     assert all(not re.match(r"^btap-[^/]+/lib/", ref) for ref in refs)
 
     for manifest, articles in manifests:

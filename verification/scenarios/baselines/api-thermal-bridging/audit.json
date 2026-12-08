@@ -322,12 +322,13 @@
  },
  {
   "step": "coverage",
-  "action": "Operating Schedules, Internal Loads and Service Water Heating Loads \u2014 satisfied by clone: The reference model is a clone of the proposed model: schedules and internal/SHW loads remain identical, as required.",
+  "action": "Operating Schedules, Internal Loads and Service Water Heating Loads \u2014 satisfied by clone: The reference is cloned from the proposed. Schedules remain identical; D-122 explicitly assigns the inherited effective schedule to newly created reference Lights so EnergyPlus receives it.",
   "inputs": {
    "status": "satisfied_by_clone",
    "decisions_citing": 0,
    "code": [
-    "src/btap/codes/necb/hvac/reference.py#_clone_model"
+    "src/btap/codes/necb/hvac/reference.py#_clone_model",
+    "src/btap/codes/necb/lighting/apply_lights.py#_set_reference_schedules"
    ]
   },
   "article": "8.4.4.2.",
@@ -1786,23 +1787,13 @@
   "level": "info"
  },
  {
-  "step": "schedules",
-  "target": "NECB-A-Lighting",
-  "action": "NECB schedule built",
-  "inputs": {
-   "rows": 3,
-   "type": "Hourly"
-  },
-  "building": "reference building",
-  "level": "info"
- },
- {
   "step": "lighting",
   "target": "ASHRAE 189.1-2009 ClimateZone 4-8 SmallOffice",
   "action": "lights set",
   "inputs": {
    "lpd_w_per_ft2": 0.6596,
-   "type": "NECB_Default"
+   "type": "NECB_Default",
+   "reference_control_factor": 1.0
   },
   "article": "4.2.1.6.",
   "building": "reference building",
@@ -1925,11 +1916,12 @@
  },
  {
   "step": "coverage",
-  "action": "Occupancy/personal control factors (trade-off path) \u2014 implemented: the Focc/Fpers factors ship as space-type keys and drive the sensor-schedule synthesis",
+  "action": "Occupancy/personal control factors (trade-off path) \u2014 implemented: the Focc/Fpers factors ship as space-type keys and drive proposed schedule synthesis and the reference installed-power multiplier",
   "inputs": {
    "status": "implemented",
    "decisions_citing": 0,
    "code": [
+    "src/btap/codes/necb/lighting/apply_lights.py#_apply_to_space_type",
     "src/btap/codes/necb/lighting/apply_lights.py#_synthesize_sensor_ruleset"
    ]
   },
@@ -1968,18 +1960,18 @@
  },
  {
   "step": "coverage",
-  "action": "Occupancy/personal control factors in the reference \u2014 partial. Applied: applied via the sensor-schedule synthesis (schedule modulation) rather than a constant power multiplier. Gaps: strict reading multiplies installed power by Focc x Fpers",
+  "action": "Occupancy/personal control factors in the reference \u2014 implemented: reference installed lighting power is multiplied by Focc x Fpers while the proposed operating schedule is retained (D-122)",
   "inputs": {
-   "status": "partial",
+   "status": "implemented",
    "decisions_citing": 1,
    "code": [
-    "src/btap/codes/necb/lighting/apply_lights.py#_wire_lighting_schedule",
-    "src/btap/codes/necb/lighting/apply_lights.py#_synthesize_sensor_ruleset"
+    "src/btap/codes/necb/lighting/apply_lights.py#_apply_to_space_type",
+    "src/btap/codes/necb/lighting/reference.py#_reference_lighting"
    ]
   },
   "article": "8.4.4.5.(3)",
   "building": "reference building",
-  "level": "warning"
+  "level": "info"
  },
  {
   "step": "coverage",
@@ -2026,8 +2018,24 @@
  },
  {
   "step": "lighting_reference",
-  "action": "reference interior lighting set to the Part 4 allowance (space-type LPDs)",
+  "action": "reference lighting retains the proposed effective schedule; a catalog schedule fills only a missing schedule on new reference Lights",
+  "article": "8.4.3.2.(1); 8.4.4.2.(1)",
+  "ruling": "D-122",
+  "building": "reference building",
+  "level": "decision"
+ },
+ {
+  "step": "lighting_reference",
+  "action": "reference installed lighting power uses the Part 4 allowance",
   "article": "8.4.4.5.(1)",
+  "building": "reference building",
+  "level": "info"
+ },
+ {
+  "step": "lighting_reference",
+  "action": "reference installed lighting power is multiplied by occupancy and personal-control factors",
+  "article": "8.4.4.5.(3); 4.3.2.10.",
+  "ruling": "D-122",
   "building": "reference building",
   "level": "decision"
  },
@@ -2040,13 +2048,6 @@
   "article": "8.4.4.5.(2)",
   "building": "reference building",
   "level": "decision"
- },
- {
-  "step": "lighting_reference",
-  "action": "occupancy/personal-control factors applied via the sensor-schedule synthesis (schedule modulation of the Table 4.3.2.10 factors \u2014 legacy NECB2015+ interpretation of the power-multiplier wording)",
-  "article": "8.4.4.5.(3); 4.3.2.10.",
-  "building": "reference building",
-  "level": "info"
  },
  {
   "step": "lighting_reference",
@@ -2408,7 +2409,7 @@
   "action": "Service water heating loads representative of the building \u2014 implemented: per-space WaterUseEquipment from the NECB space-type peak flows, target temperatures and NECB-<letter> SWH schedules (openstudio-loads data)",
   "inputs": {
    "status": "implemented",
-   "decisions_citing": 0,
+   "decisions_citing": 1,
    "code": [
     "src/btap/codes/necb/shw/demand.py#apply_shw",
     "src/btap/codes/necb/shw/demand.py#_add_water_use"

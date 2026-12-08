@@ -98,11 +98,14 @@ maps to `EXIT["preflight"] = 3`, and all stamp
   fallback would silently treat a tower as ONE storey.
 - **Any floor-area SPACE TYPE that does not resolve** against the edition's
   catalog (`_validate_space_types`), reported with every offending type, its
-  space count and the fix. It is fatal because the per-space-type transforms
-  (lighting LPD, loads, SHW demand) skip unmatched types SILENTLY, so an
-  unresolvable type yields a reference identical to the proposed for that
-  space: the allowance is waived and the proposed is compared against itself.
-  You cannot certify a building whose reference silently failed to build.
+  space count and the fix. Recognized NECB2011 tags are first translated using
+  the pinned crosswalk; ambiguous area/geometry cases, unsupported types and
+  any shared SpaceType spanning a threshold remain fatal. The catalog's
+  `- undefined -` sentinel is exempt only when every attached floor-area
+  space has no thermostat, zone equipment or air loop and no Lights; any
+  evidence of conditioning, lighting or an unresolvable condition keeps the
+  fatal gate. This prevents a missing LPD or HVAC classification from silently
+  leaving proposed values in the reference.
 - **Any required ground-floor target whose method-neutral inputs are
   indeterminate** (`path.prepare_model`): after HDD selects the ordinary
   perimeter branch, every applicable reference-envelope floor is inventoried

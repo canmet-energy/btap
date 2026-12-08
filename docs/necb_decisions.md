@@ -169,6 +169,8 @@ audit are drained and archived — see `docs/README.md`.
 - **D-118** — An electric System 2 or 5 reference heats its make-up air unit by electric resistance, not gas _(runtime)_
 - **D-119** — An absorption chiller driven by purchased heat alone is purchased cooling, represented under Article 6 _(runtime)_
 - **D-120** — Condensing gas-boiler plant template: a boiler_type identity key, ENERGY STAR efficiency and the NECB 2025 condensing part-load shape on a 60 C / 40 C loop _(runtime_unwired)_
+- **D-121** — Resolve reference HVAC categories from exact space catalog identities _(runtime)_
+- **D-122** — Reference lighting retains the proposed schedule and applies control factors to power _(runtime)_
 
 <!-- TOC END -->
 
@@ -10286,3 +10288,149 @@ No terminal loses capacity at 60 °C, so no row needs a `requires` entry
   block) keeps the `btap_boiler_type` feature, but the efficiency pass gives
   its boilers the reference's efficiency and part-load curve, so nothing
   condensing reaches the reference's energy.
+
+<a id="d-121"></a>
+
+## D-121 — Resolve reference HVAC categories from exact space catalog identities
+
+### Evidence
+
+The selection sentence assigns a system to each thermal block using that
+block's building or space type. Sentence 8.4.x.7.(3) supplies the closest-type
+rule for an unlisted type. The NECB space-type catalog already keys each row
+by the exact `standardsBuildingType` / `standardsSpaceType` pair; a display-name
+substring is not that identity. The pinned `openstudio-standards` implementation
+also resolves this exact pair before using its HVAC selection field
+(`autozone.rb`, `get_space_type` and the selection path around lines 692-725),
+but its separate wet/wildcard System 4 routes are legacy conventions, not
+Code authority.
+
+NECB 2020 and 2025 use the same Table -A categories. Their selection article
+numbers differ, so the category mappings are stored independently in each
+edition's `reference_rules.json`. The catalog's spelling variants for
+Residential/Accommodation and Supermarket/Food Service are normalized there.
+Storage garages are explicitly Automotive Area in Table -A even where the
+catalog says Warehouse Area. D-45 continues to govern museum exhibition and
+restoration spaces.
+
+The catalog's `Wildcard` value is a classification state, not a system
+selection. Known wildcard families use an explicit closest-type map. The
+mapping is contextual: resident-designated corridors and washrooms take the
+residential category; hospital and manufacturing corridors take their
+corresponding categories; otherwise-unqualified corridors, stairs and
+washrooms take General Area; computer/server rooms take Data Processing Area;
+and electrical/mechanical rooms take Warehouse Area. Existing proposed
+exhaust fans and transfer-air connections remain separate from this category
+choice. NECB 2020 User's Guide Example 8-4 gives bathrooms/change rooms as
+General Area and maintenance/storage as Warehouse; those are contextual
+precedents, not a universal rule that every washroom or service room has that
+category.
+
+### Runtime policy
+
+1. Read every floor-area space in each already-established thermal block.
+   Resolve its exact building-type/space-type pair against the selected
+   edition's catalog; do not choose the first space or a zone-count majority.
+2. Apply the edition's explicit exact-pair overrides and aliases, then the
+   authored closest-type map for known Wildcard families. Never select System 4
+   solely because a row is Wildcard.
+3. If a thermal block contains multiple categories, evaluate the reference
+   system selected by each category using the block's actual storey and
+   conditioning facts. If every category selects the same system and action,
+   the category difference does not change the target; record the alternatives
+   and that equivalence. If they select incompatible systems, do not choose by
+   floor-area majority or ordering. Use a deterministic candidate only to
+   construct diagnostic outputs, disclose the competing systems, and withhold
+   the determination under AHJ-32.
+4. If a space has no supported category or no catalog identity is available,
+   use General Area only as a provisional build target, disclose the exact
+   unresolved records and cite AHJ-32. Do not stop a server-side run or ask a
+   runtime user.
+
+Table -A Notes (1) and (2) are identical in both editions. Note (1): "Spaces
+generally located in the same vicinity shall be grouped together for the
+purpose of selecting the reference building's type of HVAC system." Note (2):
+small individual spaces "located among larger spaces of another space type
+shall be considered ancillary to that larger space", for example a conference
+room serving office spaces, and "the HVAC system serving that space in the
+reference building shall be the same as the one for the larger space type."
+
+The Code gives no threshold for "small" and no test for "serving", and the
+User's Guide (Example 8-4) shows the designer designating categories from
+context. The model cannot establish either predicate, so the tool does not
+infer them. The submitter declares them, and the tool checks the parts the
+model can show:
+
+5. A declaration maps a space name to a host space name, given as
+   `building={'ancillary_spaces': {...}}` or `btap-compliance
+   --ancillary-spaces FILE` (a JSON object). Both spaces must be floor-area
+   spaces in the model, and a space may not be its own host.
+6. The host's REGION is the host plus every space linked to it, directly or
+   in a chain, that has the host's category and is not itself declared. Two
+   spaces are linked when they share a thermal zone or a matched interior
+   surface (`adjacentSurface`). That link is the Note (1) vicinity evidence.
+7. The declaration is accepted only if the declared space is linked to the
+   region ("located among") and its floor area is less than the region's
+   total ("small ... among larger spaces"). A host that is itself declared
+   ancillary is refused, as is an unknown name. Every refusal is listed and
+   raises `PreflightError` before any transform (exit 3); the selector API
+   raises `ValueError`.
+8. An accepted declaration changes HVAC SELECTION only. The space takes the
+   host's category, recorded as a decision citing `Table 8.4.x.7.-A Note (2)`
+   and this ruling, with `ancillary_to` and `own_category` in the selection
+   details. Lighting, loads and service water heating keep the space's own
+   type. A declaration whose space already has the host's category is moot
+   and is recorded as information.
+9. A verified declaration gives an ordinary determination, not a conditional
+   one; the submitter's declaration is the evidence for "small" and "serving"
+   and is disclosed in the audit trail. A declared space in its own thermal
+   block takes the host's system type; a single-zone system (3 or 4) gives it
+   its own unit, and a multi-zone system joins the host's system through the
+   existing merge of blocks that select the same system.
+
+Note (1) is not used to merge blocks of different categories without a Note
+(2) declaration, and adjacency is read from the model only when declarations
+are supplied. A single-space block has no within-block category conflict.
+
+Sentence 8.4.x.7.(2) permits an area of 10% or less of total conditioned space
+to be excluded from the energy model only if its area is added to an adjacent
+type with similar space loads and operating schedules. This selector does
+not exercise that optional modeling simplification: it does not remove a space,
+move area, infer adjacency, or claim that a size threshold alone satisfies the
+Code's load and schedule predicates.
+
+### Limitations
+
+The current data catalog does not distinguish an ice-rink/curling arena from
+other sports-arena uses. Those exact catalog identities use Indoor Arena as
+the closest provisional Table -A type and cite AHJ-32. A mixed block whose
+categories select different systems, and which no verified Note (2)
+declaration resolves, has no established target; the no-determination reason
+names the declaration as the remedy where it applies. A genuine mix of
+comparable spaces is not ancillary and stays withheld under AHJ-32. The tool
+cannot verify that a declared space is "small" in absolute terms or that it
+"serves" its host; those rest on the submitter's declaration. Vicinity
+through an open plan with no interior surface or shared zone is not
+recognised. Sentence
+8.4.x.7.(2)'s optional energy-model simplification remains separate and is not
+inferred from the Table -A notes.
+
+<a id="d-122"></a>
+
+## D-122 — Reference lighting retains the proposed schedule and applies control factors to power
+
+The reference lighting schedule follows the proposed building's effective
+schedule, including project-specific schedules whose names do not identify a
+NECB letter. If the proposed model has no effective schedule for newly created
+reference Lights, use the catalog's base lighting schedule as a fallback; do
+not synthesize occupancy-control modulation into that schedule.
+
+Where the catalog record has occupancy or personal-control factors, apply
+`Focc × Fpers` to the reference installed lighting power. The occupancy factor
+is `1 - rel_absence_occ × occ_sense`; the personal-control factor is
+`1 - personal_control`. Do not replace an existing proposed schedule or
+synthesize schedule modulation from the catalog's schedule letter to represent
+these power factors. This avoids discarding a proposed schedule and avoids
+applying the proposed schedule's occupancy profile a second time.
+
+**Who/when:** phylroy, 2026-12-08, in the #336 implementation discussion.

@@ -864,6 +864,71 @@
   "level": "info"
  },
  {
+  "step": "characterize",
+  "action": "legacy zone_types overrides resolved through exact catalog pairs",
+  "inputs": {
+   "resolved_zone_types": {
+    "Thermal Zone 1": {
+     "requested": "data centre",
+     "building_type": "Space Function",
+     "space_type": "Computer/Server room-sch-A"
+    },
+    "Thermal Zone 2": {
+     "requested": "data centre",
+     "building_type": "Space Function",
+     "space_type": "Computer/Server room-sch-A"
+    },
+    "Thermal Zone 3": {
+     "requested": "data centre",
+     "building_type": "Space Function",
+     "space_type": "Computer/Server room-sch-A"
+    },
+    "Thermal Zone 4": {
+     "requested": "data centre",
+     "building_type": "Space Function",
+     "space_type": "Computer/Server room-sch-A"
+    },
+    "Thermal Zone 5": {
+     "requested": "data centre",
+     "building_type": "Space Function",
+     "space_type": "Computer/Server room-sch-A"
+    }
+   }
+  },
+  "ruling": "D-121",
+  "building": "reference building",
+  "level": "info"
+ },
+ {
+  "step": "selection",
+  "target": "Thermal Zone 1",
+  "action": "space-type categories resolved for thermal block",
+  "inputs": {
+   "spaces": [
+    {
+     "space": "Story 1 South Perimeter Space",
+     "building_type": "Space Function",
+     "space_type": "Computer/Server room-sch-A",
+     "catalog_alias": null,
+     "catalog_category": "Wildcard",
+     "effective_category": "Data Processing Area",
+     "floor_area_m2": 161.9151,
+     "basis": "server/computer rooms most closely correspond to the Table -A Data Processing Area",
+     "ruling": "D-121",
+     "unresolved_override": null
+    }
+   ],
+   "category_floor_area_m2": {
+    "Data Processing Area": 161.9151
+   }
+  },
+  "value": "Data Processing Area",
+  "article": "Table 8.4.4.7.-A",
+  "ruling": "D-121",
+  "building": "reference building",
+  "level": "info"
+ },
+ {
   "step": "selection",
   "target": "Thermal Zone 1",
   "action": "the cooling-capacity threshold deciding THIS thermal block's system was measured on the whole serving system (5 blocks), because \"the proposed building or space\" is not established as the block or the serving system. Another space on the same system may be contributing the capacity that put this block over the threshold",
@@ -886,6 +951,35 @@
   "ruling": "D-101",
   "building": "reference building",
   "level": "warning"
+ },
+ {
+  "step": "selection",
+  "target": "Thermal Zone 2",
+  "action": "space-type categories resolved for thermal block",
+  "inputs": {
+   "spaces": [
+    {
+     "space": "Story 1 West Perimeter Space",
+     "building_type": "Space Function",
+     "space_type": "Computer/Server room-sch-A",
+     "catalog_alias": null,
+     "catalog_category": "Wildcard",
+     "effective_category": "Data Processing Area",
+     "floor_area_m2": 70.5151,
+     "basis": "server/computer rooms most closely correspond to the Table -A Data Processing Area",
+     "ruling": "D-121",
+     "unresolved_override": null
+    }
+   ],
+   "category_floor_area_m2": {
+    "Data Processing Area": 70.5151
+   }
+  },
+  "value": "Data Processing Area",
+  "article": "Table 8.4.4.7.-A",
+  "ruling": "D-121",
+  "building": "reference building",
+  "level": "info"
  },
  {
   "step": "selection",
@@ -914,6 +1008,35 @@
  {
   "step": "selection",
   "target": "Thermal Zone 3",
+  "action": "space-type categories resolved for thermal block",
+  "inputs": {
+   "spaces": [
+    {
+     "space": "Story 1 North Perimeter Space",
+     "building_type": "Space Function",
+     "space_type": "Computer/Server room-sch-A",
+     "catalog_alias": null,
+     "catalog_category": "Wildcard",
+     "effective_category": "Data Processing Area",
+     "floor_area_m2": 161.9151,
+     "basis": "server/computer rooms most closely correspond to the Table -A Data Processing Area",
+     "ruling": "D-121",
+     "unresolved_override": null
+    }
+   ],
+   "category_floor_area_m2": {
+    "Data Processing Area": 161.9151
+   }
+  },
+  "value": "Data Processing Area",
+  "article": "Table 8.4.4.7.-A",
+  "ruling": "D-121",
+  "building": "reference building",
+  "level": "info"
+ },
+ {
+  "step": "selection",
+  "target": "Thermal Zone 3",
   "action": "the cooling-capacity threshold deciding THIS thermal block's system was measured on the whole serving system (5 blocks), because \"the proposed building or space\" is not established as the block or the serving system. Another space on the same system may be contributing the capacity that put this block over the threshold",
   "inputs": {
    "threshold_kw": 20,
@@ -938,6 +1061,35 @@
  {
   "step": "selection",
   "target": "Thermal Zone 4",
+  "action": "space-type categories resolved for thermal block",
+  "inputs": {
+   "spaces": [
+    {
+     "space": "Story 1 East Perimeter Space",
+     "building_type": "Space Function",
+     "space_type": "Computer/Server room-sch-A",
+     "catalog_alias": null,
+     "catalog_category": "Wildcard",
+     "effective_category": "Data Processing Area",
+     "floor_area_m2": 70.5151,
+     "basis": "server/computer rooms most closely correspond to the Table -A Data Processing Area",
+     "ruling": "D-121",
+     "unresolved_override": null
+    }
+   ],
+   "category_floor_area_m2": {
+    "Data Processing Area": 70.5151
+   }
+  },
+  "value": "Data Processing Area",
+  "article": "Table 8.4.4.7.-A",
+  "ruling": "D-121",
+  "building": "reference building",
+  "level": "info"
+ },
+ {
+  "step": "selection",
+  "target": "Thermal Zone 4",
   "action": "the cooling-capacity threshold deciding THIS thermal block's system was measured on the whole serving system (5 blocks), because \"the proposed building or space\" is not established as the block or the serving system. Another space on the same system may be contributing the capacity that put this block over the threshold",
   "inputs": {
    "threshold_kw": 20,
@@ -958,6 +1110,35 @@
   "ruling": "D-101",
   "building": "reference building",
   "level": "warning"
+ },
+ {
+  "step": "selection",
+  "target": "Thermal Zone 5",
+  "action": "space-type categories resolved for thermal block",
+  "inputs": {
+   "spaces": [
+    {
+     "space": "Story 1 Core Space",
+     "building_type": "Space Function",
+     "space_type": "Computer/Server room-sch-A",
+     "catalog_alias": null,
+     "catalog_category": "Wildcard",
+     "effective_category": "Data Processing Area",
+     "floor_area_m2": 335.1396,
+     "basis": "server/computer rooms most closely correspond to the Table -A Data Processing Area",
+     "ruling": "D-121",
+     "unresolved_override": null
+    }
+   ],
+   "category_floor_area_m2": {
+    "Data Processing Area": 335.1396
+   }
+  },
+  "value": "Data Processing Area",
+  "article": "Table 8.4.4.7.-A",
+  "ruling": "D-121",
+  "building": "reference building",
+  "level": "info"
  },
  {
   "step": "selection",
@@ -1695,7 +1876,7 @@
   "action": "HVAC System Selection (Tables -A/-B) \u2014 implemented: Category election per Table -A (space type + storeys + cooling-kW threshold), closest-type fallback per sentence (3), residential special rules (D-34: heat-pump blocks take the sentence-(4) ASHP redirect before the compatible-cooling copy; water-loop HPs fall back to the Table -A rules per D-37), HP redirect per sentence (4), and the D-39 System 5 conditional (Table -B heating 'None' honoured for cooled-but-unheated blocks; 8.4.4.1.(5) presence override keeps the changeover heating when the proposed block heats).",
   "inputs": {
    "status": "implemented",
-   "decisions_citing": 14,
+   "decisions_citing": 19,
    "code": [
     "src/btap/codes/necb/hvac/reference.py#select_reference_systems",
     "src/btap/codes/necb/hvac/reference.py#_assign"
