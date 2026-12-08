@@ -174,7 +174,7 @@ STRUCTURED_RUNTIME_SHA256 = {
     "D-119": "f62b2e61181e90e71b08f278093a472f49076ffd2cf78a20f2714fd64fdfe1fe",
     "D-120": "1b074a0a04387fee13f0d4fd8eff8aaa9a5c72d62db2ab5d29c7dd480cf09bd4",
     "D-121": "c2b8cc70cbdcb075017ec404ae1a307b5e052dafb4f973e3d06deb7e97d1c5a7",
-    "D-122": "0ca49b5e7dddd698c73f5b540bf86286d5ddb8fe9eddff6e6bf9931f35223c59",
+    "D-122": "9b634c9473d4547e3a187353a3aeb292f5266893ef3aa981832e202866d2d1e6",
 }
 #: Each structured decision's requirement keys in AUTHORED order, as the
 #: sources record them. Phase C's 23 had them in legacy front matter; Phase
