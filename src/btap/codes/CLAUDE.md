@@ -115,11 +115,17 @@ gate. That constraint is why `abort` is a hook rather than a lookup.
 
 ## Pipeline (`compliance.performance_compliance`)
 
-clone → on-ramp → **space-type pre-flight** (every floor-area space type must
-resolve against the NECB catalog; hard `PreflightError` with did-you-mean
-suggestions — BREAKING for untagged models BY DESIGN, since unmatched types
-silently keep the proposed's lighting/loads in the reference clone; the raise
-lands inside the diagnostics block so the audit still flushes) → weather
+clone → on-ramp → **legacy space-type translation** (recognized NECB2011 tags
+are mapped from the pinned crosswalk, with changed mappings disclosed and
+ambiguous/threshold-straddling cases refused) → **space-type pre-flight**
+(every floor-area space type must resolve against the NECB catalog; hard
+`PreflightError` with did-you-mean suggestions — BREAKING for untagged models
+BY DESIGN, since unmatched types silently keep the proposed's lighting/loads
+in the reference clone). The catalog's `- undefined -` sentinel passes only
+when every attached floor-area space has no thermostat, zone equipment, air
+loop, or Lights; any conditioning, lighting, or indeterminate condition keeps
+the fatal gate. The raise lands inside the diagnostics block so the audit
+still flushes → weather
 attach → HDD (explicit → Table C-1 → `.stat`) → proposed sizing →
 **proposed ANNUAL (D-52: runs BEFORE the reference build — it depends on
 nothing downstream; when the proposed carries a heat pump, per-equipment

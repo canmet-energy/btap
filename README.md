@@ -157,8 +157,33 @@ against the NECB catalog, so the tool checks that **before** spending an hour
 simulating, and names every type it could not match along with the closest
 catalog entries.
 
-Models from BTAP or openstudio-standards already carry the right tags. Models
-built by hand in the OpenStudio Application usually do not. Two ways forward:
+Models built by hand in the OpenStudio Application usually do not carry NECB
+tags. Recognized NECB2011 tags are translated automatically, with an audit
+warning for each changed mapping. To force translation when all tags also
+exist in the selected edition, pass `--space-type-vintage NECB2011`. Schedule
+assignments already on the proposed model are preserved; the reference
+lighting power is adjusted without replacing those schedules.
+
+Office and storage mappings that depend on area use each space's measured
+floor area. A shared SpaceType spanning both sides of a threshold is refused;
+split it into separate SpaceTypes. Ambiguous space functions need an explicit
+override file:
+
+```json
+{
+  "overrides": [
+    {
+      "source": ["TBD", "WholeBuilding"],
+      "destination": ["Long-term care - other", "WholeBuilding"]
+    }
+  ]
+}
+```
+
+Pass it with `--space-type-overrides overrides.json`. Mappings that discard
+food-preparation hood or refrigerated-warehouse distinctions also require
+`--kitchen-hood-zones` or `--refrigerated-zones` to name every affected
+thermal zone. Two ways forward for models without usable NECB tags:
 
 - tag the model — set `standardsBuildingType` and `standardsSpaceType` on each
   space type to NECB catalog names; or

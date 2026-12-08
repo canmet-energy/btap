@@ -93,8 +93,9 @@
     "article": "4.3.2.10.",
     "title": "Occupancy/personal control factors (trade-off path)",
     "status": "implemented",
-    "how": "the Focc/Fpers factors ship as space-type keys and drive the sensor-schedule synthesis",
+    "how": "the Focc/Fpers factors ship as space-type keys and drive proposed schedule synthesis and the reference installed-power multiplier",
     "code": [
+     "src/btap/codes/necb/lighting/apply_lights.py#_apply_to_space_type",
      "src/btap/codes/necb/lighting/apply_lights.py#_synthesize_sensor_ruleset"
     ]
    },
@@ -120,12 +121,11 @@
    {
     "article": "8.4.4.5.(3)",
     "title": "Occupancy/personal control factors in the reference",
-    "status": "partial",
-    "how": "applied via the sensor-schedule synthesis (schedule modulation) rather than a constant power multiplier",
-    "gaps": "strict reading multiplies installed power by Focc x Fpers",
+    "status": "implemented",
+    "how": "reference installed lighting power is multiplied by Focc x Fpers while the proposed operating schedule is retained (D-122)",
     "code": [
-     "src/btap/codes/necb/lighting/apply_lights.py#_wire_lighting_schedule",
-     "src/btap/codes/necb/lighting/apply_lights.py#_synthesize_sensor_ruleset"
+     "src/btap/codes/necb/lighting/apply_lights.py#_apply_to_space_type",
+     "src/btap/codes/necb/lighting/reference.py#_reference_lighting"
     ]
    },
    {

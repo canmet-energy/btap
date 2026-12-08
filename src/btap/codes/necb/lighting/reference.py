@@ -70,17 +70,18 @@ def _reference_lighting(model, ruleset, daylighting=False, audit=None):
             '(btap.codes.necb.loads assign_space_types, or correct standardsBuildingType/standardsSpaceType) — '
             'proceeding would silently keep the proposed lighting power in the reference.')
 
-    ApplyLights._apply_lights(model, ruleset, lights_type='NECB_Default',
-                              audit=audit)
-    audit.decision('lighting_reference',
-                   'reference interior lighting set to the Part 4 allowance (space-type LPDs)',
-                   article=f"{prefix}.5.(1)")
+    ApplyLights._apply_lights(
+        model, ruleset, lights_type='NECB_Default', audit=audit,
+        use_proposed_schedules=True)
+    audit.decision(
+        'lighting_reference',
+        'reference interior lighting uses the proposed schedule; Part 4 '
+        'allowance and occupancy/personal-control factors set the installed power',
+        article=f"{prefix}.5.(1); {prefix}.5.(3); "
+                f"{ruleset.article('reference_subsection')}.2.(1)",
+        ruling="D-122")
 
     _apply_dwelling_rule(model, ruleset, prefix, audit)
-    audit.info('lighting_reference',
-               'occupancy/personal-control factors applied via the sensor-schedule synthesis '
-               '(schedule modulation of the Table 4.3.2.10 factors — legacy NECB2015+ interpretation '
-               'of the power-multiplier wording)', article=f"{prefix}.5.(3); 4.3.2.10.")
     audit.info('lighting_reference',
                'lighting heat fractions identical to proposed by construction (same space-type records)',
                article=f"{prefix}.5.(4)")

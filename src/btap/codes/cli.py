@@ -205,6 +205,16 @@ def build_parser():
                    help="thermal zones that are refrigerated space; the model "
                         "cannot express this, and Table 8.4.x.7.-A selects "
                         "System 5 for them")
+    p.add_argument("--kitchen-hood-zones", metavar="NAME[,NAME...]",
+                   help="thermal zones containing food preparation with a "
+                        "kitchen hood or vented appliance")
+    p.add_argument("--space-type-vintage", choices=["NECB2011"],
+                   help="force translation of NECB2011 space-type tags to "
+                        "the selected edition")
+    p.add_argument("--space-type-overrides", metavar="FILE",
+                   help='JSON {"overrides":[{"source":[building,space],'
+                        '"destination":[building,space]}]} for ambiguous or '
+                        "unlisted legacy space types")
     p.add_argument("--ancillary-spaces", metavar="FILE",
                    help='JSON {"ancillary space": "host space"}: small spaces '
                         "that serve larger spaces of another type and take "
@@ -270,7 +280,9 @@ def _collect(o, namespace):
     """argparse namespace -> the Ruby-shaped options dict."""
     ns = vars(namespace)
     for key in ("epw", "ddy", "hdd", "city", "run_dir", "code", "storeys",
-                "refrigerated_zones", "ancillary_spaces",
+                "refrigerated_zones", "kitchen_hood_zones",
+                "space_type_vintage", "space_type_overrides",
+                "ancillary_spaces",
                 "simulate", "quick", "backend", "report_html", "json", "quiet",
                 "space_type", "space_type_map", "costs_csv", "ground_model"):
         if ns.get(key) is not None:
@@ -327,6 +339,9 @@ def validate(o):
         return f"costs csv not found: {o['costs_csv']}"
     if o.get("space_type_map") and not os.path.exists(o["space_type_map"]):
         return f"space-type map not found: {o['space_type_map']}"
+    if o.get("space_type_overrides") and not os.path.exists(
+            o["space_type_overrides"]):
+        return f"space-type override file not found: {o['space_type_overrides']}"
     if o.get("ancillary_spaces") and not os.path.exists(o["ancillary_spaces"]):
         return f"ancillary-space file not found: {o['ancillary_spaces']}"
     if o["simulate"] == "none":
@@ -377,6 +392,15 @@ def compliance_kwargs(o):
         building["refrigerated_zones"] = [name.strip() for name
                                           in str(o["refrigerated_zones"]).split(",")
                                           if name.strip()]
+    if o.get("kitchen_hood_zones"):
+        building["kitchen_hood_zones"] = [name.strip() for name
+                                          in str(o["kitchen_hood_zones"]).split(",")
+                                          if name.strip()]
+    if o.get("space_type_vintage"):
+        building["space_type_vintage"] = o["space_type_vintage"]
+    if o.get("space_type_overrides"):
+        building["space_type_overrides"] = _space_type_overrides(
+            o["space_type_overrides"])
     if o.get("ancillary_spaces"):
         building["ancillary_spaces"] = _ancillary_spaces(o["ancillary_spaces"])
     if building:
@@ -410,6 +434,29 @@ def _ancillary_spaces(path):
             f"ancillary-space file must be a non-empty JSON object of "
             f'"ancillary space": "host space" names: {path}')
     return mapping
+
+
+def _space_type_overrides(path):
+    """Load exact source/destination pair overrides from JSON."""
+    def unique_object(pairs):
+        result = {}
+        for key, value in pairs:
+            if key in result:
+                raise ValueError(f"duplicate JSON key {key!r}")
+            result[key] = value
+        return result
+
+    try:
+        with open(path, encoding="utf-8") as handle:
+            payload = json.load(handle, object_pairs_hook=unique_object)
+    except json.JSONDecodeError as error:
+        raise ValueError(
+            f"space-type override file is not valid JSON: {path}: {error}") from error
+    if (not isinstance(payload, dict) or set(payload) != {"overrides"}
+            or not isinstance(payload["overrides"], list)):
+        raise ValueError(
+            f"space-type override file must contain only an 'overrides' list: {path}")
+    return payload["overrides"]
 
 
 def model_argument(o):

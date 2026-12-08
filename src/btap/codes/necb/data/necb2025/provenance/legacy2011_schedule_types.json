@@ -1,0 +1,1129 @@
+{
+  "provenance": {
+    "source_revision": "f01da13a6b89e45761d1ede481fedb1c1aeb6ea0",
+    "source_path": "lib/openstudio-standards/standards/necb/NECB2011/data/space_types.json",
+    "source_sha256": "66f0ab94c5ce4b43939eeb8d6fdbe213371d37e6f3f5d6dd14a2c4ab3a569ea6",
+    "table": [
+      {
+        "building_type": "Automotive facility",
+        "space_type": "WholeBuilding",
+        "schedule_letter": "E"
+      },
+      {
+        "building_type": "Convention centre",
+        "space_type": "WholeBuilding",
+        "schedule_letter": "C"
+      },
+      {
+        "building_type": "Courthouse",
+        "space_type": "WholeBuilding",
+        "schedule_letter": "A"
+      },
+      {
+        "building_type": "Dining - bar/lounge",
+        "space_type": "WholeBuilding",
+        "schedule_letter": "B"
+      },
+      {
+        "building_type": "Dining - cafeteria",
+        "space_type": "WholeBuilding",
+        "schedule_letter": "B"
+      },
+      {
+        "building_type": "Dining - family",
+        "space_type": "WholeBuilding",
+        "schedule_letter": "B"
+      },
+      {
+        "building_type": "Dormitory",
+        "space_type": "WholeBuilding",
+        "schedule_letter": "G"
+      },
+      {
+        "building_type": "Exercise centre",
+        "space_type": "WholeBuilding",
+        "schedule_letter": "B"
+      },
+      {
+        "building_type": "Fire station",
+        "space_type": "WholeBuilding",
+        "schedule_letter": "F"
+      },
+      {
+        "building_type": "Gymnasium",
+        "space_type": "WholeBuilding",
+        "schedule_letter": "B"
+      },
+      {
+        "building_type": "Health-care clinic",
+        "space_type": "WholeBuilding",
+        "schedule_letter": "A"
+      },
+      {
+        "building_type": "Hospital",
+        "space_type": "WholeBuilding",
+        "schedule_letter": "H"
+      },
+      {
+        "building_type": "Hotel",
+        "space_type": "WholeBuilding",
+        "schedule_letter": "F"
+      },
+      {
+        "building_type": "Library",
+        "space_type": "WholeBuilding",
+        "schedule_letter": "C"
+      },
+      {
+        "building_type": "Manufacturing facility",
+        "space_type": "WholeBuilding",
+        "schedule_letter": "A"
+      },
+      {
+        "building_type": "Motel",
+        "space_type": "WholeBuilding",
+        "schedule_letter": "F"
+      },
+      {
+        "building_type": "Motion picture theatre",
+        "space_type": "WholeBuilding",
+        "schedule_letter": "C"
+      },
+      {
+        "building_type": "Multi-unit residential",
+        "space_type": "WholeBuilding",
+        "schedule_letter": "G"
+      },
+      {
+        "building_type": "Museum",
+        "space_type": "WholeBuilding",
+        "schedule_letter": "C"
+      },
+      {
+        "building_type": "Office",
+        "space_type": "WholeBuilding",
+        "schedule_letter": "A"
+      },
+      {
+        "building_type": "Parking garage",
+        "space_type": "WholeBuilding",
+        "schedule_letter": "H"
+      },
+      {
+        "building_type": "Penitentiary",
+        "space_type": "WholeBuilding",
+        "schedule_letter": "H"
+      },
+      {
+        "building_type": "Performing arts theatre",
+        "space_type": "WholeBuilding",
+        "schedule_letter": "C"
+      },
+      {
+        "building_type": "Police station",
+        "space_type": "WholeBuilding",
+        "schedule_letter": "H"
+      },
+      {
+        "building_type": "Post office",
+        "space_type": "WholeBuilding",
+        "schedule_letter": "A"
+      },
+      {
+        "building_type": "Religious",
+        "space_type": "WholeBuilding",
+        "schedule_letter": "I"
+      },
+      {
+        "building_type": "Retail",
+        "space_type": "WholeBuilding",
+        "schedule_letter": "C"
+      },
+      {
+        "building_type": "School/university",
+        "space_type": "WholeBuilding",
+        "schedule_letter": "D"
+      },
+      {
+        "building_type": "Space Function",
+        "space_type": "- undefined -",
+        "schedule_letter": null
+      },
+      {
+        "building_type": "Space Function",
+        "space_type": "Atrium - H < 13m",
+        "schedule_letter": "C"
+      },
+      {
+        "building_type": "Space Function",
+        "space_type": "Atrium - H > 13m",
+        "schedule_letter": "C"
+      },
+      {
+        "building_type": "Space Function",
+        "space_type": "Audience - auditorium",
+        "schedule_letter": "C"
+      },
+      {
+        "building_type": "Space Function",
+        "space_type": "Audience - motion picture",
+        "schedule_letter": "C"
+      },
+      {
+        "building_type": "Space Function",
+        "space_type": "Audience - performance arts",
+        "schedule_letter": "C"
+      },
+      {
+        "building_type": "Space Function",
+        "space_type": "Automotive - repair",
+        "schedule_letter": "E"
+      },
+      {
+        "building_type": "Space Function",
+        "space_type": "Bank - banking and offices",
+        "schedule_letter": "A"
+      },
+      {
+        "building_type": "Space Function",
+        "space_type": "Classroom/lecture/training",
+        "schedule_letter": "D"
+      },
+      {
+        "building_type": "Space Function",
+        "space_type": "Conf./meet./multi-purpose",
+        "schedule_letter": "C"
+      },
+      {
+        "building_type": "Space Function",
+        "space_type": "Convention centre - audience",
+        "schedule_letter": "C"
+      },
+      {
+        "building_type": "Space Function",
+        "space_type": "Convention centre - exhibit",
+        "schedule_letter": "C"
+      },
+      {
+        "building_type": "Space Function",
+        "space_type": "Corr. < 2.4m wide-sch-A",
+        "schedule_letter": "A"
+      },
+      {
+        "building_type": "Space Function",
+        "space_type": "Corr. < 2.4m wide-sch-B",
+        "schedule_letter": "B"
+      },
+      {
+        "building_type": "Space Function",
+        "space_type": "Corr. < 2.4m wide-sch-C",
+        "schedule_letter": "C"
+      },
+      {
+        "building_type": "Space Function",
+        "space_type": "Corr. < 2.4m wide-sch-D",
+        "schedule_letter": "D"
+      },
+      {
+        "building_type": "Space Function",
+        "space_type": "Corr. < 2.4m wide-sch-E",
+        "schedule_letter": "E"
+      },
+      {
+        "building_type": "Space Function",
+        "space_type": "Corr. < 2.4m wide-sch-F",
+        "schedule_letter": "F"
+      },
+      {
+        "building_type": "Space Function",
+        "space_type": "Corr. < 2.4m wide-sch-G",
+        "schedule_letter": "G"
+      },
+      {
+        "building_type": "Space Function",
+        "space_type": "Corr. < 2.4m wide-sch-H",
+        "schedule_letter": "H"
+      },
+      {
+        "building_type": "Space Function",
+        "space_type": "Corr. < 2.4m wide-sch-I",
+        "schedule_letter": "I"
+      },
+      {
+        "building_type": "Space Function",
+        "space_type": "Corr. >= 2.4m wide-sch-A",
+        "schedule_letter": "A"
+      },
+      {
+        "building_type": "Space Function",
+        "space_type": "Corr. >= 2.4m wide-sch-B",
+        "schedule_letter": "B"
+      },
+      {
+        "building_type": "Space Function",
+        "space_type": "Corr. >= 2.4m wide-sch-C",
+        "schedule_letter": "C"
+      },
+      {
+        "building_type": "Space Function",
+        "space_type": "Corr. >= 2.4m wide-sch-D",
+        "schedule_letter": "D"
+      },
+      {
+        "building_type": "Space Function",
+        "space_type": "Corr. >= 2.4m wide-sch-E",
+        "schedule_letter": "E"
+      },
+      {
+        "building_type": "Space Function",
+        "space_type": "Corr. >= 2.4m wide-sch-F",
+        "schedule_letter": "F"
+      },
+      {
+        "building_type": "Space Function",
+        "space_type": "Corr. >= 2.4m wide-sch-G",
+        "schedule_letter": "G"
+      },
+      {
+        "building_type": "Space Function",
+        "space_type": "Corr. >= 2.4m wide-sch-H",
+        "schedule_letter": "H"
+      },
+      {
+        "building_type": "Space Function",
+        "space_type": "Corr. >= 2.4m wide-sch-I",
+        "schedule_letter": "I"
+      },
+      {
+        "building_type": "Space Function",
+        "space_type": "Courthouse - cell",
+        "schedule_letter": "H"
+      },
+      {
+        "building_type": "Space Function",
+        "space_type": "Courthouse - chambers",
+        "schedule_letter": "A"
+      },
+      {
+        "building_type": "Space Function",
+        "space_type": "Courthouse - courtroom",
+        "schedule_letter": "A"
+      },
+      {
+        "building_type": "Space Function",
+        "space_type": "Dining - bar lounge/leisure",
+        "schedule_letter": "B"
+      },
+      {
+        "building_type": "Space Function",
+        "space_type": "Dining - family space",
+        "schedule_letter": "B"
+      },
+      {
+        "building_type": "Space Function",
+        "space_type": "Dining - other",
+        "schedule_letter": "B"
+      },
+      {
+        "building_type": "Space Function",
+        "space_type": "Dormitory - living quarters",
+        "schedule_letter": "G"
+      },
+      {
+        "building_type": "Space Function",
+        "space_type": "Dress./fitt. - performance arts",
+        "schedule_letter": "C"
+      },
+      {
+        "building_type": "Space Function",
+        "space_type": "Dwelling Unit(s)",
+        "schedule_letter": "G"
+      },
+      {
+        "building_type": "Space Function",
+        "space_type": "Electrical/Mechanical-sch-A",
+        "schedule_letter": "A"
+      },
+      {
+        "building_type": "Space Function",
+        "space_type": "Electrical/Mechanical-sch-B",
+        "schedule_letter": "B"
+      },
+      {
+        "building_type": "Space Function",
+        "space_type": "Electrical/Mechanical-sch-C",
+        "schedule_letter": "C"
+      },
+      {
+        "building_type": "Space Function",
+        "space_type": "Electrical/Mechanical-sch-D",
+        "schedule_letter": "D"
+      },
+      {
+        "building_type": "Space Function",
+        "space_type": "Electrical/Mechanical-sch-E",
+        "schedule_letter": "E"
+      },
+      {
+        "building_type": "Space Function",
+        "space_type": "Electrical/Mechanical-sch-F",
+        "schedule_letter": "F"
+      },
+      {
+        "building_type": "Space Function",
+        "space_type": "Electrical/Mechanical-sch-G",
+        "schedule_letter": "G"
+      },
+      {
+        "building_type": "Space Function",
+        "space_type": "Electrical/Mechanical-sch-H",
+        "schedule_letter": "H"
+      },
+      {
+        "building_type": "Space Function",
+        "space_type": "Electrical/Mechanical-sch-I",
+        "schedule_letter": "I"
+      },
+      {
+        "building_type": "Space Function",
+        "space_type": "Fire station - engine room",
+        "schedule_letter": "H"
+      },
+      {
+        "building_type": "Space Function",
+        "space_type": "Fire station - quarters",
+        "schedule_letter": "G"
+      },
+      {
+        "building_type": "Space Function",
+        "space_type": "Food preparation",
+        "schedule_letter": "B"
+      },
+      {
+        "building_type": "Space Function",
+        "space_type": "Food preparation - vented",
+        "schedule_letter": "B"
+      },
+      {
+        "building_type": "Space Function",
+        "space_type": "Gym - audience",
+        "schedule_letter": "B"
+      },
+      {
+        "building_type": "Space Function",
+        "space_type": "Gym - fitness",
+        "schedule_letter": "B"
+      },
+      {
+        "building_type": "Space Function",
+        "space_type": "Gym - play",
+        "schedule_letter": "B"
+      },
+      {
+        "building_type": "Space Function",
+        "space_type": "Hospital - emergency",
+        "schedule_letter": "H"
+      },
+      {
+        "building_type": "Space Function",
+        "space_type": "Hospital - exam",
+        "schedule_letter": "C"
+      },
+      {
+        "building_type": "Space Function",
+        "space_type": "Hospital - laundry/washing",
+        "schedule_letter": "C"
+      },
+      {
+        "building_type": "Space Function",
+        "space_type": "Hospital - lounge/recreation",
+        "schedule_letter": "B"
+      },
+      {
+        "building_type": "Space Function",
+        "space_type": "Hospital - medical supply",
+        "schedule_letter": "H"
+      },
+      {
+        "building_type": "Space Function",
+        "space_type": "Hospital - medical supply - occsens",
+        "schedule_letter": "H"
+      },
+      {
+        "building_type": "Space Function",
+        "space_type": "Hospital - nursery",
+        "schedule_letter": "H"
+      },
+      {
+        "building_type": "Space Function",
+        "space_type": "Hospital - nurses station",
+        "schedule_letter": "H"
+      },
+      {
+        "building_type": "Space Function",
+        "space_type": "Hospital - operating room",
+        "schedule_letter": "H"
+      },
+      {
+        "building_type": "Space Function",
+        "space_type": "Hospital - patient room",
+        "schedule_letter": "H"
+      },
+      {
+        "building_type": "Space Function",
+        "space_type": "Hospital - pharmacy",
+        "schedule_letter": "C"
+      },
+      {
+        "building_type": "Space Function",
+        "space_type": "Hospital - physical therapy",
+        "schedule_letter": "C"
+      },
+      {
+        "building_type": "Space Function",
+        "space_type": "Hospital - radiology/imaging",
+        "schedule_letter": "H"
+      },
+      {
+        "building_type": "Space Function",
+        "space_type": "Hospital - recovery",
+        "schedule_letter": "H"
+      },
+      {
+        "building_type": "Space Function",
+        "space_type": "Hospital corr. < 2.4m-sch-A",
+        "schedule_letter": "A"
+      },
+      {
+        "building_type": "Space Function",
+        "space_type": "Hospital corr. < 2.4m-sch-B",
+        "schedule_letter": "B"
+      },
+      {
+        "building_type": "Space Function",
+        "space_type": "Hospital corr. < 2.4m-sch-C",
+        "schedule_letter": "C"
+      },
+      {
+        "building_type": "Space Function",
+        "space_type": "Hospital corr. < 2.4m-sch-D",
+        "schedule_letter": "D"
+      },
+      {
+        "building_type": "Space Function",
+        "space_type": "Hospital corr. < 2.4m-sch-E",
+        "schedule_letter": "E"
+      },
+      {
+        "building_type": "Space Function",
+        "space_type": "Hospital corr. < 2.4m-sch-F",
+        "schedule_letter": "F"
+      },
+      {
+        "building_type": "Space Function",
+        "space_type": "Hospital corr. < 2.4m-sch-G",
+        "schedule_letter": "G"
+      },
+      {
+        "building_type": "Space Function",
+        "space_type": "Hospital corr. < 2.4m-sch-H",
+        "schedule_letter": "H"
+      },
+      {
+        "building_type": "Space Function",
+        "space_type": "Hospital corr. < 2.4m-sch-I",
+        "schedule_letter": "I"
+      },
+      {
+        "building_type": "Space Function",
+        "space_type": "Hospital corr. >= 2.4m-sch-A",
+        "schedule_letter": "A"
+      },
+      {
+        "building_type": "Space Function",
+        "space_type": "Hospital corr. >= 2.4m-sch-B",
+        "schedule_letter": "B"
+      },
+      {
+        "building_type": "Space Function",
+        "space_type": "Hospital corr. >= 2.4m-sch-C",
+        "schedule_letter": "C"
+      },
+      {
+        "building_type": "Space Function",
+        "space_type": "Hospital corr. >= 2.4m-sch-D",
+        "schedule_letter": "D"
+      },
+      {
+        "building_type": "Space Function",
+        "space_type": "Hospital corr. >= 2.4m-sch-E",
+        "schedule_letter": "E"
+      },
+      {
+        "building_type": "Space Function",
+        "space_type": "Hospital corr. >= 2.4m-sch-F",
+        "schedule_letter": "F"
+      },
+      {
+        "building_type": "Space Function",
+        "space_type": "Hospital corr. >= 2.4m-sch-G",
+        "schedule_letter": "G"
+      },
+      {
+        "building_type": "Space Function",
+        "space_type": "Hospital corr. >= 2.4m-sch-H",
+        "schedule_letter": "H"
+      },
+      {
+        "building_type": "Space Function",
+        "space_type": "Hospital corr. >= 2.4m-sch-I",
+        "schedule_letter": "I"
+      },
+      {
+        "building_type": "Space Function",
+        "space_type": "Hotel/Motel - dining",
+        "schedule_letter": "B"
+      },
+      {
+        "building_type": "Space Function",
+        "space_type": "Hotel/Motel - lobby",
+        "schedule_letter": "H"
+      },
+      {
+        "building_type": "Space Function",
+        "space_type": "Hotel/Motel - rooms",
+        "schedule_letter": "F"
+      },
+      {
+        "building_type": "Space Function",
+        "space_type": "Hway lodging - dining",
+        "schedule_letter": "B"
+      },
+      {
+        "building_type": "Space Function",
+        "space_type": "Hway lodging - rooms",
+        "schedule_letter": "F"
+      },
+      {
+        "building_type": "Space Function",
+        "space_type": "Lab - classrooms",
+        "schedule_letter": "D"
+      },
+      {
+        "building_type": "Space Function",
+        "space_type": "Lab - research",
+        "schedule_letter": "A"
+      },
+      {
+        "building_type": "Space Function",
+        "space_type": "Library - cataloging",
+        "schedule_letter": "C"
+      },
+      {
+        "building_type": "Space Function",
+        "space_type": "Library - reading",
+        "schedule_letter": "C"
+      },
+      {
+        "building_type": "Space Function",
+        "space_type": "Library - stacks",
+        "schedule_letter": "C"
+      },
+      {
+        "building_type": "Space Function",
+        "space_type": "Lobby - elevator",
+        "schedule_letter": "C"
+      },
+      {
+        "building_type": "Space Function",
+        "space_type": "Lobby - motion picture",
+        "schedule_letter": "C"
+      },
+      {
+        "building_type": "Space Function",
+        "space_type": "Lobby - other",
+        "schedule_letter": "C"
+      },
+      {
+        "building_type": "Space Function",
+        "space_type": "Lobby - performance arts",
+        "schedule_letter": "C"
+      },
+      {
+        "building_type": "Space Function",
+        "space_type": "Locker room-sch-A",
+        "schedule_letter": "A"
+      },
+      {
+        "building_type": "Space Function",
+        "space_type": "Locker room-sch-B",
+        "schedule_letter": "B"
+      },
+      {
+        "building_type": "Space Function",
+        "space_type": "Locker room-sch-C",
+        "schedule_letter": "C"
+      },
+      {
+        "building_type": "Space Function",
+        "space_type": "Locker room-sch-D",
+        "schedule_letter": "D"
+      },
+      {
+        "building_type": "Space Function",
+        "space_type": "Locker room-sch-E",
+        "schedule_letter": "E"
+      },
+      {
+        "building_type": "Space Function",
+        "space_type": "Locker room-sch-F",
+        "schedule_letter": "F"
+      },
+      {
+        "building_type": "Space Function",
+        "space_type": "Locker room-sch-G",
+        "schedule_letter": "G"
+      },
+      {
+        "building_type": "Space Function",
+        "space_type": "Locker room-sch-H",
+        "schedule_letter": "H"
+      },
+      {
+        "building_type": "Space Function",
+        "space_type": "Locker room-sch-I",
+        "schedule_letter": "I"
+      },
+      {
+        "building_type": "Space Function",
+        "space_type": "Lounge/recreation",
+        "schedule_letter": "B"
+      },
+      {
+        "building_type": "Space Function",
+        "space_type": "Mfg - 7.5 <= bay H <= 15m",
+        "schedule_letter": "A"
+      },
+      {
+        "building_type": "Space Function",
+        "space_type": "Mfg - bay H < 7.5m",
+        "schedule_letter": "A"
+      },
+      {
+        "building_type": "Space Function",
+        "space_type": "Mfg - bay H > 15m",
+        "schedule_letter": "A"
+      },
+      {
+        "building_type": "Space Function",
+        "space_type": "Mfg - corr. < 2.4m-sch-A",
+        "schedule_letter": "A"
+      },
+      {
+        "building_type": "Space Function",
+        "space_type": "Mfg - corr. < 2.4m-sch-B",
+        "schedule_letter": "B"
+      },
+      {
+        "building_type": "Space Function",
+        "space_type": "Mfg - corr. < 2.4m-sch-C",
+        "schedule_letter": "C"
+      },
+      {
+        "building_type": "Space Function",
+        "space_type": "Mfg - corr. < 2.4m-sch-D",
+        "schedule_letter": "D"
+      },
+      {
+        "building_type": "Space Function",
+        "space_type": "Mfg - corr. < 2.4m-sch-E",
+        "schedule_letter": "E"
+      },
+      {
+        "building_type": "Space Function",
+        "space_type": "Mfg - corr. < 2.4m-sch-F",
+        "schedule_letter": "F"
+      },
+      {
+        "building_type": "Space Function",
+        "space_type": "Mfg - corr. < 2.4m-sch-G",
+        "schedule_letter": "G"
+      },
+      {
+        "building_type": "Space Function",
+        "space_type": "Mfg - corr. < 2.4m-sch-H",
+        "schedule_letter": "H"
+      },
+      {
+        "building_type": "Space Function",
+        "space_type": "Mfg - corr. < 2.4m-sch-I",
+        "schedule_letter": "I"
+      },
+      {
+        "building_type": "Space Function",
+        "space_type": "Mfg - corr. >= 2.4m-sch-A",
+        "schedule_letter": "A"
+      },
+      {
+        "building_type": "Space Function",
+        "space_type": "Mfg - corr. >= 2.4m-sch-B",
+        "schedule_letter": "B"
+      },
+      {
+        "building_type": "Space Function",
+        "space_type": "Mfg - corr. >= 2.4m-sch-C",
+        "schedule_letter": "C"
+      },
+      {
+        "building_type": "Space Function",
+        "space_type": "Mfg - corr. >= 2.4m-sch-D",
+        "schedule_letter": "D"
+      },
+      {
+        "building_type": "Space Function",
+        "space_type": "Mfg - corr. >= 2.4m-sch-E",
+        "schedule_letter": "E"
+      },
+      {
+        "building_type": "Space Function",
+        "space_type": "Mfg - corr. >= 2.4m-sch-F",
+        "schedule_letter": "F"
+      },
+      {
+        "building_type": "Space Function",
+        "space_type": "Mfg - corr. >= 2.4m-sch-G",
+        "schedule_letter": "G"
+      },
+      {
+        "building_type": "Space Function",
+        "space_type": "Mfg - corr. >= 2.4m-sch-H",
+        "schedule_letter": "H"
+      },
+      {
+        "building_type": "Space Function",
+        "space_type": "Mfg - corr. >= 2.4m-sch-I",
+        "schedule_letter": "I"
+      },
+      {
+        "building_type": "Space Function",
+        "space_type": "Mfg - detailed",
+        "schedule_letter": "A"
+      },
+      {
+        "building_type": "Space Function",
+        "space_type": "Mfg - equipment",
+        "schedule_letter": "A"
+      },
+      {
+        "building_type": "Space Function",
+        "space_type": "Museum - exhibition",
+        "schedule_letter": "C"
+      },
+      {
+        "building_type": "Space Function",
+        "space_type": "Museum - restoration",
+        "schedule_letter": "A"
+      },
+      {
+        "building_type": "Space Function",
+        "space_type": "Office - enclosed",
+        "schedule_letter": "A"
+      },
+      {
+        "building_type": "Space Function",
+        "space_type": "Office - enclosed - occsens",
+        "schedule_letter": "A"
+      },
+      {
+        "building_type": "Space Function",
+        "space_type": "Office - open plan",
+        "schedule_letter": "A"
+      },
+      {
+        "building_type": "Space Function",
+        "space_type": "Parking garage space",
+        "schedule_letter": "H"
+      },
+      {
+        "building_type": "Space Function",
+        "space_type": "Penitentiary - audience",
+        "schedule_letter": "C"
+      },
+      {
+        "building_type": "Space Function",
+        "space_type": "Penitentiary - classroom",
+        "schedule_letter": "D"
+      },
+      {
+        "building_type": "Space Function",
+        "space_type": "Penitentiary - dining",
+        "schedule_letter": "B"
+      },
+      {
+        "building_type": "Space Function",
+        "space_type": "Post office sorting",
+        "schedule_letter": "A"
+      },
+      {
+        "building_type": "Space Function",
+        "space_type": "Religious - audience",
+        "schedule_letter": "I"
+      },
+      {
+        "building_type": "Space Function",
+        "space_type": "Religious - fellowship hall",
+        "schedule_letter": "C"
+      },
+      {
+        "building_type": "Space Function",
+        "space_type": "Religious - pulpit/choir",
+        "schedule_letter": "I"
+      },
+      {
+        "building_type": "Space Function",
+        "space_type": "Retail - dressing/fitting",
+        "schedule_letter": "C"
+      },
+      {
+        "building_type": "Space Function",
+        "space_type": "Retail - mall concourse",
+        "schedule_letter": "C"
+      },
+      {
+        "building_type": "Space Function",
+        "space_type": "Retail - sales",
+        "schedule_letter": "C"
+      },
+      {
+        "building_type": "Space Function",
+        "space_type": "Sales area",
+        "schedule_letter": "C"
+      },
+      {
+        "building_type": "Space Function",
+        "space_type": "Sports arena - audience",
+        "schedule_letter": "B"
+      },
+      {
+        "building_type": "Space Function",
+        "space_type": "Sports arena - court c1",
+        "schedule_letter": "B"
+      },
+      {
+        "building_type": "Space Function",
+        "space_type": "Sports arena - court c2",
+        "schedule_letter": "B"
+      },
+      {
+        "building_type": "Space Function",
+        "space_type": "Sports arena - court c3",
+        "schedule_letter": "B"
+      },
+      {
+        "building_type": "Space Function",
+        "space_type": "Sports arena - court c4",
+        "schedule_letter": "B"
+      },
+      {
+        "building_type": "Space Function",
+        "space_type": "Sports arena - ring",
+        "schedule_letter": "B"
+      },
+      {
+        "building_type": "Space Function",
+        "space_type": "Stairway-sch-A",
+        "schedule_letter": "A"
+      },
+      {
+        "building_type": "Space Function",
+        "space_type": "Stairway-sch-B",
+        "schedule_letter": "B"
+      },
+      {
+        "building_type": "Space Function",
+        "space_type": "Stairway-sch-C",
+        "schedule_letter": "C"
+      },
+      {
+        "building_type": "Space Function",
+        "space_type": "Stairway-sch-D",
+        "schedule_letter": "D"
+      },
+      {
+        "building_type": "Space Function",
+        "space_type": "Stairway-sch-E",
+        "schedule_letter": "E"
+      },
+      {
+        "building_type": "Space Function",
+        "space_type": "Stairway-sch-F",
+        "schedule_letter": "F"
+      },
+      {
+        "building_type": "Space Function",
+        "space_type": "Stairway-sch-G",
+        "schedule_letter": "G"
+      },
+      {
+        "building_type": "Space Function",
+        "space_type": "Stairway-sch-H",
+        "schedule_letter": "H"
+      },
+      {
+        "building_type": "Space Function",
+        "space_type": "Stairway-sch-I",
+        "schedule_letter": "I"
+      },
+      {
+        "building_type": "Space Function",
+        "space_type": "Storage area",
+        "schedule_letter": "E"
+      },
+      {
+        "building_type": "Space Function",
+        "space_type": "Storage area - occsens",
+        "schedule_letter": "E"
+      },
+      {
+        "building_type": "Space Function",
+        "space_type": "Storage area - refrigerated",
+        "schedule_letter": "E"
+      },
+      {
+        "building_type": "Space Function",
+        "space_type": "Storage area - refrigerated - occsens",
+        "schedule_letter": "E"
+      },
+      {
+        "building_type": "Space Function",
+        "space_type": "Transp. baggage",
+        "schedule_letter": "H"
+      },
+      {
+        "building_type": "Space Function",
+        "space_type": "Transp. concourse",
+        "schedule_letter": "H"
+      },
+      {
+        "building_type": "Space Function",
+        "space_type": "Transp. counter",
+        "schedule_letter": "H"
+      },
+      {
+        "building_type": "Space Function",
+        "space_type": "Transp. seating",
+        "schedule_letter": "H"
+      },
+      {
+        "building_type": "Space Function",
+        "space_type": "Warehouse - fine",
+        "schedule_letter": "A"
+      },
+      {
+        "building_type": "Space Function",
+        "space_type": "Warehouse - fine - refrigerated",
+        "schedule_letter": "A"
+      },
+      {
+        "building_type": "Space Function",
+        "space_type": "Warehouse - med/blk",
+        "schedule_letter": "A"
+      },
+      {
+        "building_type": "Space Function",
+        "space_type": "Warehouse - med/blk - refrigerated",
+        "schedule_letter": "A"
+      },
+      {
+        "building_type": "Space Function",
+        "space_type": "Warehouse - med/blk2",
+        "schedule_letter": "A"
+      },
+      {
+        "building_type": "Space Function",
+        "space_type": "Warehouse - med/blk2 - refrigerated",
+        "schedule_letter": "A"
+      },
+      {
+        "building_type": "Space Function",
+        "space_type": "Washroom-sch-A",
+        "schedule_letter": "A"
+      },
+      {
+        "building_type": "Space Function",
+        "space_type": "Washroom-sch-B",
+        "schedule_letter": "B"
+      },
+      {
+        "building_type": "Space Function",
+        "space_type": "Washroom-sch-C",
+        "schedule_letter": "C"
+      },
+      {
+        "building_type": "Space Function",
+        "space_type": "Washroom-sch-D",
+        "schedule_letter": "D"
+      },
+      {
+        "building_type": "Space Function",
+        "space_type": "Washroom-sch-E",
+        "schedule_letter": "E"
+      },
+      {
+        "building_type": "Space Function",
+        "space_type": "Washroom-sch-F",
+        "schedule_letter": "F"
+      },
+      {
+        "building_type": "Space Function",
+        "space_type": "Washroom-sch-G",
+        "schedule_letter": "G"
+      },
+      {
+        "building_type": "Space Function",
+        "space_type": "Washroom-sch-H",
+        "schedule_letter": "H"
+      },
+      {
+        "building_type": "Space Function",
+        "space_type": "Washroom-sch-I",
+        "schedule_letter": "I"
+      },
+      {
+        "building_type": "Space Function",
+        "space_type": "Workshop space",
+        "schedule_letter": "A"
+      },
+      {
+        "building_type": "Sports arena",
+        "space_type": "WholeBuilding",
+        "schedule_letter": "B"
+      },
+      {
+        "building_type": "Town hall",
+        "space_type": "WholeBuilding",
+        "schedule_letter": "D"
+      },
+      {
+        "building_type": "Transportation",
+        "space_type": "WholeBuilding",
+        "schedule_letter": "H"
+      },
+      {
+        "building_type": "Warehouse",
+        "space_type": "WholeBuilding",
+        "schedule_letter": "A"
+      },
+      {
+        "building_type": "Warehouse - refrigerated",
+        "space_type": "WholeBuilding",
+        "schedule_letter": "A"
+      },
+      {
+        "building_type": "Workshop",
+        "space_type": "WholeBuilding",
+        "schedule_letter": "A"
+      }
+    ]
+  }
+}

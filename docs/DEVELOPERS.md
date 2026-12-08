@@ -191,9 +191,14 @@ python3 scripts/necb_orphan_keys.py
 python3 scripts/necb_8_4_6_curve_probe.py
 python3 scripts/generate_necb_coverage.py
 python3 scripts/generate_necb_8_4_coverage.py
+python3 scripts/generate_necb_legacy_space_types.py --check
 python3 scripts/generate_decisions.py --check
 python3 scripts/wheel_smoke.py
 ```
+
+`generate_necb_legacy_space_types.py --refresh-source` refreshes its retained
+NECB2011 crosswalk inputs from the pinned `openstudio-standards` bundle before
+regenerating both edition-local tables.
 
 The `verify` CI job is the authoritative full-runtime lane: SDK, EnergyPlus,
 rasterizer, sample corpus, thermal bridging, all 97 HVAC systems, and sizing

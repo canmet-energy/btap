@@ -81,19 +81,46 @@ class TestComplianceNoEngine(unittest.TestCase):
         model = proposed_with_hvac()
         for st in model.getSpaceTypes():
             if st.spaces():
-                st.setStandardsSpaceType("Office - enclosed")  # legacy name
+                st.setStandardsSpaceType("Office - enclosed unknown")
         with self.assertRaises(ValueError) as ctx:
             performance_compliance(
                 model, code="necb2020", simulate="none", hdd=3890,
                 building=building_for(model), run_dir=dir)
         self.assertIn("pre-flight FAILED", str(ctx.exception))
-        self.assertIn("Office - enclosed", str(ctx.exception),
+        self.assertIn("Office - enclosed unknown", str(ctx.exception),
                       "names the offending type")
         self.assertIn("Office enclosed > 25 m2", str(ctx.exception),
                       "suggests the nearest real catalog names")
         audit_txt = Path(dir, "audit.txt").read_text(encoding="utf-8")
         self.assertIn("UNRESOLVABLE", audit_txt,
                       "refusal recorded in the flushed audit trail")
+
+    def test_known_necb2011_space_type_translates_before_catalog_preflight(self):
+        model = proposed_with_hvac()
+        for space_type in model.getSpaceTypes():
+            if space_type.spaces():
+                space_type.setStandardsBuildingType("Space Function")
+                space_type.setStandardsSpaceType("Office - enclosed")
+
+        result = performance_compliance(
+            model, code="necb2020", simulate="none", hdd=3890,
+            building=building_for(model),
+            run_dir=tempfile.mkdtemp(prefix="osnecb-legacy-space-type-"))
+
+        translated = [
+            space_type for space_type in result.proposed_model.getSpaceTypes()
+            if space_type.spaces()
+        ]
+        self.assertTrue(translated)
+        self.assertTrue(all(
+            space_type.standardsSpaceType().get()
+            == "Office enclosed > 25 m2" for space_type in translated))
+        self.assertTrue(any(
+            "NECB2011 space type" in entry["action"]
+            for entry in result.audit.warnings))
+        self.assertTrue(all(
+            space_type.standardsSpaceType().get() == "Office - enclosed"
+            for space_type in model.getSpaceTypes() if space_type.spaces()))
 
     def test_none_mode_transforms_without_simulation(self):
         result = performance_compliance(

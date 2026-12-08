@@ -95,6 +95,9 @@ def validate(run):
         # After the on-ramp (it may have added thermostats to bare geometry):
         # the input must be a simulate-able building before any transform.
         pipeline._validate_input_model(proposed, audit, building=opts["building"])
+        from btap.codes.necb.loads.legacy_translation import translate
+
+        translate(proposed, ruleset, opts["building"], audit)
         # PRE-FLIGHT: every floor-area space type must resolve against the
         # NECB catalog BEFORE any transform runs. The reference is a clone of
         # the proposed, and the per-space-type transforms (lighting LPD,
@@ -669,7 +672,7 @@ def abort(audit, error):
 def alternate_path(model, name, *, ruleset, weather, hdd, run_dir, simulate,
                    run_period, archetypes_map, process_loads_kwh, costing,
                    city, province_state, costs_csv, necb_loads, report_html,
-                   report_options, audit):
+                   report_options, audit, building=None):
     """The NECB 2025 8.4.4 archetype-EUI path — the one NECB compliance path
     whose phase sequence is not the reference-building lifecycle (no
     reference is generated or simulated, and the input gate differs)."""
@@ -684,6 +687,12 @@ def alternate_path(model, name, *, ruleset, weather, hdd, run_dir, simulate,
     if ruleset.behaviour("archetype_eui_path") is None:
         raise ValueError(
             "the archetype-EUI path is a NECB 2025 feature (code: necb2025)")
+    if building and {
+            "space_type_vintage", "space_type_overrides"
+    }.intersection(building):
+        raise ValueError(
+            "legacy space-type translation is supported only on the "
+            "reference-building path, not the archetype-EUI path")
     if archetypes_map is None:
         raise ValueError(
             "the 'eui' path requires archetypes_map={archetype: 'all' | "
@@ -3226,6 +3235,9 @@ def _validate_space_types(proposed, ruleset, audit):
     actionable names instead of producing a silently-wrong determination."""
     from btap._compat import sorted_by_name
     from btap.codes.necb import loads
+    from btap.codes.necb.loads.legacy_translation import (
+        undefined_is_unconditioned_unlit,
+    )
 
     problems: dict[tuple, list] = {}
     checked = 0
@@ -3246,8 +3258,17 @@ def _validate_space_types(proposed, ruleset, audit):
         record = (loads.SpaceTypes.find(building_type=bt, space_type=st,
                                         edition=ruleset.edition)
                   if bt and st else None)
-        if record is not None and not loads.SpaceTypes.is_undefined(record):
-            continue
+        if record is not None:
+            if not loads.SpaceTypes.is_undefined(record):
+                continue
+            if undefined_is_unconditioned_unlit(space_type):
+                audit.info(
+                    "compliance",
+                    "undefined space type is unconditioned and has no Lights; "
+                    "no lighting power is present to transform",
+                    target=space.nameString(),
+                    inputs={"code": ruleset.id, "edition": ruleset.edition})
+                continue
 
         problems.setdefault((name, bt, st), []).append(space.nameString())
     if not problems:

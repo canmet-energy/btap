@@ -30,6 +30,7 @@
   },
   "tables": [
     "tables/space_types.json",
+    "tables/legacy_space_type_translations.json",
     "tables/schedules.json",
     "tables/led_lighting.json",
     "tables/exterior_lighting.json",
@@ -471,7 +472,7 @@
           "detail": "fetched as this edition's lighting-power companion table; no constant in this file is transcribed from it"
         }
       ],
-      "result_sha256": "5c03705c9be29cfdaaff718230a17daf513f90eaf6a713b25bfcc7a57c75db2d"
+      "result_sha256": "8daee2ccb3e9d3c3337eec12cd54f402216bad9bdc175d9893875ba7c305cd2a"
     },
     "loads_rules.json": {
       "source": "mcp:necb:2025",
@@ -1641,6 +1642,38 @@
       "source_verification": "archived",
       "note": "The retained provisions.result.json is the exact bounded set of authorized MCP tool results. source_artifacts is the canonical two-input descriptor and also pins coverage/articles_8_4.json, which supplies Section 8.4 structure and table-note identities without duplicating that cache.",
       "result_sha256": "985887d633508d7aed2c2947501c79437bbeed009e912ecadebe60fef1a54631"
+    },
+    "tables/legacy_space_type_translations.json": {
+      "source": "oracle:f01da13a6b89e45761d1ede481fedb1c1aeb6ea0",
+      "request": [
+        {
+          "path": "lib/openstudio-standards/standards/necb/common/space_type_upgrade_map.json",
+          "sha256": "818f4cdc7fc8f6c826d4f7c6ff64122d515e1213aebc427ef6937bb20ed68eee"
+        },
+        {
+          "path": "lib/openstudio-standards/standards/necb/NECB2011/data/space_types.json",
+          "sha256": "66f0ab94c5ce4b43939eeb8d6fdbe213371d37e6f3f5d6dd14a2c4ab3a569ea6"
+        }
+      ],
+      "source_revision": "f01da13a6b89e45761d1ede481fedb1c1aeb6ea0",
+      "source_sha256": "a791eb121e348e1dca62c2897f5304f0e44be67674e8bec4200af5966b215948",
+      "extractor": "scripts/generate_necb_legacy_space_types.py",
+      "retrieved": "2026-12-08",
+      "method": "generated",
+      "source_verification": "revision_addressable",
+      "note": "Generated from the pinned NECB2011-to-NECB2020 legacy crosswalk and NECB2011 schedule-letter data. Targets are independently validated against this edition's own space-type catalog; the crosswalk is legacy behavior, not Code authority.",
+      "inherited_reason": "The Code publishes no NECB2011-to-current tag mapping; the legacy crosswalk is needed only to recognize saved model tags.",
+      "verified_against": [
+        {
+          "table": "tables/space_types.json",
+          "edition": "2025",
+          "payload": "provenance/legacy_translation_catalog.json",
+          "sha256": "e457660e3251bf7a809aeaf9890ab86f7ec1f4337bd38ab09e387ba6a13ccbb9",
+          "verdict": "partial",
+          "detail": "The edition-local payload records catalog pairs; generated destinations are checked against this set."
+        }
+      ],
+      "result_sha256": "a7dc8490bde18755d877d9d64e6645a0fc381c60655e453cf5f7efd9fdc41eed"
     }
   }
 }

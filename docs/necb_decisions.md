@@ -170,6 +170,7 @@ audit are drained and archived — see `docs/README.md`.
 - **D-119** — An absorption chiller driven by purchased heat alone is purchased cooling, represented under Article 6 _(runtime)_
 - **D-120** — Condensing gas-boiler plant template: a boiler_type identity key, ENERGY STAR efficiency and the NECB 2025 condensing part-load shape on a 60 C / 40 C loop _(runtime_unwired)_
 - **D-121** — Resolve reference HVAC categories from exact space catalog identities _(runtime)_
+- **D-122** — Reference lighting retains the proposed schedule and applies control factors to power _(runtime)_
 
 <!-- TOC END -->
 
@@ -10413,3 +10414,21 @@ through an open plan with no interior surface or shared zone is not
 recognised. Sentence
 8.4.x.7.(2)'s optional energy-model simplification remains separate and is not
 inferred from the Table -A notes.
+
+<a id="d-122"></a>
+
+## D-122 — Reference lighting retains the proposed schedule and applies control factors to power
+
+The reference lighting schedule follows the proposed building's schedule, including
+project-specific schedules whose names do not identify a NECB letter. The
+reference lighting allowance remains the applicable Part 4 power density.
+
+Where the catalog record has occupancy or personal-control factors, apply
+`Focc × Fpers` to the reference installed lighting power. The occupancy factor
+is `1 - rel_absence_occ × occ_sense`; the personal-control factor is
+`1 - personal_control`. Do not replace or synthesize the reference schedule
+from the catalog's schedule letter to represent these power factors. This
+avoids discarding a proposed schedule and avoids applying the proposed
+schedule's occupancy profile a second time.
+
+**Who/when:** phylroy, 2026-12-08, in the #336 implementation discussion.
