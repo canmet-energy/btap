@@ -53,7 +53,8 @@ class HpPlantFanCoils(BaseSystem):
             supp_htg_type=('none' if supp == 'None'
                            else ('coil_gas' if supp == 'Gas' else 'coil_electric')),
             spm_type='warmest',
-            supply_fan_type='constant_volume')[0]
+            supply_fan_type='constant_volume',
+            attach_oa=self.attach_oa_system)[0]
         self.apply_system_sizing(air_loop)
 
         for zone in sorted_by_name(zones):
