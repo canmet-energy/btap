@@ -18,14 +18,15 @@
   "fixture_sha256": "532d43e6fedb08425f4bb0450c7f2bb1219d53f1db74d4ba09f8db6d39c38aed",
   "epw_sha256": "b062d77fec9ae2cba62909507bab80c83572a2cb2aa9d92e0000d0cb6b2ac4bc",
   "ddy_sha256": "39a3a0bbcf759b36d2545d1348afa47f9bbbd74dce02f478cc68052634c75238",
-  "runtime_basis_sha256": "4d4ddf91a352c54723dd29e60d63abe6d30a56ec1c70bc140e08de8c59147fcf",
+  "runtime_basis_sha256": "741eb7f9d8514f435cdaf78fa635e6e34940d7e7c1f63fa6651881e965ad57e3",
   "withheld_skipped": 0,
   "withheld_reason": "withheld outcomes await adjudication (#267); they are not sized until they are supported",
   "source_revision": "d6499d952bf8721f2cb143fdf75ea51f4c03da01",
   "source_dirty": false,
   "generated_utc": "2026-12-03T15:13:27+00:00",
   "runtime_basis_restamp": [
-   "2026-12-07 (#297: freeze cached catalog and plant data without changing built models): restamped 48b8c3582239… -> 4d4ddf91a352…. No re-sweep: scripts/restamp_runtime_basis.py built all 2622 sized pairs and all 127 catalogue rows on fdf8ae09 with uncommitted changes, forward-translated each and compared it (normalization 1) with plant_pair_build_digests.json, recorded for this verdict: 2749 of 2749 identical."
+   "2026-12-07 (#297: freeze cached catalog and plant data without changing built models): restamped 48b8c3582239… -> 4d4ddf91a352…. No re-sweep: scripts/restamp_runtime_basis.py built all 2622 sized pairs and all 127 catalogue rows on fdf8ae09 with uncommitted changes, forward-translated each and compared it (normalization 1) with plant_pair_build_digests.json, recorded for this verdict: 2749 of 2749 identical.",
+   "2026-12-08 (#352: opt-in air-loop controls; shipped default builds are unchanged): restamped 4d4ddf91a352… -> 741eb7f9d851…. No re-sweep: scripts/restamp_runtime_basis.py built all 2622 sized pairs and all 127 catalogue rows on 47e29e92, forward-translated each and compared it (normalization 1) with plant_pair_build_digests.json, recorded for this verdict: 2749 of 2749 identical."
   ]
  },
  "pairs": [
