@@ -57,9 +57,8 @@ class Result:
     #: the facade discloses.
     sizing_status: object = None
     #: Why a build whose configuration is a row or a verified pair is still
-    #: 'unverified': the sweeps sized it with the default performance profile
-    #: and plants of its own, so a build that differs in either is not the
-    #: build they sized. None otherwise.
+    #: 'unverified': it differs from the build the sweeps sized (e.g. in
+    #: performance profile, plants or air-loop controls). None otherwise.
     sizing_reason: object = None
     #: Names of the ground loops this call built (D-117). Each carries the
     #: PROVISIONAL borefield until `btap.modeling.size_borefield` runs, which
@@ -593,7 +592,8 @@ def plant_combinations(model, system_name, zones, options):
 
 def build_system(model, system_name, zones, control_zone=None, remove_existing=False,
                  namer='default', config=None, exclude_plants=None,
-                 performance_profile=None, hw_plant=None, chw_plant=None):
+                 performance_profile=None, hw_plant=None, chw_plant=None, *,
+                 availability_schedule=None, night_cycle=None):
     """Build a complete HVAC system on a set of thermal zones by descriptive
     name.
 
@@ -621,7 +621,8 @@ def build_system(model, system_name, zones, control_zone=None, remove_existing=F
         rule, which ``btap.modeling.elect_control_zones`` carries out after a
         sizing run (see ``btap.modeling.hvac.control_zones``).
     :param remove_existing: tear down HVAC serving these zones first, so the new
-        system replaces rather than stacks (zone-scoped; other zones untouched)
+        system replaces rather than stacks (zone-scoped; other zones untouched).
+        Controls from removed air loops are not inherited by new loops.
     :param namer: 'default' or 'necb_pipe_name'
     :param config: per-call overrides merged over the catalog row (dict or
         None). A key the row's build does not read is refused before any
@@ -636,13 +637,48 @@ def build_system(model, system_name, zones, control_zone=None, remove_existing=F
         loop, or incompatible with the row (the plant requirement check and
         the family preflight decide, as for any build).
     :param chw_plant: the same for the chilled-water plant
+    :param availability_schedule: an OpenStudio Schedule in ``model`` to
+        assign to every new air loop in the result. ``None`` keeps the
+        builder default (always available).
+    :param night_cycle: ``"CycleOnAny"``, ``"CycleOnAnyZoneFansOnly"``, or
+        ``"StayOff"``, applied to every new air loop in the result. ``None``
+        keeps the builder default (no night cycling).
     :return: Result(system_name, family, air_loops, control_zone)
     """
-    return _build_system(model, system_name, zones, control_zone=control_zone,
-                         remove_existing=remove_existing, namer=namer, config=config,
-                         exclude_plants=exclude_plants,
-                         performance_profile=performance_profile,
-                         hw_plant=hw_plant, chw_plant=chw_plant)
+    if availability_schedule is not None:
+        import openstudio
+
+        if (not isinstance(availability_schedule, openstudio.model.Schedule)
+                or availability_schedule.model() != model):
+            raise ValueError('availability_schedule must be an OpenStudio Schedule in the target model')
+    if night_cycle is not None and night_cycle not in ('StayOff', 'CycleOnAny', 'CycleOnAnyZoneFansOnly'):
+        raise ValueError('night_cycle must be StayOff, CycleOnAny, or CycleOnAnyZoneFansOnly')
+
+    result = _build_system(model, system_name, zones, control_zone=control_zone,
+                           remove_existing=remove_existing, namer=namer, config=config,
+                           exclude_plants=exclude_plants,
+                           performance_profile=performance_profile,
+                           hw_plant=hw_plant, chw_plant=chw_plant)
+    if availability_schedule is None and night_cycle is None:
+        return result
+
+    changed = False
+    for loop in result.air_loops:
+        if (availability_schedule is not None
+                and loop.availabilitySchedule().handle() != availability_schedule.handle()):
+            if not loop.setAvailabilitySchedule(availability_schedule):
+                raise ValueError(f"cannot set availability_schedule on air loop '{loop.nameString()}'")
+            changed = True
+        # The SDK creates a manager even for StayOff. Don't add one to a
+        # loop that already has night cycling off.
+        if night_cycle is not None and loop.nightCycleControlType() != night_cycle:
+            if not loop.setNightCycleControlType(night_cycle):
+                raise ValueError(f"cannot set night_cycle on air loop '{loop.nameString()}'")
+            changed = True
+    if changed and result.sizing_status in ('row', 'verified'):
+        result.sizing_status = 'unverified'
+        result.sizing_reason = 'it was built with non-default air-loop controls'
+    return result
 
 
 def _build_system(model, system_name, zones, control_zone=None, remove_existing=False,

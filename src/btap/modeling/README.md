@@ -157,7 +157,7 @@ not a central row stacked on a zonal one.
      5. Without either, the build warns.
    - **`modeling.replace_system(...)` swaps a group's system.** It is
      `build_system(..., remove_existing=True)`: only those zones' HVAC is torn
-     down, and a refused rebuild leaves the old system in place.
+     down, and a preflight refusal leaves the old system in place.
 5. **Size, then settle the control zones:**
 
    ```python
@@ -206,6 +206,30 @@ to write or rebuild recipes.
   DOAS + water-loop heat pumps) exist for that.
 - **One build serves its zones uniformly**, so different equipment on
   different zones of one central system needs separate builds.
+
+### Scheduling air loops
+
+Pass an existing OpenStudio schedule from the same model to control when
+every new air loop in `result.air_loops` is available:
+
+```python
+result = modeling.build_system(
+    model, "doas-vrf-ccashp-elecsupp", zones, remove_existing=True,
+    availability_schedule=occupied_hours, night_cycle="CycleOnAny",
+)
+```
+
+`CycleOnAny` lets any served zone call for operation outside scheduled hours.
+For a dedicated ventilation loop that should not night-cycle, use
+`night_cycle="StayOff"` with its ventilation schedule instead. OpenStudio's
+`"CycleOnAnyZoneFansOnly"` is also accepted. Omitting the options leaves the
+existing builder defaults: always available, with no night cycling. The
+options set air-loop controls, not independent plant or zone-equipment
+schedules or component-specific schedules on the loop. A single call uses
+the same settings on all its new air loops;
+use separate calls for groups that need different settings. With
+`remove_existing=True` (or `replace_system`), any old loop retained for
+other zones keeps its controls; no old-to-new loop mapping is inferred.
 
 ### Choosing a plant
 
