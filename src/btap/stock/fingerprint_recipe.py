@@ -1,4 +1,4 @@
-"""Compare the structural HVAC suggester with equipment fingerprints."""
+"""Attach equipment fingerprints to unresolved HVAC groups in a recipe."""
 
 from __future__ import annotations
 
@@ -21,7 +21,7 @@ def _plain(value):
 
 
 def _catalogue(rows):
-    """Build one fingerprint per row on a lightweight probe model."""
+    """Build and cache every catalogue fingerprint on a lightweight probe."""
     global _CATALOGUE_ROWS, _CATALOGUE
     row_key = tuple((row['id'], json.dumps(_plain(row), sort_keys=True,
                                            separators=(',', ':')))
@@ -65,46 +65,28 @@ def _catalogue(rows):
     return catalogue
 
 
-def compare_hvac(model, section):
-    """Attach per-zone fingerprint results beside the legacy rankings.
-
-    The result is evidence only: no zone group becomes resolved, and no
-    candidate is promoted to a system.
-    """
+def add_fingerprints(model, section):
+    """Record each unresolved source zone's fingerprint without guessing."""
     groups = [group for group in section.get('zone_groups', [])
               if not group.get('resolved')]
-    if not groups:
+    zone_names = sorted({name for group in groups for name in group.get('zones', [])})
+    if not zone_names:
         return section
 
     from btap.modeling.hvac import catalog
     from btap.stock import fingerprint
-    from btap.stock.identify import identify_candidates
 
-    rows = catalog.rows()
-    catalogue = _catalogue(rows)
     components = dict(fingerprint.model_components(model))
-
-    for group in groups:
-        legacy = [item['system'] for item in identify_candidates(group, limit=3)]
-        by_zone = {}
-        for zone_name in sorted(group.get('zones') or []):
-            if zone_name not in components:
-                raise RuntimeError(
-                    f"zone {zone_name!r} in the HVAC recipe has no fingerprint")
-            result = fingerprint.explain(components[zone_name], catalogue)
-            systems = result.get('systems') or []
-            unique_match = (result.get('outcome') == 'match'
-                            and len(systems) == 1
-                            and not result.get('undetermined'))
-            by_zone[zone_name] = {
-                'fingerprint': result,
-                'legacy_top': legacy[0] if legacy else None,
-                'legacy_candidates': legacy,
-                'agrees': (systems[0] == legacy[0]
-                           if unique_match and legacy else None),
-            }
-        group['shadow'] = {
-            'version': 1,
-            'by_zone': by_zone,
-        }
+    missing = sorted(set(zone_names) - set(components))
+    if missing:
+        raise RuntimeError(
+            f'unresolved HVAC zones have no fingerprint components: {missing}')
+    catalogue = _catalogue(catalog.rows())
+    section['fingerprint'] = {
+        'version': 1,
+        'by_zone': {
+            name: fingerprint.explain(components[name], catalogue)
+            for name in zone_names
+        },
+    }
     return section

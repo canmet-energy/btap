@@ -122,19 +122,16 @@ class TestTheScorerUsesIt(unittest.TestCase):
 
 @needs_sdk
 class TestTheRoundTripAddsNoLoop(unittest.TestCase):
-    """The call site: recipe written with candidates, built back with
-    `accept_candidates=True` onto fresh geometry. The PTAC row is #220's own
-    shape; the WSHP and VRF rows were still handed a DOAS loop before this."""
+    """The fingerprint call site must not invent an air loop."""
 
     def test_a_loopless_building_comes_back_loopless(self):
         for system in ('ptac-hwptac-gasboiler', 'wshp-gasboiler', 'vrf'):
             with self.subTest(system=system):
                 source = _built(system)
                 self.assertEqual(0, len(source.getAirLoopHVACs()))
-                recipe = write_recipe(source, suggest_systems=True)
+                recipe = write_recipe(source)
                 target = load_fixture()
-                account = build_from_recipe(recipe, target,
-                                            accept_candidates=True)
+                account = build_from_recipe(recipe, target)
                 self.assertTrue(any(line.startswith('HVAC ')
                                     for line in account['applied']),
                                 f"no HVAC was built: {account['refused']}")

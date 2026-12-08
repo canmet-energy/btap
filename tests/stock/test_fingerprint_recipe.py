@@ -1,4 +1,4 @@
-"""Fingerprint shadow comparison and safe composed recipe rebuilds (#261)."""
+"""Automatic fingerprint-based HVAC recipe reconstruction (#261)."""
 
 from __future__ import annotations
 
@@ -36,9 +36,9 @@ def _components(model):
 
 
 @needs_sdk
-class TestFingerprintShadow(unittest.TestCase):
+class TestFingerprintRecipe(unittest.TestCase):
 
-    def test_shadow_catalogue_does_not_need_a_source_thermostat(self):
+    def test_fingerprint_catalogue_does_not_need_a_source_thermostat(self):
         import openstudio
 
         from btap import stock
@@ -49,50 +49,57 @@ class TestFingerprintShadow(unittest.TestCase):
         loop = openstudio.model.AirLoopHVAC(model)
         loop.setName('Hand-built loop')
         loop.addBranchForZone(zone)
-        recipe = stock.write_recipe(model, shadow_fingerprint=True)
+        recipe = stock.write_recipe(model)
         unresolved = [group for group in recipe['hvac']['zone_groups']
                       if not group.get('resolved')]
         self.assertTrue(unresolved)
-        self.assertTrue(all('shadow' in group for group in unresolved))
+        self.assertEqual(1, recipe['hvac']['fingerprint']['version'])
+        self.assertEqual({'Z1'}, set(recipe['hvac']['fingerprint']['by_zone']))
 
-    def test_shadow_compares_real_zone_components_without_resolving_them(self):
+    def test_fingerprints_are_per_zone_and_do_not_mutate_source(self):
         from btap import stock
 
         model = _model('psz-gas-perzone')
         before = _components(model)
-        recipe = stock.write_recipe(model, shadow_fingerprint=True)
+        recipe = stock.write_recipe(model)
         groups = [group for group in recipe['hvac']['zone_groups']
                   if not group.get('resolved')]
         self.assertTrue(groups)
-        self.assertTrue(all('shadow' in group for group in groups))
-        for group in groups:
-            shadow = group['shadow']
-            self.assertTrue(shadow['by_zone'])
-            for entry in shadow['by_zone'].values():
-                self.assertIsInstance(entry['legacy_candidates'], list)
-                self.assertIn('legacy_top', entry)
-                self.assertIn(entry['fingerprint']['outcome'],
-                              {'match', 'composed', 'partial', 'none', 'unserved'})
-                if entry['fingerprint']['outcome'] == 'match':
-                    systems = entry['fingerprint']['systems']
-                    if len(systems) != 1 or entry['fingerprint'].get('undetermined'):
-                        self.assertIsNone(entry['agrees'])
-        entries = [entry for group in groups
-                   for entry in group['shadow']['by_zone'].values()]
-        self.assertTrue(any(entry['legacy_candidates'] for entry in entries))
-        self.assertTrue(any(entry['agrees'] is not None for entry in entries))
+        results = recipe['hvac']['fingerprint']['by_zone']
+        self.assertTrue(results)
+        self.assertTrue(set(results).issubset(
+            {name for group in groups for name in group['zones']}))
+        self.assertTrue(all(result['outcome'] in {
+            'match', 'composed', 'partial', 'none', 'unserved'}
+            for result in results.values()))
         self.assertTrue(all(not group.get('resolved') for group in groups))
         self.assertEqual(before, _components(model))
         json.dumps(recipe)
+
+    def test_unique_match_rebuilds_automatically(self):
+        from btap import stock
+        from tests.necb.hvac_helpers import load_fixture
+
+        source = _model('psz-gas-perzone')
+        recipe = stock.write_recipe(source)
+        self.assertIn('match', {
+            result['outcome']
+            for result in recipe['hvac']['fingerprint']['by_zone'].values()
+        })
+        target = load_fixture()
+        account = stock.build_from_recipe(recipe, target)
+        self.assertEqual([], account['refused'])
+        self.assertTrue(any('UNIQUE FINGERPRINT MATCH' in item
+                            for item in account['applied']))
+        self.assertEqual(_components(source), _components(target))
 
 
 @needs_sdk
 class TestComposedRecipeRebuild(unittest.TestCase):
 
     def recipe(self, zones, fingerprint):
-        from btap.stock.writer import SCHEMA
         return {
-            'schema': SCHEMA,
+            'schema': 2,
             'hvac': {'zone_groups': [{
                 'resolved': False,
                 'zones': zones,
@@ -110,12 +117,10 @@ class TestComposedRecipeRebuild(unittest.TestCase):
         from tests.necb.hvac_helpers import load_fixture, sorted_zones
 
         source = _model('psz-gas-perzone', 'uh-hw-gasboiler')
-        recipe = stock.write_recipe(source, shadow_fingerprint=True)
+        recipe = stock.write_recipe(source)
         composed = [
-            entry['fingerprint']
-            for group in recipe['hvac']['zone_groups']
-            for entry in group.get('shadow', {}).get('by_zone', {}).values()
-            if entry['fingerprint'].get('outcome') == 'composed'
+            result for result in recipe['hvac']['fingerprint']['by_zone'].values()
+            if result.get('outcome') == 'composed'
         ]
         self.assertTrue(composed, 'the real model should have a composed result')
 
@@ -126,10 +131,10 @@ class TestComposedRecipeRebuild(unittest.TestCase):
         real_teardown = teardown.remove_hvac_from_zones
         with patch.object(teardown, 'remove_hvac_from_zones',
                           wraps=real_teardown) as remove:
-            account = stock.build_from_recipe(recipe, target, accept_composed=True)
+            account = stock.build_from_recipe(recipe, target)
 
         self.assertEqual([], account['refused'])
-        self.assertTrue(any('FINGERPRINT COMPOSED' in item
+        self.assertTrue(any('COMPOSED FINGERPRINT' in item
                             for item in account['applied']))
         target_teardowns = [call for call in remove.call_args_list
                             if call.args[0] is target]
@@ -163,6 +168,7 @@ class TestComposedRecipeRebuild(unittest.TestCase):
 
     def test_ambiguous_or_undetermined_match_is_not_built(self):
         from btap import stock
+        from btap.stock.writer import SCHEMA
         from tests.necb.hvac_helpers import load_fixture
 
         target = load_fixture()
@@ -171,13 +177,54 @@ class TestComposedRecipeRebuild(unittest.TestCase):
             'systems': ['bb-hwbb-gasboiler', 'bb-hwbb-awhp-gasbu'],
             'undetermined': ['plant:heating:boiler_lifts_above_heat_pump'],
         }
-        account = stock.build_from_recipe(
-            self.recipe(_zone_names(target), ambiguous), target,
-            accept_composed=True)
+        recipe = {
+            'schema': SCHEMA,
+            'hvac': {
+                'zone_groups': [{
+                    'resolved': False,
+                    'zones': _zone_names(target),
+                }],
+                'fingerprint': {
+                    'version': 1,
+                    'by_zone': {
+                        name: ambiguous for name in _zone_names(target)
+                    },
+                },
+            },
+        }
+        account = stock.build_from_recipe(recipe, target)
         self.assertTrue(account['refused'])
         self.assertTrue(any('ambiguous or undetermined' in item
                             for item in account['refused']))
         self.assertEqual(0, len(target.getAirLoopHVACs()))
+
+    def test_unique_match_with_notes_is_not_built(self):
+        from btap import stock
+        from btap.stock.writer import SCHEMA
+        from tests.necb.hvac_helpers import load_fixture
+
+        target = load_fixture()
+        zone_names = _zone_names(target)
+        unresolved = {
+            'outcome': 'match',
+            'systems': ['psz-gas-perzone'],
+            'notes': ['100% outdoor-air status is undetermined'],
+        }
+        recipe = {
+            'schema': SCHEMA,
+            'hvac': {
+                'zone_groups': [{'resolved': False, 'zones': zone_names}],
+                'fingerprint': {
+                    'version': 1,
+                    'by_zone': {name: unresolved for name in zone_names},
+                },
+            },
+        }
+        account = stock.build_from_recipe(recipe, target)
+        self.assertTrue(account['refused'])
+        self.assertTrue(any('unresolved notes' in item
+                            for item in account['refused']))
+        self.assertFalse(target.getAirLoopHVACs())
 
 
 if __name__ == '__main__':

@@ -191,11 +191,11 @@ not a central row stacked on a zonal one.
      outcome as an exit code: 0 compliant, 1 not compliant, 3 preflight refusal,
      4 simulation failure, 6 no determination.
 
-**For an existing model**, `btap.stock` reads its HVAC into a recipe and
-ranks catalogue rows for each unidentified zone group. Each candidate lists the
-facts that matched and those that did not. A candidate is only a guess:
-building one is opt-in (`build_from_recipe(..., accept_candidates=True)`) and
-is audited as a guess.
+**For an existing model**, `btap.stock` reads its HVAC into a recipe with
+per-zone equipment fingerprints. The reader automatically builds a unique,
+fully determined catalogue match and refuses ambiguous or incomplete results.
+The legacy candidate ranker remains a separate browsing API and is not used
+to write or rebuild recipes.
 
 **Limits:**
 

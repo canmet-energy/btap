@@ -149,10 +149,7 @@ class TestWhatTheRoundTripPreserves(unittest.TestCase):
 @needs_sdk
 class TestWhatItRefuses(unittest.TestCase):
 
-    def test_an_UNRESOLVED_hvac_group_is_refused_by_name(self):
-        """The rule the writer exists to protect, and the reader is where it
-        would be broken: building from `family_guess` would produce a system
-        the source model is not."""
+    def test_an_unresolved_hvac_group_without_a_unique_fingerprint_is_refused(self):
         import openstudio
 
         model = openstudio.model.Model()
@@ -165,7 +162,7 @@ class TestWhatItRefuses(unittest.TestCase):
         recipe = write_recipe(model, building_type='Probe')
         result = build_from_recipe(recipe, model)
         self.assertTrue(result['refused'])
-        self.assertTrue(any('family_guess is a guess' in row
+        self.assertTrue(any('fingerprint' in row
                             for row in result['refused']))
         self.assertTrue(any('Z1' in row for row in result['refused']))
 

@@ -418,14 +418,13 @@ class TestEveryCandidateCarriesItsEvidence(unittest.TestCase):
 
 
 @needs_sdk
-class TestItIsOffByDefault(unittest.TestCase):
+class TestTheLegacyRankerIsSeparate(unittest.TestCase):
 
-    def test_write_recipe_adds_no_candidates_unless_asked(self):
-        """A guess must not look like a finding to someone who did not read
-        the flag."""
+    def test_recipe_writer_does_not_add_ranked_candidates(self):
         import openstudio
 
         from btap.stock import write_recipe
+        from btap.stock.identify import suggest
 
         model = openstudio.model.Model()
         air_loop = openstudio.model.AirLoopHVAC(model)
@@ -436,8 +435,8 @@ class TestItIsOffByDefault(unittest.TestCase):
         for group in plain['hvac']['zone_groups']:
             self.assertNotIn('candidates', group)
 
-        asked = write_recipe(model, building_type='Probe',
-                             suggest_systems=True)
+        asked = write_recipe(model, building_type='Probe')
+        suggest(asked['hvac'])
         for group in asked['hvac']['zone_groups']:
             self.assertIn('candidates', group)
             self.assertFalse(group['resolved'])

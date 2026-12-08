@@ -53,9 +53,10 @@ each exists because its absence produced a measured error:
   `hvac/classify.py` being correct: it resolves the air loop's NAME against
   the catalogue, and structural identification cannot substitute because "the
   facts a classifier needs here are DESTROYED by the time the coil scan
-  runs". `identify.py` supplies RANKED CANDIDATES with the facts that matched
-  and the facts that did not; `suggest_systems=` and `accept_candidates=` are
-  both OFF by default, and a system built from a candidate is audited as one.
+  runs". Schema-3 recipes record per-zone equipment fingerprints. The reader
+  builds only a unique, fully determined match or composition; ambiguous
+  results remain refused. The legacy `identify.py` ranker is a standalone
+  browsing API and is no longer used by recipe writing or reconstruction.
 
 ## Order matters in the reader, and getting it wrong is silent
 
@@ -69,9 +70,9 @@ simulation could show the sequence was not.
 THERMOSTATS are the exception, and go BEFORE HVAC (#237): they sit on zones,
 which the teardown keeps, and the builder refuses a zone without one. Applied
 after, a recipe on a fresh target had its HVAC refused for want of the
-thermostats it was about to receive. And a RESOLVED group is always built —
-it names an identified system, not a guess — where the first version built
-only `accept_candidates` candidates and dropped resolved groups unlisted.
+thermostats it was about to receive. A RESOLVED group is always built — it
+names an identified system, not a guess — and unresolved groups proceed only
+when their schema-3 fingerprint yields a unique, fully determined plan.
 
 ## A recorded value must reach the model, or be listed (#226)
 
@@ -162,9 +163,9 @@ either refusal into a guess: each replaces a rebuild that looked correct.
 ## The measured limit, and why the first number was MISATTRIBUTED
 
 A generated building is representative for loads, envelope and equipment
-performance, and only approximately for HVAC. On `Office_pre-1960`,
-candidate-based generation lands about **21% below** the source on site
-energy.
+performance, and only approximately for HVAC. The historical candidate-based
+generation measurement on `Office_pre-1960` landed about **21% below** the
+source on site energy.
 
 **Most of that gap is a DEFECT IN THE SOURCE MODEL, not a limit of
 generating from a recipe.** This file previously said the 21% was
@@ -268,12 +269,11 @@ distinct source loops survived. Topology/plant substitutions and unknowns
 are listed in `skipped` and audited. These are stock-local facts; classifier,
 inventory and annual-election changes belong to #324.
 
-**One system per group is the standing limit.** `reader._build_hvac` builds
-exactly one, with `remove_existing=True`, and nothing builds the group's
-baseboards or PTACs afterwards. So a row carrying no baseboards DROPS them,
-and a comment claiming they "come from their own row" was false. Until the
-reader can build zonal equipment separately, a group with baseboards and
-zonal cooling has no fully correct single answer.
+**A unique fingerprint plan is built per zone.** A composed plan preflights
+all parts on a clone and tears down existing HVAC only for its first part.
+Ambiguous, incomplete, or alternative plans are refused, not ranked into a
+system. Zonal equipment is still reconstructed only when the identified
+catalogue plan actually builds it.
 
 Adding a catalogue row to satisfy any of this is FOUR gates, not one: the
 sizing sweep, the ADJUDICATED D-58 golden (never regenerated from Python, per
