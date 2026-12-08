@@ -467,11 +467,12 @@
  },
  {
   "step": "coverage",
-  "action": "Occupancy/personal control factors (trade-off path) \u2014 implemented: the Focc/Fpers factors ship as space-type keys and drive the sensor-schedule synthesis",
+  "action": "Occupancy/personal control factors (trade-off path) \u2014 implemented: the Focc/Fpers factors ship as space-type keys and drive proposed schedule synthesis and the reference installed-power multiplier",
   "inputs": {
    "status": "implemented",
    "decisions_citing": 1,
    "code": [
+    "src/btap/codes/necb/lighting/apply_lights.py#_apply_to_space_type",
     "src/btap/codes/necb/lighting/apply_lights.py#_synthesize_sensor_ruleset"
    ]
   },
@@ -510,18 +511,18 @@
  },
  {
   "step": "coverage",
-  "action": "Occupancy/personal control factors in the reference \u2014 partial. Applied: applied via the sensor-schedule synthesis (schedule modulation) rather than a constant power multiplier. Gaps: strict reading multiplies installed power by Focc x Fpers",
+  "action": "Occupancy/personal control factors in the reference \u2014 implemented: reference installed lighting power is multiplied by Focc x Fpers while the proposed operating schedule is retained (D-122)",
   "inputs": {
-   "status": "partial",
+   "status": "implemented",
    "decisions_citing": 1,
    "code": [
-    "src/btap/codes/necb/lighting/apply_lights.py#_wire_lighting_schedule",
-    "src/btap/codes/necb/lighting/apply_lights.py#_synthesize_sensor_ruleset"
+    "src/btap/codes/necb/lighting/apply_lights.py#_apply_to_space_type",
+    "src/btap/codes/necb/lighting/reference.py#_reference_lighting"
    ]
   },
   "article": "8.4.4.5.(3)",
   "building": "input model",
-  "level": "warning"
+  "level": "info"
  },
  {
   "step": "coverage",
@@ -1564,12 +1565,13 @@
  },
  {
   "step": "coverage",
-  "action": "Operating Schedules, Internal Loads and Service Water Heating Loads \u2014 satisfied by clone: The reference model is a clone of the proposed model: schedules and internal/SHW loads remain identical, as required.",
+  "action": "Operating Schedules, Internal Loads and Service Water Heating Loads \u2014 satisfied by clone: The reference is cloned from the proposed. Schedules remain identical; D-122 explicitly assigns the inherited effective schedule to newly created reference Lights so EnergyPlus receives it.",
   "inputs": {
    "status": "satisfied_by_clone",
    "decisions_citing": 0,
    "code": [
-    "src/btap/codes/necb/hvac/reference.py#_clone_model"
+    "src/btap/codes/necb/hvac/reference.py#_clone_model",
+    "src/btap/codes/necb/lighting/apply_lights.py#_set_reference_schedules"
    ]
   },
   "article": "8.4.4.2.",
@@ -2920,8 +2922,9 @@
   "target": "Space Function Computer/Server room-sch-A",
   "action": "lights set",
   "inputs": {
-   "lpd_w_per_ft2": 0.9383,
-   "type": "NECB_Default"
+   "lpd_w_per_ft2": 0.4982,
+   "type": "NECB_Default",
+   "reference_control_factor": 0.531
   },
   "article": "4.2.1.6.",
   "building": "reference building",
@@ -3044,11 +3047,12 @@
  },
  {
   "step": "coverage",
-  "action": "Occupancy/personal control factors (trade-off path) \u2014 implemented: the Focc/Fpers factors ship as space-type keys and drive the sensor-schedule synthesis",
+  "action": "Occupancy/personal control factors (trade-off path) \u2014 implemented: the Focc/Fpers factors ship as space-type keys and drive proposed schedule synthesis and the reference installed-power multiplier",
   "inputs": {
    "status": "implemented",
    "decisions_citing": 2,
    "code": [
+    "src/btap/codes/necb/lighting/apply_lights.py#_apply_to_space_type",
     "src/btap/codes/necb/lighting/apply_lights.py#_synthesize_sensor_ruleset"
    ]
   },
@@ -3087,18 +3091,18 @@
  },
  {
   "step": "coverage",
-  "action": "Occupancy/personal control factors in the reference \u2014 partial. Applied: applied via the sensor-schedule synthesis (schedule modulation) rather than a constant power multiplier. Gaps: strict reading multiplies installed power by Focc x Fpers",
+  "action": "Occupancy/personal control factors in the reference \u2014 implemented: reference installed lighting power is multiplied by Focc x Fpers while the proposed operating schedule is retained (D-122)",
   "inputs": {
-   "status": "partial",
+   "status": "implemented",
    "decisions_citing": 7,
    "code": [
-    "src/btap/codes/necb/lighting/apply_lights.py#_wire_lighting_schedule",
-    "src/btap/codes/necb/lighting/apply_lights.py#_synthesize_sensor_ruleset"
+    "src/btap/codes/necb/lighting/apply_lights.py#_apply_to_space_type",
+    "src/btap/codes/necb/lighting/reference.py#_reference_lighting"
    ]
   },
   "article": "8.4.4.5.(3)",
   "building": "reference building",
-  "level": "warning"
+  "level": "info"
  },
  {
   "step": "coverage",
@@ -3145,8 +3149,24 @@
  },
  {
   "step": "lighting_reference",
-  "action": "reference interior lighting set to the Part 4 allowance (space-type LPDs)",
+  "action": "reference lighting retains the proposed effective schedule; a catalog schedule fills only a missing schedule on new reference Lights",
+  "article": "8.4.3.2.(1); 8.4.4.2.(1)",
+  "ruling": "D-122",
+  "building": "reference building",
+  "level": "decision"
+ },
+ {
+  "step": "lighting_reference",
+  "action": "reference installed lighting power uses the Part 4 allowance",
   "article": "8.4.4.5.(1)",
+  "building": "reference building",
+  "level": "info"
+ },
+ {
+  "step": "lighting_reference",
+  "action": "reference installed lighting power is multiplied by occupancy and personal-control factors",
+  "article": "8.4.4.5.(3); 4.3.2.10.",
+  "ruling": "D-122",
   "building": "reference building",
   "level": "decision"
  },
@@ -3159,13 +3179,6 @@
   "article": "8.4.4.5.(2)",
   "building": "reference building",
   "level": "decision"
- },
- {
-  "step": "lighting_reference",
-  "action": "occupancy/personal-control factors applied via the sensor-schedule synthesis (schedule modulation of the Table 4.3.2.10 factors \u2014 legacy NECB2015+ interpretation of the power-multiplier wording)",
-  "article": "8.4.4.5.(3); 4.3.2.10.",
-  "building": "reference building",
-  "level": "info"
  },
  {
   "step": "lighting_reference",
@@ -3221,7 +3234,7 @@
   "target": "Story 1 East Perimeter Space",
   "action": "photocontrols required",
   "inputs": {
-   "general_lpd_w_per_m2": 10.1,
+   "general_lpd_w_per_m2": 5.363,
    "primary_sidelighted_m2": 40.46,
    "secondary_sidelighted_m2": 30.05,
    "toplighted_m2": 0.0,
@@ -3232,7 +3245,7 @@
   "value": "70.5 m2 under photocontrol",
   "article": "4.2.2.1.(10); 4.2.2.1.(13)",
   "ruling": "D-57",
-  "evidence": "4.2.2.1.(10)(a): 409 W of general lighting in 40.5 m2 of primary sidelighted area >= 150 W",
+  "evidence": "4.2.2.1.(10)(a): 217 W of general lighting in 40.5 m2 of primary sidelighted area >= 150 W",
   "building": "reference building",
   "level": "info"
  },
@@ -3241,7 +3254,7 @@
   "target": "Story 1 North Perimeter Space",
   "action": "photocontrols required",
   "inputs": {
-   "general_lpd_w_per_m2": 10.1,
+   "general_lpd_w_per_m2": 5.363,
    "primary_sidelighted_m2": 86.07,
    "secondary_sidelighted_m2": 75.85,
    "toplighted_m2": 0.0,
@@ -3252,7 +3265,7 @@
   "value": "161.9 m2 under photocontrol",
   "article": "4.2.2.1.(10); 4.2.2.1.(13)",
   "ruling": "D-57",
-  "evidence": "4.2.2.1.(10)(a): 869 W of general lighting in 86.1 m2 of primary sidelighted area >= 150 W",
+  "evidence": "4.2.2.1.(10)(a): 462 W of general lighting in 86.1 m2 of primary sidelighted area >= 150 W",
   "building": "reference building",
   "level": "info"
  },
@@ -3261,7 +3274,7 @@
   "target": "Story 1 South Perimeter Space",
   "action": "photocontrols required",
   "inputs": {
-   "general_lpd_w_per_m2": 10.1,
+   "general_lpd_w_per_m2": 5.363,
    "primary_sidelighted_m2": 86.07,
    "secondary_sidelighted_m2": 75.85,
    "toplighted_m2": 0.0,
@@ -3272,7 +3285,7 @@
   "value": "161.9 m2 under photocontrol",
   "article": "4.2.2.1.(10); 4.2.2.1.(13)",
   "ruling": "D-57",
-  "evidence": "4.2.2.1.(10)(a): 869 W of general lighting in 86.1 m2 of primary sidelighted area >= 150 W",
+  "evidence": "4.2.2.1.(10)(a): 462 W of general lighting in 86.1 m2 of primary sidelighted area >= 150 W",
   "building": "reference building",
   "level": "info"
  },
@@ -3281,7 +3294,7 @@
   "target": "Story 1 West Perimeter Space",
   "action": "photocontrols required",
   "inputs": {
-   "general_lpd_w_per_m2": 10.1,
+   "general_lpd_w_per_m2": 5.363,
    "primary_sidelighted_m2": 40.46,
    "secondary_sidelighted_m2": 30.05,
    "toplighted_m2": 0.0,
@@ -3292,7 +3305,7 @@
   "value": "70.5 m2 under photocontrol",
   "article": "4.2.2.1.(10); 4.2.2.1.(13)",
   "ruling": "D-57",
-  "evidence": "4.2.2.1.(10)(a): 409 W of general lighting in 40.5 m2 of primary sidelighted area >= 150 W",
+  "evidence": "4.2.2.1.(10)(a): 217 W of general lighting in 40.5 m2 of primary sidelighted area >= 150 W",
   "building": "reference building",
   "level": "info"
  },
@@ -3308,7 +3321,7 @@
   },
   "article": "4.2.2.1.(10); 4.2.2.1.(12); 4.2.2.1.(13); 4.2.2.1.(15); Table 4.2.1.6.",
   "ruling": "D-57",
-  "evidence": "Story 1 East Perimeter Space: 4.2.2.1.(10)(a): 409 W of general lighting in 40.5 m2 of primary sidelighted area >= 150 W; Story 1 North Perimeter Space: 4.2.2.1.(10)(a): 869 W of general lighting in 86.1 m2 of primary sidelighted area >= 150 W; Story 1 South Perimeter Space: 4.2.2.1.(10)(a): 869 W of general lighting in 86.1 m2 of primary sidelighted area >= 150 W; Story 1 West Perimeter Space: 4.2.2.1.(10)(a): 409 W of general lighting in 40.5 m2 of primary sidelighted area >= 150 W",
+  "evidence": "Story 1 East Perimeter Space: 4.2.2.1.(10)(a): 217 W of general lighting in 40.5 m2 of primary sidelighted area >= 150 W; Story 1 North Perimeter Space: 4.2.2.1.(10)(a): 462 W of general lighting in 86.1 m2 of primary sidelighted area >= 150 W; Story 1 South Perimeter Space: 4.2.2.1.(10)(a): 462 W of general lighting in 86.1 m2 of primary sidelighted area >= 150 W; Story 1 West Perimeter Space: 4.2.2.1.(10)(a): 217 W of general lighting in 40.5 m2 of primary sidelighted area >= 150 W",
   "building": "reference building",
   "level": "decision"
  },
@@ -3527,7 +3540,7 @@
   "action": "Service water heating loads representative of the building \u2014 implemented: per-space WaterUseEquipment from the NECB space-type peak flows, target temperatures and NECB-<letter> SWH schedules (openstudio-loads data)",
   "inputs": {
    "status": "implemented",
-   "decisions_citing": 11,
+   "decisions_citing": 12,
    "code": [
     "src/btap/codes/necb/shw/demand.py#apply_shw",
     "src/btap/codes/necb/shw/demand.py#_add_water_use"
@@ -3678,8 +3691,8 @@
   "inputs": {
    "cooling_type": "WaterCooled",
    "compressor": "Scroll",
-   "tons": 120.2,
-   "design_capacity_kw": 422.7,
+   "tons": 119.4,
+   "design_capacity_kw": 419.8,
    "capacity_source": "autosized"
   },
   "value": "COP 4.69 (0.75 kW/ton), curves WaterCooled_Scroll_CAPFT/WaterCooled_Scroll_EIRFT/WaterCooled_Scroll_EIRFPLR",
@@ -3710,7 +3723,7 @@
    "cooling_type": "WaterCooled",
    "compressor": "Scroll",
    "tons": 0.0,
-   "design_capacity_kw": 422.7,
+   "design_capacity_kw": 419.8,
    "capacity_source": "autosized"
   },
   "value": "COP 4.51 (0.78 kW/ton), curves WaterCooled_Scroll_CAPFT/WaterCooled_Scroll_EIRFT/WaterCooled_Scroll_EIRFPLR",
@@ -3738,7 +3751,7 @@
   "target": "Cooling Tower Single Speed 1",
   "action": "cooling tower cells set from heat rejection",
   "inputs": {
-   "tower_cap_kw": 512.7,
+   "tower_cap_kw": 509.2,
    "chillers_on_loop": 2
   },
   "value": "1 cell(s)",
@@ -3779,7 +3792,7 @@
    "minimum_flow_fraction": 0.47,
    "loop": "Chilled Water Loop"
   },
-  "value": "below-D floor (E=0.68) via min flow 0.00789 m3/s",
+  "value": "below-D floor (E=0.68) via min flow 0.00783 m3/s",
   "article": "8.4.4.14.(4)-(5); Table 8.4.4.14.",
   "ruling": "D-11",
   "building": "reference building",
@@ -3800,10 +3813,10 @@
   "target": "Chilled Water Loop",
   "action": "combined pump power within the Table 5.2.6.3 maximum",
   "inputs": {
-   "combined_w": 4288,
-   "cap_w": 5917,
+   "combined_w": 4258,
+   "cap_w": 5877,
    "w_per_kw": 14.0,
-   "thermal_kw": 422.7,
+   "thermal_kw": 419.8,
    "system_type": "Cooling"
   },
   "article": "5.2.6.3.(1)",
@@ -3824,7 +3837,7 @@
    "minimum_flow_fraction": 0.47,
    "loop": "Condenser Water Loop"
   },
-  "value": "below-D floor (E=0.68) via min flow 0.02669 m3/s",
+  "value": "below-D floor (E=0.68) via min flow 0.02651 m3/s",
   "article": "8.4.4.14.(4)-(5); Table 8.4.4.14.",
   "ruling": "D-11",
   "building": "reference building",
@@ -3845,14 +3858,14 @@
   "target": "Condenser Water Loop",
   "action": "combined pump power exceeds Table 5.2.6.3 \u2014 clamped to the maximum (min-wins over the pump-power transfer)",
   "inputs": {
-   "before_w": 14508,
-   "cap_w": 6152,
+   "before_w": 14408,
+   "cap_w": 6110,
    "w_per_kw": 12.0,
-   "thermal_kw": 512.7,
+   "thermal_kw": 509.2,
    "system_type": "Heat rejection",
    "scale": 0.424
   },
-  "value": "14508 W -> 6152 W",
+  "value": "14408 W -> 6110 W",
   "article": "5.2.6.3.(1); 8.4.4.1.(2)",
   "ruling": "D-38",
   "building": "reference building",
@@ -3901,7 +3914,7 @@
   "action": "combined pump power within the Table 5.2.6.3 maximum",
   "inputs": {
    "combined_w": 453,
-   "cap_w": 525,
+   "cap_w": 526,
    "w_per_kw": 4.5,
    "thermal_kw": 116.8,
    "system_type": "Heating"
@@ -3934,9 +3947,9 @@
   "target": "mau-fc4-gas-chw-gasboiler-scrollchiller",
   "action": "energy recovery added to reference system (Table 5.2.10.1 threshold met)",
   "inputs": {
-   "supply_l_s": 11027,
+   "supply_l_s": 10932,
    "min_oa_l_s": 1260,
-   "oa_pct": 11.4,
+   "oa_pct": 11.5,
    "operation": "continuous",
    "annual_hours": 8760,
    "hdd": 3890.0,
