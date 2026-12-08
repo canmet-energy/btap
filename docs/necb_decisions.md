@@ -10419,16 +10419,18 @@ inferred from the Table -A notes.
 
 ## D-122 — Reference lighting retains the proposed schedule and applies control factors to power
 
-The reference lighting schedule follows the proposed building's schedule, including
-project-specific schedules whose names do not identify a NECB letter. The
-reference lighting allowance remains the applicable Part 4 power density.
+The reference lighting schedule follows the proposed building's effective
+schedule, including project-specific schedules whose names do not identify a
+NECB letter. If the proposed model has no effective schedule for newly created
+reference Lights, use the catalog's base lighting schedule as a fallback; do
+not synthesize occupancy-control modulation into that schedule.
 
 Where the catalog record has occupancy or personal-control factors, apply
 `Focc × Fpers` to the reference installed lighting power. The occupancy factor
 is `1 - rel_absence_occ × occ_sense`; the personal-control factor is
-`1 - personal_control`. Do not replace or synthesize the reference schedule
-from the catalog's schedule letter to represent these power factors. This
-avoids discarding a proposed schedule and avoids applying the proposed
-schedule's occupancy profile a second time.
+`1 - personal_control`. Do not replace an existing proposed schedule or
+synthesize schedule modulation from the catalog's schedule letter to represent
+these power factors. This avoids discarding a proposed schedule and avoids
+applying the proposed schedule's occupancy profile a second time.
 
 **Who/when:** phylroy, 2026-12-08, in the #336 implementation discussion.

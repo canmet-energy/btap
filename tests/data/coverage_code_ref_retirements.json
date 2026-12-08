@@ -51,6 +51,32 @@
         "explicitly. The historical ledger remains unchanged; the two",
         "qualified surfaces are recorded in the additions ledger."
       ]
+    },
+    {
+      "ref": "src/btap/codes/necb/lighting/apply_lights.py#_synthesize_sensor_ruleset",
+      "uses": 2,
+      "article": "4.3.2.10.",
+      "editions": ["necb2020", "necb2025"],
+      "authority": "D-122 (phylroy, #336)",
+      "reason": [
+        "D-122 applies occupancy and personal-control factors to installed",
+        "reference lighting power rather than synthesizing an operating",
+        "schedule. Two former coverage pointers to schedule synthesis were",
+        "retired; the remaining executions stay covered by their own rows."
+      ]
+    },
+    {
+      "ref": "src/btap/codes/necb/lighting/apply_lights.py#_wire_lighting_schedule",
+      "uses": 2,
+      "article": "4.2.2.2.",
+      "editions": ["necb2020", "necb2025"],
+      "authority": "D-122 (phylroy, #336)",
+      "reason": [
+        "D-122 preserves the model's effective proposed schedule on the",
+        "reference. The former catalog schedule wiring pointers were retired",
+        "from the reference-lighting path; the remaining pointers document",
+        "the separate NECB-default schedule mode."
+      ]
     }
   ]
 }

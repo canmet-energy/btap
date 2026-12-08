@@ -158,9 +158,8 @@ class TestExteriorAndReference(unittest.TestCase):
         record = SpaceTypes.record(*pair, edition="2020")
         lights = next(light for light in st.lights()
                       if light.nameString() == f"{st.nameString()} Lights")
-        self.assertTrue(lights.isScheduleDefaulted())
-        self.assertEqual("Site-specific lighting operation",
-                         lights.schedule().get().nameString())
+        self.assertFalse(lights.isScheduleDefaulted())
+        self.assertEqual(schedule.handle(), lights.schedule().get().handle())
         factor = ((1 - float(record["rel_absence_occ"])
                    * float(record["occ_sense"]))
                   * (1 - float(record["personal_control"])))
@@ -172,8 +171,33 @@ class TestExteriorAndReference(unittest.TestCase):
             lights.lightsDefinition().wattsperSpaceFloorArea().get(),
             delta=1e-9)
         self.assertTrue(any(e.get("ruling") == "D-122"
-                            and "proposed schedule" in e.get("action", "")
+                            and "proposed effective schedule" in e.get("action", "")
                             for e in audit.entries))
+
+    def test_reference_lights_use_catalog_schedule_when_model_has_no_effective_one(self):
+        import openstudio
+
+        from btap.audit import AuditLog
+        from btap.codes.necb import lighting
+        from btap.codes.necb.loads import space_types as SpaceTypes
+
+        pair = ["Space Function", "Office enclosed > 25 m2"]
+        model = openstudio.model.Model()
+        st = tagged_space_type(model, *pair)
+        audit = AuditLog()
+
+        lighting.reference_lighting(model, code="necb2020", audit=audit)
+
+        light = next(light for light in st.lights()
+                     if light.nameString() == f"{st.nameString()} Lights")
+        record = SpaceTypes.record(*pair, edition="2020")
+        self.assertFalse(light.isScheduleDefaulted())
+        self.assertEqual(record["lighting_schedule"],
+                         light.schedule().get().nameString())
+        self.assertTrue(any(
+            warning["step"] == "lighting_reference"
+            and "no effective proposed lighting schedule" in warning["action"]
+            for warning in audit.warnings))
 
     # The shared umbrella fixture (5ZoneNoHVAC) has ASHRAE-named, NECB-untagged
     # space types used by real floor-area spaces. reference_lighting must REFUSE

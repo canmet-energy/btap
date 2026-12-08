@@ -23,7 +23,7 @@ from datetime import datetime
 
 import openstudio
 
-from btap._compat import ruby_round, sorted_by_name
+from btap._compat import opt, ruby_round, sorted_by_name
 from btap.audit import AuditLog, emit_coverage
 from btap.codes import resolve
 from btap.codes.necb import lighting as _lighting
@@ -222,6 +222,7 @@ def _apply_to_space_type(model, space_type, ruleset, lights_type, lights_scale,
     # and not on the instance.
     # audit=None because this site emits the 'lights set' entry below, and the
     # primitive's duplicate-removal note would move every frozen baseline.
+    existing_lights = {str(light.handle()) for light in space_type.lights()}
     suffix = ' - LED lighting' if lights_type == 'LED' else ''
     Loads.set_lighting(
         space_type,
@@ -237,7 +238,12 @@ def _apply_to_space_type(model, space_type, ruleset, lights_type, lights_scale,
                    if 'Additional' not in light.nameString()])
 
     _add_additional_lights(space_type, record, multiplier=control_factor)
-    if not use_proposed_schedules:
+    if use_proposed_schedules:
+        _set_reference_schedules(
+            model, space_type, record, ruleset,
+            [light for light in space_type.lights()
+             if str(light.handle()) not in existing_lights], audit)
+    else:
         _wire_lighting_schedule(model, space_type, record, ruleset, audit)
 
     audit.info('lighting', 'lights set', target=name,
@@ -248,6 +254,43 @@ def _apply_to_space_type(model, space_type, ruleset, lights_type, lights_scale,
                           if use_proposed_schedules else {})},
                article='4.2.1.6.' if building_type == 'Space Function' else '4.2.1.5.')
     return True
+
+
+def _set_reference_schedules(model, space_type, record, ruleset, new_lights,
+                             audit):
+    """Keep the model's effective schedule on new reference lights.
+
+    A SpaceType with no proposed Lights has no light instance whose schedule
+    can be cloned. Resolve its inherited default schedule explicitly so
+    EnergyPlus receives a schedule name; only fall back to the catalog
+    lighting schedule when the model supplies no effective schedule.
+    """
+    from btap.codes.necb.loads import schedules as Schedules
+
+    for light in new_lights:
+        if not light.isScheduleDefaulted():
+            continue
+        schedule = opt(light.schedule())
+        if schedule is None:
+            schedule_name = record["lighting_schedule"]
+            if not schedule_name:
+                raise ValueError(
+                    f"no proposed or catalog lighting schedule for "
+                    f"{space_type.nameString()!r}")
+            schedule = Schedules._add(
+                model, schedule_name, ruleset, audit=audit)
+            audit.warn(
+                "lighting_reference",
+                "no effective proposed lighting schedule exists for new "
+                "reference Lights; using the catalog lighting schedule",
+                target=space_type.nameString(),
+                inputs={"schedule": schedule_name},
+                article=(f"8.4.3.2.(1); "
+                         f"{ruleset.article('reference_subsection')}.2.(1)"))
+        if not light.setSchedule(schedule):
+            raise ValueError(
+                f"could not set the reference lighting schedule for "
+                f"{light.nameString()!r}")
 
 
 def _led_lpd_w_ft2(space_type, standards_type, led, ruleset, audit):

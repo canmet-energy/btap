@@ -106,6 +106,24 @@
    "uses": 2,
    "authority": "#272 (Fable, review of #271; phylroy 2026-11-30, #282)",
    "reason": "Both editions' 8.4.x.6.(2) coverage rows said purchased cooling always forces an air-cooled chiller. Under D-114 a DX reference keeps its DX cooling (_finalize, AHJ-28), a copied residential block's district supply is swapped for the Article 6 equipment (_copied_purchased_supply, _replace_copied_purchased_supply, replace_district_cooling), and a supply that still reaches a copied block withholds the determination (_audit_purchased_equipment_left, #277, AHJ-29); the rows now point at that code."
+  },
+  {
+   "ref": "src/btap/codes/necb/lighting/apply_lights.py#_apply_to_space_type",
+   "uses": 4,
+   "authority": "D-122 (phylroy, #336)",
+   "reason": "Both editions' reference-lighting coverage names the transform that applies the Part 4 allowance while retaining the proposed effective operating schedule."
+  },
+  {
+   "ref": "src/btap/codes/necb/lighting/reference.py#_reference_lighting",
+   "uses": 2,
+   "authority": "D-122 (phylroy, #336)",
+   "reason": "Both editions' reference-lighting coverage names the call site that applies the D-122 power factors without replacing the proposed schedule."
+  },
+  {
+   "ref": "src/btap/codes/necb/lighting/apply_lights.py#_set_reference_schedules",
+   "uses": 2,
+   "authority": "D-122 (phylroy, #336)",
+   "reason": "Both editions' operating-schedule coverage names the explicit schedule assignment that preserves the effective proposed schedule on newly created reference Lights."
   }
  ]
 }

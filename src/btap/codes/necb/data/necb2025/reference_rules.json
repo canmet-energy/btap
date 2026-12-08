@@ -810,9 +810,10 @@
         "article": "8.4.5.2.",
         "title": "Operating Schedules, Internal Loads and Service Water Heating Loads",
         "status": "satisfied_by_clone",
-        "how": "The reference model is a clone of the proposed model: schedules and internal/SHW loads remain identical, as required.",
+        "how": "The reference is cloned from the proposed. Schedules remain identical; D-122 explicitly assigns the inherited effective schedule to newly created reference Lights so EnergyPlus receives it.",
         "code": [
-          "src/btap/codes/necb/hvac/reference.py#_clone_model"
+          "src/btap/codes/necb/hvac/reference.py#_clone_model",
+          "src/btap/codes/necb/lighting/apply_lights.py#_set_reference_schedules"
         ]
       },
       {

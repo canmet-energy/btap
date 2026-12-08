@@ -143,7 +143,7 @@ compliance paths share — so nothing is silently missed.
 
 | Python domain | Article | Title | Notes |
 |---|---|---|---|
-| hvac | 8.4.4.2. | Operating Schedules, Internal Loads and Service Water Heating Loads | The reference model is a clone of the proposed model: schedules and internal/SHW loads remain identical, as required. — Code: `reference.py#_clone_model` |
+| hvac | 8.4.4.2. | Operating Schedules, Internal Loads and Service Water Heating Loads | The reference is cloned from the proposed. Schedules remain identical; D-122 explicitly assigns the inherited effective schedule to newly created reference Lights so EnergyPlus receives it. — Code: `reference.py#_clone_model`, `apply_lights.py#_set_reference_schedules` |
 | shw | 8.4.4.20.(1) | Reference SWH identical to proposed (storage, power, energy type) | the umbrella clones the proposed; neither reference transform touches SWH plant sizing or fuel — Code: `reference.py#reference_shw` |
 
 ### Host / other-gem scope (12)
@@ -325,7 +325,7 @@ genuine open item to watch on a real run.
 
 | Python domain | Article | Title | Notes |
 |---|---|---|---|
-| hvac | 8.4.5.2. | Operating Schedules, Internal Loads and Service Water Heating Loads | The reference model is a clone of the proposed model: schedules and internal/SHW loads remain identical, as required. — Code: `reference.py#_clone_model` |
+| hvac | 8.4.5.2. | Operating Schedules, Internal Loads and Service Water Heating Loads | The reference is cloned from the proposed. Schedules remain identical; D-122 explicitly assigns the inherited effective schedule to newly created reference Lights so EnergyPlus receives it. — Code: `reference.py#_clone_model`, `apply_lights.py#_set_reference_schedules` |
 | necb | 8.4.1.5. | Treatment of Process Loads | (2): on the reference path, process loads in the proposed are automatically in the reference (clone; no transform touches them). On the EUI path the PL term is the caller-supplied process_loads_kwh added to the BET (8.4.4.1.(2)). (1) exclusion-by-default is the modeller's input decision. — Code: `compliance.py#_build_reference` |
 | shw | 8.4.5.20.(1) | Reference SWH identical to proposed (storage, power, energy type) | the umbrella clones the proposed; neither reference transform touches SWH plant sizing or fuel — Code: `reference.py#reference_shw` |
 
