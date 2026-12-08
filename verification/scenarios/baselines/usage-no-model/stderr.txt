@@ -19,6 +19,11 @@ options:
                         thermal zones that are refrigerated space; the model
                         cannot express this, and Table 8.4.x.7.-A selects
                         System 5 for them
+  --ancillary-spaces FILE
+                        JSON {"ancillary space": "host space"}: small spaces
+                        that serve larger spaces of another type and take
+                        their reference HVAC system (Table 8.4.x.7.-A Note
+                        (2)); each is checked against the model
   --simulate {annual,sizing,none}
                         annual (default), sizing, or none
   --ground-model {kiva,simple}
