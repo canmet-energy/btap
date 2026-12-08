@@ -1257,12 +1257,13 @@
  },
  {
   "step": "coverage",
-  "action": "Operating Schedules, Internal Loads and Service Water Heating Loads \u2014 satisfied by clone: The reference model is a clone of the proposed model: schedules and internal/SHW loads remain identical, as required.",
+  "action": "Operating Schedules, Internal Loads and Service Water Heating Loads \u2014 satisfied by clone: The reference is cloned from the proposed. Schedules remain identical; D-122 explicitly assigns the inherited effective schedule to newly created reference Lights so EnergyPlus receives it.",
   "inputs": {
    "status": "satisfied_by_clone",
    "decisions_citing": 0,
    "code": [
-    "src/btap/codes/necb/hvac/reference.py#_clone_model"
+    "src/btap/codes/necb/hvac/reference.py#_clone_model",
+    "src/btap/codes/necb/lighting/apply_lights.py#_set_reference_schedules"
    ]
   },
   "article": "8.4.4.2.",
@@ -2827,8 +2828,23 @@
  },
  {
   "step": "lighting_reference",
-  "action": "reference interior lighting uses the proposed schedule; Part 4 allowance and occupancy/personal-control factors set the installed power",
-  "article": "8.4.4.5.(1); 8.4.4.5.(3); 8.4.4.2.(1)",
+  "action": "reference lighting retains the proposed effective schedule; a catalog schedule fills only a missing schedule on new reference Lights",
+  "article": "8.4.3.2.(1); 8.4.4.2.(1)",
+  "ruling": "D-122",
+  "building": "reference building",
+  "level": "decision"
+ },
+ {
+  "step": "lighting_reference",
+  "action": "reference installed lighting power uses the Part 4 allowance",
+  "article": "8.4.4.5.(1)",
+  "building": "reference building",
+  "level": "info"
+ },
+ {
+  "step": "lighting_reference",
+  "action": "reference installed lighting power is multiplied by occupancy and personal-control factors",
+  "article": "8.4.4.5.(3); 4.3.2.10.",
   "ruling": "D-122",
   "building": "reference building",
   "level": "decision"
@@ -3240,7 +3256,7 @@
   "action": "Service water heating loads representative of the building \u2014 implemented: per-space WaterUseEquipment from the NECB space-type peak flows, target temperatures and NECB-<letter> SWH schedules (openstudio-loads data)",
   "inputs": {
    "status": "implemented",
-   "decisions_citing": 5,
+   "decisions_citing": 6,
    "code": [
     "src/btap/codes/necb/shw/demand.py#apply_shw",
     "src/btap/codes/necb/shw/demand.py#_add_water_use"
