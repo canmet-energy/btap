@@ -66,6 +66,15 @@ class TestRoundTrip(unittest.TestCase):
         self.assertTrue(any(e["action"] == "HVAC built from the identified catalogue system"
                             and e["level"] == "decision" for e in audit.entries))
 
+    def test_a_schema_one_recipe_still_decodes(self):
+        from btap import stock
+
+        recipe = dict(self.recipe, schema=1)
+        target = _geometry(loads=False)
+        account = stock.build_from_recipe(recipe, target)
+        self.assertEqual([], account["refused"])
+        self.assertEqual(10, len(target.getAirLoopHVACs()))
+
     def test_an_identified_system_whose_zones_are_absent_is_refused(self):
         import openstudio
 

@@ -71,6 +71,14 @@ no name, and with `suggest_systems=True` it records ranked *candidates*. The
 reader refuses those groups unless you pass `accept_candidates=True`, and it
 audits every system built from a candidate as a guess.
 
+Schema 2 recipes can include `shadow` results when written with
+`shadow_fingerprint=True`. These compare `identify.py`'s ranking with
+per-zone equipment fingerprints but never resolve a group or promote a
+candidate. A uniquely composed fingerprint may be rebuilt explicitly with
+`accept_composed=True`; all parts are preflighted on a clone before the target
+is changed, and the first part alone tears down existing HVAC. Schema 1 recipes
+remain readable.
+
 WSHP and VRF descriptions include `connected_source_plants`: physical
 connections from both WSHP coils, or from the VRF terminal's outdoor unit,
 with boiler fuel separate from compressor electricity. Connections carry

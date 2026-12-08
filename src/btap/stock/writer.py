@@ -9,11 +9,12 @@ from btap.stock.hvac import hvac_section
 from btap.stock.loads import loads_section
 from btap.stock.space_types import space_types_section
 
-SCHEMA = 1
+SCHEMA = 2
 
 
 def write_recipe(model, *, building_type=None, vintage_name=None,
-                 source=None, suggest_systems=False, audit=None):
+                 source=None, suggest_systems=False,
+                 shadow_fingerprint=False, audit=None):
     """A recipe derived from ``model``.
 
     :param building_type: the recipe's building type, e.g. 'Office'. Carried
@@ -34,6 +35,9 @@ def write_recipe(model, *, building_type=None, vintage_name=None,
         recipe without this cannot be checked against its origin.
     :param suggest_systems: add ranked catalogue CANDIDATES to each unresolved
         HVAC group. Off by default — see the note at the call site.
+    :param shadow_fingerprint: compare unresolved groups against equipment
+        fingerprints without changing their resolved status. This builds the
+        catalogue fingerprints once per process on first use.
     """
     recipe = {
         'schema': SCHEMA,
@@ -55,6 +59,9 @@ def write_recipe(model, *, building_type=None, vintage_name=None,
         # finding to anyone who did not read the flag.
         from btap.stock.identify import suggest
         suggest(recipe['hvac'])
+    if shadow_fingerprint:
+        from btap.stock.shadow import compare_hvac
+        compare_hvac(model, recipe['hvac'])
     if audit is not None:
         audit.info('recipe', 'recipe written',
                    inputs={'building_type': building_type,
