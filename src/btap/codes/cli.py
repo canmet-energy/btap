@@ -205,6 +205,11 @@ def build_parser():
                    help="thermal zones that are refrigerated space; the model "
                         "cannot express this, and Table 8.4.x.7.-A selects "
                         "System 5 for them")
+    p.add_argument("--ancillary-spaces", metavar="FILE",
+                   help='JSON {"ancillary space": "host space"}: small spaces '
+                        "that serve larger spaces of another type and take "
+                        "their reference HVAC system (Table 8.4.x.7.-A "
+                        "Note (2)); each is checked against the model")
     p.add_argument("--simulate", choices=["annual", "sizing", "none"],
                    default="annual", help="annual (default), sizing, or none")
     p.add_argument("--ground-model", choices=["kiva", "simple"], default="kiva",
@@ -265,7 +270,7 @@ def _collect(o, namespace):
     """argparse namespace -> the Ruby-shaped options dict."""
     ns = vars(namespace)
     for key in ("epw", "ddy", "hdd", "city", "run_dir", "code", "storeys",
-                "refrigerated_zones",
+                "refrigerated_zones", "ancillary_spaces",
                 "simulate", "quick", "backend", "report_html", "json", "quiet",
                 "space_type", "space_type_map", "costs_csv", "ground_model"):
         if ns.get(key) is not None:
@@ -322,6 +327,8 @@ def validate(o):
         return f"costs csv not found: {o['costs_csv']}"
     if o.get("space_type_map") and not os.path.exists(o["space_type_map"]):
         return f"space-type map not found: {o['space_type_map']}"
+    if o.get("ancillary_spaces") and not os.path.exists(o["ancillary_spaces"]):
+        return f"ancillary-space file not found: {o['ancillary_spaces']}"
     if o["simulate"] == "none":
         return None
 
@@ -370,6 +377,8 @@ def compliance_kwargs(o):
         building["refrigerated_zones"] = [name.strip() for name
                                           in str(o["refrigerated_zones"]).split(",")
                                           if name.strip()]
+    if o.get("ancillary_spaces"):
+        building["ancillary_spaces"] = _ancillary_spaces(o["ancillary_spaces"])
     if building:
         kw["building"] = building
     if o.get("quick"):
@@ -383,6 +392,24 @@ def compliance_kwargs(o):
     if o.get("ground_model"):
         kw["ground_model"] = o["ground_model"]
     return model_argument(o), kw
+
+
+def _ancillary_spaces(path):
+    """The --ancillary-spaces file: a JSON object of space name -> host space
+    name. A malformed file is a usage error (ValueError -> exit 2)."""
+    try:
+        with open(path, encoding="utf-8") as handle:
+            mapping = json.load(handle)
+    except json.JSONDecodeError as error:
+        raise ValueError(f"ancillary-space file is not valid JSON: {path}: "
+                         f"{error}") from error
+    if not isinstance(mapping, dict) or not mapping or not all(
+            isinstance(space, str) and isinstance(host, str)
+            for space, host in mapping.items()):
+        raise ValueError(
+            f"ancillary-space file must be a non-empty JSON object of "
+            f'"ancillary space": "host space" names: {path}')
+    return mapping
 
 
 def model_argument(o):

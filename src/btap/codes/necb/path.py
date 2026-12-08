@@ -106,6 +106,10 @@ def validate(run):
         # the full list (the raise lands inside the pipeline except, so the
         # audit trail is still flushed to run_dir).
         _validate_space_types(proposed, ruleset, audit)
+        # Declared Table -A Note (2) ancillary spaces are checked here, on
+        # the proposed model, so a declaration the model contradicts is
+        # refused before any simulation rather than after sizing.
+        _validate_ancillary_spaces(proposed, ruleset, audit, opts["building"])
     audit.decision("compliance", "performance-path run started",
                    inputs={"code": ruleset.id, "edition": ruleset.edition,
                            "simulate": opts["simulate"],
@@ -3287,6 +3291,41 @@ def _validate_space_types(proposed, ruleset, audit):
         f"allowances):\n  {joined}")
 
 
+def _validate_ancillary_spaces(proposed, ruleset, audit, building):
+    """Pre-flight gate for declared Table -A Note (2) ancillary spaces.
+
+    A declaration is the submitter's statement that a small space serves a
+    larger space of another type. The model can contradict it — an unknown
+    name, a space outside the host's vicinity, or one no smaller than the
+    spaces it is declared among — and applying it anyway would move a block
+    to a system the Note does not give it. Every refusal is warned, then the
+    run stops with the full list."""
+    from btap.codes.necb.hvac import reference
+
+    declared = (building or {}).get("ancillary_spaces")
+    if not declared:
+        return
+    note = f"Table {ruleset.article('reference_subsection')}.7.-A Note (2)"
+    problems = reference.ancillary_designation_problems(
+        proposed, ruleset, declared)
+    if not problems:
+        audit.info("compliance",
+                   "ancillary-space pre-flight passed — every declared space "
+                   "is in its host's vicinity and smaller than the host type",
+                   inputs={"declared": len(declared)}, article=note,
+                   ruling="D-121")
+        return
+    for problem in problems:
+        audit.warn("compliance",
+                   f"ancillary-space declaration REFUSED: {problem}",
+                   article=note, ruling="D-121")
+    joined = "\n  ".join(problems)
+    raise compliance.PreflightError(
+        f"pre-flight FAILED: {len(problems)} ancillary-space declaration(s) "
+        f"under {note} are contradicted by the model, so the reference "
+        f"HVAC system cannot be selected as declared:\n  {joined}")
+
+
 def suggest_space_types(name, catalog):
     """Deterministic nearest-name hints: token overlap against catalog space
     types, best three. Suggestion ONLY — auto-resolution was rejected because
@@ -3363,6 +3402,27 @@ _NO_DETERMINATION_CAUSES = {
         "necb2025": {
             "article": "8.4.5.7.(1)", "table": "Table 8.4.5.7.-A",
             "ruling": "D-108"},
+    },
+    "mixed_reference_hvac_categories_not_resolved": {
+        "reason": "reference HVAC category not established for a thermal block",
+        "ahj": "AHJ-32",
+        "what_would_fix_it": (
+            "if the smaller spaces are ancillary to the larger type under "
+            "Table -A Note (2), declare them with building['ancillary_spaces'] "
+            "(CLI: --ancillary-spaces FILE); otherwise the governing type is "
+            "not established by the Code text"),
+        "warning": (
+            "NO DETERMINATION — multiple space types in a proposed thermal "
+            "block select incompatible reference HVAC systems, and no "
+            "ancillary-space declaration under the vicinity and "
+            "ancillary-space notes of {table} establishes which type "
+            "governs; the building energy target is not established"),
+        "necb2020": {
+            "article": "8.4.4.7.(1)", "table": "Table 8.4.4.7.-A",
+            "ruling": "D-121"},
+        "necb2025": {
+            "article": "8.4.5.7.(1)", "table": "Table 8.4.5.7.-A",
+            "ruling": "D-121"},
     },
     "purchased_energy_reference_not_established": {
         "reason": "purchased-energy reference plant not established",
@@ -3531,6 +3591,15 @@ def _refuse_determination(run, causes, code):
         if cause["reason"] == "ground_method_not_supported":
             run.audit.warn("compliance", text + _DIAGNOSTIC_TAIL,
                            inputs=cause, article="8.4.1.1.(1)", ruling="D-32")
+        elif cause["reason"] == "mixed_reference_hvac_categories_not_resolved":
+            if code == "necb2025":
+                run.audit.warn("compliance", text + _DIAGNOSTIC_TAIL,
+                               inputs=cause, article="8.4.5.7.(1)",
+                               ruling="D-121", ahj="AHJ-32")
+            else:
+                run.audit.warn("compliance", text + _DIAGNOSTIC_TAIL,
+                               inputs=cause, article="8.4.4.7.(1)",
+                               ruling="D-121", ahj="AHJ-32")
         elif cause["reason"] == "purchased_energy_reference_not_established":
             if code == "necb2025" and _cooling_only(cause):
                 run.audit.warn("compliance", text + _DIAGNOSTIC_TAIL,

@@ -10333,16 +10333,63 @@ category.
 2. Apply the edition's explicit exact-pair overrides and aliases, then the
    authored closest-type map for known Wildcard families. Never select System 4
    solely because a row is Wildcard.
-3. If a thermal block contains multiple categories, choose the category with
-   the greatest summed floor area as a provisional unattended target. Break an
-   exact area tie alphabetically so that space order and rules-file ordering
-   cannot change the run. Record all spaces, areas, the candidate and the
-   rationale; cite AHJ-32 so the compliance determination is conditional.
-   This is not a settled NECB rule and is not reported as a definitive target.
+3. If a thermal block contains multiple categories, evaluate the reference
+   system selected by each category using the block's actual storey and
+   conditioning facts. If every category selects the same system and action,
+   the category difference does not change the target; record the alternatives
+   and that equivalence. If they select incompatible systems, do not choose by
+   floor-area majority or ordering. Use a deterministic candidate only to
+   construct diagnostic outputs, disclose the competing systems, and withhold
+   the determination under AHJ-32.
 4. If a space has no supported category or no catalog identity is available,
    use General Area only as a provisional build target, disclose the exact
    unresolved records and cite AHJ-32. Do not stop a server-side run or ask a
    runtime user.
+
+Table -A Notes (1) and (2) are identical in both editions. Note (1): "Spaces
+generally located in the same vicinity shall be grouped together for the
+purpose of selecting the reference building's type of HVAC system." Note (2):
+small individual spaces "located among larger spaces of another space type
+shall be considered ancillary to that larger space", for example a conference
+room serving office spaces, and "the HVAC system serving that space in the
+reference building shall be the same as the one for the larger space type."
+
+The Code gives no threshold for "small" and no test for "serving", and the
+User's Guide (Example 8-4) shows the designer designating categories from
+context. The model cannot establish either predicate, so the tool does not
+infer them. The submitter declares them, and the tool checks the parts the
+model can show:
+
+5. A declaration maps a space name to a host space name, given as
+   `building={'ancillary_spaces': {...}}` or `btap-compliance
+   --ancillary-spaces FILE` (a JSON object). Both spaces must be floor-area
+   spaces in the model, and a space may not be its own host.
+6. The host's REGION is the host plus every space linked to it, directly or
+   in a chain, that has the host's category and is not itself declared. Two
+   spaces are linked when they share a thermal zone or a matched interior
+   surface (`adjacentSurface`). That link is the Note (1) vicinity evidence.
+7. The declaration is accepted only if the declared space is linked to the
+   region ("located among") and its floor area is less than the region's
+   total ("small ... among larger spaces"). A host that is itself declared
+   ancillary is refused, as is an unknown name. Every refusal is listed and
+   raises `PreflightError` before any transform (exit 3); the selector API
+   raises `ValueError`.
+8. An accepted declaration changes HVAC SELECTION only. The space takes the
+   host's category, recorded as a decision citing `Table 8.4.x.7.-A Note (2)`
+   and this ruling, with `ancillary_to` and `own_category` in the selection
+   details. Lighting, loads and service water heating keep the space's own
+   type. A declaration whose space already has the host's category is moot
+   and is recorded as information.
+9. A verified declaration gives an ordinary determination, not a conditional
+   one; the submitter's declaration is the evidence for "small" and "serving"
+   and is disclosed in the audit trail. A declared space in its own thermal
+   block takes the host's system type; a single-zone system (3 or 4) gives it
+   its own unit, and a multi-zone system joins the host's system through the
+   existing merge of blocks that select the same system.
+
+Note (1) is not used to merge blocks of different categories without a Note
+(2) declaration, and adjacency is read from the model only when declarations
+are supplied. A single-space block has no within-block category conflict.
 
 Sentence 8.4.x.7.(2) permits an area of 10% or less of total conditioned space
 to be excluded from the energy model only if its area is added to an adjacent
@@ -10355,7 +10402,14 @@ Code's load and schedule predicates.
 
 The current data catalog does not distinguish an ice-rink/curling arena from
 other sports-arena uses. Those exact catalog identities use Indoor Arena as
-the closest provisional Table -A type and cite AHJ-32. The authority must also
-confirm the largest-area choice where multiple Table -A categories coexist
-inside one thermal block, including cases where Sentence 8.4.x.7.(2) might
-permit a different model representation.
+the closest provisional Table -A type and cite AHJ-32. A mixed block whose
+categories select different systems, and which no verified Note (2)
+declaration resolves, has no established target; the no-determination reason
+names the declaration as the remedy where it applies. A genuine mix of
+comparable spaces is not ancillary and stays withheld under AHJ-32. The tool
+cannot verify that a declared space is "small" in absolute terms or that it
+"serves" its host; those rest on the submitter's declaration. Vicinity
+through an open plan with no interior surface or shared zone is not
+recognised. Sentence
+8.4.x.7.(2)'s optional energy-model simplification remains separate and is not
+inferred from the Table -A notes.

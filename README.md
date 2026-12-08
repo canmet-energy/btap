@@ -178,7 +178,7 @@ derived from what your model states, a pass or a fail would be a number
 without a target behind it. The report's `no_determination` block names every
 reason, and the terminal prints each one with its own fix.
 
-Two reasons exist today.
+The terminal and report name each reason that applied; three of them follow.
 
 **"reference system not established for a residential block."** NECB Table
 8.4.4.7.-A models the reference identically to the proposed where a
@@ -238,6 +238,27 @@ Two ways forward:
   model. It does not fail silently, though: the run warns that it saw a
   declaration it could not read and lists what it accepts, so a typo says so
   instead of sending you back to retype the same value.
+
+**"reference HVAC category not resolved for a mixed block."** One thermal
+block holds spaces whose NECB Table 8.4.x.7.-A categories select different
+reference systems — say an office with a server room on the same zone. The
+table does not say which governs, and the tool will not pick by floor area.
+If the smaller spaces are ancillary to the larger type (Table -A Note (2): a
+conference room serving offices), declare them in a JSON file mapping each
+ancillary space to a space of the type it serves, and pass it with
+`--ancillary-spaces FILE`:
+
+```json
+{"Server room": "Open office"}
+```
+
+The tool accepts a declaration only if the model shows the space is in the
+same vicinity — it shares a thermal zone or a matched interior surface with
+the host's space type — and has less floor area than that region. The
+declared space then gets the host's reference HVAC system; its lighting and
+loads keep its own type. A declaration the model contradicts stops the run
+before simulation (exit 3) and says why. Spaces that are comparable rather
+than ancillary stay withheld (AHJ-32).
 
 **"building energy target not established."** Your model uses a
 whole-foundation method — `GroundFCfactorMethod` or

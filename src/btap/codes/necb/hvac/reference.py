@@ -19,6 +19,7 @@ the per-block truth; see that field and the constant.
 from __future__ import annotations
 
 import re
+from collections.abc import Mapping
 from dataclasses import dataclass, field
 
 import openstudio
@@ -86,6 +87,9 @@ class Assignment:
     #: D-115: unrecognised conditioning component types that make this block's
     #: absence of heating or cooling unestablished; the run withholds.
     presence_not_established: list | None = None
+    #: Categories in one retained thermal block selected incompatible reference
+    #: systems. The chosen assignment is diagnostic only; the verdict is withheld.
+    target_selection_conflict: dict | None = None
     #: ``{block: action}`` for every selection assignment this one absorbed.
     #: The merge keys on ``[catalog_name, config]`` and NOT on ``action``,
     #: deliberately — adding action would split one Note (2) common ventilation
@@ -111,7 +115,9 @@ def select_reference_systems(*, facts, building, code='necb2020', audit=None,
     :param facts: dict — btap.modeling.characterize output
     :param building: dict — 'storeys' (above-ground count), optional
         'zone_space_types' ({zone name => catalogued space records}), 'kitchen_hood_zones',
-        'refrigerated_zones' (lists of zone names for conditions the model cannot express)
+        'refrigerated_zones' (lists of zone names for conditions the model cannot express),
+        'ancillary_spaces' ({space name => host space name}: Table -A Note (2)
+        declarations, checked against the model's vicinity and floor areas)
     :param code: the code id, e.g. 'necb2020'
     :param audit: AuditLog or None
     :return: list[Assignment]
@@ -129,6 +135,7 @@ def _select_reference_systems(*, facts, building, ruleset, audit=None,
     selection = rules_data['selection']
     building = _resolve_legacy_zone_types(
         building, selection, ruleset.edition, audit)
+    building = _apply_ancillary_designations(building, selection, audit)
     definitions = rules_data['system_definitions']
     hp_rules = rules_data['heat_pump_reference']
 
@@ -203,9 +210,11 @@ def _select_reference_systems(*, facts, building, ruleset, audit=None,
         unsized = []
         for block in _blocks_of(group, election_key):
             category = _category_for(block, building, selection, audit)
-            planned.append((block, _assign(block, category, building,
-                                           selection, audit,
-                                           unsized=unsized)))
+            assignment = _assign(block, category, building, selection, audit,
+                                 unsized=unsized)
+            assignment.target_selection_conflict = block.get(
+                '_category_selection_conflict')
+            planned.append((block, assignment))
         if unsized:
             # ONE warning per serving system, naming exactly the blocks whose
             # smaller-system branch was assumed — not the first block, and not
@@ -416,19 +425,12 @@ def _resolve_legacy_zone_types(building, selection, edition, audit):
 _SPACE_TYPE_SCHEDULE_SUFFIX = re.compile(r'-sch-[A-K]\Z')
 
 
-def _category_for(group, building, selection, audit):
-    """Resolve all catalogued spaces in one thermal block to one table category.
+def _record_category(record, selection):
+    """One space record's Table -A category from its exact catalog identity.
 
-    Catalog identities, not fragments of display names, drive the ordinary
-    path. Mixed blocks use the largest floor-area category as the deterministic
-    closest-type proxy; ties and unmapped catalog entries are disclosed and
-    cited to the AHJ register rather than silently defaulted.
+    :return: dict — ``category``, ``basis``, ``ruling`` and ``unresolved``
+        (True where the category is provisional and cites AHJ-32)
     """
-    records = []
-    zone_space_types = building.get('zone_space_types') or {}
-    for zone_name in sorted(group['zones']):
-        records.extend(zone_space_types.get(zone_name, ()))
-
     categories = {entry['category'] for entry in selection['categories']}
     aliases = selection.get('catalog_category_aliases', {})
     overrides = {
@@ -436,6 +438,218 @@ def _category_for(group, building, selection, audit):
         for entry in selection.get('catalog_category_overrides', ())
     }
     closest_types = selection.get('closest_space_types', {})
+    building_type = record.get('building_type')
+    space_type = record.get('space_type')
+    override = overrides.get((building_type, space_type))
+    raw_category = record.get('catalog_category')
+    ruling = 'D-121'
+    unresolved = False
+    if override:
+        category = override['category']
+        basis = override['basis']
+        ruling = override.get('ruling', ruling)
+        unresolved = bool(override.get('conditional'))
+    elif raw_category == 'Wildcard':
+        base_type = _SPACE_TYPE_SCHEDULE_SUFFIX.sub('', space_type or '')
+        mapping = closest_types.get(base_type)
+        category = mapping['category'] if mapping else None
+        basis = (mapping['basis'] if mapping else
+                 'no authored closest-type mapping for this Wildcard row')
+    else:
+        category = aliases.get(raw_category, raw_category)
+        basis = ('exact configured space-type alias'
+                 if record.get('catalog_alias') else
+                 'NECB space-type catalog classification')
+
+    if category not in categories:
+        unresolved = True
+        category = selection['default_category']
+        basis = 'explicit fallback: no supported catalog category was resolved'
+    if record.get('unresolved_override'):
+        unresolved = True
+    return {'category': category, 'basis': basis, 'ruling': ruling,
+            'unresolved': unresolved}
+
+
+# ---- Table -A Notes (1) and (2): declared ancillary spaces ----
+
+def _ancillary_designations(building, selection):
+    """Check the submitter's Table -A Note (2) declarations against the model.
+
+    ``building['ancillary_spaces']`` maps an ancillary space's name to the
+    name of a space of the larger type it serves. Note (2) makes "small
+    individual spaces ... located among larger spaces of another space type"
+    take that larger type's system. The tool verifies the parts the model can
+    show and leaves "small" and "serving" to the declaration, because the Code
+    gives no threshold for either:
+
+    * both names are floor-area spaces, distinct, and the host is not itself
+      declared ancillary;
+    * VICINITY (Note (1)): the space shares a thermal zone or a matched
+      interior surface with the host's type region — the host plus every
+      space of the host's category linked to it the same way;
+    * "larger spaces": the space's floor area is less than that region's.
+
+    :return: (designations, moot, problems) — ``designations`` maps each
+        accepted space to its evidence, ``moot`` lists declarations whose
+        space already has the host's category, ``problems`` lists refusals
+    """
+    declared = building.get('ancillary_spaces')
+    if not declared:
+        return {}, [], []
+    if not isinstance(declared, Mapping) or not all(
+            isinstance(space, str) and isinstance(host, str)
+            for space, host in declared.items()):
+        return {}, [], ['ancillary_spaces must map each ancillary space name '
+                        'to the name of the host space it serves']
+
+    index = {}
+    zone_members = {}
+    for zone, records in (building.get('zone_space_types') or {}).items():
+        for record in records:
+            name = record.get('space')
+            if not name:
+                continue
+            index[name] = (zone, record, _record_category(record, selection))
+            zone_members.setdefault(zone, set()).add(name)
+    links = {name: {} for name in index}
+    for name, (zone, record, _) in index.items():
+        for other in zone_members[zone] - {name}:
+            links[name][other] = 'thermal zone'
+        for other in record.get('adjacent_spaces') or ():
+            if other in index and other != name:
+                links[name].setdefault(other, 'interior surface')
+                links[other].setdefault(name, 'interior surface')
+
+    def area(name):
+        return float(index[name][1].get('floor_area_m2') or 0.0)
+
+    designations, moot, problems = {}, [], []
+    for space, host in sorted(declared.items()):
+        missing = [name for name in (space, host) if name not in index]
+        if missing:
+            problems.append(
+                f"'{space}' -> '{host}': "
+                + ', '.join(f"'{name}'" for name in missing)
+                + ' is not a floor-area space in the model')
+            continue
+        if space == host:
+            problems.append(f"'{space}' is declared ancillary to itself")
+            continue
+        if host in declared:
+            problems.append(
+                f"'{space}' -> '{host}': '{host}' is itself declared ancillary "
+                f"to '{declared[host]}'; declare each ancillary space against "
+                'a space of the larger type')
+            continue
+        own = index[space][2]
+        host_category = index[host][2]
+        if own['category'] == host_category['category']:
+            moot.append({'space': space, 'host_space': host,
+                         'category': own['category']})
+            continue
+
+        region, frontier = {host}, [host]
+        while frontier:
+            current = frontier.pop()
+            for other in links[current]:
+                if (other not in region and other not in declared
+                        and index[other][2]['category'] == host_category['category']):
+                    region.add(other)
+                    frontier.append(other)
+        vicinity = [{'space': other, 'via': links[space][other]}
+                    for other in sorted(set(links[space]) & region)]
+        region_area = sum(area(name) for name in region)
+        if not vicinity:
+            problems.append(
+                f"'{space}' -> '{host}': '{space}' is not located among the "
+                f"{host_category['category']} spaces around '{host}' — it "
+                'shares no thermal zone or matched interior surface with '
+                'them; match the interior surfaces, or remove the declaration')
+            continue
+        if area(space) >= region_area:
+            problems.append(
+                f"'{space}' -> '{host}': '{space}' ({area(space):.1f} m2) is "
+                f"not smaller than the {host_category['category']} spaces it "
+                f'is declared among ({region_area:.1f} m2)')
+            continue
+        designations[space] = {
+            'host_space': host,
+            'own_category': own['category'],
+            'host_category': host_category['category'],
+            'host_basis': host_category['basis'],
+            'host_ruling': host_category['ruling'],
+            'host_unresolved': host_category['unresolved'],
+            'floor_area_m2': area(space),
+            'host_type_spaces': sorted(region),
+            'host_type_floor_area_m2': region_area,
+            'vicinity': vicinity,
+        }
+    return designations, moot, problems
+
+
+def ancillary_designation_problems(model, ruleset, declared):
+    """Pre-flight form of :func:`_ancillary_designations` on a model.
+
+    :return: list[str] — every refused declaration, empty when all pass
+    """
+    selection = ruleset.rules('hvac')['selection']
+    building = {
+        'zone_space_types': _zone_space_types(model, ruleset, adjacency=True),
+        'ancillary_spaces': declared,
+    }
+    return _ancillary_designations(building, selection)[2]
+
+
+def _apply_ancillary_designations(building, selection, audit):
+    """Accept the declared Note (2) relations, or raise with every refusal."""
+    if not (building or {}).get('ancillary_spaces'):
+        return building
+    designations, moot, problems = _ancillary_designations(building, selection)
+    if problems:
+        raise ValueError(
+            f'{len(problems)} ancillary-space declaration(s) refused under '
+            f"{_selection_table_citation(selection)} Note (2):\n  "
+            + '\n  '.join(problems))
+    note = f"{_selection_table_citation(selection)} Note (2)"
+    for entry in moot:
+        audit.info(
+            'selection',
+            'declared ancillary space already has its host space\'s category '
+            '— the declaration does not change the reference HVAC system',
+            target=entry['space'], inputs=entry, value=entry['category'],
+            article=note, ruling='D-121')
+    for space, entry in sorted(designations.items()):
+        audit.decision(
+            'selection',
+            f"space is ancillary to '{entry['host_space']}' — its reference "
+            f"HVAC system is selected from {entry['host_category']}, the "
+            'larger space type it is located among; the tool verified the '
+            'vicinity and relative floor area, and "small" and "serving" '
+            'rest on the submitter\'s declaration',
+            target=space,
+            inputs={key: value for key, value in entry.items()
+                    if key not in ('host_basis', 'host_ruling')},
+            value=entry['host_category'], article=note, ruling='D-121')
+    return dict(building, _ancillary=designations)
+
+
+def _category_for(group, building, selection, audit):
+    """Resolve all catalogued spaces in one thermal block to one table category.
+
+    Catalog identities, not fragments of display names, drive the ordinary
+    path. A space accepted as ancillary under Table -A Note (2) takes its
+    host's category. When categories select the same reference system, their
+    difference does not affect the target. Incompatible selections are
+    disclosed and withheld as a determination rather than resolved by area or
+    ordering.
+    """
+    records = []
+    zone_space_types = building.get('zone_space_types') or {}
+    for zone_name in sorted(group['zones']):
+        records.extend(zone_space_types.get(zone_name, ()))
+
+    ancillary = building.get('_ancillary') or {}
     details = []
     area_by_category = {}
     unresolved = []
@@ -443,91 +657,101 @@ def _category_for(group, building, selection, audit):
     for record in sorted(records, key=lambda row: (
             row.get('building_type') or '', row.get('space_type') or '',
             row.get('space') or '', float(row.get('floor_area_m2') or 0.0))):
-        building_type = record.get('building_type')
-        space_type = record.get('space_type')
-        override = overrides.get((building_type, space_type))
-        raw_category = record.get('catalog_category')
-        ruling = 'D-121'
-        if override:
-            category = override['category']
-            basis = override['basis']
-            ruling = override.get('ruling', ruling)
-            if override.get('conditional'):
-                unresolved.append(record)
-        elif raw_category == 'Wildcard':
-            base_type = _SPACE_TYPE_SCHEDULE_SUFFIX.sub('', space_type or '')
-            mapping = closest_types.get(base_type)
-            category = mapping['category'] if mapping else None
-            basis = (mapping['basis'] if mapping else
-                     'no authored closest-type mapping for this Wildcard row')
+        designation = ancillary.get(record.get('space'))
+        if designation:
+            category = designation['host_category']
+            basis = (f"{_selection_table_citation(selection)} Note (2): "
+                     f"ancillary to '{designation['host_space']}'")
+            ruling = 'D-121'
+            is_unresolved = designation['host_unresolved']
         else:
-            category = aliases.get(raw_category, raw_category)
-            basis = ('exact configured space-type alias'
-                     if record.get('catalog_alias') else
-                     'NECB space-type catalog classification')
-
-        if category not in categories:
-            unresolved.append(record)
-            category = selection['default_category']
-            basis = 'explicit fallback: no supported catalog category was resolved'
-        if record.get('unresolved_override'):
+            resolved = _record_category(record, selection)
+            category = resolved['category']
+            basis = resolved['basis']
+            ruling = resolved['ruling']
+            is_unresolved = resolved['unresolved']
+        if is_unresolved:
             unresolved.append(record)
 
         area = float(record.get('floor_area_m2') or 0.0)
         area_by_category[category] = area_by_category.get(category, 0.0) + area
-        details.append({
+        detail = {
             'space': record.get('space'),
-            'building_type': building_type,
-            'space_type': space_type,
+            'building_type': record.get('building_type'),
+            'space_type': record.get('space_type'),
             'catalog_alias': record.get('catalog_alias'),
-            'catalog_category': raw_category,
+            'catalog_category': record.get('catalog_category'),
             'effective_category': category,
             'floor_area_m2': area,
             'basis': basis,
             'ruling': ruling,
             'unresolved_override': record.get('unresolved_override'),
-        })
+        }
+        if designation:
+            detail['ancillary_to'] = designation['host_space']
+            detail['own_category'] = designation['own_category']
+        details.append(detail)
 
-    largest_area = max(area_by_category.values(), default=0.0)
-    tied = [category for category, area in area_by_category.items()
-            if abs(area - largest_area) <= max(1e-9, largest_area * 1e-9)]
     if not area_by_category:
         category = selection['default_category']
         unresolved.append({'space_type': None, 'catalog_category': None})
     else:
-        category = min(tied)
+        candidate_categories = sorted(area_by_category)
+        category = candidate_categories[0]
 
     target = ','.join(sorted(group['zones']))
     article = f"{_selection_article_base(selection)}.(3)"
     if len(area_by_category) > 1:
-        audit.info(
-            'selection',
-            'thermal block contains multiple Table -A categories; the '
-            'largest floor-area category is used as the closest-type proxy',
-            target=target,
-            inputs={'category_floor_area_m2': area_by_category,
-                    'spaces': details,
-                    'tie_break': 'alphabetical category order'},
-            value=category,
-            article=article,
-            ruling='D-121')
-
-    mixed_categories = len(area_by_category) > 1
-    if mixed_categories:
-        audit.warn(
-            'selection',
-            'the thermal block contains multiple Table -A categories; the '
-            f'largest-area choice ({category}) is provisional and depends on '
-            'AHJ acceptance',
-            target=target,
-            inputs={'category_floor_area_m2': area_by_category,
-                    'spaces': details,
-                    'selected_category': category,
-                    'tie_break': 'alphabetical category order'},
-            value=category,
-            article=article,
-            ruling='D-121',
-            ahj='AHJ-32')
+        candidate_assignments = [
+            _assign(group, candidate, building, selection, NullAudit(),
+                    unsized=[])
+            for candidate in candidate_categories
+        ]
+        signatures = [
+            (candidate.reference_system, candidate.action)
+            for candidate in candidate_assignments
+        ]
+        candidate_specs = [
+            {'category': candidate, 'reference_system': spec[0],
+             'action': spec[1], 'floor_area_m2': area_by_category[candidate]}
+            for candidate, spec in zip(candidate_categories, signatures)
+        ]
+        if len(set(signatures)) == 1:
+            audit.info(
+                'selection',
+                'thermal block contains multiple Table -A categories, but '
+                'they select the same reference HVAC system',
+                target=target,
+                inputs={'candidate_systems': candidate_specs,
+                        'spaces': details},
+                value=signatures[0][0],
+                article=_selection_table_citation(selection),
+                ruling='D-121')
+        else:
+            conflict = {
+                'blocks': sorted(group['zones']),
+                'candidate_systems': candidate_specs,
+                'spaces': details,
+                'basis': 'no Table -A Note (2) ancillary-space declaration '
+                         'resolves the competing categories',
+                'remedy': "declare the smaller spaces in "
+                          "building['ancillary_spaces'] (CLI: "
+                          '--ancillary-spaces FILE) if Note (2) applies',
+                'diagnostic_category': category,
+            }
+            group['_category_selection_conflict'] = conflict
+            audit.warn(
+                'selection',
+                'multiple space-type categories select incompatible reference '
+                'HVAC systems; no Table -A basis establishes one category. '
+                f'{category} is used only to build a diagnostic reference; '
+                'the building energy target is not established',
+                target=target,
+                inputs=conflict,
+                value=category,
+                article=f"{_selection_article_base(selection)}.(1)",
+                ruling='D-121',
+                ahj='AHJ-32')
 
     if unresolved:
         audit.warn(
@@ -1598,7 +1822,8 @@ def reference_hvac(model, code='necb2020', building=None, audit=None, proposed_a
     :param model: the proposed openstudio.model.Model
     :param code: the code id, e.g. 'necb2020'
     :param building: dict or None — overrides for 'storeys', 'zone_space_types',
-        'kitchen_hood_zones', 'refrigerated_zones' (defaults derived from the model)
+        'kitchen_hood_zones', 'refrigerated_zones', 'ancillary_spaces'
+        (defaults derived from the model)
     :param audit: AuditLog or None
     :return: ReferenceResult — model (clone), assignments, audit, and any
         recognized equipment limitation that prevents a target determination
@@ -1700,8 +1925,18 @@ def _reference_hvac(model, ruleset, building=None, audit=None, proposed_annual=N
     # a verdict on a reference the selector had just said it cannot build
     # (#282 item 1). Read from here, not from the merged assignments.
     selected_flags = [(list(a.zones), a.reference_system,
-                       a.presence_not_expressible, a.presence_not_established)
+                       a.presence_not_expressible, a.presence_not_established,
+                       a.target_selection_conflict)
                       for a in assignments]
+    selection_conflicts = [flag[4] for flag in selected_flags if flag[4]]
+    if selection_conflicts:
+        target_limitations.append({
+            'reason': 'mixed_reference_hvac_categories_not_resolved',
+            'blocks': sorted({
+                zone for conflict in selection_conflicts
+                for zone in conflict['blocks']}),
+            'conflicts': selection_conflicts,
+        })
     # Read with the facts the selection just applied presence from, before
     # any transform below touches the clone.
     presence = conditioned_blocks(facts)
@@ -2950,7 +3185,9 @@ def _building_info(model, overrides, audit, ruleset):
     # already supplied the count must not be made to answer for the model's
     # silence. Computing first and overriding second would fail the very runs
     # the override exists for.
-    zone_space_types = _zone_space_types(model, ruleset)
+    zone_space_types = _zone_space_types(
+        model, ruleset,
+        adjacency=bool((overrides or {}).get('ancillary_spaces')))
     info = {'zone_space_types': zone_space_types}
     if overrides:
         info.update(overrides)
@@ -2964,8 +3201,13 @@ def _building_info(model, overrides, audit, ruleset):
     return info
 
 
-def _zone_space_types(model, ruleset):
-    """Return every floor-area space's exact NECB catalog identity and area."""
+def _zone_space_types(model, ruleset, adjacency=False):
+    """Return every floor-area space's exact NECB catalog identity and area.
+
+    With ``adjacency``, each record also lists the spaces that share a matched
+    interior surface with it: the Table -A Note (1) vicinity evidence a
+    Note (2) declaration is checked against.
+    """
     from btap.codes.necb import loads
 
     edition = ruleset.edition
@@ -3003,8 +3245,21 @@ def _zone_space_types(model, ruleset):
                     if catalog_record else None),
                 'floor_area_m2': float(space.floorArea()),
             })
+            if adjacency:
+                records[-1]['adjacent_spaces'] = _adjacent_space_names(space)
         out[zone.nameString()] = records
     return out
+
+
+def _adjacent_space_names(space):
+    """Names of the other spaces sharing a matched surface with ``space``."""
+    names = set()
+    for surface in space.surfaces():
+        other = opt(surface.adjacentSurface())
+        other_space = opt(other.space()) if other is not None else None
+        if other_space is not None and other_space.handle() != space.handle():
+            names.add(other_space.nameString())
+    return sorted(names)
 
 
 def _apply_economizers(model, air_loops, reference_system, code, rules_data, audit):

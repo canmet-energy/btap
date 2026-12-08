@@ -1283,6 +1283,26 @@ class TestTheCLICanReachAHJ11(unittest.TestCase):
 
         self.assertIn("--refrigerated-zones", cli.build_parser().format_help())
 
+    def test_ancillary_spaces_file_reaches_the_building_data(self):
+        import json
+        import os
+        import tempfile
+
+        with tempfile.TemporaryDirectory() as tmp:
+            good = os.path.join(tmp, "ancillary.json")
+            with open(good, "w", encoding="utf-8") as handle:
+                json.dump({"Conference 1": "Open office 1"}, handle)
+            bad = os.path.join(tmp, "bad.json")
+            with open(bad, "w", encoding="utf-8") as handle:
+                json.dump(["Conference 1"], handle)
+
+            self.assertEqual(
+                {"storeys": 3,
+                 "ancillary_spaces": {"Conference 1": "Open office 1"}},
+                self._building(["--storeys", "3", "--ancillary-spaces", good]))
+            with self.assertRaisesRegex(ValueError, "JSON object"):
+                self._building(["--ancillary-spaces", bad])
+
 
 class TestAnInputLessEntryIsNeverSUPERSEDED(unittest.TestCase):
     """Fable's `133` G1, and the worst defect of the round because MY OWN fix
