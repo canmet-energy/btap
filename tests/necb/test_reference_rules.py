@@ -309,7 +309,7 @@ class TestTheUnmetCoolingFloorIsPerEdition(unittest.TestCase):
 
     def status(self, code):
         from btap.codes import resolve
-        from btap.codes.necb import path
+        from btap.codes.necb import _unmet
 
         report = {
             "proposed": {"unmet_occupied_hours": {
@@ -318,7 +318,7 @@ class TestTheUnmetCoolingFloorIsPerEdition(unittest.TestCase):
             "reference": {"unmet_occupied_hours": {
                 "heating": 0.0, "cooling": self.REFERENCE_COOLING_H}},
         }
-        return path._unmet_status(report, resolve(code))
+        return _unmet.unmet_status(report, resolve(code))
 
     def test_the_declared_floor_reaches_the_allowance(self):
         for code, expected in (("necb2020", 0.475), ("necb2025", 20.0)):
