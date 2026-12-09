@@ -18,10 +18,6 @@
   "codes/necb/lighting/reference_daylighting.py": {
    "_set_reference_reflectances:construction": 1
   },
-  "codes/necb/path.py": {
-   "_ground_class_floors:space": 1,
-   "_ordinary_ground_floors:space": 1
-  },
   "codes/necb/shw/demand.py": {
    "_apply_shw:to_WaterHeaterMixed": 1
   },
@@ -82,5 +78,5 @@
    "VAVReheat._build_air_loop:to_Node": 1
   }
  },
- "total": 42
+ "total": 40
 }

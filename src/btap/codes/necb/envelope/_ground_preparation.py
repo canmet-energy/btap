@@ -22,30 +22,30 @@ def _ground_class_floors(model, prescriptive):
     """
     from btap._compat import sorted_by_name
 
-    return [
-        surface for surface in sorted_by_name(model.getSurfaces())
-        if surface.surfaceType() == "Floor"
-        and prescriptive.boundary_of(surface) == "ground"
-        and (
-            opt(surface.space()) is None
-            or prescriptive.inside_envelope(surface.space().get())
-        )
-    ]
+    floors = []
+    for surface in sorted_by_name(model.getSurfaces()):
+        if (surface.surfaceType() != "Floor"
+                or prescriptive.boundary_of(surface) != "ground"):
+            continue
+        space = opt(surface.space())
+        if space is None or prescriptive.inside_envelope(space):
+            floors.append(surface)
+    return floors
 
 
 def _ordinary_ground_floors(model, inventory, prescriptive):
     from btap._compat import sorted_by_name
 
-    return [
-        surface for surface in sorted_by_name(model.getSurfaces())
-        if surface.surfaceType() == "Floor"
-        and prescriptive.boundary_of(surface) == "ground"
-        and inventory.status(surface.nameString()) == "ordinary"
-        and (
-            opt(surface.space()) is None
-            or prescriptive.inside_envelope(surface.space().get())
-        )
-    ]
+    floors = []
+    for surface in sorted_by_name(model.getSurfaces()):
+        if (surface.surfaceType() != "Floor"
+                or prescriptive.boundary_of(surface) != "ground"
+                or inventory.status(surface.nameString()) != "ordinary"):
+            continue
+        space = opt(surface.space())
+        if space is None or prescriptive.inside_envelope(space):
+            floors.append(surface)
+    return floors
 
 
 def _ground_floor_input_defects(model, floors, measured, foundations):
