@@ -100,7 +100,7 @@ audit are drained and archived — see `docs/README.md`.
 - **D-49** — Electric resistance heating is not a furnace, so the furnace staging sentence does not reach it _(runtime)_
 - **D-50** — Terminal and secondary capacity split accounted through dedicated-outdoor-air zone sizing _(runtime)_
 - **D-51** — Reference daylighting photocontrols are built by default _(runtime)_
-- **D-52** — The reference heat pump's auxiliary-heating energy type is elected from the proposed building's annual run _(runtime)_
+- **D-52** — The reference heat pump's auxiliary-heating energy type is elected from the proposed annual run; Ideal Loads do not establish equipment or fuel _(runtime)_
 - **D-53** — Service water heater part-load curve carries the code fuel-ratio curve transformed into the EnergyPlus part-load-factor domain _(runtime)_
 - **D-54** — The proposed's demand-control ventilation strategy is carried across the reference teardown, but its peak-rate outdoor-air method is not _(runtime)_
 - **D-55** — Reference humidification is rebuilt on the proposed's energy source with a control taken from the proposed, or it is not built at all _(runtime)_
@@ -2516,7 +2516,7 @@ same reading.
 
 <a id="d-52"></a>
 
-## D-52 — 8.4.4.13.(2)(b)/(g)/(h): HP cooling sized without oversizing (measured), and the auxiliary-heating fuel is ELECTED from the proposed annual run
+## D-52 — 8.4.4.13.(2)(b)/(g)/(h): HP cooling sized without oversizing (measured), auxiliary fuel elected from the proposed annual run; Ideal Loads do not establish equipment or fuel
 
 **What.** The last item of the reference-generation backlog (Phase 5), ruled by
 phylroy 2026-07-29 ("implement the real election"), implemented 2026-08-02.
@@ -2569,6 +2569,21 @@ established — which the source taxonomy (:air / :water_loop / :external)
 never produces — so an evidence-less HP detection keeps the proxy rather
 than guessing; the (g) election entry records (h)'s inapplicability.
 
+**Ideal Loads (follow-up #324, coordinator ruling 2026-12-09).**
+`ZoneHVAC:IdealLoadsAirSystem` represents conditioning demand, not actual
+heating equipment or an explicit fuel. Any proposed model containing it
+produces no NECB determination (`compliant = null`, CLI exit 6), even when
+another recognized heat pump is present. The audit and report tell the
+submitter to model the actual heating/cooling equipment and fuel. Do not infer
+district or purchased heat from EnergyPlus's `DistrictHeatingWater` meter
+label, and do not suggest a boiler as a stand-in. A district energy connection
+is represented by actual `DistrictHeatingWater` or `DistrictHeatingSteam`
+plant equipment on its plant loop; those real plant objects remain valid input.
+This is a deliberate refusal policy, not a request to classify Ideal Loads or
+assign it an invented fuel. The runtime cites D-52 together with D-115/AHJ-31
+because the limitation applies even where a recognized heater makes the
+classifier-miss branch inapplicable.
+
 **Election stability.** The fuel is elected ONCE, from the first proposed
 annual run. Capacity iteration (D-43) adjusts sizes but never rebuilds the
 reference topology, so the election is not re-litigated — re-electing would
@@ -2586,7 +2601,8 @@ counted again. High-temperature radiant follows its actual `NaturalGas` or
 `Electricity` fuel. Hybrid plants retain their measured delivered-heat split.
 The annual hooks request and read each exact inventory variable, including
 air-loop coil outputs, with the existing weather/RunPeriod-only SQL filters.
-Ideal loads remain deferred: no fuel is invented.
+Ideal Loads are handled by the separate no-determination policy above; no fuel
+is inferred.
 
 `CoilHeatingGas` also retains its actual configured fuel in characterization
 and inventory, read through its guarded cast and plain-string `fuelType()`

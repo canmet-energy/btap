@@ -113,6 +113,7 @@ def validate(run):
         # the proposed model, so a declaration the model contradicts is
         # refused before any simulation rather than after sizing.
         _validate_ancillary_spaces(proposed, ruleset, audit, opts["building"])
+        _record_ideal_loads_limitation(run)
     audit.decision("compliance", "performance-path run started",
                    inputs={"code": ruleset.id, "edition": ruleset.edition,
                            "simulate": opts["simulate"],
@@ -278,6 +279,22 @@ def _record_inferred_equipment_class(run, assignments):
         "blocks": sorted({zone for a in inferred for zone in a.zones}),
         "action": "copy_proposed",
     })
+
+
+def _ideal_loads_names(model):
+    """Names of proposed Ideal Loads objects, which provide no equipment fuel."""
+    return sorted(system.nameString()
+                  for system in model.getZoneHVACIdealLoadsAirSystems())
+
+
+def _record_ideal_loads_limitation(run, names=None):
+    names = _ideal_loads_names(run.proposed) if names is None else names
+    if names:
+        record_target_not_established(run, {
+            "reason": "ideal_loads_not_supported",
+            "systems": names,
+            "component_type": "OS_ZoneHVAC_IdealLoadsAirSystem",
+        })
 
 
 def _record_reference_limitations(run, limitations):
@@ -1236,6 +1253,7 @@ def _eui_compliance(model, *, ruleset, weather, hdd, run_dir, simulate,
             pipeline._validate_input_model(proposed, audit,
                                            building=None,
                                            require_storeys=False)
+        ideal_loads = _ideal_loads_names(proposed)
         audit.decision("compliance",
                        "ARCHETYPE-EUI compliance path (NECB 2025 8.4.4) — no "
                        "reference building",
@@ -1383,13 +1401,18 @@ def _eui_compliance(model, *, ruleset, weather, hdd, run_dir, simulate,
 
         # shared epilogue (coverage + outputs + optional HTML) — no reference
         # model on this path.
-        return pipeline._finalize(pipeline._Run(
+        eui_run = pipeline._Run(
             opts={"code": ruleset.id, "run_dir": str(run_dir),
                   "report_html": report_html,
                   "report_options": report_options},
             ruleset=ruleset,
             proposed=proposed, reference=None, report=report, audit=audit,
-            compliant=compliant))
+            compliant=compliant, state={})
+        _record_ideal_loads_limitation(eui_run, ideal_loads)
+        causes = eui_run.state.get("target_not_established")
+        if causes:
+            _refuse_determination(eui_run, causes, ruleset.id)
+        return pipeline._finalize(eui_run)
     except Exception as e:
         # `ruleset.path()` is this very module — reached the way the pipeline
         # reaches it, through the registry, rather than by naming ourselves.
@@ -3499,6 +3522,31 @@ _NO_DETERMINATION_CAUSES = {
         "necb2020": {"article": "8.4.4.1.(5)", "ruling": "D-115"},
         "necb2025": {"article": "8.4.5.1.(5)", "ruling": "D-115"},
     },
+    "ideal_loads_not_supported": {
+        "reason": "Ideal Loads cannot establish actual heating equipment or fuel",
+        "ahj": "AHJ-31",
+        "what_would_fix_it": (
+            "model the actual heating and/or cooling equipment and fuel "
+            "instead of ZoneHVAC:IdealLoadsAirSystem. For district energy, "
+            "model actual DistrictHeatingWater or DistrictHeatingSteam "
+            "equipment on its plant loop; an EnergyPlus "
+            "DistrictHeatingWater meter label is not evidence of that "
+            "equipment, and a boiler is not a stand-in for a district "
+            "connection"),
+        "warning": (
+            "NO DETERMINATION — the proposed model contains "
+            "ZoneHVAC:IdealLoadsAirSystem, which represents conditioning "
+            "demand without actual heating equipment or an explicit fuel. "
+            "BTAP cannot establish the NECB equipment/fuel choice from Ideal "
+            "Loads; model the real equipment instead. For district energy, "
+            "model actual DistrictHeatingWater or DistrictHeatingSteam "
+            "equipment on its plant loop: an EnergyPlus DistrictHeatingWater "
+            "meter label does not establish a district connection"),
+        "necb2020": {
+            "article": "8.4.4.1.(5)", "ruling": "D-52 D-115"},
+        "necb2025": {
+            "article": "8.4.5.1.(5)", "ruling": "D-52 D-115"},
+    },
     "absorption_chiller_reference_not_supported": {
         "reason": "absorption-chiller reference target not established",
         "ahj": "AHJ-24",
@@ -3570,6 +3618,23 @@ def _refuse_determination(run, causes, code):
     # during the diagnostic run even though no determination resulted.
     run.report.pop("compliance_determination_reason", None)
 
+    causes = dict(causes)
+    if "ideal_loads_not_supported" in causes:
+        # Ideal Loads is a deliberate no-determination policy, not a request
+        # to recognize or invent a fuel for this equipment. Keep AHJ-31's
+        # independent classifier-miss cause only for other unclassified
+        # conditioning types on the same model.
+        unclassified = causes.get("presence_not_established", {}).get(
+            "unclassified_conditioning", [])
+        remaining = [name for name in unclassified
+                     if name != "OS_ZoneHVAC_IdealLoadsAirSystem"]
+        if remaining:
+            causes["presence_not_established"] = {
+                **causes["presence_not_established"],
+                "unclassified_conditioning": remaining,
+            }
+        else:
+            causes.pop("presence_not_established", None)
     ordered = [causes[reason] for reason in sorted(causes)]
     blocks = []
     for cause in ordered:
@@ -3656,6 +3721,15 @@ def _refuse_determination(run, causes, code):
                 run.audit.warn("compliance", text + _DIAGNOSTIC_TAIL,
                                inputs=cause, article="8.4.4.1.(5)",
                                ruling="D-115", ahj="AHJ-31")
+        elif cause["reason"] == "ideal_loads_not_supported":
+            if code == "necb2025":
+                run.audit.warn("compliance", text + _DIAGNOSTIC_TAIL,
+                               inputs=cause, article="8.4.5.1.(5)",
+                               ruling="D-52 D-115", ahj="AHJ-31")
+            else:
+                run.audit.warn("compliance", text + _DIAGNOSTIC_TAIL,
+                               inputs=cause, article="8.4.4.1.(5)",
+                               ruling="D-52 D-115", ahj="AHJ-31")
         elif cause["reason"] == "absorption_chiller_reference_not_supported":
             if code == "necb2025":
                 run.audit.warn("compliance", text + _DIAGNOSTIC_TAIL,
