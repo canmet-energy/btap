@@ -225,5 +225,138 @@ class TestAirLoopControls(unittest.TestCase):
         self.assertEqual("unverified", result.sizing_status)
 
 
+@needs_sdk
+class TestPlantAndZoneEquipmentAvailability(unittest.TestCase):
+
+    def setUp(self):
+        self.model = load_fixture()
+        self.zones = _zones(self.model)
+
+    def schedule(self):
+        import openstudio
+
+        schedule = openstudio.model.ScheduleRuleset(self.model)
+        day = schedule.defaultDaySchedule()
+        for hour, value in ((8, 0), (18, 1), (24, 0)):
+            day.addValue(openstudio.Time(0, hour, 0, 0), value)
+        return schedule
+
+    def test_schedule_controls_apply_to_hydronic_zone_units_and_their_plant(self):
+        from btap._compat import opt
+
+        modeling.build_system(self.model, "bb-elecbb", self.zones)
+        schedule = self.schedule()
+        with self.assertWarnsRegex(
+                UserWarning, "non-default plant-loop or zone-equipment availability controls"):
+            result = modeling.replace_system(
+                self.model, "bb-hwbb-gasboiler", self.zones,
+                hw_plant="hw-gas-boiler",
+                plant_loop_availability_schedule=schedule,
+                zone_equipment_availability_schedule=schedule)
+
+        self.assertEqual("unverified", result.sizing_status)
+        baseboards = [
+            opt(equipment.to_ZoneHVACBaseboardConvectiveWater())
+            for zone in self.zones for equipment in zone.equipment()
+        ]
+        baseboards = [baseboard for baseboard in baseboards if baseboard is not None]
+        self.assertEqual(len(self.zones), len(baseboards))
+        for baseboard in baseboards:
+            self.assertEqual(schedule.handle(), baseboard.availabilitySchedule().handle())
+
+        self.assertTrue(result.plant_loops)
+        for loop in result.plant_loops:
+            managers = [
+                opt(manager.to_AvailabilityManagerScheduled())
+                for manager in loop.availabilityManagers()
+            ]
+            managers = [manager for manager in managers if manager is not None]
+            self.assertEqual(1, len(managers), loop.nameString())
+            self.assertEqual(schedule.handle(), managers[0].schedule().handle())
+
+    def test_chilled_water_control_includes_its_condenser_loop(self):
+        from btap._compat import opt
+
+        schedule = self.schedule()
+        result = modeling.build_system(
+            self.model, "vav-hw-hwbb-gasboiler-scrollchiller", self.zones,
+            plant_loop_availability_schedule=schedule)
+
+        loop_names = {loop.nameString() for loop in result.plant_loops}
+        self.assertTrue(
+            {"Hot Water Loop", "Chilled Water Loop", "Condenser Water Loop"}
+            <= loop_names,
+            loop_names)
+        for loop in result.plant_loops:
+            managers = [
+                opt(manager.to_AvailabilityManagerScheduled())
+                for manager in loop.availabilityManagers()
+            ]
+            managers = [manager for manager in managers if manager is not None]
+            self.assertEqual(1, len(managers), loop.nameString())
+            self.assertEqual(schedule.handle(), managers[0].schedule().handle())
+
+    def test_omitted_plant_and_zone_schedules_keep_builder_defaults(self):
+        from btap._compat import opt
+
+        result = modeling.build_system(
+            self.model, "bb-hwbb-gasboiler", self.zones)
+        default_schedule = self.model.alwaysOnDiscreteSchedule()
+        self.assertTrue(result.plant_loops)
+        for loop in result.plant_loops:
+            self.assertEqual((), loop.availabilityManagers())
+        baseboards = [
+            opt(equipment.to_ZoneHVACBaseboardConvectiveWater())
+            for zone in self.zones for equipment in zone.equipment()
+        ]
+        baseboards = [baseboard for baseboard in baseboards if baseboard is not None]
+        self.assertEqual(len(self.zones), len(baseboards))
+        for baseboard in baseboards:
+            self.assertEqual(default_schedule.handle(),
+                             baseboard.availabilitySchedule().handle())
+
+    def test_replacement_without_overrides_keeps_zone_equipment_default(self):
+        from btap._compat import opt
+
+        schedule = self.schedule()
+        modeling.build_system(
+            self.model, "bb-hwbb-gasboiler", self.zones,
+            plant_loop_availability_schedule=schedule,
+            zone_equipment_availability_schedule=schedule)
+        result = modeling.replace_system(self.model, "bb-elecbb", self.zones)
+
+        baseboards = [
+            opt(equipment.to_ZoneHVACBaseboardConvectiveElectric())
+            for zone in self.zones for equipment in zone.equipment()
+        ]
+        baseboards = [baseboard for baseboard in baseboards if baseboard is not None]
+        self.assertEqual(len(self.zones), len(baseboards))
+        default_schedule = self.model.alwaysOnDiscreteSchedule()
+        for baseboard in baseboards:
+            self.assertEqual(default_schedule.handle(),
+                             baseboard.availabilitySchedule().handle())
+        self.assertFalse(result.plant_loops)
+
+    def test_invalid_component_schedules_are_refused_before_teardown(self):
+        import openstudio
+
+        other_model = openstudio.model.Model()
+        invalid_schedule = openstudio.model.ScheduleRuleset(other_model)
+        modeling.build_system(self.model, DEFAULT_SHARED, self.zones)
+        old_handles = {loop.handle() for loop in self.model.getAirLoopHVACs()}
+        for kwargs, message in (
+            ({"plant_loop_availability_schedule": invalid_schedule},
+             "plant_loop_availability_schedule"),
+            ({"zone_equipment_availability_schedule": "not a schedule"},
+             "zone_equipment_availability_schedule"),
+        ):
+            with self.subTest(message=message):
+                with self.assertRaisesRegex(ValueError, message):
+                    modeling.replace_system(
+                        self.model, "bb-hwbb-gasboiler", self.zones, **kwargs)
+                self.assertEqual(old_handles,
+                                 {loop.handle() for loop in self.model.getAirLoopHVACs()})
+
+
 if __name__ == "__main__":
     unittest.main()

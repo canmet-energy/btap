@@ -529,6 +529,14 @@ def build_system(model, system_name, zones, *, performance_profile=None,
     both to keep the builder defaults (always available, no night cycling).
     ``remove_existing=True`` does not copy controls from replaced loops.
 
+    **Plant and zone-equipment availability.** Use
+    ``plant_loop_availability_schedule=`` for the plant loops used or created
+    by the result (including connected condenser and ground-source loops).
+    Plant loops use an ``AvailabilityManagerScheduled``; they do not use
+    air-loop night cycling. Use ``zone_equipment_availability_schedule=``
+    for newly-created zone HVAC components whose SDK type supports an
+    availability schedule. Neither option is inferred from old equipment.
+
     **Choosing a plant.** ``hw_plant=`` / ``chw_plant=`` replace the row's
     hot-water / chilled-water plant with one from :func:`plants`, e.g.
     ``build_system(model, "vav-hw-hwbb-gasboiler-scrollchiller", zones,
