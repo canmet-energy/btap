@@ -224,12 +224,43 @@ For a dedicated ventilation loop that should not night-cycle, use
 `night_cycle="StayOff"` with its ventilation schedule instead. OpenStudio's
 `"CycleOnAnyZoneFansOnly"` is also accepted. Omitting the options leaves the
 existing builder defaults: always available, with no night cycling. The
-options set air-loop controls, not independent plant or zone-equipment
-schedules or component-specific schedules on the loop. A single call uses
+options set air-loop controls only. A single call uses
 the same settings on all its new air loops;
 use separate calls for groups that need different settings. With
 `remove_existing=True` (or `replace_system`), any old loop retained for
 other zones keeps its controls; no old-to-new loop mapping is inferred.
+
+### Scheduling plant loops and zone equipment
+
+Plant loops and zone equipment use different controls from air loops:
+
+```python
+modeling.replace_system(
+    model, "vav-hw-hwbb-gasboiler-scrollchiller", zones,
+    plant_loop_availability_schedule=plant_hours,
+    zone_equipment_availability_schedule=occupied_hours,
+)
+```
+
+`plant_loop_availability_schedule` attaches an OpenStudio
+`AvailabilityManagerScheduled` to the hot-water, chilled-water, condenser-
+water and ground-source loops used or created for the result. It does not use
+air-loop night cycling. A reused shared plant is still one loop: changing its
+schedule also affects every other demand on that loop.
+
+`zone_equipment_availability_schedule` is applied to newly-created zone HVAC
+components whose OpenStudio type exposes an availability schedule. This
+includes the generated baseboards, fan coils, packaged terminal units,
+unit heaters, unit ventilators, water-to-air heat pumps, zone ERVs, radiant
+equipment, and other schedule-capable zone units. Components with no
+availability-schedule field (such as VRF terminal units) are not modified.
+It does not alter an existing zone unit when a build is stacked without
+`remove_existing`.
+
+All three schedule arguments must be OpenStudio schedules owned by the target
+model; invalid values are refused before teardown. Omitting them preserves
+the current defaults. Replacement builds do not infer or copy schedules from
+the removed topology.
 
 ### Choosing a plant
 

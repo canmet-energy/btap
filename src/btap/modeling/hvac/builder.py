@@ -58,12 +58,139 @@ class Result:
     sizing_status: object = None
     #: Why a build whose configuration is a row or a verified pair is still
     #: 'unverified': it differs from the build the sweeps sized (e.g. in
-    #: performance profile, plants or air-loop controls). None otherwise.
+    #: performance profile, plants or availability controls). None otherwise.
     sizing_reason: object = None
     #: Names of the ground loops this call built (D-117). Each carries the
     #: PROVISIONAL borefield until `btap.modeling.size_borefield` runs, which
     #: the facade discloses. Empty when the build made none.
     ground_loops: list = field(default_factory=list)
+    #: Main plant loops built or reused by this result. The availability
+    #: control pass expands this list to connected and newly-created loops.
+    plant_loops: list = field(default_factory=list)
+
+
+_ZONE_EQUIPMENT_AVAILABILITY_TYPES = (
+    'AirLoopHVACUnitarySystem',
+    'FanZoneExhaust',
+    'WaterHeaterHeatPump',
+    'WaterHeaterHeatPumpWrappedCondenser',
+    'ZoneHVACBaseboardConvectiveElectric',
+    'ZoneHVACBaseboardConvectiveWater',
+    'ZoneHVACBaseboardRadiantConvectiveElectric',
+    'ZoneHVACBaseboardRadiantConvectiveWater',
+    'ZoneHVACCoolingPanelRadiantConvectiveWater',
+    'ZoneHVACDehumidifierDX',
+    'ZoneHVACEnergyRecoveryVentilator',
+    'ZoneHVACEvaporativeCoolerUnit',
+    'ZoneHVACFourPipeFanCoil',
+    'ZoneHVACHighTemperatureRadiant',
+    'ZoneHVACIdealLoadsAirSystem',
+    'ZoneHVACLowTempRadiantConstFlow',
+    'ZoneHVACLowTempRadiantVarFlow',
+    'ZoneHVACLowTemperatureRadiantElectric',
+    'ZoneHVACPackagedTerminalAirConditioner',
+    'ZoneHVACPackagedTerminalHeatPump',
+    'ZoneHVACUnitHeater',
+    'ZoneHVACUnitVentilator',
+    'ZoneHVACWaterToAirHeatPump',
+)
+_ZONE_EQUIPMENT_OPTIONAL_AVAILABILITY_TYPES = frozenset({
+    'AirLoopHVACUnitarySystem',
+    'FanZoneExhaust',
+    'WaterHeaterHeatPump',
+    'WaterHeaterHeatPumpWrappedCondenser',
+    'ZoneHVACHighTemperatureRadiant',
+    'ZoneHVACIdealLoadsAirSystem',
+})
+
+
+def _validate_availability_schedule(model, schedule, name):
+    if schedule is None:
+        return
+    import openstudio
+
+    if (not isinstance(schedule, openstudio.model.Schedule)
+            or schedule.model() != model):
+        raise ValueError(f'{name} must be an OpenStudio Schedule in the target model')
+
+
+def _zone_equipment_with_availability(zone):
+    """Return generated zone equipment whose SDK type has a schedule control."""
+    from btap._compat import opt
+
+    for equipment in zone.equipment():
+        for type_name in _ZONE_EQUIPMENT_AVAILABILITY_TYPES:
+            typed = opt(getattr(equipment, f'to_{type_name}')())
+            if typed is not None:
+                yield typed, type_name in _ZONE_EQUIPMENT_OPTIONAL_AVAILABILITY_TYPES
+                break
+
+
+def _plant_loop_closure(loops):
+    """Include plant loops connected through water-to-water components."""
+    from btap._compat import opt
+
+    seen = set()
+    pending = list(loops)
+    while pending:
+        loop = pending.pop()
+        handle = str(loop.handle())
+        if handle in seen:
+            continue
+        seen.add(handle)
+        yield loop
+        for component in (*loop.supplyComponents(), *loop.demandComponents()):
+            water_to_water = opt(component.to_WaterToWaterComponent())
+            if water_to_water is None:
+                continue
+            secondary = opt(water_to_water.secondaryPlantLoop())
+            if secondary is not None and str(secondary.handle()) not in seen:
+                pending.append(secondary)
+
+
+def _set_plant_loop_availability(loop, schedule):
+    """Use a PlantLoop AvailabilityManagerScheduled, its schedule control."""
+    import openstudio
+
+    from btap._compat import opt
+
+    managers = loop.availabilityManagers()
+    scheduled = [opt(manager.to_AvailabilityManagerScheduled())
+                 for manager in managers]
+    scheduled = [manager for manager in scheduled if manager is not None]
+    changed = False
+    for manager in scheduled:
+        if manager.schedule().handle() == schedule.handle():
+            continue
+        if not manager.setSchedule(schedule):
+            raise ValueError(
+                f"cannot set plant-loop availability on '{loop.nameString()}'")
+        changed = True
+    if not scheduled:
+        # A PlantLoop has no direct availabilitySchedule setter. Its normal
+        # no-manager behavior is always available, so retain that default.
+        if schedule.handle() == loop.model().alwaysOnDiscreteSchedule().handle():
+            return False
+        manager = openstudio.model.AvailabilityManagerScheduled(loop.model())
+        if not manager.setSchedule(schedule) or not loop.addAvailabilityManager(manager):
+            raise ValueError(
+                f"cannot set plant-loop availability on '{loop.nameString()}'")
+        changed = True
+    return changed
+
+
+def _set_zone_equipment_availability(equipment, schedule, optional_schedule):
+    from btap._compat import opt
+
+    current = equipment.availabilitySchedule()
+    if optional_schedule:
+        current = opt(current)
+    if current is not None and current.handle() == schedule.handle():
+        return False
+    if not equipment.setAvailabilitySchedule(schedule):
+        raise ValueError(
+            f"cannot set zone-equipment availability on '{equipment.nameString()}'")
+    return True
 
 
 def _water_coil_handles(chw_loop):
@@ -593,7 +720,9 @@ def plant_combinations(model, system_name, zones, options):
 def build_system(model, system_name, zones, control_zone=None, remove_existing=False,
                  namer='default', config=None, exclude_plants=None,
                  performance_profile=None, hw_plant=None, chw_plant=None, *,
-                 availability_schedule=None, night_cycle=None):
+                 availability_schedule=None, night_cycle=None,
+                 plant_loop_availability_schedule=None,
+                 zone_equipment_availability_schedule=None):
     """Build a complete HVAC system on a set of thermal zones by descriptive
     name.
 
@@ -643,41 +772,87 @@ def build_system(model, system_name, zones, control_zone=None, remove_existing=F
     :param night_cycle: ``"CycleOnAny"``, ``"CycleOnAnyZoneFansOnly"``, or
         ``"StayOff"``, applied to every new air loop in the result. ``None``
         keeps the builder default (no night cycling).
+    :param plant_loop_availability_schedule: an OpenStudio Schedule in
+        ``model`` to control every plant loop used or created by the result,
+        including connected condenser and ground-source loops. Plant loops use
+        an AvailabilityManagerScheduled, not air-loop night cycling.
+    :param zone_equipment_availability_schedule: an OpenStudio Schedule in
+        ``model`` to assign to each newly-created zone HVAC component whose
+        SDK type supports an availability schedule.
     :return: Result(system_name, family, air_loops, control_zone)
     """
-    if availability_schedule is not None:
-        import openstudio
-
-        if (not isinstance(availability_schedule, openstudio.model.Schedule)
-                or availability_schedule.model() != model):
-            raise ValueError('availability_schedule must be an OpenStudio Schedule in the target model')
+    _validate_availability_schedule(model, availability_schedule, 'availability_schedule')
+    _validate_availability_schedule(
+        model, plant_loop_availability_schedule, 'plant_loop_availability_schedule')
+    _validate_availability_schedule(
+        model, zone_equipment_availability_schedule,
+        'zone_equipment_availability_schedule')
     if night_cycle is not None and night_cycle not in ('StayOff', 'CycleOnAny', 'CycleOnAnyZoneFansOnly'):
         raise ValueError('night_cycle must be StayOff, CycleOnAny, or CycleOnAnyZoneFansOnly')
 
+    old_equipment_handles = {
+        str(equipment.handle())
+        for zone in zones for equipment in zone.equipment()
+    } if zone_equipment_availability_schedule is not None else set()
+    old_plant_loop_handles = {
+        str(loop.handle()) for loop in model.getPlantLoops()
+    } if plant_loop_availability_schedule is not None else set()
     result = _build_system(model, system_name, zones, control_zone=control_zone,
                            remove_existing=remove_existing, namer=namer, config=config,
                            exclude_plants=exclude_plants,
                            performance_profile=performance_profile,
                            hw_plant=hw_plant, chw_plant=chw_plant)
-    if availability_schedule is None and night_cycle is None:
+    if (availability_schedule is None and night_cycle is None
+            and plant_loop_availability_schedule is None
+            and zone_equipment_availability_schedule is None):
         return result
 
-    changed = False
+    air_loop_changed = False
     for loop in result.air_loops:
         if (availability_schedule is not None
                 and loop.availabilitySchedule().handle() != availability_schedule.handle()):
             if not loop.setAvailabilitySchedule(availability_schedule):
                 raise ValueError(f"cannot set availability_schedule on air loop '{loop.nameString()}'")
-            changed = True
+            air_loop_changed = True
         # The SDK creates a manager even for StayOff. Don't add one to a
         # loop that already has night cycling off.
         if night_cycle is not None and loop.nightCycleControlType() != night_cycle:
             if not loop.setNightCycleControlType(night_cycle):
                 raise ValueError(f"cannot set night_cycle on air loop '{loop.nameString()}'")
-            changed = True
-    if changed and result.sizing_status in ('row', 'verified'):
+            air_loop_changed = True
+
+    plant_loop_changed = False
+    if plant_loop_availability_schedule is not None:
+        plant_loops = list(result.plant_loops)
+        plant_loops.extend(
+            loop for loop in model.getPlantLoops()
+            if str(loop.handle()) not in old_plant_loop_handles)
+        result.plant_loops = list(_plant_loop_closure(plant_loops))
+        for loop in result.plant_loops:
+            plant_loop_changed |= _set_plant_loop_availability(
+                loop, plant_loop_availability_schedule)
+
+    zone_equipment_changed = False
+    if zone_equipment_availability_schedule is not None:
+        for zone in zones:
+            for equipment, optional_schedule in _zone_equipment_with_availability(zone):
+                if str(equipment.handle()) in old_equipment_handles:
+                    continue
+                zone_equipment_changed |= _set_zone_equipment_availability(
+                    equipment, zone_equipment_availability_schedule,
+                    optional_schedule)
+
+    if ((air_loop_changed or plant_loop_changed or zone_equipment_changed)
+            and result.sizing_status in ('row', 'verified')):
         result.sizing_status = 'unverified'
-        result.sizing_reason = 'it was built with non-default air-loop controls'
+        if air_loop_changed and (plant_loop_changed or zone_equipment_changed):
+            result.sizing_reason = (
+                'it was built with non-default air-loop and component availability controls')
+        elif air_loop_changed:
+            result.sizing_reason = 'it was built with non-default air-loop controls'
+        else:
+            result.sizing_reason = (
+                'it was built with non-default plant-loop or zone-equipment availability controls')
     return result
 
 
@@ -752,19 +927,22 @@ def _build_system(model, system_name, zones, control_zone=None, remove_existing=
     # (e.g. 'DOAS with fan coil chiller with boiler' = DOAS part + no-MAU fan-coil part).
     if resolved['family'] == 'composite':
         air_loops = []
+        plant_loops = []
         for part in resolved['parts']:
             # The exclusion travels into the parts. A composite is where the
             # plants actually get built for several families at once, so
             # dropping it here left the documented contract unmet for exactly
             # the systems that need it most (Sol, `145`).
-            air_loops.extend(
-                _build_system(model, part['id'], zones,
-                              control_zone=control_zone, namer=namer,
-                              config=part.get('config'),
-                              exclude_plants=exclude_plants,
-                              performance_profile=performance_profile,
-                              _adoption=_adoption or {'before': set(), 'adopted': []},
-                              **part.get(_PART_PLANTS, {})).air_loops)
+            part_result = _build_system(
+                model, part['id'], zones,
+                control_zone=control_zone, namer=namer,
+                config=part.get('config'),
+                exclude_plants=exclude_plants,
+                performance_profile=performance_profile,
+                _adoption=_adoption or {'before': set(), 'adopted': []},
+                **part.get(_PART_PLANTS, {}))
+            air_loops.extend(part_result.air_loops)
+            plant_loops.extend(part_result.plant_loops)
         if resolved.get('needs_zone_erv'):
             _add_zone_ervs(model, system_name, zones, air_loops, resolved)
         if elect:
@@ -774,7 +952,8 @@ def _build_system(model, system_name, zones, control_zone=None, remove_existing=
             verdict['ground_loops'] = _connect_ground_source(model)
             _record_build(air_loops, system_name, resolved, zones, config, selection)
         return Result(system_name=system_name, family='composite',
-                      air_loops=air_loops, control_zone=control_zone, **verdict)
+                      air_loops=air_loops, control_zone=control_zone,
+                      plant_loops=plant_loops, **verdict)
 
     system_class = _system_class(resolved['family'])
     if system_class is None:
@@ -862,6 +1041,7 @@ def _build_system(model, system_name, zones, control_zone=None, remove_existing=
     return Result(system_name=system_name, family=resolved['family'],
                   air_loops=air_loops, control_zone=control_zone,
                   grouping_evidence=getattr(system, 'grouping_evidence', None),
+                  plant_loops=[loop for loop in (hw_loop, chw_loop) if loop is not None],
                   **verdict)
 
 
