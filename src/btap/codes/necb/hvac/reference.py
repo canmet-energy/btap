@@ -2140,6 +2140,7 @@ def _reference_hvac(model, ruleset, building=None, audit=None, proposed_annual=N
                 article=f'Table {subsection}.7.-B Note (2)',
                 ruling='D-101')
     assignments = [m[1] for m in merged]
+    selection_result.assignments = assignments
 
     purchased_cooling_chillers = []
     # DESTRUCTION IS PHASED AHEAD OF CONSTRUCTION, for the whole affected
