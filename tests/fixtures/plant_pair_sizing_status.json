@@ -18,7 +18,7 @@
   "fixture_sha256": "532d43e6fedb08425f4bb0450c7f2bb1219d53f1db74d4ba09f8db6d39c38aed",
   "epw_sha256": "b062d77fec9ae2cba62909507bab80c83572a2cb2aa9d92e0000d0cb6b2ac4bc",
   "ddy_sha256": "39a3a0bbcf759b36d2545d1348afa47f9bbbd74dce02f478cc68052634c75238",
-  "runtime_basis_sha256": "e95041ec2f61a612bd6ed42afe46b0df5b086b049ae6c116ea3433cb8045de9b",
+  "runtime_basis_sha256": "d26d388505144a5b0a40a6a0d4604f82e656d7ac930a002055f97f2374d7dfd0",
   "withheld_skipped": 0,
   "withheld_reason": "withheld outcomes await adjudication (#267); they are not sized until they are supported",
   "source_revision": "d6499d952bf8721f2cb143fdf75ea51f4c03da01",
@@ -27,7 +27,8 @@
   "runtime_basis_restamp": [
    "2026-12-07 (#297: freeze cached catalog and plant data without changing built models): restamped 48b8c3582239… -> 4d4ddf91a352…. No re-sweep: scripts/restamp_runtime_basis.py built all 2622 sized pairs and all 127 catalogue rows on fdf8ae09 with uncommitted changes, forward-translated each and compared it (normalization 1) with plant_pair_build_digests.json, recorded for this verdict: 2749 of 2749 identical.",
    "2026-12-08 (#353: opt-in central recovery for ECM DOAS; shipped default builds are unchanged): restamped 4d4ddf91a352… -> 76ba9d92889b…. No re-sweep: scripts/restamp_runtime_basis.py built all 2622 sized pairs and all 127 catalogue rows on 10387825, forward-translated each and compared it (normalization 1) with plant_pair_build_digests.json, recorded for this verdict: 2749 of 2749 identical.",
-   "2026-12-08 (#352: opt-in air-loop controls on main with #353; recorded default builds are unchanged): restamped 76ba9d92889b… -> e95041ec2f61…. No re-sweep: scripts/restamp_runtime_basis.py built all 2622 sized pairs and all 127 catalogue rows on 8e7ad0e5, forward-translated each and compared it (normalization 1) with plant_pair_build_digests.json, recorded for this verdict: 2749 of 2749 identical."
+   "2026-12-08 (#352: opt-in air-loop controls on main with #353; recorded default builds are unchanged): restamped 76ba9d92889b… -> e95041ec2f61…. No re-sweep: scripts/restamp_runtime_basis.py built all 2622 sized pairs and all 127 catalogue rows on 8e7ad0e5, forward-translated each and compared it (normalization 1) with plant_pair_build_digests.json, recorded for this verdict: 2749 of 2749 identical.",
+   "2026-12-09 (#356: availability controls; all sealed builds proven identical): restamped e95041ec2f61… -> d26d38850514…. No re-sweep: scripts/restamp_runtime_basis.py built all 2622 sized pairs and all 127 catalogue rows on 16ebd0d4, forward-translated each and compared it (normalization 1) with plant_pair_build_digests.json, recorded for this verdict: 2749 of 2749 identical."
   ]
  },
  "pairs": [
