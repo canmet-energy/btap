@@ -86,6 +86,48 @@ def _warn_if_lossy(field, label, audit, step='recipe'):
                            or field.get('from', {}).get('u_max')})
 
 
+def _warn_if_unweighted(field, label, audit, target):
+    if not isinstance(field, dict) or audit is None:
+        return
+    weighting = field.get('from', {}).get('weighting', '')
+    if weighting.startswith('UNWEIGHTED'):
+        audit.warn('recipe', f'{label}: {weighting}', target=target)
+
+
+def _apply_dx_cop(field, label, coils, setter, applied, skipped, audit):
+    if field is None:
+        return
+    try:
+        raw = _value(field)
+        value = float(raw)
+        if (isinstance(raw, bool) or not math.isfinite(value)
+                or value <= 0):
+            raise ValueError
+    except (TypeError, ValueError, OverflowError):
+        message = f'{label}: must be numeric, finite and positive'
+        skipped.append(message)
+        if audit is not None:
+            audit.warn('recipe', message, target='equipment.cooling')
+        return
+
+    _warn_if_lossy(field, label, audit)
+    if isinstance(field, dict) and audit is not None:
+        weighting = (field.get('from') or {}).get('weighting', '')
+        if weighting.startswith('UNWEIGHTED'):
+            audit.warn('recipe', weighting, target='equipment.cooling')
+    if not coils:
+        skipped.append(f'{label}: no target coils')
+        return
+    count = 0
+    for coil in sorted_by_name(coils):
+        if getattr(coil, setter)(value):
+            count += 1
+        else:
+            skipped.append(f'{label}: {coil.nameString()} refused it')
+    if count:
+        applied.append(f'{label} {value} on {count} coil(s)')
+
+
 def _apply_space_type_loads(space_type, entry, applied, skipped, audit):
     lighting = entry.get('lighting', {})
     lpd = _value(lighting.get('lighting_power_density_w_m2'))
@@ -514,51 +556,80 @@ def _apply_hvac_controls(model, controls, applied, skipped, audit):
     economizers = controls.get('economizers') or {}
     rows = economizers.get('by_air_loop') or []
     if rows:
-        row = rows[0]
-        control_type = row['economizer_control_type']
-        # #219: the writer records the economizer's LIMITS as well as its
-        # control type, and this call used to pass only the type — so a
-        # 19 C high-limit shutoff came back as the builder's 28 C and the
-        # regenerated building got free cooling across a 9 K band the real one
-        # does not have. The primitive already accepted these; nothing but the
-        # call was missing.
-        #
-        # A limit the source left unset is recorded as null by the writer's
-        # `opt()`, and `set_economizer` skips a None rather than coercing it,
-        # so an absent limit never becomes 0.0.
-        #
-        # `reset_omitted=True` because skipping a None only means "absent
-        # stays absent" when the TARGET had nothing there either. Rebuilding
-        # onto a model that already carries a limit, a skip leaves the
-        # target's value standing as though the source had declared it. A
-        # recipe is a reconstruction, so an omitted limit is a statement about
-        # the source BUILDING, not an instruction to leave the target alone.
-        limits = {
-            name: row.get(field)
-            for name, field in (
-                ('action_type', 'economizer_control_action_type'),
-                ('maximum_limit_drybulb_c',
-                 'economizer_maximum_limit_dry_bulb_temperature'),
-                ('minimum_limit_drybulb_c',
-                 'economizer_minimum_limit_dry_bulb_temperature'),
-                ('maximum_limit_enthalpy_j_per_kg',
-                 'economizer_maximum_limit_enthalpy'),
-                ('maximum_limit_dewpoint_c',
-                 'economizer_maximum_limit_dewpoint_temperature'),
-            )
-            if row.get(field) is not None
-        }
-        count = Ventilation.set_economizer_in_model(
-            model, control_type=control_type, audit=audit,
-            reset_omitted=True, **limits)
-        applied.append(
-            f'economizer {control_type} on {count} loop(s)'
-            + (f' with {len(limits)} limit(s)' if limits else ''))
-        if any(row.get('dcv_enabled') for row in rows):
+        def unresolved(label, reason):
+            message = f'{label}: {reason}; not applied'
+            skipped.append(message)
+            if audit is not None:
+                audit.warn('recipe', message, target='controls.economizers')
+
+        policy = economizers.get('from', {}).get('policy')
+        if isinstance(policy, dict):
+            control_policy = policy.get('economizer_control_type', {})
+            dcv_policy = policy.get('dcv_enabled', {})
+            for label, choice in (
+                    ('economizer control type', control_policy),
+                    ('demand-controlled ventilation', dcv_policy)):
+                weighting = choice.get('weighting', '')
+                if choice.get('value') is None:
+                    unresolved(label, weighting or 'no dominant value')
+                elif weighting.startswith('UNWEIGHTED') and audit is not None:
+                    audit.warn('recipe', f'{label}: {weighting}',
+                               target='controls.economizers')
+            if audit is not None and any(
+                    len({row.get(field) for row in rows}) > 1
+                    and policy.get(field, {}).get('value') is not None
+                    for field in ('economizer_control_type', 'dcv_enabled')):
+                audit.warn(
+                    'recipe', 'mixed outdoor-air controls reduced to a '
+                    'building-wide policy; ventilation and occupied service '
+                    'may change', target='controls.economizers')
+
+            control_type = control_policy.get('value')
+            source_loop = control_policy.get('source_air_loop')
+            row = next((candidate for candidate in rows
+                        if candidate.get('air_loop') == source_loop), None)
+            if control_type is not None and (
+                    row is None or row.get('economizer_control_type') != control_type):
+                unresolved('economizer control type', 'selected source row is absent or inconsistent')
+                row = None
+            dcv_enabled = dcv_policy.get('value')
+            if dcv_enabled is not None and not isinstance(dcv_enabled, bool):
+                unresolved('demand-controlled ventilation', 'dominant value is not boolean')
+        else:
+            row = rows[0]
+            control_type = row['economizer_control_type']
+            dcv_enabled = True if any(row.get('dcv_enabled') for row in rows) else None
+
+        if row is not None and control_type is not None:
+            limits = {
+                name: row.get(field)
+                for name, field in (
+                    ('action_type', 'economizer_control_action_type'),
+                    ('maximum_limit_drybulb_c',
+                     'economizer_maximum_limit_dry_bulb_temperature'),
+                    ('minimum_limit_drybulb_c',
+                     'economizer_minimum_limit_dry_bulb_temperature'),
+                    ('maximum_limit_enthalpy_j_per_kg',
+                     'economizer_maximum_limit_enthalpy'),
+                    ('maximum_limit_dewpoint_c',
+                     'economizer_maximum_limit_dewpoint_temperature'),
+                )
+                if row.get(field) is not None
+            }
+            count = Ventilation.set_economizer_in_model(
+                model, control_type=control_type, audit=audit,
+                reset_omitted=True, **limits)
+            applied.append(
+                f'economizer {control_type} on {count} loop(s)'
+                + (f' with {len(limits)} limit(s)' if limits else ''))
+        if isinstance(dcv_enabled, bool):
             for air_loop in sorted_by_name(model.getAirLoopHVACs()):
                 Ventilation.set_demand_controlled_ventilation(
-                    air_loop, audit=audit)
-            applied.append('demand-controlled ventilation')
+                    air_loop, enabled=dcv_enabled, audit=audit)
+            applied.append(
+                'demand-controlled ventilation '
+                f"{'on' if dcv_enabled else 'off'}" if isinstance(policy, dict)
+                else 'demand-controlled ventilation')
 
     daylighting = controls.get('daylighting') or {}
     if daylighting.get('controls'):
@@ -570,11 +641,22 @@ def _apply_hvac_controls(model, controls, applied, skipped, audit):
 
 def _apply_equipment(model, equipment, applied, skipped, audit):
     fans = equipment.get('fans', {})
+    for record in fans.get('not_mapped', []):
+        message = f"{record['field']} omitted: {record['why']}"
+        skipped.append(message)
+        if audit is not None:
+            audit.warn('recipe', message, target='equipment.fans')
     total = _value(fans.get('fan_total_eff'))
     motor = _value(fans.get('fan_motor_eff'))
     if total is not None or motor is not None:
         _warn_if_lossy(fans.get('fan_total_eff'), 'fan total efficiency',
                        audit)
+        _warn_if_lossy(fans.get('fan_motor_eff'), 'fan motor efficiency',
+                       audit)
+        _warn_if_unweighted(fans.get('fan_total_eff'),
+                            'fan total efficiency', audit, 'equipment.fans')
+        _warn_if_unweighted(fans.get('fan_motor_eff'),
+                            'fan motor efficiency', audit, 'equipment.fans')
         written = Efficiency.set_fan_efficiency_in_model(
             model, total_efficiency=total, motor_efficiency=motor,
             audit=audit)
@@ -628,15 +710,34 @@ def _apply_equipment(model, equipment, applied, skipped, audit):
             applied.append(f'fan pressure rise, {written} fan(s)')
 
     pumps = equipment.get('pumps', {})
+    for record in pumps.get('not_mapped', []):
+        message = f"{record['field']} omitted: {record['why']}"
+        skipped.append(message)
+        if audit is not None:
+            audit.warn('recipe', message, target='equipment.pumps')
     pump_motor = _value(pumps.get('pump_motor_eff'))
     if pump_motor is not None:
+        _warn_if_lossy(pumps.get('pump_motor_eff'), 'pump motor efficiency',
+                       audit)
+        _warn_if_unweighted(pumps.get('pump_motor_eff'),
+                            'pump motor efficiency', audit, 'equipment.pumps')
         written = Efficiency.set_pump_efficiency_in_model(
             model, motor_efficiency=pump_motor, audit=audit)
         applied.append(f'pump motor efficiency on {written} pump(s)')
 
     heaters = equipment.get('water_heaters', {})
+    for record in heaters.get('not_mapped', []):
+        message = f"{record['field']} omitted: {record['why']}"
+        skipped.append(message)
+        if audit is not None:
+            audit.warn('recipe', message, target='equipment.water_heaters')
     efficiency = _value(heaters.get('shw_thermal_eff'))
     ua = _value(heaters.get('shw_off_cycle_ua_w_per_k'))
+    _warn_if_lossy(heaters.get('shw_thermal_eff'),
+                   'water-heater thermal efficiency', audit)
+    _warn_if_unweighted(heaters.get('shw_thermal_eff'),
+                        'water-heater thermal efficiency', audit,
+                        'equipment.water_heaters')
     for heater in sorted_by_name(model.getWaterHeaterMixeds()):
         if efficiency is not None:
             Shw.set_water_heater_efficiency(
@@ -683,26 +784,22 @@ def _apply_equipment(model, equipment, applied, skipped, audit):
     # catalogue default and the generated building cools for free. Measured,
     # 2.50 in the source against 3.00 rebuilt.
     cooling = equipment.get('cooling', {})
-    single = _value(cooling.get('dx_single_speed_cop'))
-    if single is not None:
-        count = 0
-        for coil in sorted_by_name(model.getCoilCoolingDXSingleSpeeds()):
-            if coil.setRatedCOP(float(single)):
-                count += 1
-        if count:
-            applied.append(f'DX single-speed COP {single} on {count} coil(s)')
-    high = _value(cooling.get('dx_two_speed_high_cop'))
-    low = _value(cooling.get('dx_two_speed_low_cop'))
-    if high is not None or low is not None:
-        count = 0
-        for coil in sorted_by_name(model.getCoilCoolingDXTwoSpeeds()):
-            if high is not None:
-                coil.setRatedHighSpeedCOP(float(high))
-            if low is not None:
-                coil.setRatedLowSpeedCOP(float(low))
-            count += 1
-        if count:
-            applied.append(f'DX two-speed COP on {count} coil(s)')
+    for record in cooling.get('not_mapped', []):
+        message = f"{record['field']} omitted: {record['why']}"
+        skipped.append(message)
+        if audit is not None:
+            audit.warn('recipe', message, target='equipment.cooling')
+    _apply_dx_cop(
+        cooling.get('dx_single_speed_cop'), 'DX single-speed COP',
+        model.getCoilCoolingDXSingleSpeeds(), 'setRatedCOP', applied, skipped,
+        audit)
+    two_speed = model.getCoilCoolingDXTwoSpeeds()
+    _apply_dx_cop(
+        cooling.get('dx_two_speed_high_cop'), 'DX two-speed high-speed COP',
+        two_speed, 'setRatedHighSpeedCOP', applied, skipped, audit)
+    _apply_dx_cop(
+        cooling.get('dx_two_speed_low_cop'), 'DX two-speed low-speed COP',
+        two_speed, 'setRatedLowSpeedCOP', applied, skipped, audit)
     chiller_cop = _value(cooling.get('chiller_cop'))
     if chiller_cop is not None:
         count = 0

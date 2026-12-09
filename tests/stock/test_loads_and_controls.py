@@ -247,6 +247,67 @@ class TestControlsSection(unittest.TestCase):
         self.assertTrue(row['dcv_enabled'])
         self.assertTrue(economizers['from']['any_economizer'])
         self.assertTrue(economizers['from']['any_dcv'])
+        self.assertEqual('FixedDryBulb',
+                         economizers['from']['policy']
+                         ['economizer_control_type']['value'])
+        self.assertTrue(economizers['from']['policy']['dcv_enabled']['value'])
+        self.assertTrue(
+            economizers['from']['policy']['dcv_enabled']['weighting']
+            .startswith('UNWEIGHTED'))
+
+    def test_economizer_and_dcv_policies_follow_dominant_design_flow(self):
+        import openstudio
+
+        model = openstudio.model.Model()
+        for name, flow, control_type, dcv in (
+                ('Small Loop', 1.0, 'DifferentialDryBulb', True),
+                ('Large Loop', 3.0, 'NoEconomizer', False)):
+            air_loop = openstudio.model.AirLoopHVAC(model)
+            air_loop.setName(name)
+            self.assertTrue(air_loop.setDesignSupplyAirFlowRate(flow))
+            controller = openstudio.model.ControllerOutdoorAir(model)
+            oa = openstudio.model.AirLoopHVACOutdoorAirSystem(model, controller)
+            oa.addToNode(air_loop.supplyInletNode())
+            Ventilation.set_economizer(controller, control_type=control_type)
+            Ventilation.set_demand_controlled_ventilation(
+                air_loop, enabled=dcv)
+
+        result = controls_section(model)['economizers']
+        policy = result['from']['policy']
+        self.assertEqual(
+            ('NoEconomizer', 'Large Loop'),
+            (policy['economizer_control_type']['value'],
+             policy['economizer_control_type']['source_air_loop']))
+        self.assertEqual(
+            'dominant value weighted by design_supply_air_flow_m3_s',
+            policy['economizer_control_type']['weighting'])
+        self.assertEqual((False, 'dominant value weighted by '
+                                 'design_supply_air_flow_m3_s'),
+                         (policy['dcv_enabled']['value'],
+                          policy['dcv_enabled']['weighting']))
+
+    def test_tied_control_values_are_unresolved(self):
+        import openstudio
+
+        model = openstudio.model.Model()
+        for name, control_type, dcv in (
+                ('Loop A', 'FixedDryBulb', True),
+                ('Loop B', 'NoEconomizer', False)):
+            air_loop = openstudio.model.AirLoopHVAC(model)
+            air_loop.setName(name)
+            self.assertTrue(air_loop.setDesignSupplyAirFlowRate(1.0))
+            controller = openstudio.model.ControllerOutdoorAir(model)
+            oa = openstudio.model.AirLoopHVACOutdoorAirSystem(model, controller)
+            oa.addToNode(air_loop.supplyInletNode())
+            Ventilation.set_economizer(controller, control_type=control_type)
+            Ventilation.set_demand_controlled_ventilation(
+                air_loop, enabled=dcv)
+
+        policy = controls_section(model)['economizers']['from']['policy']
+        self.assertIsNone(policy['economizer_control_type']['value'])
+        self.assertIn('tie', policy['economizer_control_type']['weighting'])
+        self.assertIsNone(policy['dcv_enabled']['value'])
+        self.assertIn('tie', policy['dcv_enabled']['weighting'])
 
     def test_NoEconomizer_is_distinguished_from_not_having_looked(self):
         """'NoEconomizer' is the IDD default, so `any_economizer: False` is a

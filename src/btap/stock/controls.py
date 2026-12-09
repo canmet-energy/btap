@@ -15,6 +15,8 @@ rather than by staying silent about it. An omitted key and a key that says
 
 from __future__ import annotations
 
+import math
+
 from btap._compat import opt, sorted_by_name
 
 # 24:00 reads back as hours() == 0 because it rolls into the next day;
@@ -163,6 +165,49 @@ def _thermostats(model):
     return out
 
 
+def _dominant_control_value(rows, field):
+    errors = [f"{row['air_loop']}: {row['design_flow_error']}"
+              for row in rows if row.get('design_flow_error')]
+    weights = [row['design_supply_air_flow_m3_s'] for row in rows]
+    if errors:
+        return {'value': None,
+                'weighting': 'UNRESOLVED — ' + '; '.join(errors),
+                'source_air_loop': None}
+
+    values = [row[field] for row in rows]
+    if any(weight is None for weight in weights):
+        totals = {value: values.count(value) for value in set(values)}
+        weighting = (
+            f'UNWEIGHTED — {sum(weight is None for weight in weights)} of '
+            f'{len(rows)} air loops carry no design_supply_air_flow_m3_s; '
+            'majority count used.')
+    else:
+        scale = max(weights)
+        totals = {value: math.fsum(weight / scale
+                                   for label, weight in zip(values, weights)
+                                   if label == value)
+                  for value in set(values)}
+        weighting = 'dominant value weighted by design_supply_air_flow_m3_s'
+
+    largest = max(totals.values())
+    winners = [value for value, total in totals.items()
+               if math.isclose(total, largest, rel_tol=1e-12, abs_tol=1e-12)]
+    if len(winners) != 1:
+        return {'value': None,
+                'weighting': f'{weighting} — tie; no dominant value',
+                'source_air_loop': None}
+
+    value = winners[0]
+    matching = [row for row in rows if row[field] == value]
+    source = min(
+        matching,
+        key=lambda row: (
+            -(row['design_supply_air_flow_m3_s'] or 0.0),
+            row['air_loop']))
+    return {'value': value, 'weighting': weighting,
+            'source_air_loop': source['air_loop']}
+
+
 def _economizers(model):
     """Economizer control per air loop, with absence recorded as a value."""
     from btap.modeling.hvac.ventilation import economizer_controller
@@ -172,8 +217,22 @@ def _economizers(model):
         controller = economizer_controller(air_loop)
         if controller is None:
             continue
+        try:
+            flow = opt(air_loop.designSupplyAirFlowRate())
+            design_flow = None if flow is None else float(flow)
+            flow_error = None
+            if design_flow is not None and (
+                    not math.isfinite(design_flow) or design_flow <= 0):
+                design_flow = None
+                flow_error = 'design supply airflow must be finite and positive'
+        except (AttributeError, RuntimeError, TypeError, ValueError,
+                OverflowError):
+            design_flow = None
+            flow_error = 'design supply airflow is unreadable'
         rows.append({
             'air_loop': air_loop.nameString(),
+            'design_supply_air_flow_m3_s': design_flow,
+            'design_flow_error': flow_error,
             'economizer_control_type': controller.getEconomizerControlType(),
             'economizer_control_action_type':
                 controller.getEconomizerControlActionType(),
@@ -192,6 +251,11 @@ def _economizers(model):
     if not rows:
         return None
     types = sorted({r['economizer_control_type'] for r in rows})
+    policy = {
+        'economizer_control_type': _dominant_control_value(
+            rows, 'economizer_control_type'),
+        'dcv_enabled': _dominant_control_value(rows, 'dcv_enabled'),
+    }
     return {
         'by_air_loop': rows,
         'from': {
@@ -201,6 +265,7 @@ def _economizers(model):
             # between "none of these loops has one" and "we did not look".
             'any_economizer': any(t != 'NoEconomizer' for t in types),
             'any_dcv': any(r['dcv_enabled'] for r in rows),
+            'policy': policy,
         },
     }
 
