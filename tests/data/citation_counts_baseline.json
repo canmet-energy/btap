@@ -85,7 +85,7 @@
       "warn": 2
     },
     "8.4.5.1": {
-      "warn": 2
+      "warn": 3
     }
   },
   "2025": {
@@ -117,7 +117,7 @@
     },
     "8.4.4.1": {
       "cited": 6,
-      "warn": 7
+      "warn": 8
     },
     "8.4.4.2": {
       "cited": 4,
@@ -125,7 +125,7 @@
     },
     "8.4.5.1": {
       "cited": 5,
-      "warn": 5
+      "warn": 6
     },
     "8.4.5.2": {
       "cited": 1,
@@ -209,6 +209,7 @@
     "Re-baselined 2026-12-01 for D-118 (#240). The selector records the electric System 2/5 reference's electric-resistance make-up air coil as a decision citing the edition's own `{reference_subsection}.9.(4); Table {reference_subsection}.7.-B`, so 8.4.x.7 and 8.4.x.9 cited rise 8->9 in both editions. Nothing is lost.",
     "Re-baselined 2026-12-01 for D-119 (#173). `_audit_purchased_absorption` records an absorption chiller driven by purchased heat alone as purchased cooling, citing the edition's 8.4.x.10.(2) and 8.4.x.6.(2) through `reference_subsection`, so 2020/8.4.4.10 and 8.4.4.6 and 2025/8.4.5.10 and 8.4.5.6 each rise by one cited site. Nothing is lost.",
     "Re-baselined 2026-12-08 for #344 / D-121. The mixed-category refusal now carries an explicit edition-specific warning citation from `_refuse_determination`; the scanner sees one additional `warn` site at 8.4.5.7 in each edition's shared-source inventory, moving the total from 293 to 295. This is a new no-determination disclosure, not a lost runtime citation.",
-    "Re-baselined 2026-12-08 for #336 / D-122. Reference lighting now audits the retained operating schedule and the catalog fallback using 8.4.3.2.(1) plus the edition's own reference-subsection 8.4.x.2.(1). These two new source sites each emit one cited and one warn classification per edition, adding four citation sites in 2020 and four in 2025 (295 -> 303); no previous citation is removed."
+    "Re-baselined 2026-12-08 for #336 / D-122. Reference lighting now audits the retained operating schedule and the catalog fallback using 8.4.3.2.(1) plus the edition's own reference-subsection 8.4.x.2.(1). These two new source sites each emit one cited and one warn classification per edition, adding four citation sites in 2020 and four in 2025 (295 -> 303); no previous citation is removed.",
+    "Re-baselined 2026-12-09 for #324 / D-52. The proposed-Ideal-Loads refusal warns under 8.4.x.1.(5), because Ideal Loads does not establish real heating equipment or fuel. The shared path.py source adds three scanner-visible warning sites: 2020/8.4.5.1 and 2025/8.4.4.1 plus 8.4.5.1 (303 -> 306). The 2020 8.4.4 counterpart remains excluded by the existing umbrella/EUI rule. No previous citation is removed."
   ]
 }

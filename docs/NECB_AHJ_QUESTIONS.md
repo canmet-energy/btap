@@ -1569,24 +1569,33 @@ chilled-water coil, no chiller) for a block the proposed does not cool.
 identical to the proposed. Whether the proposed block heats or cools can only
 be read where the classifier recognises its equipment. A component that can
 heat or cool but is not recognised (a CoilSystem the tool does not unwrap, a
-user-defined coil, an ideal-loads system, a changeover-bypass unitary) leaves
-that question open. Closing it is implementable: recognise the type. It sets
-no run conditional.
+user-defined coil, or a changeover-bypass unitary) leaves that question open.
+Ideal Loads is a deliberate exception: it represents conditioning demand
+without actual equipment or an explicit heating fuel, so D-52 withholds the
+determination for any proposed model containing it, even alongside recognized
+equipment. That exception does not infer a fuel or district connection.
 
 **Established by.** Fable's review of PR #280 (2026-11-29). Before D-115 a
 classifier miss was harmless; once absence strips the reference's heating or
 cooling, a miss would lower the target.
 
 **Runtime.** cited in `path.py` and `reference.py`: the selection warning in
-`reference.py`, and the `presence_not_established` no-determination warning in `path.py`.
+`reference.py`, the `presence_not_established` classifier-miss warning, and
+the Ideal Loads no-determination warning in `path.py`.
 
 **What the tool does meanwhile.** Where a block reads as unheated or uncooled
-AND carries an unrecognised conditioning component, nothing is stripped from
-its reference, and the run returns NO DETERMINATION (exit 6), naming the
-component types.
+AND carries other unrecognised conditioning equipment, nothing is stripped
+from its reference, and the run returns NO DETERMINATION (exit 6), naming the
+component types. Any proposed Ideal Loads object independently causes the
+same no-determination result, even if a recognised heat pump is also present.
+The submitter is told to model actual equipment and fuel. For district energy,
+model actual `DistrictHeatingWater` or `DistrictHeatingSteam` plant equipment
+on its plant loop; an EnergyPlus `DistrictHeatingWater` meter label is not
+evidence of that plant connection, and a boiler is not a stand-in.
 
-**To close it.** Add the named types to `btap.modeling.hvac.classify`'s
-heating or cooling scan.
+**To close the remaining classifier gap.** Add the other named types to
+`btap.modeling.hvac.classify`'s heating or cooling scan. Ideal Loads is not a
+classifier gap to close by inventing a fuel or treating it as real equipment.
 
 ## AHJ-32 — closest type for mixed or insufficiently classified thermal blocks
 

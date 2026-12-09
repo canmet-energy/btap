@@ -437,6 +437,10 @@ class TestEveryRegisteredEditionHasARefusalCitation(unittest.TestCase):
             'presence_not_expressible': {
                 'reason': 'presence_not_expressible', 'blocks': ['Zone 1'],
                 'service': ['cooling'], 'reference_systems': ['5']},
+            'ideal_loads_not_supported': {
+                'reason': 'ideal_loads_not_supported',
+                'systems': ['Ideal Loads'],
+                'component_type': 'OS_ZoneHVAC_IdealLoadsAirSystem'},
             'absorption_chiller_reference_not_supported': {
                 'reason': 'absorption_chiller_reference_not_supported',
                 'plants': [{
