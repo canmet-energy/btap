@@ -140,19 +140,19 @@ def _file_digest(root, relative):
     return _sha256(path)
 
 
-#: Modules under `modeling/hvac` that build nothing: the catalogue page
-#: generator and this verifier itself. Restyling the page, or changing how
-#: verification is read, must not void the sizing evidence for every pair
-#: (catalogue tree change, 2026-11-30). Anything a BUILD imports stays in.
+#: Modules under `modeling/hvac` that do not affect builds: the catalogue
+#: report, its topology reader and this verifier. Changes to these must not
+#: void the sizing evidence for every pair. Anything a BUILD imports stays in.
 PRESENTATION_ONLY = frozenset({'modeling/hvac/catalog_report.py',
+                               'modeling/hvac/catalog_topology.py',
                                'modeling/hvac/sizing_verified.py'})
 
 
 def basis_files(package=None):
     """The files `runtime_basis_digest` covers, as package-relative POSIX
     paths, sorted: every `.py` under `modeling/hvac` except the
-    PRESENTATION_ONLY page generator, its shipped data files, and
-    `btap/_*.py`. Never this list itself."""
+    `PRESENTATION_ONLY` modules, shipped HVAC data files, and `btap/_*.py`.
+    Never this list itself."""
     package = Path(package) if package else _PACKAGE
     hvac = package / 'modeling' / 'hvac'
     found = set()
