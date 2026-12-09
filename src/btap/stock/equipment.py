@@ -104,6 +104,89 @@ def _aggregate(values, label):
     return out
 
 
+def _weighted_harmonic(rows, label, weight_name, note, missing_key,
+                       fallback_note):
+    values, weights, missing, problems = [], [], [], []
+    for name, value, weight, error in rows:
+        if error:
+            problems.append(f'{name}: {error}')
+            continue
+        if isinstance(value, bool) or value is None:
+            problems.append(f'{name}: {label} must be finite and positive')
+            continue
+        try:
+            value = float(value)
+        except (TypeError, ValueError, OverflowError):
+            problems.append(f'{name}: {label} must be finite and positive')
+            continue
+        if not math.isfinite(value) or value <= 0:
+            problems.append(f'{name}: {label} must be finite and positive')
+            continue
+        values.append(value)
+        if weight is None:
+            missing.append(name)
+        elif (isinstance(weight, bool) or not math.isfinite(weight)
+              or weight <= 0):
+            problems.append(
+                f'{name}: {weight_name} must be finite and positive')
+        else:
+            weights.append(weight)
+    if problems or not values:
+        return None, problems
+
+    lo, hi = min(values), max(values)
+    provenance = {
+        'objects': len(values),
+        'min': round(lo, 6) or lo,
+        'max': round(hi, 6) or hi,
+        'note': note,
+    }
+    if missing:
+        mean = hi * (math.fsum(value / hi for value in values) / len(values))
+        provenance['weighting'] = (
+            f'UNWEIGHTED — {len(missing)} of {len(values)} carry no '
+            f'{weight_name}; existing arithmetic mean used. {fallback_note}')
+        provenance[missing_key] = missing
+    else:
+        scale = max(weights)
+        normalized = [weight / scale for weight in weights]
+        total_weight = math.fsum(normalized)
+        denominator = math.fsum(
+            weight * (lo / value)
+            for weight, value in zip(normalized, values)) / total_weight
+        if denominator <= 0:
+            return None, [f'{weight_name}/{label} reduction is unrepresentable']
+        mean = lo / denominator
+        provenance['weighting'] = f'harmonic mean weighted by {weight_name}'
+        total_weight_value = scale * total_weight
+        if math.isfinite(total_weight_value):
+            provenance[f'total_{weight_name}'] = (
+                round(total_weight_value, 6) or total_weight_value)
+        else:
+            provenance['weight_total_note'] = (
+                f'Total {weight_name} exceeds the finite JSON numeric range.')
+    if not math.isfinite(mean) or mean <= 0:
+        return None, [f'{weight_name}/{label} reduction is unrepresentable']
+    ratio = hi / lo
+    if ratio > SPREAD_WARNING_RATIO:
+        if math.isfinite(ratio):
+            provenance['spread_ratio'] = round(ratio, 2)
+        provenance['spread_warning'] = (
+            f'{len(values)} {label} span '
+            f'{round(ratio, 2) if math.isfinite(ratio) else "more than finite"}x; '
+            'one value is a lossy summary')
+    return {'value': round(mean, 6) or mean, 'from': provenance}, []
+
+
+def _capacity_weighted_harmonic(rows, label, capacity_name):
+    return _weighted_harmonic(
+        rows, label, capacity_name,
+        'Rated-capacity shares are not annual cooling dispatch; one COP '
+        'cannot reproduce each coil.',
+        'missing_capacity_objects',
+        'This does not preserve nominal electrical input.')
+
+
 def _fans(model):
     """Fan total and motor efficiency, by class.
 
@@ -122,14 +205,61 @@ def _fans(model):
     out, counts = {}, {}
     totals, motors = [], []
     pressure_by_class = {}
+    not_mapped = []
     for name, getter, has_motor in classes:
         fans = sorted_by_name(getter())
         if not fans:
             continue
         counts[name] = len(fans)
-        totals += [_num(f.fanTotalEfficiency()) for f in fans]
-        if has_motor:
-            motors += [_num(f.motorEfficiency()) for f in fans]
+        pressure_pairs = []
+        for fan in fans:
+            fan_name = fan.nameString()
+            try:
+                total_efficiency = _num(fan.fanTotalEfficiency())
+                total_error = None
+            except (AttributeError, RuntimeError, TypeError, ValueError,
+                    OverflowError):
+                total_efficiency = None
+                total_error = 'fan total efficiency is unreadable'
+            try:
+                flow = fan_design_flow(fan)
+                pressure = fan_pressure_rise(fan)
+                if (not math.isfinite(pressure) or pressure < 0
+                        or (flow is not None
+                            and (not math.isfinite(flow) or flow < 0))):
+                    air_power = None
+                    weight_error = 'design flow and pressure must be finite and nonnegative'
+                else:
+                    pressure_pairs.append((pressure, flow))
+                    air_power = None if flow is None else flow * pressure
+                    weight_error = None
+                if name == 'FanSystemModel' and (
+                        not fan.isDesignElectricPowerConsumptionAutosized()
+                        or fan.designPowerSizingMethod() != 'TotalEfficiencyAndPressure'):
+                    air_power = None
+            except (AttributeError, RuntimeError, TypeError, ValueError,
+                    OverflowError):
+                flow, pressure, air_power = None, None, None
+                weight_error = 'design air power is unreadable'
+            totals.append((fan_name, total_efficiency, air_power,
+                           total_error or weight_error))
+            if has_motor:
+                try:
+                    motor_efficiency = _num(fan.motorEfficiency())
+                    motor_error = None
+                except (AttributeError, RuntimeError, TypeError, ValueError,
+                        OverflowError):
+                    motor_efficiency = None
+                    motor_error = 'fan motor efficiency is unreadable'
+                shaft_power = None
+                if air_power is not None:
+                    if (total_efficiency is None or not math.isfinite(total_efficiency)
+                            or total_efficiency <= 0):
+                        motor_error = motor_error or 'fan total efficiency is invalid'
+                    elif motor_efficiency is not None:
+                        shaft_power = air_power * (motor_efficiency / total_efficiency)
+                motors.append((fan_name, motor_efficiency, shaft_power,
+                               motor_error or weight_error))
         # Pressure rise is aggregated PER CLASS, not globally, and that is the
         # whole point. Read via the per-class accessor because `FanSystemModel`
         # spells it `designPressureRise`, so a duck-typed `pressureRise` would
@@ -145,20 +275,33 @@ def _fans(model):
         # preserve fan energy. One value per CLASS keeps the recipe's declared
         # design — one value per class of thing, not forty — while preserving
         # the distinction that carries the energy.
-        pairs = [(fan_pressure_rise(f), fan_design_flow(f)) for f in fans]
-        if any(v is not None for v, _w in pairs):
-            pressure_by_class[name] = pairs
+        if len(pressure_pairs) == len(fans):
+            pressure_by_class[name] = pressure_pairs
 
     detailed = model.getFanComponentModels()
     if detailed:
         counts['FanComponentModel'] = len(detailed)
 
-    total = _aggregate(totals, 'fans')
+    total, problems = _weighted_harmonic(
+        totals, 'fan total efficiency', 'air_power_w',
+        'Air-power shares are not annual fan dispatch; one efficiency cannot '
+        'reproduce each fan.',
+        'missing_weight_objects',
+        'This does not preserve fan input power.')
     if total is not None:
         out['fan_total_eff'] = total
-    motor = _aggregate(motors, 'fan motors')
+    if problems:
+        not_mapped.append({'field': 'fan_total_eff', 'why': '; '.join(problems)})
+    motor, problems = _weighted_harmonic(
+        motors, 'fan motor efficiency', 'shaft_power_w',
+        'Shaft-power shares are not annual fan dispatch; one efficiency cannot '
+        'reproduce each motor.',
+        'missing_weight_objects',
+        'This does not preserve motor input power.')
     if motor is not None:
         out['fan_motor_eff'] = motor
+    if problems:
+        not_mapped.append({'field': 'fan_motor_eff', 'why': '; '.join(problems)})
     pressures = {}
     for name, pairs in pressure_by_class.items():
         aggregate = _weighted_aggregate(
@@ -167,6 +310,8 @@ def _fans(model):
             pressures[name] = aggregate
     if pressures:
         out['fan_pressure_rise_pa_by_class'] = pressures
+    if not_mapped:
+        out['not_mapped'] = not_mapped
     if not out:
         return None
     out['from'] = {'by_class': counts}
@@ -185,20 +330,51 @@ def _pumps(model):
                 model.getHeaderedPumpsConstantSpeeds),
                ('HeaderedPumpsVariableSpeed',
                 model.getHeaderedPumpsVariableSpeeds))
-    values, counts, speed_types = [], {}, []
+    rows, counts, speed_types = [], {}, []
     for name, getter in classes:
         pumps = sorted_by_name(getter())
         if not pumps:
             continue
         counts[name] = len(pumps)
-        values += [_num(p.motorEfficiency()) for p in pumps]
         speed_types.append('variable' if 'Variable' in name else 'constant')
-    agg = _aggregate(values, 'pumps')
-    if agg is None:
+        for pump in pumps:
+            pump_name = pump.nameString()
+            try:
+                efficiency = _num(pump.motorEfficiency())
+                error = None
+            except (AttributeError, RuntimeError, TypeError, ValueError,
+                    OverflowError):
+                efficiency = None
+                error = 'pump motor efficiency is unreadable'
+            try:
+                raw_power = pump.ratedPowerConsumption()
+                if isinstance(raw_power, bool):
+                    raise ValueError('boolean pump power')
+                power = _num(raw_power)
+                shaft_power = (None if power is None or efficiency is None
+                               else power * efficiency)
+            except (AttributeError, RuntimeError, TypeError, ValueError,
+                    OverflowError):
+                shaft_power = None
+                error = error or 'rated electrical power is unreadable'
+            rows.append((pump_name, efficiency, shaft_power, error))
+
+    aggregate, problems = _weighted_harmonic(
+        rows, 'pump motor efficiency', 'shaft_power_w',
+        'Authored shaft-power shares are not annual pump dispatch; one '
+        'efficiency cannot reproduce each pump.',
+        'missing_power_objects',
+        'This does not preserve nominal pump input power.')
+    if not counts:
         return None
-    return {'pump_motor_eff': agg,
-            'pump_speed_type': sorted(set(speed_types)),
-            'from': {'by_class': counts}}
+    out = {'pump_speed_type': sorted(set(speed_types)),
+           'from': {'by_class': counts}}
+    if aggregate is not None:
+        out['pump_motor_eff'] = aggregate
+    if problems:
+        out['not_mapped'] = [{'field': 'pump_motor_eff',
+                              'why': '; '.join(problems)}]
+    return out
 
 
 def _water_heaters(model):
@@ -214,13 +390,73 @@ def _water_heaters(model):
     if not mixed and not stratified:
         return None
 
-    out = {}
-    efficiency = _aggregate(
-        [_num(h.heaterThermalEfficiency()) for h in mixed]
-        + [_num(h.heaterThermalEfficiency()) for h in stratified],
-        'water heaters')
+    out, efficiency_rows, not_mapped = {}, [], []
+    for heater in mixed:
+        name = heater.nameString()
+        try:
+            efficiency = _num(heater.heaterThermalEfficiency())
+            error = None
+        except (AttributeError, RuntimeError, TypeError, ValueError,
+                OverflowError):
+            efficiency = None
+            error = 'thermal efficiency is unreadable'
+        try:
+            raw_capacity = heater.heaterMaximumCapacity()
+            if isinstance(raw_capacity, bool):
+                raise ValueError('boolean heater capacity')
+            capacity = _num(raw_capacity)
+        except (AttributeError, RuntimeError, TypeError, ValueError,
+                OverflowError):
+            capacity = None
+            error = error or 'maximum heater capacity is unreadable'
+        if capacity != 0 or error:
+            efficiency_rows.append((name, efficiency, capacity, error))
+
+    for heater in stratified:
+        name = heater.nameString()
+        try:
+            efficiency = _num(heater.heaterThermalEfficiency())
+            error = None
+        except (AttributeError, RuntimeError, TypeError, ValueError,
+                OverflowError):
+            efficiency = None
+            error = 'thermal efficiency is unreadable'
+        try:
+            raw_heater1 = heater.heater1Capacity()
+            raw_heater2 = heater.heater2Capacity()
+            if isinstance(raw_heater1, bool) or isinstance(raw_heater2, bool):
+                raise ValueError('boolean heater capacity')
+            heater1_capacity = _num(raw_heater1)
+            heater2_capacity = _num(raw_heater2)
+            if any(not math.isfinite(value) or value < 0
+                   for value in (heater1_capacity, heater2_capacity)
+                   if value is not None):
+                raise ValueError('invalid heater capacity')
+            if heater1_capacity is None:
+                capacity = None
+            elif heater.heaterPriorityControl() == 'Simultaneous':
+                capacity = heater1_capacity + heater2_capacity
+            else:
+                capacity = max(heater1_capacity, heater2_capacity)
+        except (AttributeError, RuntimeError, TypeError, ValueError,
+                OverflowError):
+            capacity = None
+            error = error or 'stratified heater capacity is unreadable'
+        if capacity != 0 or error:
+            efficiency_rows.append((name, efficiency, capacity, error))
+
+    efficiency, problems = _weighted_harmonic(
+        efficiency_rows, 'water-heater thermal efficiency',
+        'heater_capacity_w',
+        'Nominal heater-capacity shares are not annual hot-water dispatch; '
+        'one efficiency cannot reproduce each heater.',
+        'missing_capacity_objects',
+        'This does not preserve nominal fuel input.')
     if efficiency is not None:
         out['shw_thermal_eff'] = efficiency
+    if problems:
+        not_mapped.append({'field': 'shw_thermal_eff',
+                           'why': '; '.join(problems)})
 
     fuels = sorted({h.heaterFuelType() for h in mixed}
                    | {h.heaterFuelType() for h in stratified})
@@ -248,11 +484,13 @@ def _water_heaters(model):
                    'WaterHeaterStratified': len(stratified)}
     if stratified:
         out['from']['note'] = (
-            f'{len(stratified)} stratified tank(s) are included in the '
+            f'{len(stratified)} stratified tank(s) are eligible for the '
             'efficiency but NOT in the UA or the setpoint schedule: they '
             'split flue from skin loss and express skin per unit area, and '
             'their setpoints are per-heater — neither is the mixed-tank '
             'quantity those fields hold')
+    if not_mapped:
+        out['not_mapped'] = not_mapped
     return out
 
 
@@ -383,23 +621,58 @@ def _cooling(model):
     `ratedHighSpeedCOP()`, `referenceCOP()` — which is worth stating because
     `opt()` on any of them raises.
     """
-    out = {}
-    single = [c.ratedCOP() for c in sorted_by_name(
-        model.getCoilCoolingDXSingleSpeeds())]
-    agg = _aggregate(single, 'DX single-speed coils')
-    if agg is not None:
-        out['dx_single_speed_cop'] = agg
+    out, not_mapped = {}, []
 
-    two_high = [c.ratedHighSpeedCOP() for c in sorted_by_name(
-        model.getCoilCoolingDXTwoSpeeds())]
-    agg = _aggregate(two_high, 'DX two-speed coils')
-    if agg is not None:
-        out['dx_two_speed_high_cop'] = agg
-    two_low = [c.ratedLowSpeedCOP() for c in sorted_by_name(
-        model.getCoilCoolingDXTwoSpeeds())]
-    agg = _aggregate(two_low, 'DX two-speed coils')
-    if agg is not None:
-        out['dx_two_speed_low_cop'] = agg
+    def add_capacity_cop(field, coils, value_reader, capacity_reader,
+                         capacity_name, label):
+        rows = []
+        for coil in coils:
+            name = coil.nameString()
+            errors = []
+            try:
+                value = value_reader(coil)
+            except (AttributeError, RuntimeError, TypeError, ValueError,
+                    OverflowError):
+                value = None
+                errors.append(f'{label} is unreadable')
+            try:
+                raw_capacity = capacity_reader(coil)
+                if isinstance(raw_capacity, bool):
+                    raise ValueError('boolean capacity')
+                capacity = _num(raw_capacity)
+            except (AttributeError, RuntimeError, TypeError, ValueError,
+                    OverflowError):
+                capacity = None
+                errors.append(f'{capacity_name} is unreadable')
+            rows.append((name, value, capacity, '; '.join(errors)))
+        if not rows:
+            return
+        aggregate, problems = _capacity_weighted_harmonic(
+            rows, label, capacity_name)
+        if aggregate is not None:
+            out[field] = aggregate
+        if problems:
+            not_mapped.append({'field': field, 'why': '; '.join(problems)})
+
+    single = sorted_by_name(model.getCoilCoolingDXSingleSpeeds())
+    add_capacity_cop(
+        'dx_single_speed_cop', single, lambda c: c.ratedCOP(),
+        lambda c: c.ratedTotalCoolingCapacity(),
+        'rated_total_cooling_capacity_w', 'DX single-speed COP')
+
+    two_speed = sorted_by_name(model.getCoilCoolingDXTwoSpeeds())
+    add_capacity_cop(
+        'dx_two_speed_high_cop', two_speed,
+        lambda c: c.ratedHighSpeedCOP(),
+        lambda c: c.ratedHighSpeedTotalCoolingCapacity(),
+        'rated_high_speed_total_cooling_capacity_w',
+        'DX two-speed high-speed COP')
+    add_capacity_cop(
+        'dx_two_speed_low_cop', two_speed,
+        lambda c: c.ratedLowSpeedCOP(),
+        lambda c: c.ratedLowSpeedTotalCoolingCapacity(),
+        'rated_low_speed_total_cooling_capacity_w',
+        'DX two-speed low-speed COP')
 
     chillers = [c.referenceCOP() for c in sorted_by_name(
         model.getChillerElectricEIRs())]
@@ -408,6 +681,8 @@ def _cooling(model):
         out['chiller_cop'] = agg
         out['chiller_type'] = sorted({c.condenserType() for c in
                                       model.getChillerElectricEIRs()})
+    if not_mapped:
+        out['not_mapped'] = not_mapped
     return out or None
 
 
@@ -455,6 +730,24 @@ def equipment_section(model, audit=None):
         if got is not None:
             section[key] = got
     if audit is not None:
+        for key in ('fans', 'pumps', 'water_heaters'):
+            subsection = section.get(key, {})
+            for record in subsection.get('not_mapped', []):
+                audit.warn(
+                    'recipe',
+                    f"{record['field']} omitted: {record['why']}",
+                    target=f'equipment.{key}')
+        for key, fields in (
+                ('fans', ('fan_total_eff', 'fan_motor_eff')),
+                ('pumps', ('pump_motor_eff',)),
+                ('water_heaters', ('shw_thermal_eff',))):
+            subsection = section.get(key, {})
+            for field in fields:
+                weighting = subsection.get(field, {}).get(
+                    'from', {}).get('weighting', '')
+                if weighting.startswith('UNWEIGHTED'):
+                    audit.warn('recipe', weighting,
+                               target=f'equipment.{key}')
         boilers = section.get('boilers', {})
         for record in boilers.get('not_mapped', []):
             if record['field'] == 'hw_boiler_thermal_eff':
@@ -464,6 +757,18 @@ def equipment_section(model, audit=None):
         weighting = record.get('from', {}).get('weighting', '')
         if weighting.startswith('UNWEIGHTED'):
             audit.warn('recipe', weighting, target='equipment.boilers')
+        cooling = section.get('cooling', {})
+        for record in cooling.get('not_mapped', []):
+            audit.warn(
+                'recipe',
+                f"{record['field']} omitted: {record['why']}",
+                target='equipment.cooling')
+        for field in ('dx_single_speed_cop', 'dx_two_speed_high_cop',
+                      'dx_two_speed_low_cop'):
+            weighting = cooling.get(field, {}).get('from', {}).get(
+                'weighting', '')
+            if weighting.startswith('UNWEIGHTED'):
+                audit.warn('recipe', weighting, target='equipment.cooling')
         audit.info('recipe', 'equipment and plant read',
                    inputs={'sections': sorted(section)})
     return section

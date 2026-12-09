@@ -96,6 +96,37 @@ catalogue default.
   capacities are not harvested. Spread and weighting provenance travel with
   the value; nominal capacity shares do **not** establish annual dispatch
   equivalence or guarantee improved annual fuel use.
+- DX COPs are harmonic means weighted by their corresponding authored rated
+  cooling capacities. High- and low-speed COPs use their own capacity fields.
+  If any capacity is genuinely missing, the existing arithmetic mean across
+  all coils is disclosed and used; invalid COPs or present capacities omit
+  that aggregate with named diagnostics. Autosized capacities are not
+  harvested, and rated-capacity shares do not establish annual cooling
+  dispatch equivalence.
+- Fan total efficiency is weighted by authored design air power (`pressure
+  rise * design flow`); fan motor efficiency is weighted by inferred shaft
+  output (`air power / total efficiency * motor efficiency`). These are
+  harmonic means. A `FanSystemModel` whose power is specified independently of
+  total efficiency does not supply a weight on this basis. Pump motor efficiency is
+  weighted by authored shaft power (`rated electrical power * motor
+  efficiency`). SHW thermal efficiency is weighted by authored heater output
+  capacity. A stratified tank uses the sum for simultaneous operation or the
+  larger capacity for master/slave operation. Passive zero-capacity tanks
+  do not contribute.
+  Missing weights trigger an explicitly disclosed arithmetic mean across all
+  members, while invalid or unreadable values omit the aggregate. Autosized
+  values are not harvested, and nominal power/capacity shares do not establish
+  annual dispatch equivalence.
+- A recipe records the dominant economizer type and DCV state weighted by
+  authored air-loop design flow. If any flow is unavailable, the disclosed
+  unweighted majority is used; a tie or invalid flow is unresolved and is not
+  applied. The limits associated with the dominant economizer type come from
+  its highest-flow source loop. Applying one policy to rebuilt loops is a
+  lossy building-wide summary, not per-loop or annual-control equivalence.
+  In a controlled Toronto comparison (#212), applying the dominant
+  outdoor-air policy raised occupied heating unmet hours from 92.25 to
+  115.25. Check ventilation and occupied service before using a mixed-control
+  recipe to compare annual energy.
 - **SHGC is an assembly property, not pane solar transmittance.** The writer
   reads it only from a single-layer SimpleGlazing construction with finite
   `0 < SHGC < 1`. StandardGlazing does not supply it. Incomplete class coverage
@@ -118,7 +149,8 @@ catalogue default.
   The reader checks actual connections after all accepted groups are built
   and reports collapsed/split connections, changed plants, and unverified
   topology in `skipped` and the audit.
-- Fan pressure rise isn't captured (#202).
+- Fan pressure rise is flow-weighted by class (#202); it remains a single
+  scalar per fan class, not an individual-fan reconstruction.
 - Exhaust fans the source kept are orphaned when its HVAC is torn down
   (#201), so count Severe errors against the source before you trust a
   rebuilt run.

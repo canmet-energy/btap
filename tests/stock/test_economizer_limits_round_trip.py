@@ -68,6 +68,46 @@ class TestTheLimitsReachTheRebuiltModel(unittest.TestCase):
         self.assertIn('limit', lines[0],
                       f'the audit line hides the limits: {lines[0]!r}')
 
+    def test_dominant_policy_and_its_limits_reach_the_rebuilt_model(self):
+        import openstudio
+
+        from btap.modeling.hvac import ventilation as Ventilation
+
+        source = openstudio.model.Model()
+        for name, flow, kind, maximum, enabled in (
+                ('A Small Loop', 1.0, 'FixedDryBulb', 18.0, True),
+                ('Z Large Loop', 3.0, 'DifferentialDryBulb', 23.0, False)):
+            loop = openstudio.model.AirLoopHVAC(source)
+            loop.setName(name)
+            self.assertTrue(loop.setDesignSupplyAirFlowRate(flow))
+            controller = openstudio.model.ControllerOutdoorAir(source)
+            oa = openstudio.model.AirLoopHVACOutdoorAirSystem(source, controller)
+            self.assertTrue(oa.addToNode(loop.supplyInletNode()))
+            Ventilation.set_economizer(controller, control_type=kind,
+                                       maximum_limit_drybulb_c=maximum)
+            Ventilation.set_demand_controlled_ventilation(loop, enabled=enabled)
+        recipe = write_recipe(source)
+
+        model = openstudio.model.Model()
+        loop = openstudio.model.AirLoopHVAC(model)
+        controller = openstudio.model.ControllerOutdoorAir(model)
+        oa = openstudio.model.AirLoopHVACOutdoorAirSystem(model, controller)
+        oa.addToNode(loop.supplyInletNode())
+        Ventilation.set_demand_controlled_ventilation(loop, enabled=True)
+        result = build_from_recipe(recipe, model)
+
+        applied_controller = oa.getControllerOutdoorAir()
+        self.assertEqual('DifferentialDryBulb',
+                         applied_controller.getEconomizerControlType())
+        self.assertAlmostEqual(
+            23.0,
+            opt(applied_controller
+                .getEconomizerMaximumLimitDryBulbTemperature()))
+        self.assertFalse(
+            applied_controller.controllerMechanicalVentilation()
+            .demandControlledVentilation())
+        self.assertIn('demand-controlled ventilation off', result['applied'])
+
 
 @needs_sdk
 class TestAnAbsentLimitStaysAbsent(unittest.TestCase):

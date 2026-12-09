@@ -265,6 +265,197 @@ class TestGlazingOpticsTravelWithTheU(unittest.TestCase):
 
 
 @needs_sdk
+class TestDXCOPRoundTrip(unittest.TestCase):
+
+    def _coil(self, model, name, cop, capacity):
+        import openstudio
+
+        coil = openstudio.model.CoilCoolingDXSingleSpeed(model)
+        coil.setName(name)
+        self.assertTrue(coil.setRatedCOP(cop))
+        self.assertTrue(coil.setRatedTotalCoolingCapacity(capacity))
+        return coil
+
+    def test_capacity_weighted_cop_reaches_a_different_target_and_preserves_capacity(self):
+        import json
+
+        import openstudio
+
+        from btap._compat import opt
+
+        source = openstudio.model.Model()
+        self._coil(source, 'Source A', 2.5, 100000)
+        self._coil(source, 'Source B', 3.0, 300000)
+        recipe = json.loads(json.dumps(write_recipe(source), allow_nan=False))
+        record = recipe['equipment']['cooling']['dx_single_speed_cop']
+        self.assertEqual(2.857143, record['value'])
+
+        target = openstudio.model.Model()
+        target_coils = {
+            'Target A': self._coil(target, 'Target A', 1.5, 200000),
+            'Target B': self._coil(target, 'Target B', 1.5, 400000),
+        }
+        capacities = {
+            name: opt(coil.ratedTotalCoolingCapacity())
+            for name, coil in target_coils.items()
+        }
+        account = build_from_recipe(recipe, target, audit=AuditLog())
+        self.assertIn('DX single-speed COP 2.857143 on 2 coil(s)',
+                      account['applied'])
+        self.assertEqual([], account['skipped'])
+        for name, coil in target_coils.items():
+            self.assertEqual(2.857143, coil.ratedCOP())
+            self.assertEqual(capacities[name],
+                             opt(coil.ratedTotalCoolingCapacity()))
+
+    def test_legacy_bare_scalar_remains_accepted(self):
+        import openstudio
+
+        target = openstudio.model.Model()
+        coils = [self._coil(target, 'Target A', 1.5, 200000),
+                 self._coil(target, 'Target B', 1.5, 400000)]
+        recipe = {'schema': SCHEMA, 'equipment': {'cooling': {
+            'dx_single_speed_cop': 2.75}}}
+        account = build_from_recipe(recipe, target)
+        self.assertIn('DX single-speed COP 2.75 on 2 coil(s)',
+                      account['applied'])
+        self.assertEqual([2.75, 2.75],
+                         [coil.ratedCOP() for coil in coils])
+
+    def test_invalid_recipe_cop_is_skipped_before_the_sdk_setter(self):
+        import openstudio
+
+        target = openstudio.model.Model()
+        coil = self._coil(target, 'Target', 1.5, 200000)
+        recipe = {'schema': SCHEMA, 'equipment': {'cooling': {
+            'dx_single_speed_cop': {'value': float('nan')}}}}
+        audit = AuditLog()
+        account = build_from_recipe(recipe, target, audit=audit)
+        self.assertEqual(1.5, coil.ratedCOP())
+        self.assertIn('DX single-speed COP: must be numeric, finite and '
+                      'positive', account['skipped'])
+        self.assertTrue(audit.warnings)
+
+    def test_target_setter_refusal_names_the_dx_coil(self):
+        import openstudio
+
+        target = openstudio.model.Model()
+        refused = Mock()
+        refused.nameString.return_value = 'Refused DX'
+        refused.setRatedCOP.return_value = False
+        recipe = {'schema': SCHEMA, 'equipment': {'cooling': {
+            'dx_single_speed_cop': 2.75}}}
+        with patch.object(target, 'getCoilCoolingDXSingleSpeeds',
+                          return_value=[refused]):
+            account = build_from_recipe(recipe, target)
+        self.assertIn('DX single-speed COP: Refused DX refused it',
+                      account['skipped'])
+        self.assertFalse(any(row.startswith('DX single-speed COP ')
+                             for row in account['applied']))
+
+    def test_cop_is_applied_to_coils_created_by_hvac_reconstruction(self):
+        from btap.modeling import build_system
+        from tests.support import load_fixture
+
+        source = load_fixture()
+        zones = {zone.nameString(): zone
+                 for zone in source.getThermalZones()}
+        build_system(source, 'psz-elec-perzone', list(zones.values()))
+        source_coils = source.getCoilCoolingDXSingleSpeeds()
+        self.assertTrue(source_coils)
+        for coil in source_coils:
+            self.assertTrue(coil.setRatedCOP(2.75))
+            self.assertTrue(coil.setRatedTotalCoolingCapacity(200000))
+        recipe = write_recipe(source)
+
+        target = load_fixture()
+        self.assertEqual(0, len(target.getCoilCoolingDXSingleSpeeds()))
+        account = build_from_recipe(recipe, target)
+        target_coils = target.getCoilCoolingDXSingleSpeeds()
+        self.assertTrue(target_coils)
+        self.assertFalse(account['refused'], account)
+        self.assertTrue(any(row.startswith('DX single-speed COP ')
+                            for row in account['applied']))
+        for coil in target_coils:
+            self.assertEqual(2.75, coil.ratedCOP())
+
+
+@needs_sdk
+class TestWeightedEquipmentRoundTrip(unittest.TestCase):
+
+    def test_writer_recipe_reader_applies_weighted_equipment_values(self):
+        import json
+
+        import openstudio
+
+        from btap.modeling import shw as Shw
+
+        source = openstudio.model.Model()
+        for name, flow, pressure, total, motor in (
+                ('Source Fan A', 1.0, 100.0, 0.5, 0.8),
+                ('Source Fan B', 3.0, 100.0, 0.75, 0.9)):
+            fan = openstudio.model.FanConstantVolume(source)
+            fan.setName(name)
+            fan.setMaximumFlowRate(flow)
+            fan.setPressureRise(pressure)
+            fan.setFanTotalEfficiency(total)
+            fan.setMotorEfficiency(motor)
+        for name, power, efficiency in (
+                ('Source Pump A', 1000.0, 0.8),
+                ('Source Pump B', 3000.0, 0.9)):
+            pump = openstudio.model.PumpConstantSpeed(source)
+            pump.setName(name)
+            pump.setRatedPowerConsumption(power)
+            pump.setMotorEfficiency(efficiency)
+        source_heater = openstudio.model.WaterHeaterMixed(source)
+        source_heater.setHeaterMaximumCapacity(100000.0)
+        Shw.set_water_heater_efficiency(
+            source_heater, thermal_efficiency=0.8)
+        source_stratified = openstudio.model.WaterHeaterStratified(source)
+        self.assertTrue(source_stratified.setHeaterPriorityControl('Simultaneous'))
+        source_stratified.setHeater1Capacity(200000.0)
+        source_stratified.setHeater2Capacity(100000.0)
+        Shw.set_water_heater_efficiency(
+            source_stratified, thermal_efficiency=0.9)
+        recipe = json.loads(json.dumps(write_recipe(source), allow_nan=False))
+
+        equipment = recipe['equipment']
+        self.assertEqual(0.666667,
+                         equipment['fans']['fan_total_eff']['value'])
+        self.assertEqual(0.866667,
+                         equipment['fans']['fan_motor_eff']['value'])
+        self.assertEqual(0.875,
+                         equipment['pumps']['pump_motor_eff']['value'])
+        self.assertEqual(0.872727,
+                         equipment['water_heaters']['shw_thermal_eff']['value'])
+
+        target = openstudio.model.Model()
+        target_fans = [
+            openstudio.model.FanConstantVolume(target),
+            openstudio.model.FanConstantVolume(target),
+        ]
+        target_pumps = [
+            openstudio.model.PumpConstantSpeed(target),
+            openstudio.model.PumpConstantSpeed(target),
+        ]
+        target_mixed = openstudio.model.WaterHeaterMixed(target)
+        target_stratified = openstudio.model.WaterHeaterStratified(target)
+        account = build_from_recipe(recipe, target, audit=AuditLog())
+
+        self.assertFalse(account['refused'])
+        self.assertTrue(all('mixed-tank W/K UA' in row
+                            for row in account['skipped']), account)
+        for fan in target_fans:
+            self.assertEqual(0.666667, fan.fanTotalEfficiency())
+            self.assertEqual(0.866667, fan.motorEfficiency())
+        for pump in target_pumps:
+            self.assertEqual(0.875, pump.motorEfficiency())
+        self.assertEqual(0.872727, target_mixed.heaterThermalEfficiency().get())
+        self.assertEqual(0.872727,
+                         target_stratified.heaterThermalEfficiency())
+
+
+@needs_sdk
 class TestBoilerEfficiencyRoundTrip(unittest.TestCase):
 
     def _target(self):
