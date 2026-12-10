@@ -332,7 +332,9 @@ FAMILY_CONFIG_KEYS = {
     'vrf': frozenset({'zone_ventilation'}),
     'wshp': frozenset({'boiler_fuel', 'heat_rejection', 'sizing', 'ventilation'}),
     'zone_ervs': _ERV_FIELD_KEYS,
-    'zone_terminal': frozenset({'baseboard_type', 'heating_type', 'sizing', 'unit_type'}),
+    'zone_terminal': frozenset({
+        'baseboard_type', 'heating_type', 'sizing', 'unit_type',
+        'zone_ventilation'}),
 }
 
 

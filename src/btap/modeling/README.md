@@ -146,6 +146,13 @@ not a central row stacked on a zonal one.
      - `{"all_outdoor_air": True}` on a rooftop unit or H&V unit to run it on
        100% outdoor air (the controller's outdoor-air fraction is fixed at 1,
        not merely sized for it).
+     - `{"zone_ventilation": False}` on a PTAC, PTHP, or window AC to set its
+       cooling, heating, and no-load outdoor-air flows to zero. The default
+       keeps the SDK's existing terminal outdoor-air settings (Autosize for a
+       standalone PTHP). This only disables intake at the terminal; it does
+       not add a central ventilation system. Use it only when the project
+       design supplies required outdoor air by another means. The HVAC
+       taxonomy's `terminal_outdoor_air` facet reflects this override.
 
      An unknown or contradictory option is refused before anything is
      built: a key the row's build does not read (a typo, or another
