@@ -112,6 +112,14 @@ class ZoneTerminal(BaseSystem):
         htg_coil.setName(f"{zone.nameString()} PTHP Htg Coil")
         clg_coil = openstudio.model.CoilCoolingDXSingleSpeed(model)
         clg_coil.setName(f"{zone.nameString()} PTHP Clg Coil")
+        minimum_cooling_temperature = self.performance_profile[
+            'pthp_dx_cooling_minimum_outdoor_dry_bulb_temperature_c']
+        if minimum_cooling_temperature is not None:
+            if not clg_coil.setMinimumOutdoorDryBulbTemperatureforCompressorOperation(
+                    minimum_cooling_temperature):
+                raise RuntimeError(
+                    f"could not set minimum outdoor compressor temperature "
+                    f"on '{clg_coil.nameString()}'")
         supp_coil = openstudio.model.CoilHeatingElectric(model, always_on)
         supp_coil.setName(f"{zone.nameString()} PTHP Supp Htg Coil")
 

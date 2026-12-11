@@ -24,7 +24,7 @@ DX_PROFILE = {
 
 
 class TestPerformanceProfileContract(unittest.TestCase):
-    def test_defaults_pin_the_seventeen_profile_values(self):
+    def test_defaults_pin_profile_values(self):
         self.assertEqual({
             'dx_cooling_capacity_temperature_curve': 'DXCOOL-REF-CAPFT',
             'dx_cooling_capacity_flow_curve': 'DXCOOL-REF-CAPFFLOW',
@@ -44,6 +44,7 @@ class TestPerformanceProfileContract(unittest.TestCase):
             'plant_heating_heat_pump_minimum_part_load_ratio': 0.2,
             'plant_cooling_heat_pump_minimum_part_load_ratio': 0.2,
             'ptac_fan_pressure_rise_pa': 640.0,
+            'pthp_dx_cooling_minimum_outdoor_dry_bulb_temperature_c': None,
         }, dict(performance.DEFAULT_PERFORMANCE_PROFILE))
         self.assertFalse(any(
             'unit_heater' in key
@@ -55,6 +56,8 @@ class TestPerformanceProfileContract(unittest.TestCase):
         self.assertEqual(
             'DXCOOL-REF-CAPFT',
             profile['dx_cooling_capacity_temperature_curve'])
+        self.assertIsNone(
+            profile['pthp_dx_cooling_minimum_outdoor_dry_bulb_temperature_c'])
 
         invalid = (
             ({'typo': 1.0}, 'unknown performance_profile key'),
@@ -63,6 +66,8 @@ class TestPerformanceProfileContract(unittest.TestCase):
              'between zero and one'),
             ({'dx_cooling_capacity_temperature_curve':
               'DXCOOL-REF-CAPFFLOW'}, 'must name a biquadratic'),
+            ({'pthp_dx_cooling_minimum_outdoor_dry_bulb_temperature_c': True},
+             'must be a finite number'),
         )
         for values, message in invalid:
             with self.subTest(values=values):
@@ -215,6 +220,40 @@ class TestPerformanceProfileRouting(unittest.TestCase):
             performance_profile={'ptac_fan_pressure_rise_pa': 512.0})
         self.assertTrue(all(
             fan.pressureRise() == 512.0 for fan in model.getFanOnOffs()))
+
+    def test_pthp_cooling_minimum_temperature_is_opt_in(self):
+        import openstudio
+
+        model, zones = self._model_and_zones()
+        sdk_default = openstudio.model.CoilCoolingDXSingleSpeed(
+            model).minimumOutdoorDryBulbTemperatureforCompressorOperation()
+        modeling.build_system(model, 'PTHP', zones)
+        pthps = model.getZoneHVACPackagedTerminalHeatPumps()
+        self.assertTrue(pthps)
+        self.assertEqual(
+            {sdk_default},
+            {
+                pthp.coolingCoil().to_CoilCoolingDXSingleSpeed().get()
+                    .minimumOutdoorDryBulbTemperatureforCompressorOperation()
+                for pthp in pthps
+            })
+
+        model, zones = self._model_and_zones()
+        override = 3.5
+        modeling.build_system(
+            model, 'PTHP', zones,
+            performance_profile={
+                'pthp_dx_cooling_minimum_outdoor_dry_bulb_temperature_c':
+                    override,
+            })
+        pthps = model.getZoneHVACPackagedTerminalHeatPumps()
+        self.assertEqual(
+            {override},
+            {
+                pthp.coolingCoil().to_CoilCoolingDXSingleSpeed().get()
+                    .minimumOutdoorDryBulbTemperatureforCompressorOperation()
+                for pthp in pthps
+            })
 
     def test_profile_propagates_into_composite_parts(self):
         model, zones = self._model_and_zones()

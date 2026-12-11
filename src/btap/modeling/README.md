@@ -27,7 +27,7 @@ lives in `btap.codes` — see [CLAUDE.md](CLAUDE.md).
 
 `build_system(..., performance_profile={...})` separates topology selection
 from equipment performance. The argument is a partial mapping merged over the
-current 17-value builder profile; omitting it reproduces the previous builder
+current builder profile; omitting it reproduces the previous builder
 output exactly. It does not resolve a building vintage or load external data:
 stock and retrofit callers supply concrete values.
 
@@ -47,6 +47,11 @@ PTAC fan pressure inherited from the NECB reference builder. Curve values name
 entries in `hvac/data/curves.json`; invalid names, curve types, fractions,
 ratings, and unknown keys fail before HVAC teardown or construction.
 
+The opt-in
+`pthp_dx_cooling_minimum_outdoor_dry_bulb_temperature_c` profile key changes
+only the PTHP compressor's minimum outdoor dry-bulb temperature. It does not
+change the DX coil curves or make low-ambient operation valid.
+
 Defrost EIR curves and VRF heat-recovery startup dynamics remain equipment
 behavior, not profile ratings. The unit-heater fan's 0.2 inH2O pressure is
 also outside the profile: it is a generic prototype convention rather than a
@@ -60,6 +65,78 @@ and `curves.json` by `scripts/derive_ccashp_heating.py` from the median of the
 EPA ENERGY STAR cold-climate, continuously variable, ducted population. The
 source, filter, aggregates and method are in
 `hvac/data/provenance/ccashp_heating.json` (#257).
+
+### VAV/PVAV replacement fans
+
+The `vav_reheat` builder creates a variable-volume supply fan and a
+variable-volume return fan on each new air loop, both on the always-on
+schedule. Its packaged-VAV (`cooling_type="dx"`) variant changes the cooling
+coil, not the fan topology. These are new SDK fan objects: `replace_system`
+does not copy the replaced fans' pressure, flow, efficiency, motor, or
+part-load curve fields. A shared old loop left serving other zones is not
+reconfigured.
+
+The builder creates the fans without setting these fields. The OpenStudio
+3.11 VAV/PVAV call-site investigation measured the new variable-volume fans
+at 1017.592 Pa pressure rise, 0.6045 total efficiency, and 0.93 motor
+efficiency. These are observed constructor-initialized values for that SDK,
+not design targets. They differ from the SDK-bundled EnergyPlus IDD field
+defaults: 0.70 total efficiency and 0.90 motor efficiency; the IDD has no
+pressure-rise default (it is required). Its minimum-flow defaults are method
+`Fraction` and fraction 0.25, and its maximum-flow field is autosizable. These
+are IDD defaults, not a claim that OpenStudio's model constructor initializes
+the fields to those values.
+
+Separately, the NECB 2020 and 2025 System 6 reference transform sets the
+supply fan to 1000 Pa at 55% total efficiency and the return fan to 250 Pa at
+30%. Those are reference-building values, not generic replacement defaults or
+retrofit recommendations.
+
+`performance_profile` does not set VAV/PVAV fan pressure, airflow, efficiency,
+or power curve, and does not carry over source-fan fields; its fan-pressure key
+applies to PTACs only. For a retrofit, `build_system` returns the new loops in
+`result.air_loops`. OpenStudio's `supplyFan()` and `returnFan()` identify each
+loop's fans; check their optionals and cast to the known variable-volume type
+rather than selecting by position. The SDK setters can then apply
+project-supplied values before sizing:
+
+```python
+from btap import modeling
+
+result = modeling.build_system(
+    model, "vav-hw-hwbb-gasboiler-scrollchiller", zones, remove_existing=True)
+
+# Replace placeholders with project-engineered values: pressure (Pa), design
+# flow (m3/s, or None to leave autosized), and total/motor efficiency fractions.
+supply_spec = (SUPPLY_PRESSURE_PA, SUPPLY_MAX_FLOW_M3_S,
+               SUPPLY_TOTAL_EFFICIENCY, SUPPLY_MOTOR_EFFICIENCY)
+return_spec = (RETURN_PRESSURE_PA, RETURN_MAX_FLOW_M3_S,
+               RETURN_TOTAL_EFFICIENCY, RETURN_MOTOR_EFFICIENCY)
+for loop in result.air_loops:
+    for component, spec in ((loop.supplyFan(), supply_spec),
+                            (loop.returnFan(), return_spec)):
+        if not component.is_initialized():
+            raise ValueError("expected VAV supply/return fan is missing")
+        fan = component.get().to_FanVariableVolume()
+        if not fan.is_initialized():
+            raise ValueError("expected a variable-volume fan")
+        fan = fan.get()
+        pressure_pa, max_flow_m3_s, total_efficiency, motor_efficiency = spec
+        if not fan.setPressureRise(pressure_pa):
+            raise ValueError(f"OpenStudio refused pressure for {fan.nameString()}")
+        if (max_flow_m3_s is not None
+                and not fan.setMaximumFlowRate(max_flow_m3_s)):
+            raise ValueError(f"OpenStudio refused flow for {fan.nameString()}")
+        if (not fan.setFanTotalEfficiency(total_efficiency)
+                or not fan.setMotorEfficiency(motor_efficiency)):
+            raise ValueError(
+                f"OpenStudio refused fan settings for {fan.nameString()}")
+```
+
+BTAP still has no build-time VAV/PVAV fan-field overrides or policy to copy
+source-fan values; the example uses the OpenStudio SDK directly. Verify the
+resulting fan settings after sizing. Sensitivity cases such as 100%-flow or
+copied-fan assumptions are not design settings.
 
 ## Finding a system
 

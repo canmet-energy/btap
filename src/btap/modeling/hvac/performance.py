@@ -31,6 +31,7 @@ DEFAULT_PERFORMANCE_PROFILE = MappingProxyType({
     'plant_heating_heat_pump_minimum_part_load_ratio': 0.2,
     'plant_cooling_heat_pump_minimum_part_load_ratio': 0.2,
     'ptac_fan_pressure_rise_pa': 640.0,
+    'pthp_dx_cooling_minimum_outdoor_dry_bulb_temperature_c': None,
 })
 
 _CURVE_TYPES = {
@@ -55,6 +56,9 @@ _FRACTIONS = {
     'evaporative_cooler_design_effectiveness',
     'plant_heating_heat_pump_minimum_part_load_ratio',
     'plant_cooling_heat_pump_minimum_part_load_ratio',
+}
+_OPTIONAL_NUMERIC = {
+    'pthp_dx_cooling_minimum_outdoor_dry_bulb_temperature_c',
 }
 
 
@@ -93,8 +97,10 @@ def resolve(profile=None):
                 f"performance_profile {key!r} must name a {expected_type} "
                 f"curve, but {name!r} is {spec.get('type')!r}")
 
-    for key in _POSITIVE | _FRACTIONS:
+    for key in _POSITIVE | _FRACTIONS | _OPTIONAL_NUMERIC:
         value = resolved[key]
+        if value is None and key in _OPTIONAL_NUMERIC:
+            continue
         if isinstance(value, bool) or not isinstance(value, (int, float)):
             raise ValueError(
                 f'performance_profile {key!r} must be a finite number')
