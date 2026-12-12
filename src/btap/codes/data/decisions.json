@@ -408,7 +408,7 @@
         {
           "id": "variable_flow_pump_part_load_curve",
           "label": "Part-load power curve for a variable-flow reference pump",
-          "decided": "The published riding-curve coefficients are applied to each variable-speed reference pump, with the below-threshold power floor represented by clamping minimum flow at the table's breakpoint.",
+          "decided": "The published riding-curve coefficients are applied to each variable-speed reference pump; its below-threshold power floor is represented by clamping minimum flow at the table's breakpoint while the loop has demand, and the pump is off when the loop has none.",
           "sources": [
             {
               "code": "necb",

@@ -452,6 +452,18 @@ below-breakpoint clamp. D-92 and D-93 own the superseded transfer mechanism
 and correspondence decisions, respectively; the history above remains the
 original record rather than an unattributed current ruling.
 
+### No-demand off-state
+
+- **Ruling (phylroy, 2026-12-12):** every reference variable-speed HVAC pump
+  governed by sentences (4)-(5) is shut off when its plant loop has no heating
+  or cooling demand. When either demand exists, EnergyPlus resumes normal pump
+  flow control and the published riding curve, including its below-D floor.
+  Proposed pumps and service-water loops outside this article are unchanged.
+- **Mechanism:** an EnergyManagementSystem program reads both plant-loop
+  demand outputs and overrides pump mass flow to zero only when both report
+  zero; it releases the actuator on demand. EnergyPlus' loop solver already
+  treats loads below 0.1 W as zero.
+
 <a id="d-12"></a>
 
 ## D-12 — 8.4.4.16 Space Temperature Control re-manifested modeller-scope

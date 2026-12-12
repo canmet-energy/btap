@@ -14,6 +14,7 @@ import unittest
 import openstudio
 
 import btap.modeling as modeling
+from btap._compat import opt
 from btap.audit import AuditLog
 from btap.codes.necb import hvac
 from btap.codes.necb.hvac import efficiency
@@ -120,11 +121,67 @@ class TestNecbPumpRules(unittest.TestCase):
         self.assertAlmostEqual(0.0, pump.coefficient4ofthePartLoadPerformanceCurve(), delta=1e-9)
         self.assertAlmostEqual(RIDING['d'] * 0.02, pump.minimumFlowRate(), delta=1e-9,
                                msg='below-D floor via min-flow clamp')
-        self.assertTrue(any('8.4.4.14.(4)-(5)' in str(e.get('article') or '')
-                            for e in audit.entries))
+        decision = next(e for e in audit.entries
+                        if '8.4.4.14.(4)-(5)' in str(e.get('article') or ''))
+        self.assertTrue(decision['inputs']['off_when_loop_demand_is_zero'])
+        self.assertIn('zero loop demand', decision['value'])
         self.assertTrue(any(e['level'] == 'info' and 'no proposed model supplied' in e['action']
                             for e in audit.entries),
                         'transfer skip is noted, never silent')
+
+    def test_reference_variable_speed_pumps_stop_without_loop_demand(self):
+        model = openstudio.model.Model()
+        heating_loop, heating_pump = loop_with_vsd_pump(
+            model, 'Heating', flow=0.02, zones=('Heating Zone',))
+        cooling_loop, cooling_pump = loop_with_vsd_pump(
+            model, 'Cooling', flow=0.02, zones=('Cooling Zone',))
+
+        hvac.apply_efficiencies(model, code='necb2020', audit=AuditLog())
+        hvac.apply_efficiencies(model, code='necb2020', audit=AuditLog())
+
+        pumps = {heating_pump.handle(), cooling_pump.handle()}
+        actuators = model.getEnergyManagementSystemActuators()
+        self.assertEqual(2, len(actuators))
+        for actuator in actuators:
+            component = opt(actuator.actuatedComponent())
+            self.assertIsNotNone(component)
+            self.assertIn(component.handle(), pumps)
+            self.assertEqual('Pump', actuator.actuatedComponentType())
+            self.assertEqual('Pump Mass Flow Rate',
+                             actuator.actuatedComponentControlType())
+
+        sensor_bindings = {
+            (sensor.outputVariableOrMeterName(), sensor.keyName())
+            for sensor in model.getEnergyManagementSystemSensors()
+        }
+        self.assertEqual({
+            (variable, loop_.nameString())
+            for loop_ in (heating_loop, cooling_loop)
+            for variable in (
+                'Plant Supply Side Heating Demand Rate',
+                'Plant Supply Side Cooling Demand Rate',
+            )
+        }, sensor_bindings)
+
+        programs = model.getEnergyManagementSystemPrograms()
+        self.assertEqual(2, len(programs))
+        program_text = '\n'.join(
+            line for program in programs for line in program.lines())
+        self.assertTrue(all(sensor.nameString() in program_text
+                            for sensor in model.getEnergyManagementSystemSensors()))
+        for program in programs:
+            lines = [line.strip().upper() for line in program.lines()]
+            self.assertTrue(any(line.endswith(' = 0') for line in lines), lines)
+            self.assertTrue(any(line.endswith(' = NULL') for line in lines), lines)
+        managers = model.getEnergyManagementSystemProgramCallingManagers()
+        self.assertEqual(2, len(managers))
+        self.assertEqual({'InsideHVACSystemIterationLoop'},
+                         {manager.callingPoint() for manager in managers})
+
+        for pump in (heating_pump, cooling_pump):
+            self.assertAlmostEqual(RIDING['a'],
+                                   pump.coefficient1ofthePartLoadPerformanceCurve())
+            self.assertAlmostEqual(RIDING['d'] * 0.02, pump.minimumFlowRate())
 
     def test_two_pumps_on_one_proposed_system_combine_over_its_distribution_flow(self):
         """Two pumps in one system, heads defaulted, so (3) governs the group.
