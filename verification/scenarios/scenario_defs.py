@@ -1111,6 +1111,10 @@ EDITION_SCENARIOS = [
     # COMPLIANT: exit 0, tier 1 (79.7 % of target), GHG level E, no
     # 8.4.1.2.(5) warning. Re-pinned from the authoring run on the D-90 +
     # D-91 tree; the asserts tie the exit to the new reason.
+    # D-11 (2026-12-12): no-demand reference-pump shutdown reduces reference
+    # emissions from 18,706.2 to 18,644.3 kg CO2e. The GHG ratio crosses the
+    # E/F boundary (89.8% -> 90.1%); the energy tier and determination remain
+    # compliant, with zero reference heating unmet hours.
     {"id": f"determination-01-baseboard-gas-{NECB2025_EDITION}",
      "lane": "parity", "kind": "api", "replaces": [],
      "api_call": {"code": NECB2025_EDITION, "simulate": "annual",
@@ -1137,7 +1141,9 @@ EDITION_SCENARIOS = [
           "value": 1},
          {"op": "json_exists", "file": "report.json", "path": "ghg"},
          {"op": "json_equals", "file": "report.json", "path": "ghg.level",
-          "value": "E"},
+          "value": "F"},
+         {"op": "json_equals", "file": "report.json",
+          "path": "ghg.percent_of_ghg_target", "value": 90.1},
          {"op": "audit_entry", "step": "compliance", "level": "decision",
           "action": "proposed does not exceed the building energy target",
           "article": "8.4.1.2.(2)", "count": 1},
