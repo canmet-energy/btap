@@ -708,26 +708,41 @@ def _apply_pump_rules(model, ruleset, rule, audit, proposed=None):
         _apply_pump_power_cap(loop_, loop_type, rule.get('power_caps_w_per_kw'), prefix, audit)
 
 
+_PUMP_DEMAND_VARIABLES = {
+    'HeatingDemand': 'Plant Supply Side Heating Demand Rate',
+    'CoolingDemand': 'Plant Supply Side Cooling Demand Rate',
+}
+
+# A heating loop above its setpoint reports COOLING demand, and a cooling loop
+# below its setpoint reports HEATING demand. Releasing the pump on that
+# opposite-sense demand adds pump heat to a loop that has no load, which drove
+# #374's hot-water loop to 300 C. Only condenser loops use both directions.
+_PUMP_DEMANDS_BY_LOOP_TYPE = {
+    'Heating': ('HeatingDemand',),
+    'Cooling': ('CoolingDemand',),
+}
+
+
 def _apply_reference_pump_demand_interlock(loop_, pumps):
     """Force reference variable-speed pumps off when their plant loop has no load.
 
     The first HVAC iteration is released so a new load can establish plant
-    demand. Later iterations release the override when heating or cooling
-    demand exists and otherwise force zero flow.
+    demand. Later iterations release the override when the loop has demand
+    in its own direction (heating for a heating loop, cooling for a cooling
+    loop, either for a condenser loop) and otherwise force zero flow.
     """
     model = loop_.model()
     token = re.sub(r'[^A-Za-z0-9_]', '_', str(loop_.handle()))
     prefix = f'BTAP_NECB_RefPump_{token}'
+    demands = _PUMP_DEMANDS_BY_LOOP_TYPE.get(
+        loop_.sizingPlant().loopType(), tuple(_PUMP_DEMAND_VARIABLES))
 
     sensors_by_name = {
         sensor.nameString(): sensor
         for sensor in model.getEnergyManagementSystemSensors()
     }
     sensors = []
-    for suffix, variable in (
-        ('HeatingDemand', 'Plant Supply Side Heating Demand Rate'),
-        ('CoolingDemand', 'Plant Supply Side Cooling Demand Rate'),
-    ):
+    for suffix, variable in ((s, _PUMP_DEMAND_VARIABLES[s]) for s in demands):
         name = f'{prefix}_{suffix}'
         sensor = sensors_by_name.get(name)
         if sensor is None:
@@ -782,10 +797,10 @@ def _apply_reference_pump_demand_interlock(loop_, pumps):
         f'IF {first_iteration.nameString()} > 0',
         *release,
         f'SET {first_iteration.nameString()} = 0',
-        f'ELSEIF {sensors[0].nameString()} > 0',
-        *release,
-        f'ELSEIF {sensors[1].nameString()} > 0',
-        *release,
+    ]
+    for sensor in sensors:
+        lines += [f'ELSEIF {sensor.nameString()} > 0', *release]
+    lines += [
         'ELSE',
         *stop,
         'ENDIF',

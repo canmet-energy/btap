@@ -135,13 +135,15 @@ class TestNecbPumpRules(unittest.TestCase):
             model, 'Heating', flow=0.02, zones=('Heating Zone',))
         cooling_loop, cooling_pump = loop_with_vsd_pump(
             model, 'Cooling', flow=0.02, zones=('Cooling Zone',))
+        condenser_loop, condenser_pump = loop_with_vsd_pump(
+            model, 'Condenser', flow=0.02, zones=('Condenser Zone',))
 
         hvac.apply_efficiencies(model, code='necb2020', audit=AuditLog())
         hvac.apply_efficiencies(model, code='necb2020', audit=AuditLog())
 
-        pumps = {heating_pump.handle(), cooling_pump.handle()}
+        pumps = {heating_pump.handle(), cooling_pump.handle(), condenser_pump.handle()}
         actuators = model.getEnergyManagementSystemActuators()
-        self.assertEqual(2, len(actuators))
+        self.assertEqual(3, len(actuators))
         for actuator in actuators:
             component = opt(actuator.actuatedComponent())
             self.assertIsNotNone(component)
@@ -150,30 +152,31 @@ class TestNecbPumpRules(unittest.TestCase):
             self.assertEqual('Pump Mass Flow Rate',
                              actuator.actuatedComponentControlType())
 
+        # #374: a heating loop above setpoint reports COOLING demand. Releasing
+        # the pump on it fed pump heat into an unloaded loop until it ran away,
+        # so each loop listens only to demand in its own direction.
         sensor_bindings = {
             (sensor.outputVariableOrMeterName(), sensor.keyName())
             for sensor in model.getEnergyManagementSystemSensors()
         }
         self.assertEqual({
-            (variable, loop_.nameString())
-            for loop_ in (heating_loop, cooling_loop)
-            for variable in (
-                'Plant Supply Side Heating Demand Rate',
-                'Plant Supply Side Cooling Demand Rate',
-            )
+            ('Plant Supply Side Heating Demand Rate', heating_loop.nameString()),
+            ('Plant Supply Side Cooling Demand Rate', cooling_loop.nameString()),
+            ('Plant Supply Side Heating Demand Rate', condenser_loop.nameString()),
+            ('Plant Supply Side Cooling Demand Rate', condenser_loop.nameString()),
         }, sensor_bindings)
 
         global_variables = model.getEnergyManagementSystemGlobalVariables()
-        self.assertEqual(2, len(global_variables))
+        self.assertEqual(3, len(global_variables))
         programs = model.getEnergyManagementSystemPrograms()
-        self.assertEqual(4, len(programs))
+        self.assertEqual(6, len(programs))
         reset_programs = [
             program for program in programs
             if any(line.strip().startswith('SET ') for line in program.lines())
             and all(sensor.nameString() not in '\n'.join(program.lines())
                     for sensor in model.getEnergyManagementSystemSensors())
         ]
-        self.assertEqual(2, len(reset_programs))
+        self.assertEqual(3, len(reset_programs))
         program_text = '\n'.join(
             line for program in programs for line in program.lines())
         self.assertTrue(all(sensor.nameString() in program_text
@@ -185,19 +188,19 @@ class TestNecbPumpRules(unittest.TestCase):
             if any(sensor.nameString() in '\n'.join(program.lines())
                    for sensor in model.getEnergyManagementSystemSensors())
         ]
-        self.assertEqual(2, len(pump_programs))
+        self.assertEqual(3, len(pump_programs))
         for program in pump_programs:
             lines = [line.strip().upper() for line in program.lines()]
             self.assertTrue(any(line.endswith(' = 0') for line in lines), lines)
             self.assertTrue(any(line.endswith(' = NULL') for line in lines), lines)
         managers = model.getEnergyManagementSystemProgramCallingManagers()
-        self.assertEqual(4, len(managers))
-        self.assertEqual(2, sum(manager.callingPoint() == 'BeginTimestepBeforePredictor'
+        self.assertEqual(6, len(managers))
+        self.assertEqual(3, sum(manager.callingPoint() == 'BeginTimestepBeforePredictor'
                                 for manager in managers))
-        self.assertEqual(2, sum(manager.callingPoint() == 'InsideHVACSystemIterationLoop'
+        self.assertEqual(3, sum(manager.callingPoint() == 'InsideHVACSystemIterationLoop'
                                 for manager in managers))
 
-        for pump in (heating_pump, cooling_pump):
+        for pump in (heating_pump, cooling_pump, condenser_pump):
             self.assertAlmostEqual(RIDING['a'],
                                    pump.coefficient1ofthePartLoadPerformanceCurve())
             self.assertAlmostEqual(RIDING['d'] * 0.02, pump.minimumFlowRate())
