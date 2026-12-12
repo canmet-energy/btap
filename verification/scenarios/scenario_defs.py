@@ -944,8 +944,9 @@ SYSTEM_25_SCENARIOS = [
     # 60.9 % of the target. The earlier proposed stretched one single-zone
     # PSZ over all five zones and failed on its own unmet hours, which also put
     # AHJ-16 (8.4.x.14 N:1 system correspondence) in the conditions. None of
-    # that touched the reference this scenario witnesses: its unmet hours and
-    # its D-111 / AHJ-26 entry are the same either way.
+    # that touched the reference this scenario witnesses: its unmet hours
+    # remain 82.5 / 15.75 h with the reference-pump demand interlock, and its
+    # D-111 / AHJ-26 entry is unchanged.
     {"id": "determination-07-system2-terminal-first-annual",
      "lane": "parity", "kind": "api", "replaces": [],
      "api_call": {"code": "necb2020", "simulate": "annual", "hdd": 3890,
@@ -972,7 +973,7 @@ SYSTEM_25_SCENARIOS = [
           "value": True},
          {"op": "json_equals", "file": "report.json",
           "path": "reference.unmet_occupied_hours",
-          "value": {"heating": 79.0, "cooling": 15.75}},
+          "value": {"heating": 82.5, "cooling": 15.75}},
          {"op": "json_equals", "file": "report.json",
           "path": "compliance_determination", "value": "conditional"},
          {"op": "json_equals", "file": "report.json",
