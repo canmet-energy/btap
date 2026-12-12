@@ -163,20 +163,39 @@ class TestNecbPumpRules(unittest.TestCase):
             )
         }, sensor_bindings)
 
+        global_variables = model.getEnergyManagementSystemGlobalVariables()
+        self.assertEqual(2, len(global_variables))
         programs = model.getEnergyManagementSystemPrograms()
-        self.assertEqual(2, len(programs))
+        self.assertEqual(4, len(programs))
+        reset_programs = [
+            program for program in programs
+            if any(line.strip().startswith('SET ') for line in program.lines())
+            and all(sensor.nameString() not in '\n'.join(program.lines())
+                    for sensor in model.getEnergyManagementSystemSensors())
+        ]
+        self.assertEqual(2, len(reset_programs))
         program_text = '\n'.join(
             line for program in programs for line in program.lines())
         self.assertTrue(all(sensor.nameString() in program_text
                             for sensor in model.getEnergyManagementSystemSensors()))
-        for program in programs:
+        self.assertTrue(all(variable.nameString() in program_text
+                            for variable in global_variables))
+        pump_programs = [
+            program for program in programs
+            if any(sensor.nameString() in '\n'.join(program.lines())
+                   for sensor in model.getEnergyManagementSystemSensors())
+        ]
+        self.assertEqual(2, len(pump_programs))
+        for program in pump_programs:
             lines = [line.strip().upper() for line in program.lines()]
             self.assertTrue(any(line.endswith(' = 0') for line in lines), lines)
             self.assertTrue(any(line.endswith(' = NULL') for line in lines), lines)
         managers = model.getEnergyManagementSystemProgramCallingManagers()
-        self.assertEqual(2, len(managers))
-        self.assertEqual({'InsideHVACSystemIterationLoop'},
-                         {manager.callingPoint() for manager in managers})
+        self.assertEqual(4, len(managers))
+        self.assertEqual(2, sum(manager.callingPoint() == 'BeginTimestepBeforePredictor'
+                                for manager in managers))
+        self.assertEqual(2, sum(manager.callingPoint() == 'InsideHVACSystemIterationLoop'
+                                for manager in managers))
 
         for pump in (heating_pump, cooling_pump):
             self.assertAlmostEqual(RIDING['a'],

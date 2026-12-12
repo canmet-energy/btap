@@ -461,7 +461,9 @@ original record rather than an unattributed current ruling.
   Proposed pumps and service-water loops outside this article are unchanged.
 - **Mechanism:** an EnergyManagementSystem program reads both plant-loop
   demand outputs and overrides pump mass flow to zero only when both report
-  zero; it releases the actuator on demand. EnergyPlus' loop solver already
+  zero; it releases the actuator on demand. The first HVAC iteration of each
+  timestep is released so a newly arriving load can establish plant demand
+  before the no-demand state is applied. EnergyPlus' loop solver already
   treats loads below 0.1 W as zero.
 
 <a id="d-12"></a>

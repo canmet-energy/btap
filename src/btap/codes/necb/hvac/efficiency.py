@@ -695,9 +695,11 @@ def _apply_pump_rules(model, ruleset, rule, audit, proposed=None):
                     },
                     value=(f"below-D floor (E={row['e']}) via min flow "
                            f"{ruby_round(row['d'] * flow, 5)} m3/s; "
-                           'EMS turns pump off at zero loop demand') if flow
+                           'EMS releases the first HVAC iteration, then turns the pump off '
+                           'at zero loop demand') if flow
                     else 'coefficients set; min-flow clamp deferred (flow not sized); '
-                         'EMS turns pump off at zero loop demand',
+                         'EMS releases the first HVAC iteration, then turns the pump off '
+                         'at zero loop demand',
                     article=f'{prefix}.14.(4)-(5); Table {prefix}.14.', ruling='D-11')
         if reference_variable_speed_pumps:
             _apply_reference_pump_demand_interlock(loop_, reference_variable_speed_pumps)
@@ -709,8 +711,9 @@ def _apply_pump_rules(model, ruleset, rule, audit, proposed=None):
 def _apply_reference_pump_demand_interlock(loop_, pumps):
     """Force reference variable-speed pumps off when their plant loop has no load.
 
-    The EMS override is released whenever EnergyPlus reports heating or cooling
-    demand, leaving the NECB riding curve and its minimum-flow floor in control.
+    The first HVAC iteration is released so a new load can establish plant
+    demand. Later iterations release the override when heating or cooling
+    demand exists and otherwise force zero flow.
     """
     model = loop_.model()
     token = re.sub(r'[^A-Za-z0-9_]', '_', str(loop_.handle()))
@@ -736,6 +739,16 @@ def _apply_reference_pump_demand_interlock(loop_, pumps):
             raise RuntimeError(
                 f"cannot set pump-demand sensor key for '{loop_.nameString()}'")
         sensors.append(sensor)
+
+    first_iteration_name = f'{prefix}_FirstHVACIteration'
+    global_variables = {
+        variable.nameString(): variable
+        for variable in model.getEnergyManagementSystemGlobalVariables()
+    }
+    first_iteration = global_variables.get(first_iteration_name)
+    if first_iteration is None:
+        first_iteration = openstudio.model.EnergyManagementSystemGlobalVariable(
+            model, first_iteration_name)
 
     actuators_by_name = {
         actuator.nameString(): actuator
@@ -766,7 +779,10 @@ def _apply_reference_pump_demand_interlock(loop_, pumps):
     release = [f'SET {actuator.nameString()} = NULL' for actuator in actuators]
     stop = [f'SET {actuator.nameString()} = 0' for actuator in actuators]
     lines = [
-        f'IF {sensors[0].nameString()} > 0',
+        f'IF {first_iteration.nameString()} > 0',
+        *release,
+        f'SET {first_iteration.nameString()} = 0',
+        f'ELSEIF {sensors[0].nameString()} > 0',
         *release,
         f'ELSEIF {sensors[1].nameString()} > 0',
         *release,
@@ -777,20 +793,39 @@ def _apply_reference_pump_demand_interlock(loop_, pumps):
     if not program.setLines(lines):
         raise RuntimeError(f"cannot configure pump-demand program '{program_name}'")
 
-    manager_name = f'{prefix}_Manager'
-    manager = next(
-        (item for item in model.getEnergyManagementSystemProgramCallingManagers()
-         if item.nameString() == manager_name),
+    reset_program_name = f'{prefix}_ResetPumpDemandIteration'
+    reset_program = next(
+        (item for item in model.getEnergyManagementSystemPrograms()
+         if item.nameString() == reset_program_name),
         None)
-    if manager is None:
-        manager = openstudio.model.EnergyManagementSystemProgramCallingManager(model)
-        if not manager.setName(manager_name):
-            raise RuntimeError(f"cannot name pump-demand manager '{manager_name}'")
-    if not manager.setCallingPoint('InsideHVACSystemIterationLoop'):
-        raise RuntimeError(f"cannot set pump-demand calling point for '{manager_name}'")
-    if not any(item.handle() == program.handle() for item in manager.programs()):
-        if not manager.addProgram(program):
-            raise RuntimeError(f"cannot attach pump-demand program '{program_name}'")
+    if reset_program is None:
+        reset_program = openstudio.model.EnergyManagementSystemProgram(model)
+        if not reset_program.setName(reset_program_name):
+            raise RuntimeError(f"cannot name pump-demand reset '{reset_program_name}'")
+    if not reset_program.setLines(
+            [f'SET {first_iteration.nameString()} = 1']):
+        raise RuntimeError(f"cannot configure pump-demand reset '{reset_program_name}'")
+
+    managers_by_name = {
+        manager.nameString(): manager
+        for manager in model.getEnergyManagementSystemProgramCallingManagers()
+    }
+    for manager_name, calling_point, managed_program in (
+        (f'{prefix}_Manager', 'InsideHVACSystemIterationLoop', program),
+        (f'{prefix}_ResetManager', 'BeginTimestepBeforePredictor', reset_program),
+    ):
+        manager = managers_by_name.get(manager_name)
+        if manager is None:
+            manager = openstudio.model.EnergyManagementSystemProgramCallingManager(model)
+            if not manager.setName(manager_name):
+                raise RuntimeError(f"cannot name pump-demand manager '{manager_name}'")
+            managers_by_name[manager_name] = manager
+        if not manager.setCallingPoint(calling_point):
+            raise RuntimeError(f"cannot set pump-demand calling point for '{manager_name}'")
+        if not any(item.handle() == managed_program.handle()
+                   for item in manager.programs()):
+            if not manager.addProgram(managed_program):
+                raise RuntimeError(f"cannot attach pump-demand program '{managed_program.nameString()}'")
 
 
 def _apply_pump_power_cap(loop_, loop_type, caps, prefix, audit):
