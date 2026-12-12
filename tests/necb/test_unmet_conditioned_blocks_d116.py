@@ -14,6 +14,7 @@ import types
 import unittest
 from unittest import mock
 
+from btap.codes.necb import _unmet
 from tests.support import needs_sdk
 
 CODES = ("necb2020", "necb2025")
@@ -91,17 +92,15 @@ class TestAMixedBuildingFailsOnItsCooledBlock(unittest.TestCase):
 
     def test_the_facility_comparison_would_pass(self):
         """The defect, stated: the old comparison passes this building."""
-        from btap.codes.necb import path
         for code in CODES:
             with self.subTest(code=code):
-                old = path._facility_unmet_status(mixed_report(), _ruleset(code))
+                old = _unmet.facility_status(mixed_report(), _ruleset(code))
                 self.assertTrue(old["cooling_ok"])
 
     def test_the_cooled_block_fails_per_block(self):
-        from btap.codes.necb import path
         for code in CODES:
             with self.subTest(code=code):
-                status = path._unmet_status(mixed_report(), _ruleset(code))
+                status = _unmet.unmet_status(mixed_report(), _ruleset(code))
                 self.assertEqual("thermal_block", status["basis"])
                 self.assertFalse(status["cooling_ok"])
                 self.assertFalse(status["all_ok"])
@@ -109,8 +108,7 @@ class TestAMixedBuildingFailsOnItsCooledBlock(unittest.TestCase):
                                  sorted(status["cooling_failures"]))
 
     def test_each_edition_uses_its_own_reference_basis(self):
-        from btap.codes.necb import path
-        limits = {code: path._unmet_status(mixed_report(), _ruleset(code))
+        limits = {code: _unmet.unmet_status(mixed_report(), _ruleset(code))
                   ["cooling_limits"]["THERMAL ZONE 1"] for code in CODES}
         # 2020: the reference building's cooled-block hours, 10 h, +10%.
         self.assertAlmostEqual(11.0, limits["necb2020"], places=6)
@@ -138,12 +136,11 @@ class TestAMixedBuildingFailsOnItsCooledBlock(unittest.TestCase):
 class TestTheAllCooledControlIsUnchanged(unittest.TestCase):
 
     def test_same_verdict_as_the_facility_comparison(self):
-        from btap.codes.necb import path
         for code in CODES:
             with self.subTest(code=code):
                 report = all_cooled_report()
-                new = path._unmet_status(report, _ruleset(code))
-                old = path._facility_unmet_status(report, _ruleset(code))
+                new = _unmet.unmet_status(report, _ruleset(code))
+                old = _unmet.facility_status(report, _ruleset(code))
                 self.assertEqual("thermal_block", new["basis"])
                 self.assertTrue(new["all_ok"])
                 self.assertEqual(old["all_ok"], new["all_ok"])
@@ -152,23 +149,21 @@ class TestTheAllCooledControlIsUnchanged(unittest.TestCase):
 class TestHeatingCountsOnlyHeatedBlocks(unittest.TestCase):
 
     def test_an_unheated_floating_block_does_not_fail_sentence_3(self):
-        from btap.codes.necb import path
         for code in CODES:
             with self.subTest(code=code):
                 report = unheated_report()
                 self.assertFalse(
-                    path._facility_unmet_status(report, _ruleset(code))
+                    _unmet.facility_status(report, _ruleset(code))
                     ["heating_ok"], "the Facility row counted the floater")
-                status = path._unmet_status(report, _ruleset(code))
+                status = _unmet.unmet_status(report, _ruleset(code))
                 self.assertTrue(status["heating_ok"])
                 self.assertTrue(status["all_ok"])
 
     def test_a_heated_block_over_100_h_still_fails(self):
-        from btap.codes.necb import path
         for code in CODES:
             with self.subTest(code=code):
-                status = path._unmet_status(unheated_report(150.0),
-                                            _ruleset(code))
+                status = _unmet.unmet_status(unheated_report(150.0),
+                                              _ruleset(code))
                 self.assertFalse(status["heating_ok"])
                 self.assertEqual(
                     sorted(BLOCKS[:4]),
@@ -189,7 +184,7 @@ class TestHeatingCountsOnlyHeatedBlocks(unittest.TestCase):
         from btap.codes.necb import path
         for code in CODES:
             with self.subTest(code=code):
-                status = path._unmet_status(mixed_report(), _ruleset(code))
+                status = _unmet.unmet_status(mixed_report(), _ruleset(code))
                 targets = path._failing_zone_targets(
                     "proposed", mixed_report(),
                     {"heating": False, "cooling": True}, _ruleset(code))
@@ -209,7 +204,7 @@ class TestMissingEvidenceIsDisclosedNeverSilent(unittest.TestCase):
         path.evaluate_unmet(report, _ruleset(code), audit)
         warnings = [e for e in audit.entries if e["level"] == "warning"
                     and "PER-BLOCK UNMET HOURS UNAVAILABLE" in e["action"]]
-        return path._unmet_status(report, _ruleset(code)), warnings
+        return _unmet.unmet_status(report, _ruleset(code)), warnings
 
     def test_no_presence_record_keeps_the_facility_comparison_and_warns(self):
         status, warnings = self.fallback(mixed_report(scope=False))
@@ -321,7 +316,7 @@ class TestPresenceIsPerBlockNotPerServingGroup(unittest.TestCase):
 
     def test_only_the_block_with_the_ptac_counts_as_cooled(self):
         from btap.audit import AuditLog
-        from btap.codes.necb import hvac, path
+        from btap.codes.necb import hvac
         from tests.necb.test_audit_fail_open_282 import _heating_only_loop
 
         for code in CODES:
@@ -353,7 +348,7 @@ class TestPresenceIsPerBlockNotPerServingGroup(unittest.TestCase):
                                                     "cooling": 900.0},
                                  reference_facility={"heating": 0.0,
                                                      "cooling": 950.0})
-                status = path._unmet_status(report, _ruleset(code))
+                status = _unmet.unmet_status(report, _ruleset(code))
                 self.assertEqual([z1.upper()], sorted(status["cooling_limits"]))
                 self.assertEqual([z1.upper()],
                                  sorted(status["cooling_failures"]))
@@ -401,12 +396,11 @@ class TestStallDetectionWatchesTheFailingBlocks(unittest.TestCase):
         return report
 
     def test_an_improving_failing_block_keeps_iterating_to_compliance(self):
-        from btap.codes.necb import path
         report = self.iterate([30.0, 20.0])
         history = report["capacity_iterations"]
         self.assertEqual(2, len(history))
         self.assertFalse(any(r.get("stalled") for r in history))
-        self.assertTrue(path._unmet_status(report, _ruleset("necb2025"))
+        self.assertTrue(_unmet.unmet_status(report, _ruleset("necb2025"))
                         ["all_ok"])
 
     def test_a_failing_block_that_does_not_respond_still_stops(self):
@@ -460,14 +454,13 @@ class TestANetZeroRoundIsNotAStall(unittest.TestCase):
         return report, audit
 
     def test_a_NET_ZERO_round_continues_and_reaches_compliance(self):
-        from btap.codes.necb import path
         # Round 1: B better by 20 h, C worse by 20 h (sum unchanged).
         # Round 2: both inside their limits.
         report, audit = self.iterate([(30.0, 70.0), (20.0, 20.0)])
         history = report["capacity_iterations"]
         self.assertEqual(2, len(history))
         self.assertFalse(any(r.get("stalled") for r in history))
-        self.assertTrue(path._unmet_status(report, _ruleset("necb2025"))["all_ok"])
+        self.assertTrue(_unmet.unmet_status(report, _ruleset("necb2025"))["all_ok"])
         self.assertFalse([w for w in audit.warnings if "not responding" in w["action"]])
 
     def test_a_TRUE_stall_still_stops_after_one_round(self):

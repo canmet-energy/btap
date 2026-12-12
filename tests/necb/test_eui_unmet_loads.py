@@ -26,7 +26,7 @@ from pathlib import Path
 from unittest import mock
 
 from btap.audit import AuditLog
-from btap.codes.necb import path
+from btap.codes.necb import _unmet, path
 from tests.necb.support import (
     DDY,
     EPW,
@@ -208,7 +208,7 @@ class TestTheCriteriaArePerThermalBlock(unittest.TestCase):
 
     def test_a_facility_union_over_the_limit_with_every_block_under_it_PASSES(self):
         """Sol's probe, as a test. 150 h of facility time, no block over 75."""
-        status = path._unmet_status_8_4_4(report(
+        status = _unmet.eui_status(report(
             None, None,
             blocks={"ZONE 1": {"heating": 75.0, "cooling": 75.0},
                     "ZONE 2": {"heating": 75.0, "cooling": 75.0}},
@@ -219,7 +219,7 @@ class TestTheCriteriaArePerThermalBlock(unittest.TestCase):
             "facility union of 150 h is not a block over the limit")
 
     def test_one_failing_block_FAILS_whatever_the_others_do(self):
-        status = path._unmet_status_8_4_4(report(
+        status = _unmet.eui_status(report(
             None, None,
             blocks={"GOOD": {"heating": 1.0, "cooling": 1.0},
                     "BAD": {"heating": 101.0, "cooling": 1.0}}))
@@ -235,7 +235,7 @@ class TestTheCriteriaArePerThermalBlock(unittest.TestCase):
         capacity shortfall, and a single building-wide flag made them one as
         soon as any other block was cooled.
         """
-        status = path._unmet_status_8_4_4(report(
+        status = _unmet.eui_status(report(
             None, None,
             blocks={"COOLED": {"heating": 10.0, "cooling": 50.0},
                     "PASSIVE": {"heating": 10.0, "cooling": 900.0}},
@@ -249,7 +249,7 @@ class TestTheCriteriaArePerThermalBlock(unittest.TestCase):
     def test_but_a_genuinely_failing_COOLED_block_still_fails(self):
         """The control for the control: the exclusion above must not be a
         blanket pass once any block is uncooled."""
-        status = path._unmet_status_8_4_4(report(
+        status = _unmet.eui_status(report(
             None, None,
             blocks={"COOLED": {"heating": 10.0, "cooling": 150.0},
                     "PASSIVE": {"heating": 10.0, "cooling": 900.0}},
@@ -267,7 +267,7 @@ class TestTheCriteriaArePerThermalBlock(unittest.TestCase):
         the guard that stops the next unresolvable equipment type passing
         (4)(a) over an empty set the same way (Fable, `214`).
         """
-        status = path._unmet_status_8_4_4(report(
+        status = _unmet.eui_status(report(
             None, None,
             blocks={"Z1": {"heating": 1.0, "cooling": 900.0}},
             cooled={"Z1": False}, mechanical_cooling=True,
@@ -297,7 +297,7 @@ class TestTheCriteriaArePerThermalBlock(unittest.TestCase):
         no applicability entry has unknown applicability, and a cooled block
         with no row has no measurement.
         """
-        status = path._unmet_status_8_4_4(report(
+        status = _unmet.eui_status(report(
             None, None,
             blocks={"Z2": {"heating": 1.0, "cooling": 1.0}},
             cooled={"Z1": True, "Z2": False}, mechanical_cooling=True))
@@ -354,7 +354,7 @@ class TestTheCriteriaArePerThermalBlock(unittest.TestCase):
         Defaulting a missing entry to uncooled let 900 h of unmet cooling
         pass (Fable, `214`).
         """
-        status = path._unmet_status_8_4_4(report(
+        status = _unmet.eui_status(report(
             None, None,
             blocks={"Z1": {"heating": 1.0, "cooling": 900.0},
                     "Z2": {"heating": 1.0, "cooling": 1.0}},
@@ -369,7 +369,7 @@ class TestTheCriteriaArePerThermalBlock(unittest.TestCase):
         """The control for both guards above: they must not turn an uncooled
         building into an indeterminate one. `01-baseboard-gas` is that
         building, and it is a frozen parity scenario."""
-        status = path._unmet_status_8_4_4(report(
+        status = _unmet.eui_status(report(
             None, None,
             blocks={"Z1": {"heating": 10.0, "cooling": 1422.0}},
             cooled={}, mechanical_cooling=False))
@@ -379,7 +379,7 @@ class TestTheCriteriaArePerThermalBlock(unittest.TestCase):
         self.assertTrue(status["all_ok"])
 
     def test_absent_block_rows_are_INDETERMINATE_and_the_union_is_not_used(self):
-        status = path._unmet_status_8_4_4(report(
+        status = _unmet.eui_status(report(
             None, None, blocks={},
             facility={"heating": 1.0, "cooling": 1.0}))
         self.assertFalse(status["heating_known"])
@@ -698,7 +698,7 @@ class TestCoolingIsAttributedToTheRightBLOCKS(unittest.TestCase):
             [], unplaceable,
             "every object is PLACED — the plant simply reaches no block")
         self.assertEqual({"Z1": False, "Z2": False}, per_block)
-        status = path._unmet_status_8_4_4(report(
+        status = _unmet.eui_status(report(
             None, None,
             blocks={"Z1": {"heating": 1.0, "cooling": 900.0},
                     "Z2": {"heating": 1.0, "cooling": 900.0}},
