@@ -13,6 +13,9 @@ which were measured, not reasoned, and are expensive to rediscover.
   plan/render tooling
 - `hvac/` — the 127-system catalog + builders (`systems/`, `components/`,
   `data/`), classify, teardown, naming, canonical, validation
+  - `catalog_report.py` builds on fixture clones and renders SVG/HTML;
+    `catalog_topology.py` reads the built models into plain records. The
+    same extractor and diagram renderers also serve existing models.
 - `envelope/` — constructions machinery and the exposed-surface census
 
 There is NO `lighting/` or `shw/` here: those domains had no code-free
