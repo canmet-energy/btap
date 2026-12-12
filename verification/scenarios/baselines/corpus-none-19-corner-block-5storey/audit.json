@@ -961,7 +961,7 @@
  {
   "step": "efficiency",
   "target": "Pump Variable Speed 2",
-  "action": "variable-flow pump modeled riding its curve",
+  "action": "reference variable-flow pump rides its curve and shuts off without loop demand",
   "inputs": {
    "coefficients": [
     0.227143,
@@ -969,9 +969,10 @@
     -0.41071
    ],
    "minimum_flow_fraction": 0.47,
-   "loop": "Chilled Water Loop"
+   "loop": "Chilled Water Loop",
+   "off_when_loop_demand_is_zero": true
   },
-  "value": "coefficients set; min-flow clamp deferred (flow not sized)",
+  "value": "coefficients set; min-flow clamp deferred (flow not sized); EMS releases the first HVAC iteration, then turns the pump off at zero loop demand",
   "article": "8.4.4.14.(4)-(5); Table 8.4.4.14.",
   "ruling": "D-11",
   "building": "reference building",
@@ -989,7 +990,7 @@
  {
   "step": "efficiency",
   "target": "Pump Variable Speed 3",
-  "action": "variable-flow pump modeled riding its curve",
+  "action": "reference variable-flow pump rides its curve and shuts off without loop demand",
   "inputs": {
    "coefficients": [
     0.227143,
@@ -997,9 +998,10 @@
     -0.41071
    ],
    "minimum_flow_fraction": 0.47,
-   "loop": "Condenser Water Loop"
+   "loop": "Condenser Water Loop",
+   "off_when_loop_demand_is_zero": true
   },
-  "value": "coefficients set; min-flow clamp deferred (flow not sized)",
+  "value": "coefficients set; min-flow clamp deferred (flow not sized); EMS releases the first HVAC iteration, then turns the pump off at zero loop demand",
   "article": "8.4.4.14.(4)-(5); Table 8.4.4.14.",
   "ruling": "D-11",
   "building": "reference building",
@@ -1017,7 +1019,7 @@
  {
   "step": "efficiency",
   "target": "Pump Variable Speed 1",
-  "action": "variable-flow pump modeled riding its curve",
+  "action": "reference variable-flow pump rides its curve and shuts off without loop demand",
   "inputs": {
    "coefficients": [
     0.227143,
@@ -1025,9 +1027,10 @@
     -0.41071
    ],
    "minimum_flow_fraction": 0.47,
-   "loop": "Hot Water Loop"
+   "loop": "Hot Water Loop",
+   "off_when_loop_demand_is_zero": true
   },
-  "value": "coefficients set; min-flow clamp deferred (flow not sized)",
+  "value": "coefficients set; min-flow clamp deferred (flow not sized); EMS releases the first HVAC iteration, then turns the pump off at zero loop demand",
   "article": "8.4.4.14.(4)-(5); Table 8.4.4.14.",
   "ruling": "D-11",
   "building": "reference building",

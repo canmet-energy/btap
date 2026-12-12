@@ -1144,7 +1144,7 @@
  {
   "step": "efficiency",
   "target": "Pump Variable Speed 2",
-  "action": "variable-flow pump modeled riding its curve",
+  "action": "reference variable-flow pump rides its curve and shuts off without loop demand",
   "inputs": {
    "coefficients": [
     0.227143,
@@ -1152,9 +1152,10 @@
     -0.41071
    ],
    "minimum_flow_fraction": 0.47,
-   "loop": "Chilled Water Loop"
+   "loop": "Chilled Water Loop",
+   "off_when_loop_demand_is_zero": true
   },
-  "value": "below-D floor (E=0.68) via min flow 0.00101 m3/s",
+  "value": "below-D floor (E=0.68) via min flow 0.00101 m3/s; EMS releases the first HVAC iteration, then turns the pump off at zero loop demand",
   "article": "8.4.4.14.(4)-(5); Table 8.4.4.14.",
   "ruling": "D-11",
   "building": "reference building",
@@ -1179,7 +1180,7 @@
  {
   "step": "efficiency",
   "target": "Pump Variable Speed 3",
-  "action": "variable-flow pump modeled riding its curve",
+  "action": "reference variable-flow pump rides its curve and shuts off without loop demand",
   "inputs": {
    "coefficients": [
     0.227143,
@@ -1187,9 +1188,10 @@
     -0.41071
    ],
    "minimum_flow_fraction": 0.47,
-   "loop": "Condenser Water Loop"
+   "loop": "Condenser Water Loop",
+   "off_when_loop_demand_is_zero": true
   },
-  "value": "below-D floor (E=0.68) via min flow 0.0024 m3/s",
+  "value": "below-D floor (E=0.68) via min flow 0.0024 m3/s; EMS releases the first HVAC iteration, then turns the pump off at zero loop demand",
   "article": "8.4.4.14.(4)-(5); Table 8.4.4.14.",
   "ruling": "D-11",
   "building": "reference building",
@@ -1216,7 +1218,7 @@
  {
   "step": "efficiency",
   "target": "Pump Variable Speed 1",
-  "action": "variable-flow pump modeled riding its curve",
+  "action": "reference variable-flow pump rides its curve and shuts off without loop demand",
   "inputs": {
    "coefficients": [
     0.227143,
@@ -1224,9 +1226,10 @@
     -0.41071
    ],
    "minimum_flow_fraction": 0.47,
-   "loop": "Hot Water Loop"
+   "loop": "Hot Water Loop",
+   "off_when_loop_demand_is_zero": true
   },
-  "value": "below-D floor (E=0.68) via min flow 0.00099 m3/s",
+  "value": "below-D floor (E=0.68) via min flow 0.00099 m3/s; EMS releases the first HVAC iteration, then turns the pump off at zero loop demand",
   "article": "8.4.4.14.(4)-(5); Table 8.4.4.14.",
   "ruling": "D-11",
   "building": "reference building",
@@ -3656,7 +3659,7 @@
  {
   "step": "efficiency",
   "target": "Pump Variable Speed 2",
-  "action": "variable-flow pump modeled riding its curve",
+  "action": "reference variable-flow pump rides its curve and shuts off without loop demand",
   "inputs": {
    "coefficients": [
     0.227143,
@@ -3664,9 +3667,10 @@
     -0.41071
    ],
    "minimum_flow_fraction": 0.47,
-   "loop": "Chilled Water Loop"
+   "loop": "Chilled Water Loop",
+   "off_when_loop_demand_is_zero": true
   },
-  "value": "below-D floor (E=0.68) via min flow 0.00113 m3/s",
+  "value": "below-D floor (E=0.68) via min flow 0.00113 m3/s; EMS releases the first HVAC iteration, then turns the pump off at zero loop demand",
   "article": "8.4.4.14.(4)-(5); Table 8.4.4.14.",
   "ruling": "D-11",
   "building": "reference building",
@@ -3709,7 +3713,7 @@
  {
   "step": "efficiency",
   "target": "Pump Variable Speed 3",
-  "action": "variable-flow pump modeled riding its curve",
+  "action": "reference variable-flow pump rides its curve and shuts off without loop demand",
   "inputs": {
    "coefficients": [
     0.227143,
@@ -3717,9 +3721,10 @@
     -0.41071
    ],
    "minimum_flow_fraction": 0.47,
-   "loop": "Condenser Water Loop"
+   "loop": "Condenser Water Loop",
+   "off_when_loop_demand_is_zero": true
   },
-  "value": "below-D floor (E=0.68) via min flow 0.00278 m3/s",
+  "value": "below-D floor (E=0.68) via min flow 0.00278 m3/s; EMS releases the first HVAC iteration, then turns the pump off at zero loop demand",
   "article": "8.4.4.14.(4)-(5); Table 8.4.4.14.",
   "ruling": "D-11",
   "building": "reference building",
@@ -3764,7 +3769,7 @@
  {
   "step": "efficiency",
   "target": "Pump Variable Speed 1",
-  "action": "variable-flow pump modeled riding its curve",
+  "action": "reference variable-flow pump rides its curve and shuts off without loop demand",
   "inputs": {
    "coefficients": [
     0.227143,
@@ -3772,9 +3777,10 @@
     -0.41071
    ],
    "minimum_flow_fraction": 0.47,
-   "loop": "Hot Water Loop"
+   "loop": "Hot Water Loop",
+   "off_when_loop_demand_is_zero": true
   },
-  "value": "below-D floor (E=0.68) via min flow 0.00114 m3/s",
+  "value": "below-D floor (E=0.68) via min flow 0.00114 m3/s; EMS releases the first HVAC iteration, then turns the pump off at zero loop demand",
   "article": "8.4.4.14.(4)-(5); Table 8.4.4.14.",
   "ruling": "D-11",
   "building": "reference building",
@@ -4003,7 +4009,7 @@
   "inputs": {
    "run_period": "full year",
    "clean_run": true,
-   "total_site_kwh": 289858,
+   "total_site_kwh": 289664,
    "unmet_heating_h": 31.5,
    "unmet_cooling_h": 0.0
   },
@@ -4062,9 +4068,9 @@
   "action": "proposed does not exceed the building energy target",
   "inputs": {
    "proposed_kwh": 196058.3,
-   "reference_building_energy_target_kwh": 289858.3
+   "reference_building_energy_target_kwh": 289663.9
   },
-  "value": "margin 93800.0 kWh (32.4%)",
+  "value": "margin 93605.6 kWh (32.3%)",
   "article": "8.4.1.2.(2)",
   "level": "decision"
  },
@@ -4072,8 +4078,8 @@
   "step": "compliance",
   "action": "energy performance Tier 2 achieved",
   "inputs": {
-   "percent_of_target": 67.6,
-   "improvement_percent": 32.4
+   "percent_of_target": 67.7,
+   "improvement_percent": 32.3
   },
   "article": "10.1.2.1. (Table verified identical 2020/2025)",
   "level": "decision"

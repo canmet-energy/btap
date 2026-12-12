@@ -53,22 +53,22 @@
  },
  "reference": {
   "clean_run": true,
-  "total_site_kwh": 132622.2,
-  "electricity_kwh": 45861.1,
-  "natural_gas_kwh": 86761.1,
+  "total_site_kwh": 132230.6,
+  "electricity_kwh": 45777.8,
+  "natural_gas_kwh": 86452.8,
   "district_heating_kwh": 0.0,
   "district_cooling_kwh": 0.0,
   "end_uses_kwh": {
-   "heating": 72519.4,
+   "heating": 72211.1,
    "cooling": 0.0,
-   "fans": 12947.2,
-   "pumps": 338.9,
+   "fans": 12950.0,
+   "pumps": 252.8,
    "interior_lighting": 9402.8,
    "interior_equipment": 22311.1,
    "water_systems": 14241.7
   },
   "floor_area_m2": 800.0,
-  "eui_kwh_per_m2": 165.8,
+  "eui_kwh_per_m2": 165.3,
   "unmet_occupied_hours": {
    "heating": 0.0,
    "cooling": 2010.25
@@ -95,7 +95,7 @@
     "cooling": 1209.25
    }
   },
-  "ghg_kg_co2e": 18706.2
+  "ghg_kg_co2e": 18644.3
  },
  "conditioned_blocks": {
   "heating": [
@@ -108,7 +108,7 @@
   "cooling": []
  },
  "capacity_iterations": [],
- "percent_of_target": 89.2,
+ "percent_of_target": 89.4,
  "tier": 1,
  "annual": true,
  "ahj_applied": [
@@ -243,8 +243,8 @@
   ]
  },
  "ghg": {
-  "percent_of_ghg_target": 89.8,
-  "level": "E"
+  "percent_of_ghg_target": 90.1,
+  "level": "F"
  },
  "compliant": true,
  "warnings": [

@@ -1099,7 +1099,7 @@
  {
   "step": "efficiency",
   "target": "Pump Variable Speed 1",
-  "action": "variable-flow pump modeled riding its curve",
+  "action": "reference variable-flow pump rides its curve and shuts off without loop demand",
   "inputs": {
    "coefficients": [
     0.227143,
@@ -1107,9 +1107,10 @@
     -0.41071
    ],
    "minimum_flow_fraction": 0.47,
-   "loop": "Hot Water Loop"
+   "loop": "Hot Water Loop",
+   "off_when_loop_demand_is_zero": true
   },
-  "value": "below-D floor (E=0.68) via min flow 0.00039 m3/s",
+  "value": "below-D floor (E=0.68) via min flow 0.00039 m3/s; EMS releases the first HVAC iteration, then turns the pump off at zero loop demand",
   "article": "8.4.4.14.(4)-(5); Table 8.4.4.14.",
   "ruling": "D-11",
   "building": "reference building",
@@ -3735,7 +3736,7 @@
  {
   "step": "efficiency",
   "target": "Pump Variable Speed 1",
-  "action": "variable-flow pump modeled riding its curve",
+  "action": "reference variable-flow pump rides its curve and shuts off without loop demand",
   "inputs": {
    "coefficients": [
     0.227143,
@@ -3743,9 +3744,10 @@
     -0.41071
    ],
    "minimum_flow_fraction": 0.47,
-   "loop": "Hot Water Loop"
+   "loop": "Hot Water Loop",
+   "off_when_loop_demand_is_zero": true
   },
-  "value": "below-D floor (E=0.68) via min flow 0.00047 m3/s",
+  "value": "below-D floor (E=0.68) via min flow 0.00047 m3/s; EMS releases the first HVAC iteration, then turns the pump off at zero loop demand",
   "article": "8.4.4.14.(4)-(5); Table 8.4.4.14.",
   "ruling": "D-11",
   "building": "reference building",
@@ -4006,7 +4008,7 @@
   "inputs": {
    "run_period": "1/1-1/7 (SHORTENED)",
    "clean_run": true,
-   "total_site_kwh": 3242,
+   "total_site_kwh": 3233,
    "unmet_heating_h": 0.0,
    "unmet_cooling_h": 0.0
   },
@@ -4018,9 +4020,9 @@
   "action": "proposed EXCEEDS the building energy target",
   "inputs": {
    "proposed_kwh": 3961.1,
-   "reference_building_energy_target_kwh": 3241.7
+   "reference_building_energy_target_kwh": 3233.3
   },
-  "value": "margin -719.4 kWh (-22.2%)",
+  "value": "margin -727.8 kWh (-22.5%)",
   "article": "8.4.1.2.(2)",
   "level": "decision"
  },
@@ -4028,8 +4030,8 @@
   "step": "compliance",
   "action": "no energy performance tier achieved (over the target)",
   "inputs": {
-   "percent_of_target": 122.2,
-   "improvement_percent": -22.2
+   "percent_of_target": 122.5,
+   "improvement_percent": -22.5
   },
   "article": "10.1.2.1. (Table verified identical 2020/2025)",
   "level": "decision"
