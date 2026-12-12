@@ -660,7 +660,7 @@
         "e": 0.04
       }
     },
-    "floor_note": "below-D floor (P = E x Prated) approximated by the minimum-flow clamp at D x rated flow; polynomial at D equals E within table rounding (0.691 vs 0.68, 0.043 vs 0.04)"
+    "floor_note": "E+ carries one cubic, so the riding curve is applied as a cubic through the origin matching the Table at D and at rated flow (within 1.1% of rated power at or above D); below D it falls from about E to 0, understating the P = E x Prated floor, so no flow request draws no power (D-11, #374). No minimum flow; Intermittent control"
   },
   "energy_recovery": {
     "article": "8.4.5.19.(1)",
@@ -1174,7 +1174,7 @@
         "article": "8.4.5.14.",
         "title": "Hydronic Pumps",
         "status": "implemented",
-        "how": "Table 8.4.5.14 riding-curve coefficients + below-D minimum-flow clamp on every reference PumpVariableSpeed ((4)-(5)), applied POST-SIZING by the efficiency pass. D-93 transfers pump power only where one-to-one proposed/reference correspondence is established and declines unmatched loops loudly. D-38 then applies the Table 5.2.6.3 combined-pump maximum.",
+        "how": "Table 8.4.5.14 riding curve (as a cubic through the origin, no minimum flow, Intermittent control; below-D floor understated) on every reference PumpVariableSpeed ((4)-(5)), applied POST-SIZING by the efficiency pass. D-93 transfers pump power only where one-to-one proposed/reference correspondence is established and declines unmatched loops loudly. D-38 then applies the Table 5.2.6.3 combined-pump maximum.",
         "gaps": "(6) 5.2.12.1 pump-energy-inclusive secondary-system adjustment is not implemented; N:1 or 1:N correspondence is not guessed.",
         "code": [
           "src/btap/codes/necb/hvac/efficiency.py#_apply_pump_rules"

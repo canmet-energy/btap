@@ -403,12 +403,12 @@
         "necb2020",
         "necb2025"
       ],
-      "summary": "D-11 now owns only the published variable-flow pump riding curve and its below-breakpoint clamp. Its former whole-building loop-type watts-per-litre-per-second transfer was superseded: D-92 corrected the arithmetic and D-93 permits transfer only through established one-to-one proposed/reference correspondence, declining unmatched topologies loudly.",
+      "summary": "D-11 now owns only the published variable-flow pump riding curve and how EnergyPlus represents it. Its former whole-building loop-type watts-per-litre-per-second transfer was superseded: D-92 corrected the arithmetic and D-93 permits transfer only through established one-to-one proposed/reference correspondence, declining unmatched topologies loudly.",
       "requirements": [
         {
           "id": "variable_flow_pump_part_load_curve",
           "label": "Part-load power curve for a variable-flow reference pump",
-          "decided": "The published riding-curve coefficients are applied to each variable-speed reference pump; its below-threshold power floor is represented by clamping minimum flow at the table's breakpoint while the loop has demand, and the pump is off when the loop has none.",
+          "decided": "Each variable-speed reference pump rides the published curve, carried as one cubic through zero power at zero flow: exact to about 1% at and above the breakpoint, understating the constant below-breakpoint floor, so a pump whose loop requests no flow draws and adds nothing.",
           "sources": [
             {
               "code": "necb",

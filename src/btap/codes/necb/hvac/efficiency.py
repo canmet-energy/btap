@@ -629,6 +629,31 @@ def _apply_fan_power_curve(fan, ruleset, audit):
                    article=f'{prefix}.17.(2)-(5); Table {prefix}.17.')
 
 
+def _riding_curve_through_origin(row):
+    """E+ part-load coefficients for a Table 8.4.4.14. row, with no power at no flow.
+
+    EnergyPlus evaluates one cubic in flow fraction x, so the Table's two
+    branches (P = E x Prated below D, the A/B/C quadratic at or above D)
+    cannot both be carried exactly. This cubic is pinned to the origin and
+    reproduces the quadratic's value at D and its value and slope at x = 1,
+    which keeps the branch at or above D within about 1% of rated power. Below
+    D it falls from about E to 0, understating the published floor (#374).
+    """
+    a, b, c, d = row['a'], row['b'], row['c'], row['d']
+    # Unknowns k1, k2, k3 of k1 x + k2 x^2 + k3 x^3.
+    rows = [[d, d * d, d ** 3, a + b * d + c * d * d],
+            [1.0, 1.0, 1.0, a + b + c],
+            [1.0, 2.0, 3.0, b + 2.0 * c]]
+    for i in range(3):
+        pivot = max(range(i, 3), key=lambda k: abs(rows[k][i]))
+        rows[i], rows[pivot] = rows[pivot], rows[i]
+        for k in range(3):
+            if k != i:
+                factor = rows[k][i] / rows[i][i]
+                rows[k] = [x - factor * y for x, y in zip(rows[k], rows[i])]
+    return [0.0] + [rows[i][3] / rows[i][i] for i in range(3)]
+
+
 def _apply_pump_rules(model, ruleset, rule, audit, proposed=None):
     """8.4.4.14 (2025: 8.4.5.14) hydronic pump power. Sentence (5) directs
     variable-flow pumps to be modeled as a pump riding its curve, so
@@ -636,11 +661,10 @@ def _apply_pump_rules(model, ruleset, rule, audit, proposed=None):
     coefficients to the 8.4.4.17 airfoil fan row — same DOE-2 lineage; the
     VSD row is vendored for completeness). Coefficients come from the
     ruleset's hydronic_pumps.curves (Table 8.4.4.14., both editions
-    identical). E+ mapping: A/B/C -> part-load performance coefficients 1-3
-    (4th = 0); the below-D floor (P = E x Prated) is approximated by the
-    minimum-flow clamp at D x rated flow — the polynomial at D equals E
-    within the table's rounding (riding curve 0.691 vs 0.68, VSD 0.043 vs
-    0.04)."""
+    identical). E+ mapping: one cubic through the origin
+    (`_riding_curve_through_origin`), no minimum flow and Intermittent
+    control, so the pump draws and adds nothing when its loop requests no
+    flow (D-11, #374)."""
     # The hydronic-pump article is 8.4.4.14 in NECB 2020 and 8.4.5.14 in 2025.
     # The action text here spelled 2020's on every run (Fable's `133` G3),
     # beside an `article=` field that was already correct.
@@ -653,6 +677,8 @@ def _apply_pump_rules(model, ruleset, rule, audit, proposed=None):
     if proposed is None:
         audit.info('efficiency', f'no proposed model supplied — {prefix}.14.(1)-(3) pump power transfer '
                                  f'skipped (Table {prefix}.14. curves still applied)', ruling='D-11 D-93')
+    row = rule['curves']['riding pump curve']
+    coefficients = _riding_curve_through_origin(row)
     for loop_ in sorted_by_name(model.getPlantLoops()):
         # 8.4.4.14 scopes HVAC hydronic pumping; a service-water loop's
         # circulator is Part 6 territory and stays as built. Transferring the
@@ -671,176 +697,34 @@ def _apply_pump_rules(model, ruleset, rule, audit, proposed=None):
         # _applicable_pumps, not a supply-side scan: a primary-secondary
         # arrangement puts the secondary pump on the DEMAND side, and it needs
         # the (4)-(5) curve exactly as much as the primary does (Sol, PR #53).
-        reference_variable_speed_pumps = []
         for pump in _applicable_pumps(loop_):
             if pump.iddObjectType().valueName() == 'OS_Pump_VariableSpeed':
-                row = rule['curves']['riding pump curve']
-                pump.setCoefficient1ofthePartLoadPerformanceCurve(row['a'])
-                pump.setCoefficient2ofthePartLoadPerformanceCurve(row['b'])
-                pump.setCoefficient3ofthePartLoadPerformanceCurve(row['c'])
-                pump.setCoefficient4ofthePartLoadPerformanceCurve(0.0)
-                flow = _pump_flow(pump)
-                if flow:
-                    pump.setMinimumFlowRate(row['d'] * flow)
-                reference_variable_speed_pumps.append(pump)
+                pump.setCoefficient1ofthePartLoadPerformanceCurve(coefficients[0])
+                pump.setCoefficient2ofthePartLoadPerformanceCurve(coefficients[1])
+                pump.setCoefficient3ofthePartLoadPerformanceCurve(coefficients[2])
+                pump.setCoefficient4ofthePartLoadPerformanceCurve(coefficients[3])
+                # A forced minimum flow kept an unloaded, lossless loop
+                # circulating and its pump heat drove #374's loop to 300 C.
+                pump.setMinimumFlowRate(0.0)
+                pump.setPumpControlType('Intermittent')
                 audit.decision(
                     'efficiency',
                     'reference variable-flow pump rides its curve and shuts off without loop demand',
                     target=pump.nameString(),
                     inputs={
-                        'coefficients': [row['a'], row['b'], row['c']],
-                        'minimum_flow_fraction': row['d'],
+                        'table_coefficients': [row['a'], row['b'], row['c'], row['d'], row['e']],
+                        'coefficients': [ruby_round(k, 6) for k in coefficients],
+                        'minimum_flow_fraction': 0.0,
                         'loop': loop_.nameString(),
                         'off_when_loop_demand_is_zero': True,
                     },
-                    value=(f"below-D floor (E={row['e']}) via min flow "
-                           f"{ruby_round(row['d'] * flow, 5)} m3/s; "
-                           'EMS releases the first HVAC iteration, then turns the pump off '
-                           'at zero loop demand') if flow
-                    else 'coefficients set; min-flow clamp deferred (flow not sized); '
-                         'EMS releases the first HVAC iteration, then turns the pump off '
-                         'at zero loop demand',
+                    value=(f"cubic through the origin matching the Table at D={row['d']} and at "
+                           f"rated flow; below D it understates the E={row['e']} floor; "
+                           'Intermittent, no minimum flow, so no flow request means no pump power'),
                     article=f'{prefix}.14.(4)-(5); Table {prefix}.14.', ruling='D-11')
-        if reference_variable_speed_pumps:
-            _apply_reference_pump_demand_interlock(loop_, reference_variable_speed_pumps)
         if proposed is not None:
             _transfer_by_correspondence(loop_, proposed, prefix, audit)
         _apply_pump_power_cap(loop_, loop_type, rule.get('power_caps_w_per_kw'), prefix, audit)
-
-
-_PUMP_DEMAND_VARIABLES = {
-    'HeatingDemand': 'Plant Supply Side Heating Demand Rate',
-    'CoolingDemand': 'Plant Supply Side Cooling Demand Rate',
-}
-
-# A heating loop above its setpoint reports COOLING demand, and a cooling loop
-# below its setpoint reports HEATING demand. Releasing the pump on that
-# opposite-sense demand adds pump heat to a loop that has no load, which drove
-# #374's hot-water loop to 300 C. Only condenser loops use both directions.
-_PUMP_DEMANDS_BY_LOOP_TYPE = {
-    'Heating': ('HeatingDemand',),
-    'Cooling': ('CoolingDemand',),
-}
-
-
-def _apply_reference_pump_demand_interlock(loop_, pumps):
-    """Force reference variable-speed pumps off when their plant loop has no load.
-
-    The first HVAC iteration is released so a new load can establish plant
-    demand. Later iterations release the override when the loop has demand
-    in its own direction (heating for a heating loop, cooling for a cooling
-    loop, either for a condenser loop) and otherwise force zero flow.
-    """
-    model = loop_.model()
-    token = re.sub(r'[^A-Za-z0-9_]', '_', str(loop_.handle()))
-    prefix = f'BTAP_NECB_RefPump_{token}'
-    demands = _PUMP_DEMANDS_BY_LOOP_TYPE.get(
-        loop_.sizingPlant().loopType(), tuple(_PUMP_DEMAND_VARIABLES))
-
-    sensors_by_name = {
-        sensor.nameString(): sensor
-        for sensor in model.getEnergyManagementSystemSensors()
-    }
-    sensors = []
-    for suffix, variable in ((s, _PUMP_DEMAND_VARIABLES[s]) for s in demands):
-        name = f'{prefix}_{suffix}'
-        sensor = sensors_by_name.get(name)
-        if sensor is None:
-            sensor = openstudio.model.EnergyManagementSystemSensor(model, variable)
-            if not sensor.setName(name):
-                raise RuntimeError(f"cannot name pump-demand sensor '{name}'")
-            sensors_by_name[name] = sensor
-        if not sensor.setKeyName(loop_.nameString()):
-            raise RuntimeError(
-                f"cannot set pump-demand sensor key for '{loop_.nameString()}'")
-        sensors.append(sensor)
-
-    first_iteration_name = f'{prefix}_FirstHVACIteration'
-    global_variables = {
-        variable.nameString(): variable
-        for variable in model.getEnergyManagementSystemGlobalVariables()
-    }
-    first_iteration = global_variables.get(first_iteration_name)
-    if first_iteration is None:
-        first_iteration = openstudio.model.EnergyManagementSystemGlobalVariable(
-            model, first_iteration_name)
-
-    actuators_by_name = {
-        actuator.nameString(): actuator
-        for actuator in model.getEnergyManagementSystemActuators()
-    }
-    actuators = []
-    for pump in pumps:
-        name = f"{prefix}_Off_{re.sub(r'[^A-Za-z0-9_]', '_', str(pump.handle()))}"
-        actuator = actuators_by_name.get(name)
-        if actuator is None:
-            actuator = openstudio.model.EnergyManagementSystemActuator(
-                pump, 'Pump', 'Pump Mass Flow Rate')
-            if not actuator.setName(name):
-                raise RuntimeError(f"cannot name pump-off actuator '{name}'")
-            actuators_by_name[name] = actuator
-        actuators.append(actuator)
-
-    program_name = f'{prefix}_Program'
-    program = next(
-        (item for item in model.getEnergyManagementSystemPrograms()
-         if item.nameString() == program_name),
-        None)
-    if program is None:
-        program = openstudio.model.EnergyManagementSystemProgram(model)
-        if not program.setName(program_name):
-            raise RuntimeError(f"cannot name pump-demand program '{program_name}'")
-
-    release = [f'SET {actuator.nameString()} = NULL' for actuator in actuators]
-    stop = [f'SET {actuator.nameString()} = 0' for actuator in actuators]
-    lines = [
-        f'IF {first_iteration.nameString()} > 0',
-        *release,
-        f'SET {first_iteration.nameString()} = 0',
-    ]
-    for sensor in sensors:
-        lines += [f'ELSEIF {sensor.nameString()} > 0', *release]
-    lines += [
-        'ELSE',
-        *stop,
-        'ENDIF',
-    ]
-    if not program.setLines(lines):
-        raise RuntimeError(f"cannot configure pump-demand program '{program_name}'")
-
-    reset_program_name = f'{prefix}_ResetPumpDemandIteration'
-    reset_program = next(
-        (item for item in model.getEnergyManagementSystemPrograms()
-         if item.nameString() == reset_program_name),
-        None)
-    if reset_program is None:
-        reset_program = openstudio.model.EnergyManagementSystemProgram(model)
-        if not reset_program.setName(reset_program_name):
-            raise RuntimeError(f"cannot name pump-demand reset '{reset_program_name}'")
-    if not reset_program.setLines(
-            [f'SET {first_iteration.nameString()} = 1']):
-        raise RuntimeError(f"cannot configure pump-demand reset '{reset_program_name}'")
-
-    managers_by_name = {
-        manager.nameString(): manager
-        for manager in model.getEnergyManagementSystemProgramCallingManagers()
-    }
-    for manager_name, calling_point, managed_program in (
-        (f'{prefix}_Manager', 'InsideHVACSystemIterationLoop', program),
-        (f'{prefix}_ResetManager', 'BeginTimestepBeforePredictor', reset_program),
-    ):
-        manager = managers_by_name.get(manager_name)
-        if manager is None:
-            manager = openstudio.model.EnergyManagementSystemProgramCallingManager(model)
-            if not manager.setName(manager_name):
-                raise RuntimeError(f"cannot name pump-demand manager '{manager_name}'")
-            managers_by_name[manager_name] = manager
-        if not manager.setCallingPoint(calling_point):
-            raise RuntimeError(f"cannot set pump-demand calling point for '{manager_name}'")
-        if not any(item.handle() == managed_program.handle()
-                   for item in manager.programs()):
-            if not manager.addProgram(managed_program):
-                raise RuntimeError(f"cannot attach pump-demand program '{managed_program.nameString()}'")
 
 
 def _apply_pump_power_cap(loop_, loop_type, caps, prefix, audit):

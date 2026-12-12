@@ -1,6 +1,6 @@
 """8.4.4.14 (2025: 8.4.5.14) hydronic pump rules, applied by the efficiency
-pass: Table 8.4.4.14. riding-curve coefficients + the below-D minimum-flow
-clamp on every variable-speed pump (sentences (4)-(5)), and the (1)-(3)
+pass: the Table 8.4.4.14. riding curve, as a cubic through the origin with
+no minimum flow, on every variable-speed pump (sentences (4)-(5)), and the (1)-(3)
 combined W/(L/s) power transfer from a sized proposed model. All hostile
 outcomes assert MODEL VALUES; unknowns must warn, never stay silent.
 
@@ -14,7 +14,6 @@ import unittest
 import openstudio
 
 import btap.modeling as modeling
-from btap._compat import opt
 from btap.audit import AuditLog
 from btap.codes.necb import hvac
 from btap.codes.necb.hvac import efficiency
@@ -101,109 +100,51 @@ def loop_with_vsd_pump(model, type_, flow=None, power=None, zones=('Block A',),
 @needs_sdk
 class TestNecbPumpRules(unittest.TestCase):
 
-    def test_riding_curve_coefficients_and_floor_applied(self):
-        # the below-D floor approximation the code comment claims must actually hold
-        poly_at_d = RIDING['a'] + RIDING['b'] * RIDING['d'] + RIDING['c'] * RIDING['d'] ** 2
-        self.assertAlmostEqual(RIDING['e'], poly_at_d, delta=0.02,
-                               msg='polynomial at D equals E within table rounding')
-
+    def test_riding_curve_applied_through_the_origin(self):
         model = openstudio.model.Model()
         _, pump = loop_with_vsd_pump(model, 'Cooling', flow=0.02)
+        pump.setMinimumFlowRate(0.005)
+        pump.setPumpControlType('Continuous')
         audit = AuditLog()
         hvac.apply_efficiencies(model, code='necb2020', audit=audit)
 
-        self.assertAlmostEqual(RIDING['a'], pump.coefficient1ofthePartLoadPerformanceCurve(),
-                               delta=1e-6)
-        self.assertAlmostEqual(RIDING['b'], pump.coefficient2ofthePartLoadPerformanceCurve(),
-                               delta=1e-6)
-        self.assertAlmostEqual(RIDING['c'], pump.coefficient3ofthePartLoadPerformanceCurve(),
-                               delta=1e-6)
-        self.assertAlmostEqual(0.0, pump.coefficient4ofthePartLoadPerformanceCurve(), delta=1e-9)
-        self.assertAlmostEqual(RIDING['d'] * 0.02, pump.minimumFlowRate(), delta=1e-9,
-                               msg='below-D floor via min-flow clamp')
+        coefficients = (pump.coefficient1ofthePartLoadPerformanceCurve(),
+                        pump.coefficient2ofthePartLoadPerformanceCurve(),
+                        pump.coefficient3ofthePartLoadPerformanceCurve(),
+                        pump.coefficient4ofthePartLoadPerformanceCurve())
+
+        def power(x):
+            return sum(k * x ** i for i, k in enumerate(coefficients))
+
+        def table(x):
+            if x < RIDING['d']:
+                return RIDING['e']
+            return RIDING['a'] + RIDING['b'] * x + RIDING['c'] * x * x
+
+        # #374: no flow request must mean no pump power, or the pump heats an
+        # unloaded, lossless loop until it runs away.
+        self.assertEqual(0.0, coefficients[0])
+        self.assertLess(power(1e-5), 1e-4)
+        self.assertLess(power(0.2), RIDING['e'] - 0.3, msg='and is understated well below D')
+        for i in range(47, 101):
+            x = i / 100
+            self.assertAlmostEqual(table(x), power(x), delta=0.012,
+                                   msg=f'Table branch at or above D, x={x}')
+        for i in range(1, 47):
+            x = i / 100
+            self.assertLess(power(x), RIDING['e'] + 0.012, msg='below D the floor is never exceeded')
+            self.assertGreater(power(x), power((i - 1) / 100), msg='monotonic')
+        self.assertEqual(0.0, pump.minimumFlowRate())
+        self.assertEqual('Intermittent', pump.pumpControlType())
+        self.assertEqual([], list(model.getEnergyManagementSystemPrograms()))
+
         decision = next(e for e in audit.entries
                         if '8.4.4.14.(4)-(5)' in str(e.get('article') or ''))
         self.assertTrue(decision['inputs']['off_when_loop_demand_is_zero'])
-        self.assertIn('zero loop demand', decision['value'])
+        self.assertIn('understates', decision['value'])
         self.assertTrue(any(e['level'] == 'info' and 'no proposed model supplied' in e['action']
                             for e in audit.entries),
                         'transfer skip is noted, never silent')
-
-    def test_reference_variable_speed_pumps_stop_without_loop_demand(self):
-        model = openstudio.model.Model()
-        heating_loop, heating_pump = loop_with_vsd_pump(
-            model, 'Heating', flow=0.02, zones=('Heating Zone',))
-        cooling_loop, cooling_pump = loop_with_vsd_pump(
-            model, 'Cooling', flow=0.02, zones=('Cooling Zone',))
-        condenser_loop, condenser_pump = loop_with_vsd_pump(
-            model, 'Condenser', flow=0.02, zones=('Condenser Zone',))
-
-        hvac.apply_efficiencies(model, code='necb2020', audit=AuditLog())
-        hvac.apply_efficiencies(model, code='necb2020', audit=AuditLog())
-
-        pumps = {heating_pump.handle(), cooling_pump.handle(), condenser_pump.handle()}
-        actuators = model.getEnergyManagementSystemActuators()
-        self.assertEqual(3, len(actuators))
-        for actuator in actuators:
-            component = opt(actuator.actuatedComponent())
-            self.assertIsNotNone(component)
-            self.assertIn(component.handle(), pumps)
-            self.assertEqual('Pump', actuator.actuatedComponentType())
-            self.assertEqual('Pump Mass Flow Rate',
-                             actuator.actuatedComponentControlType())
-
-        # #374: a heating loop above setpoint reports COOLING demand. Releasing
-        # the pump on it fed pump heat into an unloaded loop until it ran away,
-        # so each loop listens only to demand in its own direction.
-        sensor_bindings = {
-            (sensor.outputVariableOrMeterName(), sensor.keyName())
-            for sensor in model.getEnergyManagementSystemSensors()
-        }
-        self.assertEqual({
-            ('Plant Supply Side Heating Demand Rate', heating_loop.nameString()),
-            ('Plant Supply Side Cooling Demand Rate', cooling_loop.nameString()),
-            ('Plant Supply Side Heating Demand Rate', condenser_loop.nameString()),
-            ('Plant Supply Side Cooling Demand Rate', condenser_loop.nameString()),
-        }, sensor_bindings)
-
-        global_variables = model.getEnergyManagementSystemGlobalVariables()
-        self.assertEqual(3, len(global_variables))
-        programs = model.getEnergyManagementSystemPrograms()
-        self.assertEqual(6, len(programs))
-        reset_programs = [
-            program for program in programs
-            if any(line.strip().startswith('SET ') for line in program.lines())
-            and all(sensor.nameString() not in '\n'.join(program.lines())
-                    for sensor in model.getEnergyManagementSystemSensors())
-        ]
-        self.assertEqual(3, len(reset_programs))
-        program_text = '\n'.join(
-            line for program in programs for line in program.lines())
-        self.assertTrue(all(sensor.nameString() in program_text
-                            for sensor in model.getEnergyManagementSystemSensors()))
-        self.assertTrue(all(variable.nameString() in program_text
-                            for variable in global_variables))
-        pump_programs = [
-            program for program in programs
-            if any(sensor.nameString() in '\n'.join(program.lines())
-                   for sensor in model.getEnergyManagementSystemSensors())
-        ]
-        self.assertEqual(3, len(pump_programs))
-        for program in pump_programs:
-            lines = [line.strip().upper() for line in program.lines()]
-            self.assertTrue(any(line.endswith(' = 0') for line in lines), lines)
-            self.assertTrue(any(line.endswith(' = NULL') for line in lines), lines)
-        managers = model.getEnergyManagementSystemProgramCallingManagers()
-        self.assertEqual(6, len(managers))
-        self.assertEqual(3, sum(manager.callingPoint() == 'BeginTimestepBeforePredictor'
-                                for manager in managers))
-        self.assertEqual(3, sum(manager.callingPoint() == 'InsideHVACSystemIterationLoop'
-                                for manager in managers))
-
-        for pump in (heating_pump, cooling_pump, condenser_pump):
-            self.assertAlmostEqual(RIDING['a'],
-                                   pump.coefficient1ofthePartLoadPerformanceCurve())
-            self.assertAlmostEqual(RIDING['d'] * 0.02, pump.minimumFlowRate())
 
     def test_two_pumps_on_one_proposed_system_combine_over_its_distribution_flow(self):
         """Two pumps in one system, heads defaulted, so (3) governs the group.
@@ -504,8 +445,9 @@ class TestNecbPumpRules(unittest.TestCase):
                                msg='the demand-side pump is counted')
         self.assertLess(demand.ratedPowerConsumption().get(), 500.0,
                         'and it is actually clamped, not merely reported')
-        self.assertAlmostEqual(RIDING['a'], demand.coefficient1ofthePartLoadPerformanceCurve(),
-                               delta=1e-6, msg='(4)-(5) reaches it too')
+        self.assertAlmostEqual(0.0, demand.coefficient1ofthePartLoadPerformanceCurve(),
+                               delta=1e-9, msg='(4)-(5) reaches it too')
+        self.assertGreater(demand.coefficient2ofthePartLoadPerformanceCurve(), 2.0)
 
     def test_a_variable_speed_wshp_loop_is_classified_like_a_constant_speed_one(self):
         """Sol, PR #53 P2: three places carried their own partial list of
@@ -1225,8 +1167,8 @@ class TestNecbPumpRules(unittest.TestCase):
                       'saying why the sum of the pumps\' own flows is not a substitute')
         self.assertTrue(ref_pump.ratedPowerConsumption().empty(),
                         'no transfer happened — autosizing retained')
-        self.assertAlmostEqual(RIDING['a'], ref_pump.coefficient1ofthePartLoadPerformanceCurve(),
-                               delta=1e-6, msg='Table curves still applied')
+        self.assertGreater(ref_pump.coefficient2ofthePartLoadPerformanceCurve(), 2.0,
+                           'Table curves still applied')
 
     def test_missing_loop_type_correspondence_warns(self):
         proposed = openstudio.model.Model()
@@ -1272,7 +1214,7 @@ class TestNecbPumpRules(unittest.TestCase):
         # reference SWH pump untouched: no hard power, no riding-curve coefficients
         self.assertTrue(ref_swh_pump.ratedPowerConsumption().empty(),
                         'SWH circulator gets NO transferred power')
-        self.assertAlmostEqual(0.0, ref_swh_pump.coefficient1ofthePartLoadPerformanceCurve(),
+        self.assertAlmostEqual(1.0, ref_swh_pump.coefficient2ofthePartLoadPerformanceCurve(),
                                delta=1e-6)
         self.assertTrue(any(e['level'] == 'info' and 'service water heating loop' in e['action']
                             for e in audit.entries))
