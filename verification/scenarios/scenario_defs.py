@@ -946,8 +946,8 @@ SYSTEM_25_SCENARIOS = [
     # PSZ over all five zones and failed on its own unmet hours, which also put
     # AHJ-16 (8.4.x.14 N:1 system correspondence) in the conditions. None of
     # that touched the reference this scenario witnesses. With D-11's refined
-    # variable-flow pump curve and 1% cutoff its unmet hours are 79.25 /
-    # 15.5 h, and its D-111 / AHJ-26 entry is unchanged.
+    # metered-power floor (which leaves flow unforced) its unmet hours are
+    # 80.75 / 174.25 h, and its D-111 / AHJ-26 entry is unchanged.
     {"id": "determination-07-system2-terminal-first-annual",
      "lane": "parity", "kind": "api", "replaces": [],
      "api_call": {"code": "necb2020", "simulate": "annual", "hdd": 3890,
@@ -974,7 +974,7 @@ SYSTEM_25_SCENARIOS = [
           "value": True},
          {"op": "json_equals", "file": "report.json",
           "path": "reference.unmet_occupied_hours",
-          "value": {"heating": 79.25, "cooling": 15.5}},
+          "value": {"heating": 80.75, "cooling": 174.25}},
          {"op": "json_equals", "file": "report.json",
           "path": "compliance_determination", "value": "conditional"},
          {"op": "json_equals", "file": "report.json",
