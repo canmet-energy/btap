@@ -102,7 +102,7 @@ class TestNecbPumpRules(unittest.TestCase):
 
     def test_riding_curve_applied_through_the_origin(self):
         model = openstudio.model.Model()
-        _, pump = loop_with_vsd_pump(model, 'Cooling', flow=0.02)
+        _, pump = loop_with_vsd_pump(model, 'Cooling', flow=0.02, power=1000.0)
         pump.setMinimumFlowRate(0.005)
         pump.setPumpControlType('Continuous')
         audit = AuditLog()
@@ -139,40 +139,47 @@ class TestNecbPumpRules(unittest.TestCase):
         self.assertEqual(0.0, pump.minimumFlowRate())
         self.assertEqual('Intermittent', pump.pumpControlType())
 
-        # #374: the Table's below-D floor is carried by running a band flow at
-        # D; an idle trickle below 1% of rated flow is left alone.
+        # #374: meter the below-D power supplement without overriding flow.
         programs = {p.nameString().rsplit('_', 1)[1]: p
                     for p in model.getEnergyManagementSystemPrograms()}
-        self.assertEqual({'Program', 'Reset'}, set(programs))
+        self.assertEqual({'Program'}, set(programs))
         lines = [line.strip() for line in programs['Program'].lines()]
-        actuator, = model.getEnergyManagementSystemActuators()
-        self.assertEqual(pump.handle(), actuator.actuatedComponent().get().handle())
-        self.assertEqual('Pump Mass Flow Rate', actuator.actuatedComponentControlType())
-        band = next(line for line in lines if line.startswith('IF ') and '>=' in line)
-        self.assertRegex(band, rf">= 0\.01 && .* < {RIDING['d']}$")
-        self.assertTrue(any(line.startswith(f"SET {actuator.nameString()} = {RIDING['d']} *")
-                            for line in lines))
-        self.assertIn(f'SET {actuator.nameString()} = NULL', lines)
+        self.assertFalse(model.getEnergyManagementSystemActuators())
+        meter, = model.getEnergyManagementSystemMeteredOutputVariables()
+        self.assertEqual('SystemTimestep', meter.updateFrequency())
+        self.assertEqual('Electricity', meter.resourceType())
+        self.assertEqual('Plant', meter.groupType())
+        self.assertEqual('Pumps', meter.endUseCategory())
+        self.assertEqual('NECB Reference Pump Table Floor', meter.endUseSubcategory())
+        self.assertEqual('W', meter.units())
+        self.assertIn('SET BTAP_NECB_PumpFloor_', lines[0])
         managers = {m.callingPoint(): [p.nameString() for p in m.programs()]
                     for m in model.getEnergyManagementSystemProgramCallingManagers()}
-        self.assertEqual({'InsideHVACSystemIterationLoop': [programs['Program'].nameString()],
-                          'AfterPredictorBeforeHVACManagers': [programs['Reset'].nameString()]},
+        self.assertEqual({'InsideHVACSystemIterationLoop': [programs['Program'].nameString()]},
                          managers)
         keys = {s.outputVariableOrMeterName(): s.keyName()
                 for s in model.getEnergyManagementSystemSensors()}
         self.assertEqual(pump.nameString(), keys['Pump Mass Flow Rate'])
         self.assertEqual(pump.inletModelObject().get().nameString(), keys['System Node Temperature'])
+        self.assertIn('Pump Maximum Mass Flow Rate',
+                      {v.internalDataType() for v in model.getEnergyManagementSystemInternalVariables()})
+        self.assertIn(f'< {RIDING["d"]}', '\n'.join(lines))
+        self.assertIn('0.68 -', '\n'.join(lines))
+        self.assertIn('1000', '\n'.join(lines))
 
         hvac.apply_efficiencies(model, code='necb2020', audit=AuditLog())
-        self.assertEqual(2, len(model.getEnergyManagementSystemPrograms()), 'idempotent')
-        self.assertEqual(2, len(model.getEnergyManagementSystemProgramCallingManagers()))
-        self.assertEqual(1, len(model.getEnergyManagementSystemActuators()))
+        self.assertEqual(1, len(model.getEnergyManagementSystemPrograms()), 'idempotent')
+        self.assertEqual(1, len(model.getEnergyManagementSystemProgramCallingManagers()))
+        self.assertEqual(1, len(model.getEnergyManagementSystemMeteredOutputVariables()))
+        self.assertFalse(model.getEnergyManagementSystemActuators())
 
         decision = next(e for e in audit.entries
                         if '8.4.4.14.(4)-(5)' in str(e.get('article') or ''))
         self.assertTrue(decision['inputs']['off_when_loop_demand_is_zero'])
         self.assertEqual(0.01, decision['inputs']['idle_flow_fraction'])
-        self.assertIn('floor', decision['value'])
+        self.assertEqual(RIDING['e'], decision['inputs']['floor_power_fraction'])
+        self.assertEqual(680.0, decision['inputs']['metered_floor_power_w'])
+        self.assertIn('without changing flow', decision['value'])
         self.assertTrue(any(e['level'] == 'info' and 'no proposed model supplied' in e['action']
                             for e in audit.entries),
                         'transfer skip is noted, never silent')

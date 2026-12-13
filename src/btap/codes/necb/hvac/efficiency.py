@@ -698,6 +698,7 @@ def _apply_pump_rules(model, ruleset, rule, audit, proposed=None):
         # _applicable_pumps, not a supply-side scan: a primary-secondary
         # arrangement puts the secondary pump on the DEMAND side, and it needs
         # the (4)-(5) curve exactly as much as the primary does (Sol, PR #53).
+        floor_pumps = []
         for pump in _applicable_pumps(loop_):
             if pump.iddObjectType().valueName() == 'OS_Pump_VariableSpeed':
                 pump.setCoefficient1ofthePartLoadPerformanceCurve(coefficients[0])
@@ -708,30 +709,47 @@ def _apply_pump_rules(model, ruleset, rule, audit, proposed=None):
                 # circulating and its pump heat drove #374's loop to 300 C.
                 pump.setMinimumFlowRate(0.0)
                 pump.setPumpControlType('Intermittent')
-                _apply_reference_pump_floor(pump, row['d'], PUMP_IDLE_FLOW_FRACTION)
-                audit.decision(
-                    'efficiency',
-                    'reference variable-flow pump rides its curve, holds the Table floor and '
-                    'shuts off at idle',
-                    target=pump.nameString(),
-                    inputs={
-                        'table_coefficients': [row['a'], row['b'], row['c'], row['d'], row['e']],
-                        'coefficients': [ruby_round(k, 6) for k in coefficients],
-                        'minimum_flow_fraction': 0.0,
-                        'floor_flow_fraction': row['d'],
-                        'idle_flow_fraction': PUMP_IDLE_FLOW_FRACTION,
-                        'loop': loop_.nameString(),
-                        'off_when_loop_demand_is_zero': True,
-                    },
-                    value=(f"cubic through the origin matching the Table at D={row['d']} and at "
-                           f"rated flow; a requested flow from {PUMP_IDLE_FLOW_FRACTION:.0%} up to "
-                           f"D is run at D, which carries the E={row['e']} floor; below "
-                           f"{PUMP_IDLE_FLOW_FRACTION:.0%} (an idle trickle) the pump draws and "
-                           'adds next to nothing; Intermittent, no minimum flow'),
-                    article=f'{prefix}.14.(4)-(5); Table {prefix}.14.', ruling='D-11')
+                floor_pumps.append(pump)
         if proposed is not None:
             _transfer_by_correspondence(loop_, proposed, prefix, audit)
         _apply_pump_power_cap(loop_, loop_type, rule.get('power_caps_w_per_kw'), prefix, audit)
+        for pump in floor_pumps:
+            rated_flow = (optional_f(pump.ratedFlowRate())
+                          or optional_f(pump.autosizedRatedFlowRate()))
+            _, rated_power = _pump_power_source(pump, rated_flow)
+            if rated_power is None:
+                audit.info(
+                    'efficiency',
+                    'reference variable-flow pump Table floor deferred — rated power is not available',
+                    target=pump.nameString(), article=f'{prefix}.14.(4)-(5)',
+                    ruling='D-11')
+                continue
+            _apply_reference_pump_floor(
+                pump, coefficients, row['d'], row['e'], PUMP_IDLE_FLOW_FRACTION,
+                rated_power)
+            audit.decision(
+                'efficiency',
+                'reference variable-flow pump rides its curve, meters the Table floor and '
+                'shuts off at idle',
+                target=pump.nameString(),
+                inputs={
+                    'table_coefficients': [row['a'], row['b'], row['c'], row['d'], row['e']],
+                    'coefficients': [ruby_round(k, 6) for k in coefficients],
+                    'minimum_flow_fraction': 0.0,
+                    'floor_flow_fraction': row['d'],
+                    'floor_power_fraction': row['e'],
+                    'idle_flow_fraction': PUMP_IDLE_FLOW_FRACTION,
+                    'metered_floor_power_w': ruby_round(rated_power * row['e'], 3),
+                    'loop': loop_.nameString(),
+                    'off_when_loop_demand_is_zero': True,
+                },
+                value=(f"cubic through the origin matching the Table at D={row['d']} and at "
+                       f"rated flow; for requested flow from {PUMP_IDLE_FLOW_FRACTION:.0%} up to "
+                       f"D, supplemental electricity raises the pump's metered power to the "
+                       f"E={row['e']} floor without changing flow; below "
+                       f"{PUMP_IDLE_FLOW_FRACTION:.0%} (an idle trickle) no floor is added; "
+                       'Intermittent, no minimum flow'),
+                article=f'{prefix}.14.(4)-(5); Table {prefix}.14.', ruling='D-11')
 
 
 # Below this fraction of rated flow a reference pump's request is an idle
@@ -749,23 +767,9 @@ def _ems_object(getter, name, factory):
     return created
 
 
-def _apply_reference_pump_floor(pump, floor_fraction, idle_fraction):
-    """Carry Table 8.4.x.14's below-D floor (P = E x Prated) on a reference pump.
-
-    EnergyPlus gives Pump:VariableSpeed one cubic, so the step from zero at
-    idle to E at the smallest real load cannot be a curve. Instead an EMS
-    program runs the pump at D x rated flow whenever its own flow lies in
-    [idle_fraction, D), and the curve's value at D is the floor. Below
-    idle_fraction nothing is forced, so the through-origin curve keeps an
-    idle trickle's power (and its heat into the loop) at about zero.
-
-    The decision is taken once per HVAC call, from the flow of the first
-    iteration, and then latched: EnergyPlus always re-simulates the plant
-    after the second iteration's EMS call, but not necessarily after later
-    ones, so a decision re-taken late would be reported against a flow it
-    did not produce. A step whose flow first enters the band after the
-    latch keeps its curve power.
-    """
+def _apply_reference_pump_floor(pump, coefficients, floor_flow_fraction,
+                                floor_power_fraction, idle_fraction, rated_power):
+    """Meter the below-D power supplement without changing pump hydraulics."""
     model = pump.model()
     token = re.sub(r'[^A-Za-z0-9_]', '_', str(pump.handle()))
     prefix = f'BTAP_NECB_PumpFloor_{token}'
@@ -789,50 +793,61 @@ def _apply_reference_pump_floor(pump, floor_fraction, idle_fraction):
         lambda: em.EnergyManagementSystemInternalVariable(model, 'Pump Maximum Mass Flow Rate'))
     if not design.setInternalDataIndexKeyName(pump_name):
         raise RuntimeError(f"cannot key EMS internal variable to '{pump_name}'")
-    actuator = _ems_object(
-        model.getEnergyManagementSystemActuators, f'{prefix}_Set',
-        lambda: em.EnergyManagementSystemActuator(pump, 'Pump', 'Pump Mass Flow Rate'))
     globals_ = {}
-    for suffix in ('Latch', 'Fraction', 'Rho', 'Rho0'):
+    for suffix in ('Fraction', 'Rho', 'Rho0', 'CurvePower', 'FloorPower'):
         globals_[suffix] = _ems_object(
             model.getEnergyManagementSystemGlobalVariables, f'{prefix}_{suffix}',
             lambda suffix=suffix: em.EnergyManagementSystemGlobalVariable(model, f'{prefix}_{suffix}')
         ).nameString()
 
-    latch, fraction, rho, rho0 = (globals_[k] for k in ('Latch', 'Fraction', 'Rho', 'Rho0'))
-    act = actuator.nameString()
+    fraction, rho, rho0, curve_power, floor_power = (
+        globals_[k] for k in ('Fraction', 'Rho', 'Rho0', 'CurvePower', 'FloorPower'))
+    meter = _ems_object(
+        model.getEnergyManagementSystemMeteredOutputVariables, f'{prefix}_Meter',
+        lambda: em.EnergyManagementSystemMeteredOutputVariable(model, floor_power))
+    for setter, value in (
+        (meter.setUpdateFrequency, 'SystemTimestep'),
+        (meter.setResourceType, 'Electricity'),
+        (meter.setGroupType, 'Plant'),
+        (meter.setEndUseCategory, 'Pumps'),
+        (meter.setEndUseSubcategory, 'NECB Reference Pump Table Floor'),
+        (meter.setUnits, 'W'),
+    ):
+        if not setter(value):
+            raise RuntimeError(f"cannot configure metered output variable '{meter.nameString()}'")
+
     # Design mass flow is taken at 5.05 C; the Table's flow fraction is
     # volumetric, so the density is corrected to the pump's inlet water.
+    coefficients_expr = (
+        f'{coefficients[0]:.12g} + {coefficients[1]:.12g} * {fraction} + '
+        f'{coefficients[2]:.12g} * {fraction} * {fraction} + '
+        f'{coefficients[3]:.12g} * {fraction} * {fraction} * {fraction}')
     program_lines = [
-        f'IF {latch} == 0',
+        f'SET {floor_power} = 0',
         f'SET {rho} = @RhoH2O {inlet_t.nameString()}',
         f'SET {rho0} = @RhoH2O 5.05',
+        f'IF {design.nameString()} > 0',
         f'SET {fraction} = {flow.nameString()} * {rho0} / ({design.nameString()} * {rho})',
-        f'IF {fraction} >= {idle_fraction} && {fraction} < {floor_fraction}',
-        f'SET {act} = {floor_fraction} * {design.nameString()} * {rho} / {rho0}',
-        f'SET {latch} = 1',
-        'ELSE',
-        f'SET {act} = NULL',
+        f'IF {fraction} >= {idle_fraction} && {fraction} < {floor_flow_fraction}',
+        f'SET {curve_power} = {coefficients_expr}',
+        f'IF {curve_power} < {floor_power_fraction}',
+        f'SET {floor_power} = {rated_power:.12g} * ({floor_power_fraction} - {curve_power})',
+        'ENDIF',
         'ENDIF',
         'ENDIF',
     ]
-    reset_lines = [f'SET {latch} = 0', f'SET {act} = NULL']
-    for suffix, lines, calling_point in (
-        ('Program', program_lines, 'InsideHVACSystemIterationLoop'),
-        ('Reset', reset_lines, 'AfterPredictorBeforeHVACManagers'),
-    ):
-        program = _ems_object(model.getEnergyManagementSystemPrograms, f'{prefix}_{suffix}',
-                              lambda: em.EnergyManagementSystemProgram(model))
-        if not program.setLines(lines):
-            raise RuntimeError(f"cannot configure EMS program '{prefix}_{suffix}'")
-        manager = _ems_object(model.getEnergyManagementSystemProgramCallingManagers,
-                              f'{prefix}_{suffix}Manager',
-                              lambda: em.EnergyManagementSystemProgramCallingManager(model))
-        if not manager.setCallingPoint(calling_point):
-            raise RuntimeError(f"cannot set calling point for '{prefix}_{suffix}Manager'")
-        if not any(item.handle() == program.handle() for item in manager.programs()):
-            if not manager.addProgram(program):
-                raise RuntimeError(f"cannot attach EMS program '{prefix}_{suffix}'")
+    program = _ems_object(model.getEnergyManagementSystemPrograms, f'{prefix}_Program',
+                          lambda: em.EnergyManagementSystemProgram(model))
+    if not program.setLines(program_lines):
+        raise RuntimeError(f"cannot configure EMS program '{prefix}_Program'")
+    manager = _ems_object(model.getEnergyManagementSystemProgramCallingManagers,
+                          f'{prefix}_ProgramManager',
+                          lambda: em.EnergyManagementSystemProgramCallingManager(model))
+    if not manager.setCallingPoint('InsideHVACSystemIterationLoop'):
+        raise RuntimeError(f"cannot set calling point for '{prefix}_ProgramManager'")
+    if not any(item.handle() == program.handle() for item in manager.programs()):
+        if not manager.addProgram(program):
+            raise RuntimeError(f"cannot attach EMS program '{prefix}_Program'")
 
 
 def _apply_pump_power_cap(loop_, loop_type, caps, prefix, audit):

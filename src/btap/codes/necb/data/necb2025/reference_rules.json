@@ -660,7 +660,7 @@
         "e": 0.04
       }
     },
-    "floor_note": "E+ carries one cubic, so the riding curve is applied as a cubic through the origin matching the Table at D and at rated flow (within 1.1% of rated power at or above D). The P = E x Prated floor is carried by flow: an EMS program runs a requested flow between 1% of rated and D at D, where the curve gives 0.691; below 1% (an idle trickle) nothing is forced and the pump draws and adds about nothing (D-11, #374). No minimum flow; Intermittent control"
+    "floor_note": "E+ carries one cubic, so the riding curve is applied as a cubic through the origin matching the Table at D and at rated flow (within 1.1% of rated power at or above D). Where that cubic falls below the P = E x Prated floor between 1% of rated flow and D, an EMS meter adds the supplemental Electricity / Plant / Pumps power without changing flow. Below 1% (an idle trickle) no floor is added and the pump draws and adds about nothing (D-11, #374). No minimum flow; Intermittent control"
   },
   "energy_recovery": {
     "article": "8.4.5.19.(1)",
