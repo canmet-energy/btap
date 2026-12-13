@@ -442,9 +442,10 @@ DETERMINATION_SCENARIOS = [
     # before sizing. The common method changes both annual ground loads; it
     # does not restore the former simple-Ground ratio.
     #
-    # 112.9 -> 113.4 on 2026-12-12: D-11's no-demand reference-pump shutdown
-    # reduces reference energy. The first-iteration release keeps the reference
-    # at zero heating unmet hours, shifting the comparison to 113.4%.
+    # 112.9 -> 113.4 after D-11's no-demand reference-pump shutdown, then
+    # 114.0 with the refined variable-flow curve and 1% cutoff. The reference
+    # still has zero heating unmet hours; the revised pump energy shifts the
+    # comparison without changing the proposed-building verdict.
     {"id": "determination-03-18-vav-hw-subset-reheat-annual",
      "lane": "parity", "kind": "cli", "replaces": [],
      "argv": ["<CORPUS>/18-vav-hw-subset-reheat.osm",
@@ -478,7 +479,7 @@ DETERMINATION_SCENARIOS = [
           "value": 0.0},
          # And the verdict is about the PROPOSED building.
          {"op": "json_equals", "file": "report.json",
-          "path": "percent_of_target", "value": 113.4},
+          "path": "percent_of_target", "value": 114.0},
          {"op": "json_equals", "file": "report.json", "path": "compliant",
           "value": False},
      ]},
