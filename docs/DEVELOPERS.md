@@ -421,6 +421,29 @@ on:
   lives in `main()` beside the selection, and the module docstring labels it
   as the weaker evidence it is.
 
+### Exact-build remote freezes (#376)
+
+`BTAP_SCENARIO_BACKEND=remote` remains opt-in and defaults to `local`. For a
+remote freeze, `freeze.py` verifies that the local worker reports the pinned
+EnergyPlus build, then pins every HBIX submission to that exact build. Do not
+set `BTAP_REMOTE_ENGINE_VERSION` manually. HBIX's per-attempt `engine_provenance`
+must report the same EnergyPlus build, a `sha256:` container image digest,
+platform, architecture and endpoint host; missing or mismatched provenance
+refuses publication. The scenario's `produced_by` records the backend and each
+remote run identity alongside the local OpenStudio/Python producer, because
+translation and Python execution still happen locally.
+
+Remote runs are batched in two separate determinism passes, with at most eight
+local SDK workers at once. This overlaps HBIX jobs without loading the SDK in
+one local process per scenario. The usual clean-tree, two-pass, non-vacuity and
+atomic-publication checks still apply.
+
+Before accepting remote-produced baselines, verify the full corpus remotely
+against the current local baselines. Review and attribute every difference
+(including the previously observed two of sixteen sample models); remote
+results are not an accepted replacement merely because the EnergyPlus build
+matches.
+
 **No CI job runs `--scenario` itself**, so the above is the whole of its
 automated evidence.
 

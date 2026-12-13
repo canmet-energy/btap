@@ -36,6 +36,7 @@ import shutil
 import subprocess
 import sys
 import tempfile
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 #: Keys this script ADDS to an authored scenario definition. The gate in
@@ -45,8 +46,8 @@ GENERATED_SCENARIO_KEYS = frozenset({"baseline_sha256", "produced_by"})
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
-import runner
-import scenario_defs
+import runner  # noqa: E402
+import scenario_defs  # noqa: E402
 
 REPO_ROOT = runner.REPO_ROOT
 RUBY_CLI = REPO_ROOT / "btap-necb" / "exe" / "btap-compliance.rb"
@@ -188,6 +189,7 @@ def check_required_python_engines(scenarios):
         return
     try:
         import tbd
+
         from btap.codes.necb.envelope import thermal_bridging
     except ImportError as error:
         raise ValueError(
@@ -240,11 +242,124 @@ def normalized_streams(sc, run):
             for stream in ("stdout", "stderr")}
 
 
-def run_python_side(sc, ctx_root, tag):
+def _scenario_with_remote_pin(sc, remote_engine_version):
+    if not remote_engine_version:
+        return sc
+    return {
+        **sc,
+        "env": {
+            **sc.get("env", {}),
+            "BTAP_REMOTE_ENGINE_VERSION": remote_engine_version,
+        },
+    }
+
+
+def run_python_side(sc, ctx_root, tag, remote_engine_version=None):
     run_dir = ctx_root / "runs" / f"{sc['id']}-{tag}"
     run_dir.mkdir(parents=True)
     ctx = runner.make_ctx(run_dir, CTX_CORPUS, CTX_LONE)
-    return runner.execute(sc, run_dir, ctx)
+    return runner.execute(
+        _scenario_with_remote_pin(sc, remote_engine_version), run_dir, ctx)
+
+
+def run_scenario_pass(scenarios, ctx_root, tag, backend,
+                      remote_engine_version=None):
+    """Run one determinism pass, batching remote workers for service latency.
+
+    Remote scenarios still translate locally and each worker loads the SDK;
+    cap local worker processes at the repository's established eight-worker
+    ceiling while overlapping their independent HBIX jobs.
+    """
+    if backend != "remote" or len(scenarios) < 2:
+        return [run_python_side(sc, ctx_root, tag, remote_engine_version)
+                for sc in scenarios]
+    with ThreadPoolExecutor(max_workers=min(8, len(scenarios))) as pool:
+        return list(pool.map(
+            lambda sc: run_python_side(
+                sc, ctx_root, tag, remote_engine_version),
+            scenarios))
+
+
+def require_remote_engine_pin(invocation, fail):
+    """The service request must name the exact local EnergyPlus pin."""
+    runner._sys_path_python()
+    from btap.simulation import engine
+
+    actual = (invocation.get("producer") or {}).get("energyplus")
+    if actual != engine.PINNED_BUILD:
+        fail("remote freeze requires the local pinned EnergyPlus build "
+             f"{engine.PINNED_BUILD}; the worker reported {actual!r}")
+    return engine.PINNED_BUILD
+
+
+def remote_engine_records(run, expected_engine, scenario_id, required):
+    """Validate HBIX's per-attempt provenance; never infer missing identity."""
+    import re
+
+    records = []
+    for submission in getattr(run, "remote_provenance", []):
+        attempts = submission.get("engine_provenance")
+        if not isinstance(attempts, list) or not attempts:
+            if required:
+                raise ValueError(
+                    f"{scenario_id}: HBIX returned no engine_provenance")
+            continue
+        host = submission.get("endpoint_host")
+        if not isinstance(host, str) or not host:
+            if required:
+                raise ValueError(
+                    f"{scenario_id}: remote endpoint host is missing")
+            continue
+        for attempt in attempts:
+            if not isinstance(attempt, dict):
+                if required:
+                    raise ValueError(
+                        f"{scenario_id}: malformed HBIX engine provenance")
+                continue
+            version = attempt.get("energyplus_version")
+            digest = attempt.get("container_image_digest")
+            platform_name = attempt.get("platform")
+            architecture = attempt.get("architecture")
+            attempt_id = attempt.get("attempt")
+            if (not submission.get("job_id")
+                    or not attempt.get("phase_id")
+                    or type(attempt_id) is not int
+                    or not attempt.get("batch_job_id")
+                    or version != expected_engine
+                    or not isinstance(digest, str)
+                    or not re.fullmatch(r"sha256:[0-9a-f]{64}", digest)
+                    or not isinstance(platform_name, str) or not platform_name
+                    or not isinstance(architecture, str) or not architecture):
+                if required:
+                    raise ValueError(
+                        f"{scenario_id}: incomplete or mismatched HBIX "
+                        f"engine provenance (expected {expected_engine!r}, "
+                        f"got {version!r}, digest {digest!r})")
+                continue
+            records.append({
+                "endpoint_host": host,
+                "job_id": submission.get("job_id"),
+                "phase_id": attempt.get("phase_id"),
+                "attempt": attempt_id,
+                "batch_job_id": attempt.get("batch_job_id"),
+                "energyplus": version,
+                "container_digest": digest,
+                "platform": platform_name,
+                "architecture": architecture,
+            })
+    if required and not records:
+        raise ValueError(
+            f"{scenario_id}: expected a remote EnergyPlus run but received "
+            "no attested engine provenance")
+    return records
+
+
+def _remote_identity(records):
+    """Stable comparison across the two passes, ignoring per-job ids."""
+    fields = ("endpoint_host", "energyplus", "container_digest", "platform",
+              "architecture")
+    return sorted(tuple(record[field] for field in fields)
+                   for record in records)
 
 
 def ruby_cli_seal(sc, ctx_root, py_run, spec, cr):
@@ -651,16 +766,16 @@ def producer_identity():
     successful probe returning `EnergyPlus, Version 25.2.0` records NULL
     rather than a value that cannot distinguish anything.
 
-    These fields are a RECORD, NOT A GATE. Nothing compares them against the
-    running machine: a baseline frozen on one host must remain verifiable on
-    another, which is the point of the frozen corpus. What they buy is
-    attribution — when a baseline moves, the diff says whether the engine
-    underneath it moved too.
+    For a local freeze, these fields are a record, not a gate. For a remote
+    freeze, the local EnergyPlus identity is additionally checked against the
+    code pin before it is sent to HBIX. Verification never compares recorded
+    producer identities with the current host: a baseline frozen on one host
+    must remain verifiable on another.
 
-    `container_digest` is the field this cannot fill. The CI image's tag is
-    `<openstudio version>-<sha256(Dockerfile)[:12]>`, which pins the RECIPE,
-    not the built bytes; a true `sha256:` digest is obtainable only where the
-    image runs, so it stays null until freezing happens there.
+    The local producer probe cannot fill `container_digest`. The CI image's
+    tag pins the recipe, not the built bytes; a true digest is available only
+    at runtime. A remote freeze records the service-reported worker digest in
+    each scenario's `produced_by.remote_runs`.
 
     Every probe fails SOFT. A freeze must not break because an identity could
     not be read; an absent field says "unknown", which is honest, where a
@@ -761,7 +876,8 @@ def invocation_producer():
             "openstudio_cli": openstudio_cli}
 
 
-def scenario_producer(invocation, commit, dirty):
+def scenario_producer(invocation, commit, dirty, backend="local",
+                      remote_runs=None):
     """Attach the source revision to the producer that made one scenario.
 
     Older manifest entries have `source: null`: their original source commit
@@ -773,10 +889,14 @@ def scenario_producer(invocation, commit, dirty):
             and all(char in "0123456789abcdef" for char in commit)
             and type(dirty) is bool):
         source = {"commit": commit, "dirty": dirty}
-    return {
+    result = {
         **invocation,
         "source": source,
     }
+    if backend == "remote":
+        result["backend"] = "remote"
+        result["remote_runs"] = list(remote_runs or [])
+    return result
 
 
 def load_freeze_environment():
@@ -809,20 +929,11 @@ def main(environment=None):
                          "Without it, every scenario is re-frozen.")
     args = ap.parse_args()
 
-    # A FREEZE MAY ONLY RUN LOCALLY. Verifying against existing baselines on the
-    # remote backend changes nothing about what they attest; PRODUCING them there
-    # would change it from "this tree, this commit, this OpenStudio build" to
-    # "...whatever the service ran", and that is a freeze-contract question for
-    # Sol rather than a convenience. Refused here so the capability cannot be
-    # used for a freeze by accident — the offline guarantee holds by
-    # construction rather than by remembering.
+    # Remote freezes are opt-in through the existing backend selector, but
+    # they are allowed only after the local worker proves the pinned build.
+    # Each remote attempt is then checked against that exact identity before
+    # the staged baselines can be published.
     backend = runner.scenario_backend()
-    if backend != "local":
-        die(f"BTAP_SCENARIO_BACKEND={backend!r}: a freeze may only run on the "
-            "local backend. Baselines record the OpenStudio build that produced "
-            "them, and a remote-produced freeze would attest to the service's "
-            "stack instead. Unset it to freeze; `remote` is for verifying "
-            "against baselines that already exist.")
 
     environment = environment or load_freeze_environment()
     dirty = environment["dirty"]
@@ -942,11 +1053,34 @@ def main(environment=None):
     frozen = []
     this_producer = environment["producer"]()
 
-    for sc in scenarios:
+    remote_engine_version = None
+    if backend == "remote":
+        try:
+            remote_engine_version = require_remote_engine_pin(
+                this_producer, die)
+        except ValueError as error:
+            die(str(error))
+
+    # Each remote pass batches its independent scenario workers. Running
+    # scenarios serially is 5.5x slower remotely; keeping the two passes
+    # separate preserves the determinism check rather than comparing one
+    # result against itself. The local execution order remains unchanged.
+    if backend == "remote":
+        pass_a = run_scenario_pass(
+            scenarios, work, "a", backend, remote_engine_version)
+        pass_b = run_scenario_pass(
+            scenarios, work, "b", backend, remote_engine_version)
+    else:
+        pass_a = pass_b = None
+
+    for index, sc in enumerate(scenarios):
         print(f"== {sc['id']} ({sc['lane']}, seal={sc['seal'].split(':')[0]})",
               flush=True)
-        run1 = run_python_side(sc, work, "a")
-        run2 = run_python_side(sc, work, "b")
+        if backend == "remote":
+            run1, run2 = pass_a[index], pass_b[index]
+        else:
+            run1 = run_python_side(sc, work, "a")
+            run2 = run_python_side(sc, work, "b")
         if sc.get("expect_exit") is not None:
             for r in (run1, run2):
                 if r.exit_code != sc["expect_exit"]:
@@ -959,6 +1093,23 @@ def main(environment=None):
                     "runs — declare a fragments policy or fix the source "
                     "of variance; 'exact' cannot be frozen from unstable "
                     "output")
+
+        remote_runs = []
+        if backend == "remote":
+            required_remote = (
+                _wants_energyplus(sc)
+                and sc.get("expect_exit") not in (2, 3, 4, 5))
+            try:
+                remote_runs = remote_engine_records(
+                    run1, remote_engine_version, sc["id"], required_remote)
+                second_pass_remote = remote_engine_records(
+                    run2, remote_engine_version, sc["id"], required_remote)
+            except ValueError as error:
+                die(str(error))
+            if _remote_identity(remote_runs) != _remote_identity(
+                    second_pass_remote):
+                die(f"{sc['id']}: remote engine identities differ across the "
+                    "two determinism passes")
 
         # live-run comparisons that need no baseline (fragments, bytes, set)
         probe = runner.compare(
@@ -1038,7 +1189,8 @@ def main(environment=None):
             **sc,
             "baseline_sha256": hashes,
             "produced_by": scenario_producer(
-                this_producer, environment["commit"], dirty),
+                this_producer, environment["commit"], dirty,
+                backend=backend, remote_runs=remote_runs),
         })
 
     scope_baselines = baselines if baselines is not None else Path()

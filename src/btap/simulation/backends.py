@@ -648,6 +648,7 @@ class Remote(Backend):
     def _download(self, job_id: str, run_dir: Path):
         res = self._with_retry("results", lambda: self._transport.get_json(
             f"{self._endpoint}/simulations/{job_id}/results"))
+        self._record_engine_provenance(job_id, res)
         files, unreadable = _result_files(res)
         out_dir = run_dir / "run"
         out_dir.mkdir(parents=True, exist_ok=True)
@@ -675,6 +676,28 @@ class Remote(Backend):
             raise RuntimeError(
                 f"remote run {job_id} produced no eplusout.sql — the contract needs it for results parsing"
             )
+
+    def _record_engine_provenance(self, job_id: str, results):
+        """Preserve HBIX's per-attempt identity for freeze-time attestation.
+
+        The scenario harness sets the path only for an isolated scenario
+        worker. Ordinary remote runs do not write an extra artifact.
+        """
+        import json
+        import os
+
+        path = os.environ.get("BTAP_REMOTE_PROVENANCE_PATH")
+        if not path:
+            return
+        record = {
+            "endpoint_host": self._host(),
+            "job_id": job_id,
+            "engine_provenance": results.get("engine_provenance"),
+        }
+        destination = Path(path)
+        destination.parent.mkdir(parents=True, exist_ok=True)
+        with destination.open("a", encoding="utf-8") as stream:
+            stream.write(json.dumps(record, sort_keys=True) + "\n")
 
     # Submits transiently 503 after a service deploy or an idle period; that
     # is not "the service is down". Exponential backoff, then give up loudly.
@@ -732,7 +755,10 @@ class Remote(Backend):
         return self._opts.get("workflow_type", "energyplus")
 
     def _engine_version(self):
-        explicit = self._opts.get("engine_version")
+        import os
+
+        explicit = (self._opts.get("engine_version")
+                    or os.environ.get("BTAP_REMOTE_ENGINE_VERSION"))
         if explicit:
             return explicit
         return ".".join(engine.wheel_energyplus_version().split(".")[:2])

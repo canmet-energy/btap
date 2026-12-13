@@ -57,13 +57,10 @@ def python_exe():
     venv = REPO_ROOT / ".venv" / "bin" / "python"
     return str(venv) if venv.exists() else sys.executable
 
-#: Which backend scenario subprocesses execute on. "local" is the default and
-#: the only value a FREEZE accepts — `freeze.py` refuses anything else, so
-#: committed baselines keep attesting to a local, offline run. "remote" is for
-#: VERIFYING against existing baselines without consuming local memory, which is
-#: the constraint that actually governs this repository: SDK workers plus
-#: EnergyPlus runs took the 32 GB VM down on 2026-09-08, so a re-freeze collides
-#: with anyone else's test run.
+#: Which backend scenario subprocesses execute on. "local" is the default.
+#: "remote" can verify existing baselines and can produce a freeze only when
+#: `freeze.py` pins and verifies the exact local EnergyPlus build and HBIX's
+#: per-attempt provenance.
 #:
 #: Measured 2026-10-04 on the service: 112 annual runs in 270 s wall at peak
 #: concurrency 112, per-job latency flat from 1 job to 112, and 14/16 sample
@@ -93,9 +90,10 @@ def scenario_backend() -> str:
 #:
 #: HBIX_* is deliberately absent from the DEFAULT set: a frozen scenario must be
 #: reproducible offline, which is the same reason the geometry gem stays
-#: SDK-only (D-71, D-72). `remote_env_allowlist()` adds the two variables the
-#: remote backend needs ONLY when a run explicitly asks for it, so the offline
-#: default is preserved by construction rather than by remembering.
+#: SDK-only (D-71, D-72). `remote_env_allowlist()` adds remote credentials and
+#: the optional exact engine pin ONLY when a run explicitly asks for remote,
+#: so the offline default is preserved by construction rather than by
+#: remembering.
 ENV_ALLOWLIST = ("PATH", "HOME", "TMPDIR", "BTAP_ENERGYPLUS",
                  "BTAP_ENERGYPLUS_ARCHIVE", "SYSTEMROOT",
                  # the opt-in machine-wide EnergyPlus limit (#314): withheld,
@@ -184,7 +182,8 @@ def lone_epw(scratch):
 #: LOCALLY while the run claimed remote verification — the CLI path happened to
 #: work only because its selection travels on argv instead (Sol, PR #79).
 REMOTE_ENV_ALLOWLIST = ("HBIX_API_KEY", "HBIX_SIM_ENDPOINT",
-                        "BTAP_SCENARIO_BACKEND")
+                        "BTAP_SCENARIO_BACKEND",
+                        "BTAP_REMOTE_ENGINE_VERSION")
 
 
 def _base_env():
@@ -263,7 +262,7 @@ def normalize(text, run_dir, scratch=None):
 
 class ScenarioRun:
     def __init__(self, exit_code, stdout, stderr, run_dir, scratch=None,
-                 observations=None):
+                 observations=None, remote_provenance=None):
         self.exit_code = exit_code
         self.stdout = stdout
         self.stderr = stderr
@@ -274,6 +273,7 @@ class ScenarioRun:
         #: things that leave no trace in the run dir. None for every other
         #: kind. `observation_equals` assertions read this.
         self.observations = observations
+        self.remote_provenance = remote_provenance or []
 
 
 def execute(scenario, run_dir, ctx):
@@ -295,6 +295,7 @@ def _execute_cli(scenario, run_dir, ctx, argv0=None):
     argv = [resolve(a, ctx) for a in scenario["argv"]]
     env = build_env(scenario,
                     {k: resolve(v, ctx) for k, v in scenario["env"].items()})
+    provenance_path = _set_remote_provenance_path(env, run_dir)
     # The product already owns backend selection (`cli.py --backend`), so this
     # threads the choice rather than inventing a mechanism. Appended only when
     # asked for, and only when the scenario has not set it itself.
@@ -305,7 +306,31 @@ def _execute_cli(scenario, run_dir, ctx, argv0=None):
         [*cmd, *argv], capture_output=True, text=True, env=env,
         cwd=str(REPO_ROOT), timeout=scenario.get("timeout_s", DEFAULT_TIMEOUT_S),
         check=False)
-    return ScenarioRun(proc.returncode, proc.stdout, proc.stderr, run_dir)
+    return ScenarioRun(
+        proc.returncode, proc.stdout, proc.stderr, run_dir,
+        remote_provenance=_consume_remote_provenance(provenance_path))
+
+
+def _set_remote_provenance_path(env, run_dir):
+    if scenario_backend() != "remote":
+        return None
+    path = Path(run_dir) / ".remote-provenance.jsonl"
+    env["BTAP_REMOTE_PROVENANCE_PATH"] = str(path)
+    return path
+
+
+def _consume_remote_provenance(path):
+    """Read and remove the transport sidecar before artifact validation."""
+    if path is None or not path.is_file():
+        return []
+    try:
+        return [json.loads(line) for line in
+                path.read_text(encoding="utf-8").splitlines() if line.strip()]
+    except (OSError, ValueError) as error:
+        raise RuntimeError(
+            f"remote provenance sidecar is unreadable: {error}") from error
+    finally:
+        path.unlink(missing_ok=True)
 
 
 def _scratch_of(ctx):
@@ -369,6 +394,7 @@ def _execute_api(scenario, run_dir, ctx):
                                for k, v in scenario.get("env", {}).items()})
     run_dir = Path(run_dir)
     run_dir.mkdir(parents=True, exist_ok=True)
+    provenance_path = _set_remote_provenance_path(env, run_dir)
     handle, payload = tempfile.mkstemp(prefix="api-call-", suffix=".json")
     try:
         with os.fdopen(handle, "w", encoding="utf-8") as fh:
@@ -396,7 +422,9 @@ def _execute_api(scenario, run_dir, ctx):
                 _as_text(expired.stderr) + f"\nTIMEOUT after {timeout_s}s\n",
                 run_dir,
                 observations={"error": f"api worker timed out after "
-                                       f"{timeout_s}s"})
+                                       f"{timeout_s}s"},
+                remote_provenance=_consume_remote_provenance(
+                    provenance_path))
     finally:
         os.unlink(payload)
 
@@ -405,16 +433,21 @@ def _execute_api(scenario, run_dir, ctx):
         return ScenarioRun(
             returncode, stdout, stderr, run_dir,
             observations={"error": "the api worker wrote no "
-                                   f"{OBSERVATIONS} (exit {returncode})"})
+                                   f"{OBSERVATIONS} (exit {returncode})"},
+            remote_provenance=_consume_remote_provenance(provenance_path))
     obs = json.loads(written.read_text(encoding="utf-8"))
     # Transport, not artifact — remove it so the run dir still holds
     # exactly the file set the scenario declares.
     written.unlink()
     if "error" in obs:
         return ScenarioRun(returncode, stdout, stderr, run_dir,
-                           observations=obs)
+                           observations=obs,
+                           remote_provenance=_consume_remote_provenance(
+                               provenance_path))
     return ScenarioRun(obs["exit"], stdout, stderr, run_dir,
-                       observations=obs)
+                       observations=obs,
+                       remote_provenance=_consume_remote_provenance(
+                           provenance_path))
 
 
 def _execute_audit_unit(run_dir):

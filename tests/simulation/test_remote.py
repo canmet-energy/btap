@@ -15,11 +15,13 @@ class FakeTransport:
     """Records every call and replays canned responses. Deliberately not a
     mock library — the seam is four methods wide."""
 
-    def __init__(self, status="completed", fail_times=0, files=None):
+    def __init__(self, status="completed", fail_times=0, files=None,
+                 engine_provenance=None):
         self.calls = []
         self.status = status
         self.fail_times = fail_times
         self.files = files
+        self.engine_provenance = engine_provenance
 
     def post_json(self, url, body):
         self.calls.append(("post", url, body))
@@ -76,9 +78,14 @@ class FakeTransport:
     def get_json(self, url):
         self.calls.append(("get", url))
         if url.endswith("/results"):
-            return {"files": self.files if self.files is not None
-                    else {"eplusout.sql": "https://s3.test/sql",
-                          "eplusout.err": "https://s3.test/err"}}
+            result = {
+                "files": self.files if self.files is not None
+                else {"eplusout.sql": "https://s3.test/sql",
+                      "eplusout.err": "https://s3.test/err"}
+            }
+            if self.engine_provenance is not None:
+                result["engine_provenance"] = self.engine_provenance
+            return result
         return {"status": self.status, "phases": [{"errors": ["boom"]}]}
 
     def put_bytes(self, url, payload, headers=None):
@@ -179,6 +186,58 @@ class TestRemote(unittest.TestCase):
         self.assertIsNotNone(submitted)
         expected = ".".join(engine.wheel_energyplus_version().split(".")[:2])
         self.assertEqual(expected, submitted)
+
+    def test_exact_engine_build_is_sent_without_downgrading_to_major_minor(self):
+        run_dir = self.prepared_dir()
+        t = FakeTransport()
+        self.remote(t, engine_version=engine.PINNED_BUILD).execute(run_dir)
+        submitted = self.find_call(t, "post", "/simulations")[2]["engine_version"]
+        self.assertEqual(engine.PINNED_BUILD, submitted)
+
+    def test_exact_engine_build_can_be_injected_for_freeze_workers(self):
+        import os
+
+        t = FakeTransport()
+        with mock.patch.dict(os.environ, {
+                "BTAP_REMOTE_ENGINE_VERSION": engine.PINNED_BUILD}):
+            remote = self.remote(t)
+            self.assertEqual(engine.PINNED_BUILD, remote._engine_version())
+            remote._submit("m-1")
+        self.assertEqual(
+            engine.PINNED_BUILD,
+            self.find_call(t, "post", "/simulations")[2]["engine_version"])
+
+    def test_remote_freeze_can_capture_the_reported_engine_identity(self):
+        import json
+        import os
+
+        run_dir = self.prepared_dir()
+        metadata = [{
+            "phase_id": "phase-1",
+            "attempt": 1,
+            "batch_job_id": "batch-job-1",
+            "energyplus_version": engine.PINNED_BUILD,
+            "container_image_digest": "sha256:" + "a" * 64,
+            "platform": "Linux-6.1",
+            "architecture": "x86_64",
+        }]
+        t = FakeTransport(engine_provenance=metadata)
+        sidecar = (Path.cwd() / ".pytest_cache"
+                   / f"remote-provenance-{os.getpid()}.jsonl")
+        try:
+            with mock.patch.dict(
+                    os.environ,
+                    {"BTAP_REMOTE_PROVENANCE_PATH": str(sidecar)}):
+                self.remote(t, engine_version=engine.PINNED_BUILD).execute(
+                    run_dir)
+
+            record = json.loads(
+                sidecar.read_text(encoding="utf-8").splitlines()[0])
+            self.assertEqual("svc.test", record["endpoint_host"])
+            self.assertEqual("j-1", record["job_id"])
+            self.assertEqual(metadata, record["engine_provenance"])
+        finally:
+            sidecar.unlink(missing_ok=True)
 
     def test_requesting_an_older_engine_is_refused_before_upload(self):
         # Translation is forward-only. Asking for an older engine must fail
