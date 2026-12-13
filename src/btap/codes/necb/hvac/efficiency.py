@@ -637,7 +637,8 @@ def _riding_curve_through_origin(row):
     cannot both be carried exactly. This cubic is pinned to the origin and
     reproduces the quadratic's value at D and its value and slope at x = 1,
     which keeps the branch at or above D within about 1% of rated power. Below
-    D it falls from about E to 0, understating the published floor (#374).
+    D the curve alone falls from about E to 0; `_apply_reference_pump_floor`
+    restores the published floor down to the idle cutoff (#374).
     """
     a, b, c, d = row['a'], row['b'], row['c'], row['d']
     # Unknowns k1, k2, k3 of k1 x + k2 x^2 + k3 x^3.
@@ -707,24 +708,131 @@ def _apply_pump_rules(model, ruleset, rule, audit, proposed=None):
                 # circulating and its pump heat drove #374's loop to 300 C.
                 pump.setMinimumFlowRate(0.0)
                 pump.setPumpControlType('Intermittent')
+                _apply_reference_pump_floor(pump, row['d'], PUMP_IDLE_FLOW_FRACTION)
                 audit.decision(
                     'efficiency',
-                    'reference variable-flow pump rides its curve and shuts off without loop demand',
+                    'reference variable-flow pump rides its curve, holds the Table floor and '
+                    'shuts off at idle',
                     target=pump.nameString(),
                     inputs={
                         'table_coefficients': [row['a'], row['b'], row['c'], row['d'], row['e']],
                         'coefficients': [ruby_round(k, 6) for k in coefficients],
                         'minimum_flow_fraction': 0.0,
+                        'floor_flow_fraction': row['d'],
+                        'idle_flow_fraction': PUMP_IDLE_FLOW_FRACTION,
                         'loop': loop_.nameString(),
                         'off_when_loop_demand_is_zero': True,
                     },
                     value=(f"cubic through the origin matching the Table at D={row['d']} and at "
-                           f"rated flow; below D it understates the E={row['e']} floor; "
-                           'Intermittent, no minimum flow, so no flow request means no pump power'),
+                           f"rated flow; a requested flow from {PUMP_IDLE_FLOW_FRACTION:.0%} up to "
+                           f"D is run at D, which carries the E={row['e']} floor; below "
+                           f"{PUMP_IDLE_FLOW_FRACTION:.0%} (an idle trickle) the pump draws and "
+                           'adds next to nothing; Intermittent, no minimum flow'),
                     article=f'{prefix}.14.(4)-(5); Table {prefix}.14.', ruling='D-11')
         if proposed is not None:
             _transfer_by_correspondence(loop_, proposed, prefix, audit)
         _apply_pump_power_cap(loop_, loop_type, rule.get('power_caps_w_per_kw'), prefix, audit)
+
+
+# Below this fraction of rated flow a reference pump's request is an idle
+# trickle (a closed loop's residual ~1e-5 kg/s), not a part load (#374).
+PUMP_IDLE_FLOW_FRACTION = 0.01
+
+
+def _ems_object(getter, name, factory):
+    existing = next((item for item in getter() if item.nameString() == name), None)
+    if existing is not None:
+        return existing
+    created = factory()
+    if not created.setName(name):
+        raise RuntimeError(f"cannot name EMS object '{name}'")
+    return created
+
+
+def _apply_reference_pump_floor(pump, floor_fraction, idle_fraction):
+    """Carry Table 8.4.x.14's below-D floor (P = E x Prated) on a reference pump.
+
+    EnergyPlus gives Pump:VariableSpeed one cubic, so the step from zero at
+    idle to E at the smallest real load cannot be a curve. Instead an EMS
+    program runs the pump at D x rated flow whenever its own flow lies in
+    [idle_fraction, D), and the curve's value at D is the floor. Below
+    idle_fraction nothing is forced, so the through-origin curve keeps an
+    idle trickle's power (and its heat into the loop) at about zero.
+
+    The decision is taken once per HVAC call, from the flow of the first
+    iteration, and then latched: EnergyPlus always re-simulates the plant
+    after the second iteration's EMS call, but not necessarily after later
+    ones, so a decision re-taken late would be reported against a flow it
+    did not produce. A step whose flow first enters the band after the
+    latch keeps its curve power.
+    """
+    model = pump.model()
+    token = re.sub(r'[^A-Za-z0-9_]', '_', str(pump.handle()))
+    prefix = f'BTAP_NECB_PumpFloor_{token}'
+    pump_name = pump.nameString()
+    em = openstudio.model
+
+    def sensor(name, variable, key):
+        item = _ems_object(model.getEnergyManagementSystemSensors, name,
+                           lambda: em.EnergyManagementSystemSensor(model, variable))
+        if not item.setKeyName(key):
+            raise RuntimeError(f"cannot key EMS sensor '{name}' to '{key}'")
+        return item
+
+    flow = sensor(f'{prefix}_Flow', 'Pump Mass Flow Rate', pump_name)
+    inlet = pump.inletModelObject()
+    if not inlet.is_initialized():
+        raise RuntimeError(f"pump '{pump_name}' has no inlet node")
+    inlet_t = sensor(f'{prefix}_InletT', 'System Node Temperature', inlet.get().nameString())
+    design = _ems_object(
+        model.getEnergyManagementSystemInternalVariables, f'{prefix}_Max',
+        lambda: em.EnergyManagementSystemInternalVariable(model, 'Pump Maximum Mass Flow Rate'))
+    if not design.setInternalDataIndexKeyName(pump_name):
+        raise RuntimeError(f"cannot key EMS internal variable to '{pump_name}'")
+    actuator = _ems_object(
+        model.getEnergyManagementSystemActuators, f'{prefix}_Set',
+        lambda: em.EnergyManagementSystemActuator(pump, 'Pump', 'Pump Mass Flow Rate'))
+    globals_ = {}
+    for suffix in ('Latch', 'Fraction', 'Rho', 'Rho0'):
+        globals_[suffix] = _ems_object(
+            model.getEnergyManagementSystemGlobalVariables, f'{prefix}_{suffix}',
+            lambda suffix=suffix: em.EnergyManagementSystemGlobalVariable(model, f'{prefix}_{suffix}')
+        ).nameString()
+
+    latch, fraction, rho, rho0 = (globals_[k] for k in ('Latch', 'Fraction', 'Rho', 'Rho0'))
+    act = actuator.nameString()
+    # Design mass flow is taken at 5.05 C; the Table's flow fraction is
+    # volumetric, so the density is corrected to the pump's inlet water.
+    program_lines = [
+        f'IF {latch} == 0',
+        f'SET {rho} = @RhoH2O {inlet_t.nameString()}',
+        f'SET {rho0} = @RhoH2O 5.05',
+        f'SET {fraction} = {flow.nameString()} * {rho0} / ({design.nameString()} * {rho})',
+        f'IF {fraction} >= {idle_fraction} && {fraction} < {floor_fraction}',
+        f'SET {act} = {floor_fraction} * {design.nameString()} * {rho} / {rho0}',
+        f'SET {latch} = 1',
+        'ELSE',
+        f'SET {act} = NULL',
+        'ENDIF',
+        'ENDIF',
+    ]
+    reset_lines = [f'SET {latch} = 0', f'SET {act} = NULL']
+    for suffix, lines, calling_point in (
+        ('Program', program_lines, 'InsideHVACSystemIterationLoop'),
+        ('Reset', reset_lines, 'AfterPredictorBeforeHVACManagers'),
+    ):
+        program = _ems_object(model.getEnergyManagementSystemPrograms, f'{prefix}_{suffix}',
+                              lambda: em.EnergyManagementSystemProgram(model))
+        if not program.setLines(lines):
+            raise RuntimeError(f"cannot configure EMS program '{prefix}_{suffix}'")
+        manager = _ems_object(model.getEnergyManagementSystemProgramCallingManagers,
+                              f'{prefix}_{suffix}Manager',
+                              lambda: em.EnergyManagementSystemProgramCallingManager(model))
+        if not manager.setCallingPoint(calling_point):
+            raise RuntimeError(f"cannot set calling point for '{prefix}_{suffix}Manager'")
+        if not any(item.handle() == program.handle() for item in manager.programs()):
+            if not manager.addProgram(program):
+                raise RuntimeError(f"cannot attach EMS program '{prefix}_{suffix}'")
 
 
 def _apply_pump_power_cap(loop_, loop_type, caps, prefix, audit):

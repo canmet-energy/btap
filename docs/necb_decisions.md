@@ -462,39 +462,57 @@ original record rather than an unattributed current ruling.
 - **Mechanism (#374 option A, superseding the EMS interlock):** EnergyPlus
   evaluates pump power as ONE cubic in flow fraction x = V/Vrated, so the
   Table's two branches (P = E x Prated below D; A + Bx + Cx^2 at or above D)
-  cannot both be carried. Each reference `PumpVariableSpeed` gets the cubic
-  through the origin that matches the Table's value at D and its value and
-  slope at x = 1, derived from the Table row at runtime
+  cannot both be carried by the curve. Each reference `PumpVariableSpeed`
+  gets the cubic through the origin that matches the Table's value at D and
+  its value and slope at x = 1, derived from the Table row at runtime
   (`_riding_curve_through_origin`). For the riding-curve row that is
   0 + 2.116498x - 1.604419x^2 + 0.483283x^3. Minimum flow is zero and pump
-  control is Intermittent, so the pump runs only on its loop's flow request
-  and the "off" state needs no EMS program: as the request falls to nothing,
-  so do pump power and pump heat. No EMS objects are created.
+  control is Intermittent, so the pump runs only on its loop's flow request.
+  The below-D floor is then carried by FLOW, not by the curve: a small EMS
+  program per pump (`_apply_reference_pump_floor`) runs the pump at D x
+  rated flow whenever its own flow lies between 1% of rated and D, and the
+  cubic's value at D (0.691) is the floor. Below 1% of rated flow a request
+  is an idle trickle (a closed loop's residual, about 2e-5 kg/s from
+  baseboards on the Campus Maintenance Shop), nothing is forced, and the
+  cubic keeps its power and its heat into the loop at about zero. The
+  decision is taken once per HVAC call, from the first iteration's flow,
+  and latched (reset at `AfterPredictorBeforeHVACManagers`): EnergyPlus
+  always simulates the plant again after the second iteration's EMS call,
+  but not necessarily after later ones, so a decision re-taken late would be
+  reported against a flow it did not produce. The flow fraction is
+  volumetric, so the pump's design mass flow (at 5.05 C) is density-corrected
+  to its inlet water temperature.
 - **Fidelity against Table 8.4.x.14** (fraction of rated power, model minus
   Table): at or above D the error is at most +0.011 (x = 0.47: 0.691 vs
-  0.691; 0.6: +0.010; 0.8: +0.006; 1.0: 0.000), and just below D the cubic
-  exceeds E by at most 0.011. Further below D the constant floor is
-  understated: -0.059 at x = 0.4, -0.18 at 0.3, -0.32 at 0.2, -0.48 at 0.1,
-  -0.58 at 0.05, and -0.68 as x approaches 0. Reference pump energy is
-  therefore low whenever a loop runs below D. That is a known departure from
-  sentence (4): the published floor cannot coexist with a lossless EnergyPlus
-  loop, because a trickle request (about 2e-5 kg/s from baseboards on the
-  Campus Maintenance Shop) drew the A or E share of rated power and its heat
-  had nowhere to go.
+  0.691; 0.6: +0.010; 0.8: +0.006; 1.0: 0.000). From 1% of rated flow up to
+  D the pump runs at D and draws 0.691 against the floor's 0.68 (+0.011),
+  with D's flow rather than the requested one. Below 1% the model draws about
+  zero against the Table's 0.68: that cutoff is the deliberate departure from
+  sentence (4), because the published floor cannot coexist with a lossless
+  EnergyPlus loop whose idle trickle would carry 0.68 of rated power in pump
+  heat with nowhere to go. A step whose flow first enters the 1%-D band
+  after the latch keeps its cubic power for that step; on the Campus storage
+  run that was 18 h of 8,760, 0.4 kWh against the Table's 7.1 kWh.
 - **Superseded mechanisms:** a D x rated minimum flow forced about 1.05 kg/s
   through an unloaded loop. An EMS override keyed on supply-side plant
   demand could not both start the pump on a new load and keep it off between
   loads, because that demand only exists once water moves. Both ran the
-  Campus hot-water loop away.
+  Campus hot-water loop away. Prototypes for the floor that were rejected on
+  the Campus model (#374): forcing zero flow below the cutoff from the
+  demand side's requested flow deadlocks the loop, because a baseboard
+  withdraws its request once its flow is zero; keying on that request also
+  misses the boiler's own supply-side request; and setting the `Pump
+  Pressure Rise` actuator to carry E x Prated directly was reported against
+  stale decisions whenever the plant was not re-simulated after the last EMS
+  call (spikes to about 31 kW and -76 kWh a month at full flow).
 - **Evidence (#374):** the exact Campus Maintenance Shop, NECB 2025 annual
-  with Fredericton CWEC2020 and HDD 4650, now completes its reference run
-  with both Space 122 treatments. The hot-water loop peaks at its 82 C
-  setpoint and the reference reports 22.0 h (storage area) and 23.25 h (not
-  floor area) of heating unmet hours. On the storage run, 8,972 of the
-  pump's 15,460 running timesteps had less than 0.01% of rated flow. The
-  Table floor would have charged those timesteps about 1,000 kWh at 0.68 of
-  rated power; the cubic charges 0.9 kWh. The pump totals 728 kWh against
-  about 1,730 kWh for the Table evaluated on the same flows.
+  with Fredericton CWEC2020 and HDD 4650, completes its reference run with
+  both Space 122 treatments and the hot-water loop peaks at its 82 C
+  setpoint. On the storage run, binned by timestep flow fraction against
+  the Table with the 1% cutoff, the pump draws 747.6 kWh against 756.0 kWh
+  (-1.1%): -2.1 kWh at or above D (1,319 h, including the forced band
+  steps), -6.7 kWh in the stale 1%-10% steps, +0.4 kWh below the cutoff
+  (2,601 h that the Table without a cutoff would charge 1,011 kWh).
 - **Why direction matters (#374):** a hot-water loop above its setpoint
   reports COOLING demand (52-162 kW on the Campus Maintenance Shop). An
   interlock that released the pump on either demand kept it at its D x rated

@@ -125,7 +125,9 @@ class TestNecbPumpRules(unittest.TestCase):
         # unloaded, lossless loop until it runs away.
         self.assertEqual(0.0, coefficients[0])
         self.assertLess(power(1e-5), 1e-4)
-        self.assertLess(power(0.2), RIDING['e'] - 0.3, msg='and is understated well below D')
+        self.assertLess(power(0.2), RIDING['e'] - 0.3, msg='the curve alone falls below the floor')
+        self.assertAlmostEqual(RIDING['e'], power(RIDING['d']), delta=0.012,
+                               msg='the floor is the curve at D, where the EMS runs a band flow')
         for i in range(47, 101):
             x = i / 100
             self.assertAlmostEqual(table(x), power(x), delta=0.012,
@@ -136,12 +138,41 @@ class TestNecbPumpRules(unittest.TestCase):
             self.assertGreater(power(x), power((i - 1) / 100), msg='monotonic')
         self.assertEqual(0.0, pump.minimumFlowRate())
         self.assertEqual('Intermittent', pump.pumpControlType())
-        self.assertEqual([], list(model.getEnergyManagementSystemPrograms()))
+
+        # #374: the Table's below-D floor is carried by running a band flow at
+        # D; an idle trickle below 1% of rated flow is left alone.
+        programs = {p.nameString().rsplit('_', 1)[1]: p
+                    for p in model.getEnergyManagementSystemPrograms()}
+        self.assertEqual({'Program', 'Reset'}, set(programs))
+        lines = [line.strip() for line in programs['Program'].lines()]
+        actuator, = model.getEnergyManagementSystemActuators()
+        self.assertEqual(pump.handle(), actuator.actuatedComponent().get().handle())
+        self.assertEqual('Pump Mass Flow Rate', actuator.actuatedComponentControlType())
+        band = next(line for line in lines if line.startswith('IF ') and '>=' in line)
+        self.assertRegex(band, rf">= 0\.01 && .* < {RIDING['d']}$")
+        self.assertTrue(any(line.startswith(f"SET {actuator.nameString()} = {RIDING['d']} *")
+                            for line in lines))
+        self.assertIn(f'SET {actuator.nameString()} = NULL', lines)
+        managers = {m.callingPoint(): [p.nameString() for p in m.programs()]
+                    for m in model.getEnergyManagementSystemProgramCallingManagers()}
+        self.assertEqual({'InsideHVACSystemIterationLoop': [programs['Program'].nameString()],
+                          'AfterPredictorBeforeHVACManagers': [programs['Reset'].nameString()]},
+                         managers)
+        keys = {s.outputVariableOrMeterName(): s.keyName()
+                for s in model.getEnergyManagementSystemSensors()}
+        self.assertEqual(pump.nameString(), keys['Pump Mass Flow Rate'])
+        self.assertEqual(pump.inletModelObject().get().nameString(), keys['System Node Temperature'])
+
+        hvac.apply_efficiencies(model, code='necb2020', audit=AuditLog())
+        self.assertEqual(2, len(model.getEnergyManagementSystemPrograms()), 'idempotent')
+        self.assertEqual(2, len(model.getEnergyManagementSystemProgramCallingManagers()))
+        self.assertEqual(1, len(model.getEnergyManagementSystemActuators()))
 
         decision = next(e for e in audit.entries
                         if '8.4.4.14.(4)-(5)' in str(e.get('article') or ''))
         self.assertTrue(decision['inputs']['off_when_loop_demand_is_zero'])
-        self.assertIn('understates', decision['value'])
+        self.assertEqual(0.01, decision['inputs']['idle_flow_fraction'])
+        self.assertIn('floor', decision['value'])
         self.assertTrue(any(e['level'] == 'info' and 'no proposed model supplied' in e['action']
                             for e in audit.entries),
                         'transfer skip is noted, never silent')

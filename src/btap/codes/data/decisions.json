@@ -408,7 +408,7 @@
         {
           "id": "variable_flow_pump_part_load_curve",
           "label": "Part-load power curve for a variable-flow reference pump",
-          "decided": "Each variable-speed reference pump rides the published curve, carried as one cubic through zero power at zero flow: exact to about 1% at and above the breakpoint, understating the constant below-breakpoint floor, so a pump whose loop requests no flow draws and adds nothing.",
+          "decided": "Each variable-speed reference pump rides the published curve, carried as one cubic through zero power at zero flow that is exact to about 1% at and above the breakpoint; a requested flow between 1% of rated and the breakpoint is run at the breakpoint, which carries the published floor, and an idle trickle below 1% draws and adds next to nothing.",
           "sources": [
             {
               "code": "necb",
