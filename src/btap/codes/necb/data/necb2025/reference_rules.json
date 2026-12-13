@@ -643,7 +643,7 @@
       "Water-source heat pump": 22.0
     },
     "correspondence": "D-93 transfers pump power only through established one-to-one proposed/reference loop and pump correspondence; no whole-building or loop-type W/(L/s) allocation is permitted",
-    "sentence_5": "variable-flow pumps are modeled as a pump riding its curve -> riding-curve coefficients on every reference PumpVariableSpeed",
+    "sentence_5": "variable-flow pumps ride the Table curve; the no-minimum-flow metered-floor treatment applies only to hot-water loops",
     "curves": {
       "riding pump curve": {
         "a": 0.227143,
@@ -660,7 +660,7 @@
         "e": 0.04
       }
     },
-    "floor_note": "E+ carries one cubic, so the riding curve is applied as a cubic through the origin matching the Table at D and at rated flow (within 1.1% of rated power at or above D). Where that cubic falls below the P = E x Prated floor between 1% of rated flow and D, an EMS meter adds the supplemental Electricity / Plant / Pumps power without changing flow. Below 1% (an idle trickle) no floor is added and the pump draws and adds about nothing (D-11, #374). No minimum flow; Intermittent control"
+    "floor_note": "The #374 no-minimum-flow treatment applies only to Heating (hot-water) loops: E+ carries one cubic, so it matches the Table at D and rated flow (within 1.1% at or above D), and an EMS meter supplies the P = E x Prated floor between 1% of rated flow and D without changing flow. Below 1% no floor is added. Cooling and heat-rejection loops retain the existing Table-D minimum-flow clamp pending separate resolution of the chilled-water/economizer tradeoff tracked in #378."
   },
   "energy_recovery": {
     "article": "8.4.5.19.(1)",

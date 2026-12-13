@@ -657,15 +657,12 @@ def _riding_curve_through_origin(row):
 
 def _apply_pump_rules(model, ruleset, rule, audit, proposed=None):
     """8.4.4.14 (2025: 8.4.5.14) hydronic pump power. Sentence (5) directs
-    variable-flow pumps to be modeled as a pump riding its curve, so
-    reference PumpVariableSpeeds get the Table's riding-curve row (identical
-    coefficients to the 8.4.4.17 airfoil fan row — same DOE-2 lineage; the
-    VSD row is vendored for completeness). Coefficients come from the
-    ruleset's hydronic_pumps.curves (Table 8.4.4.14., both editions
-    identical). E+ mapping: one cubic through the origin
-    (`_riding_curve_through_origin`), no minimum flow and Intermittent
-    control, so the pump draws and adds nothing when its loop requests no
-    flow (D-11, #374)."""
+    variable-flow pumps to be modeled as a pump riding its curve. Coefficients
+    come from the ruleset's hydronic_pumps.curves (Table 8.4.4.14., both
+    editions identical). The #374 no-demand and metered-floor treatment is
+    limited to hot-water (Heating) loops; other HVAC loops retain the existing
+    Table-D minimum-flow clamp while the chilled-water/economizer tradeoff is
+    investigated separately in #378."""
     # The hydronic-pump article is 8.4.4.14 in NECB 2020 and 8.4.5.14 in 2025.
     # The action text here spelled 2020's on every run (Fable's `133` G3),
     # beside an `article=` field that was already correct.
@@ -701,15 +698,37 @@ def _apply_pump_rules(model, ruleset, rule, audit, proposed=None):
         floor_pumps = []
         for pump in _applicable_pumps(loop_):
             if pump.iddObjectType().valueName() == 'OS_Pump_VariableSpeed':
-                pump.setCoefficient1ofthePartLoadPerformanceCurve(coefficients[0])
-                pump.setCoefficient2ofthePartLoadPerformanceCurve(coefficients[1])
-                pump.setCoefficient3ofthePartLoadPerformanceCurve(coefficients[2])
-                pump.setCoefficient4ofthePartLoadPerformanceCurve(coefficients[3])
-                # A forced minimum flow kept an unloaded, lossless loop
-                # circulating and its pump heat drove #374's loop to 300 C.
-                pump.setMinimumFlowRate(0.0)
-                pump.setPumpControlType('Intermittent')
-                floor_pumps.append(pump)
+                if loop_type == 'Heating':
+                    # The runaway fix is deliberately scoped to hot-water
+                    # loops; preserve the prior chilled-water and heat-rejection
+                    # behavior pending the separate economizer investigation (#378).
+                    pump.setCoefficient1ofthePartLoadPerformanceCurve(coefficients[0])
+                    pump.setCoefficient2ofthePartLoadPerformanceCurve(coefficients[1])
+                    pump.setCoefficient3ofthePartLoadPerformanceCurve(coefficients[2])
+                    pump.setCoefficient4ofthePartLoadPerformanceCurve(coefficients[3])
+                    pump.setMinimumFlowRate(0.0)
+                    pump.setPumpControlType('Intermittent')
+                    floor_pumps.append(pump)
+                else:
+                    pump.setCoefficient1ofthePartLoadPerformanceCurve(row['a'])
+                    pump.setCoefficient2ofthePartLoadPerformanceCurve(row['b'])
+                    pump.setCoefficient3ofthePartLoadPerformanceCurve(row['c'])
+                    pump.setCoefficient4ofthePartLoadPerformanceCurve(0.0)
+                    flow = _pump_flow(pump)
+                    if flow:
+                        pump.setMinimumFlowRate(row['d'] * flow)
+                    audit.decision(
+                        'efficiency', 'variable-flow pump modeled riding its curve',
+                        target=pump.nameString(),
+                        inputs={
+                            'coefficients': [row['a'], row['b'], row['c']],
+                            'minimum_flow_fraction': row['d'],
+                            'loop': loop_.nameString(),
+                        },
+                        value=(f"below-D floor (E={row['e']}) via min flow "
+                               f"{ruby_round(row['d'] * flow, 5)} m3/s") if flow
+                              else 'coefficients set; min-flow clamp deferred (flow not sized)',
+                        article=f'{prefix}.14.(4)-(5); Table {prefix}.14.', ruling='D-11')
         if proposed is not None:
             _transfer_by_correspondence(loop_, proposed, prefix, audit)
         _apply_pump_power_cap(loop_, loop_type, rule.get('power_caps_w_per_kw'), prefix, audit)
@@ -720,7 +739,8 @@ def _apply_pump_rules(model, ruleset, rule, audit, proposed=None):
             if rated_power is None:
                 audit.info(
                     'efficiency',
-                    'reference variable-flow pump Table floor deferred — rated power is not available',
+                    'hot-water reference variable-flow pump Table floor deferred — '
+                    'rated power is not available',
                     target=pump.nameString(), article=f'{prefix}.14.(4)-(5)',
                     ruling='D-11')
                 continue
@@ -729,7 +749,7 @@ def _apply_pump_rules(model, ruleset, rule, audit, proposed=None):
                 rated_power)
             audit.decision(
                 'efficiency',
-                'reference variable-flow pump rides its curve, meters the Table floor and '
+                'hot-water reference variable-flow pump rides its curve, meters the Table floor and '
                 'shuts off at idle',
                 target=pump.nameString(),
                 inputs={

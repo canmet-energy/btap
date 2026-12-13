@@ -1,8 +1,8 @@
 """8.4.4.14 (2025: 8.4.5.14) hydronic pump rules, applied by the efficiency
-pass: the Table 8.4.4.14. riding curve, as a cubic through the origin with
-no minimum flow, on every variable-speed pump (sentences (4)-(5)), and the (1)-(3)
-combined W/(L/s) power transfer from a sized proposed model. All hostile
-outcomes assert MODEL VALUES; unknowns must warn, never stay silent.
+pass: the Table 8.4.4.14. riding curve, with the no-minimum-flow metered floor
+limited to hot-water loops, and the (1)-(3) combined W/(L/s) power transfer
+from a sized proposed model. All hostile outcomes assert MODEL VALUES; unknowns
+must warn, never stay silent.
 
 Also D-14 (8.4.3.2.(1)): reference air systems inherit the PROPOSED operating
 schedule; zones with no proposed air system keep the builder default."""
@@ -100,9 +100,9 @@ def loop_with_vsd_pump(model, type_, flow=None, power=None, zones=('Block A',),
 @needs_sdk
 class TestNecbPumpRules(unittest.TestCase):
 
-    def test_riding_curve_applied_through_the_origin(self):
+    def test_hot_water_riding_curve_applied_through_the_origin(self):
         model = openstudio.model.Model()
-        _, pump = loop_with_vsd_pump(model, 'Cooling', flow=0.02, power=1000.0)
+        _, pump = loop_with_vsd_pump(model, 'Heating', flow=0.02, power=1000.0)
         pump.setMinimumFlowRate(0.005)
         pump.setPumpControlType('Continuous')
         audit = AuditLog()
@@ -183,6 +183,32 @@ class TestNecbPumpRules(unittest.TestCase):
         self.assertTrue(any(e['level'] == 'info' and 'no proposed model supplied' in e['action']
                             for e in audit.entries),
                         'transfer skip is noted, never silent')
+
+    def test_cooling_and_heat_rejection_keep_their_existing_flow_floor(self):
+        for loop_type in ('Cooling', 'Condenser'):
+            with self.subTest(loop_type=loop_type):
+                model = openstudio.model.Model()
+                _, pump = loop_with_vsd_pump(
+                    model, loop_type, flow=0.02, power=1000.0, zones=())
+                pump.setMinimumFlowRate(0.005)
+                pump.setPumpControlType('Continuous')
+
+                audit = AuditLog()
+                hvac.apply_efficiencies(model, code='necb2020', audit=audit)
+
+                self.assertEqual(
+                    (RIDING['a'], RIDING['b'], RIDING['c'], 0.0),
+                    (pump.coefficient1ofthePartLoadPerformanceCurve(),
+                     pump.coefficient2ofthePartLoadPerformanceCurve(),
+                     pump.coefficient3ofthePartLoadPerformanceCurve(),
+                     pump.coefficient4ofthePartLoadPerformanceCurve()))
+                self.assertAlmostEqual(RIDING['d'] * 0.02, pump.minimumFlowRate())
+                self.assertEqual('Continuous', pump.pumpControlType())
+                self.assertFalse(model.getEnergyManagementSystemPrograms())
+                self.assertFalse(model.getEnergyManagementSystemMeteredOutputVariables())
+                self.assertTrue(
+                    any('variable-flow pump modeled riding its curve' in entry['action']
+                        for entry in audit.entries))
 
     def test_two_pumps_on_one_proposed_system_combine_over_its_distribution_flow(self):
         """Two pumps in one system, heads defaulted, so (3) governs the group.
