@@ -53,7 +53,7 @@
  "reference": {
   "clean_run": true,
   "total_site_kwh": 153227.8,
-  "electricity_kwh": 66025.0,
+  "electricity_kwh": 66022.2,
   "natural_gas_kwh": 87205.6,
   "district_heating_kwh": 0.0,
   "district_cooling_kwh": 0.0,

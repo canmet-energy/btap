@@ -248,7 +248,7 @@
     "article": "8.4.4.14.(1)-(3)",
     "target": "Hot Water Loop",
     "detail": "Hot Water Loop: 8.4.4.14.(1)-(3) NOT applied \u2014 the one overlapping proposed hot_water loop shares 3 of this reference loop's 5 thermal blocks and serves 3 in all \u2014 a partial overlap is not a correspondence. The pump keeps the modelling default, which is not a Code value; 5.2.6.3 still caps it",
-    "entry_index": 253
+    "entry_index": 252
    }
   ]
  },
