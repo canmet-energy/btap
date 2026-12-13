@@ -52,22 +52,22 @@
  },
  "reference": {
   "clean_run": true,
-  "total_site_kwh": 150772.2,
-  "electricity_kwh": 62794.4,
-  "natural_gas_kwh": 87977.8,
+  "total_site_kwh": 150019.4,
+  "electricity_kwh": 62658.3,
+  "natural_gas_kwh": 87361.1,
   "district_heating_kwh": 0.0,
   "district_cooling_kwh": 0.0,
   "end_uses_kwh": {
-   "heating": 73697.2,
+   "heating": 73083.3,
    "cooling": 4466.7,
-   "fans": 25083.3,
-   "pumps": 183.3,
+   "fans": 25080.6,
+   "pumps": 50.0,
    "interior_lighting": 9402.8,
    "interior_equipment": 22311.1,
    "water_systems": 14277.8
   },
   "floor_area_m2": 800.0,
-  "eui_kwh_per_m2": 188.5,
+  "eui_kwh_per_m2": 187.5,
   "unmet_occupied_hours": {
    "heating": 0.0,
    "cooling": 10.5
@@ -137,7 +137,7 @@
    }
   }
  ],
- "percent_of_target": 113.4,
+ "percent_of_target": 114.0,
  "tier": null,
  "annual": true,
  "ahj_applied": [

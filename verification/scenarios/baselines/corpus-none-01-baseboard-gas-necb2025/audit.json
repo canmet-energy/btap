@@ -1123,18 +1123,28 @@
  {
   "step": "efficiency",
   "target": "Pump Variable Speed 1",
-  "action": "reference variable-flow pump rides its curve and shuts off without loop demand",
+  "action": "reference variable-flow pump rides its curve, holds the Table floor and shuts off at idle",
   "inputs": {
-   "coefficients": [
+   "table_coefficients": [
     0.227143,
     1.178929,
-    -0.41071
+    -0.41071,
+    0.47,
+    0.68
    ],
-   "minimum_flow_fraction": 0.47,
+   "coefficients": [
+    0.0,
+    2.116498,
+    -1.604419,
+    0.483283
+   ],
+   "minimum_flow_fraction": 0.0,
+   "floor_flow_fraction": 0.47,
+   "idle_flow_fraction": 0.01,
    "loop": "Hot Water Loop",
    "off_when_loop_demand_is_zero": true
   },
-  "value": "coefficients set; min-flow clamp deferred (flow not sized); EMS releases the first HVAC iteration, then turns the pump off at zero loop demand",
+  "value": "cubic through the origin matching the Table at D=0.47 and at rated flow; a requested flow from 1% up to D is run at D, which carries the E=0.68 floor; below 1% (an idle trickle) the pump draws and adds next to nothing; Intermittent, no minimum flow",
   "article": "8.4.5.14.(4)-(5); Table 8.4.5.14.",
   "ruling": "D-11",
   "building": "reference building",
@@ -1726,7 +1736,7 @@
  },
  {
   "step": "coverage",
-  "action": "Hydronic Pumps \u2014 implemented: Table 8.4.5.14 riding-curve coefficients + below-D minimum-flow clamp on every reference PumpVariableSpeed ((4)-(5)), applied POST-SIZING by the efficiency pass. D-93 transfers pump power only where one-to-one proposed/reference correspondence is established and declines unmatched loops loudly. D-38 then applies the Table 5.2.6.3 combined-pump maximum.",
+  "action": "Hydronic Pumps \u2014 implemented: Table 8.4.5.14 riding curve (as a cubic through the origin, no minimum flow, Intermittent control; below-D floor carried by an EMS run at D from 1% of rated flow, idle below) on every reference PumpVariableSpeed ((4)-(5)), applied POST-SIZING by the efficiency pass. D-93 transfers pump power only where one-to-one proposed/reference correspondence is established and declines unmatched loops loudly. D-38 then applies the Table 5.2.6.3 combined-pump maximum.",
   "inputs": {
    "status": "implemented",
    "decisions_citing": 1,

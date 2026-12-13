@@ -52,22 +52,22 @@
  },
  "reference": {
   "clean_run": true,
-  "total_site_kwh": 184383.3,
-  "electricity_kwh": 72272.2,
-  "natural_gas_kwh": 112111.1,
+  "total_site_kwh": 184772.2,
+  "electricity_kwh": 72219.4,
+  "natural_gas_kwh": 112555.6,
   "district_heating_kwh": 0.0,
   "district_cooling_kwh": 0.0,
   "end_uses_kwh": {
-   "heating": 98438.9,
+   "heating": 98813.9,
    "cooling": 4913.9,
-   "fans": 32658.3,
-   "pumps": 1180.6,
+   "fans": 32680.6,
+   "pumps": 1175.0,
    "interior_lighting": 9402.8,
    "interior_equipment": 22311.1,
    "water_systems": 14130.6
   },
   "floor_area_m2": 800.0,
-  "eui_kwh_per_m2": 230.5,
+  "eui_kwh_per_m2": 231.0,
   "unmet_occupied_hours": {
    "heating": 0.0,
    "cooling": 566.75
@@ -75,7 +75,7 @@
   "zone_unmet_occupied_hours": {
    "THERMAL ZONE 1": {
     "heating": 0.0,
-    "cooling": 185.75
+    "cooling": 186.0
    },
    "THERMAL ZONE 2": {
     "heating": 0.0,
@@ -83,7 +83,7 @@
    },
    "THERMAL ZONE 3": {
     "heating": 0.0,
-    "cooling": 2.0
+    "cooling": 1.5
    },
    "THERMAL ZONE 4": {
     "heating": 0.0,
@@ -112,7 +112,7 @@
   ]
  },
  "capacity_iterations": [],
- "percent_of_target": 69.4,
+ "percent_of_target": 69.3,
  "tier": 2,
  "annual": true,
  "ahj_applied": [
