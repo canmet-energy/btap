@@ -660,7 +660,7 @@ def _apply_pump_rules(model, ruleset, rule, audit, proposed=None):
     variable-flow pumps to be modeled as a pump riding its curve. Coefficients
     come from the ruleset's hydronic_pumps.curves (Table 8.4.4.14., both
     editions identical). The #374 no-demand and metered-floor treatment is
-    limited to hot-water (Heating) loops; other HVAC loops retain the existing
+    limited to hot-water loops; other HVAC loops retain the existing
     Table-D minimum-flow clamp while the chilled-water/economizer tradeoff is
     investigated separately in #378."""
     # The hydronic-pump article is 8.4.4.14 in NECB 2020 and 8.4.5.14 in 2025.
@@ -684,7 +684,8 @@ def _apply_pump_rules(model, ruleset, rule, audit, proposed=None):
         # the proposed's 1.9 MPa head) implies a 724% pump efficiency and is
         # an E+ FATAL — found by the gas-fuel variant sweep; the electric
         # fleet passed the same code path only by arithmetic luck.
-        if _swh_loop(loop_):
+        role = _loop_role(loop_)
+        if role == 'service_water':
             audit.info('efficiency',
                        f'service water heating loop — outside {pump_article} (HVAC hydronic pumps); '
                        'pump left as built',
@@ -698,7 +699,7 @@ def _apply_pump_rules(model, ruleset, rule, audit, proposed=None):
         floor_pumps = []
         for pump in _applicable_pumps(loop_):
             if pump.iddObjectType().valueName() == 'OS_Pump_VariableSpeed':
-                if loop_type == 'Heating':
+                if role == 'hot_water':
                     # The runaway fix is deliberately scoped to hot-water
                     # loops; preserve the prior chilled-water and heat-rejection
                     # behavior pending the separate economizer investigation (#378).
@@ -733,8 +734,7 @@ def _apply_pump_rules(model, ruleset, rule, audit, proposed=None):
             _transfer_by_correspondence(loop_, proposed, prefix, audit)
         _apply_pump_power_cap(loop_, loop_type, rule.get('power_caps_w_per_kw'), prefix, audit)
         for pump in floor_pumps:
-            rated_flow = (optional_f(pump.ratedFlowRate())
-                          or optional_f(pump.autosizedRatedFlowRate()))
+            rated_flow = _pump_flow(pump)
             _, rated_power = _pump_power_source(pump, rated_flow)
             if rated_power is None:
                 audit.info(
@@ -814,24 +814,24 @@ def _apply_reference_pump_floor(pump, coefficients, floor_flow_fraction,
     if not design.setInternalDataIndexKeyName(pump_name):
         raise RuntimeError(f"cannot key EMS internal variable to '{pump_name}'")
     globals_ = {}
-    for suffix in ('Fraction', 'Rho', 'Rho0', 'CurvePower', 'FloorPower'):
+    for suffix in ('Fraction', 'Rho', 'Rho0', 'CurvePower', 'FloorEnergy'):
         globals_[suffix] = _ems_object(
             model.getEnergyManagementSystemGlobalVariables, f'{prefix}_{suffix}',
             lambda suffix=suffix: em.EnergyManagementSystemGlobalVariable(model, f'{prefix}_{suffix}')
         ).nameString()
 
-    fraction, rho, rho0, curve_power, floor_power = (
-        globals_[k] for k in ('Fraction', 'Rho', 'Rho0', 'CurvePower', 'FloorPower'))
+    fraction, rho, rho0, curve_power, floor_energy = (
+        globals_[k] for k in ('Fraction', 'Rho', 'Rho0', 'CurvePower', 'FloorEnergy'))
     meter = _ems_object(
         model.getEnergyManagementSystemMeteredOutputVariables, f'{prefix}_Meter',
-        lambda: em.EnergyManagementSystemMeteredOutputVariable(model, floor_power))
+        lambda: em.EnergyManagementSystemMeteredOutputVariable(model, floor_energy))
     for setter, value in (
         (meter.setUpdateFrequency, 'SystemTimestep'),
         (meter.setResourceType, 'Electricity'),
         (meter.setGroupType, 'Plant'),
         (meter.setEndUseCategory, 'Pumps'),
         (meter.setEndUseSubcategory, 'NECB Reference Pump Table Floor'),
-        (meter.setUnits, 'W'),
+        (meter.setUnits, 'J'),
     ):
         if not setter(value):
             raise RuntimeError(f"cannot configure metered output variable '{meter.nameString()}'")
@@ -842,8 +842,10 @@ def _apply_reference_pump_floor(pump, coefficients, floor_flow_fraction,
         f'{coefficients[0]:.12g} + {coefficients[1]:.12g} * {fraction} + '
         f'{coefficients[2]:.12g} * {fraction} * {fraction} + '
         f'{coefficients[3]:.12g} * {fraction} * {fraction} * {fraction}')
+    # EnergyPlus sums metered EMS values; convert watts to joules over the
+    # completed system timestep (SystemTimeStep is in hours).
     program_lines = [
-        f'SET {floor_power} = 0',
+        f'SET {floor_energy} = 0',
         f'SET {rho} = @RhoH2O {inlet_t.nameString()}',
         f'SET {rho0} = @RhoH2O 5.05',
         f'IF {design.nameString()} > 0',
@@ -851,7 +853,8 @@ def _apply_reference_pump_floor(pump, coefficients, floor_flow_fraction,
         f'IF {fraction} >= {idle_fraction} && {fraction} < {floor_flow_fraction}',
         f'SET {curve_power} = {coefficients_expr}',
         f'IF {curve_power} < {floor_power_fraction}',
-        f'SET {floor_power} = {rated_power:.12g} * ({floor_power_fraction} - {curve_power})',
+        f'SET {floor_energy} = {rated_power:.12g} * ({floor_power_fraction} - {curve_power})'
+        ' * SystemTimeStep * 3600',
         'ENDIF',
         'ENDIF',
         'ENDIF',
@@ -863,7 +866,7 @@ def _apply_reference_pump_floor(pump, coefficients, floor_flow_fraction,
     manager = _ems_object(model.getEnergyManagementSystemProgramCallingManagers,
                           f'{prefix}_ProgramManager',
                           lambda: em.EnergyManagementSystemProgramCallingManager(model))
-    if not manager.setCallingPoint('InsideHVACSystemIterationLoop'):
+    if not manager.setCallingPoint('EndOfSystemTimestepBeforeHVACReporting'):
         raise RuntimeError(f"cannot set calling point for '{prefix}_ProgramManager'")
     if not any(item.handle() == program.handle() for item in manager.programs()):
         if not manager.addProgram(program):

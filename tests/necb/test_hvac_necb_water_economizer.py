@@ -249,17 +249,6 @@ class TestNecbWaterEconomizer(unittest.TestCase):
                      'Chiller Evaporator Cooling Rate'):
             openstudio.model.OutputVariable(name, model).setReportingFrequency('Hourly')
         with tempfile.TemporaryDirectory() as tmp:
-            sized = runner.run_energyplus(model, str(Path(tmp) / 'sizing'),
-                                          sizing_only=True)
-            self.assertTrue(runner.is_clean_run(sized),
-                            'System 2 reference sizes before the post-sizing efficiency pass')
-            audit = AuditLog()
-            hvac.apply_efficiencies(model, code='necb2020', audit=audit)
-            self.assertEqual(len(model.getPumpVariableSpeeds()),
-                             len(model.getEnergyManagementSystemMeteredOutputVariables()),
-                             'the post-sizing pass meters the Table floor for each variable-speed pump')
-            runner.request_hourly_meters(
-                model, ('NECB Reference Pump Table Floor:Pumps:Electricity',))
             out = runner.run_energyplus(
                 model, str(Path(tmp) / 'wse'), sizing_only=False,
                 run_period={'begin_month': 4, 'begin_day': 1,
@@ -270,18 +259,6 @@ class TestNecbWaterEconomizer(unittest.TestCase):
             wb = self.run_period_series(sql, 'Site Outdoor Air Wetbulb Temperature')
             hx = self.run_period_series(sql, 'Fluid Heat Exchanger Heat Transfer Rate')
             chiller = self.chiller_load(sql)
-            floor_energy = opt(sql.execAndReturnFirstDouble(
-                "SELECT SUM(d.Value) FROM ReportData d "
-                "JOIN ReportDataDictionary dd "
-                "ON d.ReportDataDictionaryIndex = dd.ReportDataDictionaryIndex "
-                "JOIN Time t ON t.TimeIndex = d.TimeIndex "
-                "WHERE dd.Name LIKE '%NECB Reference Pump Table Floor%' "
-                "AND dd.ReportingFrequency = 'Hourly' "
-                "AND t.EnvironmentPeriodIndex IN "
-                "(SELECT EnvironmentPeriodIndex FROM EnvironmentPeriods "
-                "WHERE EnvironmentType = 3)"))
-            self.assertGreater(floor_energy or 0.0, 0.0,
-                               'the EMS supplement reaches the custom Electricity/Pumps meter')
         n = min(len(wb), len(hx), len(chiller))
         self.assertGreater(n, 100, 'a full month of hourly data')
 

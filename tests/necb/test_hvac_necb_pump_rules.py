@@ -9,11 +9,14 @@ schedule; zones with no proposed air system keep the builder default."""
 
 from __future__ import annotations
 
+import tempfile
 import unittest
+from pathlib import Path
 
 import openstudio
 
 import btap.modeling as modeling
+from btap._compat import opt
 from btap.audit import AuditLog
 from btap.codes.necb import hvac
 from btap.codes.necb.hvac import efficiency
@@ -28,8 +31,9 @@ from btap.codes.necb.hvac.efficiency import (
     _pump_power_from_triple,
     _served_zone_names,
 )
-from tests.necb.hvac_helpers import load_fixture, sorted_zones
-from tests.support import needs_sdk
+from btap.simulation import runner
+from tests.necb.hvac_helpers import attach_weather, load_fixture, proposed_with_hvac, sorted_zones
+from tests.support import needs_engine, needs_sdk
 
 RIDING = {'a': 0.227143, 'b': 1.178929, 'c': -0.41071, 'd': 0.47, 'e': 0.68}
 
@@ -127,7 +131,7 @@ class TestNecbPumpRules(unittest.TestCase):
         self.assertLess(power(1e-5), 1e-4)
         self.assertLess(power(0.2), RIDING['e'] - 0.3, msg='the curve alone falls below the floor')
         self.assertAlmostEqual(RIDING['e'], power(RIDING['d']), delta=0.012,
-                               msg='the floor is the curve at D, where the EMS runs a band flow')
+                               msg='the polynomial meets the upper Table branch near the floor')
         for i in range(47, 101):
             x = i / 100
             self.assertAlmostEqual(table(x), power(x), delta=0.012,
@@ -151,11 +155,11 @@ class TestNecbPumpRules(unittest.TestCase):
         self.assertEqual('Plant', meter.groupType())
         self.assertEqual('Pumps', meter.endUseCategory())
         self.assertEqual('NECB Reference Pump Table Floor', meter.endUseSubcategory())
-        self.assertEqual('W', meter.units())
+        self.assertEqual('J', meter.units())
         self.assertIn('SET BTAP_NECB_PumpFloor_', lines[0])
         managers = {m.callingPoint(): [p.nameString() for p in m.programs()]
                     for m in model.getEnergyManagementSystemProgramCallingManagers()}
-        self.assertEqual({'InsideHVACSystemIterationLoop': [programs['Program'].nameString()]},
+        self.assertEqual({'EndOfSystemTimestepBeforeHVACReporting': [programs['Program'].nameString()]},
                          managers)
         keys = {s.outputVariableOrMeterName(): s.keyName()
                 for s in model.getEnergyManagementSystemSensors()}
@@ -166,6 +170,7 @@ class TestNecbPumpRules(unittest.TestCase):
         self.assertIn(f'< {RIDING["d"]}', '\n'.join(lines))
         self.assertIn('0.68 -', '\n'.join(lines))
         self.assertIn('1000', '\n'.join(lines))
+        self.assertIn('* SystemTimeStep * 3600', '\n'.join(lines))
 
         hvac.apply_efficiencies(model, code='necb2020', audit=AuditLog())
         self.assertEqual(1, len(model.getEnergyManagementSystemPrograms()), 'idempotent')
@@ -184,12 +189,17 @@ class TestNecbPumpRules(unittest.TestCase):
                             for e in audit.entries),
                         'transfer skip is noted, never silent')
 
-    def test_cooling_and_heat_rejection_keep_their_existing_flow_floor(self):
-        for loop_type in ('Cooling', 'Condenser'):
+    def test_other_hvac_loops_keep_their_existing_flow_floor(self):
+        for loop_type in ('Cooling', 'Condenser', 'Heating'):
             with self.subTest(loop_type=loop_type):
                 model = openstudio.model.Model()
-                _, pump = loop_with_vsd_pump(
+                loop, pump = loop_with_vsd_pump(
                     model, loop_type, flow=0.02, power=1000.0, zones=())
+                if loop_type == 'Heating':
+                    # A water-source heat-pump loop can be sized as Heating.
+                    loop.addDemandBranchForComponent(
+                        openstudio.model.CoilHeatingWaterToAirHeatPumpEquationFit(model))
+                    self.assertEqual('heat_pump_source', _loop_role(loop))
                 pump.setMinimumFlowRate(0.005)
                 pump.setPumpControlType('Continuous')
 
@@ -209,6 +219,52 @@ class TestNecbPumpRules(unittest.TestCase):
                 self.assertTrue(
                     any('variable-flow pump modeled riding its curve' in entry['action']
                         for entry in audit.entries))
+
+    @needs_engine
+    def test_hot_water_floor_adds_timestep_energy_to_the_pumps_meter(self):
+        model = attach_weather(proposed_with_hvac())
+        pump, = model.getPumpVariableSpeeds()
+        meter = 'NECB Reference Pump Table Floor:Pumps:Electricity'
+        with tempfile.TemporaryDirectory() as tmp:
+            sized = runner.run_energyplus(model, str(Path(tmp) / 'sizing'), sizing_only=True)
+            self.assertTrue(runner.is_clean_run(sized))
+            audit = AuditLog()
+            hvac.apply_efficiencies(model, code='necb2020', audit=audit)
+            floor_w, = [e['inputs']['metered_floor_power_w'] for e in audit.entries
+                        if 'metered_floor_power_w' in e.get('inputs', {})]
+            # The stock fixture normally cycles at full flow. Limit its flow
+            # for this test so the sensor observes sustained below-D loads.
+            low_flow = openstudio.model.ScheduleConstant(model)
+            low_flow.setValue(0.25)
+            self.assertTrue(pump.setPumpFlowRateSchedule(low_flow))
+            runner.request_hourly_meters(model, (meter,))
+            for name in ('Pump Electricity Rate', 'Pump Electricity Energy'):
+                var = openstudio.model.OutputVariable(name, model)
+                var.setKeyValue(pump.nameString())
+                var.setReportingFrequency('Detailed')
+            out = runner.run_energyplus(
+                model, str(Path(tmp) / 'annual'),
+                run_period={'begin_month': 1, 'begin_day': 12, 'end_month': 1, 'end_day': 14})
+            self.assertTrue(runner.is_clean_run(out))
+            sql = opt(model.sqlFile())
+            actual_j = opt(sql.execAndReturnFirstDouble(
+                "SELECT SUM(v.Value) FROM ReportData v "
+                "JOIN ReportDataDictionary d USING (ReportDataDictionaryIndex) "
+                "JOIN Time t USING (TimeIndex) JOIN EnvironmentPeriods e USING (EnvironmentPeriodIndex) "
+                f"WHERE d.Name = '{meter}' AND d.Units = 'J' AND e.EnvironmentType = 3"))
+            # The native pump's energy/rate gives the actual system timestep
+            # in seconds, including downsteps that differ from the zone clock.
+            expected_j = opt(sql.execAndReturnFirstDouble(
+                f"SELECT SUM(({floor_w} - rate.Value) * energy.Value / rate.Value) "
+                "FROM ReportData rate JOIN ReportDataDictionary r USING (ReportDataDictionaryIndex) "
+                "JOIN Time t USING (TimeIndex) JOIN EnvironmentPeriods e USING (EnvironmentPeriodIndex) "
+                "JOIN ReportData energy ON energy.TimeIndex = rate.TimeIndex "
+                "JOIN ReportDataDictionary j ON j.ReportDataDictionaryIndex = energy.ReportDataDictionaryIndex "
+                "WHERE r.Name = 'Pump Electricity Rate' AND j.Name = 'Pump Electricity Energy' "
+                f"AND rate.Value BETWEEN 0.1 * {floor_w} AND {floor_w} AND e.EnvironmentType = 3"))
+            self.assertGreater(expected_j or 0.0, 0.0, 'a below-D heating load must run')
+            self.assertIsNotNone(actual_j)
+            self.assertAlmostEqual(expected_j, actual_j, delta=0.01 * expected_j)
 
     def test_two_pumps_on_one_proposed_system_combine_over_its_distribution_flow(self):
         """Two pumps in one system, heads defaulted, so (3) governs the group.

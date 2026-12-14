@@ -459,7 +459,8 @@ record rather than an unattributed current ruling.
 ### Hot-water no-demand off-state
 
 - **Ruling (phylroy, 2026-12-13):** the #374 no-demand and metered-floor
-  treatment applies only to reference hot-water (`Heating`) loops. When such a
+  treatment applies only to reference hot-water heating loops, excluding
+  water-source heat-pump source loops. When such a
   loop has no demand, its variable-speed pump is off; when demand exists,
   EnergyPlus resumes normal flow control and the published riding curve, with
   supplemental electricity metered below the Table's E floor without changing
@@ -470,10 +471,10 @@ record rather than an unattributed current ruling.
 - **Mechanism (#374 option A, superseding the EMS interlock):** EnergyPlus
   evaluates pump power as ONE cubic in flow fraction x = V/Vrated, so the
   Table's two branches (P = E x Prated below D; A + Bx + Cx^2 at or above D)
-  cannot both be carried by that curve. Hot-water reference pumps get the
-  cubic through the origin that matches the
-  Table's value at D and its value and slope at x = 1, derived from the Table
-  row at runtime (`_riding_curve_through_origin`). For the riding-curve row
+  cannot both be carried by that curve. Hot-water reference pumps get a cubic
+  through the origin that matches the Table's value at D and its value and
+  slope at x = 1, derived from the Table row at runtime
+  (`_riding_curve_through_origin`). For the riding-curve row
   that is 0 + 2.116498x - 1.604419x^2 + 0.483283x^3. Minimum flow is zero and
   pump control is Intermittent, so the pump runs only on its loop's flow
   request. The below-D floor is carried by metered electricity, not by FLOW:
@@ -485,10 +486,11 @@ record rather than an unattributed current ruling.
   (a closed loop's residual, about 2e-5 kg/s from baseboards on the Campus
   Maintenance Shop), so no floor is added and the cubic keeps its near-zero
   power. The flow fraction is volumetric, so the pump's design mass flow (at
-  5.05 C) is density-corrected to its inlet water temperature. The meter is
-  evaluated inside the HVAC iteration loop and does not alter plant
-  hydraulics. Non-hot-water loops continue to use the Table coefficients and
-  minimum-flow clamp.
+  5.05 C) is density-corrected to its inlet water temperature. EMS multiplies
+  the supplemental watts by the completed system timestep in seconds before
+  HVAC reporting, because EnergyPlus sums metered values as joules. This
+  does not alter plant hydraulics. Other HVAC loops retain the Table
+  coefficients and minimum-flow clamp.
 - **Hot-water fidelity against Table 8.4.x.14** (fraction of rated power,
   model minus Table): at or above D the error is at most +0.011 (x = 0.47:
   0.691 vs 0.691; 0.6: +0.010; 0.8: +0.006; 1.0: 0.000). Between the 1% cutoff and
