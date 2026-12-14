@@ -682,26 +682,39 @@ class TestRemoteFreezeProvenance(unittest.TestCase):
         self.assertEqual("remote", self.freeze._scenario_backend(
             ordinary, "remote"))
 
-    def test_remote_passes_execute_concurrently_but_keep_input_order(self):
-        from threading import Barrier
+    def test_remote_passes_share_one_interleaved_queue(self):
+        from threading import Event
         from types import SimpleNamespace
         from unittest import mock
 
-        barrier = Barrier(2)
+        first_pass_started = Event()
+        second_pass_started = Event()
 
         def fake_run(scenario, ctx_root, tag, remote_engine_version):
-            barrier.wait(timeout=2)
+            if scenario["id"] == "first" and tag == "a":
+                first_pass_started.set()
+                self.assertTrue(
+                    second_pass_started.wait(timeout=2),
+                    "pass B must overlap pass A")
+            elif scenario["id"] == "first" and tag == "b":
+                second_pass_started.set()
+                self.assertTrue(
+                    first_pass_started.wait(timeout=2),
+                    "pass A must overlap pass B")
             return SimpleNamespace(id=scenario["id"], tag=tag,
                                    engine=remote_engine_version)
 
         scenarios = [{"id": "first"}, {"id": "second"}]
         with mock.patch.object(self.freeze, "run_python_side",
                                side_effect=fake_run):
-            runs = self.freeze.run_scenario_pass(
-                scenarios, None, "a", "remote", "25.2.0-cf7368216c")
-        self.assertEqual(["first", "second"], [run.id for run in runs])
-        self.assertEqual(["25.2.0-cf7368216c"] * 2,
-                         [run.engine for run in runs])
+            pass_a, pass_b = self.freeze.run_determinism_passes(
+                scenarios, None, "remote", "25.2.0-cf7368216c")
+        self.assertEqual(["first", "second"], [run.id for run in pass_a])
+        self.assertEqual(["first", "second"], [run.id for run in pass_b])
+        self.assertEqual(["a", "a"], [run.tag for run in pass_a])
+        self.assertEqual(["b", "b"], [run.tag for run in pass_b])
+        self.assertEqual(["25.2.0-cf7368216c"] * 4,
+                         [run.engine for run in pass_a + pass_b])
 
 
 if __name__ == "__main__":
