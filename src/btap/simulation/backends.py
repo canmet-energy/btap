@@ -22,7 +22,11 @@ parse surface, no CLI anywhere.
 
 from __future__ import annotations
 
+import hashlib
 import json
+import os
+import re
+import shutil
 import subprocess
 import time
 import urllib.request
@@ -30,6 +34,8 @@ from pathlib import Path
 from urllib.parse import urlencode, urlsplit
 
 from btap.simulation import engine, slots, translation
+
+MAX_DEFERRED_REQUEST_VARIANTS = 4
 
 
 class Backend:
@@ -414,6 +420,8 @@ class Remote(Backend):
                 "(or pass endpoint=/api_key=)"
             )
         run_dir = Path(run_dir)
+        if os.environ.get("BTAP_REMOTE_DEFER_STATE_DIR"):
+            return self._execute_deferred(run_dir)
         payload, filename = self._prepare_payload(run_dir)
         self._guard_engine_version()
         self._weather_key = self._resolve_weather(run_dir)
@@ -422,6 +430,146 @@ class Remote(Backend):
         self._poll(job_id)
         self._download(job_id, run_dir)
         return None
+
+    def _execute_deferred(self, run_dir: Path):
+        """Prepare once, then let the freezer submit and collect this stage."""
+        state_root = Path(os.environ["BTAP_REMOTE_DEFER_STATE_DIR"]).resolve()
+        attempt_root = Path(os.environ.get(
+            "BTAP_REMOTE_DEFER_ATTEMPT_ROOT", "")).resolve()
+        try:
+            stage = run_dir.resolve().relative_to(attempt_root).as_posix()
+        except ValueError as error:
+            raise RuntimeError(
+                "remote deferred run directory is outside its scenario root"
+            ) from error
+        if not stage or stage == ".":
+            raise RuntimeError("remote deferred run directory has no stage name")
+
+        osm = run_dir / "in.osm"
+        if not osm.is_file():
+            raise RuntimeError(
+                f"remote backend: {osm} is missing — the runner did not prepare this dir"
+            )
+        payload, filename = self._prepare_payload(run_dir)
+        self._guard_engine_version()
+        fingerprint_payload = (
+            _canonicalize_deferred_idf(payload)
+            if filename == "in.idf" else payload)
+        payload_fingerprint = hashlib.sha256(
+            fingerprint_payload).hexdigest()
+        epw = (self._local_epw(run_dir)
+               if self._opts.get("upload_weather", True) else None)
+        weather_sha256 = (hashlib.sha256(epw.read_bytes()).hexdigest()
+                          if epw is not None else None)
+        request = {
+            "payload_fingerprint": payload_fingerprint,
+            "filename": filename,
+            "workflow_type": self._workflow_type(),
+            "engine_version": self._engine_version(),
+            "weather_format": self._opts.get("weather_format", "CWEC2020"),
+            "weather_station_id": self._station_id(),
+            "upload_weather": bool(self._opts.get("upload_weather", True)),
+            "weather_sha256": weather_sha256,
+        }
+        request_key = json.dumps(
+            request, sort_keys=True, separators=(",", ":"))
+        stage_id = hashlib.sha256(
+            f"{stage}\0{request_key}".encode("utf-8")).hexdigest()
+        job_dir = state_root / stage_id
+        state_path = job_dir / "state.json"
+
+        if state_path.exists():
+            state = json.loads(state_path.read_text(encoding="utf-8"))
+            if state.get("schema") != 1:
+                raise RuntimeError(
+                    f"remote deferred stage {stage} has an unsupported state schema"
+                )
+            if state.get("stage") != stage:
+                raise RuntimeError(
+                    f"remote deferred request changed while resuming stage {stage}"
+                )
+            previous_request = state.get("request")
+            if previous_request != request:
+                keys = set(previous_request or {}) | set(request)
+                changed = sorted(
+                    key for key in keys
+                    if (previous_request or {}).get(key) != request.get(key))
+                raise RuntimeError(
+                    f"remote deferred request changed while resuming stage "
+                    f"{stage}: {', '.join(changed)}"
+                )
+            status = state.get("status")
+            if status == "complete":
+                self._restore_deferred_result(job_dir, state, run_dir)
+                return None
+            if status == "failed":
+                raise RuntimeError(
+                    f"remote deferred job failed at {stage}: "
+                    f"{state.get('error', 'no error detail')}"
+                )
+            if status in {"ready", "uploading", "submitted"}:
+                raise RemoteSimulationDeferred(stage)
+            raise RuntimeError(
+                f"remote deferred stage {stage} has invalid status {status!r}"
+            )
+
+        variants = 0
+        for candidate in state_root.glob("*/state.json"):
+            existing = json.loads(candidate.read_text(encoding="utf-8"))
+            variants += existing.get("stage") == stage
+        if variants >= MAX_DEFERRED_REQUEST_VARIANTS:
+            raise RuntimeError(
+                f"remote deferred stage {stage} produced more than "
+                f"{MAX_DEFERRED_REQUEST_VARIANTS} distinct requests"
+            )
+
+        job_dir.mkdir(parents=True, exist_ok=True)
+        (job_dir / "payload.bin").write_bytes(payload)
+        state = {
+            "schema": 1,
+            "stage": stage,
+            "status": "ready",
+            "request": request,
+            "filename": filename,
+            "payload_sha256": hashlib.sha256(payload).hexdigest(),
+            "weather_path": str(epw.resolve()) if epw is not None else None,
+            "queue": self._opts.get("queue", "auto"),
+            "timeout_seconds": self._opts.get("timeout_seconds", 3600),
+            "poll_seconds": self._opts.get("poll_seconds", 15),
+        }
+        _write_json_atomically(state_path, state)
+        raise RemoteSimulationDeferred(stage)
+
+    def _restore_deferred_result(self, job_dir, state, run_dir):
+        payload = job_dir / "payload.bin"
+        if not payload.is_file():
+            raise RuntimeError(
+                f"remote deferred stage {state['stage']} is missing its prepared payload"
+            )
+        if hashlib.sha256(payload.read_bytes()).hexdigest() != state.get(
+                "payload_sha256"):
+            raise RuntimeError(
+                f"remote deferred stage {state['stage']} has a corrupt payload"
+            )
+        if state.get("filename") == "in.idf":
+            shutil.copyfile(payload, run_dir / "in.idf")
+
+        source = job_dir / "result" / "run"
+        destination = run_dir / "run"
+        destination.mkdir(parents=True, exist_ok=True)
+        for name in ("eplusout.sql", "eplusout.err"):
+            artifact = source / name
+            if not artifact.is_file():
+                raise RuntimeError(
+                    f"remote deferred stage {state['stage']} is missing {name}"
+                )
+            shutil.copyfile(artifact, destination / name)
+        record = state.get("engine_provenance_record")
+        if not isinstance(record, dict):
+            raise RuntimeError(
+                f"remote deferred stage {state['stage']} has no engine provenance"
+            )
+        self._append_engine_provenance(record)
 
     # The 1-phase `energyplus` workflow is the default: translate in-process
     # and upload an IDF — sidestepping the OSM-version wall entirely.
@@ -683,18 +831,18 @@ class Remote(Backend):
         Batch tools set a path per run, either directly or in an isolated
         CLI worker's environment. Ordinary runs do not write a sidecar.
         """
-        import json
-        import os
-
-        path = (self._opts.get("provenance_path")
-                or os.environ.get("BTAP_REMOTE_PROVENANCE_PATH"))
-        if not path:
-            return
         record = {
             "endpoint_host": self._host(),
             "job_id": job_id,
             "engine_provenance": results.get("engine_provenance"),
         }
+        self._append_engine_provenance(record)
+
+    def _append_engine_provenance(self, record):
+        path = (self._opts.get("provenance_path")
+                or os.environ.get("BTAP_REMOTE_PROVENANCE_PATH"))
+        if not path:
+            return
         destination = Path(path)
         destination.parent.mkdir(parents=True, exist_ok=True)
         with destination.open("a", encoding="utf-8") as stream:
@@ -778,6 +926,96 @@ class Remote(Backend):
             return urlsplit(str(self._endpoint)).hostname or str(self._endpoint)
         except Exception:
             return "the configured endpoint"
+
+
+class RemoteSimulationDeferred(RuntimeError):
+    """Internal signal used by the frozen-scenario remote worker."""
+
+    def __init__(self, stage):
+        super().__init__(f"BTAP_REMOTE_SIMULATION_DEFERRED: {stage}")
+
+
+def _write_json_atomically(path: Path, value):
+    path.parent.mkdir(parents=True, exist_ok=True)
+    temporary = path.with_name(f"{path.name}.{os.getpid()}.tmp")
+    temporary.write_text(
+        json.dumps(value, sort_keys=True), encoding="utf-8")
+    temporary.replace(path)
+
+
+def _canonicalize_deferred_idf(payload: bytes) -> bytes:
+    """Canonical form for SDK handle/order noise in translated IDFs.
+
+    The translator can emit an empty, UUID-named ScheduleTypeLimits object,
+    while a later replay uses EnergyPlus' built-in ``Any Number`` name. Such
+    objects have no limits or numeric type to distinguish them from that
+    built-in. Pump-floor EMS names include their pump's random handle, and
+    SpaceList members are unordered. Normalize only those differences for
+    cache identity; the original payload remains the one uploaded.
+    """
+    text = payload.decode("utf-8").replace("\r\n", "\n").replace("\r", "\n")
+    empty_limit = re.compile(
+        r"(?im)^[ \t]*ScheduleTypeLimits,[ \t]*(?:\r?\n[ \t]*)?"
+        r"(?P<name>\{[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-"
+        r"[0-9a-f]{4}-[0-9a-f]{12}\})[ \t]*;[ \t]*"
+        r"(?:!-[^\r\n]*)?[ \t]*(?:\r?\n|$)"
+    )
+    names = [match.group("name") for match in empty_limit.finditer(text)]
+    if names:
+        text = empty_limit.sub("", text)
+    for name in names:
+        text = re.sub(re.escape(name), "Any Number", text, flags=re.IGNORECASE)
+
+    token = (
+        r"[0-9a-f]{8}_[0-9a-f]{4}_[0-9a-f]{4}_"
+        r"[0-9a-f]{4}_[0-9a-f]{12}"
+    )
+    flow_sensor = re.compile(
+        r"(?im)^[ \t]*EnergyManagementSystem:Sensor,[ \t]*\r?\n"
+        rf"[ \t]*BTAP_NECB_PumpFloor__({token})__Flow[ \t]*,[^\r\n]*\r?\n"
+        r"[ \t]*([^,!;\r\n]+)[ \t]*,[ \t]*"
+        r"!- Output:Variable or Output:Meter Index Key Name[^\r\n]*"
+    )
+    for match in flow_sensor.finditer(text):
+        stable_name = re.sub(r"[^A-Za-z0-9_]", "_", match.group(2).strip())
+        text = re.sub(
+            re.escape(match.group(1)), f"pump_{stable_name}", text,
+            flags=re.IGNORECASE)
+
+    lines = text.splitlines()
+    canonical_lines = []
+    space_field = re.compile(
+        r"^[ \t]*(?P<name>[^,!;]+?)[ \t]*[,;][ \t]*"
+        r"!-[ \t]*Space Name[ \t]+\d+\b",
+        re.IGNORECASE,
+    )
+    space_list_start = re.compile(
+        r"^[ \t]*SpaceList[ \t]*,", re.IGNORECASE)
+    index = 0
+    while index < len(lines):
+        if not space_list_start.match(lines[index]):
+            canonical_lines.append(lines[index])
+            index += 1
+            continue
+        block = []
+        spaces = []
+        while index < len(lines):
+            line = lines[index]
+            match = space_field.match(line)
+            if match:
+                spaces.append(match.group("name").strip())
+            else:
+                block.append(line)
+            terminal = line.split("!", 1)[0].rstrip().endswith(";")
+            index += 1
+            if terminal:
+                break
+        if spaces:
+            block.append("ZONE_SPACE_NAMES=" + json.dumps(sorted(spaces)))
+        canonical_lines.extend(block)
+    text = "\n".join(canonical_lines)
+    text = re.sub(r"[ \t]+(?=!-)", " ", text)
+    return text.encode("utf-8")
 
 
 #: A SOCKET timeout, so it bounds the connect and each individual read rather
