@@ -508,6 +508,15 @@ class TestRemoteFreezeProvenance(unittest.TestCase):
         self.assertEqual("sha256:" + "a" * 64,
                          records[0]["container_digest"])
 
+    def test_energyplus_version_banner_is_normalized_before_exact_build_check(self):
+        from btap.simulation.engine import PINNED_BUILD
+
+        submission = self._submission(
+            version=f"EnergyPlus, Version {PINNED_BUILD}")
+        records = self.freeze.remote_engine_records(
+            self._run([submission]), PINNED_BUILD, "annual-scenario", True)
+        self.assertEqual(PINNED_BUILD, records[0]["energyplus"])
+
     def test_a_different_engine_build_is_refused(self):
         from btap.simulation.engine import PINNED_BUILD
 

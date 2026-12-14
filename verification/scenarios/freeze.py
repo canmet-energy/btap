@@ -317,6 +317,8 @@ def remote_engine_records(run, expected_engine, scenario_id, required):
                         f"{scenario_id}: malformed HBIX engine provenance")
                 continue
             version = attempt.get("energyplus_version")
+            if isinstance(version, str):
+                version = version.removeprefix("EnergyPlus, Version ").strip()
             digest = attempt.get("container_image_digest")
             platform_name = attempt.get("platform")
             architecture = attempt.get("architecture")
