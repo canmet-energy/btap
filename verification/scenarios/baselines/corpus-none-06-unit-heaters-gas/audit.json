@@ -1108,29 +1108,19 @@
  },
  {
   "step": "efficiency",
-  "target": "Pump Variable Speed 1",
-  "action": "variable-flow pump modeled riding its curve",
-  "inputs": {
-   "coefficients": [
-    0.227143,
-    1.178929,
-    -0.41071
-   ],
-   "minimum_flow_fraction": 0.47,
-   "loop": "Hot Water Loop"
-  },
-  "value": "coefficients set; min-flow clamp deferred (flow not sized)",
-  "article": "8.4.4.14.(4)-(5); Table 8.4.4.14.",
-  "ruling": "D-11",
-  "building": "reference building",
-  "level": "decision"
- },
- {
-  "step": "efficiency",
   "target": "Hot Water Loop",
   "action": "5.2.6.3 pump-power cap not evaluable \u2014 loop's peak thermal demand unsized",
   "article": "5.2.6.3.(1)",
   "ruling": "D-38",
+  "building": "reference building",
+  "level": "info"
+ },
+ {
+  "step": "efficiency",
+  "target": "Pump Variable Speed 1",
+  "action": "hot-water reference variable-flow pump Table floor deferred \u2014 rated power is not available",
+  "article": "8.4.4.14.(4)-(5)",
+  "ruling": "D-11",
   "building": "reference building",
   "level": "info"
  },
@@ -1711,7 +1701,7 @@
  },
  {
   "step": "coverage",
-  "action": "Hydronic Pumps \u2014 implemented: Table 8.4.4.14 riding-curve coefficients + below-D minimum-flow clamp on every reference PumpVariableSpeed ((4)-(5)), applied POST-SIZING by the efficiency pass. D-93 transfers pump power only where one-to-one proposed/reference correspondence is established and declines unmatched loops loudly. D-38 then applies the Table 5.2.6.3 combined-pump maximum.",
+  "action": "Hydronic Pumps \u2014 implemented: Table 8.4.4.14 riding curve ((4)-(5)), applied POST-SIZING. Reference hot-water pumps use an intermittent cubic through the origin with no minimum flow. EMS meters the floor from 1% of rated flow to D without changing flow; no floor is added below 1%. Other HVAC loops retain the Table-D minimum-flow clamp. D-93 transfers pump power only where one-to-one proposed/reference correspondence is established and declines unmatched loops loudly. D-38 then applies the Table 5.2.6.3 combined-pump maximum.",
   "inputs": {
    "status": "implemented",
    "decisions_citing": 1,

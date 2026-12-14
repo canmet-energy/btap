@@ -1424,25 +1424,6 @@
  },
  {
   "step": "efficiency",
-  "target": "Pump Variable Speed 1",
-  "action": "variable-flow pump modeled riding its curve",
-  "inputs": {
-   "coefficients": [
-    0.227143,
-    1.178929,
-    -0.41071
-   ],
-   "minimum_flow_fraction": 0.47,
-   "loop": "Hot Water Loop"
-  },
-  "value": "below-D floor (E=0.68) via min flow 0.00039 m3/s",
-  "article": "8.4.4.14.(4)-(5); Table 8.4.4.14.",
-  "ruling": "D-11",
-  "building": "reference building",
-  "level": "decision"
- },
- {
-  "step": "efficiency",
   "target": "Hot Water Loop",
   "action": "combined pump power within the Table 5.2.6.3 maximum",
   "inputs": {
@@ -1456,6 +1437,38 @@
   "ruling": "D-38",
   "building": "reference building",
   "level": "info"
+ },
+ {
+  "step": "efficiency",
+  "target": "Pump Variable Speed 1",
+  "action": "hot-water reference variable-flow pump rides its curve, meters the Table floor and shuts off at idle",
+  "inputs": {
+   "table_coefficients": [
+    0.227143,
+    1.178929,
+    -0.41071,
+    0.47,
+    0.68
+   ],
+   "coefficients": [
+    0.0,
+    2.116498,
+    -1.604419,
+    0.483283
+   ],
+   "minimum_flow_fraction": 0.0,
+   "floor_flow_fraction": 0.47,
+   "floor_power_fraction": 0.68,
+   "idle_flow_fraction": 0.01,
+   "metered_floor_power_w": 144.7,
+   "loop": "Hot Water Loop",
+   "off_when_loop_demand_is_zero": true
+  },
+  "value": "cubic through the origin matching the Table at D=0.47 and at rated flow; for requested flow from 1% up to D, supplemental electricity raises the pump's metered power to the E=0.68 floor without changing flow; below 1% (an idle trickle) no floor is added; Intermittent, no minimum flow",
+  "article": "8.4.4.14.(4)-(5); Table 8.4.4.14.",
+  "ruling": "D-11",
+  "building": "reference building",
+  "level": "decision"
  },
  {
   "step": "efficiency",
@@ -2034,7 +2047,7 @@
  },
  {
   "step": "coverage",
-  "action": "Hydronic Pumps \u2014 implemented: Table 8.4.4.14 riding-curve coefficients + below-D minimum-flow clamp on every reference PumpVariableSpeed ((4)-(5)), applied POST-SIZING by the efficiency pass. D-93 transfers pump power only where one-to-one proposed/reference correspondence is established and declines unmatched loops loudly. D-38 then applies the Table 5.2.6.3 combined-pump maximum.",
+  "action": "Hydronic Pumps \u2014 implemented: Table 8.4.4.14 riding curve ((4)-(5)), applied POST-SIZING. Reference hot-water pumps use an intermittent cubic through the origin with no minimum flow. EMS meters the floor from 1% of rated flow to D without changing flow; no floor is added below 1%. Other HVAC loops retain the Table-D minimum-flow clamp. D-93 transfers pump power only where one-to-one proposed/reference correspondence is established and declines unmatched loops loudly. D-38 then applies the Table 5.2.6.3 combined-pump maximum.",
   "inputs": {
    "status": "implemented",
    "decisions_citing": 1,
@@ -4139,25 +4152,6 @@
  {
   "step": "efficiency",
   "target": "Pump Variable Speed 1",
-  "action": "variable-flow pump modeled riding its curve",
-  "inputs": {
-   "coefficients": [
-    0.227143,
-    1.178929,
-    -0.41071
-   ],
-   "minimum_flow_fraction": 0.47,
-   "loop": "Hot Water Loop"
-  },
-  "value": "below-D floor (E=0.68) via min flow 0.00047 m3/s",
-  "article": "8.4.4.14.(4)-(5); Table 8.4.4.14.",
-  "ruling": "D-11",
-  "building": "reference building",
-  "level": "decision"
- },
- {
-  "step": "efficiency",
-  "target": "Pump Variable Speed 1",
   "action": "pump power intensity transferred from the proposed system",
   "inputs": {
    "proposed_pumps": 1,
@@ -4188,6 +4182,38 @@
   "ruling": "D-38",
   "building": "reference building",
   "level": "info"
+ },
+ {
+  "step": "efficiency",
+  "target": "Pump Variable Speed 1",
+  "action": "hot-water reference variable-flow pump rides its curve, meters the Table floor and shuts off at idle",
+  "inputs": {
+   "table_coefficients": [
+    0.227143,
+    1.178929,
+    -0.41071,
+    0.47,
+    0.68
+   ],
+   "coefficients": [
+    0.0,
+    2.116498,
+    -1.604419,
+    0.483283
+   ],
+   "minimum_flow_fraction": 0.0,
+   "floor_flow_fraction": 0.47,
+   "floor_power_fraction": 0.68,
+   "idle_flow_fraction": 0.01,
+   "metered_floor_power_w": 172.328,
+   "loop": "Hot Water Loop",
+   "off_when_loop_demand_is_zero": true
+  },
+  "value": "cubic through the origin matching the Table at D=0.47 and at rated flow; for requested flow from 1% up to D, supplemental electricity raises the pump's metered power to the E=0.68 floor without changing flow; below 1% (an idle trickle) no floor is added; Intermittent, no minimum flow",
+  "article": "8.4.4.14.(4)-(5); Table 8.4.4.14.",
+  "ruling": "D-11",
+  "building": "reference building",
+  "level": "decision"
  },
  {
   "step": "efficiency",
@@ -4455,7 +4481,7 @@
   "inputs": {
    "run_period": "full year",
    "clean_run": true,
-   "total_site_kwh": 184633,
+   "total_site_kwh": 184778,
    "unmet_heating_h": 0.0,
    "unmet_cooling_h": 566.75
   },
@@ -4467,9 +4493,9 @@
   "action": "proposed does not exceed the building energy target",
   "inputs": {
    "proposed_kwh": 128008.3,
-   "reference_building_energy_target_kwh": 184633.3
+   "reference_building_energy_target_kwh": 184777.8
   },
-  "value": "margin 56625.0 kWh (30.7%)",
+  "value": "margin 56769.5 kWh (30.7%)",
   "article": "8.4.1.2.(2)",
   "level": "decision"
  },

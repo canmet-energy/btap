@@ -427,20 +427,25 @@ DETERMINATION_SCENARIOS = [
     # reference cooling unmet hours from 4.75 to 10.5 and proposed cooling
     # unmet hours from 4.0 to 1.25; reference heating remains 0.0. The
     # comparison basis still holds setpoint. The remaining NOT COMPLIANT is the
-    # proposed building at 112.9% of target — a statement
+    # proposed building at 113.4% of target — a statement
     # about the proposed building, which is what a performance path is for.
-      #
-      # 112.3 -> 112.2 on 2026-10-10, and the freeze gate REFUSED the baseline
-      # until this number was authored rather than absorbed. D-102 put the PLF
-      # floor on the OUTPUT axis, so the cycling penalty now applies below PLR
-      # 0.7. This reference runs five multi-speed DX cooling coils carrying
-      # DXCOOL-REF-COOLPLFFPLR, so the reference burns MORE at low load, the
-      # target grows, and proposed/target falls. The direction was predicted
-      # before the number was read.
-      #
-      # 112.2 -> 112.9 on 2026-10-22 when D-32 put both buildings on Kiva
-      # before sizing. The common method changes both annual ground loads; it
-      # does not restore the former simple-Ground ratio.
+    #
+    # 112.3 -> 112.2 on 2026-10-10, and the freeze gate REFUSED the baseline
+    # until this number was authored rather than absorbed. D-102 put the PLF
+    # floor on the OUTPUT axis, so the cycling penalty now applies below PLR
+    # 0.7. This reference runs five multi-speed DX cooling coils carrying
+    # DXCOOL-REF-COOLPLFFPLR, so the reference burns MORE at low load, the
+    # target grows, and proposed/target falls. The direction was predicted
+    # before the number was read.
+    #
+    # 112.2 -> 112.9 on 2026-10-22 when D-32 put both buildings on Kiva
+    # before sizing. The common method changes both annual ground loads; it
+    # does not restore the former simple-Ground ratio.
+    #
+    # 112.9 -> 113.4 after D-11's no-demand reference-pump shutdown, then
+    # 114.0 with the refined variable-flow curve and 1% cutoff. The reference
+    # still has zero heating unmet hours; the revised pump energy shifts the
+    # comparison without changing the proposed-building verdict.
     {"id": "determination-03-18-vav-hw-subset-reheat-annual",
      "lane": "parity", "kind": "cli", "replaces": [],
      "argv": ["<CORPUS>/18-vav-hw-subset-reheat.osm",
@@ -474,7 +479,7 @@ DETERMINATION_SCENARIOS = [
           "value": 0.0},
          # And the verdict is about the PROPOSED building.
          {"op": "json_equals", "file": "report.json",
-          "path": "percent_of_target", "value": 112.9},
+          "path": "percent_of_target", "value": 114.0},
          {"op": "json_equals", "file": "report.json", "path": "compliant",
           "value": False},
      ]},
@@ -940,8 +945,10 @@ SYSTEM_25_SCENARIOS = [
     # 60.9 % of the target. The earlier proposed stretched one single-zone
     # PSZ over all five zones and failed on its own unmet hours, which also put
     # AHJ-16 (8.4.x.14 N:1 system correspondence) in the conditions. None of
-    # that touched the reference this scenario witnesses: its unmet hours and
-    # its D-111 / AHJ-26 entry are the same either way.
+    # that touched the reference this scenario witnesses. With the #374
+    # treatment limited to hot-water loops, its unmet hours remain 79.0 /
+    # 15.75 h. The all-loop metered variant changed chilled-water delivery;
+    # that separate flow-floor/economizer tradeoff is tracked in #378.
     {"id": "determination-07-system2-terminal-first-annual",
      "lane": "parity", "kind": "api", "replaces": [],
      "api_call": {"code": "necb2020", "simulate": "annual", "hdd": 3890,
@@ -1107,6 +1114,10 @@ EDITION_SCENARIOS = [
     # COMPLIANT: exit 0, tier 1 (79.7 % of target), GHG level E, no
     # 8.4.1.2.(5) warning. Re-pinned from the authoring run on the D-90 +
     # D-91 tree; the asserts tie the exit to the new reason.
+    # D-11's refined variable-flow curve changes the reference GHG comparison:
+    # the reported ratio is 90.0% and the level returns to E. The energy tier
+    # and determination remain compliant, with zero reference heating unmet
+    # hours.
     {"id": f"determination-01-baseboard-gas-{NECB2025_EDITION}",
      "lane": "parity", "kind": "api", "replaces": [],
      "api_call": {"code": NECB2025_EDITION, "simulate": "annual",
@@ -1134,6 +1145,8 @@ EDITION_SCENARIOS = [
          {"op": "json_exists", "file": "report.json", "path": "ghg"},
          {"op": "json_equals", "file": "report.json", "path": "ghg.level",
           "value": "E"},
+         {"op": "json_equals", "file": "report.json",
+          "path": "ghg.percent_of_ghg_target", "value": 90.0},
          {"op": "audit_entry", "step": "compliance", "level": "decision",
           "action": "proposed does not exceed the building energy target",
           "article": "8.4.1.2.(2)", "count": 1},

@@ -256,7 +256,7 @@ class TestCodesRegistry(unittest.TestCase):
                 audit = AuditLog()
                 efficiency.apply(model, code=code, audit=audit)
                 entry = find_entry(audit.entries,
-                                   lambda e: "riding its curve" in e["action"])
+                                   lambda e: "rides its curve" in e["action"])
                 self.assertIsNotNone(entry, f"{edition}: pump riding-curve decision emitted")
                 self.assertEqual(EXPECTED[(edition, site)], entry["article"])
 

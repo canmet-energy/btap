@@ -408,11 +408,15 @@ not compliance.
   - Sentence (2) transfers as **intensity × reference flow, not absolute
     watts** — reference flows legitimately differ from proposed; the intensity
     is what prevents a consolidation free ride. Documented in the manifest gaps.
-  - Sentences (4)-(5): every reference `PumpVariableSpeed` gets the Table
-    8.4.4.14. **riding-curve** row (sentence (5) directs variable-flow pumps to
-    ride the curve; the VSD row is vendored unused). Below-D floor via the
-    minimum-flow clamp at D — the same documented approximation as the
-    8.4.4.17 fan curves (polynomial at D = 0.691 vs E = 0.68).
+  - Sentences (4)-(5): reference `PumpVariableSpeed` objects get the Table
+    8.4.4.14. **riding-curve** row (sentence (5) directs variable-flow pumps
+    to ride the curve; the VSD row is vendored unused). Under #374, only
+    hot-water loops replace the original below-D minimum-flow clamp with an
+    EMS metered-power supplement: where the cubic falls below E between the
+    1% idle cutoff and D, the meter adds the difference without changing flow.
+    The cubic at D is 0.691 against E = 0.68. Chilled-water and heat-rejection
+    loops retain the original clamp pending separate resolution of their
+    flow-floor/economizer tradeoff tracked in #378.
   - Sentence (6) (5.2.12.1 pump-energy-inclusive secondary adjustment) is an
     acknowledged gap.
   - The `hydronic_pumps` rules-JSON key graduated from orphan-lint-exempt
@@ -448,9 +452,82 @@ not compliance.
   Copilot), 2026-10-14; accepted by phylroy at merge on 2026-10-15.
 
 The summary and structured sources retain D-11's published riding curve and
-below-breakpoint clamp. D-92 and D-93 own the superseded transfer mechanism
-and correspondence decisions, respectively; the history above remains the
-original record rather than an unattributed current ruling.
+metered-power floor. D-92 and D-93 own the superseded transfer mechanism and
+correspondence decisions, respectively; the history above remains the original
+record rather than an unattributed current ruling.
+
+### Hot-water no-demand off-state
+
+- **Ruling (phylroy, 2026-12-13):** the #374 no-demand and metered-floor
+  treatment applies only to reference hot-water heating loops, excluding
+  water-source heat-pump source loops. When such a
+  loop has no demand, its variable-speed pump is off; when demand exists,
+  EnergyPlus resumes normal flow control and the published riding curve, with
+  supplemental electricity metered below the Table's E floor without changing
+  flow. Chilled-water and heat-rejection loops retain their existing minimum-
+  flow clamp and control behavior; their flow-floor/economizer tradeoff is
+  tracked separately in #378. Proposed pumps and service-water loops outside
+  this article are unchanged.
+- **Mechanism (#374 option A, superseding the EMS interlock):** EnergyPlus
+  evaluates pump power as ONE cubic in flow fraction x = V/Vrated, so the
+  Table's two branches (P = E x Prated below D; A + Bx + Cx^2 at or above D)
+  cannot both be carried by that curve. Hot-water reference pumps get a cubic
+  through the origin that matches the Table's value at D and its value and
+  slope at x = 1, derived from the Table row at runtime
+  (`_riding_curve_through_origin`). For the riding-curve row
+  that is 0 + 2.116498x - 1.604419x^2 + 0.483283x^3. Minimum flow is zero and
+  pump control is Intermittent, so the pump runs only on its loop's flow
+  request. The below-D floor is carried by metered electricity, not by FLOW:
+  a small EMS program per pump (`_apply_reference_pump_floor`) calculates the
+  difference between E and the cubic's power fraction, then adds that
+  non-negative difference to the Electricity / Plant / Pumps meter whenever
+  the pump's actual flow fraction is at least 1% and the cubic is below E.
+  Flow is never actuated. Below 1% of rated flow, a request is an idle trickle
+  (a closed loop's residual, about 2e-5 kg/s from baseboards on the Campus
+  Maintenance Shop), so no floor is added and the cubic keeps its near-zero
+  power. The flow fraction is volumetric, so the pump's design mass flow (at
+  5.05 C) is density-corrected to its inlet water temperature. EMS multiplies
+  the supplemental watts by the completed system timestep in seconds before
+  HVAC reporting, because EnergyPlus sums metered values as joules. This
+  does not alter plant hydraulics. Other HVAC loops retain the Table
+  coefficients and minimum-flow clamp.
+- **Hot-water fidelity against Table 8.4.x.14** (fraction of rated power,
+  model minus Table): at or above D the error is at most +0.011 (x = 0.47:
+  0.691 vs 0.691; 0.6: +0.010; 0.8: +0.006; 1.0: 0.000). Between the 1% cutoff and
+  D, the metered power is max(E, cubic power), so it reaches the floor without
+  changing the requested flow and can exceed E by at most 0.011 near D.
+  Below 1% the model draws about zero against the Table's 0.68: that cutoff
+  is the deliberate departure from sentence (4), because the published floor
+  cannot coexist with a lossless EnergyPlus loop whose idle trickle would
+  carry 0.68 of rated power in pump heat with nowhere to go.
+- **Superseded mechanisms:** a D x rated minimum flow forced about 1.05 kg/s
+  through an unloaded loop. An EMS override keyed on supply-side plant
+  demand could not both start the pump on a new load and keep it off between
+  loads, because that demand only exists once water moves. Both ran the
+  Campus hot-water loop away. Prototypes for the floor that were rejected on
+  the Campus model (#374): forcing zero flow below the cutoff from the
+  demand side's requested flow deadlocks the loop, because a baseboard
+  withdraws its request once its flow is zero; keying on that request also
+  misses the boiler's own supply-side request; and setting the `Pump
+  Pressure Rise` actuator to carry E x Prated directly was reported against
+  stale decisions whenever the plant was not re-simulated after the last EMS
+  call (spikes to about 31 kW and -76 kWh a month at full flow).
+- **Historical evidence for the superseded flow-floor implementation
+  (#374):** the exact Campus Maintenance Shop, NECB 2025 annual
+  with Fredericton CWEC2020 and HDD 4650, completes its reference run with
+  both Space 122 treatments and the hot-water loop peaks at its 82 C
+  setpoint. On the storage run, binned by timestep flow fraction against
+  the Table with the 1% cutoff, the pump draws 747.6 kWh against 756.0 kWh
+  (-1.1%): -2.1 kWh at or above D (1,319 h, including the forced band
+  steps), -6.7 kWh in the stale 1%-10% steps, +0.4 kWh below the cutoff
+  (2,601 h that the Table without a cutoff would charge 1,011 kWh).
+- **Why direction matters (#374):** a hot-water loop above its setpoint
+  reports COOLING demand (52-162 kW on the Campus Maintenance Shop). An
+  interlock that released the pump on either demand kept it at its D x rated
+  minimum flow, adding about 360 W of pump heat to an unloaded loop each
+  occupied period until the loop reached 300 C on 25 April. The metered-power
+  replacement removes that flow override and therefore cannot reproduce this
+  runaway.
 
 <a id="d-12"></a>
 

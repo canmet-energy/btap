@@ -53,7 +53,7 @@
  "reference": {
   "clean_run": true,
   "total_site_kwh": 3227.8,
-  "electricity_kwh": 1191.7,
+  "electricity_kwh": 1188.9,
   "natural_gas_kwh": 2036.1,
   "district_heating_kwh": 0.0,
   "district_cooling_kwh": 0.0,
@@ -61,7 +61,7 @@
    "heating": 1725.0,
    "cooling": 5.6,
    "fans": 422.2,
-   "pumps": 5.6,
+   "pumps": 0.0,
    "interior_lighting": 263.9,
    "interior_equipment": 472.2,
    "water_systems": 311.1

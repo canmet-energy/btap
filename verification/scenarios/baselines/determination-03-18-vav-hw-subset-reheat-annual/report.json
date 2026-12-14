@@ -52,22 +52,22 @@
  },
  "reference": {
   "clean_run": true,
-  "total_site_kwh": 151500.0,
-  "electricity_kwh": 62819.4,
-  "natural_gas_kwh": 88680.6,
+  "total_site_kwh": 150019.4,
+  "electricity_kwh": 62658.3,
+  "natural_gas_kwh": 87361.1,
   "district_heating_kwh": 0.0,
   "district_cooling_kwh": 0.0,
   "end_uses_kwh": {
-   "heating": 74400.0,
+   "heating": 73083.3,
    "cooling": 4466.7,
    "fans": 25080.6,
-   "pumps": 213.9,
+   "pumps": 50.0,
    "interior_lighting": 9402.8,
    "interior_equipment": 22311.1,
    "water_systems": 14277.8
   },
   "floor_area_m2": 800.0,
-  "eui_kwh_per_m2": 189.4,
+  "eui_kwh_per_m2": 187.5,
   "unmet_occupied_hours": {
    "heating": 0.0,
    "cooling": 10.5
@@ -137,7 +137,7 @@
    }
   }
  ],
- "percent_of_target": 112.9,
+ "percent_of_target": 114.0,
  "tier": null,
  "annual": true,
  "ahj_applied": [
@@ -248,7 +248,7 @@
     "article": "8.4.4.14.(1)-(3)",
     "target": "Hot Water Loop",
     "detail": "Hot Water Loop: 8.4.4.14.(1)-(3) NOT applied \u2014 the one overlapping proposed hot_water loop shares 3 of this reference loop's 5 thermal blocks and serves 3 in all \u2014 a partial overlap is not a correspondence. The pump keeps the modelling default, which is not a Code value; 5.2.6.3 still caps it",
-    "entry_index": 253
+    "entry_index": 252
    }
   ]
  },
