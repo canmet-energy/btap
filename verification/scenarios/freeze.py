@@ -290,22 +290,29 @@ def run_python_side(sc, ctx_root, tag, remote_engine_version=None):
         backend=backend)
 
 
-def run_scenario_pass(scenarios, ctx_root, tag, backend,
-                      remote_engine_version=None):
-    """Run one determinism pass, batching remote workers for service latency.
+def run_determinism_passes(scenarios, ctx_root, backend,
+                           remote_engine_version=None):
+    """Run both remote determinism passes in one bounded work queue.
 
     Remote scenarios still translate locally and each worker loads the SDK;
     cap local worker processes at the repository's established eight-worker
-    ceiling while overlapping their independent HBIX jobs.
+    ceiling while overlapping their independent HBIX jobs. Interleave the
+    passes so the second pass can start while slower first-pass scenarios
+    finish; each scenario's own pipeline remains sequential.
     """
-    if backend != "remote" or len(scenarios) < 2:
-        return [run_python_side(sc, ctx_root, tag, remote_engine_version)
-                for sc in scenarios]
-    with ThreadPoolExecutor(max_workers=min(8, len(scenarios))) as pool:
-        return list(pool.map(
-            lambda sc: run_python_side(
-                sc, ctx_root, tag, remote_engine_version),
-            scenarios))
+    if backend != "remote" or not scenarios:
+        return [], []
+    tasks = [(scenario, tag)
+             for scenario in scenarios for tag in ("a", "b")]
+
+    def run(task):
+        scenario, tag = task
+        return run_python_side(
+            scenario, ctx_root, tag, remote_engine_version)
+
+    with ThreadPoolExecutor(max_workers=min(8, len(tasks))) as pool:
+        runs = list(pool.map(run, tasks))
+    return runs[::2], runs[1::2]
 
 
 def require_remote_engine_pin(invocation, fail):
@@ -1036,15 +1043,14 @@ def main(environment=None):
         except ValueError as error:
             die(str(error))
 
-    # Each remote pass batches its independent scenario workers. Running
-    # scenarios serially is 5.5x slower remotely; keeping the two passes
-    # separate preserves the determinism check rather than comparing one
-    # result against itself. The local execution order remains unchanged.
+    # One queue batches both independent remote passes, avoiding the barrier
+    # where the second pass waited for the slowest scenario in the first.
+    # Each run still has its own directory and exact engine attestation; the
+    # two outputs are compared independently below. Local execution is
+    # unchanged.
     if backend == "remote":
-        pass_a = run_scenario_pass(
-            scenarios, work, "a", backend, remote_engine_version)
-        pass_b = run_scenario_pass(
-            scenarios, work, "b", backend, remote_engine_version)
+        pass_a, pass_b = run_determinism_passes(
+            scenarios, work, backend, remote_engine_version)
     else:
         pass_a = pass_b = None
 
