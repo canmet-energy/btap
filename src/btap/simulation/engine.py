@@ -50,6 +50,7 @@ from pathlib import Path
 #: The one pinned engine generation (matches the openstudio~=3.11.0 wheel).
 PINNED_VERSION = "25.2.0"
 _BUILD_SHA = "cf7368216c"
+PINNED_BUILD = f"{PINNED_VERSION}-{_BUILD_SHA}"
 
 #: (system, machine) -> (release asset, sha256). Digests read from the
 #: official NREL/EnergyPlus v25.2.0 release via the GitHub API (2026-08-26).

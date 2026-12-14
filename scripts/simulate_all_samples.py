@@ -23,24 +23,36 @@ Sol required it in `313` as part of the #68 correction: "Run the generated
 sample corpus through a serial sizing sweep and require zero Severe and Fatal
 errors."
 
-Serial by construction. Each sizing run is ~12 s and the corpus is 22 models,
-so a full sweep is about four and a half minutes; running them concurrently
-would put several SDK-loaded processes and several EnergyPlus runs on one host
-at once, which is the trap CLAUDE.md records taking a 32 GB VM down.
+Local sizing is serial by default. `--backend remote` opts into up to four
+SDK workers submitting to HBIX concurrently without starting local EnergyPlus.
 """
 
 from __future__ import annotations
 
 import argparse
 import json
+import os
 import pathlib
 import re
 import shutil
 import subprocess
 import sys
 import tempfile
+from concurrent.futures import ThreadPoolExecutor
+from functools import partial
 
 REPO_ROOT = pathlib.Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(REPO_ROOT))
+sys.path.insert(0, str(REPO_ROOT / "src"))
+
+from scripts._simulation_batch import (  # noqa: E402
+    SWEEP_BACKEND_HELP,
+    SWEEP_BACKENDS,
+    SWEEP_WORKERS,
+    read_engine_records,
+    select_backend,
+)
+
 GENERATOR = REPO_ROOT / "scripts" / "generate_samples.py"
 MANIFEST = REPO_ROOT / "scripts" / "sample_manifest.json"
 STATUS = REPO_ROOT / "tests" / "fixtures" / "sample_simulation_status.json"
@@ -83,18 +95,25 @@ def generate_corpus(out: pathlib.Path) -> None:
             f"  extra:   {sorted(set(produced) - set(expected))}")
 
 
-def size_one(osm: pathlib.Path) -> dict:
+def size_one(osm: pathlib.Path, backend="local") -> dict:
     """Size one sample and read its `eplusout.err` for Severe and Fatal."""
     run_dir = pathlib.Path(tempfile.mkdtemp(prefix="sample-sizing-"))
     try:
         cli = REPO_ROOT / ".venv" / "bin" / "btap-compliance"
         command = ([str(cli)] if cli.is_file()
                    else [python_exe(), "-m", "btap.codes.cli"])
+        env = None
+        if backend == "remote":
+            from btap.simulation.engine import PINNED_BUILD
+
+            provenance = run_dir / ".remote-provenance.jsonl"
+            env = dict(os.environ, BTAP_REMOTE_ENGINE_VERSION=PINNED_BUILD,
+                       BTAP_REMOTE_PROVENANCE_PATH=str(provenance))
         proc = subprocess.run(
             command + [str(osm), "--simulate", "sizing", "--epw", str(EPW),
                        "--hdd", "3890", "--no-report", "--quiet",
-                       "-o", str(run_dir)],
-            capture_output=True, text=True, check=False)
+                       "--backend", backend, "-o", str(run_dir)],
+            capture_output=True, text=True, check=False, env=env)
         errs = sorted(run_dir.rglob("eplusout.err"))
         if not errs:
             return {"name": osm.stem, "status": "sizing_error",
@@ -107,24 +126,42 @@ def size_one(osm: pathlib.Path) -> dict:
         completed = COMPLETED in text
         clean = (severe == 0 and fatal == 0 and completed
                  and proc.returncode in SIZING_EXIT_OK)
-        return {"name": osm.stem,
-                "status": "ok" if clean else "simulation_error",
-                "severe": severe, "fatal": fatal, "completed": completed,
-                "exit": proc.returncode}
+        row = {"name": osm.stem, "status": "ok" if clean else "simulation_error",
+               "severe": severe, "fatal": fatal, "completed": completed,
+               "exit": proc.returncode}
+        if clean and backend == "remote":
+            try:
+                read_engine_records(provenance, PINNED_BUILD, osm.stem)
+            except ValueError as error:
+                row.update(status="sizing_error", detail=str(error))
+        return row
     finally:
         shutil.rmtree(run_dir, ignore_errors=True)
 
 
-def sweep() -> dict:
+def size_rows(models, backend):
+    run = partial(size_one, backend=backend)
+    if backend == "local" or len(models) < 2:
+        yield from map(run, models)
+    else:
+        with ThreadPoolExecutor(max_workers=min(SWEEP_WORKERS, len(models))) as pool:
+            yield from pool.map(run, models)
+
+
+def sweep(backend="local") -> dict:
     with tempfile.TemporaryDirectory(prefix="sample-corpus-") as scratch:
         corpus = pathlib.Path(scratch)
         generate_corpus(corpus)
         rows = []
-        for slug in expected_slugs():
-            row = size_one(corpus / f"{slug}.osm")
+        models = [corpus / f"{slug}.osm" for slug in expected_slugs()]
+        print(f"sample sweep backend: {'HBIX' if backend == 'remote' else 'local'}",
+              flush=True)
+        for row in size_rows(models, backend):
             flag = "" if row["status"] == "ok" else "   <-- DIRTY"
-            print(f"  {slug:38} severe={row['severe']} "
+            print(f"  {row['name']:38} severe={row['severe']} "
                   f"fatal={row['fatal']}{flag}", flush=True)
+            if row.get("detail"):
+                print(f"    {row['detail']}", flush=True)
             rows.append(row)
     return {"schema": SCHEMA, "samples": rows}
 
@@ -133,12 +170,18 @@ def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("--check", action="store_true",
                     help="re-derive the verdict and diff it, writing nothing")
+    ap.add_argument("--backend", choices=SWEEP_BACKENDS, default="local",
+                    help=SWEEP_BACKEND_HELP)
     args = ap.parse_args()
+    try:
+        backend = select_backend(args.backend)
+    except ValueError as error:
+        ap.error(str(error))
 
     if not EPW.is_file():
         raise SystemExit(f"weather file missing: {EPW}")
 
-    payload = sweep()
+    payload = sweep(backend)
     dirty = [r for r in payload["samples"] if r["status"] != "ok"]
 
     if args.check:
@@ -157,10 +200,13 @@ def main() -> int:
             return 1
         print(f"sample sweep: {len(payload['samples'])} samples, "
               f"{len(dirty)} dirty, verdict up to date")
-    else:
+    elif backend == "local" or not dirty:
         STATUS.write_text(json.dumps(payload, indent=1) + "\n",
                           encoding="utf-8")
         print(f"wrote {STATUS.relative_to(REPO_ROOT)}")
+    else:
+        print("HBIX sweep failed; not replacing the committed verdict.",
+              file=sys.stderr)
 
     if dirty:
         print("\nREFUSED: a sample WE author must size cleanly. "

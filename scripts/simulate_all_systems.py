@@ -53,14 +53,10 @@ Usage::
     python3 scripts/simulate_all_systems.py --limit 5    # first N
     python3 scripts/simulate_all_systems.py --check      # no writes
 
-ONE AT A TIME, always. Each run loads the SDK and starts EnergyPlus, and
-this repository has already taken a 32 GB VM down by running several at once
-(CLAUDE.md, Traps). An earlier version of this docstring advertised a
-`--jobs N` flag that was never implemented (Sol, `234`); there is no
-parallel mode. The whole catalogue `--check` took 300 s on 2026-12-01 (585 s
-that morning): since #312 the fixture is loaded ONCE per process
-(`fixture_model`, ~2.4 s) and each row builds on a clone (~0.008 s), so the
-per-row cost is the build and the sizing run, not the file read.
+Local EnergyPlus runs one at a time (CLAUDE.md, Traps). The default is local;
+`--backend remote` opts into up to four SDK workers building and submitting
+to HBIX. Each process loads the common fixture once and builds each row on a
+clone (#312).
 """
 from __future__ import annotations
 
@@ -76,9 +72,21 @@ import sys
 import tempfile
 import time
 import traceback
+from concurrent.futures import ProcessPoolExecutor
+from functools import partial
+from multiprocessing import get_context
 
 REPO_ROOT = pathlib.Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(REPO_ROOT / "src"))
+sys.path.insert(0, str(REPO_ROOT))
+
+from scripts._simulation_batch import (  # noqa: E402
+    SWEEP_BACKEND_HELP,
+    SWEEP_BACKENDS,
+    SWEEP_WORKERS,
+    read_engine_records,
+    select_backend,
+)
 
 CATALOGUE = (REPO_ROOT / "src" / "btap" / "modeling" / "hvac" / "data"
              / "systems.json")
@@ -364,7 +372,7 @@ def _probe(command):
         return "unknown"
 
 
-def producer_identity(annual=False):
+def producer_identity(annual=False, backend="local"):
     """What produced this verdict, and from WHICH inputs.
 
     A record, never a gate: nothing compares it against the machine reading
@@ -397,11 +405,19 @@ def producer_identity(annual=False):
             capture_output=True, text=True, timeout=120).stdout.strip())
     except Exception:                                         # noqa: BLE001
         revision, dirty = "unknown", True
+    if backend == "remote":
+        from btap.simulation.engine import PINNED_BUILD
+
+        # Published only after all rows attest to this exact build.
+        engine_identity = {"energyplus": f"EnergyPlus, Version {PINNED_BUILD}",
+                           "backend": "remote"}
+    else:
+        engine_identity = {"energyplus": _probe(["energyplus", "--version"])}
     return {
         "schema_version": SCHEMA_VERSION,
         "openstudio_sdk": sdk,
         # The program whose Severe/Fatal count this verdict reports.
-        "energyplus": _probe(["energyplus", "--version"]),
+        **engine_identity,
         "mode": ANNUAL_MODE if annual else SIZING_MODE,
         # Per-row input receipts cover each catalogue row and all composite
         # parts it builds. Shared data and model/weather inputs are recorded
@@ -461,7 +477,7 @@ def fixture_model():
     master = _FIXTURE_MASTER[key]
     return None if master is None else master.clone(True).to_Model()
 
-def simulate_one(row, keep_dir=None, annual=False):
+def simulate_one(row, keep_dir=None, annual=False, backend="local"):
     """Build one system and run sizing, plus annual when requested.
 
     Every failure mode is CAUGHT and recorded rather than raised, because a
@@ -477,7 +493,7 @@ def simulate_one(row, keep_dir=None, annual=False):
     started = time.time()
     receipt = row.get("input_receipt")
     if receipt is None:
-        producer = producer_identity(annual=annual)
+        producer = producer_identity(annual=annual, backend=backend)
         catalogue = json.loads(CATALOGUE.read_text(encoding="utf-8"))
         receipt = input_receipt(
             row["id"], catalogue, receipt_shared_inputs(producer))
@@ -512,12 +528,23 @@ def simulate_one(row, keep_dir=None, annual=False):
         run_dir = work / "run"
         failed_to_run = None
         try:
+            run_options = {}
+            if backend == "remote":
+                from btap.simulation.engine import PINNED_BUILD
+
+                provenance = run_dir / ".remote-provenance.jsonl"
+                provenance.unlink(missing_ok=True)
+                run_options["backend"] = simulation.Remote(
+                    engine_version=PINNED_BUILD, provenance_path=provenance)
             result = simulation.run(model, run_dir=str(run_dir),
                                     weather={"epw": str(EPW),
                                              "ddy": str(DDY)},
-                                    sizing_only=not annual)
+                                    sizing_only=not annual, **run_options)
             clean = result.is_clean()
             where = pathlib.Path(result.run_dir)
+            if clean and backend == "remote":
+                verdict["remote_runs"] = read_engine_records(
+                    provenance, PINNED_BUILD, row["id"])
         except Exception as error:                            # noqa: BLE001
             clean = False
             failed_to_run = f"{type(error).__name__}: {error}"
@@ -555,6 +582,18 @@ def simulate_one(row, keep_dir=None, annual=False):
             shutil.rmtree(work, ignore_errors=True)
 
 
+def run_rows(rows, keep_dirs, annual, backend):
+    run = partial(simulate_one, annual=annual)
+    if backend == "local":
+        yield from map(run, rows, keep_dirs)
+    elif len(rows) == 1:
+        yield run(rows[0], keep_dirs[0], backend="remote")
+    else:
+        with ProcessPoolExecutor(max_workers=min(SWEEP_WORKERS, len(rows)),
+                                 mp_context=get_context("spawn")) as pool:
+            yield from pool.map(partial(run, backend="remote"), rows, keep_dirs)
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("--name", action="append", default=None,
@@ -571,7 +610,13 @@ def main():
                          "verdict without writing it")
     ap.add_argument("--keep", metavar="DIR", default=None,
                     help="keep run directories under DIR for inspection")
+    ap.add_argument("--backend", choices=SWEEP_BACKENDS, default="local",
+                    help=SWEEP_BACKEND_HELP)
     args = ap.parse_args()
+    try:
+        backend = select_backend(args.backend)
+    except ValueError as error:
+        ap.error(str(error))
 
     for required in (CATALOGUE, FIXTURE, EPW, DDY):
         if not required.is_file():
@@ -623,7 +668,7 @@ def main():
         }
         producer = None
     else:
-        producer = producer_identity(annual=args.annual)
+        producer = producer_identity(annual=args.annual, backend=backend)
         shared_inputs = receipt_shared_inputs(producer)
     catalogue = json.loads(CATALOGUE.read_text(encoding="utf-8"))
     for row in rows:
@@ -631,18 +676,18 @@ def main():
 
     mode_label = ("annual plus sizing periods" if args.annual
                   else "sizing only")
+    execution = ("local, one at a time" if backend == "local"
+                 else f"HBIX, up to {min(SWEEP_WORKERS, len(rows))} workers")
     print(f"sweeping {len(rows)} of {len(catalogue_rows())} catalogue "
-          f"systems, {mode_label}, one at a time", flush=True)
+          f"systems, {mode_label}, {execution}", flush=True)
     verdicts = []
-    for index, row in enumerate(rows, 1):
-        keep = (str(pathlib.Path(args.keep) / f"{index:03d}")
-                if args.keep else None)
-        verdict = simulate_one(row, keep_dir=keep,
-                               annual=args.annual)
+    keep_dirs = [str(pathlib.Path(args.keep) / f"{index:03d}") if args.keep else None
+                 for index in range(1, len(rows) + 1)]
+    for index, verdict in enumerate(run_rows(rows, keep_dirs, args.annual, backend), 1):
         verdicts.append(verdict)
         mark = "ok  " if verdict["status"] == "ok" else "FAIL"
         print(f"  [{index:3d}/{len(rows)}] {mark} {verdict['seconds']:6.1f}s "
-              f"{row['id'][:58]}", flush=True)
+              f"{verdict['id'][:58]}", flush=True)
         if verdict["status"] != "ok":
             print(f"            {verdict['status']}: "
                   f"{verdict.get('detail', '')[:100]}", flush=True)
@@ -714,6 +759,9 @@ def main():
         # writing the file is about the file; it says nothing about whether
         # what ran was healthy.
         sys.exit(1 if failed else 0)
+
+    if backend == "remote" and failed:
+        sys.exit("HBIX sweep failed; not replacing the committed verdict.")
 
     payload = {
         "produced_by": producer,

@@ -75,7 +75,8 @@ class TestProducerIdentity(unittest.TestCase):
             "the build hash is the point — a bare version string is what two "
             "hosts can share while running different engines")
 
-    def test_container_digest_is_absent_until_ci_can_supply_it(self):
+    def test_local_producer_probe_leaves_container_digest_unknown(self):
+        """Only a running image can report its immutable image digest."""
         self.assertIsNone(self.freeze.producer_identity()["container_digest"])
 
     def test_a_FAILED_version_probe_records_absence_not_garbage(self):
@@ -466,6 +467,241 @@ class TestTheFreezeRefusesAnAbsurdBaseline(unittest.TestCase):
                        {}):
             with self.subTest(str(report)[:40]):
                 self.assertEqual([], self.freeze._implausible_eui(self._run(report)))
+
+
+class TestRemoteFreezeProvenance(unittest.TestCase):
+    def setUp(self):
+        self.freeze = _freeze()
+
+    def _run(self, payload):
+        from types import SimpleNamespace
+
+        return SimpleNamespace(remote_provenance=payload)
+
+    def _submission(self, version=None, digest=None, host="sim.test"):
+        from btap.simulation.engine import PINNED_BUILD
+
+        return {
+            "endpoint_host": host,
+            "job_id": "job-1",
+            "engine_provenance": [{
+                "phase_id": "phase-1",
+                "attempt": 1,
+                "batch_job_id": "batch-1",
+                "energyplus_version": version or PINNED_BUILD,
+                "container_image_digest": (
+                    digest or "sha256:" + "a" * 64),
+                "platform": "Linux-6.1",
+                "architecture": "x86_64",
+            }],
+        }
+
+    def test_freeze_auto_selection_reaches_both_worker_invocations(self):
+        from tempfile import TemporaryDirectory
+        from types import SimpleNamespace
+        from unittest import mock
+
+        from btap.simulation.engine import PINNED_BUILD
+
+        scenario = {"id": "sizing", "kind": "cli", "lane": "verify",
+                    "seal": "python-only:test", "env": {},
+                    "argv": ["<SEED>", "--simulate", "sizing"]}
+        for legacy, argv, expected in (
+            ("", [], "remote"),
+            ("local", [], "local"),
+            ("remote", ["--backend", "local"], "local"),
+        ):
+            publish = mock.Mock()
+            environment = {
+                "dirty": False, "commit": "1" * 40, "slugs": [],
+                "previous": {"scenarios": [], "provenance": {}},
+                "producer": lambda: {"openstudio_cli": None,
+                                     "producer": {"energyplus": PINNED_BUILD}},
+                "spec_sha256": "a" * 64, "sample_manifest_sha256": "b" * 64,
+                "publish": publish,
+            }
+
+            def worker(command, *, env, expected=expected, **kwargs):
+                if expected == "remote":
+                    self.assertEqual(["--backend", "remote"], command[-2:])
+                    self.assertEqual("remote", env["BTAP_SCENARIO_BACKEND"])
+                    self.assertEqual(PINNED_BUILD, env["BTAP_REMOTE_ENGINE_VERSION"])
+                    Path(env["BTAP_REMOTE_PROVENANCE_PATH"]).write_text(
+                        json.dumps(self._submission()), encoding="utf-8")
+                else:
+                    self.assertNotIn("--backend", command)
+                    self.assertNotIn("HBIX_API_KEY", env)
+                return SimpleNamespace(returncode=0, stdout="", stderr="")
+
+            with (self.subTest(legacy=legacy, argv=argv),
+                  TemporaryDirectory() as scratch,
+                  mock.patch.dict("os.environ", {
+                      "BTAP_SCENARIO_BACKEND": legacy, "HBIX_API_KEY": "scenario-key",
+                      "HBIX_SIM_ENDPOINT": "https://sim.example.invalid",
+                  }),
+                  mock.patch.object(sys, "argv", ["freeze.py", *argv]),
+                  mock.patch.object(self.freeze.scenario_defs, "all_scenarios",
+                                    return_value=[scenario]),
+                  mock.patch.object(self.freeze, "check_required_energyplus"),
+                  mock.patch.object(self.freeze.runner, "ensure_corpus"),
+                  mock.patch.object(self.freeze.runner, "lone_epw", return_value=None),
+                  mock.patch.object(self.freeze.tempfile, "mkdtemp",
+                                    side_effect=[scratch, str(Path(scratch) / "staging")]),
+                  mock.patch.object(self.freeze.runner.subprocess, "run",
+                                    side_effect=worker) as run):
+                (Path(scratch) / "staging" / "baselines").mkdir(parents=True)
+                self.freeze.main(environment)
+                self.assertEqual(2, run.call_count)
+                publish.assert_called_once()
+                producer = publish.call_args.args[0]["scenarios"][0]["produced_by"]
+                self.assertEqual(expected, producer.get("backend", "local"))
+
+    def test_exact_engine_and_immutable_image_provenance_are_required(self):
+        from btap.simulation.engine import PINNED_BUILD
+
+        records = self.freeze.remote_engine_records(
+            self._run([self._submission()]), PINNED_BUILD,
+            "annual-scenario", True)
+        self.assertEqual(1, len(records))
+        self.assertEqual(PINNED_BUILD, records[0]["energyplus"])
+        self.assertEqual("sim.test", records[0]["endpoint_host"])
+        self.assertEqual("sha256:" + "a" * 64,
+                         records[0]["container_digest"])
+
+    def test_energyplus_version_banner_is_normalized_before_exact_build_check(self):
+        from btap.simulation.engine import PINNED_BUILD
+
+        submission = self._submission(
+            version=f"EnergyPlus, Version {PINNED_BUILD}")
+        records = self.freeze.remote_engine_records(
+            self._run([submission]), PINNED_BUILD, "annual-scenario", True)
+        self.assertEqual(PINNED_BUILD, records[0]["energyplus"])
+
+    def test_a_different_engine_build_is_refused(self):
+        from btap.simulation.engine import PINNED_BUILD
+
+        with self.assertRaisesRegex(ValueError, "mismatched HBIX"):
+            self.freeze.remote_engine_records(
+                self._run([self._submission(version="25.2.0-other")]),
+                PINNED_BUILD, "annual-scenario", True)
+
+    def test_a_malformed_container_digest_is_refused(self):
+        from btap.simulation.engine import PINNED_BUILD
+
+        with self.assertRaisesRegex(ValueError, "incomplete or mismatched"):
+            self.freeze.remote_engine_records(
+                self._run([self._submission(digest="sha256:short")]),
+                PINNED_BUILD, "annual-scenario", True)
+
+    def test_an_unidentified_remote_attempt_is_refused(self):
+        from btap.simulation.engine import PINNED_BUILD
+
+        submission = self._submission()
+        submission["engine_provenance"][0].pop("batch_job_id")
+        with self.assertRaisesRegex(ValueError, "incomplete or mismatched"):
+            self.freeze.remote_engine_records(
+                self._run([submission]), PINNED_BUILD,
+                "annual-scenario", True)
+
+    def test_missing_engine_identity_cannot_pass_vacuously(self):
+        from btap.simulation.engine import PINNED_BUILD
+
+        with self.assertRaisesRegex(ValueError, "no engine_provenance"):
+            self.freeze.remote_engine_records(
+                self._run([{"endpoint_host": "sim.test",
+                            "engine_provenance": None}]),
+                PINNED_BUILD, "annual-scenario", True)
+        with self.assertRaisesRegex(ValueError, "no attested engine"):
+            self.freeze.remote_engine_records(
+                self._run([]), PINNED_BUILD, "annual-scenario", True)
+
+    def test_unknown_provenance_is_tolerated_only_for_expected_non_runs(self):
+        from btap.simulation.engine import PINNED_BUILD
+
+        self.assertEqual([], self.freeze.remote_engine_records(
+            self._run([{"endpoint_host": "sim.test",
+                        "engine_provenance": None}]),
+            PINNED_BUILD, "expected-preflight-failure", False))
+
+    def test_local_pin_must_match_the_worker_identity(self):
+        from btap.simulation.engine import PINNED_BUILD
+
+        invocation = {"producer": {"energyplus": PINNED_BUILD}}
+        self.assertEqual(PINNED_BUILD, self.freeze.require_remote_engine_pin(
+            invocation, lambda message: self.fail(message)))
+        with self.assertRaisesRegex(ValueError, "requires the local pinned"):
+            self.freeze.require_remote_engine_pin(
+                {"producer": {"energyplus": "25.2.0-unpinned"}},
+                lambda message: (_ for _ in ()).throw(ValueError(message)))
+
+    def test_remote_producer_records_backend_and_per_job_identity(self):
+        runs = [{"energyplus": "25.2.0-cf7368216c",
+                 "container_digest": "sha256:" + "b" * 64}]
+        produced = self.freeze.scenario_producer(
+            {"producer": {"openstudio": "3.11.0+test"},
+             "openstudio_cli": "3.11.0"},
+            "a" * 40, False, backend="remote", remote_runs=runs)
+        self.assertEqual("remote", produced["backend"])
+        self.assertEqual(runs, produced["remote_runs"])
+        self.assertEqual("3.11.0+test", produced["producer"]["openstudio"])
+
+    def test_local_engine_probe_stays_local_during_remote_freeze(self):
+        from pathlib import Path
+        from types import SimpleNamespace
+        from unittest import mock
+
+        scenario = {
+            "id": "simulation-bad-engine",
+            "argv": ["model.osm", "-o", "<RUN_DIR>"],
+            "env": {"BTAP_ENERGYPLUS": "/nonexistent-energyplus"},
+        }
+        prepared = self.freeze._scenario_with_remote_pin(
+            scenario, "25.2.0-cf7368216c")
+        self.assertEqual("local", prepared["env"]["BTAP_SCENARIO_BACKEND"])
+        self.assertNotIn("BTAP_REMOTE_ENGINE_VERSION", prepared["env"])
+        self.assertEqual(["--backend", "local"], prepared["argv"][-2:])
+        self.assertEqual("local", self.freeze._scenario_backend(
+            scenario, "remote"))
+
+        with (mock.patch.object(self.freeze.runner, "scenario_backend",
+                                return_value="remote"),
+              mock.patch.object(
+                  self.freeze.runner.subprocess, "run",
+                  return_value=SimpleNamespace(
+                      returncode=0, stdout="", stderr="")) as run):
+            self.freeze.runner._execute_cli(
+                prepared, Path("/tmp/simulation-bad-engine"), {})
+        self.assertEqual(["--backend", "local"],
+                         run.call_args.args[0][-2:])
+
+        ordinary = {"id": "annual-scenario", "env": {}}
+        pinned = self.freeze._scenario_with_remote_pin(
+            ordinary, "25.2.0-cf7368216c")
+        self.assertEqual("25.2.0-cf7368216c",
+                         pinned["env"]["BTAP_REMOTE_ENGINE_VERSION"])
+        self.assertEqual("remote", self.freeze._scenario_backend(
+            ordinary, "remote"))
+
+    def test_remote_passes_execute_concurrently_but_keep_input_order(self):
+        from threading import Barrier
+        from types import SimpleNamespace
+        from unittest import mock
+
+        barrier = Barrier(2)
+
+        def fake_run(scenario, ctx_root, tag, remote_engine_version):
+            barrier.wait(timeout=2)
+            return SimpleNamespace(id=scenario["id"], tag=tag,
+                                   engine=remote_engine_version)
+
+        scenarios = [{"id": "first"}, {"id": "second"}]
+        with mock.patch.object(self.freeze, "run_python_side",
+                               side_effect=fake_run):
+            runs = self.freeze.run_scenario_pass(
+                scenarios, None, "a", "remote", "25.2.0-cf7368216c")
+        self.assertEqual(["first", "second"], [run.id for run in runs])
+        self.assertEqual(["25.2.0-cf7368216c"] * 2,
+                         [run.engine for run in runs])
 
 
 if __name__ == "__main__":

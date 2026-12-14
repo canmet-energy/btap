@@ -5647,6 +5647,20 @@ gate on one run. The PR-2 handoff run remains external evidence in its
 PR record — never written back here, which would invalidate the very run
 as head evidence.
 
+### D-82 amendment — exact-build remote freezes (#376; 2026-12-13)
+
+The freeze may also produce baselines through HBIX when it requests the local
+EnergyPlus pin as an exact build and verifies that every successful remote
+EnergyPlus attempt reports that build, its immutable worker-image digest,
+platform, architecture and endpoint host. Local OpenStudio translation and
+Python producer identity remain separately recorded. Remote freezes retain
+the clean-tree, two-pass, non-vacuity and atomic-publication guarantees.
+After the exact-build comparison in #376, the maintainer freeze defaults
+to HBIX when the simulation endpoint and API key are both exported.
+`--backend local` retains the offline path. Remote verification and
+ordinary simulations do not change default. Review and attribute any
+baseline differences before accepting them.
+
 <a id="d-83"></a>
 
 ## D-83 — R5 distribution: full PyPI publication, the canmet-energyplus engine wheel published from its own repository, and the Python Windows installer succeeding the Ruby one

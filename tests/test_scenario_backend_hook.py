@@ -61,7 +61,7 @@ class TestBackendSelection(unittest.TestCase):
 
 
 class TestEnvIsolation(unittest.TestCase):
-    """HBIX credentials reach a subprocess ONLY when remote is asked for.
+    """HBIX credentials and an optional engine pin reach workers only remotely.
 
     The allowlist excluded them outright, because a frozen scenario must be
     reproducible offline — the same reason the geometry gem stays SDK-only
@@ -84,25 +84,59 @@ class TestEnvIsolation(unittest.TestCase):
     def test_credentials_reach_the_subprocess_under_remote(self):
         with mock.patch.dict(os.environ, {"HBIX_API_KEY": "secret",
                                           "HBIX_SIM_ENDPOINT": "https://x",
-                                          "BTAP_SCENARIO_BACKEND": "remote"}):
+                                          "BTAP_SCENARIO_BACKEND": "remote",
+                                          "BTAP_REMOTE_ENGINE_VERSION":
+                                              "25.2.0-cf7368216c"}):
             env = self.runner._base_env()
         self.assertEqual("secret", env.get("HBIX_API_KEY"),
                          "remote cannot configure itself without the key")
         self.assertEqual("https://x", env.get("HBIX_SIM_ENDPOINT"))
+        self.assertEqual("25.2.0-cf7368216c",
+                         env.get("BTAP_REMOTE_ENGINE_VERSION"))
 
     def test_nothing_else_was_added_to_the_allowlist(self):
-        """The exception is exactly three variables, not a widening.
+        """The exception is exactly four variables, not a widening.
 
-        `BTAP_SCENARIO_BACKEND` joined the two credentials because the API
-        path reads it INSIDE the worker — see the seam test below, which is
-        what should have caught its absence.
+        `BTAP_SCENARIO_BACKEND` and `BTAP_REMOTE_ENGINE_VERSION` are scoped to
+        remote workers; the API path reads them inside its worker subprocess.
         """
         self.assertEqual(("HBIX_API_KEY", "HBIX_SIM_ENDPOINT",
-                          "BTAP_SCENARIO_BACKEND"),
+                          "BTAP_SCENARIO_BACKEND",
+                          "BTAP_REMOTE_ENGINE_VERSION"),
                          self.runner.REMOTE_ENV_ALLOWLIST)
         for name in self.runner.REMOTE_ENV_ALLOWLIST:
             self.assertNotIn(name, self.runner.ENV_ALLOWLIST,
                              "the default set must stay offline")
+
+    def test_remote_execution_captures_and_removes_its_provenance_sidecar(self):
+        from types import SimpleNamespace
+
+        scenario = {"id": "remote", "kind": "cli", "argv": [],
+                    "env": {}, "timeout_s": 1}
+        run_dir = (Path.cwd() / ".pytest_cache"
+                   / f"remote-provenance-test-{os.getpid()}")
+        run_dir.mkdir(parents=True, exist_ok=True)
+
+        def fake_process(*args, **kwargs):
+            Path(kwargs["env"]["BTAP_REMOTE_PROVENANCE_PATH"]).write_text(
+                '{"endpoint_host":"sim.test","engine_provenance":[]}\n',
+                encoding="utf-8")
+            return SimpleNamespace(returncode=0, stdout="", stderr="")
+
+        try:
+            with mock.patch.dict(os.environ,
+                                 {"BTAP_SCENARIO_BACKEND": "remote"}), \
+                    mock.patch.object(
+                        self.runner.subprocess, "run",
+                        side_effect=fake_process):
+                run = self.runner._execute_cli(scenario, run_dir, {})
+            self.assertEqual(
+                [{"endpoint_host": "sim.test", "engine_provenance": []}],
+                run.remote_provenance)
+            self.assertFalse((run_dir / ".remote-provenance.jsonl").exists())
+        finally:
+            (run_dir / ".remote-provenance.jsonl").unlink(missing_ok=True)
+            run_dir.rmdir()
 
 
 class TestUnknownValueIsRefused(unittest.TestCase):
