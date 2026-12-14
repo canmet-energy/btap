@@ -2047,7 +2047,7 @@
  },
  {
   "step": "coverage",
-  "action": "Hydronic Pumps \u2014 implemented: Table 8.4.4.14 riding curve (as a cubic through the origin, no minimum flow, Intermittent control; below-D floor carried by an EMS run at D from 1% of rated flow, idle below) on every reference PumpVariableSpeed ((4)-(5)), applied POST-SIZING by the efficiency pass. D-93 transfers pump power only where one-to-one proposed/reference correspondence is established and declines unmatched loops loudly. D-38 then applies the Table 5.2.6.3 combined-pump maximum.",
+  "action": "Hydronic Pumps \u2014 implemented: Table 8.4.4.14 riding curve ((4)-(5)), applied POST-SIZING. Reference hot-water pumps use an intermittent cubic through the origin with no minimum flow. EMS meters the floor from 1% of rated flow to D without changing flow; no floor is added below 1%. Other HVAC loops retain the Table-D minimum-flow clamp. D-93 transfers pump power only where one-to-one proposed/reference correspondence is established and declines unmatched loops loudly. D-38 then applies the Table 5.2.6.3 combined-pump maximum.",
   "inputs": {
    "status": "implemented",
    "decisions_citing": 1,
@@ -4481,7 +4481,7 @@
   "inputs": {
    "run_period": "full year",
    "clean_run": true,
-   "total_site_kwh": 184772,
+   "total_site_kwh": 184778,
    "unmet_heating_h": 0.0,
    "unmet_cooling_h": 566.75
   },
@@ -4493,9 +4493,9 @@
   "action": "proposed does not exceed the building energy target",
   "inputs": {
    "proposed_kwh": 128008.3,
-   "reference_building_energy_target_kwh": 184772.2
+   "reference_building_energy_target_kwh": 184777.8
   },
-  "value": "margin 56763.9 kWh (30.7%)",
+  "value": "margin 56769.5 kWh (30.7%)",
   "article": "8.4.1.2.(2)",
   "level": "decision"
  },

@@ -1938,7 +1938,7 @@
  },
  {
   "step": "coverage",
-  "action": "Hydronic Pumps \u2014 implemented: Table 8.4.4.14 riding curve (as a cubic through the origin, no minimum flow, Intermittent control; below-D floor carried by an EMS run at D from 1% of rated flow, idle below) on every reference PumpVariableSpeed ((4)-(5)), applied POST-SIZING by the efficiency pass. D-93 transfers pump power only where one-to-one proposed/reference correspondence is established and declines unmatched loops loudly. D-38 then applies the Table 5.2.6.3 combined-pump maximum.",
+  "action": "Hydronic Pumps \u2014 implemented: Table 8.4.4.14 riding curve ((4)-(5)), applied POST-SIZING. Reference hot-water pumps use an intermittent cubic through the origin with no minimum flow. EMS meters the floor from 1% of rated flow to D without changing flow; no floor is added below 1%. Other HVAC loops retain the Table-D minimum-flow clamp. D-93 transfers pump power only where one-to-one proposed/reference correspondence is established and declines unmatched loops loudly. D-38 then applies the Table 5.2.6.3 combined-pump maximum.",
   "inputs": {
    "status": "implemented",
    "decisions_citing": 0,

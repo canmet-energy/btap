@@ -2,7 +2,7 @@
  "version": 2,
  "spec_sha256": "f7d5cb76db9e77c526024a6545047ba19f6517332372b39242c64682168be76c",
  "provenance": {
-  "commit": "af5da5ece6c1ae0e13e3065b17cb33b5632cf74f",
+  "commit": "94b4834d7742b2e77c59f34a95a6e94b0c02d592",
   "dirty": false,
   "openstudio_cli": "3.11.0+241b8abb4d",
   "producer": {
@@ -81,8 +81,8 @@
    "last_cross_language_run_url": "https://github.com/canmet-energy/btap/actions/runs/33544573991",
    "seal_transition_reason": "Ruby product retired by D-84 after the final Ruby/Leg A attestation",
    "baseline_sha256": {
-    "audit.json": "d329507c088e91747ab8f22a7dd292fc28095bf7b69b6860d2afb2b1ebec9291",
-    "audit.txt": "65c4fd541e06bc9d9ffb8c8ca1b1a1864c27f25cc898d7f427ca8fbbe6ea0956",
+    "audit.json": "1b58e966fef585d41e7fbfa82d515d03ebd1264940741f68a9e68d5b4fb507c4",
+    "audit.txt": "a81420926c6325d319bb6a5b40144caff307fea49e884341a492fd38422a89ee",
     "report.json": "7a8c1548c8fe2c69492433d5a1c96d25afc5d5c850a7b5201e2c80cda243d617",
     "stderr.txt": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
     "stdout.txt": "334569482c478c8b8334a23a0f0d6bd1e6fafc77980333f198de52702b387165"
@@ -101,7 +101,7 @@
     },
     "openstudio_cli": "3.11.0+241b8abb4d",
     "source": {
-     "commit": "af5da5ece6c1ae0e13e3065b17cb33b5632cf74f",
+     "commit": "94b4834d7742b2e77c59f34a95a6e94b0c02d592",
      "dirty": false
     }
    }
@@ -145,8 +145,8 @@
    "last_cross_language_run_url": "https://github.com/canmet-energy/btap/actions/runs/33544573991",
    "seal_transition_reason": "Ruby product retired by D-84 after the final Ruby/Leg A attestation",
    "baseline_sha256": {
-    "audit.json": "ac818517c284b41e05435acd39bec31729dc42597e46989c5b4890f8cce49770",
-    "audit.txt": "f24a43173cf3e4f3299f4bef278121199a711d924cbe335954c4959f0ad8bc10",
+    "audit.json": "3ee70f90b7cd5a59701878461a6632eb8dcbac3fa6cba7b117072ef6b59f6922",
+    "audit.txt": "a071710868d6f0e395178073b55a75ec8000581807c64f96b7fd430d5908eadc",
     "report.json": "2d1e49065f695668f498526468356f86e695530ea0f1154f4213655c95052160",
     "stderr.txt": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
     "stdout.txt": "431322ec5ad63c73849d0fb6cd75b3e43fa07544c505ff717aecb40646762e1d"
@@ -165,7 +165,7 @@
     },
     "openstudio_cli": "3.11.0+241b8abb4d",
     "source": {
-     "commit": "af5da5ece6c1ae0e13e3065b17cb33b5632cf74f",
+     "commit": "94b4834d7742b2e77c59f34a95a6e94b0c02d592",
      "dirty": false
     }
    }
@@ -209,8 +209,8 @@
    "last_cross_language_run_url": "https://github.com/canmet-energy/btap/actions/runs/33544573991",
    "seal_transition_reason": "Ruby product retired by D-84 after the final Ruby/Leg A attestation",
    "baseline_sha256": {
-    "audit.json": "0bf370c90208b8bdd7823a328100c95cf8c369cbc4c64e643b562673739219cf",
-    "audit.txt": "fcd2b0f7ac010f3c674b05d7be9fa3882c483488d42de31f97af0a4efd401230",
+    "audit.json": "4a1b667fa5dd8fc1cd67170cab657a27644cd74a6fbeccde94334415dae1a047",
+    "audit.txt": "799babb3abe3791e9fbf04eec4f53875fd1e3a89e2c82551c7b69e07663296a9",
     "report.json": "65439ada304c6be0d1f89b7baadb7808c59226e8f92c9701f5df627d311da561",
     "stderr.txt": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
     "stdout.txt": "278adbf29a4223c25e2444b3aa18ecea1065ac9b5222f2f2b77e3ff3931f2381"
@@ -229,7 +229,7 @@
     },
     "openstudio_cli": "3.11.0+241b8abb4d",
     "source": {
-     "commit": "af5da5ece6c1ae0e13e3065b17cb33b5632cf74f",
+     "commit": "94b4834d7742b2e77c59f34a95a6e94b0c02d592",
      "dirty": false
     }
    }
@@ -273,8 +273,8 @@
    "last_cross_language_run_url": "https://github.com/canmet-energy/btap/actions/runs/33544573991",
    "seal_transition_reason": "Ruby product retired by D-84 after the final Ruby/Leg A attestation",
    "baseline_sha256": {
-    "audit.json": "8ab5f244f947683c2f3f018c4b4d1b8969bf7f987876348581f228c75afc54d7",
-    "audit.txt": "46bf69cdb5debffbba660754b76e24a2a8cfc8b3e1dc05a31859b977a5485304",
+    "audit.json": "8f70600f557587c25489c3c97aa764928ba57645f4daa591595e7d21a88828ac",
+    "audit.txt": "9ddf487746f0bbf68d99111a95366fa6e7afad0f0ff11a3cab8c87480993e2e8",
     "report.json": "c32ab056ee1915e5e13b586009d7b3b20af070913749aa16ec088fd2b88a4225",
     "stderr.txt": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
     "stdout.txt": "fffd4a702f857060d4edbb02905c275eabd20de1dda0e56a6862680fd6812cd0"
@@ -293,7 +293,7 @@
     },
     "openstudio_cli": "3.11.0+241b8abb4d",
     "source": {
-     "commit": "af5da5ece6c1ae0e13e3065b17cb33b5632cf74f",
+     "commit": "94b4834d7742b2e77c59f34a95a6e94b0c02d592",
      "dirty": false
     }
    }
@@ -337,8 +337,8 @@
    "last_cross_language_run_url": "https://github.com/canmet-energy/btap/actions/runs/33544573991",
    "seal_transition_reason": "Ruby product retired by D-84 after the final Ruby/Leg A attestation",
    "baseline_sha256": {
-    "audit.json": "b855c23b8f7b2539efaea46abdb72df8566e8bdfb37af4bceae9f729e8029a6c",
-    "audit.txt": "0084c4dd7b3d5402e3395c80ecc6e565e346969de913c28d7b0d97b1e8bbc607",
+    "audit.json": "350985a732ba0482d50bf185f190519509dca604bc7f4b95ebbcb5ccfc4914c1",
+    "audit.txt": "352f433d283dc72612fadd64951cf077ab84ae8fa424dc0ab71695e5e83369b8",
     "report.json": "40d468fecde7cdb94e9294c3913df41ce973cb1064d5a19cace09509898fa4f9",
     "stderr.txt": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
     "stdout.txt": "2acb062251cb3ee61a4b73d665ce991aef2499a6074fe330903cda3c1cbca1c6"
@@ -357,7 +357,7 @@
     },
     "openstudio_cli": "3.11.0+241b8abb4d",
     "source": {
-     "commit": "af5da5ece6c1ae0e13e3065b17cb33b5632cf74f",
+     "commit": "94b4834d7742b2e77c59f34a95a6e94b0c02d592",
      "dirty": false
     }
    }
@@ -401,8 +401,8 @@
    "last_cross_language_run_url": "https://github.com/canmet-energy/btap/actions/runs/33544573991",
    "seal_transition_reason": "Ruby product retired by D-84 after the final Ruby/Leg A attestation",
    "baseline_sha256": {
-    "audit.json": "3e415446a165fed80558797b2c0e952dc92c9e7ef8fff3c24768836ca6c2e7b7",
-    "audit.txt": "fd496bcab7c491c62694147e518c6ade285762cc27290e98bd691bc7cbd7e049",
+    "audit.json": "881f6c73cdde0bd7953536f3e121a2d54f27f49dffeda1e4b3ece1e9e8475028",
+    "audit.txt": "76b4fd235069e647390d51aeb9bf2442be600859a4ef5bfe58103c7b8db93821",
     "report.json": "7a8c1548c8fe2c69492433d5a1c96d25afc5d5c850a7b5201e2c80cda243d617",
     "stderr.txt": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
     "stdout.txt": "334569482c478c8b8334a23a0f0d6bd1e6fafc77980333f198de52702b387165"
@@ -421,7 +421,7 @@
     },
     "openstudio_cli": "3.11.0+241b8abb4d",
     "source": {
-     "commit": "af5da5ece6c1ae0e13e3065b17cb33b5632cf74f",
+     "commit": "94b4834d7742b2e77c59f34a95a6e94b0c02d592",
      "dirty": false
     }
    }
@@ -465,8 +465,8 @@
    "last_cross_language_run_url": "https://github.com/canmet-energy/btap/actions/runs/33544573991",
    "seal_transition_reason": "Ruby product retired by D-84 after the final Ruby/Leg A attestation",
    "baseline_sha256": {
-    "audit.json": "430515b06a38c4786d2d4dd02200256b4e730ac244d92abc4dd67b913189beaa",
-    "audit.txt": "56d0d3cbec27f0ece44469468e247251b40860ef4f3d837e0840bd6976bd2ef6",
+    "audit.json": "30c629af0c6e8c95dea9037ccc798b9841ebbd792c56a07d374a1a1b0fc2c6bb",
+    "audit.txt": "8aeb393d57a6fd004fcc2ab23968ab30323215f4be3f3bd6cc9ce95f06283eb8",
     "report.json": "7a8c1548c8fe2c69492433d5a1c96d25afc5d5c850a7b5201e2c80cda243d617",
     "stderr.txt": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
     "stdout.txt": "334569482c478c8b8334a23a0f0d6bd1e6fafc77980333f198de52702b387165"
@@ -485,7 +485,7 @@
     },
     "openstudio_cli": "3.11.0+241b8abb4d",
     "source": {
-     "commit": "af5da5ece6c1ae0e13e3065b17cb33b5632cf74f",
+     "commit": "94b4834d7742b2e77c59f34a95a6e94b0c02d592",
      "dirty": false
     }
    }
@@ -529,8 +529,8 @@
    "last_cross_language_run_url": "https://github.com/canmet-energy/btap/actions/runs/33544573991",
    "seal_transition_reason": "Ruby product retired by D-84 after the final Ruby/Leg A attestation",
    "baseline_sha256": {
-    "audit.json": "4ef79c2639d8c97eac96ea46304d3311b02992e5d8c4d4eee8098e152691424f",
-    "audit.txt": "3725c67fc6e9ed1f318a4505cd36581e8bace0eef51da12cbdcd02b887bccf4e",
+    "audit.json": "4debfb684475fd585fe28708302d71555651ef8043af92651aa4b6fcff60f5f5",
+    "audit.txt": "93a02ed338b5eaca30a96fb1af36c874de85eb20bcf0e68e6162de8288328c4b",
     "report.json": "5fc9ae9d158b256c497eecd6d3edf7da8d360514e6dae1b726369bf233aea7eb",
     "stderr.txt": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
     "stdout.txt": "b8198f5748d4cd6ef7ce0d1abbe1ed899a98fc91c5ff41ce170dd6e18a155176"
@@ -549,7 +549,7 @@
     },
     "openstudio_cli": "3.11.0+241b8abb4d",
     "source": {
-     "commit": "af5da5ece6c1ae0e13e3065b17cb33b5632cf74f",
+     "commit": "94b4834d7742b2e77c59f34a95a6e94b0c02d592",
      "dirty": false
     }
    }
@@ -593,8 +593,8 @@
    "last_cross_language_run_url": "https://github.com/canmet-energy/btap/actions/runs/33544573991",
    "seal_transition_reason": "Ruby product retired by D-84 after the final Ruby/Leg A attestation",
    "baseline_sha256": {
-    "audit.json": "c7d16beb7aecf10c2ee6e20f32cf584cc2e66739934344895d63ef1ea3168e91",
-    "audit.txt": "09f3a768c69865f6a14fb264155f790f906082edadabf0ebdfc91ab6953881b5",
+    "audit.json": "777f4f9305c1ec231b7a8611ed847d1c7632f02e32339b0dde08f69f685c7b87",
+    "audit.txt": "4d56bba26fd29415d51befb7c85a9ed27b79a0ca080483cee0a1927cad6329b5",
     "report.json": "840b3d7b4a7800bb44e54a00268c00f4ccb6d5dcc1b04cad9e2d6deb7953df46",
     "stderr.txt": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
     "stdout.txt": "5a03ed7290698698e4e8e1bb825ef1be314cc850ebef1fd840c6c6230b680373"
@@ -613,7 +613,7 @@
     },
     "openstudio_cli": "3.11.0+241b8abb4d",
     "source": {
-     "commit": "af5da5ece6c1ae0e13e3065b17cb33b5632cf74f",
+     "commit": "94b4834d7742b2e77c59f34a95a6e94b0c02d592",
      "dirty": false
     }
    }
@@ -657,8 +657,8 @@
    "last_cross_language_run_url": "https://github.com/canmet-energy/btap/actions/runs/33544573991",
    "seal_transition_reason": "Ruby product retired by D-84 after the final Ruby/Leg A attestation",
    "baseline_sha256": {
-    "audit.json": "dfbe7d3574bd01652690a0f807f326aeba5ac1f4e45506f0166259f508a3d136",
-    "audit.txt": "4826dbc06d0eb28bc2a4c707662700ec81191b78d43edd6e7f9db5ac3c0466c5",
+    "audit.json": "2f557b5f357d74192d0a3b8443bb43265b11b39187c9ccc271d87fcf01bca79b",
+    "audit.txt": "357f9967e2140fc39e28ec00f00bad0b659a45af90207fdc4e264879abd2b7ce",
     "report.json": "5de340e565498a22baad564e13164d57f0d14becc843ec0c639af93a8c7f8c5d",
     "stderr.txt": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
     "stdout.txt": "12161243b7b9821cf345c7bc86fdf9268307eae9dec95790f776906e8156f36f"
@@ -677,7 +677,7 @@
     },
     "openstudio_cli": "3.11.0+241b8abb4d",
     "source": {
-     "commit": "af5da5ece6c1ae0e13e3065b17cb33b5632cf74f",
+     "commit": "94b4834d7742b2e77c59f34a95a6e94b0c02d592",
      "dirty": false
     }
    }
@@ -721,8 +721,8 @@
    "last_cross_language_run_url": "https://github.com/canmet-energy/btap/actions/runs/33544573991",
    "seal_transition_reason": "Ruby product retired by D-84 after the final Ruby/Leg A attestation",
    "baseline_sha256": {
-    "audit.json": "e44faa3c735769ab300c9ff6830224feb5dbb30fa3949baebbee6b7f10e81820",
-    "audit.txt": "18f340458bc566a33154b590a1e4fdb32d6ab054f9b96ed2fca55a337a02da4a",
+    "audit.json": "16b4034ccdb13556628f344f85b573a5b1fee5e3f34d289a32c8f1ba1f81f90a",
+    "audit.txt": "a419542157e3cd21e3afa95d0bddc8b793d5162c8b5ad45232f03a4e7f81e9d5",
     "report.json": "e9b816c71be0541d2915e456d4f90bb7c7393a4b20bf630590f5282e677f10aa",
     "stderr.txt": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
     "stdout.txt": "b88a92ceaf7008558f4f25e01846efc6284f04050e451e0599b9845aef7f7f24"
@@ -741,7 +741,7 @@
     },
     "openstudio_cli": "3.11.0+241b8abb4d",
     "source": {
-     "commit": "af5da5ece6c1ae0e13e3065b17cb33b5632cf74f",
+     "commit": "94b4834d7742b2e77c59f34a95a6e94b0c02d592",
      "dirty": false
     }
    }
@@ -785,8 +785,8 @@
    "last_cross_language_run_url": "https://github.com/canmet-energy/btap/actions/runs/33544573991",
    "seal_transition_reason": "Ruby product retired by D-84 after the final Ruby/Leg A attestation",
    "baseline_sha256": {
-    "audit.json": "305dcfe2c3331cc443f8cd6d02b553ac888ee3b3baea5658d9bbf1ca9765064c",
-    "audit.txt": "61874d2f1ab572cc35a820f6747dab98848ef50579fddd1d61b60f4fab2dc40b",
+    "audit.json": "c4717b2a5f748cb3dcbb72c5ae10c36481ac9868ec58e3277d880596e6306675",
+    "audit.txt": "dd2ee3a14db15f9d37ecb215a1cbc4b01f3acf13ff273fe7d8d8e406b6e5c70c",
     "report.json": "e9b816c71be0541d2915e456d4f90bb7c7393a4b20bf630590f5282e677f10aa",
     "stderr.txt": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
     "stdout.txt": "b88a92ceaf7008558f4f25e01846efc6284f04050e451e0599b9845aef7f7f24"
@@ -805,7 +805,7 @@
     },
     "openstudio_cli": "3.11.0+241b8abb4d",
     "source": {
-     "commit": "af5da5ece6c1ae0e13e3065b17cb33b5632cf74f",
+     "commit": "94b4834d7742b2e77c59f34a95a6e94b0c02d592",
      "dirty": false
     }
    }
@@ -849,8 +849,8 @@
    "last_cross_language_run_url": "https://github.com/canmet-energy/btap/actions/runs/33544573991",
    "seal_transition_reason": "Ruby product retired by D-84 after the final Ruby/Leg A attestation",
    "baseline_sha256": {
-    "audit.json": "6d52132732e480e167bb8161af68de3f280a99404beec4210b16489a33709c1b",
-    "audit.txt": "ba188d3c9b861c9ee50e84ff2ad019b7fea81926305a5ccfa7f7d3947796cca2",
+    "audit.json": "089a50ffe37208629b6ddcd940562de1138fd3266c7b6e793f96973883dde1ba",
+    "audit.txt": "e04d41bde2bee69dfa9491ee130a5580d32525e8901acd794390eb4b61fb8dba",
     "report.json": "c32ab056ee1915e5e13b586009d7b3b20af070913749aa16ec088fd2b88a4225",
     "stderr.txt": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
     "stdout.txt": "fffd4a702f857060d4edbb02905c275eabd20de1dda0e56a6862680fd6812cd0"
@@ -869,7 +869,7 @@
     },
     "openstudio_cli": "3.11.0+241b8abb4d",
     "source": {
-     "commit": "af5da5ece6c1ae0e13e3065b17cb33b5632cf74f",
+     "commit": "94b4834d7742b2e77c59f34a95a6e94b0c02d592",
      "dirty": false
     }
    }
@@ -913,8 +913,8 @@
    "last_cross_language_run_url": "https://github.com/canmet-energy/btap/actions/runs/33544573991",
    "seal_transition_reason": "Ruby product retired by D-84 after the final Ruby/Leg A attestation",
    "baseline_sha256": {
-    "audit.json": "87c1a3e5c65358f3235e7a9ac051211b7c413d1ab31d43d1ddfe10df3b72161a",
-    "audit.txt": "458af5594adf545e92cc1d0050b7251becfed08ab5548daa4df56bfe440cb412",
+    "audit.json": "b3b711e5ed8495344df46e95fb8850c6e4a261f6d79ff4c36f9ccc658fd065cc",
+    "audit.txt": "182e0c072ca7832a042e2405c4dcc17ce779bd659fcf33a9eedcd0c9c4018b55",
     "report.json": "7a8c1548c8fe2c69492433d5a1c96d25afc5d5c850a7b5201e2c80cda243d617",
     "stderr.txt": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
     "stdout.txt": "334569482c478c8b8334a23a0f0d6bd1e6fafc77980333f198de52702b387165"
@@ -933,7 +933,7 @@
     },
     "openstudio_cli": "3.11.0+241b8abb4d",
     "source": {
-     "commit": "af5da5ece6c1ae0e13e3065b17cb33b5632cf74f",
+     "commit": "94b4834d7742b2e77c59f34a95a6e94b0c02d592",
      "dirty": false
     }
    }
@@ -977,8 +977,8 @@
    "last_cross_language_run_url": "https://github.com/canmet-energy/btap/actions/runs/33544573991",
    "seal_transition_reason": "Ruby product retired by D-84 after the final Ruby/Leg A attestation",
    "baseline_sha256": {
-    "audit.json": "de8b03b1748c83f301661c322d51d577ad34a01213a0997475e9f78cad4d5326",
-    "audit.txt": "39b838cdaf9813d0507cc4dd942cf11978449a67aedde8faed8a79199ba0e297",
+    "audit.json": "5fe8ea46e1481d42ea7af26371cf7ad45b45db61fe7ba503975569efcca44b49",
+    "audit.txt": "b488ec6666246cb88d8019d3ab9d4f5931a9b93803174cddbb0e5c4db93e3044",
     "report.json": "c0b385268308cae80f0a994cb758927ef7938476839cbbb497eab51c94baf299",
     "stderr.txt": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
     "stdout.txt": "eb44f2446a30c6cdf4a92b4178ad8423f803c2d415a63c4bb339456f2311c66e"
@@ -997,7 +997,7 @@
     },
     "openstudio_cli": "3.11.0+241b8abb4d",
     "source": {
-     "commit": "af5da5ece6c1ae0e13e3065b17cb33b5632cf74f",
+     "commit": "94b4834d7742b2e77c59f34a95a6e94b0c02d592",
      "dirty": false
     }
    }
@@ -1041,8 +1041,8 @@
    "last_cross_language_run_url": "https://github.com/canmet-energy/btap/actions/runs/33544573991",
    "seal_transition_reason": "Ruby product retired by D-84 after the final Ruby/Leg A attestation",
    "baseline_sha256": {
-    "audit.json": "ceb812669aa08965ea88f74d61186c0424baafdad7aeb468060432a2e82e9643",
-    "audit.txt": "889b493360d3ef7a1e294935a881779cae5b6605aeecb9207b1ea7feb3024d4d",
+    "audit.json": "8ef6cfc6380a40ae6a967389531c9140cb361fd9b42cd0635a3e532f52388cbf",
+    "audit.txt": "a0dd81f962d7805d9cf335998d46d01a1c261227e7436071cb27e297fa884ddb",
     "report.json": "7ba4d7517a24f6cb40cb3ed37fd8e6fc7acf1739209d6bcf0d6945fd88d88a90",
     "stderr.txt": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
     "stdout.txt": "abbf4ed540c5b57e06c226dbaffbddfb34a828fc6acc9afd546217eeb23315ca"
@@ -1061,7 +1061,7 @@
     },
     "openstudio_cli": "3.11.0+241b8abb4d",
     "source": {
-     "commit": "af5da5ece6c1ae0e13e3065b17cb33b5632cf74f",
+     "commit": "94b4834d7742b2e77c59f34a95a6e94b0c02d592",
      "dirty": false
     }
    }
@@ -1100,8 +1100,8 @@
    },
    "seal": "python-only:first frozen at DF-17 \u2014 authored after the Ruby product retired; no cross-language attestation exists for this scenario",
    "baseline_sha256": {
-    "audit.json": "b0532ecaadbb6605831fab2024102b6bb49fd447de18f20f9c1758d9ac0ed793",
-    "audit.txt": "41dd715078002f89215325ca2fc765636a4ada410d6d5dafb8de5fd32561e625",
+    "audit.json": "77651577aae79fbb7b4fc017f6e99913d3d9621b2f9253da930b0d6a4f2c3d2d",
+    "audit.txt": "6f9b816a7f1a30bbaa0ea38dc51f6da40974084d705b078825d5d6f05e8c23d5",
     "report.json": "f4cc56910c1c70d12cd388332eadafe1dac160ed3d0d8002f5cb9fb7cf3b5d31",
     "stderr.txt": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
     "stdout.txt": "e86fd219af7fe3be1ea0ea1b64ebf3d427e6576f882733e1d867e0926250e77b"
@@ -1120,7 +1120,7 @@
     },
     "openstudio_cli": "3.11.0+241b8abb4d",
     "source": {
-     "commit": "af5da5ece6c1ae0e13e3065b17cb33b5632cf74f",
+     "commit": "94b4834d7742b2e77c59f34a95a6e94b0c02d592",
      "dirty": false
     }
    }
@@ -1159,8 +1159,8 @@
    },
    "seal": "python-only:first frozen at DF-17 \u2014 authored after the Ruby product retired; no cross-language attestation exists for this scenario",
    "baseline_sha256": {
-    "audit.json": "f3c44eadfe54fafc4becc32a51232d32073d9cc0568a943c123ec5f40501b14f",
-    "audit.txt": "f1dae518d89e6f1237f0340fc05d6d997292a111a35020fc694e7ee36eec478a",
+    "audit.json": "7bf507084fdff1e13ed8ca130226bb7f4ac9a970231fc06efb53a91f131e50b7",
+    "audit.txt": "eaa31682a7ac076c92ab9021d06b98c6bc8e0f78dea400ea5384a9d606cfbde4",
     "report.json": "f4cc56910c1c70d12cd388332eadafe1dac160ed3d0d8002f5cb9fb7cf3b5d31",
     "stderr.txt": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
     "stdout.txt": "e86fd219af7fe3be1ea0ea1b64ebf3d427e6576f882733e1d867e0926250e77b"
@@ -1179,7 +1179,7 @@
     },
     "openstudio_cli": "3.11.0+241b8abb4d",
     "source": {
-     "commit": "af5da5ece6c1ae0e13e3065b17cb33b5632cf74f",
+     "commit": "94b4834d7742b2e77c59f34a95a6e94b0c02d592",
      "dirty": false
     }
    }
@@ -1218,8 +1218,8 @@
    },
    "seal": "python-only:first frozen as a guard-7 corpus addition \u2014 authored after the Ruby product retired; no cross-language attestation exists for this sample",
    "baseline_sha256": {
-    "audit.json": "df285c6205bae79908cde0b61ca0588b918aaa24256034129c24c7d8a1e7b5a9",
-    "audit.txt": "988f011a99fdccafc67dccf7ab5341585833708dbb7a6401d5e0723c68f1bff9",
+    "audit.json": "b29cf734267e3341d2d20b3893357322b950e2bfa8c98a9e8e95d8d347246c32",
+    "audit.txt": "70ea00656594431c1ed218549586c8a1882ea9d43e38c7244056db7271657299",
     "report.json": "43510350ae58810d02ac83170b486985a0fc8c4458a55929c8d9d4f4ad09bd73",
     "stderr.txt": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
     "stdout.txt": "763c455118d28c3997bc84b1e0959cc5e8731822679d3b53541fb1fc41d05d37"
@@ -1238,7 +1238,7 @@
     },
     "openstudio_cli": "3.11.0+241b8abb4d",
     "source": {
-     "commit": "af5da5ece6c1ae0e13e3065b17cb33b5632cf74f",
+     "commit": "94b4834d7742b2e77c59f34a95a6e94b0c02d592",
      "dirty": false
     }
    }
@@ -1277,8 +1277,8 @@
    },
    "seal": "python-only:first frozen as a guard-7 corpus addition \u2014 authored after the Ruby product retired; no cross-language attestation exists for this sample",
    "baseline_sha256": {
-    "audit.json": "5106b4e82c89f6034be7ab57984033fab6fdfe55e08f625a6e5a3abb47a9f671",
-    "audit.txt": "3688fabd9c99b0d6ebc3f9cecbe9e08459e86a19c0235589c3ee7dd450770bf7",
+    "audit.json": "ce05ab97d4368e94799948acfbd47bf85a052bd0b345be2a4b72935dae9927e3",
+    "audit.txt": "a9a7ed494cc2ef3bf0235078c139fd5ffbb4a191908349663d5ed76e72043d14",
     "report.json": "2ea5ad3be4590b9395fd1d652274d255514d5c2d6824729892d3a0a010b81dd2",
     "stderr.txt": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
     "stdout.txt": "6c1285db4b69f016f1b12932b5f3351cdb310022708b493d872f2a6984397bc0"
@@ -1297,7 +1297,7 @@
     },
     "openstudio_cli": "3.11.0+241b8abb4d",
     "source": {
-     "commit": "af5da5ece6c1ae0e13e3065b17cb33b5632cf74f",
+     "commit": "94b4834d7742b2e77c59f34a95a6e94b0c02d592",
      "dirty": false
     }
    }
@@ -1336,8 +1336,8 @@
    },
    "seal": "python-only:first frozen to cover the whole-foundation method branch \u2014 no sample carried a method other than simple Ground, so the corpus never selected the no-applier path and two silent-verdict defects shipped through it; authored after the Ruby product retired, so no cross-language attestation exists for this sample",
    "baseline_sha256": {
-    "audit.json": "973307a15d78b3e86e028edc9cc1e77fa52a8edc2f12d7d2ee9ce1df8d76b611",
-    "audit.txt": "eba6a400035bbfb65f8ed583186fb754eb80f2a22caefa32fdc843226bd19246",
+    "audit.json": "76c03d3e1d4df0e6b3ac578b3967a0ed69f350f2d06f012d561ca37a5b75d477",
+    "audit.txt": "605b41f8febaf0d24bb58ca8171b2441817b8b4d569233086b4c529b1253a27e",
     "report.json": "9a92581e59c2f4f5827c02e5f1d4f370ead0df025169b56ec4013272b23ef2b2",
     "stderr.txt": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
     "stdout.txt": "06624ea29446eed2df731a40c249c7727c759f5271270e7c2764af1e78182562"
@@ -1356,7 +1356,7 @@
     },
     "openstudio_cli": "3.11.0+241b8abb4d",
     "source": {
-     "commit": "af5da5ece6c1ae0e13e3065b17cb33b5632cf74f",
+     "commit": "94b4834d7742b2e77c59f34a95a6e94b0c02d592",
      "dirty": false
     }
    }
@@ -1395,8 +1395,8 @@
    },
    "seal": "python-only:first frozen to cover the whole-foundation method branch \u2014 no sample carried a method other than simple Ground, so the corpus never selected the no-applier path and two silent-verdict defects shipped through it; authored after the Ruby product retired, so no cross-language attestation exists for this sample",
    "baseline_sha256": {
-    "audit.json": "28c1db2b5e9e4da12f303b903340d141e720c71dbb6d8874abe8d6d27fbdaba2",
-    "audit.txt": "120dbd0a3b37f03a435cb717e55bfb7084b810ee77cba93e7ad9897bb00a7eed",
+    "audit.json": "15b1ba237cf1564ebdd397ab73e557425b0119464ea2fe02db33f69a048853ad",
+    "audit.txt": "0eb20852f176b7c8d49f950c2b587d6c6aa79ff837a8d96203904f75617fad2d",
     "report.json": "41b5da99339f4207cde99109f0ce9fd661adeea8586fbf814ea127fb08677c45",
     "stderr.txt": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
     "stdout.txt": "38e9d77c9ee775a83eb6235d59992b7107999e8d872056f54ad62b7bd0d0ca5f"
@@ -1415,7 +1415,7 @@
     },
     "openstudio_cli": "3.11.0+241b8abb4d",
     "source": {
-     "commit": "af5da5ece6c1ae0e13e3065b17cb33b5632cf74f",
+     "commit": "94b4834d7742b2e77c59f34a95a6e94b0c02d592",
      "dirty": false
     }
    }
@@ -1461,8 +1461,8 @@
    "last_cross_language_run_url": "https://github.com/canmet-energy/btap/actions/runs/33544573991",
    "seal_transition_reason": "Ruby product retired by D-84 after the final Ruby/Leg A attestation",
    "baseline_sha256": {
-    "audit.json": "627107957884b404bd2a005c26957392442827cc770636614a5962189b178746",
-    "audit.txt": "4c05bed62ca92659eb0cb8f817c23b8842a02cbb300ed6684aab3b8e81408014",
+    "audit.json": "920af850a4506b4176ef31df67e0a82ed212a0d485abafc2dce91221c6c3685b",
+    "audit.txt": "d48572badf22f8f3720dd0578db3682097d56bd21c792593fc68d132e36ea966",
     "report.json": "1f6c0b6172cfb1b6a7530f9c0cef8b9eac2a141978f200beaf82f28ca059c17b",
     "stderr.txt": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
     "stdout.txt": "fd3335b43b636a4fc9896994a179ba976cd2f088aa5234005d20e58829d77735"
@@ -1481,7 +1481,7 @@
     },
     "openstudio_cli": "3.11.0+241b8abb4d",
     "source": {
-     "commit": "af5da5ece6c1ae0e13e3065b17cb33b5632cf74f",
+     "commit": "94b4834d7742b2e77c59f34a95a6e94b0c02d592",
      "dirty": false
     }
    }
@@ -1527,8 +1527,8 @@
    "last_cross_language_run_url": "https://github.com/canmet-energy/btap/actions/runs/33544573991",
    "seal_transition_reason": "Ruby product retired by D-84 after the final Ruby/Leg A attestation",
    "baseline_sha256": {
-    "audit.json": "b379debff20f6af531b7083cd6fa7080d7503a5d66019e4c8c9d04c83e0c9628",
-    "audit.txt": "4b5982d6bc1b36e6e8f06ea166ab3090930e2c44b3288d9cbf6e42fc6bdc9616",
+    "audit.json": "31ddaa73ce51ca31b09803da81639484d57cd71cdb4c0ea32d5841571f6097b3",
+    "audit.txt": "2dc45bb3723080fb2bd8b86171c4471fbb7264bbec864e0f59cda1abaaa3cc31",
     "report.json": "fa46b3e7a7922d3f905d9e613a09ed726dbd250aebf20a4899bfad5f03ff2f63",
     "stderr.txt": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
     "stdout.txt": "b985dfc76223bf0e565d4a1b5ce3551408d94acae3e2601df4e575a1390f81cc"
@@ -1547,7 +1547,7 @@
     },
     "openstudio_cli": "3.11.0+241b8abb4d",
     "source": {
-     "commit": "af5da5ece6c1ae0e13e3065b17cb33b5632cf74f",
+     "commit": "94b4834d7742b2e77c59f34a95a6e94b0c02d592",
      "dirty": false
     }
    }
@@ -1593,8 +1593,8 @@
    "last_cross_language_run_url": "https://github.com/canmet-energy/btap/actions/runs/33544573991",
    "seal_transition_reason": "Ruby product retired by D-84 after the final Ruby/Leg A attestation",
    "baseline_sha256": {
-    "audit.json": "0a95ba59c8bb8e2df0f9033d5ae2ffedc75ad0835dc6a6e1a42722cc3fb735a1",
-    "audit.txt": "7bb714cf25101c01d8115a6ea67f9f30b90ad18d1115995db7609f220a0b8000",
+    "audit.json": "cbb648ce696b6b4640f0ca493b530c344a35ddd6a56eb3c19964cfdaf0f2aede",
+    "audit.txt": "671e334996ac791764c00d2d199b328ce63747cc06a55710b5a9bac62206a510",
     "report.json": "a5ecf19f73105b56887e83469b6293e74aeaa6022f5ab2c0f9f3accd7fb41f8b",
     "stderr.txt": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
     "stdout.txt": "2246633e89f4654eebf3ac055b1dbc02c537afbd214734a4d2f289b799d30a4d"
@@ -1613,7 +1613,7 @@
     },
     "openstudio_cli": "3.11.0+241b8abb4d",
     "source": {
-     "commit": "af5da5ece6c1ae0e13e3065b17cb33b5632cf74f",
+     "commit": "94b4834d7742b2e77c59f34a95a6e94b0c02d592",
      "dirty": false
     }
    }
@@ -1659,8 +1659,8 @@
    "last_cross_language_run_url": "https://github.com/canmet-energy/btap/actions/runs/33544573991",
    "seal_transition_reason": "Ruby product retired by D-84 after the final Ruby/Leg A attestation",
    "baseline_sha256": {
-    "audit.json": "5a34918f7e0c0d0557521815699e7fe540214c54023fcc2d47425269704a36df",
-    "audit.txt": "314b96b06fa1b07f2609d094e4cbe58bfedb954e8fca9a1a8df549a0c611e118",
+    "audit.json": "4446325076b43c0f6a1b4790a5ae255521ab6ed4c9aa1e1f013eda52e6fef9c3",
+    "audit.txt": "8b14ba189d878076977763ff643fcb01452e2aa1d2418ee3045fee9119aeb1b1",
     "report.json": "197205eeaac124c43b5b7f6dcc7bde4756372f82f7e7d1acfea6df959cb92aee",
     "stderr.txt": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
     "stdout.txt": "252c1082a5910c3d641c692b811fa7114265f58cd2642882512cdf287acfa99c"
@@ -1679,7 +1679,7 @@
     },
     "openstudio_cli": "3.11.0+241b8abb4d",
     "source": {
-     "commit": "af5da5ece6c1ae0e13e3065b17cb33b5632cf74f",
+     "commit": "94b4834d7742b2e77c59f34a95a6e94b0c02d592",
      "dirty": false
     }
    }
@@ -1740,8 +1740,8 @@
    "last_cross_language_run_url": "https://github.com/canmet-energy/btap/actions/runs/33544573991",
    "seal_transition_reason": "Ruby product retired by D-84 after the final Ruby/Leg A attestation",
    "baseline_sha256": {
-    "audit.json": "f6260190072f2c4ff9809e27909dd387e0fde2daebfb0fdff309b0f72500df0a",
-    "audit.txt": "b61de7c4a8306665366724af45df0765d90298af2ab0e7f36ff11816ecfc1452",
+    "audit.json": "88a8f66f282a8d571cad9bd59de1c19265f261767a048e9cbdd28f3bbda73f36",
+    "audit.txt": "f265f845ef0e30eea726673817da4369562b7ac9dd6f3b8ba35f551af3d67db0",
     "report.json": "70d9893d353200b124cc778563bfceac2aac48b43c7489facfe6abf3dbd21d81",
     "stderr.txt": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
     "stdout.txt": "c64dc74834cdcdaac35a8a3102356cf59a5c79a5da6b9b48cbc71984586a6ac5"
@@ -1760,7 +1760,7 @@
     },
     "openstudio_cli": "3.11.0+241b8abb4d",
     "source": {
-     "commit": "af5da5ece6c1ae0e13e3065b17cb33b5632cf74f",
+     "commit": "94b4834d7742b2e77c59f34a95a6e94b0c02d592",
      "dirty": false
     }
    }
@@ -1821,8 +1821,8 @@
    "last_cross_language_run_url": "https://github.com/canmet-energy/btap/actions/runs/33544573991",
    "seal_transition_reason": "Ruby product retired by D-84 after the final Ruby/Leg A attestation",
    "baseline_sha256": {
-    "audit.json": "7a5ffa7fb38f54116de68d65e77fb97ba961697075c16ae4e997b8b19591d6e8",
-    "audit.txt": "f20e83dfe5a8c7c2741d40d39297379c76eae1948dfdba3641ffbfbb226b8eae",
+    "audit.json": "300ec12407818673151fcba61a80edd50a9e1cabccb3e5417f445d8564828a32",
+    "audit.txt": "86fea8b712375eb5202c1bb99685301c2d8a2d3c6db5293783b7e855c9f612be",
     "report.json": "2e51d4962a1e320dc45fa169dca42e318b243143d51410f36b486eb314c2b6f0",
     "stderr.txt": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
     "stdout.txt": "cb43994331ae7075a334e57c915d76b975f04f03b2c89f4b9a03987ebff40d7c"
@@ -1841,7 +1841,7 @@
     },
     "openstudio_cli": "3.11.0+241b8abb4d",
     "source": {
-     "commit": "af5da5ece6c1ae0e13e3065b17cb33b5632cf74f",
+     "commit": "94b4834d7742b2e77c59f34a95a6e94b0c02d592",
      "dirty": false
     }
    }
@@ -1882,8 +1882,8 @@
    },
    "seal": "python-only:first frozen at D-89 step 3 (R-O-a) \u2014 authored after the Ruby product retired; no cross-language attestation exists for this scenario",
    "baseline_sha256": {
-    "audit.json": "a8b41b43d1bab719475c081be3d8071afd0b9631d5792cf33f367b8fc0cf2b27",
-    "audit.txt": "9a1f82c94e021e27731b862f00deca49f51966560b910e7cce9431daeae52221",
+    "audit.json": "4a34cd477e8c9816942fac796129dd64742265cc84bb3112ba8874c28fca58fb",
+    "audit.txt": "c6fc83a102bda543a044ceccf5e68dc0c3823b256d386c5e34ff700c88ec6b89",
     "report.json": "c4e4f03c8867f4f4c1cd4c10c24cc8fcda0683a8785683501faa4c0151568a13",
     "stderr.txt": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
     "stdout.txt": "4ed5a3ee2392d07166f25bfbf448a4ee301ac5555a0df3a8cc67645aab6bc84d"
@@ -1902,7 +1902,7 @@
     },
     "openstudio_cli": "3.11.0+241b8abb4d",
     "source": {
-     "commit": "af5da5ece6c1ae0e13e3065b17cb33b5632cf74f",
+     "commit": "94b4834d7742b2e77c59f34a95a6e94b0c02d592",
      "dirty": false
     }
    }
@@ -1958,8 +1958,8 @@
     }
    ],
    "baseline_sha256": {
-    "audit.json": "2999235f99e3c8befb7e3c76e930a259d58dc10afd336cdd179633083f154c10",
-    "audit.txt": "fe7bb6a9a477969712d4cb11dc1d911905d63993f6231449308e3356ce58c692",
+    "audit.json": "4dfea4167d4e8df71b153366c95b891638f572622fb515c15127c4e9cdb0e789",
+    "audit.txt": "86f9f1f05ad6af6da79890624ec6275cfaea79fc9c16af67f21b30d8c51c9174",
     "report.json": "8f79af3b34930b8a04e886af2fee24d15c26c2b02e360f0f8c1e35a9baefd40d",
     "stderr.txt": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
     "stdout.txt": "632385699bf8d6835ad5f534de92f463130d4320ccecae2d0f3f1a3026f08380"
@@ -1978,7 +1978,7 @@
     },
     "openstudio_cli": "3.11.0+241b8abb4d",
     "source": {
-     "commit": "af5da5ece6c1ae0e13e3065b17cb33b5632cf74f",
+     "commit": "94b4834d7742b2e77c59f34a95a6e94b0c02d592",
      "dirty": false
     }
    }
@@ -2019,8 +2019,8 @@
    },
    "seal": "python-only:first frozen at DF-17 \u2014 authored after the Ruby product retired; no cross-language attestation exists for this scenario",
    "baseline_sha256": {
-    "audit.json": "afedd702ebdcfeda5e6c92c6c007e37efa8d3919215efa98f2884f8848971ce6",
-    "audit.txt": "1fe1b8183e8988e76248bfa918f851e2d39db84a9fa19cd42fc194d678409b68",
+    "audit.json": "48b7d235be0e18c45eb35bce9a4f5d767a7fd10b71163cb3d286bb95b400cdb7",
+    "audit.txt": "a6d7151fcb35b31e0ca7aa3ff7a3bf5c6d40ca4ee71d4546bafa392de84555fb",
     "report.json": "01a5d386841e3fddea82185bebb75c044389cd9bce4be8c1465dd01094abb916",
     "stderr.txt": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
     "stdout.txt": "4ed5a3ee2392d07166f25bfbf448a4ee301ac5555a0df3a8cc67645aab6bc84d"
@@ -2039,7 +2039,7 @@
     },
     "openstudio_cli": "3.11.0+241b8abb4d",
     "source": {
-     "commit": "af5da5ece6c1ae0e13e3065b17cb33b5632cf74f",
+     "commit": "94b4834d7742b2e77c59f34a95a6e94b0c02d592",
      "dirty": false
     }
    }
@@ -2080,8 +2080,8 @@
    },
    "seal": "python-only:first frozen at DF-17 \u2014 authored after the Ruby product retired; no cross-language attestation exists for this scenario",
    "baseline_sha256": {
-    "audit.json": "a18bb92a8dad9c523e93bd8aec19bdcb40b99f111208b00fca404c2db9bbde81",
-    "audit.txt": "a953ff5a4a1d56520373bd2eb197f87027d1c58977ef6c1b364ac422b14f950b",
+    "audit.json": "e3316f7195de9c6ecc47cee2c82777dfc75193e05605b60c67227aaff217c462",
+    "audit.txt": "30e3b5c6ac8a8d8368c0f8db062f5043f847b74638c331e4de1d634915ddc4e0",
     "report.json": "beaf9b6402518a8e290213b8a8a452be65b4a8e73da65239d6a80e1db5c191b1",
     "stderr.txt": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
     "stdout.txt": "590838603b87a2cc0f96da2776287efbca1552f4b119861e322db046599575fd"
@@ -2100,7 +2100,7 @@
     },
     "openstudio_cli": "3.11.0+241b8abb4d",
     "source": {
-     "commit": "af5da5ece6c1ae0e13e3065b17cb33b5632cf74f",
+     "commit": "94b4834d7742b2e77c59f34a95a6e94b0c02d592",
      "dirty": false
     }
    }
@@ -2156,8 +2156,8 @@
     }
    ],
    "baseline_sha256": {
-    "audit.json": "b426b0405a32a45666ff839fd909e654ce2c3ae065b2786a7430eaba774b0c86",
-    "audit.txt": "6d125227a4cb04341d08983ec0953a3bf8d461d0d61906400c4d791252cfeced",
+    "audit.json": "857e0616ec41acb6e4e9852d56e6837f46af8eee2a20c358b53f4a0b863e5ea7",
+    "audit.txt": "bd21216c9940ce41ad1b22d5e890e9474e7907a024383b78d6af067e31bbcff7",
     "report.json": "a05b6d71ef6cfc5c3e03766291cc217108d3f36f48d942d64b4644044426546b",
     "stderr.txt": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
     "stdout.txt": "c70eaadd0e38cd6e45b738121fa8e1975196596eb87cb47127a04056b8efd451"
@@ -2176,7 +2176,7 @@
     },
     "openstudio_cli": "3.11.0+241b8abb4d",
     "source": {
-     "commit": "af5da5ece6c1ae0e13e3065b17cb33b5632cf74f",
+     "commit": "94b4834d7742b2e77c59f34a95a6e94b0c02d592",
      "dirty": false
     }
    }
@@ -2232,8 +2232,8 @@
     }
    ],
    "baseline_sha256": {
-    "audit.json": "4b9c025c4d0f061039949bd1d19ef3f7cecfb702362c47eb59244623f65b450a",
-    "audit.txt": "ecfb60455b8681970de8befcc00788b2005d9cf50b32ebe57c84112cecd49a7e",
+    "audit.json": "ba2fdd58191c9a50e095321a258fc2cf67df951588f23cf7adb5c22175fdb786",
+    "audit.txt": "090e6c89ae66a041fdf7e9df1f60ea5ff38b72681f742891c653af13a5a7bba7",
     "report.json": "3b80088ba6bb85850300e2870e184f15b4204c02a0a834968eac6e17b5c32a92",
     "stderr.txt": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
     "stdout.txt": "6d141772acd485b2e854f2b9fd764e0fc156042f48188ca5aac3abfb2187ed64"
@@ -2252,7 +2252,7 @@
     },
     "openstudio_cli": "3.11.0+241b8abb4d",
     "source": {
-     "commit": "af5da5ece6c1ae0e13e3065b17cb33b5632cf74f",
+     "commit": "94b4834d7742b2e77c59f34a95a6e94b0c02d592",
      "dirty": false
     }
    }
@@ -2308,8 +2308,8 @@
     }
    ],
    "baseline_sha256": {
-    "audit.json": "09cca66587210d33940fd63a5a3b9dfbcc930e3db9dc692285a7ff1933798ffd",
-    "audit.txt": "c6a7aac166ee19cf93e2b18dd8cfe87df11de3a34f48d27389969573a24d5691",
+    "audit.json": "904b7477f3ed004c9ac9af8958cd8daddea748326072fb91ede34ca14fd571da",
+    "audit.txt": "a79b96feee63472fb9a877cb7f6d11914ce251813f3115612b8ca53138f2dcd1",
     "report.json": "c136c2c884fe39285da416fb14f17d5a3266599a13a069f6bedc857178041e7c",
     "stderr.txt": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
     "stdout.txt": "66f516d9c42dca68b711c8eeff7f6e98b603b0f1500af0703cc486d91d309b3a"
@@ -2328,7 +2328,7 @@
     },
     "openstudio_cli": "3.11.0+241b8abb4d",
     "source": {
-     "commit": "af5da5ece6c1ae0e13e3065b17cb33b5632cf74f",
+     "commit": "94b4834d7742b2e77c59f34a95a6e94b0c02d592",
      "dirty": false
     }
    }
@@ -2369,8 +2369,8 @@
    },
    "seal": "python-only:first frozen to cover the whole-foundation method branch \u2014 no sample carried a method other than simple Ground, so the corpus never selected the no-applier path and two silent-verdict defects shipped through it; authored after the Ruby product retired, so no cross-language attestation exists for this sample",
    "baseline_sha256": {
-    "audit.json": "1f7d6f603c843085b3981b2aef5a1ac19d1a12b1c8e1f1f22cf195885f31f2af",
-    "audit.txt": "1cebc87eafde5427cfbc48eec2202263ef9eddd1781ce9f15ab36d5906f9ba4b",
+    "audit.json": "86bd9aba6556aa9ec065ad6b5788be26b3c28d056739c35c8f956b3ef34df9d1",
+    "audit.txt": "c01e7ce545b5bcc106b8c50dd846e55f8a80c3667bdc44dd849ac02476ebf45d",
     "report.json": "dfb1d5756564ff72ca6e47d88a831c84fc48e7b199c1be348fa930a47df8c6e2",
     "stderr.txt": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
     "stdout.txt": "2cb85cedd5d5bbf3d44dcc98aaa6b89ecdaeeea41412174e9aa75b6db7cecb40"
@@ -2389,7 +2389,7 @@
     },
     "openstudio_cli": "3.11.0+241b8abb4d",
     "source": {
-     "commit": "af5da5ece6c1ae0e13e3065b17cb33b5632cf74f",
+     "commit": "94b4834d7742b2e77c59f34a95a6e94b0c02d592",
      "dirty": false
     }
    }
@@ -2427,8 +2427,8 @@
    "last_cross_language_run_url": "https://github.com/canmet-energy/btap/actions/runs/33544573991",
    "seal_transition_reason": "Ruby product retired by D-84 after the final Ruby/Leg A attestation",
    "baseline_sha256": {
-    "audit.json": "6a1a906ebebe3b7735d2a549c9987060e907a28a8240f0407250fd6cad81338d",
-    "audit.txt": "d6f724d5b8676dabb6eb01a1bb5f9d32643c99b82affd0e20952841cb4f6b93f",
+    "audit.json": "a2adcadc9b94959fdfe3dfd394ca811c9805e84bf432774d1dd48ad3e1e7780c",
+    "audit.txt": "97ec06b2bd96efdb11b074bd32629c1407a7fa9796e31c22ac49fdf286993ba1",
     "report.json": "e27209e6881187a3a0faae4d7e80d842206fca7a558675fd8d130fab8df3589a"
    },
    "produced_by": {
@@ -2445,7 +2445,7 @@
     },
     "openstudio_cli": "3.11.0+241b8abb4d",
     "source": {
-     "commit": "af5da5ece6c1ae0e13e3065b17cb33b5632cf74f",
+     "commit": "94b4834d7742b2e77c59f34a95a6e94b0c02d592",
      "dirty": false
     }
    }
@@ -2491,7 +2491,7 @@
     },
     "openstudio_cli": "3.11.0+241b8abb4d",
     "source": {
-     "commit": "af5da5ece6c1ae0e13e3065b17cb33b5632cf74f",
+     "commit": "94b4834d7742b2e77c59f34a95a6e94b0c02d592",
      "dirty": false
     }
    }
@@ -2537,7 +2537,7 @@
     },
     "openstudio_cli": "3.11.0+241b8abb4d",
     "source": {
-     "commit": "af5da5ece6c1ae0e13e3065b17cb33b5632cf74f",
+     "commit": "94b4834d7742b2e77c59f34a95a6e94b0c02d592",
      "dirty": false
     }
    }
@@ -2584,7 +2584,7 @@
     },
     "openstudio_cli": "3.11.0+241b8abb4d",
     "source": {
-     "commit": "af5da5ece6c1ae0e13e3065b17cb33b5632cf74f",
+     "commit": "94b4834d7742b2e77c59f34a95a6e94b0c02d592",
      "dirty": false
     }
    }
@@ -2632,7 +2632,7 @@
     },
     "openstudio_cli": "3.11.0+241b8abb4d",
     "source": {
-     "commit": "af5da5ece6c1ae0e13e3065b17cb33b5632cf74f",
+     "commit": "94b4834d7742b2e77c59f34a95a6e94b0c02d592",
      "dirty": false
     }
    }
@@ -2686,7 +2686,7 @@
     },
     "openstudio_cli": "3.11.0+241b8abb4d",
     "source": {
-     "commit": "af5da5ece6c1ae0e13e3065b17cb33b5632cf74f",
+     "commit": "94b4834d7742b2e77c59f34a95a6e94b0c02d592",
      "dirty": false
     }
    }
@@ -2742,7 +2742,7 @@
     },
     "openstudio_cli": "3.11.0+241b8abb4d",
     "source": {
-     "commit": "af5da5ece6c1ae0e13e3065b17cb33b5632cf74f",
+     "commit": "94b4834d7742b2e77c59f34a95a6e94b0c02d592",
      "dirty": false
     }
    }
@@ -2798,7 +2798,7 @@
     },
     "openstudio_cli": "3.11.0+241b8abb4d",
     "source": {
-     "commit": "af5da5ece6c1ae0e13e3065b17cb33b5632cf74f",
+     "commit": "94b4834d7742b2e77c59f34a95a6e94b0c02d592",
      "dirty": false
     }
    }
@@ -2882,7 +2882,7 @@
     },
     "openstudio_cli": "3.11.0+241b8abb4d",
     "source": {
-     "commit": "af5da5ece6c1ae0e13e3065b17cb33b5632cf74f",
+     "commit": "94b4834d7742b2e77c59f34a95a6e94b0c02d592",
      "dirty": false
     }
    }
@@ -2949,7 +2949,7 @@
     },
     "openstudio_cli": "3.11.0+241b8abb4d",
     "source": {
-     "commit": "af5da5ece6c1ae0e13e3065b17cb33b5632cf74f",
+     "commit": "94b4834d7742b2e77c59f34a95a6e94b0c02d592",
      "dirty": false
     }
    }
@@ -3014,7 +3014,7 @@
     },
     "openstudio_cli": "3.11.0+241b8abb4d",
     "source": {
-     "commit": "af5da5ece6c1ae0e13e3065b17cb33b5632cf74f",
+     "commit": "94b4834d7742b2e77c59f34a95a6e94b0c02d592",
      "dirty": false
     }
    }
@@ -3050,7 +3050,7 @@
     },
     "openstudio_cli": "3.11.0+241b8abb4d",
     "source": {
-     "commit": "af5da5ece6c1ae0e13e3065b17cb33b5632cf74f",
+     "commit": "94b4834d7742b2e77c59f34a95a6e94b0c02d592",
      "dirty": false
     }
    }
@@ -3086,7 +3086,7 @@
     },
     "openstudio_cli": "3.11.0+241b8abb4d",
     "source": {
-     "commit": "af5da5ece6c1ae0e13e3065b17cb33b5632cf74f",
+     "commit": "94b4834d7742b2e77c59f34a95a6e94b0c02d592",
      "dirty": false
     }
    }
@@ -3191,8 +3191,8 @@
     }
    ],
    "baseline_sha256": {
-    "audit.json": "8685643c8383a0168319c02820a516149fd442d6dfe7cb8a9949fad8ddfe01f9",
-    "audit.txt": "2a5d870530101e85f31f6f1f9535549aaa0a1a4e56a2467981b43efba23e89cf",
+    "audit.json": "ea58f1f27184574b0ba883da1e587e4d64752f031336df8c64fbeea45f7a7262",
+    "audit.txt": "d5856179a065595e667dccb1083d1fb45e7153a40916b30d53b2e07b77567ba7",
     "report.json": "dae1986f3e062deaae8708799cfd37e357ac2a76742c77bd2fb79a9f534c76f7",
     "stderr.txt": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
     "stdout.txt": "c78d1a40831fb20f264e8c3de26218cc9238344518e1080037beec62240fdb0e"
@@ -3211,7 +3211,7 @@
     },
     "openstudio_cli": "3.11.0+241b8abb4d",
     "source": {
-     "commit": "af5da5ece6c1ae0e13e3065b17cb33b5632cf74f",
+     "commit": "94b4834d7742b2e77c59f34a95a6e94b0c02d592",
      "dirty": false
     }
    }
@@ -3279,11 +3279,11 @@
     }
    ],
    "baseline_sha256": {
-    "audit.json": "79eb9ca4758b010262c0c36790eefefa124fd27db151b2e968d16e7afccb6845",
-    "audit.txt": "88dda71ba6545418daeea3f59178db63fb742cd6f2a6d2997dd56d446947cf61",
-    "report.json": "02acffe48a508b835be5e8b931724f5c07ec2ee7d0efa28c7b64d151a57718c9",
+    "audit.json": "473f2808dcec6869785dd430cff648e45d4d65c79c8b23267c81938441610fd4",
+    "audit.txt": "555d7cc7600bcad6b38ebec269c5b8ac02a78830d545f4ba1cc7bd99852d9edb",
+    "report.json": "41ee651a1dc83d767e143a20279304d224656ede822dee58bf3ab6f388652500",
     "stderr.txt": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-    "stdout.txt": "05b659f0face47353af74b61f1c6c787b80ce00f7bf921efbbb4117083f2e142"
+    "stdout.txt": "c2e4d49c2ebacecccba83e6013c303b808be8c93bb584dfacc09a5cd0b8dd245"
    },
    "produced_by": {
     "producer": {
@@ -3299,7 +3299,7 @@
     },
     "openstudio_cli": "3.11.0+241b8abb4d",
     "source": {
-     "commit": "af5da5ece6c1ae0e13e3065b17cb33b5632cf74f",
+     "commit": "94b4834d7742b2e77c59f34a95a6e94b0c02d592",
      "dirty": false
     }
    }
@@ -3370,11 +3370,11 @@
     }
    ],
    "baseline_sha256": {
-    "audit.json": "10f699d8cb36678bc5fbabfff94165f437b94e8c16872fe84a006d61fba46f52",
-    "audit.txt": "0eadd71499631996cf62cf9c422c37f78b0f386fc89b3441b536b5c4a9cf3eea",
-    "report.json": "be91643ca6a864d2530c6317f30092ca7e8a92147a0dec78052f50f2cd566831",
+    "audit.json": "cd67fb495948039fa0cfe10e0ca5e28718cd431e989e2a7e1c4ee97dc7a4b690",
+    "audit.txt": "25297b223539e2f632f1c4688a590523afd833cb9d8b7c64ffe42501cddfa465",
+    "report.json": "b4b1e53b3d5e2c22755548e9c24fe522c32eb8b945310ee252cbb0aea04facb2",
     "stderr.txt": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-    "stdout.txt": "f32ef8ad32f2aefd7ef7959c5e800bd3aa1af4a7de7ee8b0badc57a23af90984"
+    "stdout.txt": "6bcd0b419df7ca93d7b2c5b6358a55a7249546b551e5bc602b22c8d82b165c69"
    },
    "produced_by": {
     "producer": {
@@ -3390,7 +3390,7 @@
     },
     "openstudio_cli": "3.11.0+241b8abb4d",
     "source": {
-     "commit": "af5da5ece6c1ae0e13e3065b17cb33b5632cf74f",
+     "commit": "94b4834d7742b2e77c59f34a95a6e94b0c02d592",
      "dirty": false
     }
    }
@@ -3471,9 +3471,9 @@
     }
    ],
    "baseline_sha256": {
-    "audit.json": "5fa49f41002ccaea5c38a871b2517d350a95ea6753e997142137bdd4b736d49e",
-    "audit.txt": "fda2b73e8c9ad330c1e920d0013544ed8225358ff478ef5fc56944e649eae073",
-    "report.json": "acecea0bbd3bdc0c89cc2103e7d6082e966168aa2f2a9405c97732e284b4656f",
+    "audit.json": "3dcc43fe1e7f4ba9ac21bb0271a70ba4de2d2c58cf4e0240646bd1eae96a12b7",
+    "audit.txt": "4958f7558d00c0340fbe32cccc792759e6c88e7a83663ab09d0353a931034eb3",
+    "report.json": "52849475eadf704f9c100a0e0667e0fc760555b0a64ca8479480e91fe24530d3",
     "stderr.txt": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
     "stdout.txt": "b344f8dd2f3ad21a539af01d1dfe7fa2b18770027bd4f9ba95e69ecf30bf49ec"
    },
@@ -3491,7 +3491,7 @@
     },
     "openstudio_cli": "3.11.0+241b8abb4d",
     "source": {
-     "commit": "af5da5ece6c1ae0e13e3065b17cb33b5632cf74f",
+     "commit": "94b4834d7742b2e77c59f34a95a6e94b0c02d592",
      "dirty": false
     }
    }
@@ -3594,9 +3594,9 @@
     }
    ],
    "baseline_sha256": {
-    "audit.json": "4433e32a2bfe0735a9985f47e2125110634cadc78cecf769b0120f31767f8593",
-    "audit.txt": "675fe3b9343cd058b69b9b7e7737460725dc16b59e4051da11e17be74e1127fb",
-    "report.json": "2b661edc1d1d33896b3852a28bc216a40cb5f924fb92d8f6a6a177a5b59a0916"
+    "audit.json": "8e8e9e084a56be8bc216df100e697182d5cdf146e8e7c35fb8733f43e2fc74de",
+    "audit.txt": "41e3b8fda75aa0ebf749fc26a8a574e0cb78cf15e60ada3980cee6fe23ab33b1",
+    "report.json": "91512ca0d04fa8b3e1e06d1718697ffbd8d1cfc3b24e25bd16a1ebe3bd523c55"
    },
    "produced_by": {
     "producer": {
@@ -3612,7 +3612,7 @@
     },
     "openstudio_cli": "3.11.0+241b8abb4d",
     "source": {
-     "commit": "af5da5ece6c1ae0e13e3065b17cb33b5632cf74f",
+     "commit": "94b4834d7742b2e77c59f34a95a6e94b0c02d592",
      "dirty": false
     }
    }
@@ -3670,8 +3670,8 @@
     }
    ],
    "baseline_sha256": {
-    "audit.json": "8ff26f63a4cfb3bfd43f104bb19bba562bba7aa39f18dfa9d715d8d5056e79e9",
-    "audit.txt": "d6e2c9f7f2f92e186edebab2536f0b6647e0526925e24fb0ba5d25570a4b2e7d",
+    "audit.json": "39f64e8e6f9cde34cd52a49d7ff2a16d053869c2996afbd6312c1374a6f9a807",
+    "audit.txt": "46318726b453fb76de1d0c944b59321176037238232b4356b36fcb66a70cf98d",
     "report.json": "e67c0a01085f90fb3f4982191f491006bb947b3bb1c1bf85f56606b134e28b26",
     "stderr.txt": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
     "stdout.txt": "3ae4d2711ee33baefc4f89e7321cd4eed03dbf7f6ff352018f8b15f2453d9edd"
@@ -3690,7 +3690,7 @@
     },
     "openstudio_cli": "3.11.0+241b8abb4d",
     "source": {
-     "commit": "af5da5ece6c1ae0e13e3065b17cb33b5632cf74f",
+     "commit": "94b4834d7742b2e77c59f34a95a6e94b0c02d592",
      "dirty": false
     }
    }
@@ -3747,8 +3747,8 @@
     }
    ],
    "baseline_sha256": {
-    "audit.json": "a0843fa619f91c1fc9a6b1a34d676ed49e16140039ead000abd55c02e2db436b",
-    "audit.txt": "aaded16dae1b521f16e1ee3de9735244c49d4b9d162d3131517781576e6a6368",
+    "audit.json": "50ed0b176fb967d0f0a9ccc0cedc3f221c4981d7265bc7e5269bd331c52cf95c",
+    "audit.txt": "5509a80b2710cad3d2ef5607150bd9c8944ed0d235197326a3201aa10fca303b",
     "report.json": "8638710950bca2752f96b3275a05214e4675b35e530a8311575de2a7c5ad7699",
     "stderr.txt": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
     "stdout.txt": "ae5493f9630ad5d3e9dcf13bdadce4994e8cda2b14e7b8503f71d0380a58228e"
@@ -3767,7 +3767,7 @@
     },
     "openstudio_cli": "3.11.0+241b8abb4d",
     "source": {
-     "commit": "af5da5ece6c1ae0e13e3065b17cb33b5632cf74f",
+     "commit": "94b4834d7742b2e77c59f34a95a6e94b0c02d592",
      "dirty": false
     }
    }
@@ -3908,9 +3908,9 @@
     }
    ],
    "baseline_sha256": {
-    "audit.json": "1d6e19dded42fbc7af58ee953a27abef7e77028ebdf4c3203eeebe9b29e10a56",
-    "audit.txt": "bd88e0aba3c70e47a0851fa4a971e830afc8af9b94ba6bf5dc7780cd80245c07",
-    "report.json": "90cab07da5ac33b848a2a0787d4ab26e74537a510313ca77c83ae60d8e73f4af"
+    "audit.json": "26c71e257dc388430c55799827c254e6c8b5bf7cc88a3aab29723eb681290130",
+    "audit.txt": "0e05ddccf4b879e8ddaf83f27a4254359039ec950e86237d4b5b89b20f60fa67",
+    "report.json": "a0938683034d9c4b93903c846f4d5277870cbe7987724ba4dfb81b70c5eed055"
    },
    "produced_by": {
     "producer": {
@@ -3926,7 +3926,7 @@
     },
     "openstudio_cli": "3.11.0+241b8abb4d",
     "source": {
-     "commit": "af5da5ece6c1ae0e13e3065b17cb33b5632cf74f",
+     "commit": "94b4834d7742b2e77c59f34a95a6e94b0c02d592",
      "dirty": false
     }
    }
@@ -4046,7 +4046,7 @@
     },
     "openstudio_cli": "3.11.0+241b8abb4d",
     "source": {
-     "commit": "af5da5ece6c1ae0e13e3065b17cb33b5632cf74f",
+     "commit": "94b4834d7742b2e77c59f34a95a6e94b0c02d592",
      "dirty": false
     }
    }
@@ -4104,8 +4104,8 @@
     }
    ],
    "baseline_sha256": {
-    "audit.json": "4c3c378c719d56ee1ea6047bd5c1da9225cd7ef1e41590dfd0fd2866b1e12845",
-    "audit.txt": "85d08d17dcf48fdb3ea2d65c3df396f5d3e5b6cb5f7fffee14f70aebcf3c97f1",
+    "audit.json": "7e2060d286069b2e944a085f7f16345f823a9b4b9dbb1655aeedf81a60f66b16",
+    "audit.txt": "42c83998c7f86bb3b72268280bfc0b03fb7eeb00cf09c6eae9282fdb4e1a2843",
     "report.json": "878ef9d6a7d8c455c93eb2395c592243be8534a4f388ced7980ea4abc6a284b7",
     "stderr.txt": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
     "stdout.txt": "26f78121ec329b5893305b62bdd2b56e7300469e107a07cd1c34d28a8635cd17"
@@ -4124,7 +4124,7 @@
     },
     "openstudio_cli": "3.11.0+241b8abb4d",
     "source": {
-     "commit": "af5da5ece6c1ae0e13e3065b17cb33b5632cf74f",
+     "commit": "94b4834d7742b2e77c59f34a95a6e94b0c02d592",
      "dirty": false
     }
    }
@@ -4219,8 +4219,8 @@
     }
    ],
    "baseline_sha256": {
-    "audit.json": "8211a1672338727bfdb92bf0696e97e84682bb8bc62fe9e9b266eccd88348c57",
-    "audit.txt": "b44cf3982cd8c645e953493ef2391d348eb3f4795d50c86ce98b232b6903ce45",
+    "audit.json": "6ef8f10966fdee609aa9335a96d58b5e6fc25841ac72c1b63e0ee87621e5665a",
+    "audit.txt": "6aa3087bab872424a15832bd682d3a610a7a2da33e282c3a6fa4ba2586aef1f8",
     "report.json": "b991243b1003602d84504fa1e761f8e3754a3903adbb62c61b0825068a763ebe"
    },
    "produced_by": {
@@ -4237,7 +4237,7 @@
     },
     "openstudio_cli": "3.11.0+241b8abb4d",
     "source": {
-     "commit": "af5da5ece6c1ae0e13e3065b17cb33b5632cf74f",
+     "commit": "94b4834d7742b2e77c59f34a95a6e94b0c02d592",
      "dirty": false
     }
    }
@@ -4373,9 +4373,9 @@
     }
    ],
    "baseline_sha256": {
-    "audit.json": "762ff273081d1eb3d7c57ff0cb48a177eccae4d80d58c1779b781a2814e82ca5",
-    "audit.txt": "5eacc88dc9793e1766eb6ca6194b4b1131b63fe080e10509e0e314c66b1755f8",
-    "report.json": "ab7765ef4b012d1d89c3492c18762a3e030f30af5580ee1cd7b17971256bb98b"
+    "audit.json": "9ef464eeb31e80f6c71130ab7b6c30187ccbe403b0f858fa278e33485fd2501c",
+    "audit.txt": "468e2cad3ed1eba6b17dc8b211f0d8c65a4901eb4f707768cc8b9ae2e6a63970",
+    "report.json": "da3e525a914f25f773c867f0bc5d5a0195b64b114384e19c160fd29483e5d342"
    },
    "produced_by": {
     "producer": {
@@ -4391,7 +4391,7 @@
     },
     "openstudio_cli": "3.11.0+241b8abb4d",
     "source": {
-     "commit": "af5da5ece6c1ae0e13e3065b17cb33b5632cf74f",
+     "commit": "94b4834d7742b2e77c59f34a95a6e94b0c02d592",
      "dirty": false
     }
    }
@@ -4467,8 +4467,8 @@
     }
    ],
    "baseline_sha256": {
-    "audit.json": "9038d3f16d9227bbf18299ab62c25378c18a66aada665e90c4263e79056a6ff7",
-    "audit.txt": "76334f5d38693933ef2062bf196b8a4241fac03c5e7df8dba0f426ff251a7265",
+    "audit.json": "baa57df82de53be8a21edeac780ca7c914a6b6fe948f11aa774296f2f4a11eb9",
+    "audit.txt": "03064a6baaf5f8d06426bacdf46abffdd4221fd743cc34ac9d2a1785774cef3b",
     "report.json": "286e03f8fe0fd0a93f19afcc5d4df55a18571111c4933454ca9b805434c6cc79",
     "stderr.txt": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
     "stdout.txt": "11103cb7ba120588fa7ccc301ef97bc83843165f531457d58aa06b745dbfe69a"
@@ -4487,7 +4487,7 @@
     },
     "openstudio_cli": "3.11.0+241b8abb4d",
     "source": {
-     "commit": "af5da5ece6c1ae0e13e3065b17cb33b5632cf74f",
+     "commit": "94b4834d7742b2e77c59f34a95a6e94b0c02d592",
      "dirty": false
     }
    }
