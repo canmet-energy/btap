@@ -29,6 +29,7 @@ class ZoneTerminal(BaseSystem):
         unit_type = self.config.get('unit_type', 'ptac')
         heating_type = self.config.get('heating_type', 'None')
         baseboard_type = self.config.get('baseboard_type', 'None')
+        zone_ventilation = self.config.get('zone_ventilation', True)
 
         for zone in sorted_by_name(zones):
             self.apply_zone_sizing(zone)
@@ -41,16 +42,31 @@ class ZoneTerminal(BaseSystem):
             sz.setZoneHeatingDesignSupplyAirHumidityRatio(0.008)
 
             if unit_type == 'ptac':
-                self._add_ptac(model, zone, heating_type, hw_loop)
+                terminal = self._add_ptac(model, zone, heating_type, hw_loop)
             elif unit_type == 'pthp':
-                self._add_pthp(model, zone)
+                terminal = self._add_pthp(model, zone)
             elif unit_type == 'window_ac':
-                self._add_window_ac(model, zone)
+                terminal = self._add_window_ac(model, zone)
             else:
                 raise ValueError(f"unknown zone terminal unit_type '{unit_type}'")
 
+            if not zone_ventilation:
+                self._disable_terminal_outdoor_air(terminal)
             baseboards.add(model, zone, baseboard_type, hw_loop=hw_loop)
         return []
+
+    @staticmethod
+    def _disable_terminal_outdoor_air(terminal):
+        setters = (
+            ('cooling', terminal.setOutdoorAirFlowRateDuringCoolingOperation),
+            ('heating', terminal.setOutdoorAirFlowRateDuringHeatingOperation),
+            ('no-load', terminal.setOutdoorAirFlowRateWhenNoCoolingorHeatingisNeeded),
+        )
+        for mode, setter in setters:
+            if not setter(0.0):
+                raise RuntimeError(
+                    f"could not set {mode} outdoor-air flow to zero on "
+                    f"'{terminal.nameString()}'")
 
     def _no_heat_coil(self, model, zone):
         coil = openstudio.model.CoilHeatingElectric(model, model.alwaysOffDiscreteSchedule())
@@ -96,6 +112,14 @@ class ZoneTerminal(BaseSystem):
         htg_coil.setName(f"{zone.nameString()} PTHP Htg Coil")
         clg_coil = openstudio.model.CoilCoolingDXSingleSpeed(model)
         clg_coil.setName(f"{zone.nameString()} PTHP Clg Coil")
+        minimum_cooling_temperature = self.performance_profile[
+            'pthp_dx_cooling_minimum_outdoor_dry_bulb_temperature_c']
+        if minimum_cooling_temperature is not None:
+            if not clg_coil.setMinimumOutdoorDryBulbTemperatureforCompressorOperation(
+                    minimum_cooling_temperature):
+                raise RuntimeError(
+                    f"could not set minimum outdoor compressor temperature "
+                    f"on '{clg_coil.nameString()}'")
         supp_coil = openstudio.model.CoilHeatingElectric(model, always_on)
         supp_coil.setName(f"{zone.nameString()} PTHP Supp Htg Coil")
 

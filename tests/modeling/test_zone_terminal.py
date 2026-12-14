@@ -1,3 +1,4 @@
+import re
 import unittest
 
 import btap.modeling as modeling
@@ -49,6 +50,57 @@ class TestZoneTerminal(unittest.TestCase):
             self.assertTrue(pthp.heatingCoil().to_CoilHeatingDXSingleSpeed().is_initialized())
             self.assertTrue(
                 pthp.supplementalHeatingCoil().to_CoilHeatingElectric().is_initialized())
+
+    def test_zone_ventilation_config_matches_translated_outdoor_air(self):
+        import openstudio
+
+        from btap._compat import sorted_by_name
+        from btap.modeling.hvac import catalog, taxonomy
+
+        systems = (
+            ('PTHP', 'ZoneHVAC:PackagedTerminalHeatPump'),
+            ('PTAC with baseboard electric',
+             'ZoneHVAC:PackagedTerminalAirConditioner'),
+            ('Window AC with baseboard electric',
+             'ZoneHVAC:PackagedTerminalAirConditioner'),
+        )
+        outdoor_air_fields = (
+            'Cooling Outdoor Air Flow Rate',
+            'Heating Outdoor Air Flow Rate',
+            'No Load Outdoor Air Flow Rate',
+        )
+        for system_name, idf_type in systems:
+            row = catalog.resolve(system_name)
+            self.assertEqual('yes', taxonomy.facets(row)['terminal_outdoor_air'])
+            self.assertEqual(
+                'no',
+                taxonomy.facets({**row, 'zone_ventilation': False})[
+                    'terminal_outdoor_air'])
+            for config, expected in (
+                    (None, 'Autosize'), ({'zone_ventilation': False}, '0')):
+                with self.subTest(system=system_name, zone_ventilation=config):
+                    model = load_fixture()
+                    zones = sorted_by_name(model.getThermalZones())
+                    modeling.build_system(model, system_name, zones, config=config)
+
+                    translator = openstudio.energyplus.ForwardTranslator()
+                    idf = str(translator.translateModel(model))
+                    self.assertEqual([], list(translator.errors()))
+                    units = re.findall(
+                        rf'(?ms)^{re.escape(idf_type)},\s*(.*?);', idf)
+                    self.assertEqual(len(zones), len(units))
+                    for field in outdoor_air_fields:
+                        values = [
+                            line.split(',', 1)[0].strip()
+                            for line in idf.splitlines()
+                            if f'!- {field}' in line
+                        ]
+                        self.assertEqual(len(zones), len(values), field)
+                        if expected == 'Autosize':
+                            self.assertEqual({expected}, set(values), field)
+                        else:
+                            self.assertEqual(
+                                {0.0}, {float(value) for value in values}, field)
 
     def test_window_ac(self):
         from btap._compat import sorted_by_name

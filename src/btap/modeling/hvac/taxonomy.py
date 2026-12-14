@@ -331,14 +331,16 @@ def _mau_ptac(c):
 
 def _zone_terminal(c):
     unit = c["unit_type"]
+    terminal_outdoor_air = "yes" if c.get("zone_ventilation", True) else "no"
     if unit == "pthp":
         return _base(c, "pthp", terminal="pthp", terminal_heating="heat_pump",
-                     terminal_cooling="heat_pump", terminal_outdoor_air="yes")
+                     terminal_cooling="heat_pump",
+                     terminal_outdoor_air=terminal_outdoor_air)
     heat = _fuel(c.get("heating_type")) if unit == "ptac" else "none"
     return _base(c, "windowac" if unit == "window_ac" else "ptac",
                  terminal="window_ac" if unit == "window_ac" else "ptac",
                  terminal_heating=heat, terminal_cooling="dx",
-                 terminal_outdoor_air="yes")
+                 terminal_outdoor_air=terminal_outdoor_air)
 
 
 def _furnace(c):
@@ -643,7 +645,8 @@ def mint_id(config):
             f["zone_heating"]])
     if f["vent_heat_recovery"] != "none" and t != "zone-erv":
         tokens.append(f["vent_heat_recovery"])
-    if t == "vrf" and f["terminal_outdoor_air"] == "no":
+    if (t in ("ptac", "pthp", "windowac", "vrf")
+            and f["terminal_outdoor_air"] == "no"):
         tokens.append("nooa")
     if t in ("furnace", "splitac", "hv", "cvrh", "evap") and f["outdoor_air"] == "none":
         tokens.append("nooa")

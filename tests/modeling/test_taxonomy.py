@@ -131,6 +131,7 @@ class TestFacetsFollowTheirFields(unittest.TestCase):
         ("VAV chiller with gas boiler reheat and rotary ERV", "erv_latent_effectiveness", 0.0, "vent_heat_recovery"),
         ("hs12_ashp_baseboard", "air_eqpt", "ccashp", "ahu_heating"),
         ("VRF", "zone_ventilation", False, "terminal_outdoor_air"),
+        ("PTHP", "zone_ventilation", False, "terminal_outdoor_air"),
         ("PSZ RTU ASHP with Gas and ASHP with Gas Supp. Heat Coils and Hot Water Baseboard", "supp_htg_fuel", "Electric", "ahu_backup"),
         ("PSZ RTU ASHP with Gas and ASHP Coils and Hot Water Baseboard with Gas Reheat", "supp_htg_fuel", "Electric", "reheat"),
         ("Shared hot water air handler with water reheat", "reheat", None, "system_type"),
