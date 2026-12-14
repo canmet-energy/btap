@@ -53,10 +53,10 @@ Usage::
     python3 scripts/simulate_all_systems.py --limit 5    # first N
     python3 scripts/simulate_all_systems.py --check      # no writes
 
-Local EnergyPlus runs one at a time (CLAUDE.md, Traps). When HBIX is
-configured, up to four separate SDK workers build and submit to HBIX in
-parallel instead. Use `--backend local` to run offline. Each process loads
-the common fixture once and builds each row on a clone (#312).
+Local EnergyPlus runs one at a time (CLAUDE.md, Traps). The default is local;
+`--backend remote` opts into up to four SDK workers building and submitting
+to HBIX. Each process loads the common fixture once and builds each row on a
+clone (#312).
 """
 from __future__ import annotations
 
@@ -81,8 +81,8 @@ sys.path.insert(0, str(REPO_ROOT / "src"))
 sys.path.insert(0, str(REPO_ROOT))
 
 from scripts._simulation_batch import (  # noqa: E402
-    BACKEND_HELP,
-    BATCH_BACKENDS,
+    SWEEP_BACKEND_HELP,
+    SWEEP_BACKENDS,
     SWEEP_WORKERS,
     read_engine_records,
     select_backend,
@@ -610,8 +610,8 @@ def main():
                          "verdict without writing it")
     ap.add_argument("--keep", metavar="DIR", default=None,
                     help="keep run directories under DIR for inspection")
-    ap.add_argument("--backend", choices=BATCH_BACKENDS, default="auto",
-                    help=BACKEND_HELP)
+    ap.add_argument("--backend", choices=SWEEP_BACKENDS, default="local",
+                    help=SWEEP_BACKEND_HELP)
     args = ap.parse_args()
     try:
         backend = select_backend(args.backend)

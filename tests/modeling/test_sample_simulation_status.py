@@ -108,7 +108,8 @@ class TestRemoteSampleSweep(unittest.TestCase):
         with TemporaryDirectory() as scratch:
             status = Path(scratch) / "status.json"
             status.write_text(json.dumps(payload), encoding="utf-8")
-            with (mock.patch.object(sys, "argv", ["simulate_all_samples.py", "--check"]),
+            with (mock.patch.object(sys, "argv", [
+                      "simulate_all_samples.py", "--check", "--backend", "remote"]),
                   mock.patch.dict("os.environ", {
                       "HBIX_API_KEY": "scenario-key",
                       "HBIX_SIM_ENDPOINT": "https://sim.example.invalid",
@@ -130,7 +131,8 @@ class TestRemoteSampleSweep(unittest.TestCase):
         with TemporaryDirectory() as scratch:
             status = Path(scratch) / "status.json"
             status.write_text("original verdict\n", encoding="utf-8")
-            with (mock.patch.object(sys, "argv", ["simulate_all_samples.py"]),
+            with (mock.patch.object(sys, "argv", [
+                      "simulate_all_samples.py", "--backend", "remote"]),
                   mock.patch.dict("os.environ", {
                       "HBIX_API_KEY": "scenario-key",
                       "HBIX_SIM_ENDPOINT": "https://sim.example.invalid",
@@ -141,6 +143,33 @@ class TestRemoteSampleSweep(unittest.TestCase):
                   mock.patch.object(sweep.subprocess, "run", side_effect=child)):
                 self.assertEqual(1, sweep.main())
             self.assertEqual("original verdict\n", status.read_text(encoding="utf-8"))
+
+    def test_configured_credentials_do_not_change_the_local_default(self):
+        from tempfile import TemporaryDirectory
+
+        with TemporaryDirectory() as scratch:
+            status = Path(scratch) / "status.json"
+            payload = {"schema": 1, "samples": [{
+                "name": "sample", "status": "ok", "severe": 0, "fatal": 0,
+                "completed": True, "exit": 6,
+            }]}
+            status.write_text(json.dumps(payload), encoding="utf-8")
+            with (mock.patch.object(sys, "argv", ["simulate_all_samples.py", "--check"]),
+                  mock.patch.dict("os.environ", {
+                      "HBIX_API_KEY": "scenario-key",
+                      "HBIX_SIM_ENDPOINT": "https://sim.example.invalid",
+                  }),
+                  mock.patch.object(sweep, "STATUS", status),
+                  mock.patch.object(sweep, "generate_corpus"),
+                  mock.patch.object(sweep, "expected_slugs", return_value=["sample"]),
+                  mock.patch.object(
+                      sweep, "size_rows",
+                      return_value=[{"name": "sample", "status": "ok",
+                                     "severe": 0, "fatal": 0,
+                                     "completed": True, "exit": 6}]) as size_rows):
+                self.assertEqual(0, sweep.main())
+            size_rows.assert_called_once()
+            self.assertEqual("local", size_rows.call_args.args[1])
 
 
 if __name__ == "__main__":

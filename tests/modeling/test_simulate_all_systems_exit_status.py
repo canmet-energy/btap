@@ -141,11 +141,12 @@ class TestTheSweepsExitStatus(unittest.TestCase):
             "a smoke run that found a broken system must not exit 0 — a "
             "shell, a CI step and a `&&` chain read the status, not the text")
 
-    def test_the_cli_selects_HBIX_unless_credentials_are_missing_or_local_is_forced(self):
+    def test_the_cli_defaults_to_local_even_with_HBIX_credentials(self):
         for key, argv, expected, code in (
-            ("scenario-key", [], "remote", 0),
+            ("scenario-key", [], "local", 0),
             ("", [], "local", 0),
             ("scenario-key", ["--backend", "local"], "local", 0),
+            ("scenario-key", ["--backend", "remote"], "remote", 0),
             ("", ["--backend", "remote"], None, 2),
         ):
             with (self.subTest(key=bool(key), argv=argv),

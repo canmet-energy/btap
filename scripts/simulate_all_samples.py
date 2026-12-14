@@ -23,9 +23,8 @@ Sol required it in `313` as part of the #68 correction: "Run the generated
 sample corpus through a serial sizing sweep and require zero Severe and Fatal
 errors."
 
-Local sizing is serial. With HBIX configured, up to four SDK workers submit
-to HBIX concurrently without starting local EnergyPlus. Use `--backend local`
-to run offline.
+Local sizing is serial by default. `--backend remote` opts into up to four
+SDK workers submitting to HBIX concurrently without starting local EnergyPlus.
 """
 
 from __future__ import annotations
@@ -47,8 +46,8 @@ sys.path.insert(0, str(REPO_ROOT))
 sys.path.insert(0, str(REPO_ROOT / "src"))
 
 from scripts._simulation_batch import (  # noqa: E402
-    BACKEND_HELP,
-    BATCH_BACKENDS,
+    SWEEP_BACKEND_HELP,
+    SWEEP_BACKENDS,
     SWEEP_WORKERS,
     read_engine_records,
     select_backend,
@@ -171,8 +170,8 @@ def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("--check", action="store_true",
                     help="re-derive the verdict and diff it, writing nothing")
-    ap.add_argument("--backend", choices=BATCH_BACKENDS, default="auto",
-                    help=BACKEND_HELP)
+    ap.add_argument("--backend", choices=SWEEP_BACKENDS, default="local",
+                    help=SWEEP_BACKEND_HELP)
     args = ap.parse_args()
     try:
         backend = select_backend(args.backend)

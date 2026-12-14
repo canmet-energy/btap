@@ -5,9 +5,13 @@ import os
 import re
 
 BATCH_BACKENDS = ("auto", "local", "remote")
+SWEEP_BACKENDS = ("local", "remote")
 SWEEP_WORKERS = 4
 HBIX_CONFIG = ("HBIX_SIM_ENDPOINT", "HBIX_API_KEY")
-BACKEND_HELP = "auto uses HBIX when HBIX_SIM_ENDPOINT and HBIX_API_KEY are exported"
+FREEZE_BACKEND_HELP = (
+    "auto uses HBIX when HBIX_SIM_ENDPOINT and HBIX_API_KEY are exported")
+SWEEP_BACKEND_HELP = (
+    "local runs serially; remote submits to HBIX with bounded concurrency")
 
 
 def select_backend(requested):

@@ -52,8 +52,8 @@ import scenario_defs  # noqa: E402
 REPO_ROOT = runner.REPO_ROOT
 sys.path.insert(0, str(REPO_ROOT))
 from scripts._simulation_batch import (  # noqa: E402
-    BACKEND_HELP,
     BATCH_BACKENDS,
+    FREEZE_BACKEND_HELP,
     engine_records,
     select_backend,
 )
@@ -899,7 +899,7 @@ def main(environment=None):
                          "other baseline forward unchanged. Repeatable. "
                          "Without it, every scenario is re-frozen.")
     ap.add_argument("--backend", choices=BATCH_BACKENDS,
-                    help=f"{BACKEND_HELP}; defaults to BTAP_SCENARIO_BACKEND "
+                    help=f"{FREEZE_BACKEND_HELP}; defaults to BTAP_SCENARIO_BACKEND "
                          "when set, otherwise auto")
     args = ap.parse_args()
 

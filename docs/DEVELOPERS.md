@@ -654,11 +654,10 @@ attestation that was never run for it.
 ## Sizing sweeps
 
 `scripts/simulate_all_systems.py` and `scripts/simulate_all_samples.py` default
-to HBIX when `HBIX_SIM_ENDPOINT` and `HBIX_API_KEY` are exported. They use at
-most four local SDK workers for HBIX and run one EnergyPlus process at a time
-locally. `--backend local` forces the offline path; `--backend remote` requires
-HBIX. For short sizing checks, local usually beats HBIX's queue and transfer
-overhead. Both scripts request and verify the pinned EnergyPlus build on HBIX;
+to local execution, serially. `--backend remote` explicitly opts into HBIX
+with at most four local SDK workers. For short sizing checks, local usually
+beats HBIX's queue and transfer overhead. Remote runs request and verify the
+pinned EnergyPlus build;
 remote failures leave the committed verdicts untouched. CI runs both sweeps
 with `--check --backend local`. The plant-pair sweep
 (`scripts/simulate_plant_pairs.py`) already uses HBIX.
