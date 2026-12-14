@@ -586,16 +586,33 @@ class TestRemoteFreezeProvenance(unittest.TestCase):
         self.assertEqual("3.11.0+test", produced["producer"]["openstudio"])
 
     def test_local_engine_probe_stays_local_during_remote_freeze(self):
+        from pathlib import Path
+        from types import SimpleNamespace
+        from unittest import mock
+
         scenario = {
             "id": "simulation-bad-engine",
+            "argv": ["model.osm", "-o", "<RUN_DIR>"],
             "env": {"BTAP_ENERGYPLUS": "/nonexistent-energyplus"},
         }
         prepared = self.freeze._scenario_with_remote_pin(
             scenario, "25.2.0-cf7368216c")
         self.assertEqual("local", prepared["env"]["BTAP_SCENARIO_BACKEND"])
         self.assertNotIn("BTAP_REMOTE_ENGINE_VERSION", prepared["env"])
+        self.assertEqual(["--backend", "local"], prepared["argv"][-2:])
         self.assertEqual("local", self.freeze._scenario_backend(
             scenario, "remote"))
+
+        with (mock.patch.object(self.freeze.runner, "scenario_backend",
+                                return_value="remote"),
+              mock.patch.object(
+                  self.freeze.runner.subprocess, "run",
+                  return_value=SimpleNamespace(
+                      returncode=0, stdout="", stderr="")) as run):
+            self.freeze.runner._execute_cli(
+                prepared, Path("/tmp/simulation-bad-engine"), {})
+        self.assertEqual(["--backend", "local"],
+                         run.call_args.args[0][-2:])
 
         ordinary = {"id": "annual-scenario", "env": {}}
         pinned = self.freeze._scenario_with_remote_pin(

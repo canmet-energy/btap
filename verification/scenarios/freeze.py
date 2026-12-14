@@ -249,6 +249,7 @@ def _scenario_with_remote_pin(sc, remote_engine_version):
         # backend ignores BTAP_ENERGYPLUS and would execute a different test.
         return {
             **sc,
+            "argv": [*sc["argv"], "--backend", "local"],
             "env": {
                 **scenario_env,
                 "BTAP_SCENARIO_BACKEND": "local",
