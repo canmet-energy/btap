@@ -40,6 +40,9 @@ def _load():
 class TestTheSweepsExitStatus(unittest.TestCase):
     def setUp(self):
         self.sweep = _load()
+        self.enterContext(mock.patch.dict("os.environ", {
+            "HBIX_SIM_ENDPOINT": "", "HBIX_API_KEY": "",
+        }))
 
     def _run(self, argv, verdicts):
         """Run `main()` with `simulate_one` stubbed. Returns the exit code."""
@@ -137,6 +140,30 @@ class TestTheSweepsExitStatus(unittest.TestCase):
             0, code,
             "a smoke run that found a broken system must not exit 0 — a "
             "shell, a CI step and a `&&` chain read the status, not the text")
+
+    def test_the_cli_selects_HBIX_unless_credentials_are_missing_or_local_is_forced(self):
+        for key, argv, expected, code in (
+            ("scenario-key", [], "remote", 0),
+            ("", [], "local", 0),
+            ("scenario-key", ["--backend", "local"], "local", 0),
+            ("", ["--backend", "remote"], None, 2),
+        ):
+            with (self.subTest(key=bool(key), argv=argv),
+                  mock.patch.dict("os.environ", {
+                      "HBIX_SIM_ENDPOINT": "https://sim.example.invalid",
+                      "HBIX_API_KEY": key,
+                  }),
+                  mock.patch.object(sys, "argv", [
+                      "simulate_all_systems.py", "--limit", "1", *argv]),
+                  mock.patch.object(self.sweep, "run_rows", return_value=[]) as run,
+                  redirect_stdout(io.StringIO()),
+                  self.assertRaises(SystemExit) as caught):
+                self.sweep.main()
+            self.assertEqual(code, caught.exception.code)
+            if expected is None:
+                run.assert_not_called()
+            else:
+                self.assertEqual(expected, run.call_args.args[-1])
 
     def test_a_PARTIAL_sweep_that_finds_nothing_wrong_exits_ZERO(self):
         """The control. Without it, "always exit 1" passes the test above."""

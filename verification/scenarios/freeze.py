@@ -50,6 +50,14 @@ import runner  # noqa: E402
 import scenario_defs  # noqa: E402
 
 REPO_ROOT = runner.REPO_ROOT
+sys.path.insert(0, str(REPO_ROOT))
+from scripts._simulation_batch import (  # noqa: E402
+    BACKEND_HELP,
+    BATCH_BACKENDS,
+    engine_records,
+    select_backend,
+)
+
 RUBY_CLI = REPO_ROOT / "btap-necb" / "exe" / "btap-compliance.rb"
 RUBY_TBD_DRIVER = (REPO_ROOT / "tests" / "necb" / "cross_language"
                    / "ruby_tbd_compliance.rb")
@@ -276,8 +284,10 @@ def run_python_side(sc, ctx_root, tag, remote_engine_version=None):
     run_dir = ctx_root / "runs" / f"{sc['id']}-{tag}"
     run_dir.mkdir(parents=True)
     ctx = runner.make_ctx(run_dir, CTX_CORPUS, CTX_LONE)
+    backend = _scenario_backend(sc, "remote" if remote_engine_version else "local")
     return runner.execute(
-        _scenario_with_remote_pin(sc, remote_engine_version), run_dir, ctx)
+        _scenario_with_remote_pin(sc, remote_engine_version), run_dir, ctx,
+        backend=backend)
 
 
 def run_scenario_pass(scenarios, ctx_root, tag, backend,
@@ -311,67 +321,8 @@ def require_remote_engine_pin(invocation, fail):
 
 
 def remote_engine_records(run, expected_engine, scenario_id, required):
-    """Validate HBIX's per-attempt provenance; never infer missing identity."""
-    import re
-
-    records = []
-    for submission in getattr(run, "remote_provenance", []):
-        attempts = submission.get("engine_provenance")
-        if not isinstance(attempts, list) or not attempts:
-            if required:
-                raise ValueError(
-                    f"{scenario_id}: HBIX returned no engine_provenance")
-            continue
-        host = submission.get("endpoint_host")
-        if not isinstance(host, str) or not host:
-            if required:
-                raise ValueError(
-                    f"{scenario_id}: remote endpoint host is missing")
-            continue
-        for attempt in attempts:
-            if not isinstance(attempt, dict):
-                if required:
-                    raise ValueError(
-                        f"{scenario_id}: malformed HBIX engine provenance")
-                continue
-            version = attempt.get("energyplus_version")
-            if isinstance(version, str):
-                version = version.removeprefix("EnergyPlus, Version ").strip()
-            digest = attempt.get("container_image_digest")
-            platform_name = attempt.get("platform")
-            architecture = attempt.get("architecture")
-            attempt_id = attempt.get("attempt")
-            if (not submission.get("job_id")
-                    or not attempt.get("phase_id")
-                    or type(attempt_id) is not int
-                    or not attempt.get("batch_job_id")
-                    or version != expected_engine
-                    or not isinstance(digest, str)
-                    or not re.fullmatch(r"sha256:[0-9a-f]{64}", digest)
-                    or not isinstance(platform_name, str) or not platform_name
-                    or not isinstance(architecture, str) or not architecture):
-                if required:
-                    raise ValueError(
-                        f"{scenario_id}: incomplete or mismatched HBIX "
-                        f"engine provenance (expected {expected_engine!r}, "
-                        f"got {version!r}, digest {digest!r})")
-                continue
-            records.append({
-                "endpoint_host": host,
-                "job_id": submission.get("job_id"),
-                "phase_id": attempt.get("phase_id"),
-                "attempt": attempt_id,
-                "batch_job_id": attempt.get("batch_job_id"),
-                "energyplus": version,
-                "container_digest": digest,
-                "platform": platform_name,
-                "architecture": architecture,
-            })
-    if required and not records:
-        raise ValueError(
-            f"{scenario_id}: expected a remote EnergyPlus run but received "
-            "no attested engine provenance")
-    return records
+    return engine_records(getattr(run, "remote_provenance", []),
+                          expected_engine, scenario_id, required=required)
 
 
 def _remote_identity(records):
@@ -947,13 +898,16 @@ def main(environment=None):
                     help="re-freeze only these scenario ids, carrying every "
                          "other baseline forward unchanged. Repeatable. "
                          "Without it, every scenario is re-frozen.")
+    ap.add_argument("--backend", choices=BATCH_BACKENDS,
+                    help=f"{BACKEND_HELP}; defaults to BTAP_SCENARIO_BACKEND "
+                         "when set, otherwise auto")
     args = ap.parse_args()
 
-    # Remote freezes are opt-in through the existing backend selector, but
-    # they are allowed only after the local worker proves the pinned build.
-    # Each remote attempt is then checked against that exact identity before
-    # the staged baselines can be published.
-    backend = runner.scenario_backend()
+    requested = args.backend or os.environ.get("BTAP_SCENARIO_BACKEND", "").strip()
+    try:
+        backend = select_backend(requested or "auto")
+    except ValueError as error:
+        die(str(error))
 
     environment = environment or load_freeze_environment()
     dirty = environment["dirty"]
@@ -1038,6 +992,7 @@ def main(environment=None):
         scenarios = [sc for sc in scenarios if sc["id"] in wanted]
         print(f"scoped freeze: re-running {len(scenarios)}, carrying "
               f"{len(carried)} forward", flush=True)
+    print(f"freeze backend: {'HBIX' if backend == 'remote' else 'local'}", flush=True)
     check_env_hygiene(scenarios)
     try:
         # From EVERY defined scenario, never the scoped subset. The manifest

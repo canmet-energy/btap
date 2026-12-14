@@ -496,6 +496,66 @@ class TestRemoteFreezeProvenance(unittest.TestCase):
             }],
         }
 
+    def test_freeze_auto_selection_reaches_both_worker_invocations(self):
+        from tempfile import TemporaryDirectory
+        from types import SimpleNamespace
+        from unittest import mock
+
+        from btap.simulation.engine import PINNED_BUILD
+
+        scenario = {"id": "sizing", "kind": "cli", "lane": "verify",
+                    "seal": "python-only:test", "env": {},
+                    "argv": ["<SEED>", "--simulate", "sizing"]}
+        for legacy, argv, expected in (
+            ("", [], "remote"),
+            ("local", [], "local"),
+            ("remote", ["--backend", "local"], "local"),
+        ):
+            publish = mock.Mock()
+            environment = {
+                "dirty": False, "commit": "1" * 40, "slugs": [],
+                "previous": {"scenarios": [], "provenance": {}},
+                "producer": lambda: {"openstudio_cli": None,
+                                     "producer": {"energyplus": PINNED_BUILD}},
+                "spec_sha256": "a" * 64, "sample_manifest_sha256": "b" * 64,
+                "publish": publish,
+            }
+
+            def worker(command, *, env, expected=expected, **kwargs):
+                if expected == "remote":
+                    self.assertEqual(["--backend", "remote"], command[-2:])
+                    self.assertEqual("remote", env["BTAP_SCENARIO_BACKEND"])
+                    self.assertEqual(PINNED_BUILD, env["BTAP_REMOTE_ENGINE_VERSION"])
+                    Path(env["BTAP_REMOTE_PROVENANCE_PATH"]).write_text(
+                        json.dumps(self._submission()), encoding="utf-8")
+                else:
+                    self.assertNotIn("--backend", command)
+                    self.assertNotIn("HBIX_API_KEY", env)
+                return SimpleNamespace(returncode=0, stdout="", stderr="")
+
+            with (self.subTest(legacy=legacy, argv=argv),
+                  TemporaryDirectory() as scratch,
+                  mock.patch.dict("os.environ", {
+                      "BTAP_SCENARIO_BACKEND": legacy, "HBIX_API_KEY": "scenario-key",
+                      "HBIX_SIM_ENDPOINT": "https://sim.example.invalid",
+                  }),
+                  mock.patch.object(sys, "argv", ["freeze.py", *argv]),
+                  mock.patch.object(self.freeze.scenario_defs, "all_scenarios",
+                                    return_value=[scenario]),
+                  mock.patch.object(self.freeze, "check_required_energyplus"),
+                  mock.patch.object(self.freeze.runner, "ensure_corpus"),
+                  mock.patch.object(self.freeze.runner, "lone_epw", return_value=None),
+                  mock.patch.object(self.freeze.tempfile, "mkdtemp",
+                                    side_effect=[scratch, str(Path(scratch) / "staging")]),
+                  mock.patch.object(self.freeze.runner.subprocess, "run",
+                                    side_effect=worker) as run):
+                (Path(scratch) / "staging" / "baselines").mkdir(parents=True)
+                self.freeze.main(environment)
+                self.assertEqual(2, run.call_count)
+                publish.assert_called_once()
+                producer = publish.call_args.args[0]["scenarios"][0]["produced_by"]
+                self.assertEqual(expected, producer.get("backend", "local"))
+
     def test_exact_engine_and_immutable_image_provenance_are_required(self):
         from btap.simulation.engine import PINNED_BUILD
 

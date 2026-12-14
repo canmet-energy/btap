@@ -17,8 +17,13 @@ sized the generated sample (D-107, Sol's `313`).
 """
 
 import json
+import sys
 import unittest
 from pathlib import Path
+from types import SimpleNamespace
+from unittest import mock
+
+from scripts import simulate_all_samples as sweep
 
 STATUS = Path(__file__).resolve().parents[1] / "fixtures" / "sample_simulation_status.json"
 MANIFEST = (Path(__file__).resolve().parents[2] / "scripts"
@@ -67,6 +72,75 @@ class TestSampleSimulationStatus(unittest.TestCase):
             self.assertIn(
                 slug, names,
                 f"{slug} carried the issue-68 Severe and must be gated")
+
+
+class TestRemoteSampleSweep(unittest.TestCase):
+    def test_configured_sweep_submits_the_pinned_build_and_checks_verdict(self):
+        from threading import Barrier
+
+        from btap.simulation.engine import PINNED_BUILD
+
+        # Both CLI workers must reach the stub before either can finish.
+        batch = Barrier(2, timeout=10)
+        samples = sweep.expected_slugs()[:2]
+        payload = {"schema": 1, "samples": [
+            {"name": slug, "status": "ok", "severe": 0, "fatal": 0,
+             "completed": True, "exit": 6} for slug in samples]}
+
+        def child(argv, *, env, **kwargs):
+            self.assertEqual("remote", argv[argv.index("--backend") + 1])
+            self.assertEqual(PINNED_BUILD, env["BTAP_REMOTE_ENGINE_VERSION"])
+            batch.wait()
+            out = Path(argv[argv.index("-o") + 1])
+            (out / "eplusout.err").write_text(sweep.COMPLETED, encoding="utf-8")
+            Path(env["BTAP_REMOTE_PROVENANCE_PATH"]).write_text(json.dumps({
+                "endpoint_host": "sim.example.invalid", "job_id": out.name,
+                "engine_provenance": [{
+                    "phase_id": "phase-1", "batch_job_id": "batch-1", "attempt": 1,
+                    "energyplus_version": PINNED_BUILD, "platform": "linux",
+                    "architecture": "x86_64", "container_image_digest": "sha256:" + "a" * 64,
+                }],
+            }), encoding="utf-8")
+            return SimpleNamespace(returncode=6)
+
+        from tempfile import TemporaryDirectory
+
+        with TemporaryDirectory() as scratch:
+            status = Path(scratch) / "status.json"
+            status.write_text(json.dumps(payload), encoding="utf-8")
+            with (mock.patch.object(sys, "argv", ["simulate_all_samples.py", "--check"]),
+                  mock.patch.dict("os.environ", {
+                      "HBIX_API_KEY": "scenario-key",
+                      "HBIX_SIM_ENDPOINT": "https://sim.example.invalid",
+                  }),
+                  mock.patch.object(sweep, "STATUS", status),
+                  mock.patch.object(sweep, "generate_corpus"),
+                  mock.patch.object(sweep, "expected_slugs", return_value=samples),
+                  mock.patch.object(sweep.subprocess, "run", side_effect=child)):
+                self.assertEqual(0, sweep.main())
+
+    def test_a_clean_remote_log_without_attestation_cannot_replace_the_verdict(self):
+        from tempfile import TemporaryDirectory
+
+        def child(argv, **kwargs):
+            out = Path(argv[argv.index("-o") + 1])
+            (out / "eplusout.err").write_text(sweep.COMPLETED, encoding="utf-8")
+            return SimpleNamespace(returncode=6)
+
+        with TemporaryDirectory() as scratch:
+            status = Path(scratch) / "status.json"
+            status.write_text("original verdict\n", encoding="utf-8")
+            with (mock.patch.object(sys, "argv", ["simulate_all_samples.py"]),
+                  mock.patch.dict("os.environ", {
+                      "HBIX_API_KEY": "scenario-key",
+                      "HBIX_SIM_ENDPOINT": "https://sim.example.invalid",
+                  }),
+                  mock.patch.object(sweep, "STATUS", status),
+                  mock.patch.object(sweep, "generate_corpus"),
+                  mock.patch.object(sweep, "expected_slugs", return_value=["sample"]),
+                  mock.patch.object(sweep.subprocess, "run", side_effect=child)):
+                self.assertEqual(1, sweep.main())
+            self.assertEqual("original verdict\n", status.read_text(encoding="utf-8"))
 
 
 if __name__ == "__main__":

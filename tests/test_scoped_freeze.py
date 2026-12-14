@@ -743,6 +743,10 @@ class TestTheFullFreezePathREACHESAssembly(unittest.TestCase):
         # the call below and inert for every later test.
         sys.addaudithook(audit_host_access)
         with mock.patch.object(sys, "argv", ["freeze.py"]), \
+                mock.patch.dict("os.environ", {
+                    "BTAP_SCENARIO_BACKEND": "",
+                    "HBIX_SIM_ENDPOINT": "", "HBIX_API_KEY": "",
+                }), \
                 mock.patch.object(
                     freeze, "load_freeze_environment",
                     return_value=environment) as load_environment, \

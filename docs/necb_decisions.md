@@ -5578,10 +5578,11 @@ EnergyPlus attempt reports that build, its immutable worker-image digest,
 platform, architecture and endpoint host. Local OpenStudio translation and
 Python producer identity remain separately recorded. Remote freezes retain
 the clean-tree, two-pass, non-vacuity and atomic-publication guarantees.
-Before accepting remote-produced baselines, the full corpus must be verified
-against the current local baselines and every difference attributed and
-accepted. This amendment does not itself constitute that full-corpus
-verification.
+After the exact-build comparison in #376, the maintainer freeze defaults
+to HBIX when the simulation endpoint and API key are both exported.
+`--backend local` retains the offline path. Remote verification and
+ordinary simulations do not change default. Review and attribute any
+baseline differences before accepting them.
 
 <a id="d-83"></a>
 

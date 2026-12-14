@@ -301,7 +301,7 @@ jobs:
           # packages.
           PYTHONPATH="$PWD/src:/usr/local/openstudio-3.11.0/Python" \
             /opt/btap-ci/venv/bin/python \
-            scripts/simulate_all_systems.py --check
+            scripts/simulate_all_systems.py --check --backend local
       # The catalogue sweep above proves a SYSTEM on the shared bare fixture.
       # It cannot prove the GENERATED SAMPLE — that system built onto a seed,
       # with NECB loads and sample-specific setup applied — which is the gap
@@ -315,7 +315,7 @@ jobs:
           PYTHONPATH="$PWD/src:/usr/local/openstudio-3.11.0/Python" \
             BTAP_ENERGYPLUS=/usr/local/openstudio-3.11.0/EnergyPlus/energyplus \
             /opt/btap-ci/venv/bin/python \
-            scripts/simulate_all_samples.py --check
+            scripts/simulate_all_samples.py --check --backend local
 
   # The legacy-parity gates, against the PINNED oracle revision.
   #

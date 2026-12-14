@@ -423,8 +423,14 @@ on:
 
 ### Exact-build remote freezes (#376)
 
-`BTAP_SCENARIO_BACKEND=remote` remains opt-in and defaults to `local`. For a
-remote freeze, `freeze.py` verifies that the local worker reports the pinned
+`freeze.py` uses HBIX by default when `HBIX_SIM_ENDPOINT` and `HBIX_API_KEY`
+are exported (e.g. `set -a && source .env && set +a`), and runs locally
+otherwise. Use `--backend local` to force the serial, offline path or
+`--backend remote` to require HBIX. An explicit `--backend` takes precedence
+over `BTAP_SCENARIO_BACKEND`. This changes only the freezer: frozen-scenario
+verification still defaults to local.
+
+For a remote freeze, `freeze.py` verifies that the local worker reports the pinned
 EnergyPlus build, then pins every HBIX submission to that exact build. Do not
 set `BTAP_REMOTE_ENGINE_VERSION` manually. HBIX's per-attempt `engine_provenance`
 must report the same EnergyPlus build, a `sha256:` container image digest,
@@ -436,13 +442,13 @@ translation and Python execution still happen locally.
 Remote runs are batched in two separate determinism passes, with at most eight
 local SDK workers at once. This overlaps HBIX jobs without loading the SDK in
 one local process per scenario. The usual clean-tree, two-pass, non-vacuity and
-atomic-publication checks still apply.
+atomic-publication checks still apply. A remote failure does not silently
+retry on the local engine.
 
-Before accepting remote-produced baselines, verify the full corpus remotely
-against the current local baselines. Review and attribute every difference
-(including the previously observed two of sixteen sample models); remote
-results are not an accepted replacement merely because the EnergyPlus build
-matches.
+The exact-build comparison on #376 matched all 62 frozen scenarios and all
+16 samples in the historical energy comparison. When deliberately changing
+baselines, review and attribute every difference; an engine build match is
+not an acceptance check.
 
 **No CI job runs `--scenario` itself**, so the above is the whole of its
 automated evidence.
@@ -644,6 +650,18 @@ the four DF-17 hydronic-VAV scenarios. A scenario authored after the handoff mus
 carry its own `python-only:` seal rather than inherit the default, or
 `all_scenarios()` converts it to `post-handoff` and it claims a cross-language
 attestation that was never run for it.
+
+## Sizing sweeps
+
+`scripts/simulate_all_systems.py` and `scripts/simulate_all_samples.py` default
+to HBIX when `HBIX_SIM_ENDPOINT` and `HBIX_API_KEY` are exported. They use at
+most four local SDK workers for HBIX and run one EnergyPlus process at a time
+locally. `--backend local` forces the offline path; `--backend remote` requires
+HBIX. For short sizing checks, local usually beats HBIX's queue and transfer
+overhead. Both scripts request and verify the pinned EnergyPlus build on HBIX;
+remote failures leave the committed verdicts untouched. CI runs both sweeps
+with `--check --backend local`. The plant-pair sweep
+(`scripts/simulate_plant_pairs.py`) already uses HBIX.
 
 ## Pinned oracle
 

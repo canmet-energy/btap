@@ -678,15 +678,16 @@ class Remote(Backend):
             )
 
     def _record_engine_provenance(self, job_id: str, results):
-        """Preserve HBIX's per-attempt identity for freeze-time attestation.
+        """Preserve HBIX's per-attempt identity for batch attestation.
 
-        The scenario harness sets the path only for an isolated scenario
-        worker. Ordinary remote runs do not write an extra artifact.
+        Batch tools set a path per run, either directly or in an isolated
+        CLI worker's environment. Ordinary runs do not write a sidecar.
         """
         import json
         import os
 
-        path = os.environ.get("BTAP_REMOTE_PROVENANCE_PATH")
+        path = (self._opts.get("provenance_path")
+                or os.environ.get("BTAP_REMOTE_PROVENANCE_PATH"))
         if not path:
             return
         record = {

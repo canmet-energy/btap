@@ -90,8 +90,8 @@ def scenario_backend() -> str:
 #:
 #: HBIX_* is deliberately absent from the DEFAULT set: a frozen scenario must be
 #: reproducible offline, which is the same reason the geometry gem stays
-#: SDK-only (D-71, D-72). `remote_env_allowlist()` adds remote credentials and
-#: the optional exact engine pin ONLY when a run explicitly asks for remote,
+#: SDK-only (D-71, D-72). `_base_env()` adds remote credentials and
+#: the optional exact engine pin ONLY when the run selected remote,
 #: so the offline default is preserved by construction rather than by
 #: remembering.
 ENV_ALLOWLIST = ("PATH", "HOME", "TMPDIR", "BTAP_ENERGYPLUS",
@@ -146,7 +146,7 @@ def ensure_corpus(scratch):
             [python_exe(), str(REPO_ROOT / "scripts" / "generate_samples.py"),
              str(corpus)],
             capture_output=True, text=True,
-            env=build_env({}, {}),  # prepends inherited PYTHONPATH (CI SDK)
+            env=build_env({}, {}, backend="local"),  # inherits PYTHONPATH (CI SDK)
             check=False)
         if proc.returncode != 0:
             raise RuntimeError(f"sample generation failed:\n{proc.stderr[-2000:]}")
@@ -171,8 +171,8 @@ def lone_epw(scratch):
 
 # ---------------------------------------------------------- environment
 
-#: What a remote subprocess needs. Added to the inherited set only under
-#: BTAP_SCENARIO_BACKEND=remote. The KEY IS NEVER PRINTED here or anywhere
+#: What a remote subprocess needs. Added to the inherited set only when
+#: using the remote backend. The KEY IS NEVER PRINTED here or anywhere
 #: else in this module.
 #:
 #: `BTAP_SCENARIO_BACKEND` ITSELF IS IN THIS LIST, and leaving it out was a
@@ -186,11 +186,14 @@ REMOTE_ENV_ALLOWLIST = ("HBIX_API_KEY", "HBIX_SIM_ENDPOINT",
                         "BTAP_REMOTE_ENGINE_VERSION")
 
 
-def _base_env():
+def _base_env(backend=None):
+    backend = scenario_backend() if backend is None else backend
     allowed = ENV_ALLOWLIST
-    if scenario_backend() == "remote":
+    if backend == "remote":
         allowed = allowed + REMOTE_ENV_ALLOWLIST
     env = {k: os.environ[k] for k in allowed if k in os.environ}
+    if backend == "remote":
+        env["BTAP_SCENARIO_BACKEND"] = backend
     env["LANG"] = env["LC_ALL"] = "C.UTF-8"
     # The openstudio bindings print FutureWarnings to stderr with the
     # importing environment's ABSOLUTE site path (venv locally, the image
@@ -200,8 +203,8 @@ def _base_env():
     return env
 
 
-def build_env(scenario, resolved_env):
-    env = _base_env()
+def build_env(scenario, resolved_env, *, backend=None):
+    env = _base_env(backend)
     # PREPEND, never clobber: in the CI containers the openstudio SDK
     # arrives via the caller's PYTHONPATH (no wheel there) — the same rule
     # run_corpus.rb documented.
@@ -276,14 +279,14 @@ class ScenarioRun:
         self.remote_provenance = remote_provenance or []
 
 
-def execute(scenario, run_dir, ctx):
+def execute(scenario, run_dir, ctx, *, backend=None):
     kind = scenario["kind"]
     if kind == "cli":
-        run = _execute_cli(scenario, run_dir, ctx)
+        run = _execute_cli(scenario, run_dir, ctx, backend=backend)
         run.scratch = _scratch_of(ctx)
         return run
     if kind == "api":
-        return _execute_api(scenario, run_dir, ctx)
+        return _execute_api(scenario, run_dir, ctx, backend=backend)
     if kind == "audit-unit":
         return _execute_audit_unit(run_dir)
     if kind == "verdict-unit":
@@ -291,15 +294,17 @@ def execute(scenario, run_dir, ctx):
     raise ValueError(f"unknown scenario kind {kind!r}")
 
 
-def _execute_cli(scenario, run_dir, ctx, argv0=None):
+def _execute_cli(scenario, run_dir, ctx, argv0=None, *, backend=None):
+    backend = scenario_backend() if backend is None else backend
     argv = [resolve(a, ctx) for a in scenario["argv"]]
     env = build_env(scenario,
-                    {k: resolve(v, ctx) for k, v in scenario["env"].items()})
-    provenance_path = _set_remote_provenance_path(env, run_dir)
+                    {k: resolve(v, ctx) for k, v in scenario["env"].items()},
+                    backend=backend)
+    provenance_path = _set_remote_provenance_path(env, run_dir, backend)
     # The product already owns backend selection (`cli.py --backend`), so this
     # threads the choice rather than inventing a mechanism. Appended only when
     # asked for, and only when the scenario has not set it itself.
-    if scenario_backend() == "remote" and "--backend" not in argv:
+    if backend == "remote" and "--backend" not in argv:
         argv = [*argv, "--backend", "remote"]
     cmd = argv0 or [python_exe(), "-m", "btap.codes.cli"]
     proc = subprocess.run(
@@ -311,8 +316,8 @@ def _execute_cli(scenario, run_dir, ctx, argv0=None):
         remote_provenance=_consume_remote_provenance(provenance_path))
 
 
-def _set_remote_provenance_path(env, run_dir):
-    if scenario_backend() != "remote":
+def _set_remote_provenance_path(env, run_dir, backend):
+    if backend != "remote":
         return None
     path = Path(run_dir) / ".remote-provenance.jsonl"
     env["BTAP_REMOTE_PROVENANCE_PATH"] = str(path)
@@ -379,7 +384,7 @@ def _kill_process_group(proc):
         pass
 
 
-def _execute_api(scenario, run_dir, ctx):
+def _execute_api(scenario, run_dir, ctx, *, backend=None):
     """An API scenario in an ISOLATED WORKER SUBPROCESS.
 
     In-process execution ignored `timeout_s` entirely (it reaches only the
@@ -389,12 +394,14 @@ def _execute_api(scenario, run_dir, ctx):
     `expect_exit` is checked by the same run.exit_code comparison in
     `compare` that every CLI scenario goes through.
     """
+    backend = scenario_backend() if backend is None else backend
     call = resolve_deep(scenario["api_call"], ctx)
     env = build_env(scenario, {k: resolve(v, ctx)
-                               for k, v in scenario.get("env", {}).items()})
+                               for k, v in scenario.get("env", {}).items()},
+                    backend=backend)
     run_dir = Path(run_dir)
     run_dir.mkdir(parents=True, exist_ok=True)
-    provenance_path = _set_remote_provenance_path(env, run_dir)
+    provenance_path = _set_remote_provenance_path(env, run_dir, backend)
     handle, payload = tempfile.mkstemp(prefix="api-call-", suffix=".json")
     try:
         with os.fdopen(handle, "w", encoding="utf-8") as fh:
