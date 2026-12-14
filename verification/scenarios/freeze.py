@@ -243,15 +243,32 @@ def normalized_streams(sc, run):
 
 
 def _scenario_with_remote_pin(sc, remote_engine_version):
+    scenario_env = sc.get("env", {})
+    if remote_engine_version and "BTAP_ENERGYPLUS" in scenario_env:
+        # This scenario deliberately tests local engine discovery. A remote
+        # backend ignores BTAP_ENERGYPLUS and would execute a different test.
+        return {
+            **sc,
+            "env": {
+                **scenario_env,
+                "BTAP_SCENARIO_BACKEND": "local",
+            },
+        }
     if not remote_engine_version:
         return sc
     return {
         **sc,
         "env": {
-            **sc.get("env", {}),
+            **scenario_env,
             "BTAP_REMOTE_ENGINE_VERSION": remote_engine_version,
         },
     }
+
+
+def _scenario_backend(sc, backend):
+    if backend == "remote" and "BTAP_ENERGYPLUS" in sc.get("env", {}):
+        return "local"
+    return backend
 
 
 def run_python_side(sc, ctx_root, tag, remote_engine_version=None):
@@ -1192,7 +1209,8 @@ def main(environment=None):
             "baseline_sha256": hashes,
             "produced_by": scenario_producer(
                 this_producer, environment["commit"], dirty,
-                backend=backend, remote_runs=remote_runs),
+                backend=_scenario_backend(sc, backend),
+                remote_runs=remote_runs),
         })
 
     scope_baselines = baselines if baselines is not None else Path()

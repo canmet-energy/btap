@@ -585,6 +585,26 @@ class TestRemoteFreezeProvenance(unittest.TestCase):
         self.assertEqual(runs, produced["remote_runs"])
         self.assertEqual("3.11.0+test", produced["producer"]["openstudio"])
 
+    def test_local_engine_probe_stays_local_during_remote_freeze(self):
+        scenario = {
+            "id": "simulation-bad-engine",
+            "env": {"BTAP_ENERGYPLUS": "/nonexistent-energyplus"},
+        }
+        prepared = self.freeze._scenario_with_remote_pin(
+            scenario, "25.2.0-cf7368216c")
+        self.assertEqual("local", prepared["env"]["BTAP_SCENARIO_BACKEND"])
+        self.assertNotIn("BTAP_REMOTE_ENGINE_VERSION", prepared["env"])
+        self.assertEqual("local", self.freeze._scenario_backend(
+            scenario, "remote"))
+
+        ordinary = {"id": "annual-scenario", "env": {}}
+        pinned = self.freeze._scenario_with_remote_pin(
+            ordinary, "25.2.0-cf7368216c")
+        self.assertEqual("25.2.0-cf7368216c",
+                         pinned["env"]["BTAP_REMOTE_ENGINE_VERSION"])
+        self.assertEqual("remote", self.freeze._scenario_backend(
+            ordinary, "remote"))
+
     def test_remote_passes_execute_concurrently_but_keep_input_order(self):
         from threading import Barrier
         from types import SimpleNamespace
