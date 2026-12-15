@@ -52,10 +52,14 @@ def apply(model, code='necb2020', audit=None, proposed=None):
     return _apply(model, resolve(code), audit=audit, proposed=proposed)
 
 
-def _apply(model, ruleset, audit=None, proposed=None, sizing_follows=False):
+def _apply(model, ruleset, audit=None, proposed=None, sizing_follows=False, *,
+           resize_staged_condenser=None):
     """The minimum-performance pass against ONE resolved edition — the
     efficiency tables, the plant staging rules and every article number under
-    them come from this same :class:`btap.codes.Ruleset` (Stage 6)."""
+    them come from this same :class:`btap.codes.Ruleset` (Stage 6).
+
+    The reference pipeline supplies a sizing callback so a change in chiller
+    staging can refresh the sizing SQL before downstream hydraulic rules."""
     audit = audit if audit is not None else NullAudit()
     # `sizing_follows` says a POST-SIZING efficiency pass is still to come, so
     # an unavailable capacity here is the expected pre-sizing state and not a
@@ -79,9 +83,19 @@ def _apply(model, ruleset, audit=None, proposed=None, sizing_follows=False):
     for b in sorted_by_name(model.getBoilerHotWaters()):
         _apply_boiler(b, tables, heating_plant, audit,
                       sizing_follows=sizing_follows)
+    staged = []
     for c in sorted_by_name(model.getChillerElectricEIRs()):
+        previous_w = optional_f(c.referenceCapacity()) if resize_staged_condenser else None
         _apply_chiller(c, tables, cooling_plant, audit,
                        sizing_follows=sizing_follows)
+        if resize_staged_condenser and _staging_changed_condenser_flow(c, previous_w):
+            staged.append(_base_name(c))
+    if staged:
+        # The design run sized condenser flows before staging. Update them before
+        # setting tower hydraulics or deriving pump head and the metered floor.
+        resize_staged_condenser()
+        audit.info('efficiency', 'condenser hydraulics re-sized after chiller staging, before the pump-power cap',
+                   inputs={'staged_chillers': staged}, article='5.2.6.3.(1)', ruling='D-38')
     # after ALL chiller capacities are final — the tower sees the loop SUM
     _apply_tower_rules(model, plant_rules, audit)
     # 8.4.4.9.(7)/8.4.4.10.(8) stage COUNTS first: the multispeed appliers bin
@@ -2976,6 +2990,22 @@ def _on_water_economizer_loop(chiller):
     loop_ = chiller.plantLoop()
     return loop_.is_initialized() and bool(len(loop_.get().supplyComponents(
         openstudio.model.HeatExchangerFluidToFluid.iddObjectType())))
+
+
+def _staging_changed_condenser_flow(chiller, previous_w):
+    """Whether this pass changed the capacity that sized a condenser branch."""
+    if (chiller.condenserType() != 'WaterCooled'
+            or not chiller.isReferenceCondenserFluidFlowRateAutosized()
+            or not chiller.secondaryPlantLoop().is_initialized()
+            or _on_water_economizer_loop(chiller)):
+        # D-56 already controls the hydraulics of its stood-down chiller.
+        return False
+    props = chiller.additionalProperties()
+    basis = optional_f(props.getFeatureAsDouble(CAPACITY_BASIS_FEATURE))
+    applied = optional_f(props.getFeatureAsDouble(CAPACITY_APPLIED_FEATURE))
+    return (basis is not None and applied is not None
+            and not _same_capacity(basis, applied)
+            and (previous_w is None or not _same_capacity(previous_w, applied)))
 
 
 def _apply_chiller(chiller, tables, plant, audit, sizing_follows=False):

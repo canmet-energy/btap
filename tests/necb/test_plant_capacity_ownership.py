@@ -124,6 +124,32 @@ class TestStagingIsRepeatable(unittest.TestCase):
             self.assertAlmostEqual(1_500_000.0, chiller.referenceCapacity().get(), delta=1.0)
             self.assertEqual(1, chiller.nameString().count('tons'), chiller.nameString())
 
+    def test_splitting_an_active_pair_refreshes_only_changed_autosized_condenser_flows(self):
+        ruleset = efficiency.resolve('necb2025')
+        for hard_flow in (False, True):
+            with self.subTest(hard_flow=hard_flow):
+                model = plant(chiller_w=3_000_000.0)
+                chillers = model.getChillerElectricEIRs()
+                self.assertEqual(2, len(chillers))
+                if hard_flow:
+                    for chiller in chillers:
+                        chiller.setReferenceCondenserFluidFlowRate(0.06)
+
+                sizes = []
+
+                def resize(sizes=sizes, chillers=chillers):
+                    sizes.append([c.referenceCapacity().get() for c in chillers])
+
+                for _ in range(2):
+                    efficiency._apply(model, ruleset, resize_staged_condenser=resize)
+                if hard_flow:
+                    self.assertEqual([], sizes, 'staging does not change a specified flow')
+                    self.assertEqual([0.06, 0.06],
+                                     [c.referenceCondenserFluidFlowRate().get() for c in chillers])
+                else:
+                    self.assertEqual([[1_500_000.0, 1_500_000.0]], sizes,
+                                     'resize only after the pair has been staged, not on repeat application')
+
 
 @needs_sdk
 @needs_sdk

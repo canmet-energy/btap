@@ -48,8 +48,8 @@
  },
  "reference": {
   "clean_run": true,
-  "total_site_kwh": 290155.6,
-  "electricity_kwh": 104963.9,
+  "total_site_kwh": 292880.6,
+  "electricity_kwh": 107686.1,
   "natural_gas_kwh": 185191.7,
   "district_heating_kwh": 0.0,
   "district_cooling_kwh": 0.0,
@@ -57,13 +57,13 @@
    "heating": 170916.7,
    "cooling": 16077.8,
    "fans": 41827.8,
-   "pumps": 12472.2,
+   "pumps": 15183.3,
    "interior_lighting": 10522.2,
    "interior_equipment": 22311.1,
    "water_systems": 14275.0
   },
   "floor_area_m2": 800.0,
-  "eui_kwh_per_m2": 362.7,
+  "eui_kwh_per_m2": 366.1,
   "unmet_occupied_hours": {
    "heating": 31.25,
    "cooling": 0.0
@@ -130,7 +130,7 @@
    }
   }
  ],
- "percent_of_target": 67.6,
+ "percent_of_target": 66.9,
  "tier": 2,
  "annual": true,
  "ahj_applied": [
@@ -222,7 +222,7 @@
     "article": "8.4.5.6.(1)",
     "target": "Cooling Tower Single Speed 1",
     "detail": "prescribed cooling-tower capacity equations are NOT installed \u2014 the engine Merkel effectiveness-NTU model is retained as an alternative solution",
-    "entry_index": 237
+    "entry_index": 238
    }
   ]
  },

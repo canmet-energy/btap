@@ -3522,6 +3522,19 @@
  },
  {
   "step": "efficiency",
+  "action": "condenser hydraulics re-sized after chiller staging, before the pump-power cap",
+  "inputs": {
+   "staged_chillers": [
+    "Secondary Chiller WaterCooled Scroll"
+   ]
+  },
+  "article": "5.2.6.3.(1)",
+  "ruling": "D-38",
+  "building": "reference building",
+  "level": "info"
+ },
+ {
+  "step": "efficiency",
   "target": "Cooling Tower Single Speed 1",
   "action": "prescribed cooling-tower capacity equations are NOT installed \u2014 the engine Merkel effectiveness-NTU model is retained as an alternative solution",
   "inputs": {
@@ -3768,7 +3781,7 @@
    "distribution_flow_l_s": 5.11,
    "distribution_flow_source": "autosized",
    "proposed_w_per_l_s": 255.49,
-   "reference_flow_l_s": 5.92
+   "reference_flow_l_s": 2.96
   },
   "value": "255.49 W/(L/s) over the distribution flow (counted once, not the sum of pump flows); head 179352 Pa at a declared 78.0% pump / 90.0% modelling split",
   "article": "8.4.4.14.(3)",
@@ -3779,20 +3792,18 @@
  {
   "step": "efficiency",
   "target": "Condenser Water Loop",
-  "action": "combined pump power exceeds Table 5.2.6.3 \u2014 clamped to the maximum (min-wins over the pump-power transfer)",
+  "action": "combined pump power within the Table 5.2.6.3 maximum",
   "inputs": {
-   "before_w": 1513,
+   "combined_w": 756,
    "cap_w": 887,
    "w_per_kw": 12.0,
    "thermal_kw": 73.9,
-   "system_type": "Heat rejection",
-   "scale": 0.586
+   "system_type": "Heat rejection"
   },
-  "value": "1513 W -> 887 W",
-  "article": "5.2.6.3.(1); 8.4.4.1.(2)",
+  "article": "5.2.6.3.(1)",
   "ruling": "D-38",
   "building": "reference building",
-  "level": "decision"
+  "level": "info"
  },
  {
   "step": "efficiency",
@@ -3816,7 +3827,7 @@
    "floor_flow_fraction": 0.47,
    "floor_power_fraction": 0.68,
    "idle_flow_fraction": 0.01,
-   "metered_floor_power_w": 603.294,
+   "metered_floor_power_w": 514.332,
    "loop": "Condenser Water Loop",
    "off_when_loop_demand_is_zero": true
   },
@@ -4081,7 +4092,7 @@
   "inputs": {
    "run_period": "full year",
    "clean_run": true,
-   "total_site_kwh": 290156,
+   "total_site_kwh": 292881,
    "unmet_heating_h": 31.25,
    "unmet_cooling_h": 0.0
   },
@@ -4140,9 +4151,9 @@
   "action": "proposed does not exceed the building energy target",
   "inputs": {
    "proposed_kwh": 196058.3,
-   "reference_building_energy_target_kwh": 290155.6
+   "reference_building_energy_target_kwh": 292880.6
   },
-  "value": "margin 94097.3 kWh (32.4%)",
+  "value": "margin 96822.3 kWh (33.1%)",
   "article": "8.4.1.2.(2)",
   "level": "decision"
  },
@@ -4150,8 +4161,8 @@
   "step": "compliance",
   "action": "energy performance Tier 2 achieved",
   "inputs": {
-   "percent_of_target": 67.6,
-   "improvement_percent": 32.4
+   "percent_of_target": 66.9,
+   "improvement_percent": 33.1
   },
   "article": "10.1.2.1. (Table verified identical 2020/2025)",
   "level": "decision"
