@@ -87,11 +87,26 @@ internal and may change without notice.
 |---|---|
 | `btap` | `__version__` (import a subpackage directly; the root loads no SDK) |
 | `btap.codes` | `performance_compliance`, `resolve`, `code_ids`, `editions`, `Ruleset`, `UnknownRuleset` |
-| `btap.modeling` | `create`, `create_from_footprint`, `bar`, `apply_wwr`, `seed_constructions`, `SHAPES`, `render`, `floor_plans`, `systems`, `build_system`, `replace_system`, `remove_hvac_from_zones`, `plant_is_hvac_candidate`, `characterize`, `catalog_html`, `model_hvac_diagrams`, `hvac_icon_defs` |
+| `btap.modeling` | `SHAPES`, `create`, `create_from_footprint`, `bar`, `apply_wwr`, `seed_constructions`, `render`, `floor_plans`, `systems`, `plants`, `system_taxonomy`, `build_system`, `elect_control_zones`, `size_borefield`, `replace_system`, `remove_hvac_from_zones`, `plant_is_hvac_candidate`, `characterize`, `catalog_html`, `model_hvac_diagrams`, `hvac_icon_defs` |
 | `btap.costing` | the domain modules `envelope`, `hvac`, `lighting`, `shw` |
 | `btap.simulation` | `run`, `Result`, `Backend`, `Local`, `Remote`, `Http`, `engine`, `runner` |
 | `btap.stock` | `build_from_recipe`, `write_recipe`, `identify_candidates`, `suggest`, `RecipeError`, and the `*_section` builders |
 | `btap.audit` | `AuditLog`, `emit_coverage` |
+
+### Upgrading from 0.3.0
+
+The current `0.4.0a1` is an alpha pre-release; install it from PyPI with
+`pip install --pre canmet-btap`. The `btap.modeling` facade now includes
+`plants`, `system_taxonomy`, `elect_control_zones`, and `size_borefield`.
+Opt-in builder controls for terminal ventilation, PTHP compressor limits, and
+air-loop, plant-loop, and zone-equipment availability are described in the
+[modeling guide](btap/modeling/README.md).
+
+The compliance call and CLI still select the ruleset with `code=` and
+`--code`; the #363 refactors do not require caller changes. NECB reference
+economizer and pump corrections since 0.3.0 can change calculated reference
+energy, so integrations should recheck expected results after upgrading. The
+report fields are listed in the `report.json` contract below.
 
 Also public: the two console scripts with their flags and exit codes (above),
 and `btap.codes.compliance.PreflightError`, which is how a refused input model
