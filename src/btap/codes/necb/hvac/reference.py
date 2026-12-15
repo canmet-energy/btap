@@ -1735,6 +1735,56 @@ class ReferenceResult:
     conditioned_blocks: dict | None = None
 
 
+@dataclass
+class _ReferencePlan:
+    """Selection output and its evidence, ready for the model rebuild."""
+
+    result: ReferenceResult
+    facts: dict
+    selected_flags: list
+
+
+def _select_reference_plan(reference, ruleset, building, audit, proposed_annual):
+    """Resolve reference targets and representability before constructing them.
+
+    The assignments remain block-scoped here. Construction may later merge
+    compatible assignments, so target limitations are captured against the
+    original selections before that transformation.
+    """
+    _reconcile_declared_storeys(reference, building, audit, ruleset)
+    _clear_proposed_part_load_classes(reference, audit)
+    _clear_proposed_capacity_ownership(reference, audit)
+
+    facts = _classify.characterize(reference, audit=audit)
+    target_limitations = _reference_target_limitations(facts)
+    info = _building_info(reference, building, audit, ruleset)
+    assignments = _select_reference_systems(
+        facts=facts, building=info, ruleset=ruleset, audit=audit,
+        proposed_annual=proposed_annual)
+    # Capture per-block limitations before construction merges assignments.
+    selected_flags = [
+        (list(a.zones), a.reference_system, a.presence_not_expressible,
+         a.presence_not_established, a.target_selection_conflict)
+        for a in assignments
+    ]
+    selection_conflicts = [flag[4] for flag in selected_flags if flag[4]]
+    if selection_conflicts:
+        target_limitations.append({
+            'reason': 'mixed_reference_hvac_categories_not_resolved',
+            'blocks': sorted({
+                zone for conflict in selection_conflicts
+                for zone in conflict['blocks']}),
+            'conflicts': selection_conflicts,
+        })
+
+    result = ReferenceResult(
+        model=reference, assignments=assignments, audit=audit,
+        target_limitations=target_limitations,
+        conditioned_blocks=conditioned_blocks(facts))
+    return _ReferencePlan(
+        result=result, facts=facts, selected_flags=selected_flags)
+
+
 def _absorption_driven_by_purchased_energy(plant):
     """D-119: every absorption chiller on `plant` draws its generator heat
     from purchased energy alone, so the cooling system "uses purchased
@@ -1907,39 +1957,13 @@ def _reference_hvac(model, ruleset, building=None, audit=None, proposed_annual=N
 
     audit = audit if audit is not None else AuditLog()
     reference = _clone_model(model)
-    _reconcile_declared_storeys(reference, building, audit, ruleset)
-    _clear_proposed_part_load_classes(reference, audit)
-    _clear_proposed_capacity_ownership(reference, audit)
-
-    facts = _classify.characterize(reference, audit=audit)
-    target_limitations = _reference_target_limitations(facts)
-    info = _building_info(reference, building, audit, ruleset)
-    assignments = _select_reference_systems(facts=facts, building=info,
-                                            ruleset=ruleset, audit=audit,
-                                            proposed_annual=proposed_annual)
-    # PER-BLOCK LIMITATION FLAGS, captured with their blocks BEFORE the merge.
-    # The merge keys on [catalog_name, config], and an uncooled System 2/5
-    # block keeps the cooled block's config (it cannot be built cooling-free),
-    # so it merged into the cooled block's assignment and its
-    # `presence_not_expressible` went with the absorbed object: the run issued
-    # a verdict on a reference the selector had just said it cannot build
-    # (#282 item 1). Read from here, not from the merged assignments.
-    selected_flags = [(list(a.zones), a.reference_system,
-                       a.presence_not_expressible, a.presence_not_established,
-                       a.target_selection_conflict)
-                      for a in assignments]
-    selection_conflicts = [flag[4] for flag in selected_flags if flag[4]]
-    if selection_conflicts:
-        target_limitations.append({
-            'reason': 'mixed_reference_hvac_categories_not_resolved',
-            'blocks': sorted({
-                zone for conflict in selection_conflicts
-                for zone in conflict['blocks']}),
-            'conflicts': selection_conflicts,
-        })
-    # Read with the facts the selection just applied presence from, before
-    # any transform below touches the clone.
-    presence = conditioned_blocks(facts)
+    plan = _select_reference_plan(
+        reference, ruleset, building, audit, proposed_annual)
+    selection_result = plan.result
+    facts = plan.facts
+    assignments = selection_result.assignments
+    target_limitations = selection_result.target_limitations
+    selected_flags = plan.selected_flags
 
     rules_data = ruleset.rules("hvac")
     zones_by_name = {z.nameString(): z for z in reference.getThermalZones()}
@@ -2116,6 +2140,7 @@ def _reference_hvac(model, ruleset, building=None, audit=None, proposed_annual=N
                 article=f'Table {subsection}.7.-B Note (2)',
                 ruling='D-101')
     assignments = [m[1] for m in merged]
+    selection_result.assignments = assignments
 
     purchased_cooling_chillers = []
     # DESTRUCTION IS PHASED AHEAD OF CONSTRUCTION, for the whole affected
@@ -2415,10 +2440,8 @@ def _reference_hvac(model, ruleset, building=None, audit=None, proposed_annual=N
     # sizing through the clone, so its plant capacities and pump powers are released
     _efficiency.prepare_for_resizing(reference, audit=audit, code=ruleset.id)
 
-    return ReferenceResult(
-        model=reference, assignments=assignments, audit=audit,
-        target_limitations=target_limitations,
-        conditioned_blocks=presence)
+    selection_result.target_limitations = target_limitations
+    return selection_result
 
 
 def _replace_copied_purchased_supply(reference, assignment, zones, audit,
