@@ -414,9 +414,9 @@ not compliance.
     hot-water loops replace the original below-D minimum-flow clamp with an
     EMS metered-power supplement: where the cubic falls below E between the
     1% idle cutoff and D, the meter adds the difference without changing flow.
-    The cubic at D is 0.691 against E = 0.68. Chilled-water and heat-rejection
-    loops retain the original clamp pending separate resolution of their
-    flow-floor/economizer tradeoff tracked in #378.
+    The cubic at D is 0.691 against E = 0.68. Since #378, chilled-water and
+    condenser loops get the same treatment; water-source heat-pump source
+    loops retain the original clamp.
   - Sentence (6) (5.2.12.1 pump-energy-inclusive secondary adjustment) is an
     acknowledged gap.
   - The `hydronic_pumps` rules-JSON key graduated from orphan-lint-exempt
@@ -455,6 +455,24 @@ The summary and structured sources retain D-11's published riding curve and
 metered-power floor. D-92 and D-93 own the superseded transfer mechanism and
 correspondence decisions, respectively; the history above remains the original
 record rather than an unattributed current ruling.
+
+### Chilled-water and condenser loops (#378)
+
+- **Ruling/when:** Copilot under [D-10](#d-10) delegation, at phylroy's request to
+  resolve #378, 2026-12-15. This extends the 2026-12-13 scoping below; the
+  mechanism is unchanged.
+- **What.** Reference chilled-water and condenser loops now get the #374
+  treatment: the cubic through the origin, zero minimum flow, Intermittent
+  control and the metered below-D floor. Water-source heat-pump source loops,
+  proposed pumps and service-water loops are unchanged.
+- **Why.** The Table-D minimum-flow clamp kept about 1.9 kg/s moving through a
+  lightly loaded chilled-water loop, so the return came back near 7.3 °C, colder
+  than the tower water, and the [D-56](#d-56) water-side economizer carried 19 %
+  of its in-band load. Sentence (5) asks for a pump riding its curve, which the
+  metered floor represents without forcing flow. Removing the clamp alone
+  starved the chillers on the economizer plant; D-56's integrated arrangement
+  resolves that, and on determination-07 the reference reproduces its frozen
+  79.0 / 15.75 unmet hours with the new pumps.
 
 ### Hot-water no-demand off-state
 
@@ -3145,6 +3163,66 @@ cooled fluid to economize with and are warned rather than silently skipped.
   `openstudio-hvac/test/test_helper.rb` (`run_energyplus!` gained an optional
   `run_period:` — shoulder weather is where this control acts).
 - **Who/when:** Claude under D-10 delegation, 2026-07-29.
+
+### Integrated arrangement and corrected capability evidence (#378)
+
+- **Ruling/when:** Copilot under [D-10](#d-10) delegation, at phylroy's request to
+  resolve #378, 2026-12-15.
+- **What the earlier evidence missed.** The 65 of 65 April hours above were
+  measured on the builder's plant BEFORE the post-sizing efficiency pass, and
+  as HX / (HX + chiller). The pipeline simulates the plant AFTER that pass,
+  whose Table-D chilled-water pump clamp held the return near 7.3 °C, so the
+  exchanger carried 19 % of the in-band load (49 of 68 hours failed). The share
+  metric also hid demand that NEITHER met: by plant supply-side demand the
+  builder plant itself left 6 of 59 hours short. And the exchanger was never
+  integrated: it sat on a parallel branch, where EnergyPlus credits it with its
+  design flow, hands the load-range-dispatched chillers nothing, and starves
+  them whenever the exchanger can carry only part of the load.
+- **What the reference now builds.**
+  1. The exchanger sits in series after the chilled-water pump, upstream of the
+     chillers, so it precools the whole return.
+  2. Each chiller carries a setpoint manager on its outlet at the loop setpoint,
+     so OpenStudio's default operation dispatches it by component setpoint and
+     it trims what the exchanger leaves.
+  3. On such a loop the efficiency pass gives chillers `NotModulated`
+     (constant evaporator flow while running): a variable-flow chiller on
+     component-setpoint dispatch beside the supply bypass holds the flow it
+     already has. Constant flow is also 8.4.4.10.(6)(d)'s constant-speed
+     primary system. A chiller the staging rules stand down to 0.001 W gets a
+     1e-6 m³/s design flow, because once dispatched it returned its autosized
+     flow uncooled.
+  4. The exchanger's availability is an EMS-actuated schedule, set once per
+     timestep to whether the previous timestep's condenser supply was colder
+     than the chilled-water return. While merely available, EnergyPlus requests
+     a trial condenser flow on every first HVAC iteration (its issue 4959); in
+     series that perturbed loop flow after the air-side coils were solved, and
+     the make-up air coil reported less heat than its water carried, about
+     9 MWh a year on determination-07 that the chillers then removed.
+  5. The condenser reset offset is 0 K, not the tower's 5 K design approach. At
+     a 7 °C wet bulb the old reset asked for 12 °C water, so no exchanger could
+     reach the 7 °C setpoint anywhere in the band 5.2.2.9.(1) names. The tower
+     now makes the coldest water its own approach allows, floored at 7 °C.
+  6. The pump pass meters the Table floor on chilled-water and condenser loops
+     as well ([D-11](#d-11)).
+- **Evidence [RAN].** Determination-07, full year, timestep, through
+  `performance_compliance`: reference occupied unmet hours 79.0 heating /
+  15.75 cooling, identical to the frozen scenario; clean run; proposed
+  unchanged. Every in-band timestep (outdoor wet bulb ≤ 7 °C, load > 100 W)
+  below a 5 °C wet bulb is carried in full; where the condenser water reaching
+  the exchanger is at or below 7 °C, 1115 of 1117 timesteps are. The 262 that
+  fall short of 95 % are all at a 5-7 °C wet bulb, where the tower's approach
+  leaves its water above 7 °C and the chiller trims the remainder. Unmet plant
+  demand fell from 8.3 MWh to 21 kWh; free cooling rose from 3.9 to 8.1 MWh and
+  chiller output fell from 82.8 to 77.6 MWh. The April test on the post-sizing
+  plant measures 99.7 % of the in-band load against 19 % before.
+- **What "capable of 100 %" means here.** An indirect economizer cannot
+  deliver 7 °C water from a tower at a 7 °C wet bulb; its approach is never
+  zero. The exchanger is sized for the full design load and runs whenever its
+  water is colder than the return, which is the capability the sentence
+  describes. `test_energyplus_economizer_carries_the_whole_load_below_7c_wet_bulb`
+  therefore requires the whole band's load to be at least 99 % free-cooled, no
+  unmet demand, and full carriage in every hour whose condenser water reaches
+  the setpoint.
 
 ### Which editions this was established against
 
