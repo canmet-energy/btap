@@ -47,6 +47,11 @@ options:
                         reference. Valid F-factor methods are preserved but
                         currently yield NO determination (exit 6) because BTAP
                         has no validated NECB factor translation
+  --thermal-bridging SET
+                        thermal-bridge PSI set for the reference (and NECB
+                        2025 proposed) model; default 'regular (BETBG)'. Use
+                        'none' only when the input already represents
+                        effective transmittance
   --quick               one-week run period - NOT a code determination
   --backend {local,remote}
                         local (default) or remote
