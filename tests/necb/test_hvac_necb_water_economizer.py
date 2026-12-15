@@ -133,25 +133,42 @@ class TestNecbWaterEconomizer(unittest.TestCase):
 
     # Without this the economizer is inert: the builder pins the condenser loop at 29 C,
     # so the source is never colder than the chilled-water return.
-    def test_condenser_setpoint_is_reset_to_the_outdoor_wet_bulb(self):
+    def test_condenser_setpoint_follows_the_wet_bulb_and_drops_while_economizing(self):
         result, audit = self.sys2_reference()
         cw = next(loop for loop in result.model.getPlantLoops()
                   if loop.nameString() == 'Condenser Water Loop')
         managers = cw.supplyOutletNode().setpointManagers()
         self.assertEqual(1, len(managers), 'the constant 29 C setpoint is REPLACED, not stacked')
-        reset = managers[0].to_SetpointManagerFollowOutdoorAirTemperature()
-        self.assertTrue(reset.is_initialized())
-        reset = reset.get()
-        self.assertEqual('OutdoorAirWetBulb', reset.referenceTemperatureType(),
-                         'an evaporative tower tracks the wet bulb, not the dry bulb')
-        self.assertAlmostEqual(0.0, reset.offsetTemperatureDifference(), delta=1e-9,
-                               msg='the tower makes the coldest water its own approach allows (#378)')
+        reset = managers[0].to_SetpointManagerScheduled()
+        self.assertTrue(reset.is_initialized(), 'a scheduled value the economizer gate rewrites')
+        schedule = reset.get().schedule().to_ScheduleConstant()
+        self.assertTrue(schedule.is_initialized())
+        self.assertAlmostEqual(cw.sizingPlant().designLoopExitTemperature(), schedule.get().value(),
+                               delta=1e-9, msg='starts at the design exit temperature')
         chw = next(loop for loop in result.model.getPlantLoops()
                    if loop.nameString() == 'Chilled Water Loop')
-        self.assertAlmostEqual(chw.sizingPlant().designLoopExitTemperature(),
-                               reset.minimumSetpointTemperature(), delta=1e-9)
-        self.assertAlmostEqual(cw.sizingPlant().designLoopExitTemperature(),
-                               reset.maximumSetpointTemperature(), delta=1e-9)
+        lines = next(p for p in result.model.getEnergyManagementSystemPrograms()
+                     if p.nameString() == 'BTAP_NECB_WSE_Gate').lines()
+        lines = [line.strip() for line in lines]
+        sensors = {s.nameString(): s.outputVariableOrMeterName()
+                   for s in result.model.getEnergyManagementSystemSensors()}
+        self.assertEqual('Site Outdoor Air Wetbulb Temperature', sensors['BTAP_NECB_WSE_Outdoor_T'],
+                         'an evaporative tower tracks the wet bulb, not the dry bulb')
+        low = f'{chw.sizingPlant().designLoopExitTemperature():.12g}'
+        high = f'{cw.sizingPlant().designLoopExitTemperature():.12g}'
+        approach = next(t for t in cw.supplyComponents(
+            openstudio.model.CoolingTowerSingleSpeed.iddObjectType())
+        ).to_CoolingTowerSingleSpeed().get().designApproachTemperature().get()
+        self.assertEqual([
+            'IF BTAP_NECB_WSE_Condenser_Supply_T < BTAP_NECB_WSE_Chilled_Return_T',
+            'SET BTAP_NECB_WSE_Available = 1',
+            f'SET BTAP_NECB_WSE_Condenser_Setpoint = {low}',
+            'ELSE',
+            'SET BTAP_NECB_WSE_Available = 0',
+            f'SET BTAP_NECB_WSE_Condenser_Setpoint = @Min (@Max (BTAP_NECB_WSE_Outdoor_T + '
+            f'{approach:.12g}) {low}) {high}',
+            'ENDIF',
+        ], lines, 'the chilled-water setpoint while economizing (#378), else wet bulb + tower approach')
 
         entry = next((e for e in self.d56(audit)
                       if 'condenser loop setpoint reset' in e['action']), None)

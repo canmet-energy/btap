@@ -3198,23 +3198,42 @@ cooled fluid to economize with and are warned rather than silently skipped.
      series that perturbed loop flow after the air-side coils were solved, and
      the make-up air coil reported less heat than its water carried, about
      9 MWh a year on determination-07 that the chillers then removed.
-  5. The condenser reset offset is 0 K, not the tower's 5 K design approach. At
-     a 7 °C wet bulb the old reset asked for 12 °C water, so no exchanger could
-     reach the 7 °C setpoint anywhere in the band 5.2.2.9.(1) names. The tower
-     now makes the coldest water its own approach allows, floored at 7 °C.
+  5. The same once-per-timestep program sets the condenser setpoint. While
+     economizing it is the chilled-water setpoint, 7 °C, so the tower makes the
+     coldest water that buys free cooling. Otherwise it is the outdoor wet bulb
+     plus the tower's design approach, clamped to 7-29 °C, as before. With the
+     wet-bulb reset alone, at a 7 °C wet bulb the tower was asked for 12 °C
+     water, and no exchanger could reach 7 °C anywhere in the band
+     5.2.2.9.(1) names. A 0 K offset all year fixed that but ran the
+     single-speed tower at full fan every summer against a target it could not
+     reach, which raised the reference's heat rejection by 7 MWh on
+     determination-07. The setpoint manager follows a constant schedule that
+     the program writes, because a node setpoint written by EMS is overwritten
+     by the node's setpoint manager on the next HVAC iteration.
   6. The pump pass meters the Table floor on chilled-water and condenser loops
      as well ([D-11](#d-11)).
-- **Evidence [RAN].** Determination-07, full year, timestep, through
+- **Evidence [RAN].** Determination-07, full year, through
   `performance_compliance`: reference occupied unmet hours 79.0 heating /
   15.75 cooling, identical to the frozen scenario; clean run; proposed
-  unchanged. Every in-band timestep (outdoor wet bulb ≤ 7 °C, load > 100 W)
-  below a 5 °C wet bulb is carried in full; where the condenser water reaching
-  the exchanger is at or below 7 °C, 1115 of 1117 timesteps are. The 262 that
-  fall short of 95 % are all at a 5-7 °C wet bulb, where the tower's approach
-  leaves its water above 7 °C and the chiller trims the remainder. Unmet plant
-  demand fell from 8.3 MWh to 21 kWh; free cooling rose from 3.9 to 8.1 MWh and
-  chiller output fell from 82.8 to 77.6 MWh. The April test on the post-sizing
-  plant measures 99.7 % of the in-band load against 19 % before.
+  unchanged. At timestep resolution, every in-band timestep (outdoor wet bulb
+  ≤ 7 °C, load > 100 W) below a 5 °C wet bulb is carried in full (829 of 829),
+  and so is every one whose condenser water reaching the exchanger is at or
+  below 7 °C (1118 of 1118). The 262 of 1568 that fall short of 95 % are all
+  at a 5.4-7 °C wet bulb, where the tower's approach leaves its water above
+  7 °C and the chiller trims the remainder. Unmet plant demand fell from
+  8.3 MWh to 21 kWh, and free cooling rose from 3.9 to 7.7 MWh. The April test
+  on the post-sizing plant measures 99.7 % of the in-band load against 19 %
+  before.
+- **What it does to the reference.** Reference EUI 358.8 → 368.8 kWh/m² and
+  the proposed's percent of target 60.8 → 59.2. Cooling and heat rejection
+  fell by 0.8 MWh and pumps rose by 5.4 MWh, almost all of it the condenser
+  pump. About 3.3 MWh of that is the 5.2.6.3 cap ([D-38](#d-38)) now landing
+  where it should. Before, the stood-down chiller still carried its full
+  autosized condenser flow through the sizing iterations, so the cap was
+  scaled against a loop 57 % larger than the one simulated and left the pump
+  at 902 W instead of the 1401 W the cap allows. Its tiny design flows are now
+  set before sizing. The rest is the condenser pump running while the plant
+  economizes in winter, which is the cost of the free cooling.
 - **What "capable of 100 %" means here.** An indirect economizer cannot
   deliver 7 °C water from a tower at a 7 °C wet bulb; its approach is never
   zero. The exchanger is sized for the full design load and runs whenever its
