@@ -3397,8 +3397,8 @@ def _build_water_economizer(chw, reference_system, spec, article, audit):
     # design flow, starves the load-dispatched chillers, and leaves demand
     # unmet whenever the exchanger can carry only part of the load.
     pump = _supply_inlet_pump(chw)
-    placed = hx.addToNode(pump.to_StraightComponent().get().outletModelObject().get().to_Node().get()
-                          if pump is not None else chw.supplyInletNode())
+    outlet = _node(pump.outletModelObject()) if pump is not None else None
+    placed = hx.addToNode(outlet if outlet is not None else chw.supplyInletNode())
     if not (placed and cw.addDemandBranchForComponent(hx)):
         hx.remove()
         audit.warn('build', 'the SDK REFUSED the water-side economizer topology on this plant — no economizer built',
@@ -3437,12 +3437,20 @@ def _build_water_economizer(chw, reference_system, spec, article, audit):
                article=article, ruling='D-56')
 
 
+def _node(model_object):
+    """The Node an optional ModelObject holds, or None."""
+    found = opt(model_object)
+    return opt(found.to_Node()) if found is not None else None
+
+
 def _supply_inlet_pump(chw):
     """The pump on the chilled-water loop's supply inlet branch, if any."""
     inlet = chw.supplyInletNode().handle()
     for kind in (openstudio.model.PumpVariableSpeed, openstudio.model.PumpConstantSpeed):
         for component in chw.supplyComponents(kind.iddObjectType()):
-            pump = component.to_StraightComponent().get()
+            pump = opt(component.to_StraightComponent())
+            if pump is None:
+                continue
             source = pump.inletModelObject()
             if source.is_initialized() and source.get().handle() == inlet:
                 return pump
@@ -3458,8 +3466,10 @@ def _dispatch_chillers_on_setpoint(chw, setpoint_c):
     names = []
     schedule = _schedules.constant_ruleset(chw.model(), 'WSE Chiller Setpoint', setpoint_c)
     for component in sorted_by_name(chw.supplyComponents(openstudio.model.ChillerElectricEIR.iddObjectType())):
-        chiller = component.to_ChillerElectricEIR().get()
-        node = chiller.supplyOutletModelObject().get().to_Node().get()
+        chiller = opt(component.to_ChillerElectricEIR())
+        node = _node(chiller.supplyOutletModelObject()) if chiller is not None else None
+        if node is None:
+            continue
         for manager in list(node.setpointManagers()):
             manager.remove()
         openstudio.model.SetpointManagerScheduled(chw.model(), schedule).addToNode(node)
