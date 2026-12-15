@@ -446,6 +446,9 @@ DETERMINATION_SCENARIOS = [
     # 114.0 with the refined variable-flow curve and 1% cutoff. The reference
     # still has zero heating unmet hours; the revised pump energy shifts the
     # comparison without changing the proposed-building verdict.
+    #
+    # 114.0 -> 107.9 after D-123 applies the default thermal-bridge set to the
+    # reference envelope; reference cooling unmet hours move 10.5 -> 10.25.
     {"id": "determination-03-18-vav-hw-subset-reheat-annual",
      "lane": "parity", "kind": "cli", "replaces": [],
      "argv": ["<CORPUS>/18-vav-hw-subset-reheat.osm",
@@ -467,7 +470,7 @@ DETERMINATION_SCENARIOS = [
          {"op": "json_equals", "file": "report.json",
           "path": "reference.unmet_occupied_hours.heating", "value": 0.0},
          {"op": "json_equals", "file": "report.json",
-           "path": "reference.unmet_occupied_hours.cooling", "value": 10.5},
+           "path": "reference.unmet_occupied_hours.cooling", "value": 10.25},
          {"op": "json_equals", "file": "report.json",
            "path": "proposed.unmet_occupied_hours.cooling", "value": 1.25},
          # Per block, because an aggregate can hide four drifting blocks.
@@ -479,7 +482,7 @@ DETERMINATION_SCENARIOS = [
           "value": 0.0},
          # And the verdict is about the PROPOSED building.
          {"op": "json_equals", "file": "report.json",
-          "path": "percent_of_target", "value": 114.0},
+          "path": "percent_of_target", "value": 107.9},
          {"op": "json_equals", "file": "report.json", "path": "compliant",
           "value": False},
      ]},
