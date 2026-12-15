@@ -30,17 +30,14 @@ EXTERNAL attestation (PR body + D-82) — never written here.
 """
 
 import argparse
-import hashlib
 import json
 import os
 import shutil
 import subprocess
 import sys
 import tempfile
-from collections import deque
-from concurrent.futures import FIRST_COMPLETED, ThreadPoolExecutor, wait
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
-from threading import BoundedSemaphore
 
 #: Keys this script ADDS to an authored scenario definition. The gate in
 #: `tests/necb/test_frozen_scenarios.py` carries the same set, and a
@@ -70,10 +67,6 @@ TRANSITION_FIELDS = (
     "retired_seal", "last_cross_language_commit", "last_cross_language_run_id",
     "last_cross_language_run_url", "seal_transition_reason",
 )
-MAX_LOCAL_PREPARATION_PROCESSES = 8
-MAX_REMOTE_IN_FLIGHT = 8
-MAX_REMOTE_TRANSFERS = 4
-MAX_PREPARED_REMOTE_JOBS = 8
 
 
 #: The band a frozen scenario's energy intensity must fall in, kWh/m2.
@@ -287,243 +280,39 @@ def _scenario_backend(sc, backend):
     return backend
 
 
-def run_python_side(sc, ctx_root, tag, remote_engine_version=None, *,
-                    deferred_state_dir=None, replay=False):
+def run_python_side(sc, ctx_root, tag, remote_engine_version=None):
     run_dir = ctx_root / "runs" / f"{sc['id']}-{tag}"
-    if replay and run_dir.exists():
-        if not run_dir.resolve().is_relative_to(
-                (ctx_root / "runs").resolve()):
-            raise RuntimeError(
-                f"scenario replay directory escapes its workspace: {run_dir}"
-            )
-        shutil.rmtree(run_dir)
     run_dir.mkdir(parents=True)
     ctx = runner.make_ctx(run_dir, CTX_CORPUS, CTX_LONE)
     backend = _scenario_backend(sc, "remote" if remote_engine_version else "local")
-    scenario = _scenario_with_remote_pin(sc, remote_engine_version)
-    scenario_env = dict(scenario.get("env", {}))
-    has_remote_config_override = any(
-        name in scenario_env for name in ("HBIX_SIM_ENDPOINT", "HBIX_API_KEY"))
-    if (backend == "remote" and deferred_state_dir is not None
-            and not has_remote_config_override):
-        deferred_state_dir = Path(deferred_state_dir)
-        deferred_state_dir.mkdir(parents=True, exist_ok=True)
-        scenario_env.update({
-            "BTAP_REMOTE_DEFER_STATE_DIR": str(deferred_state_dir),
-            "BTAP_REMOTE_DEFER_ATTEMPT_ROOT": str(run_dir),
-        })
-        scenario = {**scenario, "env": scenario_env}
     return runner.execute(
-        scenario, run_dir, ctx,
+        _scenario_with_remote_pin(sc, remote_engine_version), run_dir, ctx,
         backend=backend)
-
-
-def _remote_deferred_marker(run):
-    evidence = run.stderr or ""
-    if run.observations:
-        evidence += json.dumps(run.observations, sort_keys=True, default=str)
-    return "BTAP_REMOTE_SIMULATION_DEFERRED:" in evidence
-
-
-def _ready_remote_states(state_dir):
-    ready = []
-    for path in sorted(Path(state_dir).glob("*/state.json")):
-        state = json.loads(path.read_text(encoding="utf-8"))
-        if state.get("status") == "ready":
-            ready.append(path)
-    return ready
-
-
-def _process_remote_job(state_path, transfer_slots):
-    from btap.simulation import Remote
-    from btap.simulation.backends import _write_json_atomically
-
-    state_path = Path(state_path)
-    job_dir = state_path.parent
-    state = json.loads(state_path.read_text(encoding="utf-8"))
-    if state.get("schema") != 1 or state.get("status") != "ready":
-        raise RuntimeError(
-            f"remote queue received an invalid prepared job at {state_path}"
-        )
-    state["status"] = "uploading"
-    _write_json_atomically(state_path, state)
-    request = state["request"]
-    try:
-        remote = Remote(
-            workflow_type=request["workflow_type"],
-            engine_version=request["engine_version"],
-            weather_format=request["weather_format"],
-            weather_station_id=request["weather_station_id"],
-            upload_weather=request["upload_weather"],
-            queue=state["queue"],
-            timeout_seconds=state["timeout_seconds"],
-            poll_seconds=state["poll_seconds"],
-            provenance_path=str(job_dir / "provenance.jsonl"),
-        )
-        payload_path = job_dir / "payload.bin"
-        payload = payload_path.read_bytes()
-        if hashlib.sha256(payload).hexdigest() != state.get("payload_sha256"):
-            raise RuntimeError(
-                f"prepared remote payload is corrupt for stage {state['stage']}"
-            )
-        weather_path = state.get("weather_path")
-        if weather_path:
-            epw = Path(weather_path)
-            if not epw.is_file():
-                raise RuntimeError(
-                    f"prepared remote weather file is missing for stage "
-                    f"{state['stage']}"
-                )
-            if hashlib.sha256(epw.read_bytes()).hexdigest() != request.get(
-                    "weather_sha256"):
-                raise RuntimeError(
-                    f"prepared remote weather file changed for stage "
-                    f"{state['stage']}"
-                )
-        with transfer_slots:
-            if weather_path:
-                remote._weather_key = remote._upload_weather(epw)
-            model_id = remote._upload(payload, state["filename"])
-            job_id = remote._submit(model_id)
-        state.update(status="submitted", job_id=job_id)
-        _write_json_atomically(state_path, state)
-        remote._poll(job_id)
-        with transfer_slots:
-            remote._download(job_id, job_dir / "result")
-        provenance = [
-            json.loads(line)
-            for line in (job_dir / "provenance.jsonl").read_text(
-                encoding="utf-8").splitlines()
-            if line.strip()
-        ]
-        if len(provenance) != 1 or provenance[0].get("job_id") != job_id:
-            raise RuntimeError(
-                f"remote job {job_id} did not produce exactly one provenance record"
-            )
-        state.update(
-            status="complete",
-            engine_provenance_record=provenance[0],
-        )
-        _write_json_atomically(state_path, state)
-        return state_path
-    except Exception as error:
-        state.update(status="failed", error=str(error))
-        _write_json_atomically(state_path, state)
-        raise
 
 
 def run_determinism_passes(scenarios, ctx_root, backend,
                            remote_engine_version=None):
-    """Prepare remotely simulated stages locally, then replay after HBIX.
+    """Run both remote determinism passes in one bounded work queue.
 
-    Each scenario stops at its first unfinished simulation. Its dependency
-    order is therefore preserved while independent scenarios continue
-    preparing; local SDK processes, remote jobs, and transfers have separate
-    bounds.
+    Remote scenarios still translate locally and each worker loads the SDK;
+    cap local worker processes at the repository's established eight-worker
+    ceiling while overlapping their independent HBIX jobs. Interleave the
+    passes so the second pass can start while slower first-pass scenarios
+    finish; each scenario's own pipeline remains sequential.
     """
     if backend != "remote" or not scenarios:
         return [], []
     tasks = [(scenario, tag)
              for scenario in scenarios for tag in ("a", "b")]
-    pending = deque(tasks)
-    ready_jobs = deque()
-    runs = {}
-    local_futures = {}
-    remote_futures = {}
-    transfer_slots = BoundedSemaphore(MAX_REMOTE_TRANSFERS)
-    failure = None
 
-    with (ThreadPoolExecutor(
-              max_workers=min(MAX_LOCAL_PREPARATION_PROCESSES, len(tasks)))
-          as local_pool,
-          ThreadPoolExecutor(max_workers=MAX_REMOTE_IN_FLIGHT) as remote_pool):
-        while (local_futures or remote_futures
-               or (failure is None and (pending or ready_jobs))):
-            while (failure is None and pending
-                   and len(local_futures) < MAX_LOCAL_PREPARATION_PROCESSES
-                   and len(local_futures) + len(ready_jobs)
-                   < MAX_PREPARED_REMOTE_JOBS):
-                task = pending.popleft()
-                scenario, tag = task
-                task_id = hashlib.sha256(
-                    f"{scenario['id']}\0{tag}".encode("utf-8")
-                ).hexdigest()
-                state_dir = (
-                    Path(ctx_root) / "remote-jobs" / task_id)
-                future = local_pool.submit(
-                    run_python_side, scenario, ctx_root, tag,
-                    remote_engine_version,
-                    deferred_state_dir=state_dir, replay=True)
-                local_futures[future] = (task, state_dir)
+    def run(task):
+        scenario, tag = task
+        return run_python_side(
+            scenario, ctx_root, tag, remote_engine_version)
 
-            while (failure is None and ready_jobs
-                   and len(remote_futures) < MAX_REMOTE_IN_FLIGHT):
-                task, state_path = ready_jobs.popleft()
-                future = remote_pool.submit(
-                    _process_remote_job, state_path, transfer_slots)
-                remote_futures[future] = (task, state_path)
-
-            futures = tuple(local_futures) + tuple(remote_futures)
-            if not futures:
-                if failure is None and (pending or ready_jobs):
-                    failure = RuntimeError(
-                        "remote scenario scheduler stalled with queued work"
-                    )
-                break
-            done, _ = wait(futures, return_when=FIRST_COMPLETED)
-            for future in done:
-                if future in local_futures:
-                    task, state_dir = local_futures.pop(future)
-                    try:
-                        run = future.result()
-                        ready = _ready_remote_states(state_dir)
-                        deferred = _remote_deferred_marker(run)
-                        if ready:
-                            if len(ready) != 1 or not deferred:
-                                raise RuntimeError(
-                                    f"{task[0]['id']}/{task[1]} prepared "
-                                    "a remote job without one matching deferral"
-                                )
-                            ready_jobs.append((task, ready[0]))
-                        elif deferred:
-                            raise RuntimeError(
-                                f"{task[0]['id']}/{task[1]} deferred without "
-                                "a prepared remote job"
-                            )
-                        else:
-                            expected_exit = task[0].get("expect_exit")
-                            if (expected_exit is not None
-                                    and run.exit_code != expected_exit):
-                                raise RuntimeError(
-                                    f"{task[0]['id']}/{task[1]} exited "
-                                    f"{run.exit_code}, expected {expected_exit}"
-                                    f"\n{(run.stderr or '')[-1500:]}"
-                                )
-                            runs[(task[0]["id"], task[1])] = run
-                    except Exception as error:
-                        if failure is None:
-                            failure = error
-                else:
-                    task, state_path = remote_futures.pop(future)
-                    try:
-                        future.result()
-                        if failure is None:
-                            pending.append(task)
-                    except Exception as error:
-                        if failure is None:
-                            failure = error
-
-    if failure is not None:
-        die(f"remote scenario scheduling failed: {failure}")
-    if len(runs) != len(tasks):
-        die(f"remote scenario scheduling completed {len(runs)} of "
-            f"{len(tasks)} runs")
-    ordered = [runs[(scenario["id"], tag)]
-               for scenario, tag in tasks]
-    remote_jobs = Path(ctx_root) / "remote-jobs"
-    if remote_jobs.exists():
-        shutil.rmtree(remote_jobs)
-    return ordered[::2], ordered[1::2]
+    with ThreadPoolExecutor(max_workers=min(8, len(tasks))) as pool:
+        runs = list(pool.map(run, tasks))
+    return runs[::2], runs[1::2]
 
 
 def require_remote_engine_pin(invocation, fail):
@@ -1254,10 +1043,11 @@ def main(environment=None):
         except ValueError as error:
             die(str(error))
 
-    # Remote scenarios pause at each unfinished simulation so local SDK
-    # preparation is not held while HBIX runs; each replay consumes only
-    # completed, fingerprint-matched results. The two independent passes
-    # remain separately attested and compared below.
+    # One queue batches both independent remote passes, avoiding the barrier
+    # where the second pass waited for the slowest scenario in the first.
+    # Each run still has its own directory and exact engine attestation; the
+    # two outputs are compared independently below. Local execution is
+    # unchanged.
     if backend == "remote":
         pass_a, pass_b = run_determinism_passes(
             scenarios, work, backend, remote_engine_version)

@@ -439,18 +439,12 @@ refuses publication. The scenario's `produced_by` records the backend and each
 remote run identity alongside the local OpenStudio/Python producer, because
 translation and Python execution still happen locally.
 
-The two remote determinism passes share one interleaved resumable work queue.
-Each local worker prepares a scenario only through its next HBIX simulation,
-persists the translated payload and request fingerprints, then exits. The
-freezer submits and polls that stage separately; after completion it replays
-the scenario from the beginning with the cached SQL/ERR attached, so dependent
-pipeline stages are never submitted speculatively. Local SDK processes,
-in-flight HBIX jobs, and transfers are independently bounded at 8, 8, and 4;
-at most 8 prepared payloads wait for a remote slot. Each distinct translated
-payload/weather/request gets its own cache entry; more than four request
-variants for one stage fails closed. The usual clean-tree, two-pass,
-non-vacuity and atomic-publication checks still apply. A remote failure does
-not silently retry on the local engine.
+The two remote determinism passes share one interleaved work queue, with at
+most eight local SDK workers at once. This lets pass B start before the slowest
+scenario in pass A finishes, without running a scenario's dependent pipeline
+steps out of order or loading the SDK in one local process per scenario. The
+usual clean-tree, two-pass, non-vacuity and atomic-publication checks still
+apply. A remote failure does not silently retry on the local engine.
 
 The exact-build comparison on #376 matched all 62 frozen scenarios and all
 16 samples in the historical energy comparison. When deliberately changing

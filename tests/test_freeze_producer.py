@@ -496,145 +496,6 @@ class TestRemoteFreezeProvenance(unittest.TestCase):
             }],
         }
 
-    def test_deferred_remote_job_transfers_polls_and_records_results(self):
-        import hashlib
-        import json
-        import tempfile
-        from threading import BoundedSemaphore
-        from unittest import mock
-
-        with tempfile.TemporaryDirectory() as tmp:
-            job_dir = Path(tmp) / "job"
-            job_dir.mkdir()
-            payload = b"prepared IDF"
-            (job_dir / "payload.bin").write_bytes(payload)
-            epw = Path(tmp) / "weather.epw"
-            epw.write_bytes(b"weather")
-            request = {
-                "workflow_type": "energyplus",
-                "engine_version": "25.2.0-build",
-                "weather_format": "CWEC2020",
-                "weather_station_id": None,
-                "upload_weather": True,
-                "weather_sha256": hashlib.sha256(epw.read_bytes()).hexdigest(),
-            }
-            state_path = job_dir / "state.json"
-            state_path.write_text(json.dumps({
-                "schema": 1,
-                "stage": "annual",
-                "status": "ready",
-                "request": request,
-                "weather_path": str(epw),
-                "payload_sha256": hashlib.sha256(payload).hexdigest(),
-                "filename": "in.idf",
-                "queue": "auto",
-                "timeout_seconds": 10,
-                "poll_seconds": 0,
-            }), encoding="utf-8")
-            calls = []
-
-            class FakeRemote:
-                def __init__(self, **opts):
-                    self.opts = opts
-                    self._weather_key = None
-
-                def _upload_weather(self, path):
-                    calls.append(("weather", Path(path).read_bytes()))
-                    return "weather-key"
-
-                def _upload(self, data, filename):
-                    calls.append(("model", data, filename))
-                    return "model-id"
-
-                def _submit(self, model_id):
-                    calls.append(("submit", model_id, self._weather_key))
-                    return "job-1"
-
-                def _poll(self, job_id):
-                    calls.append(("poll", job_id))
-
-                def _download(self, job_id, result_dir):
-                    calls.append(("download", job_id))
-                    run_dir = Path(result_dir) / "run"
-                    run_dir.mkdir(parents=True)
-                    (run_dir / "eplusout.sql").write_bytes(b"sql")
-                    (run_dir / "eplusout.err").write_bytes(b"err")
-                    provenance = {
-                        "endpoint_host": "sim.test",
-                        "job_id": job_id,
-                        "engine_provenance": [{"phase_id": "phase-1"}],
-                    }
-                    Path(self.opts["provenance_path"]).write_text(
-                        json.dumps(provenance) + "\n", encoding="utf-8")
-
-            with mock.patch("btap.simulation.Remote", FakeRemote):
-                result = self.freeze._process_remote_job(
-                    state_path, BoundedSemaphore(1))
-
-            final = json.loads(state_path.read_text(encoding="utf-8"))
-            self.assertEqual(state_path, result)
-            self.assertEqual("complete", final["status"])
-            self.assertEqual("job-1", final["job_id"])
-            self.assertEqual("job-1",
-                             final["engine_provenance_record"]["job_id"])
-            self.assertEqual(
-                ["weather", "model", "submit", "poll", "download"],
-                [call[0] for call in calls])
-
-    def test_deferred_remote_job_failure_is_persisted_and_raised(self):
-        import hashlib
-        import json
-        import tempfile
-        from threading import BoundedSemaphore
-        from unittest import mock
-
-        with tempfile.TemporaryDirectory() as tmp:
-            job_dir = Path(tmp) / "job"
-            job_dir.mkdir()
-            payload = b"prepared IDF"
-            (job_dir / "payload.bin").write_bytes(payload)
-            state_path = job_dir / "state.json"
-            state_path.write_text(json.dumps({
-                "schema": 1,
-                "stage": "annual",
-                "status": "ready",
-                "request": {
-                    "workflow_type": "energyplus",
-                    "engine_version": "25.2.0-build",
-                    "weather_format": "CWEC2020",
-                    "weather_station_id": "716240",
-                    "upload_weather": True,
-                    "weather_sha256": None,
-                },
-                "weather_path": None,
-                "payload_sha256": hashlib.sha256(payload).hexdigest(),
-                "filename": "in.idf",
-                "queue": "auto",
-                "timeout_seconds": 10,
-                "poll_seconds": 0,
-            }), encoding="utf-8")
-
-            class FailingRemote:
-                def __init__(self, **opts):
-                    pass
-
-                def _upload(self, data, filename):
-                    return "model-id"
-
-                def _submit(self, model_id):
-                    return "job-failed"
-
-                def _poll(self, job_id):
-                    raise RuntimeError("remote job failed")
-
-            with mock.patch("btap.simulation.Remote", FailingRemote):
-                with self.assertRaisesRegex(RuntimeError, "remote job failed"):
-                    self.freeze._process_remote_job(
-                        state_path, BoundedSemaphore(1))
-            final = json.loads(state_path.read_text(encoding="utf-8"))
-            self.assertEqual("failed", final["status"])
-            self.assertIn("remote job failed", final["error"])
-
     def test_freeze_auto_selection_reaches_both_worker_invocations(self):
         from tempfile import TemporaryDirectory
         from types import SimpleNamespace
@@ -821,203 +682,39 @@ class TestRemoteFreezeProvenance(unittest.TestCase):
         self.assertEqual("remote", self.freeze._scenario_backend(
             ordinary, "remote"))
 
-    def test_remote_config_override_bypasses_deferred_submission(self):
-        import tempfile
-        from unittest import mock
-
-        scenario = {
-            "id": "internal-dead-remote",
-            "kind": "cli",
-            "argv": ["model.osm", "--backend", "remote"],
-            "env": {
-                "HBIX_SIM_ENDPOINT": "http://127.0.0.1:1",
-                "HBIX_API_KEY": "scenario-dummy",
-            },
-        }
-        with tempfile.TemporaryDirectory() as root, \
-                mock.patch.object(self.freeze, "CTX_CORPUS", Path(root),
-                                  create=True), \
-                mock.patch.object(self.freeze, "CTX_LONE", None,
-                                  create=True), \
-                mock.patch.object(self.freeze.runner, "make_ctx",
-                                  return_value=object()), \
-                mock.patch.object(self.freeze.runner, "execute") as execute:
-            self.freeze.run_python_side(
-                scenario, Path(root), "a", "25.2.0-build",
-                deferred_state_dir=Path(root) / "jobs", replay=True)
-
-        passed_scenario = execute.call_args.args[0]
-        self.assertEqual(scenario["env"]["HBIX_SIM_ENDPOINT"],
-                         passed_scenario["env"]["HBIX_SIM_ENDPOINT"])
-        self.assertEqual(scenario["env"]["HBIX_API_KEY"],
-                         passed_scenario["env"]["HBIX_API_KEY"])
-        self.assertNotIn("BTAP_REMOTE_DEFER_STATE_DIR",
-                         passed_scenario["env"])
-        self.assertNotIn("BTAP_REMOTE_DEFER_ATTEMPT_ROOT",
-                         passed_scenario["env"])
-
     def test_remote_passes_share_one_interleaved_queue(self):
-        import json
-        import tempfile
-        import threading
         from threading import Event
         from types import SimpleNamespace
         from unittest import mock
 
         first_pass_started = Event()
         second_pass_started = Event()
-        calls = {}
-        calls_lock = threading.Lock()
 
-        def fake_run(scenario, ctx_root, tag, remote_engine_version, *,
-                     deferred_state_dir, replay):
-            task = (scenario["id"], tag)
-            with calls_lock:
-                calls[task] = calls.get(task, 0) + 1
-                attempt = calls[task]
-            state_dir = Path(deferred_state_dir)
-            if attempt == 1 and scenario["id"] == "first" and tag == "a":
+        def fake_run(scenario, ctx_root, tag, remote_engine_version):
+            if scenario["id"] == "first" and tag == "a":
                 first_pass_started.set()
                 self.assertTrue(
                     second_pass_started.wait(timeout=2),
                     "pass B must overlap pass A")
-            elif attempt == 1 and scenario["id"] == "first" and tag == "b":
+            elif scenario["id"] == "first" and tag == "b":
                 second_pass_started.set()
                 self.assertTrue(
                     first_pass_started.wait(timeout=2),
                     "pass A must overlap pass B")
-            completed = sum(
-                json.loads(path.read_text(encoding="utf-8"))["status"]
-                == "complete"
-                for path in state_dir.glob("*/state.json"))
-            if completed < 2:
-                stage_dir = state_dir / f"stage-{completed}"
-                stage_dir.mkdir(parents=True, exist_ok=True)
-                state_path = stage_dir / "state.json"
-                state_path.write_text(json.dumps({
-                    "stage": completed,
-                    "status": "ready",
-                }), encoding="utf-8")
-                return SimpleNamespace(
-                    id=scenario["id"], tag=tag, engine=remote_engine_version,
-                    stderr="BTAP_REMOTE_SIMULATION_DEFERRED: stage",
-                    observations=None)
             return SimpleNamespace(id=scenario["id"], tag=tag,
-                                   engine=remote_engine_version, stderr="",
-                                   observations=None)
-
-        def fake_remote_job(state_path, transfer_slots):
-            state_path = Path(state_path)
-            state = json.loads(state_path.read_text(encoding="utf-8"))
-            self.assertEqual("ready", state["status"])
-            if state["stage"] == 1:
-                first = state_path.parents[1] / "stage-0" / "state.json"
-                self.assertEqual(
-                    "complete",
-                    json.loads(first.read_text(encoding="utf-8"))["status"],
-                    "dependent work must wait for its prior remote result")
-            state["status"] = "complete"
-            state_path.write_text(json.dumps(state), encoding="utf-8")
-            return state_path
+                                   engine=remote_engine_version)
 
         scenarios = [{"id": "first"}, {"id": "second"}]
-        with (mock.patch.object(self.freeze, "run_python_side",
-                                side_effect=fake_run),
-              mock.patch.object(self.freeze, "_process_remote_job",
-                                side_effect=fake_remote_job)):
-            with tempfile.TemporaryDirectory() as root:
-                pass_a, pass_b = self.freeze.run_determinism_passes(
-                    scenarios, root, "remote", "25.2.0-cf7368216c")
+        with mock.patch.object(self.freeze, "run_python_side",
+                               side_effect=fake_run):
+            pass_a, pass_b = self.freeze.run_determinism_passes(
+                scenarios, None, "remote", "25.2.0-cf7368216c")
         self.assertEqual(["first", "second"], [run.id for run in pass_a])
         self.assertEqual(["first", "second"], [run.id for run in pass_b])
         self.assertEqual(["a", "a"], [run.tag for run in pass_a])
         self.assertEqual(["b", "b"], [run.tag for run in pass_b])
         self.assertEqual(["25.2.0-cf7368216c"] * 4,
                          [run.engine for run in pass_a + pass_b])
-        self.assertEqual({("first", "a"): 3, ("first", "b"): 3,
-                          ("second", "a"): 3, ("second", "b"): 3}, calls)
-
-    def test_prepared_remote_queue_bound_includes_local_preparation(self):
-        import json
-        import tempfile
-        import threading
-        import time
-        from concurrent.futures import ThreadPoolExecutor
-        from types import SimpleNamespace
-        from unittest import mock
-
-        lock = threading.Lock()
-        remote_started = threading.Event()
-        release_remote = threading.Event()
-        calls = {}
-        prepared = 0
-        submitted = 0
-        max_waiting = 0
-
-        def fake_run(scenario, _ctx_root, tag, _engine, *,
-                     deferred_state_dir, replay):
-            nonlocal prepared, max_waiting
-            task = (scenario["id"], tag)
-            with lock:
-                calls[task] = calls.get(task, 0) + 1
-                attempt = calls[task]
-            if attempt > 1:
-                return SimpleNamespace(stderr="", observations=None)
-            state_path = Path(deferred_state_dir) / "stage" / "state.json"
-            state_path.parent.mkdir(parents=True, exist_ok=True)
-            state_path.write_text(json.dumps({"status": "ready"}),
-                                  encoding="utf-8")
-            with lock:
-                prepared += 1
-                max_waiting = max(max_waiting, prepared - submitted)
-            return SimpleNamespace(
-                stderr="BTAP_REMOTE_SIMULATION_DEFERRED: stage",
-                observations=None)
-
-        def fake_remote_job(state_path, _transfer_slots):
-            nonlocal submitted, max_waiting
-            with lock:
-                submitted += 1
-                first = submitted == 1
-                max_waiting = max(max_waiting, prepared - submitted)
-                if first:
-                    remote_started.set()
-            if first:
-                release_remote.wait(timeout=5)
-            path = Path(state_path)
-            state = json.loads(path.read_text(encoding="utf-8"))
-            state["status"] = "complete"
-            path.write_text(json.dumps(state), encoding="utf-8")
-            return path
-
-        with (mock.patch.object(
-                  self.freeze, "MAX_LOCAL_PREPARATION_PROCESSES", 2),
-              mock.patch.object(self.freeze, "MAX_REMOTE_IN_FLIGHT", 1),
-              mock.patch.object(self.freeze, "MAX_PREPARED_REMOTE_JOBS", 2),
-              mock.patch.object(self.freeze, "run_python_side",
-                                side_effect=fake_run),
-              mock.patch.object(self.freeze, "_process_remote_job",
-                                side_effect=fake_remote_job),
-              tempfile.TemporaryDirectory() as root,
-              ThreadPoolExecutor(max_workers=1) as caller):
-            future = caller.submit(
-                self.freeze.run_determinism_passes,
-                [{"id": str(index)} for index in range(4)],
-                root, "remote", "25.2.0-build")
-            self.assertTrue(remote_started.wait(timeout=5))
-            deadline = time.monotonic() + 2
-            while time.monotonic() < deadline:
-                with lock:
-                    if prepared >= 3:
-                        break
-                time.sleep(0.01)
-            time.sleep(0.05)
-            release_remote.set()
-            pass_a, pass_b = future.result(timeout=10)
-
-        self.assertEqual(4, len(pass_a))
-        self.assertEqual(4, len(pass_b))
-        self.assertEqual(2, max_waiting)
 
 
 if __name__ == "__main__":
