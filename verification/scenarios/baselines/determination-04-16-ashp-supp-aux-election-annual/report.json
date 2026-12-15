@@ -52,46 +52,46 @@
  },
  "reference": {
   "clean_run": true,
-  "total_site_kwh": 184777.8,
-  "electricity_kwh": 72219.4,
-  "natural_gas_kwh": 112558.3,
+  "total_site_kwh": 196191.7,
+  "electricity_kwh": 74986.1,
+  "natural_gas_kwh": 121205.6,
   "district_heating_kwh": 0.0,
   "district_cooling_kwh": 0.0,
   "end_uses_kwh": {
-   "heating": 98819.4,
-   "cooling": 4913.9,
-   "fans": 32680.6,
-   "pumps": 1175.0,
+   "heating": 107475.0,
+   "cooling": 5297.2,
+   "fans": 34977.8,
+   "pumps": 1266.7,
    "interior_lighting": 9402.8,
    "interior_equipment": 22311.1,
-   "water_systems": 14130.6
+   "water_systems": 14113.9
   },
   "floor_area_m2": 800.0,
-  "eui_kwh_per_m2": 231.0,
+  "eui_kwh_per_m2": 245.2,
   "unmet_occupied_hours": {
    "heating": 0.0,
-   "cooling": 566.75
+   "cooling": 563.75
   },
   "zone_unmet_occupied_hours": {
    "THERMAL ZONE 1": {
     "heating": 0.0,
-    "cooling": 186.0
+    "cooling": 199.75
    },
    "THERMAL ZONE 2": {
     "heating": 0.0,
-    "cooling": 266.75
+    "cooling": 275.5
    },
    "THERMAL ZONE 3": {
     "heating": 0.0,
-    "cooling": 1.5
+    "cooling": 2.0
    },
    "THERMAL ZONE 4": {
     "heating": 0.0,
-    "cooling": 187.25
+    "cooling": 185.0
    },
    "THERMAL ZONE 5": {
     "heating": 0.0,
-    "cooling": 13.75
+    "cooling": 17.5
    }
   }
  },
@@ -112,7 +112,7 @@
   ]
  },
  "capacity_iterations": [],
- "percent_of_target": 69.3,
+ "percent_of_target": 65.2,
  "tier": 2,
  "annual": true,
  "ahj_applied": [
@@ -160,7 +160,7 @@
     "article": "8.4.4.13.(2)(g)(i)",
     "target": "Thermal Zone 1",
     "detail": "auxiliary heating energy type ELECTED from the proposed run's simulated period: the terminal/aux energy type with the largest energy use over that period is NaturalGas (23.91 GJ delivered), and the heat pump's 54.0% share exceeds the 33% proviso ((h) inapplicable: the source is classified air/water/ground)",
-    "entry_index": 21
+    "entry_index": 22
    },
    {
     "id": "AHJ-1",
@@ -169,7 +169,7 @@
     "article": "8.4.4.9.(5)",
     "target": "Thermal Zone 1",
     "detail": "UNRESOLVED: the heating equipment serving this group uses MORE THAN ONE ENERGY TYPE. 8.4.4.9.(5) requires the reference heating capacities to follow the proposed energy-type allocation, and this tool does NOT compute or enforce that allocation \u2014 it elects ONE energy type for the group. Whether the reference happens to match the proposed allocation is therefore NOT VERIFIED here, in either direction, and a passing annual result is not evidence that it does",
-    "entry_index": 22
+    "entry_index": 23
    },
    {
     "id": "AHJ-2",
@@ -178,7 +178,7 @@
     "article": "8.4.4.13.(2)(g)(i)",
     "target": "Thermal Zone 2",
     "detail": "auxiliary heating energy type ELECTED from the proposed run's simulated period: the terminal/aux energy type with the largest energy use over that period is NaturalGas (14.33 GJ delivered), and the heat pump's 52.6% share exceeds the 33% proviso ((h) inapplicable: the source is classified air/water/ground)",
-    "entry_index": 26
+    "entry_index": 27
    },
    {
     "id": "AHJ-1",
@@ -187,7 +187,7 @@
     "article": "8.4.4.9.(5)",
     "target": "Thermal Zone 2",
     "detail": "UNRESOLVED: the heating equipment serving this group uses MORE THAN ONE ENERGY TYPE. 8.4.4.9.(5) requires the reference heating capacities to follow the proposed energy-type allocation, and this tool does NOT compute or enforce that allocation \u2014 it elects ONE energy type for the group. Whether the reference happens to match the proposed allocation is therefore NOT VERIFIED here, in either direction, and a passing annual result is not evidence that it does",
-    "entry_index": 27
+    "entry_index": 28
    },
    {
     "id": "AHJ-2",
@@ -196,7 +196,7 @@
     "article": "8.4.4.13.(2)(g)(i)",
     "target": "Thermal Zone 3",
     "detail": "auxiliary heating energy type ELECTED from the proposed run's simulated period: the terminal/aux energy type with the largest energy use over that period is NaturalGas (33.69 GJ delivered), and the heat pump's 53.7% share exceeds the 33% proviso ((h) inapplicable: the source is classified air/water/ground)",
-    "entry_index": 31
+    "entry_index": 32
    },
    {
     "id": "AHJ-1",
@@ -205,7 +205,7 @@
     "article": "8.4.4.9.(5)",
     "target": "Thermal Zone 3",
     "detail": "UNRESOLVED: the heating equipment serving this group uses MORE THAN ONE ENERGY TYPE. 8.4.4.9.(5) requires the reference heating capacities to follow the proposed energy-type allocation, and this tool does NOT compute or enforce that allocation \u2014 it elects ONE energy type for the group. Whether the reference happens to match the proposed allocation is therefore NOT VERIFIED here, in either direction, and a passing annual result is not evidence that it does",
-    "entry_index": 32
+    "entry_index": 33
    },
    {
     "id": "AHJ-2",
@@ -214,7 +214,7 @@
     "article": "8.4.4.13.(2)(g)(i)",
     "target": "Thermal Zone 4",
     "detail": "auxiliary heating energy type ELECTED from the proposed run's simulated period: the terminal/aux energy type with the largest energy use over that period is NaturalGas (14.26 GJ delivered), and the heat pump's 52.5% share exceeds the 33% proviso ((h) inapplicable: the source is classified air/water/ground)",
-    "entry_index": 36
+    "entry_index": 37
    },
    {
     "id": "AHJ-1",
@@ -223,7 +223,7 @@
     "article": "8.4.4.9.(5)",
     "target": "Thermal Zone 4",
     "detail": "UNRESOLVED: the heating equipment serving this group uses MORE THAN ONE ENERGY TYPE. 8.4.4.9.(5) requires the reference heating capacities to follow the proposed energy-type allocation, and this tool does NOT compute or enforce that allocation \u2014 it elects ONE energy type for the group. Whether the reference happens to match the proposed allocation is therefore NOT VERIFIED here, in either direction, and a passing annual result is not evidence that it does",
-    "entry_index": 37
+    "entry_index": 38
    },
    {
     "id": "AHJ-2",
@@ -232,7 +232,7 @@
     "article": "8.4.4.13.(2)(g)(i)",
     "target": "Thermal Zone 5",
     "detail": "auxiliary heating energy type ELECTED from the proposed run's simulated period: the terminal/aux energy type with the largest energy use over that period is NaturalGas (16.65 GJ delivered), and the heat pump's 63.8% share exceeds the 33% proviso ((h) inapplicable: the source is classified air/water/ground)",
-    "entry_index": 41
+    "entry_index": 42
    },
    {
     "id": "AHJ-1",
@@ -241,7 +241,7 @@
     "article": "8.4.4.9.(5)",
     "target": "Thermal Zone 5",
     "detail": "UNRESOLVED: the heating equipment serving this group uses MORE THAN ONE ENERGY TYPE. 8.4.4.9.(5) requires the reference heating capacities to follow the proposed energy-type allocation, and this tool does NOT compute or enforce that allocation \u2014 it elects ONE energy type for the group. Whether the reference happens to match the proposed allocation is therefore NOT VERIFIED here, in either direction, and a passing annual result is not evidence that it does",
-    "entry_index": 42
+    "entry_index": 43
    },
    {
     "id": "AHJ-14",
@@ -250,7 +250,7 @@
     "article": "NECB 2020 Table 5.2.12.1.-N; 8.4.5.2.",
     "target": "Primary Boiler",
     "detail": "boiler efficiency applied",
-    "entry_index": 243
+    "entry_index": 256
    },
    {
     "id": "AHJ-14",
@@ -259,7 +259,7 @@
     "article": "NECB 2020 Table 5.2.12.1.-O; 8.4.5.3.",
     "target": "Coil Heating Gas 1",
     "detail": "gas heating coil efficiency applied",
-    "entry_index": 271
+    "entry_index": 284
    },
    {
     "id": "AHJ-14",
@@ -268,7 +268,7 @@
     "article": "NECB 2020 Table 5.2.12.1.-O; 8.4.5.3.",
     "target": "Coil Heating Gas 2",
     "detail": "gas heating coil efficiency applied",
-    "entry_index": 272
+    "entry_index": 285
    },
    {
     "id": "AHJ-14",
@@ -277,7 +277,7 @@
     "article": "NECB 2020 Table 5.2.12.1.-O; 8.4.5.3.",
     "target": "Coil Heating Gas 3",
     "detail": "gas heating coil efficiency applied",
-    "entry_index": 273
+    "entry_index": 286
    },
    {
     "id": "AHJ-14",
@@ -286,7 +286,7 @@
     "article": "NECB 2020 Table 5.2.12.1.-O; 8.4.5.3.",
     "target": "Coil Heating Gas 4",
     "detail": "gas heating coil efficiency applied",
-    "entry_index": 274
+    "entry_index": 287
    },
    {
     "id": "AHJ-14",
@@ -295,7 +295,7 @@
     "article": "NECB 2020 Table 5.2.12.1.-O; 8.4.5.3.",
     "target": "Coil Heating Gas 5",
     "detail": "gas heating coil efficiency applied",
-    "entry_index": 275
+    "entry_index": 288
    }
   ]
  },
@@ -331,7 +331,9 @@
   "Supply Air Systems (airflow rates, fan specs) \u2014 not implemented. Gaps: the identical-fan-power fallback for secondaries failing 5.2.3.1.(1)(b) is not modeled",
   "Supply Air Systems (airflow rates, fan specs) \u2014 not implemented. Gaps: the exemption for equipment whose fan energy is included in the Tables 5.2.12.1 minimum performance is not modeled",
   "8 conditioned-to-conditioned interzone assemblies left unchanged because an intended temperature difference greater than 10 C is NOT established from the model",
-  "thermal bridging not requested \u2014 applied U-values are clear-field; NECB 3.1.1.7 requires EFFECTIVE transmittance (pass thermal_bridging:)",
+  "TBD: Zero 'ASHRAE 189.1-2009 ExtWall Mass ClimateZone 5:U-0.2759: new Rsi' (TBD::uo)",
+  "TBD: Unable to uprate 'ASHRAE 189.1-2009 ExtWall Mass ClimateZone 5:U-0.2759' (TBD::uprate)",
+  "TBD: No floor construction to uprate - skipping (TBD::uprate)",
   "proposed infiltration total 0 L/s DEVIATES from the untested 8.4.3.3.(3) default 607 L/s by -100% \u2014 only a 3.2.4.2 airtightness test justifies a different value",
   "Thermal characteristics and insulation extent of floors in contact with the ground \u2014 partial. Applied: Sentence (3): ordinary floors use the zone-conditional extent (zone 8 full-area; zones 4-7B retain the slab field). A supported Kiva floor receives the physical 1.2 m interior-horizontal strip. Simple Ground uses D-32's disclosed uniform equivalent-UA approximation with strip area min(floor area, exposed perimeter x 1.2 m), Ustrip=min(Ufield,Utable), consistent film handling and a zero fraction for confirmed zero edge; the later reference lightweight rebuild retains that conductance and supplies dynamic mass. Valid simple constructions that cannot be converted to Kiva fall back to that method. Method-neutral missing geometry, adjacency or usable construction facts preflight-fail before sizing. Valid whole-foundation factor methods are preserved but explicitly produce no determination pending a validated NECB translation. Sentence (4): its prescribed transmittance and full-area action are implemented once applicability is established. Applicability is established from an internal-source ground-floor construction; a supported radiant object's surface view is derived from that construction and supplies equipment attribution rather than independent evidence. The inventory is taken before reference-HVAC teardown. Detected embedded floors receive the Table 3.2.3.1 target over their full area in every climate zone, while an indicated floor-radiant topology whose served surface is unresolved warns and is not guessed into Sentence (3). Sentence (5): for detected embedded floors, the required Kiva depth is the tallest adjoining Foundation-wall height in that floor's thermal zone plus the final floor thickness; an exterior-insulation exception is measured against that same wall-top-to-floor-bottom depth, otherwise the floor insulation is continued vertically to it. Mixed wall heights and an exposed-perimeter remainder of at least 0.001 m warn because one Kiva field over-insulates shorter or zero-wall-height remainder instances. Foundation objects shared by multiple floors warn about cross-contamination; same-zone sharing is additionally reported by EnergyPlus as a Severe input error, and BTAP classifies the run as not clean. EnergyPlus 25.2 rejects the internal-source/Foundation pairing used as applicability evidence, so that detected input also receives a surface-specific warning. An unrepresentable continuation warns.. Gaps: The simple-Ground equivalent-UA area is an approximation, not an exact geometric band: overlapping corners and partially exposed edge locations are unavailable. No validated NECB F-factor or other whole-foundation-factor applier exists, so those valid methods produce no determination. Sentence (5)'s vertical perimeter continuation is not yet applied or verified for ordinary Sentence (3) floors. EnergyPlus 25.2 rejects an internal-source construction on a Foundation surface, so the detected embedded-floor/Kiva input warns and its assigned continuation cannot be annual-verified without replacing the input representation. Mixed-height and engine-significant partial-perimeter inputs warn because their one Kiva depth can over-insulate shorter or zero-wall-height remainder instances. Shared-Foundation inputs warn because their fields can cross-contaminate instances, and same-zone sharing is an EnergyPlus Severe input error. Semi-heated applicability under Sentence (2) remains caller-supplied through the HDD input rather than inferred from model classification; an embedded component represented without inspectable internal-source construction evidence cannot be inferred.",
   "Occupancy and scheduled-shutoff lighting controls \u2014 partial. Applied: modeled as the lighting-schedule synthesis (hourly x (1 - rel_absence_occ x occ_sense - personal_control) when occupancy < rel_absence_occ) for space types with LPD > 8.6 W/m2, using the Table 4.3.2.10 factors carried in the space-type data. Gaps: control HARDWARE (sensors) is not modeled as objects; area-threshold occupancy-sensor space-type cloning is not modeled; renumbered from the former bogus 4.2.2.2. citation (4.2.2.2. is \"Lighting Controls in Storage Garages\" in this edition, not occupancy controls)",
@@ -347,10 +349,10 @@
   "model object named 'DXCOOL-REF-COOLEIRFT' does not state this edition's BiQuadratic catalogue row \u2014 it is NOT adopted; the ruleset's own curve is applied as 'DXCOOL-REF-COOLEIRFT (D-89)'",
   "model object named 'DXCOOL-REF-COOLPLFFPLR' does not state this edition's Cubic catalogue row \u2014 it is NOT adopted; the ruleset's own curve is applied as 'DXCOOL-REF-COOLPLFFPLR (D-89)'",
   "model object named 'DXHEAT-REF-PLFFPLR' does not state this edition's Cubic catalogue row \u2014 it is NOT adopted; the ruleset's own curve is applied as 'DXHEAT-REF-PLFFPLR (D-89)'",
-  "CoilHeatingDXMultiSpeed_ashp 69kBtu/hr 3.3COPH: staged cooling capacity unavailable \u2014 8.4.4.13.(2)(c) heating=cooling alignment skipped (run sizing first)",
-  "CoilHeatingDXMultiSpeed_ashp 1 34kBtu/hr 7.4HSPF: staged cooling capacity unavailable \u2014 8.4.4.13.(2)(c) heating=cooling alignment skipped (run sizing first)",
-  "CoilHeatingDXMultiSpeed_ashp 2 69kBtu/hr 3.3COPH: staged cooling capacity unavailable \u2014 8.4.4.13.(2)(c) heating=cooling alignment skipped (run sizing first)",
-  "CoilHeatingDXMultiSpeed_ashp 3 34kBtu/hr 7.4HSPF: staged cooling capacity unavailable \u2014 8.4.4.13.(2)(c) heating=cooling alignment skipped (run sizing first)",
+  "CoilHeatingDXMultiSpeed_ashp 74kBtu/hr 3.3COPH: staged cooling capacity unavailable \u2014 8.4.4.13.(2)(c) heating=cooling alignment skipped (run sizing first)",
+  "CoilHeatingDXMultiSpeed_ashp 1 37kBtu/hr 7.4HSPF: staged cooling capacity unavailable \u2014 8.4.4.13.(2)(c) heating=cooling alignment skipped (run sizing first)",
+  "CoilHeatingDXMultiSpeed_ashp 2 74kBtu/hr 3.3COPH: staged cooling capacity unavailable \u2014 8.4.4.13.(2)(c) heating=cooling alignment skipped (run sizing first)",
+  "CoilHeatingDXMultiSpeed_ashp 3 37kBtu/hr 7.4HSPF: staged cooling capacity unavailable \u2014 8.4.4.13.(2)(c) heating=cooling alignment skipped (run sizing first)",
   "CoilHeatingDXMultiSpeed_ashp 4 14kBtu/hr 7.4HSPF: staged cooling capacity unavailable \u2014 8.4.4.13.(2)(c) heating=cooling alignment skipped (run sizing first)",
   "INFORMATIONAL AND CONDITIONAL: 3 register question(s) requiring approval by the authority having jurisdiction were raised by this run's modelling choices, so the verdict below is NOT a Code-compliance determination. AHJ-2 (referral); AHJ-1 (alternative-solution); AHJ-2 (referral); AHJ-1 (alternative-solution); AHJ-2 (referral); AHJ-1 (alternative-solution); AHJ-2 (referral); AHJ-1 (alternative-solution)",
   "Determination of Compliance \u2014 partial. Applied: The pipeline computes the (2) annual-energy verdict (proposed vs reference building). On the reference-building path, the (3)/(4) verdicts read each building\u2019s zone unmet_occupied_hours rows per thermal block, counting only the blocks conditioned for each mode under the D-115 presence facts (D-116): (3) holds each heated block of each building to 100 h, and (4) holds each cooled block of the proposed to +10% of the reference building\u2019s cooled-block hours, taken as the largest cooled-block count. (4) is vacuous when the proposed building has no mechanical cooling or no cooled block. A run without a presence record or without a row for a conditioned block falls back to the Facility rows with a warning. The sentence-(5) capacity auto-iteration raises the Sizing:Zone factors of each failing conditioned block, secant-targeted from that zone\u2019s own (factor, unmet-hours) history across rounds, with a global SizingParameters fallback when it cannot, and hard-sized-equipment stall detection.. Gaps: On the reference-building path, a run without per-thermal-block rows or a presence record is compared on each building\u2019s Facility row, which counts blocks not conditioned for the mode, so a cooled thermal block over its own limit can pass; the run warns when it does. Under (4), the reference building\u2019s cooled-block hour count is the largest single cooled-block total, a lower bound on the hours at least one cooled block is unmet, because the SystemSummary reports per-block totals and not their union; this errs toward a smaller allowance.",
