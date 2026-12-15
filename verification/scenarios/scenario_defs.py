@@ -944,14 +944,15 @@ SYSTEM_25_SCENARIOS = [
     # report.json baseline sees the physics rather than only the audit line.
     #
     # The proposed is ONE central VAV air handler (HEATING_DOMINATED_PROPOSED)
-    # since 2026-11-24, and as a good design it COMPLIES: 0 / 1.25 h unmet,
-    # 60.9 % of the target. The earlier proposed stretched one single-zone
-    # PSZ over all five zones and failed on its own unmet hours, which also put
+    # since 2026-11-24, and as a good design it COMPLIES: 0 / 1.25 h unmet.
+    # The earlier proposed stretched a single-zone PSZ over all five zones and
+    # failed on its own unmet hours, which also put
     # AHJ-16 (8.4.x.14 N:1 system correspondence) in the conditions. None of
     # that touched the reference this scenario witnesses. With the #374
-    # treatment limited to hot-water loops, its unmet hours remain 79.0 /
-    # 15.75 h. The all-loop metered variant changed chilled-water delivery;
-    # that separate flow-floor/economizer tradeoff is tracked in #378.
+    # treatment limited to hot-water loops, its unmet hours were 79.0 /
+    # 15.75 h. D-123's default reference thermal-bridge set moves them to
+    # 81.75 / 15.5 h. The all-loop metered variant changed chilled-water
+    # delivery; that separate flow-floor/economizer tradeoff is tracked in #378.
     {"id": "determination-07-system2-terminal-first-annual",
      "lane": "parity", "kind": "api", "replaces": [],
      "api_call": {"code": "necb2020", "simulate": "annual", "hdd": 3890,
@@ -978,7 +979,7 @@ SYSTEM_25_SCENARIOS = [
           "value": True},
          {"op": "json_equals", "file": "report.json",
           "path": "reference.unmet_occupied_hours",
-          "value": {"heating": 79.0, "cooling": 15.75}},
+          "value": {"heating": 81.75, "cooling": 15.5}},
          {"op": "json_equals", "file": "report.json",
           "path": "compliance_determination", "value": "conditional"},
          {"op": "json_equals", "file": "report.json",
