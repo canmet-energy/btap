@@ -239,7 +239,7 @@ def query_buildings(client: MCPClient, mode: str, options: dict) -> list[dict]:
     else:
         raise ValueError(f"unknown query mode {mode}")
 
-    result = client.call(tool, args)
+    result = client.call(tool, args, attempts=3)
     return result.get("buildings", [])
 
 

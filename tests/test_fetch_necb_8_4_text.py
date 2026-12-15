@@ -292,7 +292,8 @@ class TestMCPIntegration(unittest.TestCase):
                 "division": "B",
                 "section_number": "8.4.3.2",
                 "include_sentences": False
-            }
+            },
+            attempts=3,
         )
         self.assertEqual(result["title"], "Test Article")
 

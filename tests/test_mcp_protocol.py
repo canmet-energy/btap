@@ -124,6 +124,14 @@ class TestMCPClient(unittest.TestCase):
             self.assertEqual(mock_urlopen.call_count, 1)
             self.assertIn("HTTP 404", str(cm.exception))
 
+    def test_tool_call_does_not_retry_by_default(self):
+        with patch("urllib.request.urlopen") as mock_urlopen:
+            mock_urlopen.side_effect = HTTPError("url", 503, "Unavailable", {}, None)
+            client = MCPClient("simulation", endpoint="https://test.example.com/mcp", api_key="key")
+            with self.assertRaises(MCPError):
+                client.call("submit_simulation", {})
+            mock_urlopen.assert_called_once()
+
     def test_http_5xx_retries_with_backoff(self):
         """5xx and 429 errors retry with exponential backoff (0.5s, 1.0s, ...)."""
         with patch("urllib.request.urlopen") as mock_urlopen, \

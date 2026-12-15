@@ -364,7 +364,7 @@ def fetch_calls(
     """Make the bounded live calls whose exact results are retained."""
     calls = call_specs(edition, spec, references=references)
     for call in calls.values():
-        call["result"] = client.call(call["tool"], call["arguments"])
+        call["result"] = client.call(call["tool"], call["arguments"], attempts=3)
     return calls
 
 

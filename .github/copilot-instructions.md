@@ -7,6 +7,19 @@ Each subpackage under `src/btap/` carries its own `CLAUDE.md` —
 `audit/`, `codes/`, `costing/`, `modeling/` and `simulation/`. Read the one
 nearest the code you are changing in addition to the root file.
 
+## HBIX access
+
+Follow the [HBIX installation and API workflow](https://github.com/canmet-energy/hbix/blob/main/docs/installation-copilot-api-workflow.md).
+Discover services through the gateway's `/llms.txt` and per-service `llms.txt`
+or `openapi.json`; do not guess endpoints. When native MCP is unavailable,
+use `btap._mcp.MCPClient` from this checkout. Refresh the vendored file
+verbatim from the gateway's `/mcp_client.py`; do not hand-edit it.
+
+Use the exported `HBIX_API_KEY`; never print or commit it. The Python client
+uses `HBIX_API_URL` (legacy alias `HBIX_MCP_BASE_URL`) or defaults to production.
+Opt in to retries only for read-only calls. Use `attempts=1` for mutating
+tools even on older clients; after a timeout, check state before resubmitting.
+
 ## One heavy job at a time
 
 This rule is mandatory, and it matters most when tool calls run without

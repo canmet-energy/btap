@@ -477,8 +477,7 @@ def submit_phase(state, remote, client, batch):
     for start in range(0, len(todo), batch):
         chunk = todo[start:start + batch]
         items = [_item(state, e, remote) for _, e in chunk]
-        # ONE attempt: a re-sent bulk submission is duplicate work on the
-        # service, unlike the read-only tools the client normally retries.
+        # Explicit even with older clients: resubmitting can duplicate work.
         reply = client.call("submit_bulk_simulation", {"items": items},
                             attempts=1)
         bulk_id = (reply or {}).get("bulk_id") if isinstance(reply, dict) else None

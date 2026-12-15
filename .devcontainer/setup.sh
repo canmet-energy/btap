@@ -385,8 +385,9 @@ cat <<'STEPS'
      scripts/fetch_necb_8_4_text.py
      scripts/building_stock.py
 
-   HBIX_MCP_BASE_URL is the only other knob — it repoints all six servers at
-   once, for the scripts and .mcp.json alike. There are no per-server overrides.
+   HBIX_API_URL overrides the Python clients' gateway. Set HBIX_MCP_BASE_URL
+   alone to override both Python clients and the native .mcp.json template.
+   BTAP's opt-in REST simulation backend uses HBIX_SIM_ENDPOINT separately.
 STEPS
 echo ""
 echo "═══════════════════════════════════════════════════════════════════"

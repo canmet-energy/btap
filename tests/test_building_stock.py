@@ -40,7 +40,7 @@ class RecordingClient:
         self.calls = []
         self.result = result or {"buildings": [RECORD]}
 
-    def call(self, tool, arguments):
+    def call(self, tool, arguments, *, attempts):
         self.calls.append((tool, arguments))
         return self.result
 

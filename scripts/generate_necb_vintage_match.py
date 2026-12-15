@@ -2982,7 +2982,7 @@ def fetch(only: str | None = None, refresh: bool = False) -> int:
                         args["section_number"] = number
                         args["include_sentences"] = False
                     try:
-                        result = client.call(kind, args)
+                        result = client.call(kind, args, attempts=3)
                     except MCPError as exc:
                         print(f"{edition_id} {kind} {number}: FAILED {exc}")
                         continue

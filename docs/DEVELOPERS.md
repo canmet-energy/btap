@@ -80,7 +80,11 @@ rebaseline. `test_ci_image_pin.py` fails if the dependency pin and
 `.mcp.json.example` is tracked and `.mcp.json` is gitignored. The template holds
 no secret; Claude Code expands `HBIX_API_KEY` from the environment. One key
 covers codes, geocoding, weather, building-stock, modelling, and simulation.
-`HBIX_MCP_BASE_URL` is the only URL override and repoints all six together.
+Python defaults to production and prefers `HBIX_API_URL` over the legacy
+`HBIX_MCP_BASE_URL`. The native `.mcp.json` template uses `HBIX_MCP_BASE_URL`;
+set it alone to repoint both together. BTAP's opt-in REST simulation backend
+uses `HBIX_SIM_ENDPOINT` separately. See the upstream
+[HBIX installation and API workflow](https://github.com/canmet-energy/hbix/blob/main/docs/installation-copilot-api-workflow.md).
 
 ```bash
 cp .env.example .env
@@ -90,7 +94,7 @@ set -a && source .env && set +a
 ```
 
 `set -a` is required in an existing shell because plain `source` does not
-export values to child processes. The two Python maintainers' clients use the
+export values to child processes. The Python maintainer tools use the
 same variables and never need `.mcp.json` (that file is Claude Code's own
 native-tool config, unrelated to the Python client below):
 
@@ -100,7 +104,11 @@ python3 scripts/fetch_necb_provisions.py
 python3 scripts/building_stock.py --help
 ```
 
-CI uses mocked protocol tests and never requires live HBIX.
+CI uses mocked protocol tests and never requires live HBIX. MCP tool calls
+default to one attempt; opt in to `attempts=3` only for read-only calls.
+Do not automatically repeat submit, cancel, retry or upload registration after
+a timeout: the service may already have accepted the request. The remote
+backend still retries safe result reads and uploads to an already-issued URL.
 
 `src/btap/_mcp.py` is a byte-identical vendored copy of hbix's own
 `mcp_client.py` (`canmet-energy/hbix`, served at `GET <base>/mcp_client.py`;
@@ -109,7 +117,7 @@ re-sync with its own CLI:
 
 ```bash
 python3 src/btap/_mcp.py --check-update   # sha256 vs the served copy
-curl https://3ucoopudrb.execute-api.ca-central-1.amazonaws.com/prod/mcp_client.py \
+curl -fsS https://3ucoopudrb.execute-api.ca-central-1.amazonaws.com/prod/mcp_client.py \
     -o src/btap/_mcp.py                   # re-vendor if stale
 ```
 

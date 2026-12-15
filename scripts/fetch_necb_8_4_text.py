@@ -92,7 +92,8 @@ def get_section(client: MCPClient, number: str, edition: str) -> dict:
             "division": "B",
             "section_number": number,
             "include_sentences": False
-        }
+        },
+        attempts=3,
     )
 
 

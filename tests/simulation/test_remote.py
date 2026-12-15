@@ -15,11 +15,10 @@ class FakeTransport:
     """Records every call and replays canned responses. Deliberately not a
     mock library — the seam is four methods wide."""
 
-    def __init__(self, status="completed", fail_times=0, files=None,
+    def __init__(self, status="completed", files=None,
                  engine_provenance=None):
         self.calls = []
         self.status = status
-        self.fail_times = fail_times
         self.files = files
         self.engine_provenance = engine_provenance
 
@@ -44,9 +43,6 @@ class FakeTransport:
                 raise RuntimeError(
                     "422 missing query parameter 'filename' "
                     "(the service wants it in the query, not the body)")
-            self.fail_times -= 1
-            if self.fail_times >= 0:
-                raise RuntimeError("503 Service Unavailable")
             return {"model_id": "m-1", "upload_url": "https://s3.test/put", "s3_key": "k"}
         if path.endswith("/weather/upload-url"):
             # ENFORCES the documented contract (hbix, 2026-10-08), so this fake
@@ -250,13 +246,27 @@ class TestRemote(unittest.TestCase):
         self.assertFalse(any(c[0] == "put" for c in t.calls),
                          "must refuse BEFORE uploading anything")
 
-    def test_transient_503_on_submit_is_retried(self):
-        run_dir = self.prepared_dir()
-        t = FakeTransport(fail_times=2)
-        with mock.patch("time.sleep"):
-            self.remote(t).execute(run_dir)
-        registers = [c for c in t.calls if c[0] == "post" and "/models/upload-url" in c[1]]
-        self.assertGreaterEqual(len(registers), 3)
+    def test_state_changing_posts_are_not_retried(self):
+        from btap.simulation import runner
+        from tests.support import DDY, EPW
+
+        for route in ("/models/upload-url", "/weather/upload-url", "/simulations"):
+            with self.subTest(route=route), tempfile.TemporaryDirectory() as run_dir:
+                model = load_fixture()
+                runner.attach_weather(model, epw=str(EPW), ddy=str(DDY))
+                transport = FakeTransport()
+
+                def post(url, body, route=route, original_post=transport.post_json):
+                    if url.partition("?")[0].endswith(route):
+                        raise TimeoutError("response lost")
+                    return original_post(url, body)
+
+                with mock.patch.object(transport, "post_json", side_effect=post) as send, \
+                     mock.patch("time.sleep"), self.assertRaisesRegex(RuntimeError, "response lost"):
+                    runner.run_energyplus(model, run_dir, sizing_only=True,
+                                          backend=self.remote(transport))
+                self.assertEqual(sum(call.args[0].partition("?")[0].endswith(route)
+                                     for call in send.call_args_list), 1)
 
     def test_failed_status_raises_with_the_phase_errors(self):
         run_dir = self.prepared_dir()

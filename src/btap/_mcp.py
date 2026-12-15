@@ -1,4 +1,4 @@
-"""mcp_client.py — stdlib-only Python client for the hbix MCP (JSON-RPC) endpoints.
+"""hbix_mcp_client.py — stdlib-only Python client for the hbix MCP (JSON-RPC) endpoints.
 
 Each hbix service exposes its MCP server over streamable HTTP at
 ``/<service>/mcp``. The servers run stateless (``stateless_http=True``), so a
@@ -25,7 +25,7 @@ or read ``GET <base>/<service>/llms.txt`` for a human-readable list.
 
 Usage
 -----
-    from mcp_client import MCPClient
+    from hbix_mcp_client import MCPClient
 
     codes = MCPClient("codes")  # reads HBIX_API_KEY / HBIX_API_URL from env
     section = codes.call("get_section", {"number": "3.2.2.2", "edition": "2025"})
@@ -33,10 +33,10 @@ Usage
 Updates
 -------
 This file is served by the deployed gateway at ``GET <base>/mcp_client.py``.
-It never checks for updates on its own — run ``python mcp_client.py
+It never checks for updates on its own — run ``python hbix_mcp_client.py
 --check-update`` (or call :func:`check_for_update`) to compare this copy
 against the served one, and re-curl to refresh. Suitable as an opt-in CI
-staleness guard: exit code 1 means a newer file is being served.
+staleness guard: exit code 1 means the served file differs.
 """
 
 from __future__ import annotations
@@ -44,14 +44,15 @@ from __future__ import annotations
 import hashlib
 import json
 import os
+import shlex
 import time
 import urllib.error
 import urllib.request
 from pathlib import Path
 from typing import Any, Optional
 
-__version__ = "1.0.0"  # bump on behavior changes; --check-update compares content, not this
-__released__ = "2026-09-04"
+__version__ = "1.1.0"  # bump on behavior changes; --check-update compares content, not this
+__released__ = "2026-12-15"
 
 # Services run as Lambdas behind API Gateway, whose integration timeout is 29s.
 # A request that exceeds it comes back as a gateway 5xx — so the client timeout
@@ -108,6 +109,7 @@ class MCPClient:
             ``https://.../prod`` (overrides env).
         timeout: Read timeout in seconds. Keep it above 29 — see
             DEFAULT_TIMEOUT.
+        max_retries: Default retries for tool discovery, not tool calls.
 
     Resolution order (first wins):
         base URL:  ``endpoint`` arg > ``base_url`` arg > ``HBIX_API_URL`` env
@@ -152,15 +154,14 @@ class MCPClient:
         """Invoke one tool via JSON-RPC ``tools/call`` and return its result.
 
         The result is ``content[0].text`` parsed as JSON when possible,
-        otherwise the raw text. All current hbix tools are read-only queries,
-        so transient failures (429/5xx) are retried by default — unlike REST
-        POSTs, a re-sent tools/call cannot create duplicate work.
+        otherwise the raw text. Tool calls are not retried by default because
+        they may change state. Opt in only when the call is safe to repeat.
 
         Args:
             tool: Tool name (see :meth:`list_tools`).
             arguments: Tool arguments dict.
-            attempts: Total attempts including the first (default:
-                ``max_retries + 1``).
+            attempts: Total attempts including the first (default: 1).
+                Use a higher value only for calls that are safe to repeat.
 
         Raises:
             MCPError: on auth, network, protocol, or tool-result errors.
@@ -172,7 +173,7 @@ class MCPClient:
                 "method": "tools/call",
                 "params": {"name": tool, "arguments": arguments or {}},
             },
-            attempts=attempts,
+            attempts=1 if attempts is None else attempts,
             context=tool,
         )
         result = payload["result"]
@@ -367,7 +368,7 @@ def _selftest() -> None:
     except MCPError as e:
         assert "HBIX_API_KEY" in str(e)
 
-    print(f"selftest OK: mcp_client {__version__}, endpoint/header/unwrap verified.")
+    print(f"selftest OK: hbix_mcp_client {__version__}, endpoint/header/unwrap verified.")
 
 
 if __name__ == "__main__":
@@ -382,7 +383,7 @@ if __name__ == "__main__":
         else:
             print(
                 "update available — refresh with:\n"
-                f"  curl {info['url']} -o mcp_client.py"
+                f"  curl {shlex.quote(info['url'])} -o {shlex.quote(__file__)}"
             )
             sys.exit(1)
     else:
@@ -392,5 +393,6 @@ if __name__ == "__main__":
             print(f"{client.server}: {len(tools)} tools")
             for t in tools:
                 print(f"  {t['name']}: {(t.get('description') or '').splitlines()[0][:80]}")
-        except Exception as e:  # pragma: no cover - best-effort smoke print
-            print(f"discovery failed: {e}")
+        except Exception as e:  # pragma: no cover - CLI exercised in a subprocess
+            print(f"discovery failed: {e}", file=sys.stderr)
+            sys.exit(1)

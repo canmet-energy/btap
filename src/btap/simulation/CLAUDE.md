@@ -112,9 +112,9 @@ on ambient state.
 - **The API key is never logged, echoed, or put in a raised message** —
   errors name the host. `HBIX_API_KEY` covers every NRCan service; keep it
   that way.
-- Remote submits can transiently 503 or time out during service deploys or
-  after idle. Retry with backoff before concluding the service is down —
-  submit is deployed separately from the read/upload endpoints.
+- A remote submission or upload registration that times out may already have
+  succeeded. Do not retry these POSTs automatically; check service state
+  before retrying. Reads and same-object PUTs can still retry with backoff.
 
 ## Two filters that are not optional on an hourly read
 

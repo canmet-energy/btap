@@ -108,7 +108,7 @@ class FakeClient:
         self.mutate = None
         self.calls = []
 
-    def call(self, tool: str, arguments: dict):
+    def call(self, tool: str, arguments: dict, *, attempts):
         self.calls.append((tool, copy.deepcopy(arguments)))
         if tool == "get_section" and arguments["section_number"] == "1.1.1.1":
             division = arguments["division"]

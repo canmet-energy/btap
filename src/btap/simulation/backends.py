@@ -506,7 +506,7 @@ class Remote(Backend):
         # The response keys this reads are unchanged, so nothing downstream moves.
         query = urlencode({"filename": filename})
         reg = self._with_retry("upload", lambda: self._transport.post_json(
-            f"{self._endpoint}/models/upload-url?{query}", {}))
+            f"{self._endpoint}/models/upload-url?{query}", {}), attempts=1)
         url = reg.get("upload_url")
         if url is None:
             raise RuntimeError(f"remote upload registration returned no upload_url (host {self._host()})")
@@ -587,7 +587,7 @@ class Remote(Backend):
         # does not; sending it both ways worked but said the same thing twice.
         reg = self._with_retry("weather-upload", lambda: self._transport.post_json(
             f"{self._endpoint}/weather/upload-url",
-            {"filename": epw.name, "sha256_b64": digest}))
+            {"filename": epw.name, "sha256_b64": digest}), attempts=1)
         url = reg.get("upload_url")
         key = reg.get("weather_s3_key")
         if url is None or key is None:
@@ -615,8 +615,9 @@ class Remote(Backend):
                 "engine_version": self._engine_version(),
                 "queue": self._opts.get("queue", "auto")}
         body = {k: v for k, v in body.items() if v is not None}
+        # The service may already have accepted a timed-out submission.
         job = self._with_retry("submit", lambda: self._transport.post_json(
-            f"{self._endpoint}/simulations", body))
+            f"{self._endpoint}/simulations", body), attempts=1)
         job_id = job.get("job_id")
         if job_id is None:
             raise RuntimeError(f"remote submit returned no job_id (host {self._host()})")
@@ -700,8 +701,7 @@ class Remote(Backend):
         with destination.open("a", encoding="utf-8") as stream:
             stream.write(json.dumps(record, sort_keys=True) + "\n")
 
-    # Submits transiently 503 after a service deploy or an idle period; that
-    # is not "the service is down". Exponential backoff, then give up loudly.
+    # Back off only for operations safe to repeat (reads and same-object PUTs).
     def _with_retry(self, what: str, thunk, attempts: int = 5):
         delay = 1
         while True:
