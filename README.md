@@ -127,6 +127,14 @@ files come from [climate.onebuilding.org](https://climate.onebuilding.org).
 installer**; `btap-compliance --list-cities` shows what your install carries.
 A `pip install` carries none, so use `--epw` there.
 
+**Thermal bridging:** The default `regular (BETBG)` set adjusts the reference
+envelope for both editions and adds bridge losses to the proposed opaque
+assemblies for NECB 2025 only. To use a different assumption, pass a named set
+such as `--thermal-bridging "efficient (BETBG)"`. If your NECB 2025 model
+already includes bridge losses, `--thermal-bridging none` avoids counting them
+twice, but it also disables the reference adjustment. See the
+[thermal bridging guide](src/README.md#thermal-bridging).
+
 **Expect it to take 40–90 minutes.** A determination is four EnergyPlus
 simulations — proposed sizing, proposed annual, reference sizing, reference
 annual — plus up to three more if Article 8.4.1.2.(5) has to increase capacities
