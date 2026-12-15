@@ -3391,7 +3391,15 @@ def _build_water_economizer(chw, reference_system, spec, article, audit):
     hx.autosizeLoopDemandSideDesignFlowRate()
     hx.setSizingFactor(spec['sizing_factor'])
     hx.setControlType(spec['control_type'])
-    if not (chw.addSupplyBranchForComponent(hx) and cw.addDemandBranchForComponent(hx)):
+    # INTEGRATED, not parallel (#378): in series after the chilled-water pump,
+    # so the exchanger precools the whole return and the chillers trim the
+    # rest. On a parallel branch EnergyPlus credits the exchanger with its
+    # design flow, starves the load-dispatched chillers, and leaves demand
+    # unmet whenever the exchanger can carry only part of the load.
+    pump = _supply_inlet_pump(chw)
+    outlet = _node(pump.outletModelObject()) if pump is not None else None
+    placed = hx.addToNode(outlet if outlet is not None else chw.supplyInletNode())
+    if not (placed and cw.addDemandBranchForComponent(hx)):
         hx.remove()
         audit.warn('build', 'the SDK REFUSED the water-side economizer topology on this plant — no economizer built',
                    target=chw.nameString(), article=article, ruling='D-56')
@@ -3402,7 +3410,9 @@ def _build_water_economizer(chw, reference_system, spec, article, audit):
         chw.model(), _schedules.constant_ruleset(chw.model(), 'WSE HX Setpoint', setpoint_c)
     ).addToNode(hx.supplyOutletModelObject().get().to_Node().get())
 
-    reset = _reset_condenser_setpoint(cw, spec, audit, setpoint_c)
+    chillers = _dispatch_chillers_on_setpoint(chw, setpoint_c)
+    reset, reset_schedule = _reset_condenser_setpoint(cw, spec, audit, setpoint_c)
+    _gate_water_economizer(hx, chw, cw, reset, reset_schedule)
     audit.decision('build', 'water-side economizer built (5.2.2.9: indirect evaporation, capable of 100% of the '
                             'cooling load at outdoor wet-bulb 7 C or lower)',
                    target=chw.nameString(),
@@ -3410,9 +3420,14 @@ def _build_water_economizer(chw, reference_system, spec, article, audit):
                            'control': spec['control_type'], 'setpoint_c': setpoint_c,
                            'sizing_factor': spec['sizing_factor'],
                            'capability_wet_bulb_c': spec['capability_wet_bulb_c'],
-                           'condenser_setpoint_reset': reset},
+                           'condenser_setpoint_reset': reset,
+                           'arrangement': 'integrated: in series after the chilled-water pump',
+                           'chillers_on_component_setpoint': chillers,
+                           'availability': 'condenser supply colder than the chilled-water return '
+                                           '(previous timestep); while economizing the condenser '
+                                           'setpoint drops to the chilled-water setpoint'},
                    value='HeatExchangerFluidToFluid between the condenser and chilled-water loops, sized for '
-                         'the full design cooling load',
+                         'the full design cooling load, upstream of the chillers',
                    article=article, ruling='D-56')
     audit.info('build', 'the 5.2.2.9.(2) sensible-transfer criterion (outdoor dry-bulb 10 C or lower) does not '
                         'apply: the reference rejects heat through an evaporative cooling tower, so the '
@@ -3422,6 +3437,109 @@ def _build_water_economizer(chw, reference_system, spec, article, audit):
                article=article, ruling='D-56')
 
 
+def _node(model_object):
+    """The Node an optional ModelObject holds, or None."""
+    found = opt(model_object)
+    return opt(found.to_Node()) if found is not None else None
+
+
+def _supply_inlet_pump(chw):
+    """The pump on the chilled-water loop's supply inlet branch, if any."""
+    inlet = chw.supplyInletNode().handle()
+    for kind in (openstudio.model.PumpVariableSpeed, openstudio.model.PumpConstantSpeed):
+        for component in chw.supplyComponents(kind.iddObjectType()):
+            pump = opt(component.to_StraightComponent())
+            if pump is None:
+                continue
+            source = pump.inletModelObject()
+            if source.is_initialized() and source.get().handle() == inlet:
+                return pump
+    return None
+
+
+def _dispatch_chillers_on_setpoint(chw, setpoint_c):
+    """Give every chiller its own outlet setpoint so OpenStudio's default
+    operation puts it on component-setpoint dispatch. With the exchanger
+    upstream, a chiller dispatched by load range is still handed the loop load
+    net of the exchanger's design-flow credit and is starved; a chiller that
+    tracks its own leaving setpoint trims whatever the exchanger leaves (#378)."""
+    names = []
+    schedule = _schedules.constant_ruleset(chw.model(), 'WSE Chiller Setpoint', setpoint_c)
+    for component in sorted_by_name(chw.supplyComponents(openstudio.model.ChillerElectricEIR.iddObjectType())):
+        chiller = opt(component.to_ChillerElectricEIR())
+        node = _node(chiller.supplyOutletModelObject()) if chiller is not None else None
+        if node is None:
+            continue
+        for manager in list(node.setpointManagers()):
+            manager.remove()
+        openstudio.model.SetpointManagerScheduled(chw.model(), schedule).addToNode(node)
+        names.append(chiller.nameString())
+    return names
+
+
+def _gate_water_economizer(hx, chw, cw, reset, reset_schedule):
+    """Once per timestep, decide whether the plant is economizing and set both
+    the exchanger's availability and the condenser setpoint from that.
+
+    Economizing means the previous timestep's condenser supply was colder than
+    the chilled-water return, the exchanger's own cooling test. Evaluated here
+    rather than inside the plant iteration because an exchanger that is merely
+    available requests a trial condenser flow on every first HVAC iteration
+    (EnergyPlus issue 4959); in series that trial perturbs loop flow after the
+    air-side coils are solved, and a coil then reported less heat to the water
+    than its node flow and temperatures carried, about 9 MWh a year the
+    chillers had to remove (#378).
+
+    While economizing, the condenser setpoint drops to the chilled-water
+    setpoint so the tower makes the coldest water that buys free cooling.
+    Otherwise it follows the outdoor wet-bulb plus the tower's approach, so the
+    single-speed tower is not run at full fan all summer against a target it
+    cannot reach. The setpoint is a scheduled value the program writes: a node
+    setpoint written by EMS is overwritten by any setpoint manager on the node
+    on the next HVAC iteration."""
+    model = hx.model()
+    em = openstudio.model
+    schedule = em.ScheduleConstant(model)
+    schedule.setName('WSE Availability')
+    schedule.setValue(1.0)
+    hx.setAvailabilitySchedule(schedule)
+    condenser = em.EnergyManagementSystemSensor(model, 'Plant Supply Side Outlet Temperature')
+    condenser.setName('BTAP_NECB_WSE_Condenser_Supply_T')
+    condenser.setKeyName(cw.nameString())
+    chilled = em.EnergyManagementSystemSensor(model, 'Plant Supply Side Inlet Temperature')
+    chilled.setName('BTAP_NECB_WSE_Chilled_Return_T')
+    chilled.setKeyName(chw.nameString())
+    outdoor = em.EnergyManagementSystemSensor(model, _RESET_REFERENCE_VARIABLES[reset['reference']])
+    outdoor.setName('BTAP_NECB_WSE_Outdoor_T')
+    outdoor.setKeyName('Environment')
+    available = em.EnergyManagementSystemActuator(schedule, 'Schedule:Constant', 'Schedule Value')
+    available.setName('BTAP_NECB_WSE_Available')
+    setpoint = em.EnergyManagementSystemActuator(reset_schedule, 'Schedule:Constant', 'Schedule Value')
+    setpoint.setName('BTAP_NECB_WSE_Condenser_Setpoint')
+    program = em.EnergyManagementSystemProgram(model)
+    program.setName('BTAP_NECB_WSE_Gate')
+    program.setLines([
+        f'IF {condenser.nameString()} < {chilled.nameString()}',
+        f'SET {available.nameString()} = 1',
+        f"SET {setpoint.nameString()} = {reset['minimum_c']:.12g}",
+        'ELSE',
+        f'SET {available.nameString()} = 0',
+        f"SET {setpoint.nameString()} = @Min (@Max ({outdoor.nameString()} + {reset['approach_k']:.12g}) "
+        f"{reset['minimum_c']:.12g}) {reset['maximum_c']:.12g}",
+        'ENDIF',
+    ])
+    manager = em.EnergyManagementSystemProgramCallingManager(model)
+    manager.setName('BTAP_NECB_WSE_Gate_Manager')
+    manager.setCallingPoint('BeginTimestepBeforePredictor')
+    manager.addProgram(program)
+
+
+_RESET_REFERENCE_VARIABLES = {
+    'OutdoorAirWetBulb': 'Site Outdoor Air Wetbulb Temperature',
+    'OutdoorAirDryBulb': 'Site Outdoor Air Drybulb Temperature',
+}
+
+
 def _reset_condenser_setpoint(cw, spec, audit, minimum):
     """Without this the economizer cannot operate at all: the tower is pinned at the
     condenser loop's 29 C design exit temperature by plant_loops.py, so the source
@@ -3429,7 +3547,11 @@ def _reset_condenser_setpoint(cw, spec, audit, minimum):
     outdoor WET BULB (the quantity an evaporative tower actually tracks) plus the
     tower's own design approach, floored at the chilled-water setpoint — colder than
     that buys no free cooling for a loop held at 7 C — and capped at the original
-    design exit temperature so nothing gets warmer than the builder intended."""
+    design exit temperature so nothing gets warmer than the builder intended.
+
+    The setpoint manager follows a constant schedule that the economizer gate
+    rewrites every timestep (see _gate_water_economizer); the schedule starts
+    at the maximum."""
     maximum = cw.sizingPlant().designLoopExitTemperature()
     # designApproachTemperature is an OptionalDouble — unwrap, never pass it through.
     approach = None
@@ -3442,22 +3564,23 @@ def _reset_condenser_setpoint(cw, spec, audit, minimum):
         approach = spec['condenser_reset_fallback_approach_k']
     for manager in list(cw.supplyOutletNode().setpointManagers()):
         manager.remove()
-    manager = openstudio.model.SetpointManagerFollowOutdoorAirTemperature(cw.model())
+    schedule = openstudio.model.ScheduleConstant(cw.model())
+    schedule.setName('WSE Condenser Setpoint')
+    schedule.setValue(maximum)
+    manager = openstudio.model.SetpointManagerScheduled(cw.model(), schedule)
     manager.setName(f'{cw.nameString()} Economizer Reset')
-    manager.setReferenceTemperatureType(spec['condenser_reset_reference'])
-    manager.setOffsetTemperatureDifference(approach)
-    manager.setMinimumSetpointTemperature(minimum)
-    manager.setMaximumSetpointTemperature(maximum)
     manager.addToNode(cw.supplyOutletNode())
     reset = {'reference': spec['condenser_reset_reference'], 'approach_k': approach,
-             'minimum_c': minimum, 'maximum_c': maximum}
+             'minimum_c': minimum, 'maximum_c': maximum,
+             'while_economizing_c': minimum}
     audit.decision('build', 'condenser loop setpoint reset to follow the outdoor wet-bulb so the tower can make '
-                            'the cold water the economizer needs',
+                            'the cold water the economizer needs; while economizing it drops to the '
+                            'chilled-water setpoint',
                    target=cw.nameString(), inputs=reset,
                    value=f"{spec['condenser_reset_reference']} + {approach} K approach, "
-                         f'clamped to {minimum}-{maximum} C',
+                         f'clamped to {minimum}-{maximum} C; {minimum} C while economizing',
                    article='5.2.2.9.', ruling='D-56')
-    return reset
+    return reset, schedule
 
 
 # ==================== Table 8.4.4.7.-B note (1): humidification (D-55) ====================

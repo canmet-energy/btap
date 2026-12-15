@@ -659,10 +659,11 @@ def _apply_pump_rules(model, ruleset, rule, audit, proposed=None):
     """8.4.4.14 (2025: 8.4.5.14) hydronic pump power. Sentence (5) directs
     variable-flow pumps to be modeled as a pump riding its curve. Coefficients
     come from the ruleset's hydronic_pumps.curves (Table 8.4.4.14., both
-    editions identical). The #374 no-demand and metered-floor treatment is
-    limited to hot-water loops; other HVAC loops retain the existing
-    Table-D minimum-flow clamp while the chilled-water/economizer tradeoff is
-    investigated separately in #378."""
+    editions identical). Hot-water, chilled-water and condenser loops get the
+    #374 no-demand and metered-floor treatment (chilled-water and condenser
+    since #378, whose Table-D minimum-flow clamp kept the chilled-water return
+    too cold for the water-side economizer to carry any load). Water-source
+    heat-pump source loops keep the minimum-flow clamp."""
     # The hydronic-pump article is 8.4.4.14 in NECB 2020 and 8.4.5.14 in 2025.
     # The action text here spelled 2020's on every run (Fable's `133` G3),
     # beside an `article=` field that was already correct.
@@ -699,10 +700,7 @@ def _apply_pump_rules(model, ruleset, rule, audit, proposed=None):
         floor_pumps = []
         for pump in _applicable_pumps(loop_):
             if pump.iddObjectType().valueName() == 'OS_Pump_VariableSpeed':
-                if role == 'hot_water':
-                    # The runaway fix is deliberately scoped to hot-water
-                    # loops; preserve the prior chilled-water and heat-rejection
-                    # behavior pending the separate economizer investigation (#378).
+                if role in METERED_FLOOR_ROLES:
                     pump.setCoefficient1ofthePartLoadPerformanceCurve(coefficients[0])
                     pump.setCoefficient2ofthePartLoadPerformanceCurve(coefficients[1])
                     pump.setCoefficient3ofthePartLoadPerformanceCurve(coefficients[2])
@@ -739,7 +737,7 @@ def _apply_pump_rules(model, ruleset, rule, audit, proposed=None):
             if rated_power is None:
                 audit.info(
                     'efficiency',
-                    'hot-water reference variable-flow pump Table floor deferred — '
+                    f'{_ROLE_LABELS[role]} reference variable-flow pump Table floor deferred — '
                     'rated power is not available',
                     target=pump.nameString(), article=f'{prefix}.14.(4)-(5)',
                     ruling='D-11')
@@ -749,7 +747,7 @@ def _apply_pump_rules(model, ruleset, rule, audit, proposed=None):
                 rated_power)
             audit.decision(
                 'efficiency',
-                'hot-water reference variable-flow pump rides its curve, meters the Table floor and '
+                f'{_ROLE_LABELS[role]} reference variable-flow pump rides its curve, meters the Table floor and '
                 'shuts off at idle',
                 target=pump.nameString(),
                 inputs={
@@ -775,6 +773,9 @@ def _apply_pump_rules(model, ruleset, rule, audit, proposed=None):
 # Below this fraction of rated flow a reference pump's request is an idle
 # trickle (a closed loop's residual ~1e-5 kg/s), not a part load (#374).
 PUMP_IDLE_FLOW_FRACTION = 0.01
+#: Loop roles whose reference pumps meter the Table floor instead of clamping flow.
+METERED_FLOOR_ROLES = frozenset({'hot_water', 'chilled_water', 'condenser'})
+_ROLE_LABELS = {'hot_water': 'hot-water', 'chilled_water': 'chilled-water', 'condenser': 'condenser'}
 
 
 def _ems_object(getter, name, factory):
@@ -2964,6 +2965,19 @@ def boiler_thermal_efficiency(row):
     return None, None
 
 
+#: Design evaporator and condenser flow, m3/s, of a chiller stood down to
+#: 0.001 W on a water-side economizer loop. Component-setpoint dispatch turns
+#: it on whenever the loop is above setpoint, and at its autosized flow it
+#: returned that water uncooled (#378).
+STOOD_DOWN_CHILLER_FLOW_M3_S = 1e-6
+
+
+def _on_water_economizer_loop(chiller):
+    loop_ = chiller.plantLoop()
+    return loop_.is_initialized() and bool(len(loop_.get().supplyComponents(
+        openstudio.model.HeatExchangerFluidToFluid.iddObjectType())))
+
+
 def _apply_chiller(chiller, tables, plant, audit, sizing_follows=False):
     """Legacy chiller_electric_eir_apply_efficiency_and_curves (NECB2011:648): modulating
     to 25%, primary/secondary 2100 kW split, curves, kW/ton -> COP, tower sizing."""
@@ -2977,7 +2991,12 @@ def _apply_chiller(chiller, tables, plant, audit, sizing_follows=False):
         return audit.warn('efficiency', 'chiller capacity unavailable (model not sized?) — not set',
                           target=name)
 
-    chiller.setChillerFlowMode('LeavingSetpointModulated')
+    economizer_loop = _on_water_economizer_loop(chiller)
+    # On a water-economizer loop each chiller tracks its own leaving setpoint;
+    # a variable-flow chiller dispatched that way beside the supply bypass
+    # holds whatever flow it already has, so it takes constant evaporator flow
+    # instead, the constant-speed primary system of 8.4.4.10.(6)(d) (#378).
+    chiller.setChillerFlowMode('NotModulated' if economizer_loop else 'LeavingSetpointModulated')
     chiller.setMinimumPartLoadRatio(plant['modulating_min_fraction'])
     chiller.setMinimumUnloadingRatio(plant['modulating_min_fraction'])
 
@@ -2987,10 +3006,26 @@ def _apply_chiller(chiller, tables, plant, audit, sizing_follows=False):
         if capacity_w / 1000.0 <= plant['single_chiller_max_kw']:
             if 'Secondary Chiller' in name:
                 chiller_capacity = 0.001
+                if economizer_loop:
+                    chiller.setReferenceChilledWaterFlowRate(STOOD_DOWN_CHILLER_FLOW_M3_S)
+                    chiller.setReferenceCondenserFluidFlowRate(STOOD_DOWN_CHILLER_FLOW_M3_S)
         else:
             chiller_capacity = capacity_w / 2.0
     chiller.setReferenceCapacity(chiller_capacity)
     _record_capacity(chiller, capacity_w, capacity_source, chiller_capacity, name)
+    if economizer_loop:
+        audit.decision(
+            'efficiency',
+            'chiller on a water-side economizer loop takes constant evaporator flow and tracks its own '
+            'leaving setpoint',
+            target=name,
+            inputs={'flow_mode': 'NotModulated',
+                    'stood_down_design_flow_m3_s': (STOOD_DOWN_CHILLER_FLOW_M3_S
+                                                    if chiller_capacity < 1.0 else None)},
+            value='constant-speed primary flow through each running chiller; a stood-down chiller '
+                  'carries a negligible design flow so it cannot bypass uncooled water',
+            article=f"{plant['article']}(d)",
+            ruling='D-56')
 
     cooling_type = 'AirCooled' if chiller.condenserType() == 'AirCooled' else 'WaterCooled'
     # Declared on the chiller when btap built it, else read from its name

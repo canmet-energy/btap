@@ -1354,14 +1354,15 @@
  {
   "step": "build",
   "target": "Condenser Water Loop",
-  "action": "condenser loop setpoint reset to follow the outdoor wet-bulb so the tower can make the cold water the economizer needs",
+  "action": "condenser loop setpoint reset to follow the outdoor wet-bulb so the tower can make the cold water the economizer needs; while economizing it drops to the chilled-water setpoint",
   "inputs": {
    "reference": "OutdoorAirWetBulb",
    "approach_k": 5.0,
    "minimum_c": 7.0,
-   "maximum_c": 29.0
+   "maximum_c": 29.0,
+   "while_economizing_c": 7.0
   },
-  "value": "OutdoorAirWetBulb + 5.0 K approach, clamped to 7.0-29.0 C",
+  "value": "OutdoorAirWetBulb + 5.0 K approach, clamped to 7.0-29.0 C; 7.0 C while economizing",
   "article": "5.2.2.9.",
   "ruling": "D-56",
   "building": "reference building",
@@ -1382,10 +1383,17 @@
     "reference": "OutdoorAirWetBulb",
     "approach_k": 5.0,
     "minimum_c": 7.0,
-    "maximum_c": 29.0
-   }
+    "maximum_c": 29.0,
+    "while_economizing_c": 7.0
+   },
+   "arrangement": "integrated: in series after the chilled-water pump",
+   "chillers_on_component_setpoint": [
+    "Primary Chiller WaterCooled Scroll",
+    "Secondary Chiller WaterCooled Scroll"
+   ],
+   "availability": "condenser supply colder than the chilled-water return (previous timestep); while economizing the condenser setpoint drops to the chilled-water setpoint"
   },
-  "value": "HeatExchangerFluidToFluid between the condenser and chilled-water loops, sized for the full design cooling load",
+  "value": "HeatExchangerFluidToFluid between the condenser and chilled-water loops, sized for the full design cooling load, upstream of the chillers",
   "article": "8.4.4.12. (Table -12 -> 5.2.2.9)",
   "ruling": "D-56",
   "building": "reference building",
@@ -1505,6 +1513,20 @@
  {
   "step": "efficiency",
   "target": "Primary Chiller WaterCooled Scroll",
+  "action": "chiller on a water-side economizer loop takes constant evaporator flow and tracks its own leaving setpoint",
+  "inputs": {
+   "flow_mode": "NotModulated",
+   "stood_down_design_flow_m3_s": null
+  },
+  "value": "constant-speed primary flow through each running chiller; a stood-down chiller carries a negligible design flow so it cannot bypass uncooled water",
+  "article": "8.4.4.10.(6)(d)",
+  "ruling": "D-56",
+  "building": "reference building",
+  "level": "decision"
+ },
+ {
+  "step": "efficiency",
+  "target": "Primary Chiller WaterCooled Scroll",
   "action": "published water-cooled chiller EIR_FT coefficients are NOT used literally \u2014 corrected coefficients applied as an alternative solution",
   "inputs": {
    "eirft_curve": "WaterCooled_Scroll_EIRFT",
@@ -1530,6 +1552,20 @@
   "value": "COP 4.51 (0.78 kW/ton), curves WaterCooled_Scroll_CAPFT/WaterCooled_Scroll_EIRFT/WaterCooled_Scroll_EIRFPLR",
   "article": "NECB 2020 Table 5.2.12.1 (chillers)",
   "ruling": "D-90",
+  "building": "reference building",
+  "level": "decision"
+ },
+ {
+  "step": "efficiency",
+  "target": "Secondary Chiller WaterCooled Scroll",
+  "action": "chiller on a water-side economizer loop takes constant evaporator flow and tracks its own leaving setpoint",
+  "inputs": {
+   "flow_mode": "NotModulated",
+   "stood_down_design_flow_m3_s": 1e-06
+  },
+  "value": "constant-speed primary flow through each running chiller; a stood-down chiller carries a negligible design flow so it cannot bypass uncooled water",
+  "article": "8.4.4.10.(6)(d)",
+  "ruling": "D-56",
   "building": "reference building",
   "level": "decision"
  },
@@ -1601,25 +1637,6 @@
  },
  {
   "step": "efficiency",
-  "target": "Pump Variable Speed 2",
-  "action": "variable-flow pump modeled riding its curve",
-  "inputs": {
-   "coefficients": [
-    0.227143,
-    1.178929,
-    -0.41071
-   ],
-   "minimum_flow_fraction": 0.47,
-   "loop": "Chilled Water Loop"
-  },
-  "value": "below-D floor (E=0.68) via min flow 0.00101 m3/s",
-  "article": "8.4.4.14.(4)-(5); Table 8.4.4.14.",
-  "ruling": "D-11",
-  "building": "reference building",
-  "level": "decision"
- },
- {
-  "step": "efficiency",
   "target": "Chilled Water Loop",
   "action": "combined pump power within the Table 5.2.6.3 maximum",
   "inputs": {
@@ -1636,18 +1653,31 @@
  },
  {
   "step": "efficiency",
-  "target": "Pump Variable Speed 3",
-  "action": "variable-flow pump modeled riding its curve",
+  "target": "Pump Variable Speed 2",
+  "action": "chilled-water reference variable-flow pump rides its curve, meters the Table floor and shuts off at idle",
   "inputs": {
-   "coefficients": [
+   "table_coefficients": [
     0.227143,
     1.178929,
-    -0.41071
+    -0.41071,
+    0.47,
+    0.68
    ],
-   "minimum_flow_fraction": 0.47,
-   "loop": "Condenser Water Loop"
+   "coefficients": [
+    0.0,
+    2.116498,
+    -1.604419,
+    0.483283
+   ],
+   "minimum_flow_fraction": 0.0,
+   "floor_flow_fraction": 0.47,
+   "floor_power_fraction": 0.68,
+   "idle_flow_fraction": 0.01,
+   "metered_floor_power_w": 371.585,
+   "loop": "Chilled Water Loop",
+   "off_when_loop_demand_is_zero": true
   },
-  "value": "below-D floor (E=0.68) via min flow 0.0024 m3/s",
+  "value": "cubic through the origin matching the Table at D=0.47 and at rated flow; for requested flow from 1% up to D, supplemental electricity raises the pump's metered power to the E=0.68 floor without changing flow; below 1% (an idle trickle) no floor is added; Intermittent, no minimum flow",
   "article": "8.4.4.14.(4)-(5); Table 8.4.4.14.",
   "ruling": "D-11",
   "building": "reference building",
@@ -1668,6 +1698,38 @@
   "value": "1303 W -> 790 W",
   "article": "5.2.6.3.(1); 8.4.4.1.(2)",
   "ruling": "D-38",
+  "building": "reference building",
+  "level": "decision"
+ },
+ {
+  "step": "efficiency",
+  "target": "Pump Variable Speed 3",
+  "action": "condenser reference variable-flow pump rides its curve, meters the Table floor and shuts off at idle",
+  "inputs": {
+   "table_coefficients": [
+    0.227143,
+    1.178929,
+    -0.41071,
+    0.47,
+    0.68
+   ],
+   "coefficients": [
+    0.0,
+    2.116498,
+    -1.604419,
+    0.483283
+   ],
+   "minimum_flow_fraction": 0.0,
+   "floor_flow_fraction": 0.47,
+   "floor_power_fraction": 0.68,
+   "idle_flow_fraction": 0.01,
+   "metered_floor_power_w": 536.948,
+   "loop": "Condenser Water Loop",
+   "off_when_loop_demand_is_zero": true
+  },
+  "value": "cubic through the origin matching the Table at D=0.47 and at rated flow; for requested flow from 1% up to D, supplemental electricity raises the pump's metered power to the E=0.68 floor without changing flow; below 1% (an idle trickle) no floor is added; Intermittent, no minimum flow",
+  "article": "8.4.4.14.(4)-(5); Table 8.4.4.14.",
+  "ruling": "D-11",
   "building": "reference building",
   "level": "decision"
  },
@@ -2019,7 +2081,7 @@
   "action": "Cooling Systems \u2014 implemented: reference cooling system selected per Table 8.4.4.7.-A and this Article",
   "inputs": {
    "status": "implemented",
-   "decisions_citing": 1,
+   "decisions_citing": 3,
    "code": [
     "src/btap/codes/necb/hvac/reference.py#_assign"
    ]
@@ -2033,7 +2095,7 @@
   "action": "Cooling Systems \u2014 implemented: purchased energy routes to Article 8.4.4.6.",
   "inputs": {
    "status": "implemented",
-   "decisions_citing": 1,
+   "decisions_citing": 3,
    "code": [
     "src/btap/codes/necb/hvac/reference.py#_reference_energy_type"
    ]
@@ -2047,7 +2109,7 @@
   "action": "Cooling Systems \u2014 implemented: reference cooling energy type modeled identical to the proposed",
   "inputs": {
    "status": "implemented",
-   "decisions_citing": 1,
+   "decisions_citing": 3,
    "code": [
     "src/btap/codes/necb/hvac/reference.py#_reference_energy_type"
    ]
@@ -2061,7 +2123,7 @@
   "action": "Cooling Systems \u2014 not implemented. Gaps: multi-energy COOLING capacity ratios are not modelled \u2014 the same gap as the heating article, sentence (5) of 8.4.4.9. A proposed cooling system drawing on more than one energy type is elected into ONE energy type at SELECTION, with no capacity ratio computed. What the reference's final cooling equipment carries is not established here; the adoption-versus-replacement outcomes measured for the HEATING plant were not measured for cooling and are not claimed for it, so clause (a)'s capacity ratio and clause (b)'s operating priority are both unaddressed. No cooling diagnostic is emitted yet and no cooling behaviour has been measured: the heating-side measurement does not transfer.",
   "inputs": {
    "status": "not_implemented",
-   "decisions_citing": 1
+   "decisions_citing": 3
   },
   "article": "8.4.4.10.(4)",
   "building": "reference building",
@@ -2072,7 +2134,7 @@
   "action": "Cooling Systems \u2014 implemented: cooling part-load performance applied from the Subsection 8.4.5. curve set (chiller and unitary curves; the as-applied coefficients are audited)",
   "inputs": {
    "status": "implemented",
-   "decisions_citing": 1,
+   "decisions_citing": 3,
    "code": [
     "src/btap/modeling/hvac/components/curves.py#build",
     "src/btap/codes/necb/hvac/efficiency.py#apply"
@@ -2087,7 +2149,7 @@
   "action": "Cooling Systems \u2014 implemented: hydronic cooling plant per the article: 2100 kW chiller split, 7 C CHWST, 25% modulating floor \u2014 plant defaults + the efficiency pass",
   "inputs": {
    "status": "implemented",
-   "decisions_citing": 1,
+   "decisions_citing": 3,
    "code": [
     "src/btap/modeling/hvac/systems/plant_loops.py#chilled_water",
     "src/btap/codes/necb/hvac/efficiency.py#_apply_chiller"
@@ -2102,7 +2164,7 @@
   "action": "Cooling Systems \u2014 partial. Applied: terminal/secondary split accounted for systems 1/2/5 via Sizing:Zone dedicated-outdoor-air accounting (D-50). Gaps: systems 3, 4 and 6 have no separate ventilation stream, so their split is approximated by mixed-air zone sizing and audited as such",
   "inputs": {
    "status": "partial",
-   "decisions_citing": 1,
+   "decisions_citing": 3,
    "code": [
     "src/btap/codes/necb/hvac/reference.py#_audit_terminal_secondary_split"
    ]
@@ -2116,7 +2178,7 @@
   "action": "Cooling Systems \u2014 partial. Applied: DX staging IS modelled since D-46: multispeed DX cooling inside an AirLoopHVACUnitarySystem on reference systems 3/4 and the ASHP, stage COUNT set post-sizing, efficiencies and curves binned by the top-stage capacity. Gaps: zone-terminal DX stays single-speed (packaged terminal units cannot host a multispeed coil in EnergyPlus) and make-up-air tempering DX likewise (D-48); stage counts above four are CLAMPED with a shouted warning (D-47)",
   "inputs": {
    "status": "partial",
-   "decisions_citing": 1,
+   "decisions_citing": 3,
    "code": [
     "src/btap/codes/necb/hvac/efficiency.py#apply_staging",
     "src/btap/codes/necb/hvac/efficiency.py#_apply_dx_cooling_multi"
@@ -2131,7 +2193,7 @@
   "action": "Cooling Systems \u2014 implemented: water-cooled systems pair to the cooling tower built per Article 8.4.4.11.",
   "inputs": {
    "status": "implemented",
-   "decisions_citing": 1,
+   "decisions_citing": 3,
    "code": [
     "src/btap/codes/necb/hvac/efficiency.py#_apply_tower_rules"
    ]
@@ -3862,6 +3924,20 @@
  {
   "step": "efficiency",
   "target": "Primary Chiller WaterCooled Scroll",
+  "action": "chiller on a water-side economizer loop takes constant evaporator flow and tracks its own leaving setpoint",
+  "inputs": {
+   "flow_mode": "NotModulated",
+   "stood_down_design_flow_m3_s": null
+  },
+  "value": "constant-speed primary flow through each running chiller; a stood-down chiller carries a negligible design flow so it cannot bypass uncooled water",
+  "article": "8.4.4.10.(6)(d)",
+  "ruling": "D-56",
+  "building": "reference building",
+  "level": "decision"
+ },
+ {
+  "step": "efficiency",
+  "target": "Primary Chiller WaterCooled Scroll",
   "action": "published water-cooled chiller EIR_FT coefficients are NOT used literally \u2014 corrected coefficients applied as an alternative solution",
   "inputs": {
    "eirft_curve": "WaterCooled_Scroll_EIRFT",
@@ -3893,6 +3969,20 @@
  {
   "step": "efficiency",
   "target": "Secondary Chiller WaterCooled Scroll",
+  "action": "chiller on a water-side economizer loop takes constant evaporator flow and tracks its own leaving setpoint",
+  "inputs": {
+   "flow_mode": "NotModulated",
+   "stood_down_design_flow_m3_s": 1e-06
+  },
+  "value": "constant-speed primary flow through each running chiller; a stood-down chiller carries a negligible design flow so it cannot bypass uncooled water",
+  "article": "8.4.4.10.(6)(d)",
+  "ruling": "D-56",
+  "building": "reference building",
+  "level": "decision"
+ },
+ {
+  "step": "efficiency",
+  "target": "Secondary Chiller WaterCooled Scroll",
   "action": "published water-cooled chiller EIR_FT coefficients are NOT used literally \u2014 corrected coefficients applied as an alternative solution",
   "inputs": {
    "eirft_curve": "WaterCooled_Scroll_EIRFT",
@@ -3912,7 +4002,7 @@
    "cooling_type": "WaterCooled",
    "compressor": "Scroll",
    "tons": 0.0,
-   "design_capacity_kw": 95.6,
+   "design_capacity_kw": 0.0,
    "capacity_source": "autosized"
   },
   "value": "COP 4.51 (0.78 kW/ton), curves WaterCooled_Scroll_CAPFT/WaterCooled_Scroll_EIRFT/WaterCooled_Scroll_EIRFPLR",
@@ -3971,25 +4061,6 @@
  {
   "step": "efficiency",
   "target": "Pump Variable Speed 2",
-  "action": "variable-flow pump modeled riding its curve",
-  "inputs": {
-   "coefficients": [
-    0.227143,
-    1.178929,
-    -0.41071
-   ],
-   "minimum_flow_fraction": 0.47,
-   "loop": "Chilled Water Loop"
-  },
-  "value": "below-D floor (E=0.68) via min flow 0.00178 m3/s",
-  "article": "8.4.4.14.(4)-(5); Table 8.4.4.14.",
-  "ruling": "D-11",
-  "building": "reference building",
-  "level": "decision"
- },
- {
-  "step": "efficiency",
-  "target": "Pump Variable Speed 2",
   "action": "pump power intensity transferred from the proposed system",
   "inputs": {
    "proposed_pumps": 1,
@@ -4023,18 +4094,31 @@
  },
  {
   "step": "efficiency",
-  "target": "Pump Variable Speed 3",
-  "action": "variable-flow pump modeled riding its curve",
+  "target": "Pump Variable Speed 2",
+  "action": "chilled-water reference variable-flow pump rides its curve, meters the Table floor and shuts off at idle",
   "inputs": {
-   "coefficients": [
+   "table_coefficients": [
     0.227143,
     1.178929,
-    -0.41071
+    -0.41071,
+    0.47,
+    0.68
    ],
-   "minimum_flow_fraction": 0.47,
-   "loop": "Condenser Water Loop"
+   "coefficients": [
+    0.0,
+    2.116498,
+    -1.604419,
+    0.483283
+   ],
+   "minimum_flow_fraction": 0.0,
+   "floor_flow_fraction": 0.47,
+   "floor_power_fraction": 0.68,
+   "idle_flow_fraction": 0.01,
+   "metered_floor_power_w": 659.154,
+   "loop": "Chilled Water Loop",
+   "off_when_loop_demand_is_zero": true
   },
-  "value": "below-D floor (E=0.68) via min flow 0.00618 m3/s",
+  "value": "cubic through the origin matching the Table at D=0.47 and at rated flow; for requested flow from 1% up to D, supplemental electricity raises the pump's metered power to the E=0.68 floor without changing flow; below 1% (an idle trickle) no floor is added; Intermittent, no minimum flow",
   "article": "8.4.4.14.(4)-(5); Table 8.4.4.14.",
   "ruling": "D-11",
   "building": "reference building",
@@ -4050,7 +4134,7 @@
    "distribution_flow_l_s": 5.1,
    "distribution_flow_source": "autosized",
    "proposed_w_per_l_s": 255.49,
-   "reference_flow_l_s": 13.14
+   "reference_flow_l_s": 8.47
   },
   "value": "255.49 W/(L/s) over the distribution flow (counted once, not the sum of pump flows); head 179352 Pa at a declared 78.0% pump / 90.0% modelling split",
   "article": "8.4.4.14.(3)",
@@ -4063,16 +4147,48 @@
   "target": "Condenser Water Loop",
   "action": "combined pump power exceeds Table 5.2.6.3 \u2014 clamped to the maximum (min-wins over the pump-power transfer)",
   "inputs": {
-   "before_w": 3358,
+   "before_w": 2164,
    "cap_w": 1401,
    "w_per_kw": 12.0,
    "thermal_kw": 116.7,
    "system_type": "Heat rejection",
-   "scale": 0.417
+   "scale": 0.647
   },
-  "value": "3358 W -> 1401 W",
+  "value": "2164 W -> 1401 W",
   "article": "5.2.6.3.(1); 8.4.4.1.(2)",
   "ruling": "D-38",
+  "building": "reference building",
+  "level": "decision"
+ },
+ {
+  "step": "efficiency",
+  "target": "Pump Variable Speed 3",
+  "action": "condenser reference variable-flow pump rides its curve, meters the Table floor and shuts off at idle",
+  "inputs": {
+   "table_coefficients": [
+    0.227143,
+    1.178929,
+    -0.41071,
+    0.47,
+    0.68
+   ],
+   "coefficients": [
+    0.0,
+    2.116498,
+    -1.604419,
+    0.483283
+   ],
+   "minimum_flow_fraction": 0.0,
+   "floor_flow_fraction": 0.47,
+   "floor_power_fraction": 0.68,
+   "idle_flow_fraction": 0.01,
+   "metered_floor_power_w": 952.489,
+   "loop": "Condenser Water Loop",
+   "off_when_loop_demand_is_zero": true
+  },
+  "value": "cubic through the origin matching the Table at D=0.47 and at rated flow; for requested flow from 1% up to D, supplemental electricity raises the pump's metered power to the E=0.68 floor without changing flow; below 1% (an idle trickle) no floor is added; Intermittent, no minimum flow",
+  "article": "8.4.4.14.(4)-(5); Table 8.4.4.14.",
+  "ruling": "D-11",
   "building": "reference building",
   "level": "decision"
  },

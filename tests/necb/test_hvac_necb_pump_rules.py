@@ -1,6 +1,6 @@
 """8.4.4.14 (2025: 8.4.5.14) hydronic pump rules, applied by the efficiency
 pass: the Table 8.4.4.14. riding curve, with the no-minimum-flow metered floor
-limited to hot-water loops, and the (1)-(3) combined W/(L/s) power transfer
+on hot-water, chilled-water and condenser loops, and the (1)-(3) combined W/(L/s) power transfer
 from a sized proposed model. All hostile outcomes assert MODEL VALUES; unknowns
 must warn, never stay silent.
 
@@ -189,36 +189,51 @@ class TestNecbPumpRules(unittest.TestCase):
                             for e in audit.entries),
                         'transfer skip is noted, never silent')
 
-    def test_other_hvac_loops_keep_their_existing_flow_floor(self):
-        for loop_type in ('Cooling', 'Condenser', 'Heating'):
+    def test_chilled_water_and_condenser_loops_meter_the_floor_too(self):
+        """#378: the Table-D minimum-flow clamp held the chilled-water return
+        too cold for the water-side economizer to carry any load."""
+        for loop_type in ('Cooling', 'Condenser'):
             with self.subTest(loop_type=loop_type):
                 model = openstudio.model.Model()
-                loop, pump = loop_with_vsd_pump(
+                _, pump = loop_with_vsd_pump(
                     model, loop_type, flow=0.02, power=1000.0, zones=())
-                if loop_type == 'Heating':
-                    # A water-source heat-pump loop can be sized as Heating.
-                    loop.addDemandBranchForComponent(
-                        openstudio.model.CoilHeatingWaterToAirHeatPumpEquationFit(model))
-                    self.assertEqual('heat_pump_source', _loop_role(loop))
                 pump.setMinimumFlowRate(0.005)
                 pump.setPumpControlType('Continuous')
 
-                audit = AuditLog()
-                hvac.apply_efficiencies(model, code='necb2020', audit=audit)
+                hvac.apply_efficiencies(model, code='necb2020', audit=AuditLog())
 
-                self.assertEqual(
-                    (RIDING['a'], RIDING['b'], RIDING['c'], 0.0),
-                    (pump.coefficient1ofthePartLoadPerformanceCurve(),
-                     pump.coefficient2ofthePartLoadPerformanceCurve(),
-                     pump.coefficient3ofthePartLoadPerformanceCurve(),
-                     pump.coefficient4ofthePartLoadPerformanceCurve()))
-                self.assertAlmostEqual(RIDING['d'] * 0.02, pump.minimumFlowRate())
-                self.assertEqual('Continuous', pump.pumpControlType())
-                self.assertFalse(model.getEnergyManagementSystemPrograms())
-                self.assertFalse(model.getEnergyManagementSystemMeteredOutputVariables())
-                self.assertTrue(
-                    any('variable-flow pump modeled riding its curve' in entry['action']
-                        for entry in audit.entries))
+                self.assertEqual(0.0, pump.coefficient1ofthePartLoadPerformanceCurve())
+                self.assertEqual(0.0, pump.minimumFlowRate())
+                self.assertEqual('Intermittent', pump.pumpControlType())
+                self.assertEqual(1, len(model.getEnergyManagementSystemMeteredOutputVariables()))
+
+    def test_heat_pump_source_loops_keep_their_existing_flow_floor(self):
+        model = openstudio.model.Model()
+        loop, pump = loop_with_vsd_pump(
+            model, 'Heating', flow=0.02, power=1000.0, zones=())
+        # A water-source heat-pump loop can be sized as Heating.
+        loop.addDemandBranchForComponent(
+            openstudio.model.CoilHeatingWaterToAirHeatPumpEquationFit(model))
+        self.assertEqual('heat_pump_source', _loop_role(loop))
+        pump.setMinimumFlowRate(0.005)
+        pump.setPumpControlType('Continuous')
+
+        audit = AuditLog()
+        hvac.apply_efficiencies(model, code='necb2020', audit=audit)
+
+        self.assertEqual(
+            (RIDING['a'], RIDING['b'], RIDING['c'], 0.0),
+            (pump.coefficient1ofthePartLoadPerformanceCurve(),
+             pump.coefficient2ofthePartLoadPerformanceCurve(),
+             pump.coefficient3ofthePartLoadPerformanceCurve(),
+             pump.coefficient4ofthePartLoadPerformanceCurve()))
+        self.assertAlmostEqual(RIDING['d'] * 0.02, pump.minimumFlowRate())
+        self.assertEqual('Continuous', pump.pumpControlType())
+        self.assertFalse(model.getEnergyManagementSystemPrograms())
+        self.assertFalse(model.getEnergyManagementSystemMeteredOutputVariables())
+        self.assertTrue(
+            any('variable-flow pump modeled riding its curve' in entry['action']
+                for entry in audit.entries))
 
     @needs_engine
     def test_hot_water_floor_adds_timestep_energy_to_the_pumps_meter(self):
