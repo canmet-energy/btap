@@ -44,7 +44,7 @@ import json
 import pathlib
 import unittest
 
-from btap.codes.necb import path
+from btap.codes.necb import _unmet, path
 from btap.codes.report import checklist as Checklist
 from tests.necb.support import needs_sdk
 
@@ -486,7 +486,7 @@ class TestTheUnresolvedBranchAndTheOracle(unittest.TestCase):
             "zone_mechanical_cooling": {"Z1": False},
             "mechanical_cooling": True,
             "unplaceable_cooling": sorted(unplaceable)}}
-        status = path._unmet_status_8_4_4(report)
+        status = _unmet.eui_status(report)
         self.assertFalse(status["cooling_known"],
                          "a block the two walks disagree about has an "
                          "UNKNOWN cooling status")
