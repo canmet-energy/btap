@@ -835,21 +835,9 @@ def _size_reference(run):
         return
 
     with audit.with_building("reference building"):
-        # Loops COPIED from the proposed (the Table -A residential identity,
-        # D-58) arrive with the legacy's hard-set pump power; the reference
-        # sizing run re-derives flow against the frozen power/head and
-        # EnergyPlus FATALS on 'Calculated Pump Efficiency > 100%' (found by
-        # the SmallHotel gas variant). Release to autosize first — a no-op on
-        # clean references, and the 8.4.4.14 transfer below re-establishes the
-        # proposed-equivalent W/(L/s) on the sized flows (D-27 machinery).
-        hvac.prepare_for_resizing(reference, audit=audit, code=run.ruleset.id)
-        runner.run_energyplus(reference,
-                              os.path.join(opts["run_dir"], "reference_sizing"),
-                              sizing_only=True)
-        # proposed: enables the 8.4.4.14.(1)-(3) pump power transfer (the
-        # proposed was sized in step 1, so its pump flows/powers are readable)
-        hvac.efficiency._apply(reference, run.ruleset, audit=audit,
-                               proposed=run.proposed)
+        _size_and_apply_reference_efficiencies(
+            reference, run.proposed, run.ruleset,
+            os.path.join(opts["run_dir"], "reference_sizing"), audit)
         # 5.2.10.1 energy recovery is a POST-SIZING determination (Table
         # 5.2.10.1.-A/-B thresholds need the sized supply/OA flows).
         hvac.energy_recovery._apply_energy_recovery(reference, run.ruleset,
@@ -861,6 +849,20 @@ def _size_reference(run):
                    "reference sized; efficiencies re-applied and the 5.2.10.1 "
                    "energy-recovery determination evaluated on sized flows",
                    target="reference")
+
+
+def _size_and_apply_reference_efficiencies(reference, proposed, ruleset, sizing_dir, audit):
+    from btap.codes.necb import hvac
+
+    # Release prior derived plant capacities and frozen pump power before re-sizing.
+    # On a copied plant (D-58), the input pump power could otherwise imply an
+    # efficiency above 100% once EnergyPlus sizes the flow again.
+    hvac.prepare_for_resizing(reference, audit=audit, code=ruleset.id)
+    runner.run_energyplus(reference, sizing_dir, sizing_only=True)
+    hvac.efficiency._apply(
+        reference, ruleset, audit=audit, proposed=proposed,
+        resize_staged_condenser=lambda: runner.run_energyplus(
+            reference, f"{sizing_dir}_staged", sizing_only=True))
 
 
 # 7. the reference ANNUAL run, then the energy comparison (8.4.1.2.(2)-(4))
@@ -2863,8 +2865,6 @@ def _iterate_capacities(proposed, reference, report, *, ruleset, run_dir,
     re-applied on the new sizes before its energy run. Bounded by
     max_iterations; every bump is an audited decision and the history lands
     in report['capacity_iterations']."""
-    from btap.codes.necb import hvac
-
     history = []
     report["capacity_iterations"] = history
     if int(max_iterations) <= 0:
@@ -2935,17 +2935,8 @@ def _iterate_capacities(proposed, reference, report, *, ruleset, run_dir,
 
                 dir = os.path.join(run_dir, f"{label}_annual_iter{iteration}")
                 if label == "reference":
-                    # size on the new factors FIRST so efficiencies re-bin on
-                    # the new capacities, then run the energy simulation.
-                    # Release the values the previous efficiency pass hard-set
-                    # against the OLD sizes first — a frozen pump power
-                    # against a freshly grown autosized flow is an EnergyPlus
-                    # input FATAL, not a modeling nuance.
-                    hvac.prepare_for_resizing(model, audit=audit, code=ruleset.id)
-                    runner.run_energyplus(model, f"{dir}_sizing",
-                                          sizing_only=True)
-                    hvac.efficiency._apply(model, ruleset,
-                                            audit=audit, proposed=proposed)
+                    _size_and_apply_reference_efficiencies(
+                        model, proposed, ruleset, f"{dir}_sizing", audit)
                 compliance._run_annual(model, dir, run_period,
                                        report[label], audit=audit)
 

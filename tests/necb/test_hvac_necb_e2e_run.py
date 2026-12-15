@@ -11,6 +11,7 @@ same parse surface (M2)."""
 
 from __future__ import annotations
 
+import sqlite3
 import tempfile
 import unittest
 from pathlib import Path
@@ -20,10 +21,11 @@ import openstudio
 import btap.modeling as modeling
 from btap._compat import sorted_by_name
 from btap.audit import AuditLog
+from btap.codes import performance_compliance
 from btap.codes.necb import hvac
 from btap.simulation import runner
 from tests.necb.hvac_helpers import attach_weather, load_fixture, sorted_zones
-from tests.support import needs_engine
+from tests.support import DDY, EPW, needs_engine
 
 
 def office_types(model):
@@ -200,6 +202,49 @@ class TestNecbE2ERun(unittest.TestCase):
                        for key in ('fans', 'cooling', 'heating', 'pumps'))
         self.assertGreater(hvac_kwh, 0.0,
                            'week run produced HVAC energy use (fans/pumps/heating/cooling)')
+
+    def test_condenser_pump_cap_uses_the_staged_system_6_plant(self):
+        proposed = load_fixture()
+        modeling.build_system(
+            proposed, 'MZ BU RTU Hot Water Heating Coil Scroll Chiller and Hot Water Baseboard',
+            sorted_zones(proposed))
+        proposed_pump = next(p for p in proposed.getPumpVariableSpeeds()
+                             if p.plantLoop().get().sizingPlant().loopType() == 'Condenser')
+        proposed_pump.setRatedPumpHead(300_000.0)
+        proposed.getSizingParameters().setHeatingSizingFactor(0.1)
+
+        result = performance_compliance(
+            proposed, code='necb2020', building={'storeys': 3}, hdd=3890,
+            weather={'epw': str(EPW), 'ddy': str(DDY)}, run_dir=str(self.dir),
+            max_capacity_iterations=1, capacity_step=3.0,
+            run_period={'begin_month': 1, 'begin_day': 1, 'end_month': 1, 'end_day': 28})
+
+        reference = result.reference_model
+        self.assertTrue(result.report['reference']['clean_run'])
+        self.assertFalse(reference.getHeatExchangerFluidToFluids(),
+                         'System 6 does not have a water-side economizer')
+        chillers = {c.nameString().split(' WaterCooled')[0]: c
+                    for c in reference.getChillerElectricEIRs()}
+        self.assertEqual({'Primary Chiller', 'Secondary Chiller'}, set(chillers))
+        self.assertAlmostEqual(0.001, chillers['Secondary Chiller'].referenceCapacity().get())
+        self.assertIn('reference', result.report['capacity_iterations'][0]['bumped'])
+        condenser_pump = next(p for p in reference.getPumpVariableSpeeds()
+                              if p.plantLoop().get().sizingPlant().loopType() == 'Condenser')
+        cap_entries = [e for e in result.audit.entries
+                       if e.get('ruling') == 'D-38' and e.get('target') == 'Condenser Water Loop'
+                       and e['level'] == 'decision']
+        self.assertGreaterEqual(len(cap_entries), 2)
+        for stage, entry in zip(('reference_annual', 'reference_annual_iter1'), cap_entries[-2:]):
+            with self.subTest(stage=stage):
+                db = self.dir / stage / 'run' / 'eplusout.sql'
+                with sqlite3.connect(f'{db.as_uri()}?mode=ro', uri=True) as con:
+                    watts, = con.execute(
+                        "SELECT Value FROM ComponentSizes WHERE CompType = 'Pump:VariableSpeed' "
+                        "AND CompName = ? AND Description = 'Design Power Consumption'",
+                        (condenser_pump.nameString().upper(),)).fetchone()
+                cap_w = entry['inputs']['cap_w']
+                self.assertAlmostEqual(cap_w, watts, delta=0.01 * cap_w,
+                                       msg='EnergyPlus must size the pump to the applied cap')
 
 
 if __name__ == '__main__':
