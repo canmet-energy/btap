@@ -1121,6 +1121,9 @@ EDITION_SCENARIOS = [
     # the reported ratio is 90.0% and the level returns to E. The energy tier
     # and determination remain compliant, with zero reference heating unmet
     # hours.
+    # D-123 accounts for thermal bridges on both sides under NECB 2025; the
+    # proposed losses move the GHG ratio to 98.0% and level F. Tier 1 and the
+    # compliant determination remain unchanged.
     {"id": f"determination-01-baseboard-gas-{NECB2025_EDITION}",
      "lane": "parity", "kind": "api", "replaces": [],
      "api_call": {"code": NECB2025_EDITION, "simulate": "annual",
@@ -1147,9 +1150,9 @@ EDITION_SCENARIOS = [
           "value": 1},
          {"op": "json_exists", "file": "report.json", "path": "ghg"},
          {"op": "json_equals", "file": "report.json", "path": "ghg.level",
-          "value": "E"},
+          "value": "F"},
          {"op": "json_equals", "file": "report.json",
-          "path": "ghg.percent_of_ghg_target", "value": 90.0},
+          "path": "ghg.percent_of_ghg_target", "value": 98.0},
          {"op": "audit_entry", "step": "compliance", "level": "decision",
           "action": "proposed does not exceed the building energy target",
           "article": "8.4.1.2.(2)", "count": 1},
