@@ -85,10 +85,11 @@ class CodePath(Protocol):
         is physical characteristics rather than numerical invariance: it may
         normalize one solver representation on BOTH buildings, but must not
         repair the submitted assembly or make it comply. NECB's implementation
-        preserves the slab-field resistance and does not add the prescribed
-        strip to the proposed. Correcting the proposed building remains out of
-        scope — the gates refuse what cannot be used, and everything past them
-        is disclosure.
+        preserves slab-field resistance, does not add the prescribed ground
+        strip, and for NECB 2025 only adds the selected bridge losses without
+        uprating the proposed assembly. Correcting the proposed building remains
+        out of scope — the gates refuse what cannot be used, and everything past
+        them is disclosure.
 
         Optional: a family that needs nothing here defines nothing."""
 
@@ -165,7 +166,7 @@ class _Run:
 def run(model, *, code="necb2020", weather=None, building=None,
         hdd=None, run_dir, simulate="annual", run_period=None,
         costing=False, city=None, province_state=None,
-        costs_csv=None, thermal_bridging=None, ground_model="kiva",
+        costs_csv=None, thermal_bridging="regular (BETBG)", ground_model="kiva",
         actual_roof_absorptance_used=False,
         max_capacity_iterations=3, capacity_step=1.25,
         necb_loads=None, reference_daylighting=True,
@@ -194,7 +195,8 @@ def run(model, *, code="necb2020", weather=None, building=None,
             archetypes_map=archetypes_map,
             process_loads_kwh=process_loads_kwh, costing=costing, city=city,
             province_state=province_state, costs_csv=costs_csv,
-            necb_loads=necb_loads, report_html=report_html,
+            necb_loads=necb_loads, thermal_bridging=thermal_bridging,
+            report_html=report_html,
             report_options=report_options, audit=audit)
     audit = audit if audit is not None else AuditLog()
     os.makedirs(run_dir, exist_ok=True)

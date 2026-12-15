@@ -4984,6 +4984,45 @@
           ]
         }
       ]
+    },
+    {
+      "id": "D-123",
+      "title": "Account for thermal bridges on the performance path",
+      "kind": "runtime",
+      "editions": [
+        "necb2020",
+        "necb2025"
+      ],
+      "summary": "The compliance path uses the regular BETBG PSI set by default: it uprates the reference envelope for both editions, and derates the proposed opaque assemblies for NECB 2025 without prescriptive uprating. NECB 2020's proposed model is not adjusted because 3.1.1.7 scopes this calculation to Section 3.2 comparisons. The set is a tool assumption, not a value prescribed by the Code; users may select another set or disable the separate pass when the input already carries effective transmittances.",
+      "requirements": [
+        {
+          "id": "effective_transmittance_by_edition",
+          "label": "Effective opaque transmittance in the performance path",
+          "decided": "NECB 2020 applies thermal-bridge accounting to Section 3.2 comparisons, including the reference; NECB 2025 applies it to compliance with the Part, including the proposed opaque assemblies.",
+          "sources": [
+            {
+              "code": "necb",
+              "edition": "2020",
+              "role": "governing",
+              "references": [
+                "3.1.1.7.(1)",
+                "8.4.3.1.(2)",
+                "8.4.4.1.(2)"
+              ]
+            },
+            {
+              "code": "necb",
+              "edition": "2025",
+              "role": "governing",
+              "references": [
+                "3.1.1.7.(1)",
+                "8.4.3.1.(2)",
+                "8.4.5.1.(2)"
+              ]
+            }
+          ]
+        }
+      ]
     }
   ]
 }

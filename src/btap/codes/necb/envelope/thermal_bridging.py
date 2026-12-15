@@ -40,7 +40,8 @@ from btap.codes.necb.envelope.rules import _max_u
 # TBD built-in PSI sets (BETBG-derived); a dict of detail=>psi may be given
 # instead for custom sets (kept vocabulary-compatible with btap/bridging.rb
 # detail types for the future thermal-bridging costing linkage).
-BUILT_IN_PSI_SETS = ["poor (BETBG)", "regular (BETBG)", "efficient (BETBG)",
+DEFAULT_PSI_SET = "regular (BETBG)"
+BUILT_IN_PSI_SETS = ["poor (BETBG)", DEFAULT_PSI_SET, "efficient (BETBG)",
                      "spandrel (BETBG)", "spandrel HP (BETBG)",
                      "code (Quebec)", "uncompliant (Quebec)", "(non thermal bridging)"]
 
@@ -119,7 +120,7 @@ def _process(model, argh):
     return result, logs
 
 
-def apply(model, *, code, hdd=None, psi_set="regular (BETBG)", audit=None):
+def apply(model, *, code, hdd=None, psi_set=DEFAULT_PSI_SET, audit=None):
     """Uprate walls/roofs/exposed floors so the TBD-derated effective Ut meets
     the NECB maximum U at this HDD, using the given PSI set.
 
@@ -131,27 +132,12 @@ def apply(model, *, code, hdd=None, psi_set="regular (BETBG)", audit=None):
                   psi_set=psi_set, audit=audit)
 
 
-def _apply(model, ruleset, *, hdd=None, psi_set="regular (BETBG)", audit=None):
+def _apply(model, ruleset, *, hdd=None, psi_set=DEFAULT_PSI_SET, audit=None):
     """The uprate against ONE resolved edition — the prescriptive pass that
     calls this already holds the ruleset (Stage 6)."""
     audit = audit if audit is not None else AuditLog()
     if not is_available():
-        # The remedy names the EXACT package and version. It once said
-        # "Install tbd", and `pip install tbd` installs an UNRELATED PyPI
-        # package — PyPI blocked the py-tbd name as too similar to it. It must
-        # also carry the version: an unpinned `pip install canmet-tbd` could
-        # fetch a later release, and upstream 3.6.x changes the physics ~43%.
-        #
-        # Since D-109 the engine is a default dependency, so reaching this
-        # branch means the install is incomplete rather than that an extra was
-        # skipped. The version comes from PINNED_TBD_VERSION, the constant the
-        # engine-identity test already checks, so the message cannot drift.
-        audit.warn("thermal_bridging",
-                   "NECB 3.1.1.7 EFFECTIVE transmittance NOT accounted: the thermal-bridging "
-                   "engine (canmet-tbd) is not installed, so applied U-values remain "
-                   "clear-field (Uo). canmet-btap depends on it; install it with: "
-                   f"pip install 'canmet-tbd=={PINNED_TBD_VERSION}'",
-                   article="3.1.1.7.")
+        _warn_unavailable(audit)
         return False
 
     hdd = climate.hdd18(model, edition=ruleset.edition, hdd=hdd, audit=audit)
@@ -169,18 +155,52 @@ def _apply(model, ruleset, *, hdd=None, psi_set="regular (BETBG)", audit=None):
             "roof_option": "all roof constructions",
             "floor_option": "all floor constructions"}
     argh.update(targets)
-    if isinstance(psi_set, dict):
-        argh["option"] = "(non thermal bridging)"
-        argh["io_path"] = {"psis": [{"id": "custom", "building": psi_set}],
-                           "building": {"psi": "custom"}}
-    else:
-        argh["option"] = psi_set
+    argh.update(_psi_options(psi_set))
 
     result, logs = _process(model, argh)
-    return _record(result, logs, psi_set, hdd, targets, audit)
+    return _record(result, logs, psi_set, hdd, targets, audit, mode="uprate")
 
 
-def _record(result, logs, psi_set, hdd, targets, audit):
+def _derate(model, *, psi_set=DEFAULT_PSI_SET, audit=None):
+    """Apply the selected bridge losses without uprating the proposed assembly.
+
+    The proposed building's clear-field transmittance is input data; unlike
+    the reference pass, this operation must not strengthen it toward a code
+    limit.
+    """
+    audit = audit if audit is not None else AuditLog()
+    if not is_available():
+        _warn_unavailable(audit)
+        return False
+
+    result, logs = _process(model, _psi_options(psi_set))
+    return _record(result, logs, psi_set, None, None, audit, mode="derate")
+
+
+def _psi_options(psi_set):
+    if isinstance(psi_set, dict):
+        return {
+            "option": "(non thermal bridging)",
+            "io_path": {"psis": [{"id": "custom", "building": psi_set}],
+                        "building": {"psi": "custom"}},
+        }
+    return {"option": psi_set}
+
+
+def _warn_unavailable(audit):
+    # Keep the exact package/version in the remedy: PyPI's `tbd` is unrelated,
+    # and later canmet-tbd releases change the physics baseline.
+    audit.warn(
+        "thermal_bridging",
+        "NECB 3.1.1.7 EFFECTIVE transmittance NOT accounted: the "
+        "thermal-bridging engine (canmet-tbd) is not installed, so this "
+        "model's opaque assembly transmittances are unchanged. canmet-btap "
+        "depends on it; install it with: "
+        f"pip install 'canmet-tbd=={PINNED_TBD_VERSION}'",
+        article="3.1.1.7.", ruling="D-123")
+
+
+def _record(result, logs, psi_set, hdd, targets, audit, *, mode):
     """Narrate a TBD result into the audit (the second half of the Ruby
     ``apply``). ``logs`` are the engine logs of THIS call (call-local)."""
     surfaces = result.get("surfaces") or {}
@@ -192,23 +212,35 @@ def _record(result, logs, psi_set, hdd, targets, audit):
     # PSI set (physically infeasible), which must be visible, never swallowed.
     for entry in logs:
         if int(entry["level"]) >= 3:
-            audit.warn("thermal_bridging", f"TBD: {entry['message']}", article="3.1.1.7.")
+            audit.warn("thermal_bridging", f"TBD: {entry['message']}",
+                       article="3.1.1.7.", ruling="D-123")
 
     total_heatloss = sum(float(s.get("heatloss") or 0.0) for s in derated.values())
-    audit.decision("thermal_bridging",
-                   "assemblies uprated so the TBD-derated effective Ut meets the "
-                   "prescriptive targets",
-                   inputs={"psi_set": "custom" if isinstance(psi_set, dict) else psi_set,
-                           "hdd": hdd,
-                           "wall_ut": targets["wall_ut"], "roof_ut": targets["roof_ut"],
-                           "floor_ut": targets["floor_ut"],
-                           "surfaces_derated": len(derated)},
-                   value=(f"total edge heat loss {ruby_str(ruby_round(total_heatloss, 1))} "
-                          f"W/K over {len(derated)} surfaces"),
-                   article="3.1.1.7. (Ut = Uo + Σψ·L/A + Σχ·n/A; PSI per BETBG)")
+    action = (
+        "assemblies uprated so the TBD-derated effective Ut meets the "
+        "prescriptive targets"
+        if mode == "uprate"
+        else "proposed opaque assemblies derated for the selected thermal bridges "
+             "without prescriptive uprating"
+    )
+    inputs = {
+        "mode": mode,
+        "psi_set": "custom" if isinstance(psi_set, dict) else psi_set,
+        "surfaces_derated": len(derated),
+    }
+    if hdd is not None:
+        inputs["hdd"] = hdd
+    if targets is not None:
+        inputs.update(targets)
+    audit.decision(
+        "thermal_bridging", action, inputs=inputs,
+        value=(f"total edge heat loss {ruby_str(ruby_round(total_heatloss, 1))} "
+               f"W/K over {len(derated)} surfaces"),
+        article="3.1.1.7. (Ut = Uo + Σψ·L/A + Σχ·n/A; PSI per BETBG)",
+        ruling="D-123")
     for name, s in sorted(derated.items(), key=lambda kv: str(kv[0]))[:50]:
         audit.info("thermal_bridging", "surface derated for linear thermal bridging",
                    target=str(name),
                    inputs={"heatloss_w_per_k": ruby_round(float(s.get("heatloss") or 0.0), 3)},
-                   article="3.1.1.7.")
+                   article="3.1.1.7.", ruling="D-123")
     return result
