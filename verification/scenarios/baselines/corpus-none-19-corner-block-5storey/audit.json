@@ -960,25 +960,6 @@
  },
  {
   "step": "efficiency",
-  "target": "Pump Variable Speed 2",
-  "action": "variable-flow pump modeled riding its curve",
-  "inputs": {
-   "coefficients": [
-    0.227143,
-    1.178929,
-    -0.41071
-   ],
-   "minimum_flow_fraction": 0.47,
-   "loop": "Chilled Water Loop"
-  },
-  "value": "coefficients set; min-flow clamp deferred (flow not sized)",
-  "article": "8.4.4.14.(4)-(5); Table 8.4.4.14.",
-  "ruling": "D-11",
-  "building": "reference building",
-  "level": "decision"
- },
- {
-  "step": "efficiency",
   "target": "Chilled Water Loop",
   "action": "5.2.6.3 pump-power cap not evaluable \u2014 loop's peak thermal demand unsized",
   "article": "5.2.6.3.(1)",
@@ -988,22 +969,12 @@
  },
  {
   "step": "efficiency",
-  "target": "Pump Variable Speed 3",
-  "action": "variable-flow pump modeled riding its curve",
-  "inputs": {
-   "coefficients": [
-    0.227143,
-    1.178929,
-    -0.41071
-   ],
-   "minimum_flow_fraction": 0.47,
-   "loop": "Condenser Water Loop"
-  },
-  "value": "coefficients set; min-flow clamp deferred (flow not sized)",
-  "article": "8.4.4.14.(4)-(5); Table 8.4.4.14.",
+  "target": "Pump Variable Speed 2",
+  "action": "chilled-water reference variable-flow pump Table floor deferred \u2014 rated power is not available",
+  "article": "8.4.4.14.(4)-(5)",
   "ruling": "D-11",
   "building": "reference building",
-  "level": "decision"
+  "level": "info"
  },
  {
   "step": "efficiency",
@@ -1011,6 +982,15 @@
   "action": "5.2.6.3 pump-power cap not evaluable \u2014 loop's peak thermal demand unsized",
   "article": "5.2.6.3.(1)",
   "ruling": "D-38",
+  "building": "reference building",
+  "level": "info"
+ },
+ {
+  "step": "efficiency",
+  "target": "Pump Variable Speed 3",
+  "action": "condenser reference variable-flow pump Table floor deferred \u2014 rated power is not available",
+  "article": "8.4.4.14.(4)-(5)",
+  "ruling": "D-11",
   "building": "reference building",
   "level": "info"
  },
