@@ -34,16 +34,9 @@ import threading
 from btap._compat import ruby_round, ruby_str
 from btap.audit import AuditLog
 from btap.codes import resolve
+from btap.codes._thermal_bridging_options import DEFAULT_PSI_SET
 from btap.codes.necb.envelope import climate
 from btap.codes.necb.envelope.rules import _max_u
-
-# TBD built-in PSI sets (BETBG-derived); a dict of detail=>psi may be given
-# instead for custom sets (kept vocabulary-compatible with btap/bridging.rb
-# detail types for the future thermal-bridging costing linkage).
-DEFAULT_PSI_SET = "regular (BETBG)"
-BUILT_IN_PSI_SETS = ["poor (BETBG)", DEFAULT_PSI_SET, "efficient (BETBG)",
-                     "spandrel (BETBG)", "spandrel HP (BETBG)",
-                     "code (Quebec)", "uncompliant (Quebec)", "(non thermal bridging)"]
 
 #: The verified engine baseline (Option A): the py-tbd tbd-3.5.2-compat
 #: branch. tests/necb/test_envelope_thermal_bridging.py asserts the

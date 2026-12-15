@@ -31,6 +31,7 @@ from pathlib import Path
 
 from btap._compat import opt, ruby_round
 from btap.codes import resolve
+from btap.codes._thermal_bridging_options import DEFAULT_PSI_SET
 from btap.simulation import runner
 
 
@@ -59,7 +60,7 @@ class ComplianceResult:
 def performance_compliance(model, *, code="necb2020", weather=None, building=None,
                            hdd=None, run_dir, simulate="annual", run_period=None,
                            costing=False, city=None, province_state=None,
-                           costs_csv=None, thermal_bridging="regular (BETBG)",
+                           costs_csv=None, thermal_bridging=DEFAULT_PSI_SET,
                            ground_model="kiva",
                            actual_roof_absorptance_used=False,
                            max_capacity_iterations=3, capacity_step=1.25,

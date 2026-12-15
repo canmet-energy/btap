@@ -22,7 +22,7 @@ from pathlib import Path
 
 from btap._compat import opt, ruby_round, ruby_str
 from btap.codes import code_ids, resolve
-from btap.codes.necb.envelope.thermal_bridging import (
+from btap.codes._thermal_bridging_options import (
     BUILT_IN_PSI_SETS,
     DEFAULT_PSI_SET,
 )

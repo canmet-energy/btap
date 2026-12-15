@@ -27,6 +27,7 @@ from typing import Protocol
 
 from btap.audit import AuditLog, emit_coverage
 from btap.codes import compliance, resolve
+from btap.codes._thermal_bridging_options import DEFAULT_PSI_SET
 from btap.simulation import runner
 
 
@@ -166,7 +167,7 @@ class _Run:
 def run(model, *, code="necb2020", weather=None, building=None,
         hdd=None, run_dir, simulate="annual", run_period=None,
         costing=False, city=None, province_state=None,
-        costs_csv=None, thermal_bridging="regular (BETBG)", ground_model="kiva",
+        costs_csv=None, thermal_bridging=DEFAULT_PSI_SET, ground_model="kiva",
         actual_roof_absorptance_used=False,
         max_capacity_iterations=3, capacity_step=1.25,
         necb_loads=None, reference_daylighting=True,
