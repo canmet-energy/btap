@@ -121,7 +121,7 @@
       "method": "transcribed",
       "source_verification": "archived",
       "note": "The archived set is exactly the tables and articles this file's own provenance block names. Values were additionally cross-checked cell-by-cell against the legacy openstudio-standards NECB2020/data/surface_thermal_transmittance.json (exact match) and re-verified 2026-08-02 against the post-hbix-fix extraction (D-61). The MCP server exposes no build id, so source_revision is null; the archived payloads are the retained artifact.",
-      "result_sha256": "007fabdb1fac7ae6dca560c575fc6036b41a880ed0ed250c3dd6083bf1ad76ee"
+      "result_sha256": "306ee9aeeca9ab6530d5d72422afc7cc6c662171bbf292b7378d7f7a00bd8c65"
     },
     "reference_rules.json": {
       "source": "mcp:necb:2020",

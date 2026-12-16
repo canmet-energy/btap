@@ -171,6 +171,7 @@ audit are drained and archived — see `docs/README.md`.
 - **D-120** — Condensing gas-boiler plant template: a boiler_type identity key, ENERGY STAR efficiency and the NECB 2025 condensing part-load shape on a 60 C / 40 C loop _(runtime_unwired)_
 - **D-121** — Resolve reference HVAC categories from exact space catalog identities _(runtime)_
 - **D-122** — Reference lighting retains the proposed schedule and applies control factors to power _(runtime)_
+- **D-123** — Account for thermal bridges on the performance path _(runtime)_
 
 <!-- TOC END -->
 
@@ -10660,3 +10661,43 @@ these power factors. This avoids discarding a proposed schedule and avoids
 applying the proposed schedule's occupancy profile a second time.
 
 **Who/when:** phylroy, 2026-12-08, in the #336 implementation discussion.
+
+<a id="d-123"></a>
+
+## D-123 — Account for thermal bridges on the performance path
+
+### Text and scope
+
+The 2020 Article 3.1.1.7.(1) requires thermal bridges to be considered when
+calculating transmittance **for comparison with Section 3.2**. Article
+8.4.4.1.(2) requires the reference building to meet Section 3.2, while Article
+8.4.3.1.(2) models the proposed building consistently with its specifications.
+The proposed-building calculation therefore does not receive an automatic
+thermal-bridge adjustment under this edition.
+
+NECB 2025 Article 3.1.1.7.(1) expands the scope to compliance with **this
+Part**, and 8.4.3.1.(2) requires proper accounting of the proposed opaque
+assembly types and areas. The selected thermal-bridge PSI set is applied to
+the proposed model without uprating its clear-field U-values. Article
+8.4.5.1.(2) continues to require the reference components to meet Section
+3.2, so the reference-side uprate remains in both editions.
+
+### Tool choice and disclosure
+
+The Code does not prescribe a PSI set. The tool uses `regular (BETBG)` as its
+default engineering assumption, records the selected set in the AuditLog and
+lets the caller choose another built-in or custom set. `None`, `False`, or the
+CLI's `--thermal-bridging none` disables the separate pass. This is appropriate
+only when the input constructions already represent the required effective
+transmittance; that assumption is disclosed. A selected set assumes the
+proposed model's opaque assembly U-values are clear-field, to avoid silently
+claiming a set already included in the input.
+
+The legacy `bad`/`good` selections and iterative cost ladder depend on
+BTAP-specific assembly identities and costed U-value variants. They are not
+aliases for the generic TBD PSI sets and are not ported into the NECB
+performance comparison. The supported generic options are the canmet-tbd
+built-in PSI sets and custom detail-to-psi mappings through the Python API.
+
+- **Who/when:** Copilot under #388, 2026-12-15; NECB articles verified through
+  the HBIX codes MCP.

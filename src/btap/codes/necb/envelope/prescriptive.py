@@ -391,7 +391,7 @@ def _apply(model, ruleset, *, hdd=None, apply_fdwr=False, apply_srr=False,
         audit.warn("thermal_bridging",
                    "thermal bridging not requested — applied U-values are clear-field; "
                    "NECB 3.1.1.7 requires EFFECTIVE transmittance (pass thermal_bridging:)",
-                   article="3.1.1.7.")
+                   article="3.1.1.7.", ruling="D-123")
 
     return audit
 

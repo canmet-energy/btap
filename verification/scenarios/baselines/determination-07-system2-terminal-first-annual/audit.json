@@ -759,6 +759,14 @@
   "level": "warning"
  },
  {
+  "step": "thermal_bridging",
+  "action": "proposed opaque assemblies are not derated: NECB 2020 3.1.1.7 applies to Section 3.2 comparisons",
+  "article": "3.1.1.7.(1)",
+  "ruling": "D-123",
+  "building": "proposed building",
+  "level": "info"
+ },
+ {
   "step": "compliance",
   "target": "proposed",
   "action": "proposed sizing run complete",
@@ -2778,11 +2786,149 @@
   "level": "warning"
  },
  {
+  "step": "climate",
+  "action": "HDD supplied explicitly",
+  "value": 3890,
+  "building": "reference building",
+  "level": "info"
+ },
+ {
   "step": "thermal_bridging",
-  "action": "thermal bridging not requested \u2014 applied U-values are clear-field; NECB 3.1.1.7 requires EFFECTIVE transmittance (pass thermal_bridging:)",
+  "action": "TBD: Zero 'ASHRAE 189.1-2009 ExtWall Mass ClimateZone 5:U-0.2759: new Rsi' (TBD::uo)",
   "article": "3.1.1.7.",
+  "ruling": "D-123",
   "building": "reference building",
   "level": "warning"
+ },
+ {
+  "step": "thermal_bridging",
+  "action": "TBD: Unable to uprate 'ASHRAE 189.1-2009 ExtWall Mass ClimateZone 5:U-0.2759' (TBD::uprate)",
+  "article": "3.1.1.7.",
+  "ruling": "D-123",
+  "building": "reference building",
+  "level": "warning"
+ },
+ {
+  "step": "thermal_bridging",
+  "action": "TBD: No floor construction to uprate - skipping (TBD::uprate)",
+  "article": "3.1.1.7.",
+  "ruling": "D-123",
+  "building": "reference building",
+  "level": "warning"
+ },
+ {
+  "step": "thermal_bridging",
+  "action": "assemblies uprated so the TBD-derated effective Ut meets the prescriptive targets",
+  "inputs": {
+   "mode": "uprate",
+   "psi_set": "regular (BETBG)",
+   "surfaces_derated": 8,
+   "hdd": 3890,
+   "wall_ut": 0.265,
+   "roof_ut": 0.156,
+   "floor_ut": 0.175
+  },
+  "value": "total edge heat loss 203.0 W/K over 8 surfaces",
+  "article": "3.1.1.7. (Ut = Uo + \u03a3\u03c8\u00b7L/A + \u03a3\u03c7\u00b7n/A; PSI per BETBG)",
+  "ruling": "D-123",
+  "building": "reference building",
+  "level": "decision"
+ },
+ {
+  "step": "thermal_bridging",
+  "target": "Surface 12",
+  "action": "surface derated for linear thermal bridging",
+  "inputs": {
+   "heatloss_w_per_k": 11.646
+  },
+  "article": "3.1.1.7.",
+  "ruling": "D-123",
+  "building": "reference building",
+  "level": "info"
+ },
+ {
+  "step": "thermal_bridging",
+  "target": "Surface 14",
+  "action": "surface derated for linear thermal bridging",
+  "inputs": {
+   "heatloss_w_per_k": 28.918
+  },
+  "article": "3.1.1.7.",
+  "ruling": "D-123",
+  "building": "reference building",
+  "level": "info"
+ },
+ {
+  "step": "thermal_bridging",
+  "target": "Surface 18",
+  "action": "surface derated for linear thermal bridging",
+  "inputs": {
+   "heatloss_w_per_k": 5.823
+  },
+  "article": "3.1.1.7.",
+  "ruling": "D-123",
+  "building": "reference building",
+  "level": "info"
+ },
+ {
+  "step": "thermal_bridging",
+  "target": "Surface 2",
+  "action": "surface derated for linear thermal bridging",
+  "inputs": {
+   "heatloss_w_per_k": 28.918
+  },
+  "article": "3.1.1.7.",
+  "ruling": "D-123",
+  "building": "reference building",
+  "level": "info"
+ },
+ {
+  "step": "thermal_bridging",
+  "target": "Surface 20",
+  "action": "surface derated for linear thermal bridging",
+  "inputs": {
+   "heatloss_w_per_k": 55.094
+  },
+  "article": "3.1.1.7.",
+  "ruling": "D-123",
+  "building": "reference building",
+  "level": "info"
+ },
+ {
+  "step": "thermal_bridging",
+  "target": "Surface 24",
+  "action": "surface derated for linear thermal bridging",
+  "inputs": {
+   "heatloss_w_per_k": 11.646
+  },
+  "article": "3.1.1.7.",
+  "ruling": "D-123",
+  "building": "reference building",
+  "level": "info"
+ },
+ {
+  "step": "thermal_bridging",
+  "target": "Surface 6",
+  "action": "surface derated for linear thermal bridging",
+  "inputs": {
+   "heatloss_w_per_k": 5.823
+  },
+  "article": "3.1.1.7.",
+  "ruling": "D-123",
+  "building": "reference building",
+  "level": "info"
+ },
+ {
+  "step": "thermal_bridging",
+  "target": "Surface 8",
+  "action": "surface derated for linear thermal bridging",
+  "inputs": {
+   "heatloss_w_per_k": 55.094
+  },
+  "article": "3.1.1.7.",
+  "ruling": "D-123",
+  "building": "reference building",
+  "level": "info"
  },
  {
   "step": "reference",
@@ -2838,7 +2984,7 @@
   "action": "opaque assemblies rebuilt as lightweight light-frame at unchanged Ut",
   "inputs": {
    "surfaces": 14,
-   "unique_assemblies": 3,
+   "unique_assemblies": 6,
    "areal_mass_kg_m2": 40.8,
    "heat_capacity_kj_m2k": 45.5
   },
@@ -2922,7 +3068,7 @@
  },
  {
   "step": "coverage",
-  "action": "Determination of Thermal Characteristics \u2014 host scope: effective thermal characteristics: clear-field conductances resolved by the prescriptive lookup, and effective (thermal-bridging-derated) values via the tbd-based uprate/derate pass when thermal_bridging: is requested",
+  "action": "Determination of Thermal Characteristics \u2014 host scope: performance_compliance defaults to regular (BETBG) for effective characteristics: the reference is uprated; the proposed model is not separately adjusted under NECB 2020. Standalone prescriptive APIs accept a selected TBD PSI set",
   "inputs": {
    "status": "host_scope",
    "decisions_citing": 0,
@@ -2952,10 +3098,10 @@
  },
  {
   "step": "coverage",
-  "action": "Thermal Characteristics of Building Assemblies (EFFECTIVE transmittance incl. thermal bridging) \u2014 implemented: TBD-based uprate/derate: assemblies uprated so the DERATED effective Ut meets the table targets (thermal_bridging: option, BETBG PSI sets)",
+  "action": "Thermal Characteristics of Building Assemblies (EFFECTIVE transmittance incl. thermal bridging) \u2014 implemented: performance_compliance defaults to regular (BETBG): reference assemblies are uprated to the effective targets; the proposed model is not separately adjusted under NECB 2020; other built-in PSI sets and custom Python mappings are supported",
   "inputs": {
    "status": "implemented",
-   "decisions_citing": 1,
+   "decisions_citing": 13,
    "code": [
     "src/btap/codes/necb/envelope/thermal_bridging.py#apply"
    ]
@@ -3898,8 +4044,8 @@
   "action": "boiler efficiency applied",
   "inputs": {
    "fuel": "Gas",
-   "capacity_kw": 82.3,
-   "design_capacity_kw": 82.3,
+   "capacity_kw": 86.7,
+   "design_capacity_kw": 86.7,
    "capacity_source": "autosized",
    "part_load_curve_class": "non_condensing",
    "class_source": "row",
@@ -3921,7 +4067,7 @@
   "inputs": {
    "fuel": "Gas",
    "capacity_kw": 0.0,
-   "design_capacity_kw": 82.3,
+   "design_capacity_kw": 86.7,
    "capacity_source": "autosized",
    "part_load_curve_class": "non_condensing",
    "class_source": "row",
@@ -3970,8 +4116,8 @@
   "inputs": {
    "cooling_type": "WaterCooled",
    "compressor": "Scroll",
-   "tons": 27.2,
-   "design_capacity_kw": 95.6,
+   "tons": 28.6,
+   "design_capacity_kw": 100.6,
    "capacity_source": "autosized"
   },
   "value": "COP 4.51 (0.78 kW/ton), curves WaterCooled_Scroll_CAPFT/WaterCooled_Scroll_EIRFT/WaterCooled_Scroll_EIRFPLR",
@@ -4044,7 +4190,7 @@
   "target": "Cooling Tower Single Speed 1",
   "action": "cooling tower cells set from heat rejection",
   "inputs": {
-   "tower_cap_kw": 116.7,
+   "tower_cap_kw": 122.8,
    "chillers_on_loop": 2
   },
   "value": "1 cell(s)",
@@ -4082,7 +4228,7 @@
    "distribution_flow_l_s": 2.14,
    "distribution_flow_source": "autosized",
    "proposed_w_per_l_s": 255.49,
-   "reference_flow_l_s": 3.79
+   "reference_flow_l_s": 3.99
   },
   "value": "255.49 W/(L/s) over the distribution flow (counted once, not the sum of pump flows); head 179352 Pa at a declared 78.0% pump / 90.0% modelling split",
   "article": "8.4.4.14.(3)",
@@ -4095,10 +4241,10 @@
   "target": "Chilled Water Loop",
   "action": "combined pump power within the Table 5.2.6.3 maximum",
   "inputs": {
-   "combined_w": 969,
-   "cap_w": 1338,
+   "combined_w": 1020,
+   "cap_w": 1408,
    "w_per_kw": 14.0,
-   "thermal_kw": 95.6,
+   "thermal_kw": 100.6,
    "system_type": "Cooling"
   },
   "article": "5.2.6.3.(1)",
@@ -4128,7 +4274,7 @@
    "floor_flow_fraction": 0.47,
    "floor_power_fraction": 0.68,
    "idle_flow_fraction": 0.01,
-   "metered_floor_power_w": 659.154,
+   "metered_floor_power_w": 693.645,
    "loop": "Chilled Water Loop",
    "off_when_loop_demand_is_zero": true
   },
@@ -4148,7 +4294,7 @@
    "distribution_flow_l_s": 5.1,
    "distribution_flow_source": "autosized",
    "proposed_w_per_l_s": 255.49,
-   "reference_flow_l_s": 8.47
+   "reference_flow_l_s": 8.91
   },
   "value": "255.49 W/(L/s) over the distribution flow (counted once, not the sum of pump flows); head 179352 Pa at a declared 78.0% pump / 90.0% modelling split",
   "article": "8.4.4.14.(3)",
@@ -4161,14 +4307,14 @@
   "target": "Condenser Water Loop",
   "action": "combined pump power exceeds Table 5.2.6.3 \u2014 clamped to the maximum (min-wins over the pump-power transfer)",
   "inputs": {
-   "before_w": 2164,
-   "cap_w": 1401,
+   "before_w": 2277,
+   "cap_w": 1474,
    "w_per_kw": 12.0,
-   "thermal_kw": 116.7,
+   "thermal_kw": 122.8,
    "system_type": "Heat rejection",
    "scale": 0.647
   },
-  "value": "2164 W -> 1401 W",
+  "value": "2277 W -> 1474 W",
   "article": "5.2.6.3.(1); 8.4.4.1.(2)",
   "ruling": "D-38",
   "building": "reference building",
@@ -4196,7 +4342,7 @@
    "floor_flow_fraction": 0.47,
    "floor_power_fraction": 0.68,
    "idle_flow_fraction": 0.01,
-   "metered_floor_power_w": 952.489,
+   "metered_floor_power_w": 1002.33,
    "loop": "Condenser Water Loop",
    "off_when_loop_demand_is_zero": true
   },
@@ -4216,7 +4362,7 @@
    "distribution_flow_l_s": 2.12,
    "distribution_flow_source": "autosized",
    "proposed_w_per_l_s": 255.49,
-   "reference_flow_l_s": 1.25
+   "reference_flow_l_s": 1.32
   },
   "value": "255.49 W/(L/s) over the distribution flow (counted once, not the sum of pump flows); head 179352 Pa at a declared 78.0% pump / 90.0% modelling split",
   "article": "8.4.4.14.(3)",
@@ -4229,10 +4375,10 @@
   "target": "Hot Water Loop",
   "action": "combined pump power within the Table 5.2.6.3 maximum",
   "inputs": {
-   "combined_w": 319,
-   "cap_w": 370,
+   "combined_w": 336,
+   "cap_w": 390,
    "w_per_kw": 4.5,
-   "thermal_kw": 82.3,
+   "thermal_kw": 86.7,
    "system_type": "Heating"
   },
   "article": "5.2.6.3.(1)",
@@ -4262,7 +4408,7 @@
    "floor_flow_fraction": 0.47,
    "floor_power_fraction": 0.68,
    "idle_flow_fraction": 0.01,
-   "metered_floor_power_w": 217.115,
+   "metered_floor_power_w": 228.792,
    "loop": "Hot Water Loop",
    "off_when_loop_demand_is_zero": true
   },
@@ -4295,9 +4441,9 @@
   "target": "mau-fc4-gas-chw-gasboiler-scrollchiller",
   "action": "energy recovery added to reference system (Table 5.2.10.1 threshold met)",
   "inputs": {
-   "supply_l_s": 2607,
+   "supply_l_s": 2783,
    "min_oa_l_s": 345,
-   "oa_pct": 13.2,
+   "oa_pct": 12.4,
    "operation": "continuous",
    "annual_hours": 8760,
    "hdd": 3890,
@@ -4343,9 +4489,9 @@
   "inputs": {
    "run_period": "full year",
    "clean_run": true,
-   "total_site_kwh": 291908,
-   "unmet_heating_h": 152.25,
-   "unmet_cooling_h": 23.25
+   "total_site_kwh": 307353,
+   "unmet_heating_h": 157.75,
+   "unmet_cooling_h": 25.5
   },
   "building": "reference building",
   "level": "info"
@@ -4425,8 +4571,8 @@
   "action": "boiler efficiency applied",
   "inputs": {
    "fuel": "Gas",
-   "capacity_kw": 83.3,
-   "design_capacity_kw": 83.3,
+   "capacity_kw": 87.7,
+   "design_capacity_kw": 87.7,
    "capacity_source": "autosized",
    "part_load_curve_class": "non_condensing",
    "class_source": "row",
@@ -4448,7 +4594,7 @@
   "inputs": {
    "fuel": "Gas",
    "capacity_kw": 0.0,
-   "design_capacity_kw": 83.3,
+   "design_capacity_kw": 87.7,
    "capacity_source": "autosized",
    "part_load_curve_class": "non_condensing",
    "class_source": "row",
@@ -4497,8 +4643,8 @@
   "inputs": {
    "cooling_type": "WaterCooled",
    "compressor": "Scroll",
-   "tons": 27.4,
-   "design_capacity_kw": 96.5,
+   "tons": 28.8,
+   "design_capacity_kw": 101.4,
    "capacity_source": "autosized"
   },
   "value": "COP 4.51 (0.78 kW/ton), curves WaterCooled_Scroll_CAPFT/WaterCooled_Scroll_EIRFT/WaterCooled_Scroll_EIRFPLR",
@@ -4571,7 +4717,7 @@
   "target": "Cooling Tower Single Speed 1",
   "action": "cooling tower cells set from heat rejection",
   "inputs": {
-   "tower_cap_kw": 117.9,
+   "tower_cap_kw": 123.9,
    "chillers_on_loop": 2
   },
   "value": "1 cell(s)",
@@ -4609,7 +4755,7 @@
    "distribution_flow_l_s": 2.25,
    "distribution_flow_source": "autosized",
    "proposed_w_per_l_s": 255.49,
-   "reference_flow_l_s": 3.83
+   "reference_flow_l_s": 4.03
   },
   "value": "255.49 W/(L/s) over the distribution flow (counted once, not the sum of pump flows); head 179352 Pa at a declared 78.0% pump / 90.0% modelling split",
   "article": "8.4.4.14.(3)",
@@ -4622,10 +4768,10 @@
   "target": "Chilled Water Loop",
   "action": "combined pump power within the Table 5.2.6.3 maximum",
   "inputs": {
-   "combined_w": 979,
-   "cap_w": 1352,
+   "combined_w": 1029,
+   "cap_w": 1420,
    "w_per_kw": 14.0,
-   "thermal_kw": 96.5,
+   "thermal_kw": 101.4,
    "system_type": "Cooling"
   },
   "article": "5.2.6.3.(1)",
@@ -4655,7 +4801,7 @@
    "floor_flow_fraction": 0.47,
    "floor_power_fraction": 0.68,
    "idle_flow_fraction": 0.01,
-   "metered_floor_power_w": 665.932,
+   "metered_floor_power_w": 699.78,
    "loop": "Chilled Water Loop",
    "off_when_loop_demand_is_zero": true
   },
@@ -4675,7 +4821,7 @@
    "distribution_flow_l_s": 5.37,
    "distribution_flow_source": "autosized",
    "proposed_w_per_l_s": 255.49,
-   "reference_flow_l_s": 8.56
+   "reference_flow_l_s": 8.99
   },
   "value": "255.49 W/(L/s) over the distribution flow (counted once, not the sum of pump flows); head 179352 Pa at a declared 78.0% pump / 90.0% modelling split",
   "article": "8.4.4.14.(3)",
@@ -4688,14 +4834,14 @@
   "target": "Condenser Water Loop",
   "action": "combined pump power exceeds Table 5.2.6.3 \u2014 clamped to the maximum (min-wins over the pump-power transfer)",
   "inputs": {
-   "before_w": 2186,
-   "cap_w": 1415,
+   "before_w": 2297,
+   "cap_w": 1487,
    "w_per_kw": 12.0,
-   "thermal_kw": 117.9,
+   "thermal_kw": 123.9,
    "system_type": "Heat rejection",
    "scale": 0.647
   },
-  "value": "2186 W -> 1415 W",
+  "value": "2297 W -> 1487 W",
   "article": "5.2.6.3.(1); 8.4.4.1.(2)",
   "ruling": "D-38",
   "building": "reference building",
@@ -4723,7 +4869,7 @@
    "floor_flow_fraction": 0.47,
    "floor_power_fraction": 0.68,
    "idle_flow_fraction": 0.01,
-   "metered_floor_power_w": 962.284,
+   "metered_floor_power_w": 1011.196,
    "loop": "Condenser Water Loop",
    "off_when_loop_demand_is_zero": true
   },
@@ -4743,7 +4889,7 @@
    "distribution_flow_l_s": 2.11,
    "distribution_flow_source": "autosized",
    "proposed_w_per_l_s": 255.49,
-   "reference_flow_l_s": 1.27
+   "reference_flow_l_s": 1.33
   },
   "value": "255.49 W/(L/s) over the distribution flow (counted once, not the sum of pump flows); head 179352 Pa at a declared 78.0% pump / 90.0% modelling split",
   "article": "8.4.4.14.(3)",
@@ -4756,10 +4902,10 @@
   "target": "Hot Water Loop",
   "action": "combined pump power within the Table 5.2.6.3 maximum",
   "inputs": {
-   "combined_w": 323,
-   "cap_w": 375,
+   "combined_w": 340,
+   "cap_w": 394,
    "w_per_kw": 4.5,
-   "thermal_kw": 83.3,
+   "thermal_kw": 87.7,
    "system_type": "Heating"
   },
   "article": "5.2.6.3.(1)",
@@ -4789,7 +4935,7 @@
    "floor_flow_fraction": 0.47,
    "floor_power_fraction": 0.68,
    "idle_flow_fraction": 0.01,
-   "metered_floor_power_w": 219.834,
+   "metered_floor_power_w": 231.326,
    "loop": "Hot Water Loop",
    "off_when_loop_demand_is_zero": true
   },
@@ -4824,9 +4970,9 @@
   "inputs": {
    "run_period": "full year",
    "clean_run": true,
-   "total_site_kwh": 293858,
-   "unmet_heating_h": 114.0,
-   "unmet_cooling_h": 16.0
+   "total_site_kwh": 309158,
+   "unmet_heating_h": 119.5,
+   "unmet_cooling_h": 17.25
   },
   "building": "reference building",
   "level": "info"
@@ -4839,11 +4985,11 @@
    "step": 1.25,
    "iteration": 2,
    "mode": "zonal",
-   "heating_sizing_factor": 1.759,
+   "heating_sizing_factor": 1.804,
    "zones_bumped": 1,
    "zones": {
     "THERMAL ZONE 5": {
-     "heating_sizing_factor": 1.759
+     "heating_sizing_factor": 1.804
     }
    }
   },
@@ -4871,15 +5017,15 @@
   "action": "boiler efficiency applied",
   "inputs": {
    "fuel": "Gas",
-   "capacity_kw": 84.0,
-   "design_capacity_kw": 84.0,
+   "capacity_kw": 88.4,
+   "design_capacity_kw": 88.4,
    "capacity_source": "autosized",
    "part_load_curve_class": "non_condensing",
    "class_source": "row",
    "curve": "BOILER-PLF-NONCONDENSING",
    "form": "TableLookup"
   },
-  "value": "thermal efficiency 0.9 (0.9 AFUE), part-load curve BOILER-PLF-NONCONDENSING",
+  "value": "thermal efficiency 0.9 (0.9 Thermal Eff), part-load curve BOILER-PLF-NONCONDENSING",
   "article": "NECB 2020 Table 5.2.12.1.-N; 8.4.5.2.",
   "ruling": "D-89 D-90",
   "ahj": "AHJ-14",
@@ -4894,7 +5040,7 @@
   "inputs": {
    "fuel": "Gas",
    "capacity_kw": 0.0,
-   "design_capacity_kw": 84.0,
+   "design_capacity_kw": 88.4,
    "capacity_source": "autosized",
    "part_load_curve_class": "non_condensing",
    "class_source": "row",
@@ -4943,8 +5089,8 @@
   "inputs": {
    "cooling_type": "WaterCooled",
    "compressor": "Scroll",
-   "tons": 27.6,
-   "design_capacity_kw": 97.2,
+   "tons": 29.0,
+   "design_capacity_kw": 102.1,
    "capacity_source": "autosized"
   },
   "value": "COP 4.51 (0.78 kW/ton), curves WaterCooled_Scroll_CAPFT/WaterCooled_Scroll_EIRFT/WaterCooled_Scroll_EIRFPLR",
@@ -5017,7 +5163,7 @@
   "target": "Cooling Tower Single Speed 1",
   "action": "cooling tower cells set from heat rejection",
   "inputs": {
-   "tower_cap_kw": 118.7,
+   "tower_cap_kw": 124.8,
    "chillers_on_loop": 2
   },
   "value": "1 cell(s)",
@@ -5055,7 +5201,7 @@
    "distribution_flow_l_s": 2.25,
    "distribution_flow_source": "autosized",
    "proposed_w_per_l_s": 255.49,
-   "reference_flow_l_s": 3.86
+   "reference_flow_l_s": 4.06
   },
   "value": "255.49 W/(L/s) over the distribution flow (counted once, not the sum of pump flows); head 179352 Pa at a declared 78.0% pump / 90.0% modelling split",
   "article": "8.4.4.14.(3)",
@@ -5068,10 +5214,10 @@
   "target": "Chilled Water Loop",
   "action": "combined pump power within the Table 5.2.6.3 maximum",
   "inputs": {
-   "combined_w": 986,
-   "cap_w": 1360,
+   "combined_w": 1036,
+   "cap_w": 1430,
    "w_per_kw": 14.0,
-   "thermal_kw": 97.2,
+   "thermal_kw": 102.1,
    "system_type": "Cooling"
   },
   "article": "5.2.6.3.(1)",
@@ -5101,7 +5247,7 @@
    "floor_flow_fraction": 0.47,
    "floor_power_fraction": 0.68,
    "idle_flow_fraction": 0.01,
-   "metered_floor_power_w": 670.184,
+   "metered_floor_power_w": 704.512,
    "loop": "Chilled Water Loop",
    "off_when_loop_demand_is_zero": true
   },
@@ -5121,7 +5267,7 @@
    "distribution_flow_l_s": 5.37,
    "distribution_flow_source": "autosized",
    "proposed_w_per_l_s": 255.49,
-   "reference_flow_l_s": 8.61
+   "reference_flow_l_s": 9.05
   },
   "value": "255.49 W/(L/s) over the distribution flow (counted once, not the sum of pump flows); head 179352 Pa at a declared 78.0% pump / 90.0% modelling split",
   "article": "8.4.4.14.(3)",
@@ -5134,14 +5280,14 @@
   "target": "Condenser Water Loop",
   "action": "combined pump power exceeds Table 5.2.6.3 \u2014 clamped to the maximum (min-wins over the pump-power transfer)",
   "inputs": {
-   "before_w": 2200,
-   "cap_w": 1424,
+   "before_w": 2313,
+   "cap_w": 1497,
    "w_per_kw": 12.0,
-   "thermal_kw": 118.7,
+   "thermal_kw": 124.8,
    "system_type": "Heat rejection",
    "scale": 0.647
   },
-  "value": "2200 W -> 1424 W",
+  "value": "2313 W -> 1497 W",
   "article": "5.2.6.3.(1); 8.4.4.1.(2)",
   "ruling": "D-38",
   "building": "reference building",
@@ -5169,7 +5315,7 @@
    "floor_flow_fraction": 0.47,
    "floor_power_fraction": 0.68,
    "idle_flow_fraction": 0.01,
-   "metered_floor_power_w": 968.429,
+   "metered_floor_power_w": 1018.034,
    "loop": "Condenser Water Loop",
    "off_when_loop_demand_is_zero": true
   },
@@ -5189,7 +5335,7 @@
    "distribution_flow_l_s": 2.11,
    "distribution_flow_source": "autosized",
    "proposed_w_per_l_s": 255.49,
-   "reference_flow_l_s": 1.28
+   "reference_flow_l_s": 1.34
   },
   "value": "255.49 W/(L/s) over the distribution flow (counted once, not the sum of pump flows); head 179352 Pa at a declared 78.0% pump / 90.0% modelling split",
   "article": "8.4.4.14.(3)",
@@ -5202,10 +5348,10 @@
   "target": "Hot Water Loop",
   "action": "combined pump power within the Table 5.2.6.3 maximum",
   "inputs": {
-   "combined_w": 326,
-   "cap_w": 378,
+   "combined_w": 343,
+   "cap_w": 398,
    "w_per_kw": 4.5,
-   "thermal_kw": 84.0,
+   "thermal_kw": 88.4,
    "system_type": "Heating"
   },
   "article": "5.2.6.3.(1)",
@@ -5235,7 +5381,7 @@
    "floor_flow_fraction": 0.47,
    "floor_power_fraction": 0.68,
    "idle_flow_fraction": 0.01,
-   "metered_floor_power_w": 221.54,
+   "metered_floor_power_w": 233.28,
    "loop": "Hot Water Loop",
    "off_when_loop_demand_is_zero": true
   },
@@ -5270,9 +5416,9 @@
   "inputs": {
    "run_period": "full year",
    "clean_run": true,
-   "total_site_kwh": 295061,
-   "unmet_heating_h": 79.0,
-   "unmet_cooling_h": 15.75
+   "total_site_kwh": 310533,
+   "unmet_heating_h": 81.75,
+   "unmet_cooling_h": 15.5
   },
   "building": "reference building",
   "level": "info"
@@ -5291,9 +5437,9 @@
   "action": "proposed does not exceed the building energy target",
   "inputs": {
    "proposed_kwh": 174602.8,
-   "reference_building_energy_target_kwh": 295061.1
+   "reference_building_energy_target_kwh": 310533.3
   },
-  "value": "margin 120458.3 kWh (40.8%)",
+  "value": "margin 135930.5 kWh (43.8%)",
   "article": "8.4.1.2.(2)",
   "level": "decision"
  },
@@ -5301,8 +5447,8 @@
   "step": "compliance",
   "action": "energy performance Tier 2 achieved",
   "inputs": {
-   "percent_of_target": 59.2,
-   "improvement_percent": 40.8
+   "percent_of_target": 56.2,
+   "improvement_percent": 43.8
   },
   "article": "10.1.2.1. (Table verified identical 2020/2025)",
   "level": "decision"
@@ -5336,7 +5482,7 @@
   "action": "unmet heating hours within 100 h for both buildings",
   "inputs": {
    "proposed_h": 0.0,
-   "reference_h": 79.0,
+   "reference_h": 81.75,
    "limit_h": 100,
    "basis": "worst heated block",
    "failing_blocks": null
@@ -5351,13 +5497,13 @@
    "basis": "per cooled block",
    "cooling_reference_basis": "building",
    "proposed_h": 0.5,
-   "reference_h": 7.25,
+   "reference_h": 7.5,
    "limits_h": {
-    "THERMAL ZONE 1": 8.0,
-    "THERMAL ZONE 2": 8.0,
-    "THERMAL ZONE 3": 8.0,
-    "THERMAL ZONE 4": 8.0,
-    "THERMAL ZONE 5": 8.0
+    "THERMAL ZONE 1": 8.3,
+    "THERMAL ZONE 2": 8.3,
+    "THERMAL ZONE 3": 8.3,
+    "THERMAL ZONE 4": 8.3,
+    "THERMAL ZONE 5": 8.3
    },
    "failing_blocks": null
   },

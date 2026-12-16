@@ -193,6 +193,127 @@
   "level": "warning"
  },
  {
+  "step": "thermal_bridging",
+  "action": "the selected PSI set is applied to proposed clear-field opaque assembly transmittances; verify the input has not already included these bridge losses",
+  "inputs": {
+   "psi_set": "regular (BETBG)"
+  },
+  "article": "3.1.1.7.(1)",
+  "ruling": "D-123",
+  "building": "proposed building",
+  "level": "info"
+ },
+ {
+  "step": "thermal_bridging",
+  "action": "proposed opaque assemblies derated for the selected thermal bridges without prescriptive uprating",
+  "inputs": {
+   "mode": "derate",
+   "psi_set": "regular (BETBG)",
+   "surfaces_derated": 8
+  },
+  "value": "total edge heat loss 203.0 W/K over 8 surfaces",
+  "article": "3.1.1.7. (Ut = Uo + \u03a3\u03c8\u00b7L/A + \u03a3\u03c7\u00b7n/A; PSI per BETBG)",
+  "ruling": "D-123",
+  "building": "proposed building",
+  "level": "decision"
+ },
+ {
+  "step": "thermal_bridging",
+  "target": "Surface 12",
+  "action": "surface derated for linear thermal bridging",
+  "inputs": {
+   "heatloss_w_per_k": 12.606
+  },
+  "article": "3.1.1.7.",
+  "ruling": "D-123",
+  "building": "proposed building",
+  "level": "info"
+ },
+ {
+  "step": "thermal_bridging",
+  "target": "Surface 14",
+  "action": "surface derated for linear thermal bridging",
+  "inputs": {
+   "heatloss_w_per_k": 28.438
+  },
+  "article": "3.1.1.7.",
+  "ruling": "D-123",
+  "building": "proposed building",
+  "level": "info"
+ },
+ {
+  "step": "thermal_bridging",
+  "target": "Surface 18",
+  "action": "surface derated for linear thermal bridging",
+  "inputs": {
+   "heatloss_w_per_k": 6.303
+  },
+  "article": "3.1.1.7.",
+  "ruling": "D-123",
+  "building": "proposed building",
+  "level": "info"
+ },
+ {
+  "step": "thermal_bridging",
+  "target": "Surface 2",
+  "action": "surface derated for linear thermal bridging",
+  "inputs": {
+   "heatloss_w_per_k": 28.438
+  },
+  "article": "3.1.1.7.",
+  "ruling": "D-123",
+  "building": "proposed building",
+  "level": "info"
+ },
+ {
+  "step": "thermal_bridging",
+  "target": "Surface 20",
+  "action": "surface derated for linear thermal bridging",
+  "inputs": {
+   "heatloss_w_per_k": 54.133
+  },
+  "article": "3.1.1.7.",
+  "ruling": "D-123",
+  "building": "proposed building",
+  "level": "info"
+ },
+ {
+  "step": "thermal_bridging",
+  "target": "Surface 24",
+  "action": "surface derated for linear thermal bridging",
+  "inputs": {
+   "heatloss_w_per_k": 12.606
+  },
+  "article": "3.1.1.7.",
+  "ruling": "D-123",
+  "building": "proposed building",
+  "level": "info"
+ },
+ {
+  "step": "thermal_bridging",
+  "target": "Surface 6",
+  "action": "surface derated for linear thermal bridging",
+  "inputs": {
+   "heatloss_w_per_k": 6.303
+  },
+  "article": "3.1.1.7.",
+  "ruling": "D-123",
+  "building": "proposed building",
+  "level": "info"
+ },
+ {
+  "step": "thermal_bridging",
+  "target": "Surface 8",
+  "action": "surface derated for linear thermal bridging",
+  "inputs": {
+   "heatloss_w_per_k": 54.133
+  },
+  "article": "3.1.1.7.",
+  "ruling": "D-123",
+  "building": "proposed building",
+  "level": "info"
+ },
+ {
   "step": "compliance",
   "target": "proposed",
   "action": "proposed sizing run complete",
@@ -206,9 +327,9 @@
   "inputs": {
    "run_period": "full year",
    "clean_run": true,
-   "total_site_kwh": 118269,
-   "unmet_heating_h": 47.75,
-   "unmet_cooling_h": 2029.75
+   "total_site_kwh": 126642,
+   "unmet_heating_h": 47.0,
+   "unmet_cooling_h": 1954.25
   },
   "building": "proposed building",
   "level": "info"
@@ -1085,8 +1206,8 @@
   "action": "boiler efficiency applied",
   "inputs": {
    "fuel": "Gas",
-   "capacity_kw": 52.6,
-   "design_capacity_kw": 52.6,
+   "capacity_kw": 57.5,
+   "design_capacity_kw": 57.5,
    "capacity_source": "autosized",
    "part_load_curve_class": "non_condensing",
    "class_source": "row",
@@ -1108,7 +1229,7 @@
   "inputs": {
    "fuel": "Gas",
    "capacity_kw": 0.0,
-   "design_capacity_kw": 52.6,
+   "design_capacity_kw": 57.5,
    "capacity_source": "autosized",
    "part_load_curve_class": "non_condensing",
    "class_source": "row",
@@ -1134,10 +1255,10 @@
   "target": "Hot Water Loop",
   "action": "combined pump power within the Table 5.2.6.3 maximum",
   "inputs": {
-   "combined_w": 204,
-   "cap_w": 237,
+   "combined_w": 223,
+   "cap_w": 259,
    "w_per_kw": 4.5,
-   "thermal_kw": 52.6,
+   "thermal_kw": 57.5,
    "system_type": "Heating"
   },
   "article": "5.2.6.3.(1)",
@@ -1167,7 +1288,7 @@
    "floor_flow_fraction": 0.47,
    "floor_power_fraction": 0.68,
    "idle_flow_fraction": 0.01,
-   "metered_floor_power_w": 138.927,
+   "metered_floor_power_w": 151.756,
    "loop": "Hot Water Loop",
    "off_when_loop_demand_is_zero": true
   },
@@ -2028,7 +2149,7 @@
  },
  {
   "step": "prescriptive",
-  "target": "ASHRAE 189.1-2009 ExtRoof IEAD ClimateZone 2-5:U-0.1594",
+  "target": "Surface 12 c tbd:U-0.1594",
   "action": "outdoors roofceiling construction set to maximum U",
   "inputs": {
    "hdd": 3890,
@@ -2059,7 +2180,7 @@
  },
  {
   "step": "prescriptive",
-  "target": "ASHRAE 189.1-2009 ExtWall Mass ClimateZone 5:U-0.2759",
+  "target": "Surface 14 c tbd:U-0.2759",
   "action": "outdoors wall construction set to maximum U",
   "inputs": {
    "hdd": 3890,
@@ -2085,6 +2206,19 @@
  },
  {
   "step": "prescriptive",
+  "target": "Surface 18 c tbd:U-0.1594",
+  "action": "outdoors roofceiling construction set to maximum U",
+  "inputs": {
+   "hdd": 3890,
+   "target_u_construction": 0.1594
+  },
+  "value": "conductance 0.1594 W/m2K",
+  "article": "Table 3.2.2.2.",
+  "building": "reference building",
+  "level": "decision"
+ },
+ {
+  "step": "prescriptive",
   "target": "Kiva Foundation Surface 19",
   "action": "ground floor: slab field left as modeled (no full-area maximum below zone 8); perimeter strip insulated via Kiva interior horizontal insulation",
   "inputs": {
@@ -2103,6 +2237,71 @@
  },
  {
   "step": "prescriptive",
+  "target": "Surface 2 c tbd:U-0.2759",
+  "action": "outdoors wall construction set to maximum U",
+  "inputs": {
+   "hdd": 3890,
+   "target_u_construction": 0.2759
+  },
+  "value": "conductance 0.2759 W/m2K",
+  "article": "Table 3.2.2.2.",
+  "building": "reference building",
+  "level": "decision"
+ },
+ {
+  "step": "prescriptive",
+  "target": "Surface 20 c tbd:U-0.2759",
+  "action": "outdoors wall construction set to maximum U",
+  "inputs": {
+   "hdd": 3890,
+   "target_u_construction": 0.2759
+  },
+  "value": "conductance 0.2759 W/m2K",
+  "article": "Table 3.2.2.2.",
+  "building": "reference building",
+  "level": "decision"
+ },
+ {
+  "step": "prescriptive",
+  "target": "Surface 24 c tbd:U-0.1594",
+  "action": "outdoors roofceiling construction set to maximum U",
+  "inputs": {
+   "hdd": 3890,
+   "target_u_construction": 0.1594
+  },
+  "value": "conductance 0.1594 W/m2K",
+  "article": "Table 3.2.2.2.",
+  "building": "reference building",
+  "level": "decision"
+ },
+ {
+  "step": "prescriptive",
+  "target": "ASHRAE 189.1-2009 ExtRoof IEAD ClimateZone 2-5:U-0.1594",
+  "action": "outdoors roofceiling construction set to maximum U",
+  "inputs": {
+   "hdd": 3890,
+   "target_u_construction": 0.1594
+  },
+  "value": "conductance 0.1594 W/m2K",
+  "article": "Table 3.2.2.2.",
+  "building": "reference building",
+  "level": "decision"
+ },
+ {
+  "step": "prescriptive",
+  "target": "Surface 6 c tbd:U-0.1594",
+  "action": "outdoors roofceiling construction set to maximum U",
+  "inputs": {
+   "hdd": 3890,
+   "target_u_construction": 0.1594
+  },
+  "value": "conductance 0.1594 W/m2K",
+  "article": "Table 3.2.2.2.",
+  "building": "reference building",
+  "level": "decision"
+ },
+ {
+  "step": "prescriptive",
   "target": "Kiva Foundation Surface 7",
   "action": "ground floor: slab field left as modeled (no full-area maximum below zone 8); perimeter strip insulated via Kiva interior horizontal insulation",
   "inputs": {
@@ -2116,6 +2315,19 @@
   "value": "insulation R 0.865 m2K/W x 1.2 m from perimeter",
   "article": "3.2.3.3.(3)",
   "ruling": "D-32",
+  "building": "reference building",
+  "level": "decision"
+ },
+ {
+  "step": "prescriptive",
+  "target": "Surface 8 c tbd:U-0.2759",
+  "action": "outdoors wall construction set to maximum U",
+  "inputs": {
+   "hdd": 3890,
+   "target_u_construction": 0.2759
+  },
+  "value": "conductance 0.2759 W/m2K",
+  "article": "Table 3.2.2.2.",
   "building": "reference building",
   "level": "decision"
  },
@@ -2168,11 +2380,181 @@
   "level": "warning"
  },
  {
+  "step": "climate",
+  "action": "HDD supplied explicitly",
+  "value": 3890,
+  "building": "reference building",
+  "level": "info"
+ },
+ {
   "step": "thermal_bridging",
-  "action": "thermal bridging not requested \u2014 applied U-values are clear-field; NECB 3.1.1.7 requires EFFECTIVE transmittance (pass thermal_bridging:)",
+  "action": "TBD: Zero 'Surface 20 c tbd:U-0.2759: new Rsi' (TBD::uo)",
   "article": "3.1.1.7.",
+  "ruling": "D-123",
   "building": "reference building",
   "level": "warning"
+ },
+ {
+  "step": "thermal_bridging",
+  "action": "TBD: Unable to uprate 'Surface 20 c tbd:U-0.2759' (TBD::uprate)",
+  "article": "3.1.1.7.",
+  "ruling": "D-123",
+  "building": "reference building",
+  "level": "warning"
+ },
+ {
+  "step": "thermal_bridging",
+  "action": "TBD: No floor construction to uprate - skipping (TBD::uprate)",
+  "article": "3.1.1.7.",
+  "ruling": "D-123",
+  "building": "reference building",
+  "level": "warning"
+ },
+ {
+  "step": "thermal_bridging",
+  "action": "TBD: Won't derate 'Surface 20 c tbd:U-0.2759 1': tagged as derated (TBD::derate)",
+  "article": "3.1.1.7.",
+  "ruling": "D-123",
+  "building": "reference building",
+  "level": "warning"
+ },
+ {
+  "step": "thermal_bridging",
+  "action": "TBD: Won't derate 'Surface 20 c tbd:U-0.2759 2': tagged as derated (TBD::derate)",
+  "article": "3.1.1.7.",
+  "ruling": "D-123",
+  "building": "reference building",
+  "level": "warning"
+ },
+ {
+  "step": "thermal_bridging",
+  "action": "TBD: Won't derate 'Surface 20 c tbd:U-0.2759 3': tagged as derated (TBD::derate)",
+  "article": "3.1.1.7.",
+  "ruling": "D-123",
+  "building": "reference building",
+  "level": "warning"
+ },
+ {
+  "step": "thermal_bridging",
+  "action": "TBD: Won't derate 'Surface 20 c tbd:U-0.2759 4': tagged as derated (TBD::derate)",
+  "article": "3.1.1.7.",
+  "ruling": "D-123",
+  "building": "reference building",
+  "level": "warning"
+ },
+ {
+  "step": "thermal_bridging",
+  "action": "assemblies uprated so the TBD-derated effective Ut meets the prescriptive targets",
+  "inputs": {
+   "mode": "uprate",
+   "psi_set": "regular (BETBG)",
+   "surfaces_derated": 8,
+   "hdd": 3890,
+   "wall_ut": 0.265,
+   "roof_ut": 0.156,
+   "floor_ut": 0.175
+  },
+  "value": "total edge heat loss 203.0 W/K over 8 surfaces",
+  "article": "3.1.1.7. (Ut = Uo + \u03a3\u03c8\u00b7L/A + \u03a3\u03c7\u00b7n/A; PSI per BETBG)",
+  "ruling": "D-123",
+  "building": "reference building",
+  "level": "decision"
+ },
+ {
+  "step": "thermal_bridging",
+  "target": "Surface 12",
+  "action": "surface derated for linear thermal bridging",
+  "inputs": {
+   "heatloss_w_per_k": 11.646
+  },
+  "article": "3.1.1.7.",
+  "ruling": "D-123",
+  "building": "reference building",
+  "level": "info"
+ },
+ {
+  "step": "thermal_bridging",
+  "target": "Surface 14",
+  "action": "surface derated for linear thermal bridging",
+  "inputs": {
+   "heatloss_w_per_k": 28.918
+  },
+  "article": "3.1.1.7.",
+  "ruling": "D-123",
+  "building": "reference building",
+  "level": "info"
+ },
+ {
+  "step": "thermal_bridging",
+  "target": "Surface 18",
+  "action": "surface derated for linear thermal bridging",
+  "inputs": {
+   "heatloss_w_per_k": 5.823
+  },
+  "article": "3.1.1.7.",
+  "ruling": "D-123",
+  "building": "reference building",
+  "level": "info"
+ },
+ {
+  "step": "thermal_bridging",
+  "target": "Surface 2",
+  "action": "surface derated for linear thermal bridging",
+  "inputs": {
+   "heatloss_w_per_k": 28.918
+  },
+  "article": "3.1.1.7.",
+  "ruling": "D-123",
+  "building": "reference building",
+  "level": "info"
+ },
+ {
+  "step": "thermal_bridging",
+  "target": "Surface 20",
+  "action": "surface derated for linear thermal bridging",
+  "inputs": {
+   "heatloss_w_per_k": 55.094
+  },
+  "article": "3.1.1.7.",
+  "ruling": "D-123",
+  "building": "reference building",
+  "level": "info"
+ },
+ {
+  "step": "thermal_bridging",
+  "target": "Surface 24",
+  "action": "surface derated for linear thermal bridging",
+  "inputs": {
+   "heatloss_w_per_k": 11.646
+  },
+  "article": "3.1.1.7.",
+  "ruling": "D-123",
+  "building": "reference building",
+  "level": "info"
+ },
+ {
+  "step": "thermal_bridging",
+  "target": "Surface 6",
+  "action": "surface derated for linear thermal bridging",
+  "inputs": {
+   "heatloss_w_per_k": 5.823
+  },
+  "article": "3.1.1.7.",
+  "ruling": "D-123",
+  "building": "reference building",
+  "level": "info"
+ },
+ {
+  "step": "thermal_bridging",
+  "target": "Surface 8",
+  "action": "surface derated for linear thermal bridging",
+  "inputs": {
+   "heatloss_w_per_k": 55.094
+  },
+  "article": "3.1.1.7.",
+  "ruling": "D-123",
+  "building": "reference building",
+  "level": "info"
  },
  {
   "step": "reference",
@@ -2228,7 +2610,7 @@
   "action": "opaque assemblies rebuilt as lightweight light-frame at unchanged Ut",
   "inputs": {
    "surfaces": 14,
-   "unique_assemblies": 3,
+   "unique_assemblies": 5,
    "areal_mass_kg_m2": 40.8,
    "heat_capacity_kj_m2k": 45.5
   },
@@ -2312,7 +2694,7 @@
  },
  {
   "step": "coverage",
-  "action": "Determination of Thermal Characteristics \u2014 host scope: effective thermal characteristics: clear-field conductances resolved by the prescriptive lookup, and effective (thermal-bridging-derated) values via the tbd-based uprate/derate pass when thermal_bridging: is requested",
+  "action": "Determination of Thermal Characteristics \u2014 host scope: performance_compliance defaults to regular (BETBG) for effective characteristics: the reference is uprated and the proposed model is derated without prescriptive uprating. Standalone prescriptive APIs accept a selected TBD PSI set",
   "inputs": {
    "status": "host_scope",
    "decisions_citing": 0,
@@ -2342,10 +2724,10 @@
  },
  {
   "step": "coverage",
-  "action": "Thermal Characteristics of Building Assemblies (EFFECTIVE transmittance incl. thermal bridging) \u2014 implemented: TBD-based uprate/derate: assemblies uprated so the DERATED effective Ut meets the table targets (thermal_bridging: option, BETBG PSI sets)",
+  "action": "Thermal Characteristics of Building Assemblies (EFFECTIVE transmittance incl. thermal bridging) \u2014 implemented: performance_compliance defaults to regular (BETBG): reference assemblies are uprated to the effective targets and proposed assemblies are derated without prescriptive uprating; other built-in PSI sets and custom Python mappings are supported",
   "inputs": {
    "status": "implemented",
-   "decisions_citing": 1,
+   "decisions_citing": 26,
    "code": [
     "src/btap/codes/necb/envelope/thermal_bridging.py#apply"
    ]
@@ -2389,7 +2771,7 @@
   "action": "Opaque above-ground U-values by HDD zone \u2014 implemented: opaque U-values applied per HDD bin, including layered internal-source wall and roof assemblies; in reference runs those assemblies then receive the required lightweight rebuild without classifying an unrelated ground floor as embedded (legacy-compatible construction conductance; include_films: for overall)",
   "inputs": {
    "status": "implemented",
-   "decisions_citing": 2,
+   "decisions_citing": 9,
    "code": [
     "src/btap/codes/necb/envelope/prescriptive.py#_target_conductance"
    ]
@@ -3367,7 +3749,7 @@
   "target": "CoilHeatingGasMultiStage_gas",
   "action": "furnace modelled as 2 equal stages",
   "inputs": {
-   "capacity_kw": 24.4,
+   "capacity_kw": 24.6,
    "two_stage_max_kw": 66,
    "stage_size_kw": 66,
    "stages_required": 2,
@@ -3384,7 +3766,7 @@
   "target": "CoilHeatingGasMultiStage_gas 1",
   "action": "furnace modelled as 2 equal stages",
   "inputs": {
-   "capacity_kw": 12.0,
+   "capacity_kw": 12.1,
    "two_stage_max_kw": 66,
    "stage_size_kw": 66,
    "stages_required": 2,
@@ -3401,7 +3783,7 @@
   "target": "CoilHeatingGasMultiStage_gas 2",
   "action": "furnace modelled as 2 equal stages",
   "inputs": {
-   "capacity_kw": 24.5,
+   "capacity_kw": 24.6,
    "two_stage_max_kw": 66,
    "stage_size_kw": 66,
    "stages_required": 2,
@@ -3418,7 +3800,7 @@
   "target": "CoilHeatingGasMultiStage_gas 3",
   "action": "furnace modelled as 2 equal stages",
   "inputs": {
-   "capacity_kw": 12.0,
+   "capacity_kw": 12.1,
    "two_stage_max_kw": 66,
    "stage_size_kw": 66,
    "stages_required": 2,
@@ -3435,7 +3817,7 @@
   "target": "CoilHeatingGasMultiStage_gas 4",
   "action": "furnace modelled as 2 equal stages",
   "inputs": {
-   "capacity_kw": 11.4,
+   "capacity_kw": 11.2,
    "two_stage_max_kw": 66,
    "stage_size_kw": 66,
    "stages_required": 2,
@@ -3452,7 +3834,7 @@
   "target": "sys_3 Staged Unitary Thermal Zone 5",
   "action": "staged supply airflow FLOORED at the minimum outdoor-air fraction \u2014 the lower stage(s) would otherwise deliver less air than the ventilation requirement",
   "inputs": {
-   "outdoor_air_fraction": 0.815,
+   "outdoor_air_fraction": 0.847,
    "stages": 2,
    "unfloored_stage_1_ratio": 0.5
   },
@@ -3467,7 +3849,7 @@
   "action": "staged gas heating efficiency applied to every stage",
   "inputs": {
    "stages": 2,
-   "top_stage_kw": 24.4,
+   "top_stage_kw": 24.6,
    "part_load_curve_class": "atmospheric",
    "class_source": "row",
    "curve": "FURNACE-PLF-ATMOSPHERIC",
@@ -3487,7 +3869,7 @@
   "action": "staged gas heating efficiency applied to every stage",
   "inputs": {
    "stages": 2,
-   "top_stage_kw": 12.0,
+   "top_stage_kw": 12.1,
    "part_load_curve_class": "atmospheric",
    "class_source": "row",
    "curve": "FURNACE-PLF-ATMOSPHERIC",
@@ -3507,7 +3889,7 @@
   "action": "staged gas heating efficiency applied to every stage",
   "inputs": {
    "stages": 2,
-   "top_stage_kw": 24.5,
+   "top_stage_kw": 24.6,
    "part_load_curve_class": "atmospheric",
    "class_source": "row",
    "curve": "FURNACE-PLF-ATMOSPHERIC",
@@ -3527,7 +3909,7 @@
   "action": "staged gas heating efficiency applied to every stage",
   "inputs": {
    "stages": 2,
-   "top_stage_kw": 12.0,
+   "top_stage_kw": 12.1,
    "part_load_curve_class": "atmospheric",
    "class_source": "row",
    "curve": "FURNACE-PLF-ATMOSPHERIC",
@@ -3547,7 +3929,7 @@
   "action": "staged gas heating efficiency applied to every stage",
   "inputs": {
    "stages": 2,
-   "top_stage_kw": 11.4,
+   "top_stage_kw": 11.2,
    "part_load_curve_class": "atmospheric",
    "class_source": "row",
    "curve": "FURNACE-PLF-ATMOSPHERIC",
@@ -3567,8 +3949,8 @@
   "action": "pump power intensity transferred from the proposed system",
   "inputs": {
    "proposed_pumps": 1,
-   "combined_electrical_w": 204.3,
-   "distribution_flow_l_s": 0.8,
+   "combined_electrical_w": 223.2,
+   "distribution_flow_l_s": 0.87,
    "distribution_flow_source": "autosized",
    "proposed_w_per_l_s": 255.49,
    "reference_flow_l_s": 0.99
@@ -3617,7 +3999,7 @@
    "floor_flow_fraction": 0.47,
    "floor_power_fraction": 0.68,
    "idle_flow_fraction": 0.01,
-   "metered_floor_power_w": 172.328,
+   "metered_floor_power_w": 172.356,
    "loop": "Hot Water Loop",
    "off_when_loop_demand_is_zero": true
   },
@@ -3658,7 +4040,7 @@
   "target": "psz-gas-hwbb-gasboiler | Thermal Zone 1",
   "action": "energy recovery not required (below the Table 5.2.10.1 threshold)",
   "inputs": {
-   "supply_l_s": 809,
+   "supply_l_s": 815,
    "min_oa_l_s": 70,
    "oa_pct": 8.6,
    "operation": "continuous",
@@ -3676,9 +4058,9 @@
   "target": "psz-gas-hwbb-gasboiler | Thermal Zone 2",
   "action": "energy recovery not required (below the Table 5.2.10.1 threshold)",
   "inputs": {
-   "supply_l_s": 405,
+   "supply_l_s": 409,
    "min_oa_l_s": 30,
-   "oa_pct": 7.5,
+   "oa_pct": 7.4,
    "operation": "continuous",
    "annual_hours": 8760,
    "hdd": 3890,
@@ -3694,7 +4076,7 @@
   "target": "psz-gas-hwbb-gasboiler | Thermal Zone 3",
   "action": "energy recovery not required (below the Table 5.2.10.1 threshold)",
   "inputs": {
-   "supply_l_s": 811,
+   "supply_l_s": 817,
    "min_oa_l_s": 70,
    "oa_pct": 8.6,
    "operation": "continuous",
@@ -3712,9 +4094,9 @@
   "target": "psz-gas-hwbb-gasboiler | Thermal Zone 4",
   "action": "energy recovery not required (below the Table 5.2.10.1 threshold)",
   "inputs": {
-   "supply_l_s": 405,
+   "supply_l_s": 409,
    "min_oa_l_s": 30,
-   "oa_pct": 7.5,
+   "oa_pct": 7.4,
    "operation": "continuous",
    "annual_hours": 8760,
    "hdd": 3890,
@@ -3730,9 +4112,9 @@
   "target": "psz-gas-hwbb-gasboiler | Thermal Zone 5",
   "action": "energy recovery added to reference system (Table 5.2.10.1 threshold met)",
   "inputs": {
-   "supply_l_s": 178,
+   "supply_l_s": 171,
    "min_oa_l_s": 145,
-   "oa_pct": 81.5,
+   "oa_pct": 84.7,
    "operation": "continuous",
    "annual_hours": 8760,
    "hdd": 3890,
@@ -3778,9 +4160,9 @@
   "inputs": {
    "run_period": "full year",
    "clean_run": true,
-   "total_site_kwh": 132169,
+   "total_site_kwh": 132444,
    "unmet_heating_h": 0.0,
-   "unmet_cooling_h": 2010.25
+   "unmet_cooling_h": 1999.25
   },
   "building": "reference building",
   "level": "info"
@@ -3789,10 +4171,10 @@
   "step": "compliance",
   "action": "proposed does not exceed the building energy target",
   "inputs": {
-   "proposed_kwh": 118269.4,
-   "reference_building_energy_target_kwh": 132169.4
+   "proposed_kwh": 126641.7,
+   "reference_building_energy_target_kwh": 132444.4
   },
-  "value": "margin 13900.0 kWh (10.5%)",
+  "value": "margin 5802.7 kWh (4.4%)",
   "article": "8.4.1.2.(2)",
   "level": "decision"
  },
@@ -3800,8 +4182,8 @@
   "step": "compliance",
   "action": "energy performance Tier 1 achieved",
   "inputs": {
-   "percent_of_target": 89.5,
-   "improvement_percent": 10.5
+   "percent_of_target": 95.6,
+   "improvement_percent": 4.4
   },
   "article": "10.1.2.1. (Table verified identical 2020/2025)",
   "level": "decision"
@@ -3828,7 +4210,7 @@
   "step": "compliance",
   "action": "unmet heating hours within 100 h for both buildings",
   "inputs": {
-   "proposed_h": 47.75,
+   "proposed_h": 47.0,
    "reference_h": 0.0,
    "limit_h": 100,
    "basis": "worst heated block",
@@ -3864,11 +4246,11 @@
  },
  {
   "step": "compliance",
-  "action": "operational GHG performance level E",
+  "action": "operational GHG performance level F",
   "inputs": {
-   "proposed_kg_co2e": 16790.0,
-   "reference_kg_co2e": 18658.1,
-   "percent_of_ghg_target": 90.0
+   "proposed_kg_co2e": 18325.1,
+   "reference_kg_co2e": 18696.9,
+   "percent_of_ghg_target": 98.0
   },
   "article": "11.4.1.1.; 11.4.2.1. (NECB 2025)",
   "level": "decision"

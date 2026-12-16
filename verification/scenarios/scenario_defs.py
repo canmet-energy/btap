@@ -446,6 +446,9 @@ DETERMINATION_SCENARIOS = [
     # 114.0 with the refined variable-flow curve and 1% cutoff. The reference
     # still has zero heating unmet hours; the revised pump energy shifts the
     # comparison without changing the proposed-building verdict.
+    #
+    # 114.0 -> 107.9 after D-123 applies the default thermal-bridge set to the
+    # reference envelope; reference cooling unmet hours move 10.5 -> 10.25.
     {"id": "determination-03-18-vav-hw-subset-reheat-annual",
      "lane": "parity", "kind": "cli", "replaces": [],
      "argv": ["<CORPUS>/18-vav-hw-subset-reheat.osm",
@@ -467,7 +470,7 @@ DETERMINATION_SCENARIOS = [
          {"op": "json_equals", "file": "report.json",
           "path": "reference.unmet_occupied_hours.heating", "value": 0.0},
          {"op": "json_equals", "file": "report.json",
-           "path": "reference.unmet_occupied_hours.cooling", "value": 10.5},
+           "path": "reference.unmet_occupied_hours.cooling", "value": 10.25},
          {"op": "json_equals", "file": "report.json",
            "path": "proposed.unmet_occupied_hours.cooling", "value": 1.25},
          # Per block, because an aggregate can hide four drifting blocks.
@@ -479,7 +482,7 @@ DETERMINATION_SCENARIOS = [
           "value": 0.0},
          # And the verdict is about the PROPOSED building.
          {"op": "json_equals", "file": "report.json",
-          "path": "percent_of_target", "value": 114.0},
+          "path": "percent_of_target", "value": 107.9},
          {"op": "json_equals", "file": "report.json", "path": "compliant",
           "value": False},
      ]},
@@ -941,14 +944,15 @@ SYSTEM_25_SCENARIOS = [
     # report.json baseline sees the physics rather than only the audit line.
     #
     # The proposed is ONE central VAV air handler (HEATING_DOMINATED_PROPOSED)
-    # since 2026-11-24, and as a good design it COMPLIES: 0 / 1.25 h unmet,
-    # 60.9 % of the target. The earlier proposed stretched one single-zone
-    # PSZ over all five zones and failed on its own unmet hours, which also put
+    # since 2026-11-24, and as a good design it COMPLIES: 0 / 1.25 h unmet.
+    # The earlier proposed stretched a single-zone PSZ over all five zones and
+    # failed on its own unmet hours, which also put
     # AHJ-16 (8.4.x.14 N:1 system correspondence) in the conditions. None of
     # that touched the reference this scenario witnesses. With the #374
-    # treatment limited to hot-water loops, its unmet hours remain 79.0 /
-    # 15.75 h. The all-loop metered variant changed chilled-water delivery;
-    # that separate flow-floor/economizer tradeoff is tracked in #378.
+    # treatment limited to hot-water loops, its unmet hours were 79.0 /
+    # 15.75 h. D-123's default reference thermal-bridge set moves them to
+    # 81.75 / 15.5 h. The all-loop metered variant changed chilled-water
+    # delivery; that separate flow-floor/economizer tradeoff is tracked in #378.
     {"id": "determination-07-system2-terminal-first-annual",
      "lane": "parity", "kind": "api", "replaces": [],
      "api_call": {"code": "necb2020", "simulate": "annual", "hdd": 3890,
@@ -975,7 +979,7 @@ SYSTEM_25_SCENARIOS = [
           "value": True},
          {"op": "json_equals", "file": "report.json",
           "path": "reference.unmet_occupied_hours",
-          "value": {"heating": 79.0, "cooling": 15.75}},
+          "value": {"heating": 81.75, "cooling": 15.5}},
          {"op": "json_equals", "file": "report.json",
           "path": "compliance_determination", "value": "conditional"},
          {"op": "json_equals", "file": "report.json",
@@ -1118,6 +1122,9 @@ EDITION_SCENARIOS = [
     # the reported ratio is 90.0% and the level returns to E. The energy tier
     # and determination remain compliant, with zero reference heating unmet
     # hours.
+    # D-123 accounts for thermal bridges on both sides under NECB 2025; the
+    # proposed losses move the GHG ratio to 98.0% and level F. Tier 1 and the
+    # compliant determination remain unchanged.
     {"id": f"determination-01-baseboard-gas-{NECB2025_EDITION}",
      "lane": "parity", "kind": "api", "replaces": [],
      "api_call": {"code": NECB2025_EDITION, "simulate": "annual",
@@ -1144,9 +1151,9 @@ EDITION_SCENARIOS = [
           "value": 1},
          {"op": "json_exists", "file": "report.json", "path": "ghg"},
          {"op": "json_equals", "file": "report.json", "path": "ghg.level",
-          "value": "E"},
+          "value": "F"},
          {"op": "json_equals", "file": "report.json",
-          "path": "ghg.percent_of_ghg_target", "value": 90.0},
+          "path": "ghg.percent_of_ghg_target", "value": 98.0},
          {"op": "audit_entry", "step": "compliance", "level": "decision",
           "action": "proposed does not exceed the building energy target",
           "article": "8.4.1.2.(2)", "count": 1},

@@ -91,6 +91,19 @@ class TestCLIUsage(CLICase):
         self.assertEqual(2, self.run_cli(FIXTURE, *self.weather_args(),
                                          "--code", "necb2011"))
 
+    def test_thermal_bridging_default_and_explicit_selection_are_forwarded(self):
+        for args, expected in (
+                ([], "regular (BETBG)"),
+                (["--thermal-bridging", "efficient (BETBG)"],
+                 "efficient (BETBG)"),
+                (["--thermal-bridging", "none"], False)):
+            options, early = cli.parse(
+                [FIXTURE, "--simulate", "none", "--hdd", "3890", *args],
+                self.out, self.err)
+            self.assertIsNone(early)
+            _model, kwargs = cli.compliance_kwargs(options)
+            self.assertEqual(expected, kwargs["thermal_bridging"])
+
 
 @needs_sdk
 class TestCLIPreflight(CLICase):

@@ -13,6 +13,7 @@ BTAP_TBD_REQUIRED=1 turns the engine's absence from a skip into a failure
 from __future__ import annotations
 
 import os
+import tempfile
 import unittest
 from unittest import mock
 
@@ -295,6 +296,89 @@ class TestThermalBridgingEngine(unittest.TestCase):
                              for w in audit.warnings),
                          'a processing failure must never be relabeled as '
                          'unavailability')
+
+
+@needs_sdk
+@needs_tbd
+class TestThermalBridgingCompliancePath(unittest.TestCase):
+    def test_selected_default_derates_proposed_only_for_necb2025(self):
+        from btap.codes.compliance import performance_compliance
+        from tests.necb.support import proposed_with_hvac, zone_types_for
+
+        model = proposed_with_hvac()
+        building = {
+            "storeys": 1,
+            "zone_types": zone_types_for(model),
+            "winter_design_temp_c": -20,
+        }
+        for code, proposed_mode in (
+                ("necb2020", None), ("necb2025", "derate")):
+            with self.subTest(code=code), tempfile.TemporaryDirectory() as run_dir:
+                result = performance_compliance(
+                    model, code=code, simulate="none", hdd=HDD,
+                    building=building, run_dir=run_dir,
+                )
+            bridge = [
+                entry for entry in result.audit.entries
+                if entry["step"] == "thermal_bridging"
+            ]
+            proposed = [
+                entry for entry in bridge
+                if entry["building"] == "proposed building"
+                and entry["level"] == "decision"
+            ]
+            if proposed_mode is None:
+                self.assertFalse(proposed)
+            else:
+                self.assertEqual(1, len(proposed))
+                self.assertEqual(proposed_mode, proposed[0]["inputs"]["mode"])
+                self.assertEqual(
+                    "regular (BETBG)", proposed[0]["inputs"]["psi_set"])
+            reference = [
+                entry for entry in bridge
+                if entry["building"] == "reference building"
+                and entry["level"] == "decision"
+            ]
+            self.assertTrue(reference)
+            self.assertEqual("uprate", reference[-1]["inputs"]["mode"])
+
+    def test_explicit_none_discloses_proposed_effective_u_assumption(self):
+        from btap.codes.compliance import performance_compliance
+        from tests.necb.support import proposed_with_hvac, zone_types_for
+
+        model = proposed_with_hvac()
+        with tempfile.TemporaryDirectory() as run_dir:
+            result = performance_compliance(
+                model, code="necb2025", simulate="none", hdd=HDD,
+                building={"storeys": 1, "zone_types": zone_types_for(model),
+                          "winter_design_temp_c": -20},
+                thermal_bridging=None, run_dir=run_dir,
+            )
+        warning = next(
+            entry for entry in result.audit.warnings
+            if entry["step"] == "thermal_bridging"
+            and entry["building"] == "proposed building"
+        )
+        self.assertIn("input transmittances must already include", warning["action"])
+
+    def test_eui_path_also_accounts_for_necb2025_proposed_bridges(self):
+        from btap.codes.compliance import performance_compliance
+        from tests.necb.support import proposed_with_hvac
+
+        with tempfile.TemporaryDirectory() as run_dir:
+            result = performance_compliance(
+                proposed_with_hvac(), code="necb2025", path="eui",
+                simulate="none", hdd=HDD, archetypes_map={"Office": "all"},
+                run_dir=run_dir,
+            )
+        decision = next(
+            entry for entry in result.audit.entries
+            if entry["step"] == "thermal_bridging"
+            and entry["building"] == "proposed building"
+            and entry["level"] == "decision"
+        )
+        self.assertEqual("derate", decision["inputs"]["mode"])
+
 
 if __name__ == '__main__':
     unittest.main()

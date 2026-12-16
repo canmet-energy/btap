@@ -34,7 +34,7 @@ def _path_run(model, *, ground_model="kiva", hdd=STRIP_HDD):
         ruleset=resolve("necb2020"),
         hdd=hdd,
         state={},
-        opts={"ground_model": ground_model},
+        opts={"ground_model": ground_model, "thermal_bridging": None},
     )
 
 

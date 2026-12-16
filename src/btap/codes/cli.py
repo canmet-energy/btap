@@ -22,6 +22,10 @@ from pathlib import Path
 
 from btap._compat import opt, ruby_round, ruby_str
 from btap.codes import code_ids, resolve
+from btap.codes._thermal_bridging_options import (
+    BUILT_IN_PSI_SETS,
+    DEFAULT_PSI_SET,
+)
 
 #: The code edition a run selects when the caller names none. A literal is
 #: deliberate: the default must not move when a NEW edition is registered.
@@ -120,7 +124,7 @@ def parse(argv, out, err):
     """:return: (options, None) or (None, early exit code)"""
     o = {"code": DEFAULT_CODE, "simulate": "annual", "report_html": True,
          "backend": "local", "report_options": {}, "necb_loads": {},
-         "ground_model": "kiva"}
+         "ground_model": "kiva", "thermal_bridging": DEFAULT_PSI_SET}
     parser = build_parser()
     try:
         namespace, rest = parser.parse_known_args(list(argv))
@@ -234,6 +238,12 @@ def build_parser():
                              "the reference. Valid F-factor methods are preserved "
                              "but currently yield NO determination (exit 6) because "
                              "BTAP has no validated NECB factor translation")
+    p.add_argument(
+        "--thermal-bridging", choices=["none", *BUILT_IN_PSI_SETS],
+        default=DEFAULT_PSI_SET, metavar="SET",
+        help="thermal-bridge PSI set for the reference (and NECB 2025 proposed) "
+             f"model; default {DEFAULT_PSI_SET!r}. Use 'none' only when the "
+             "input already represents effective transmittance")
     p.add_argument("--quick", action="store_true",
                    help="one-week run period - NOT a code determination")
     p.add_argument("--backend", choices=["local", "remote"], default="local",
@@ -284,9 +294,12 @@ def _collect(o, namespace):
                 "space_type_vintage", "space_type_overrides",
                 "ancillary_spaces",
                 "simulate", "quick", "backend", "report_html", "json", "quiet",
-                "space_type", "space_type_map", "costs_csv", "ground_model"):
+                "space_type", "space_type_map", "costs_csv", "ground_model",
+                "thermal_bridging"):
         if ns.get(key) is not None:
             o[key] = ns[key]
+    if o["thermal_bridging"] == "none":
+        o["thermal_bridging"] = False
     o["list_cities"] = bool(ns.get("list_cities"))
     if ns.get("shw_fuel"):
         o["necb_loads"]["shw_fuel"] = ns["shw_fuel"]
@@ -370,7 +383,8 @@ def compliance_kwargs(o):
     performance_compliance, so it cannot ride in the kwargs dict."""
     kw = {"code": o["code"], "run_dir": o["run_dir"],
           "simulate": o["simulate"], "report_html": o["report_html"],
-          "report_options": default_report_options(o)}
+          "report_options": default_report_options(o),
+          "thermal_bridging": o["thermal_bridging"]}
     if o.get("epw"):
         # `--simulate none` returns from validation BEFORE the .ddy default is
         # resolved, so the key may be absent while --epw/--city is set. The

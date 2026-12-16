@@ -770,6 +770,14 @@
   "level": "warning"
  },
  {
+  "step": "thermal_bridging",
+  "action": "proposed opaque assemblies are not derated: NECB 2020 3.1.1.7 applies to Section 3.2 comparisons",
+  "article": "3.1.1.7.(1)",
+  "ruling": "D-123",
+  "building": "proposed building",
+  "level": "info"
+ },
+ {
   "step": "compliance",
   "target": "proposed",
   "action": "proposed sizing run complete",
@@ -2662,11 +2670,149 @@
   "level": "warning"
  },
  {
+  "step": "climate",
+  "action": "HDD supplied explicitly",
+  "value": 3890.0,
+  "building": "reference building",
+  "level": "info"
+ },
+ {
   "step": "thermal_bridging",
-  "action": "thermal bridging not requested \u2014 applied U-values are clear-field; NECB 3.1.1.7 requires EFFECTIVE transmittance (pass thermal_bridging:)",
+  "action": "TBD: Zero 'ASHRAE 189.1-2009 ExtWall Mass ClimateZone 5:U-0.2759: new Rsi' (TBD::uo)",
   "article": "3.1.1.7.",
+  "ruling": "D-123",
   "building": "reference building",
   "level": "warning"
+ },
+ {
+  "step": "thermal_bridging",
+  "action": "TBD: Unable to uprate 'ASHRAE 189.1-2009 ExtWall Mass ClimateZone 5:U-0.2759' (TBD::uprate)",
+  "article": "3.1.1.7.",
+  "ruling": "D-123",
+  "building": "reference building",
+  "level": "warning"
+ },
+ {
+  "step": "thermal_bridging",
+  "action": "TBD: No floor construction to uprate - skipping (TBD::uprate)",
+  "article": "3.1.1.7.",
+  "ruling": "D-123",
+  "building": "reference building",
+  "level": "warning"
+ },
+ {
+  "step": "thermal_bridging",
+  "action": "assemblies uprated so the TBD-derated effective Ut meets the prescriptive targets",
+  "inputs": {
+   "mode": "uprate",
+   "psi_set": "regular (BETBG)",
+   "surfaces_derated": 8,
+   "hdd": 3890.0,
+   "wall_ut": 0.265,
+   "roof_ut": 0.156,
+   "floor_ut": 0.175
+  },
+  "value": "total edge heat loss 203.0 W/K over 8 surfaces",
+  "article": "3.1.1.7. (Ut = Uo + \u03a3\u03c8\u00b7L/A + \u03a3\u03c7\u00b7n/A; PSI per BETBG)",
+  "ruling": "D-123",
+  "building": "reference building",
+  "level": "decision"
+ },
+ {
+  "step": "thermal_bridging",
+  "target": "Surface 12",
+  "action": "surface derated for linear thermal bridging",
+  "inputs": {
+   "heatloss_w_per_k": 11.646
+  },
+  "article": "3.1.1.7.",
+  "ruling": "D-123",
+  "building": "reference building",
+  "level": "info"
+ },
+ {
+  "step": "thermal_bridging",
+  "target": "Surface 14",
+  "action": "surface derated for linear thermal bridging",
+  "inputs": {
+   "heatloss_w_per_k": 28.918
+  },
+  "article": "3.1.1.7.",
+  "ruling": "D-123",
+  "building": "reference building",
+  "level": "info"
+ },
+ {
+  "step": "thermal_bridging",
+  "target": "Surface 18",
+  "action": "surface derated for linear thermal bridging",
+  "inputs": {
+   "heatloss_w_per_k": 5.823
+  },
+  "article": "3.1.1.7.",
+  "ruling": "D-123",
+  "building": "reference building",
+  "level": "info"
+ },
+ {
+  "step": "thermal_bridging",
+  "target": "Surface 2",
+  "action": "surface derated for linear thermal bridging",
+  "inputs": {
+   "heatloss_w_per_k": 28.918
+  },
+  "article": "3.1.1.7.",
+  "ruling": "D-123",
+  "building": "reference building",
+  "level": "info"
+ },
+ {
+  "step": "thermal_bridging",
+  "target": "Surface 20",
+  "action": "surface derated for linear thermal bridging",
+  "inputs": {
+   "heatloss_w_per_k": 55.094
+  },
+  "article": "3.1.1.7.",
+  "ruling": "D-123",
+  "building": "reference building",
+  "level": "info"
+ },
+ {
+  "step": "thermal_bridging",
+  "target": "Surface 24",
+  "action": "surface derated for linear thermal bridging",
+  "inputs": {
+   "heatloss_w_per_k": 11.646
+  },
+  "article": "3.1.1.7.",
+  "ruling": "D-123",
+  "building": "reference building",
+  "level": "info"
+ },
+ {
+  "step": "thermal_bridging",
+  "target": "Surface 6",
+  "action": "surface derated for linear thermal bridging",
+  "inputs": {
+   "heatloss_w_per_k": 5.823
+  },
+  "article": "3.1.1.7.",
+  "ruling": "D-123",
+  "building": "reference building",
+  "level": "info"
+ },
+ {
+  "step": "thermal_bridging",
+  "target": "Surface 8",
+  "action": "surface derated for linear thermal bridging",
+  "inputs": {
+   "heatloss_w_per_k": 55.094
+  },
+  "article": "3.1.1.7.",
+  "ruling": "D-123",
+  "building": "reference building",
+  "level": "info"
  },
  {
   "step": "reference",
@@ -2722,7 +2868,7 @@
   "action": "opaque assemblies rebuilt as lightweight light-frame at unchanged Ut",
   "inputs": {
    "surfaces": 14,
-   "unique_assemblies": 3,
+   "unique_assemblies": 6,
    "areal_mass_kg_m2": 40.8,
    "heat_capacity_kj_m2k": 45.5
   },
@@ -2806,7 +2952,7 @@
  },
  {
   "step": "coverage",
-  "action": "Determination of Thermal Characteristics \u2014 host scope: effective thermal characteristics: clear-field conductances resolved by the prescriptive lookup, and effective (thermal-bridging-derated) values via the tbd-based uprate/derate pass when thermal_bridging: is requested",
+  "action": "Determination of Thermal Characteristics \u2014 host scope: performance_compliance defaults to regular (BETBG) for effective characteristics: the reference is uprated; the proposed model is not separately adjusted under NECB 2020. Standalone prescriptive APIs accept a selected TBD PSI set",
   "inputs": {
    "status": "host_scope",
    "decisions_citing": 0,
@@ -2836,10 +2982,10 @@
  },
  {
   "step": "coverage",
-  "action": "Thermal Characteristics of Building Assemblies (EFFECTIVE transmittance incl. thermal bridging) \u2014 implemented: TBD-based uprate/derate: assemblies uprated so the DERATED effective Ut meets the table targets (thermal_bridging: option, BETBG PSI sets)",
+  "action": "Thermal Characteristics of Building Assemblies (EFFECTIVE transmittance incl. thermal bridging) \u2014 implemented: performance_compliance defaults to regular (BETBG): reference assemblies are uprated to the effective targets; the proposed model is not separately adjusted under NECB 2020; other built-in PSI sets and custom Python mappings are supported",
   "inputs": {
    "status": "implemented",
-   "decisions_citing": 1,
+   "decisions_citing": 13,
    "code": [
     "src/btap/codes/necb/envelope/thermal_bridging.py#apply"
    ]
@@ -3782,8 +3928,8 @@
   "action": "boiler efficiency applied",
   "inputs": {
    "fuel": "Gas",
-   "capacity_kw": 65.3,
-   "design_capacity_kw": 65.3,
+   "capacity_kw": 69.7,
+   "design_capacity_kw": 69.7,
    "capacity_source": "autosized",
    "part_load_curve_class": "non_condensing",
    "class_source": "row",
@@ -3805,7 +3951,7 @@
   "inputs": {
    "fuel": "Gas",
    "capacity_kw": 0.0,
-   "design_capacity_kw": 65.3,
+   "design_capacity_kw": 69.7,
    "capacity_source": "autosized",
    "part_load_curve_class": "non_condensing",
    "class_source": "row",
@@ -3824,7 +3970,7 @@
   "target": "CoilCoolingDXMultiSpeed_dx",
   "action": "DX cooling modelled as 2 equal stages",
   "inputs": {
-   "capacity_kw": 16.9,
+   "capacity_kw": 17.9,
    "two_stage_max_kw": 66,
    "stage_size_kw": 66,
    "stages_required": 2,
@@ -3841,7 +3987,7 @@
   "target": "CoilHeatingGasMultiStage_gas",
   "action": "furnace modelled as 2 equal stages",
   "inputs": {
-   "capacity_kw": 24.4,
+   "capacity_kw": 26.0,
    "two_stage_max_kw": 66,
    "stage_size_kw": 66,
    "stages_required": 2,
@@ -3858,7 +4004,7 @@
   "target": "CoilCoolingDXMultiSpeed_dx 1",
   "action": "DX cooling modelled as 2 equal stages",
   "inputs": {
-   "capacity_kw": 7.2,
+   "capacity_kw": 7.8,
    "two_stage_max_kw": 66,
    "stage_size_kw": 66,
    "stages_required": 2,
@@ -3875,7 +4021,7 @@
   "target": "CoilHeatingGasMultiStage_gas 1",
   "action": "furnace modelled as 2 equal stages",
   "inputs": {
-   "capacity_kw": 12.0,
+   "capacity_kw": 13.0,
    "two_stage_max_kw": 66,
    "stage_size_kw": 66,
    "stages_required": 2,
@@ -3892,7 +4038,7 @@
   "target": "CoilCoolingDXMultiSpeed_dx 2",
   "action": "DX cooling modelled as 2 equal stages",
   "inputs": {
-   "capacity_kw": 20.1,
+   "capacity_kw": 21.2,
    "two_stage_max_kw": 66,
    "stage_size_kw": 66,
    "stages_required": 2,
@@ -3909,7 +4055,7 @@
   "target": "CoilHeatingGasMultiStage_gas 2",
   "action": "furnace modelled as 2 equal stages",
   "inputs": {
-   "capacity_kw": 24.5,
+   "capacity_kw": 26.0,
    "two_stage_max_kw": 66,
    "stage_size_kw": 66,
    "stages_required": 2,
@@ -3926,7 +4072,7 @@
   "target": "CoilCoolingDXMultiSpeed_dx 3",
   "action": "DX cooling modelled as 2 equal stages",
   "inputs": {
-   "capacity_kw": 7.4,
+   "capacity_kw": 7.9,
    "two_stage_max_kw": 66,
    "stage_size_kw": 66,
    "stages_required": 2,
@@ -3943,7 +4089,7 @@
   "target": "CoilHeatingGasMultiStage_gas 3",
   "action": "furnace modelled as 2 equal stages",
   "inputs": {
-   "capacity_kw": 12.0,
+   "capacity_kw": 12.9,
    "two_stage_max_kw": 66,
    "stage_size_kw": 66,
    "stages_required": 2,
@@ -3994,7 +4140,7 @@
   "target": "sys_3 Staged Unitary Thermal Zone 5",
   "action": "staged supply airflow FLOORED at the minimum outdoor-air fraction \u2014 the lower stage(s) would otherwise deliver less air than the ventilation requirement",
   "inputs": {
-   "outdoor_air_fraction": 0.815,
+   "outdoor_air_fraction": 0.818,
    "stages": 2,
    "unfloored_stage_1_ratio": 0.5
   },
@@ -4063,7 +4209,7 @@
    "table": "unitary_acs",
    "stages": 2,
    "heating_type": "All Other",
-   "top_stage_kw": 16.9
+   "top_stage_kw": 17.9
   },
   "value": "COP 3.98 (15.0SEER) on all 2 stages, binned by total capacity",
   "article": "NECB 2020 Table 5.2.12.1 (unitary equipment)",
@@ -4079,7 +4225,7 @@
    "table": "unitary_acs",
    "stages": 2,
    "heating_type": "All Other",
-   "top_stage_kw": 7.2
+   "top_stage_kw": 7.8
   },
   "value": "COP 3.98 (15.0SEER) on all 2 stages, binned by total capacity",
   "article": "NECB 2020 Table 5.2.12.1 (unitary equipment)",
@@ -4095,7 +4241,7 @@
    "table": "unitary_acs",
    "stages": 2,
    "heating_type": "All Other",
-   "top_stage_kw": 20.1
+   "top_stage_kw": 21.2
   },
   "value": "COP 3.8 (11.0EER) on all 2 stages, binned by total capacity",
   "article": "NECB 2020 Table 5.2.12.1 (unitary equipment)",
@@ -4111,7 +4257,7 @@
    "table": "unitary_acs",
    "stages": 2,
    "heating_type": "All Other",
-   "top_stage_kw": 7.4
+   "top_stage_kw": 7.9
   },
   "value": "COP 3.98 (15.0SEER) on all 2 stages, binned by total capacity",
   "article": "NECB 2020 Table 5.2.12.1 (unitary equipment)",
@@ -4141,7 +4287,7 @@
   "action": "staged gas heating efficiency applied to every stage",
   "inputs": {
    "stages": 2,
-   "top_stage_kw": 24.4,
+   "top_stage_kw": 26.0,
    "part_load_curve_class": "atmospheric",
    "class_source": "row",
    "curve": "FURNACE-PLF-ATMOSPHERIC",
@@ -4161,7 +4307,7 @@
   "action": "staged gas heating efficiency applied to every stage",
   "inputs": {
    "stages": 2,
-   "top_stage_kw": 12.0,
+   "top_stage_kw": 13.0,
    "part_load_curve_class": "atmospheric",
    "class_source": "row",
    "curve": "FURNACE-PLF-ATMOSPHERIC",
@@ -4181,7 +4327,7 @@
   "action": "staged gas heating efficiency applied to every stage",
   "inputs": {
    "stages": 2,
-   "top_stage_kw": 24.5,
+   "top_stage_kw": 26.0,
    "part_load_curve_class": "atmospheric",
    "class_source": "row",
    "curve": "FURNACE-PLF-ATMOSPHERIC",
@@ -4201,7 +4347,7 @@
   "action": "staged gas heating efficiency applied to every stage",
   "inputs": {
    "stages": 2,
-   "top_stage_kw": 12.0,
+   "top_stage_kw": 12.9,
    "part_load_curve_class": "atmospheric",
    "class_source": "row",
    "curve": "FURNACE-PLF-ATMOSPHERIC",
@@ -4245,7 +4391,7 @@
    "distribution_flow_l_s": 2.12,
    "distribution_flow_source": "autosized",
    "proposed_w_per_l_s": 255.49,
-   "reference_flow_l_s": 0.99
+   "reference_flow_l_s": 1.06
   },
   "value": "255.49 W/(L/s) over the distribution flow (counted once, not the sum of pump flows); head 179352 Pa at a declared 78.0% pump / 90.0% modelling split",
   "article": "8.4.4.14.(3)",
@@ -4258,10 +4404,10 @@
   "target": "Hot Water Loop",
   "action": "combined pump power within the Table 5.2.6.3 maximum",
   "inputs": {
-   "combined_w": 253,
-   "cap_w": 294,
+   "combined_w": 271,
+   "cap_w": 314,
    "w_per_kw": 4.5,
-   "thermal_kw": 65.3,
+   "thermal_kw": 69.7,
    "system_type": "Heating"
   },
   "article": "5.2.6.3.(1)",
@@ -4291,7 +4437,7 @@
    "floor_flow_fraction": 0.47,
    "floor_power_fraction": 0.68,
    "idle_flow_fraction": 0.01,
-   "metered_floor_power_w": 172.328,
+   "metered_floor_power_w": 183.995,
    "loop": "Hot Water Loop",
    "off_when_loop_demand_is_zero": true
   },
@@ -4324,9 +4470,9 @@
   "target": "psz-gas-hwbb-gasboiler | Thermal Zone 1",
   "action": "energy recovery not required (below the Table 5.2.10.1 threshold)",
   "inputs": {
-   "supply_l_s": 809,
+   "supply_l_s": 870,
    "min_oa_l_s": 70,
-   "oa_pct": 8.6,
+   "oa_pct": 8.0,
    "operation": "continuous",
    "annual_hours": 8760,
    "hdd": 3890.0,
@@ -4342,9 +4488,9 @@
   "target": "psz-gas-hwbb-gasboiler | Thermal Zone 2",
   "action": "energy recovery not required (below the Table 5.2.10.1 threshold)",
   "inputs": {
-   "supply_l_s": 405,
+   "supply_l_s": 443,
    "min_oa_l_s": 30,
-   "oa_pct": 7.5,
+   "oa_pct": 6.9,
    "operation": "continuous",
    "annual_hours": 8760,
    "hdd": 3890.0,
@@ -4360,9 +4506,9 @@
   "target": "psz-gas-hwbb-gasboiler | Thermal Zone 3",
   "action": "energy recovery not required (below the Table 5.2.10.1 threshold)",
   "inputs": {
-   "supply_l_s": 811,
+   "supply_l_s": 872,
    "min_oa_l_s": 70,
-   "oa_pct": 8.6,
+   "oa_pct": 8.0,
    "operation": "continuous",
    "annual_hours": 8760,
    "hdd": 3890.0,
@@ -4378,9 +4524,9 @@
   "target": "psz-gas-hwbb-gasboiler | Thermal Zone 4",
   "action": "energy recovery not required (below the Table 5.2.10.1 threshold)",
   "inputs": {
-   "supply_l_s": 405,
+   "supply_l_s": 438,
    "min_oa_l_s": 30,
-   "oa_pct": 7.5,
+   "oa_pct": 7.0,
    "operation": "continuous",
    "annual_hours": 8760,
    "hdd": 3890.0,
@@ -4396,9 +4542,9 @@
   "target": "psz-gas-hwbb-gasboiler | Thermal Zone 5",
   "action": "energy recovery added to reference system (Table 5.2.10.1 threshold met)",
   "inputs": {
-   "supply_l_s": 178,
+   "supply_l_s": 177,
    "min_oa_l_s": 145,
-   "oa_pct": 81.5,
+   "oa_pct": 81.8,
    "operation": "continuous",
    "annual_hours": 8760,
    "hdd": 3890.0,
@@ -4435,7 +4581,7 @@
   "target": "psz-gas-hwbb-gasboiler | Thermal Zone 1",
   "action": "economizer REMOVED \u2014 below the 5.2.2.7 trigger (<=1500 L/s and <=20 kW)",
   "inputs": {
-   "supply_l_s": 809,
+   "supply_l_s": 870,
    "cooling_kw": 0.0
   },
   "value": "NoEconomizer",
@@ -4449,7 +4595,7 @@
   "target": "psz-gas-hwbb-gasboiler | Thermal Zone 2",
   "action": "economizer REMOVED \u2014 below the 5.2.2.7 trigger (<=1500 L/s and <=20 kW)",
   "inputs": {
-   "supply_l_s": 405,
+   "supply_l_s": 443,
    "cooling_kw": 0.0
   },
   "value": "NoEconomizer",
@@ -4463,7 +4609,7 @@
   "target": "psz-gas-hwbb-gasboiler | Thermal Zone 3",
   "action": "economizer REMOVED \u2014 below the 5.2.2.7 trigger (<=1500 L/s and <=20 kW)",
   "inputs": {
-   "supply_l_s": 811,
+   "supply_l_s": 872,
    "cooling_kw": 0.0
   },
   "value": "NoEconomizer",
@@ -4477,7 +4623,7 @@
   "target": "psz-gas-hwbb-gasboiler | Thermal Zone 4",
   "action": "economizer REMOVED \u2014 below the 5.2.2.7 trigger (<=1500 L/s and <=20 kW)",
   "inputs": {
-   "supply_l_s": 405,
+   "supply_l_s": 438,
    "cooling_kw": 0.0
   },
   "value": "NoEconomizer",
@@ -4491,7 +4637,7 @@
   "target": "psz-gas-hwbb-gasboiler | Thermal Zone 5",
   "action": "economizer REMOVED \u2014 below the 5.2.2.7 trigger (<=1500 L/s and <=20 kW)",
   "inputs": {
-   "supply_l_s": 178,
+   "supply_l_s": 177,
    "cooling_kw": 0.0
   },
   "value": "NoEconomizer",

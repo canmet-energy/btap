@@ -7,46 +7,46 @@
  "path": "eui",
  "proposed": {
   "clean_run": true,
-  "total_site_kwh": 130361.1,
-  "electricity_kwh": 40519.4,
-  "natural_gas_kwh": 89841.7,
+  "total_site_kwh": 138258.3,
+  "electricity_kwh": 40641.7,
+  "natural_gas_kwh": 97616.7,
   "district_heating_kwh": 0.0,
   "district_cooling_kwh": 0.0,
   "end_uses_kwh": {
-   "heating": 77569.4,
+   "heating": 85338.9,
    "cooling": 0.0,
    "fans": 0.0,
-   "pumps": 1441.7,
+   "pumps": 1563.9,
    "interior_lighting": 16775.0,
    "interior_equipment": 22302.8,
-   "water_systems": 12275.0
+   "water_systems": 12277.8
   },
   "floor_area_m2": 800.0,
-  "eui_kwh_per_m2": 163.0,
+  "eui_kwh_per_m2": 172.8,
   "unmet_occupied_hours": {
-   "heating": 58.75,
-   "cooling": 1650.5
+   "heating": 57.0,
+   "cooling": 1587.75
   },
   "zone_unmet_occupied_hours": {
    "THERMAL ZONE 1": {
-    "heating": 1.75,
-    "cooling": 1422.25
+    "heating": 0.5,
+    "cooling": 1371.75
    },
    "THERMAL ZONE 2": {
-    "heating": 0.5,
-    "cooling": 1169.25
+    "heating": 0.0,
+    "cooling": 1135.0
    },
    "THERMAL ZONE 3": {
-    "heating": 3.0,
-    "cooling": 922.25
+    "heating": 1.0,
+    "cooling": 893.75
    },
    "THERMAL ZONE 4": {
-    "heating": 0.5,
-    "cooling": 1311.0
+    "heating": 0.0,
+    "cooling": 1278.75
    },
    "THERMAL ZONE 5": {
-    "heating": 58.75,
-    "cooling": 829.0
+    "heating": 57.0,
+    "cooling": 817.75
    }
   },
   "mechanical_cooling": false,
@@ -59,7 +59,7 @@
   },
   "unplaceable_cooling": [],
   "cooling_attribution_disagreement": {},
-  "ghg_kg_co2e": 18966.8
+  "ghg_kg_co2e": 20412.2
  },
  "reference": {
   "method": "archetype EUI (Table 8.4.4.1)",
@@ -99,7 +99,7 @@
    "Story 1 West Perimeter Space (Office): cooling setpoint schedule differs on day 1 hour 1 (26.700 vs 35.000)"
   ]
  },
- "percent_of_target": 93.1,
+ "percent_of_target": 98.8,
  "tier": 1,
  "annual": true,
  "compliant": true,

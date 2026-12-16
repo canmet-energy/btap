@@ -27,6 +27,127 @@
   "level": "decision"
  },
  {
+  "step": "thermal_bridging",
+  "action": "the selected PSI set is applied to proposed clear-field opaque assembly transmittances; verify the input has not already included these bridge losses",
+  "inputs": {
+   "psi_set": "regular (BETBG)"
+  },
+  "article": "3.1.1.7.(1)",
+  "ruling": "D-123",
+  "building": "proposed building",
+  "level": "info"
+ },
+ {
+  "step": "thermal_bridging",
+  "action": "proposed opaque assemblies derated for the selected thermal bridges without prescriptive uprating",
+  "inputs": {
+   "mode": "derate",
+   "psi_set": "regular (BETBG)",
+   "surfaces_derated": 8
+  },
+  "value": "total edge heat loss 203.0 W/K over 8 surfaces",
+  "article": "3.1.1.7. (Ut = Uo + \u03a3\u03c8\u00b7L/A + \u03a3\u03c7\u00b7n/A; PSI per BETBG)",
+  "ruling": "D-123",
+  "building": "proposed building",
+  "level": "decision"
+ },
+ {
+  "step": "thermal_bridging",
+  "target": "Surface 12",
+  "action": "surface derated for linear thermal bridging",
+  "inputs": {
+   "heatloss_w_per_k": 12.606
+  },
+  "article": "3.1.1.7.",
+  "ruling": "D-123",
+  "building": "proposed building",
+  "level": "info"
+ },
+ {
+  "step": "thermal_bridging",
+  "target": "Surface 14",
+  "action": "surface derated for linear thermal bridging",
+  "inputs": {
+   "heatloss_w_per_k": 28.438
+  },
+  "article": "3.1.1.7.",
+  "ruling": "D-123",
+  "building": "proposed building",
+  "level": "info"
+ },
+ {
+  "step": "thermal_bridging",
+  "target": "Surface 18",
+  "action": "surface derated for linear thermal bridging",
+  "inputs": {
+   "heatloss_w_per_k": 6.303
+  },
+  "article": "3.1.1.7.",
+  "ruling": "D-123",
+  "building": "proposed building",
+  "level": "info"
+ },
+ {
+  "step": "thermal_bridging",
+  "target": "Surface 2",
+  "action": "surface derated for linear thermal bridging",
+  "inputs": {
+   "heatloss_w_per_k": 28.438
+  },
+  "article": "3.1.1.7.",
+  "ruling": "D-123",
+  "building": "proposed building",
+  "level": "info"
+ },
+ {
+  "step": "thermal_bridging",
+  "target": "Surface 20",
+  "action": "surface derated for linear thermal bridging",
+  "inputs": {
+   "heatloss_w_per_k": 54.133
+  },
+  "article": "3.1.1.7.",
+  "ruling": "D-123",
+  "building": "proposed building",
+  "level": "info"
+ },
+ {
+  "step": "thermal_bridging",
+  "target": "Surface 24",
+  "action": "surface derated for linear thermal bridging",
+  "inputs": {
+   "heatloss_w_per_k": 12.606
+  },
+  "article": "3.1.1.7.",
+  "ruling": "D-123",
+  "building": "proposed building",
+  "level": "info"
+ },
+ {
+  "step": "thermal_bridging",
+  "target": "Surface 6",
+  "action": "surface derated for linear thermal bridging",
+  "inputs": {
+   "heatloss_w_per_k": 6.303
+  },
+  "article": "3.1.1.7.",
+  "ruling": "D-123",
+  "building": "proposed building",
+  "level": "info"
+ },
+ {
+  "step": "thermal_bridging",
+  "target": "Surface 8",
+  "action": "surface derated for linear thermal bridging",
+  "inputs": {
+   "heatloss_w_per_k": 54.133
+  },
+  "article": "3.1.1.7.",
+  "ruling": "D-123",
+  "building": "proposed building",
+  "level": "info"
+ },
+ {
   "step": "climate",
   "target": "CAN_ON_Toronto.Intl.AP.716240_CWEC2020.ddy",
   "action": "design days replaced, not appended, and filtered to the annual extremes \u2014 the building is sized on the 99.6% heating and 0.4% cooling days only",
@@ -191,9 +312,9 @@
   "inputs": {
    "run_period": "full year",
    "clean_run": true,
-   "total_site_kwh": 130361,
-   "unmet_heating_h": 58.75,
-   "unmet_cooling_h": 1650.5
+   "total_site_kwh": 138258,
+   "unmet_heating_h": 57.0,
+   "unmet_cooling_h": 1587.75
   },
   "level": "info"
  },
@@ -201,7 +322,7 @@
   "step": "compliance",
   "action": "proposed does not exceed the archetype-EUI building energy target",
   "inputs": {
-   "proposed_kwh": 130361.1,
+   "proposed_kwh": 138258.3,
    "bet_kwh": 140000.0
   },
   "article": "8.4.4.1.(2)",
@@ -212,7 +333,7 @@
   "action": "unmet heating hours within 100 h for every one of 5 thermal block(s) with reported hours",
   "inputs": {
    "blocks": 5,
-   "worst_block_h": 58.75,
+   "worst_block_h": 57.0,
    "failing_blocks": null,
    "limit_h": 100.0
   },
@@ -237,8 +358,8 @@
   "step": "compliance",
   "action": "energy performance Tier 1 achieved",
   "inputs": {
-   "percent_of_target": 93.1,
-   "improvement_percent": 6.9
+   "percent_of_target": 98.8,
+   "improvement_percent": 1.2
   },
   "article": "10.1.2.1. (Table verified identical 2020/2025)",
   "level": "decision"

@@ -177,6 +177,14 @@ Without it, the pipeline continues but emits the explicit audited warning that
 thermal bridging was not accounted for. The 3.6.x line changes uprate physics
 and requires a deliberate family-wide rebaseline.
 
+The performance path defaults to the `regular (BETBG)` PSI set; override it
+with `thermal_bridging=` in Python or `--thermal-bridging SET` on
+`btap-compliance`. The reference envelope is uprated for both editions, and
+the NECB 2025 proposed opaque assemblies are derated without uprating. Choose
+`None`/`False` or `--thermal-bridging none` only when the submitted assemblies
+already include effective transmittances. The selected set and that input
+assumption are recorded in the audit trail (D-123).
+
 ## Verification history
 
 D-84 records the final cross-language attestation at commit

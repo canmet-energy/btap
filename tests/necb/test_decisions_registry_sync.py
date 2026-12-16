@@ -71,7 +71,7 @@ MIGRATED_IDS = (
 )
 NATIVE_STRUCTURED_IDS = (
     "D-104", "D-105", "D-106", "D-107", "D-108", "D-110", "D-111", "D-114", "D-115",
-    "D-116", "D-117", "D-118", "D-119", "D-120", "D-121", "D-122",
+    "D-116", "D-117", "D-118", "D-119", "D-120", "D-121", "D-122", "D-123",
 )
 STRUCTURED_IDS = MIGRATED_IDS + NATIVE_STRUCTURED_IDS
 #: Phase D decisions moved from `unverified` to the structured form; the other
@@ -175,6 +175,7 @@ STRUCTURED_RUNTIME_SHA256 = {
     "D-120": "1b074a0a04387fee13f0d4fd8eff8aaa9a5c72d62db2ab5d29c7dd480cf09bd4",
     "D-121": "c2b8cc70cbdcb075017ec404ae1a307b5e052dafb4f973e3d06deb7e97d1c5a7",
     "D-122": "9b634c9473d4547e3a187353a3aeb292f5266893ef3aa981832e202866d2d1e6",
+    "D-123": "ca95da7c75212ed1054b69d8c93795da023f380082767fed65d3f3a702ea59fa",
 }
 #: Each structured decision's requirement keys in AUTHORED order, as the
 #: sources record them. Phase C's 23 had them in legacy front matter; Phase
@@ -381,6 +382,7 @@ STRUCTURED_KEYS = {
         "reference_lighting_control_factors",
         "reference_lighting_operating_schedule",
     ),
+    "D-123": ("effective_transmittance_by_edition",),
 }
 #: Each structured requirement as the sources record it: its label, then its
 #: NECB 2020 and NECB 2025 citations in authored order. A requirement the
@@ -392,6 +394,11 @@ STRUCTURED_KEYS = {
 #: provision grammar would otherwise refuse as an alias. A key shared by
 #: several decisions appears once: it is one requirement.
 STRUCTURED_REQUIREMENTS = {
+    "effective_transmittance_by_edition": (
+        "Effective opaque transmittance in the performance path",
+        ("3.1.1.7.(1)", "8.4.3.1.(2)", "8.4.4.1.(2)"),
+        ("3.1.1.7.(1)", "8.4.3.1.(2)", "8.4.5.1.(2)"),
+    ),
     "reference_lighting_operating_schedule": (
         "Reference lighting operating schedule follows the proposed building",
         ("8.4.3.2.(1)", "8.4.4.2.(1)"),
@@ -1816,10 +1823,12 @@ class TestTheCommittedProvisionView(unittest.TestCase):
     #: ancillary declarations, #344) adds one governing both editions.
     #: D-122 (reference lighting schedule and control factors) adds two
     #: requirements, each governing both editions.
-    STRUCTURED, ESTABLISHED, HELD, INCLUDED, OMITTED = 81, 0, 3, 84, 38
-    SOURCE_ROWS = 272
-    GOVERNING_ROWS = 271
-    REQUIREMENTS = 144
+    #: D-123 (effective thermal transmittance and the proposed model) adds one
+    #: requirement, governing both editions.
+    STRUCTURED, ESTABLISHED, HELD, INCLUDED, OMITTED = 82, 0, 3, 85, 38
+    SOURCE_ROWS = 274
+    GOVERNING_ROWS = 273
+    REQUIREMENTS = 145
 
     @classmethod
     def setUpClass(cls):
