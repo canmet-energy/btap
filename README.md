@@ -293,6 +293,30 @@ loads keep its own type. A declaration the model contradicts stops the run
 before simulation (exit 3) and says why. Spaces that are comparable rather
 than ancillary stay withheld (AHJ-32).
 
+To review possible relationships before a compliance run, generate a
+local-only candidate report and a separate declaration template:
+
+```sh
+btap-compliance my-building.osm --code necb2025 \
+  --suggest-ancillary-spaces candidates.json \
+  --ancillary-spaces-template declarations.json
+```
+
+This mode needs no weather file and does not size, simulate, or change the
+model. It reads the space types already present in the model; it does not
+apply `--space-type`, legacy-tag translation, or other compliance on-ramps.
+The report lists catalog categories, areas, nearby host candidates, vicinity
+evidence, rejected alternatives, and the selector's before/after effect where
+it can be established. Multiple plausible hosts remain ambiguous. The
+declaration template contains only declarations already supplied with
+`--ancillary-spaces` (or `{}` when there are none); suggestions never enter it
+automatically. Review the report and confirm each functional relationship
+yourself, then edit the template and pass it to the ordinary compliance
+command with the required weather file. Geometry cannot prove that a space
+serves its host or establish a universal "small" threshold; the existing
+preflight still validates confirmed declarations and refuses unresolved
+conflicts.
+
 **"building energy target not established."** Your model uses a
 whole-foundation method — `GroundFCfactorMethod` or
 `GroundSlabPreprocessorAverage` — that this tool cannot yet translate into an
