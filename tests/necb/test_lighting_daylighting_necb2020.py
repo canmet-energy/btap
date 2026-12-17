@@ -8,6 +8,7 @@ Port of btap-necb/test/test_lighting_daylighting_necb2020.rb.
 
 import re
 import unittest
+from unittest import mock
 
 from tests.necb.support import needs_sdk
 
@@ -34,6 +35,29 @@ def glazing(model, visible_transmittance):
     construction = openstudio.model.Construction(model)
     construction.setLayers([simple])
     return construction
+
+
+def polygon(points):
+    import openstudio
+
+    return [openstudio.Point3d(x, y, 0) for x, y in points]
+
+
+def partition_regression():
+    y0, y1, y2, y3, y4 = (-0.488908048645741, 8.259200000000002,
+                           10.409200000000002, 12.5592, 12.788785330699199)
+    left, right, tiny = -29.1007, 0.2379600000000449, 1.6283013532511138e-34
+    a = polygon([
+        (-2.15, y4), (-2.149999999999998, y2), (right, y2), (right, y1),
+        (-2.15, y1), (-2.15, y0), (-4.3, y0), (-4.3, y1),
+        (left, y1), (left, y2), (-4.3, y2), (-4.3, y4),
+    ])
+    b = polygon([
+        (tiny, y4), (0, y3), (right, y3), (right, y2),
+        (0, y2), (tiny, y0), (-2.15, y0), (-2.15, y2),
+        (left, y2), (left, y3), (-2.15, y3), (-2.15, y4),
+    ])
+    return a, b
 
 
 def box(windows=(), skylights=(), width=10.0, depth=8.0, height=3.0,
@@ -97,6 +121,101 @@ class TestDaylightingNecb2020(unittest.TestCase):
         return daylight_control_requirement
 
     # --- geometry: 4.2.2.3. / 4.2.2.5. ---------------------------------------
+
+    def test_partial_native_subtraction_recovers_the_whole_difference(self):
+        from btap.audit import AuditLog
+
+        a, b = partition_regression()
+        audit = AuditLog()
+        pieces = self.DA._subtract([a], [b], 'test space', 'secondary minus primary', audit)
+        # A is a cross. B takes a 2.15 m-high bite out of the vertical
+        # strip above the crossbar, leaving the crossbar itself intact.
+        expected = 2.15 * (12.788785330699199 + 0.488908048645741 - 2.15)
+        expected += (29.1007 - 4.3 + 0.2379600000000449) * 2.15
+        self.assertAlmostEqual(expected, self.DA._total_area(pieces), places=8)
+        recovery, = audit.warnings
+        self.assertEqual('test space', recovery['target'])
+        evidence = recovery['inputs']
+        self.assertEqual('secondary minus primary', evidence['operation'])
+        self.assertIn('Failed to partition polygon', ' '.join(evidence['native_messages']))
+        self.assertAlmostEqual(1.0052224610, evidence['native_area_m2'], places=8)
+        self.assertAlmostEqual(expected, evidence['retry_area_m2'], places=8)
+        self.assertGreater(evidence['max_vertex_shift_m'], 0)
+        self.assertLess(evidence['max_vertex_shift_m'], 1e-10)
+
+    def test_subtraction_preserves_holes_small_pieces_and_empty_results(self):
+        from btap.audit import AuditLog
+
+        def rectangle(x0, y0, x1, y1):
+            return polygon([(x0, y0), (x0, y1), (x1, y1), (x1, y0)])
+
+        base = rectangle(0, 0, 10, 10)
+        inside = rectangle(3, 3, 7, 7)
+        small = rectangle(10 + 1e-13, 0, 10.4, 1)
+        for winding in (lambda p: p, lambda p: list(reversed(p))):
+            for cutters, expected in (([], 100.4), ([inside, small], 84),
+                                      ([small, inside], 84), ([base, small], 0)):
+                with self.subTest(cutters=len(cutters), expected=expected):
+                    audit = AuditLog()
+                    pieces = self.DA._subtract(
+                        [winding(small), winding(base)], [winding(p) for p in cutters],
+                        'test space', 'difference', audit)
+                    self.assertAlmostEqual(expected, self.DA._total_area(pieces), places=8)
+                    self.assertFalse(audit.warnings)
+
+    def test_failed_retry_rejects_nonempty_native_result(self):
+        from btap.audit import AuditLog
+
+        a, b = partition_regression()
+        for retry in (([a], ['Failed to partition polygon']), ([], [])):
+            with self.subTest(retry=bool(retry[0])):
+                audit = AuditLog()
+                with mock.patch.object(self.DA, '_native_difference', side_effect=[
+                        ([a], ['Failed to partition polygon']), retry]), \
+                        self.assertRaisesRegex(self.DA.DaylightGeometryError, 'test space'):
+                    self.DA._overlap_area([b], [a], 'test space', 'secondary', audit)
+                failure, = audit.warnings
+                self.assertEqual('secondary floor clipping', failure['inputs']['operation'])
+                self.assertGreater(failure['inputs']['native_area_m2'], 0)
+                self.assertTrue(failure['inputs']['retry_messages'])
+
+    def test_reference_photocontrols_use_the_recovered_clipped_area_both_editions(self):
+        from btap.audit import AuditLog
+        from btap.codes.necb import lighting
+
+        def geometry(model):
+            return {obj.nameString(): [(v.x(), v.y(), v.z()) for v in obj.vertices()]
+                    for obj in (*model.getSurfaces(), *model.getSubSurfaces())}
+
+        for code in ('necb2020', 'necb2025'):
+            with self.subTest(code=code):
+                proposed, space = box(windows=[(1, 4, 0.5, 2.5)], width=31, depth=10,
+                                      space_type='Office enclosed > 25 m2')
+                floor, = (s for s in space.surfaces() if s.surfaceType() == 'Floor')
+                self.assertTrue(floor.setVertices(
+                    polygon([(-30, 0), (-30, 10), (1, 10), (1, 0)])))
+                for light in space.spaceType().get().lights():
+                    light.lightsDefinition().setWattsperSpaceFloorArea(5)
+                vertices = geometry(proposed)
+                reference = proposed.clone().to_Model()
+                a, b = partition_regression()
+                audit = AuditLog()
+                with mock.patch.object(self.DA, '_sidelit_polygons', return_value=(b, a)):
+                    lighting.reference_daylighting(reference, code=code, proposed=proposed,
+                                                   audit=audit)
+
+                # Primary = 21.5 m2 (107.5 W), below 150 W. Only the complete
+                # clipped secondary area brings the combined power over 300 W.
+                secondary = 2.15 * 10 + (29.1007 - 4.3 + 0.2379600000000449) * (10 - 8.2592)
+                area_entry, = (e for e in audit.entries if e['action'] == 'photocontrols required')
+                self.assertAlmostEqual(secondary, area_entry['inputs']['secondary_sidelighted_m2'],
+                                       places=2)
+                zone, = reference.getThermalZones()
+                self.assertTrue(zone.primaryDaylightingControl().is_initialized())
+                self.assertAlmostEqual((21.5 + secondary) / 310,
+                                       zone.fractionofZoneControlledbyPrimaryDaylightingControl())
+                self.assertEqual(vertices, geometry(proposed))
+                self.assertEqual(vertices, geometry(reference))
 
     def test_primary_and_secondary_use_half_head_height_and_one_head_height_depth(self):
         # 4 m window, head 2.5 m: width 4 + 2 x (2.5/2) = 6.5 m, depth = head = 2.5 m
