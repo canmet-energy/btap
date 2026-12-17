@@ -34,6 +34,12 @@ options:
                         that serve larger spaces of another type and take
                         their reference HVAC system (Table 8.4.x.7.-A Note
                         (2)); each is checked against the model
+  --suggest-ancillary-spaces REPORT
+                        write a local, unconfirmed candidate report; requires
+                        --ancillary-spaces-template and does not simulate
+  --ancillary-spaces-template FILE
+                        write confirmed declarations only in the existing
+                        --ancillary-spaces JSON format
   --simulate {annual,sizing,none}
                         annual (default), sizing, or none
   --ground-model {kiva,simple}

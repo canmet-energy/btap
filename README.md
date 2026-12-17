@@ -285,13 +285,44 @@ ancillary space to a space of the type it serves, and pass it with
 {"Server room": "Open office"}
 ```
 
-The tool accepts a declaration only if the model shows the space is in the
-same vicinity — it shares a thermal zone or a matched interior surface with
-the host's space type — and has less floor area than that region. The
-declared space then gets the host's reference HVAC system; its lighting and
-loads keep its own type. A declaration the model contradicts stops the run
-before simulation (exit 3) and says why. Spaces that are comparable rather
-than ancillary stay withheld (AHJ-32).
+The tool accepts declarations only if model-evidenced same-zone or matched
+interior-surface links connect the declared ancillary cluster to the host's
+space-type region, and the cluster's combined floor area is smaller than that
+region. Each member names a non-ancillary host in the same region; a member
+need not touch the host directly. For example, both a washroom and its
+connected storage space can name the gym as host, allowing the washroom to
+reach the gym through the declared storage space. The cluster then gets the
+host's reference HVAC system; lighting and loads keep each space's own type.
+A declaration the model contradicts stops the run before simulation (exit 3)
+and says why. Spaces that are comparable rather than ancillary stay withheld
+(AHJ-32).
+
+To review possible relationships before a compliance run, generate a
+local-only candidate report and a separate declaration template:
+
+```sh
+btap-compliance my-building.osm --code necb2025 \
+  --suggest-ancillary-spaces candidates.json \
+  --ancillary-spaces-template declarations.json
+```
+
+This mode needs no weather file and does not size, simulate, or change the
+model. It reads the space types already present in the model; it does not
+apply `--space-type`, legacy-tag translation, or other compliance on-ramps.
+The report lists catalog categories, areas, nearby and connected-cluster host
+candidates, the model-evidenced path and combined cluster area, rejected
+alternatives, and the selector's before/after effect where it can be
+established. A path may pass through a confirmed declaration or another
+unconfirmed candidate that independently meets the model checks; every member
+still requires the submitter's confirmation. Multiple plausible hosts remain
+ambiguous. The declaration template contains only declarations already
+supplied with `--ancillary-spaces` (or `{}` when there are none); suggestions
+never enter it automatically. Review the report and confirm each functional
+relationship yourself, then edit the template and pass it to the ordinary
+compliance command with the required weather file. Geometry cannot prove that a space
+serves its host or establish a universal "small" threshold; the existing
+preflight still validates confirmed declarations and refuses unresolved
+conflicts.
 
 **"building energy target not established."** Your model uses a
 whole-foundation method — `GroundFCfactorMethod` or

@@ -69,6 +69,38 @@ class TestCLIUsage(CLICase):
         self.assertRegex(self.err.getvalue(),
                          r"model not found: /nonexistent/model\.osm")
 
+    def test_suggestion_outputs_must_be_requested_together(self):
+        self.assertEqual(2, self.run_cli(
+            FIXTURE, "--suggest-ancillary-spaces", "candidates.json"))
+        self.assertRegex(self.err.getvalue(),
+                         "--ancillary-spaces-template must be used together")
+
+    def test_suggestion_template_contains_only_confirmed_input(self):
+        from unittest import mock
+
+        with tempfile.TemporaryDirectory() as directory:
+            input_path = Path(directory) / "confirmed.json"
+            report = Path(directory) / "candidates.json"
+            template = Path(directory) / "declarations.json"
+            confirmed = {"Room A": "Room B"}
+            input_path.write_text(json.dumps(confirmed), encoding="utf-8")
+            with mock.patch.object(cli, "_load_model", return_value=object()), \
+                    mock.patch(
+                        "btap.codes.necb.hvac.reference."
+                        "ancillary_space_suggestions",
+                        return_value={"schema": 1, "spaces": [
+                            {"space": "Unconfirmed suggestion"}]}):
+                code = self.run_cli(
+                    FIXTURE, "--suggest-ancillary-spaces", str(report),
+                    "--ancillary-spaces-template", str(template),
+                    "--ancillary-spaces", str(input_path), "--simulate", "none")
+
+            self.assertEqual(0, code, self.err.getvalue())
+            self.assertEqual(confirmed, json.loads(
+                template.read_text(encoding="utf-8")))
+            self.assertNotIn("Unconfirmed suggestion",
+                             template.read_text(encoding="utf-8"))
+
     def test_missing_epw_is_a_usage_error(self):
         self.assertEqual(2, self.run_cli(FIXTURE))
         self.assertRegex(self.err.getvalue(), r"no --epw given")
@@ -107,6 +139,27 @@ class TestCLIUsage(CLICase):
 
 @needs_sdk
 class TestCLIPreflight(CLICase):
+    def test_suggestion_mode_writes_separate_report_and_empty_template_without_weather(self):
+        from unittest import mock
+
+        with tempfile.TemporaryDirectory() as directory:
+            report = Path(directory) / "candidates.json"
+            template = Path(directory) / "declarations.json"
+            with mock.patch.object(
+                    cli, "select_backend",
+                    side_effect=AssertionError("suggestion mode must not select a simulation backend")):
+                code = self.run_cli(
+                    FIXTURE, "--code", "necb2020",
+                    "--suggest-ancillary-spaces", str(report),
+                    "--ancillary-spaces-template", str(template))
+
+            self.assertEqual(0, code, self.err.getvalue())
+            payload = json.loads(report.read_text(encoding="utf-8"))
+            self.assertEqual("necb2020", payload["code"])
+            self.assertEqual({}, json.loads(template.read_text(encoding="utf-8")))
+            self.assertEqual({}, cli._ancillary_spaces(str(template)))
+            self.assertNotIn("NO DETERMINATION", self.out.getvalue())
+
     def test_untagged_model_is_refused_with_exit_3_and_actionable_advice(self):
         # The shared fixture is ASHRAE-tagged with no standardsSpaceType, so
         # this is a fast, simulation-free assertion that the refusal is

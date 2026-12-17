@@ -2658,10 +2658,10 @@ def _validate_ancillary_spaces(proposed, ruleset, audit, building):
 
     A declaration is the submitter's statement that a small space serves a
     larger space of another type. The model can contradict it — an unknown
-    name, a space outside the host's vicinity, or one no smaller than the
-    spaces it is declared among — and applying it anyway would move a block
-    to a system the Note does not give it. Every refusal is warned, then the
-    run stops with the full list."""
+    name, a cluster with no path to the host region, or a cluster whose
+    combined area is not smaller than that region — and applying it anyway
+    would move a block to a system the Note does not give it. Every refusal
+    is warned, then the run stops with the full list."""
     from btap.codes.necb.hvac import reference
 
     declared = (building or {}).get("ancillary_spaces")
@@ -2673,7 +2673,8 @@ def _validate_ancillary_spaces(proposed, ruleset, audit, building):
     if not problems:
         audit.info("compliance",
                    "ancillary-space pre-flight passed — every declared space "
-                   "is in its host's vicinity and smaller than the host type",
+                   "belongs to a connected cluster that reaches its host "
+                   "region and is smaller in aggregate",
                    inputs={"declared": len(declared)}, article=note,
                    ruling="D-121")
         return
@@ -2776,8 +2777,8 @@ _NO_DETERMINATION_CAUSES = {
         "warning": (
             "NO DETERMINATION — multiple space types in a proposed thermal "
             "block select incompatible reference HVAC systems, and no "
-            "ancillary-space declaration under the vicinity and "
-            "ancillary-space notes of {table} establishes which type "
+            "Table -A Note (2) cluster with model-evidenced Note (1) "
+            "vicinity under {table} establishes which type "
             "governs; the building energy target is not established"),
         "necb2020": {
             "article": "8.4.4.7.(1)", "table": "Table 8.4.4.7.-A",

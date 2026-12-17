@@ -19,6 +19,7 @@ the per-block truth; see that field and the constant.
 from __future__ import annotations
 
 import re
+from collections import deque
 from collections.abc import Mapping
 from dataclasses import dataclass, field
 
@@ -485,10 +486,12 @@ def _ancillary_designations(building, selection):
 
     * both names are floor-area spaces, distinct, and the host is not itself
       declared ancillary;
-    * VICINITY (Note (1)): the space shares a thermal zone or a matched
-      interior surface with the host's type region — the host plus every
-      space of the host's category linked to it the same way;
-    * "larger spaces": the space's floor area is less than that region's.
+    * VICINITY (Note (1)): the connected cluster of declared ancillary
+      spaces reaches the host's type region — the host plus every linked
+      space of the host's category — through same-zone or matched-interior-
+      surface links;
+    * "larger spaces": the cluster's combined floor area is less than that
+      region's.
 
     :return: (designations, moot, problems) — ``designations`` maps each
         accepted space to its evidence, ``moot`` lists declarations whose
@@ -503,28 +506,14 @@ def _ancillary_designations(building, selection):
         return {}, [], ['ancillary_spaces must map each ancillary space name '
                         'to the name of the host space it serves']
 
-    index = {}
-    zone_members = {}
-    for zone, records in (building.get('zone_space_types') or {}).items():
-        for record in records:
-            name = record.get('space')
-            if not name:
-                continue
-            index[name] = (zone, record, _record_category(record, selection))
-            zone_members.setdefault(zone, set()).add(name)
-    links = {name: {} for name in index}
-    for name, (zone, record, _) in index.items():
-        for other in zone_members[zone] - {name}:
-            links[name][other] = 'thermal zone'
-        for other in record.get('adjacent_spaces') or ():
-            if other in index and other != name:
-                links[name].setdefault(other, 'interior surface')
-                links[other].setdefault(name, 'interior surface')
+    index, links = _ancillary_space_index(
+        building.get('zone_space_types') or {}, selection)
 
     def area(name):
         return float(index[name][1].get('floor_area_m2') or 0.0)
 
     designations, moot, problems = {}, [], []
+    pending = {}
     for space, host in sorted(declared.items()):
         missing = [name for name in (space, host) if name not in index]
         if missing:
@@ -548,44 +537,443 @@ def _ancillary_designations(building, selection):
             moot.append({'space': space, 'host_space': host,
                          'category': own['category']})
             continue
+        pending[space] = (host, own, host_category)
 
-        region, frontier = {host}, [host]
-        while frontier:
-            current = frontier.pop()
-            for other in links[current]:
-                if (other not in region and other not in declared
-                        and index[other][2]['category'] == host_category['category']):
-                    region.add(other)
-                    frontier.append(other)
-        vicinity = [{'space': other, 'via': links[space][other]}
-                    for other in sorted(set(links[space]) & region)]
-        region_area = sum(area(name) for name in region)
-        if not vicinity:
-            problems.append(
-                f"'{space}' -> '{host}': '{space}' is not located among the "
-                f"{host_category['category']} spaces around '{host}' — it "
-                'shares no thermal zone or matched interior surface with '
-                'them; match the interior surfaces, or remove the declaration')
-            continue
-        if area(space) >= region_area:
-            problems.append(
-                f"'{space}' -> '{host}': '{space}' ({area(space):.1f} m2) is "
-                f"not smaller than the {host_category['category']} spaces it "
-                f'is declared among ({region_area:.1f} m2)')
-            continue
-        designations[space] = {
-            'host_space': host,
-            'own_category': own['category'],
-            'host_category': host_category['category'],
-            'host_basis': host_category['basis'],
-            'host_ruling': host_category['ruling'],
-            'host_unresolved': host_category['unresolved'],
-            'floor_area_m2': area(space),
-            'host_type_spaces': sorted(region),
-            'host_type_floor_area_m2': region_area,
-            'vicinity': vicinity,
+    active = set(pending)
+    region_by_space = {}
+    for space, (host, _own, host_category) in pending.items():
+        region = _ancillary_host_region(
+            host, index, links, excluded=active)
+        region_by_space[space] = {
+            'region': region,
+            'category': host_category,
+            'area': sum(area(name) for name in sorted(region)),
         }
+
+    for cluster in _connected_components(active, links):
+        region_keys = {
+            tuple(sorted(region_by_space[space]['region']))
+            for space in cluster
+        }
+        if len(region_keys) != 1:
+            for space in cluster:
+                host = pending[space][0]
+                problems.append(
+                    f"'{space}' -> '{host}': connected ancillary cluster "
+                    f"{cluster!r} maps to different host-type regions")
+            continue
+
+        region_data = region_by_space[cluster[0]]
+        region = region_data['region']
+        category = region_data['category']
+        region_area = region_data['area']
+        cluster_area = sum(area(name) for name in cluster)
+        if not any(set(links[name]) & region for name in cluster):
+            for space in cluster:
+                host = pending[space][0]
+                problems.append(
+                    f"'{space}' -> '{host}': ancillary cluster {cluster!r} "
+                    f"is not located among the {category['category']} spaces "
+                    f"around '{host}' — no same-zone or matched-interior-"
+                    "surface path connects it to that host region")
+            continue
+        if cluster_area >= region_area:
+            for space in cluster:
+                host = pending[space][0]
+                problems.append(
+                    f"'{space}' -> '{host}': ancillary cluster {cluster!r} "
+                    f"({cluster_area:.1f} m2) is not smaller than the "
+                    f"{category['category']} host region "
+                    f"({region_area:.1f} m2)")
+            continue
+
+        for space in cluster:
+            host, own, host_category = pending[space]
+            vicinity = _path_to_region(space, cluster, region, links)
+            designations[space] = {
+                'host_space': host,
+                'own_category': own['category'],
+                'host_category': host_category['category'],
+                'host_basis': host_category['basis'],
+                'host_ruling': host_category['ruling'],
+                'host_unresolved': host_category['unresolved'],
+                'floor_area_m2': area(space),
+                'host_type_spaces': sorted(region),
+                'host_type_floor_area_m2': region_area,
+                'ancillary_cluster_spaces': cluster,
+                'ancillary_cluster_floor_area_m2': cluster_area,
+                'vicinity': vicinity,
+            }
     return designations, moot, problems
+
+
+def _ancillary_space_index(zone_space_types, selection):
+    """Index floor-area spaces and the exact Note (1) vicinity evidence."""
+    index = {}
+    zone_members = {}
+    for zone, records in zone_space_types.items():
+        for record in records:
+            name = record.get('space')
+            if not name:
+                continue
+            index[name] = (zone, record, _record_category(record, selection))
+            zone_members.setdefault(zone, set()).add(name)
+
+    links = {name: {} for name in index}
+    for name, (zone, record, _) in index.items():
+        for other in zone_members[zone] - {name}:
+            links[name][other] = 'thermal zone'
+        for other in record.get('adjacent_spaces') or ():
+            if other in index and other != name:
+                links[name].setdefault(other, 'interior surface')
+                links[other].setdefault(name, 'interior surface')
+    return index, links
+
+
+def _ancillary_host_region(host, index, links, *, excluded):
+    """Host plus linked, same-category, non-ancillary floor-area spaces."""
+    category = index[host][2]['category']
+    region, frontier = {host}, [host]
+    while frontier:
+        current = frontier.pop()
+        for other in sorted(links[current]):
+            if (other not in region and other not in excluded
+                    and index[other][2]['category'] == category):
+                region.add(other)
+                frontier.append(other)
+    return region
+
+
+def _connected_components(names, links):
+    """Connected components of a named-space subset, in stable order."""
+    remaining = set(names)
+    components = []
+    while remaining:
+        root = min(remaining)
+        remaining.remove(root)
+        component, pending = {root}, [root]
+        while pending:
+            current = pending.pop()
+            for other in sorted(links[current]):
+                if other in remaining:
+                    remaining.remove(other)
+                    component.add(other)
+                    pending.append(other)
+        components.append(sorted(component))
+    return components
+
+
+def _path_to_region(space, cluster, region, links):
+    """Shortest stable vicinity path from a cluster member to its host region."""
+    allowed = set(cluster) | region
+    parent = {space: None}
+    frontier = deque([space])
+    target = None
+    while frontier:
+        current = frontier.popleft()
+        if current in region:
+            target = current
+            break
+        for other in sorted(links[current]):
+            if other in allowed and other not in parent:
+                parent[other] = current
+                frontier.append(other)
+    if target is None:
+        return []
+
+    path_nodes = [target]
+    while path_nodes[-1] != space:
+        path_nodes.append(parent[path_nodes[-1]])
+    path_nodes.reverse()
+    return [{'space': other, 'via': links[current][other]}
+            for current, other in zip(path_nodes, path_nodes[1:])]
+
+
+def ancillary_space_suggestions(model, ruleset, *, building=None, facts=None):
+    """Return deterministic, unconfirmed Table -A Note (2) candidates.
+
+    Geometry is used only for the same vicinity and relative-area checks as
+    declarations. Neither those checks nor this report establish that a space
+    is functionally ancillary or serves its proposed host. A multi-space path
+    may pass only through confirmed declarations or spaces that are themselves
+    smaller, resolved candidate members for the same host region.
+    """
+    from btap.modeling.geometry.helpers import UndeterminedStoreys
+
+    selection = ruleset.rules('hvac')['selection']
+    supplied = dict(building or {})
+    declared = supplied.get('ancillary_spaces') or {}
+    supplied['zone_space_types'] = _zone_space_types(
+        model, ruleset, adjacency=True)
+    supplied['ancillary_spaces'] = declared
+    designations, moot, problems = _ancillary_designations(supplied, selection)
+    if problems:
+        raise ValueError(
+            f'{len(problems)} existing ancillary-space declaration(s) '
+            'contradict the model:\n  ' + '\n  '.join(problems))
+
+    index, links = _ancillary_space_index(
+        supplied['zone_space_types'], selection)
+    active_declarations = set(designations)
+    storeys_problem = None
+    if supplied.get('storeys') is None:
+        try:
+            supplied['storeys'] = _costing_geometry.above_ground_storeys(model)
+        except UndeterminedStoreys as error:
+            storeys_problem = str(error)
+
+    if facts is None:
+        from btap.modeling import characterize
+
+        facts = characterize(model)
+
+    def selections_for(current_building):
+        assignments = _select_reference_systems(
+            facts=facts, building=current_building, ruleset=ruleset,
+            audit=NullAudit())
+        by_zone = {}
+        for assignment in assignments:
+            conflict = assignment.target_selection_conflict
+            detail = {
+                'category': assignment.category,
+                'reference_system': assignment.reference_system,
+                'action': assignment.action,
+                'selection_conflict': bool(conflict),
+            }
+            if conflict:
+                detail['conflicting_categories'] = sorted({
+                    entry['category']
+                    for entry in conflict['candidate_systems']})
+            for zone in assignment.zones:
+                by_zone[zone] = detail
+        return by_zone
+
+    baseline = (selections_for(supplied) if storeys_problem is None else {})
+    serving_zones = {}
+    for group in facts.get('zone_groups', ()):
+        zones = sorted(group.get('zones') or ())
+        for zone in zones:
+            serving_zones.setdefault(zone, set()).update(zones)
+
+    def selection_effect(zone, candidate_building):
+        if storeys_problem is not None:
+            return {'available': False, 'reason': storeys_problem}
+        after = selections_for(candidate_building).get(zone)
+        before = baseline.get(zone)
+        effect = {
+            'available': True,
+            'thermal_block': zone,
+            'before': before,
+            'after': after,
+            'changed': before != after,
+        }
+        if before is None and after is None:
+            effect['reason'] = (
+                'no reference system is selected for this thermal block')
+        return effect
+
+    mixed_category_blocks = []
+    for zone, records in sorted(supplied['zone_space_types'].items()):
+        by_category = {}
+        for record in records:
+            category = _record_category(record, selection)
+            by_category.setdefault(category['category'], []).append(
+                record.get('space'))
+        if len(by_category) > 1:
+            mixed_category_blocks.append({
+                'thermal_block': zone,
+                'categories': [
+                    {'category': category, 'spaces': sorted(
+                        name for name in names if name)}
+                    for category, names in sorted(by_category.items())],
+                'selection_conflict': bool(
+                    baseline.get(zone, {}).get('selection_conflict')),
+            })
+
+    unresolved_blocks = [
+        {'thermal_block': zone,
+         'categories': value.get('conflicting_categories', [])}
+        for zone, value in sorted(baseline.items())
+        if value.get('selection_conflict')
+    ]
+
+    existing = []
+    for space, host in sorted(declared.items()):
+        designation = designations.get(space)
+        if designation:
+            evidence = designation
+        else:
+            evidence = next(
+                (entry for entry in moot if entry['space'] == space), {})
+        existing.append({
+            'space': space,
+            'host_space': host,
+            'verified_model_evidence': bool(evidence),
+            'evidence': evidence,
+        })
+
+    report_spaces = []
+    unresolved_zones = {entry['thermal_block']
+                        for entry in unresolved_blocks}
+    for space, (zone, record, own) in sorted(index.items()):
+        if space in declared:
+            continue
+        related_zones = serving_zones.get(zone, {zone}) | {zone}
+        possible_hosts = set(links.get(space, {}))
+        for related_zone in related_zones:
+            possible_hosts.update(
+                row.get('space') for row in
+                supplied['zone_space_types'].get(related_zone, ())
+                if row.get('space'))
+        different_category_hosts = [
+            host for host in sorted(possible_hosts)
+            if host in index
+            and index[host][2]['category'] != own['category']]
+        host_paths = []
+        if not own['unresolved']:
+            for host, (_, _, host_category) in sorted(index.items()):
+                if (host in declared or host_category['unresolved']
+                        or host_category['category'] == own['category']):
+                    continue
+                region = _ancillary_host_region(
+                    host, index, links, excluded=active_declarations)
+                region_area = sum(
+                    float(index[name][1].get('floor_area_m2') or 0.0)
+                    for name in region)
+                candidate_members = {
+                    name for name, (_, member_record, member_category)
+                    in index.items()
+                    if (name not in region and name not in declared
+                        and not member_category['unresolved']
+                        and member_category['category']
+                        != host_category['category']
+                        and float(member_record.get('floor_area_m2') or 0.0)
+                        < region_area)
+                }
+                for member in active_declarations:
+                    member_host = declared[member]
+                    if member_host not in index:
+                        continue
+                    member_region = _ancillary_host_region(
+                        member_host, index, links,
+                        excluded=active_declarations)
+                    if member_region == region:
+                        candidate_members.add(member)
+                path = _path_to_region(
+                    space, candidate_members | {space}, region, links)
+                if path:
+                    host_paths.append((host, region, path))
+        relevant = bool(
+            host_paths or different_category_hosts or own['unresolved']
+            or zone in unresolved_zones)
+        if not relevant:
+            continue
+
+        candidates, rejected = [], []
+        if own['unresolved']:
+            rejected.append({
+                'reason': 'the space catalog category is unresolved, so no '
+                          'host category can be compared reliably'})
+        else:
+            for host, region, path in host_paths:
+                host_zone, host_record, host_category = index[host]
+                path_spaces = [space, *(entry['space'] for entry in path)]
+                proposed_cluster = sorted(
+                    {member for member in path_spaces
+                     if member not in region and member not in declared})
+
+                candidate_building = dict(supplied)
+                candidate_building['ancillary_spaces'] = {
+                    **declared,
+                    **{member: host for member in proposed_cluster}}
+                candidate_designations, _, candidate_problems = (
+                    _ancillary_designations(candidate_building, selection))
+                if candidate_problems:
+                    rejected.append({
+                        'host_space': host,
+                        'reason': candidate_problems[0].split(': ', 1)[-1]})
+                    continue
+
+                designation = candidate_designations[space]
+                candidates.append({
+                    'host_space': host,
+                    'host_zone': host_zone,
+                    'suggested_cluster': sorted(
+                        set(path_spaces) - region),
+                    'host_space_type': host_record.get('space_type'),
+                    'host_catalog_category': host_record.get(
+                        'catalog_category'),
+                    'host_category': designation['host_category'],
+                    'host_category_basis': designation['host_basis'],
+                    'host_floor_area_m2': float(
+                        host_record.get('floor_area_m2') or 0.0),
+                    'host_type_spaces': designation['host_type_spaces'],
+                    'host_type_floor_area_m2':
+                        designation['host_type_floor_area_m2'],
+                    'cluster_floor_area_m2':
+                        designation['ancillary_cluster_floor_area_m2'],
+                    'vicinity': designation['vicinity'],
+                    'selection_effect': selection_effect(
+                        zone, candidate_building),
+                    'cluster_selection_effects': [
+                        selection_effect(index[member][0], candidate_building)
+                        for member in sorted(set(path_spaces) - region)],
+                    'confirmation_required': True,
+                })
+
+            reachable_hosts = {host for host, _, _ in host_paths}
+            for host in different_category_hosts:
+                if host not in reachable_hosts:
+                    rejected.append({
+                        'host_space': host,
+                        'reason': 'no same-zone or matched-interior-surface '
+                                  'path connects the proposed cluster to the '
+                                  'host region'})
+
+        if len(candidates) > 1:
+            status = 'ambiguous'
+        elif candidates:
+            status = 'unconfirmed_candidate'
+        elif rejected:
+            status = 'rejected'
+        else:
+            status = 'no_candidate'
+            rejected.append({
+                'reason': 'no different-category host region is reachable '
+                          'through model-evidenced vicinity links'})
+
+        report_spaces.append({
+            'space': space,
+            'thermal_block': zone,
+            'space_type': record.get('space_type'),
+            'building_type': record.get('building_type'),
+            'catalog_category': record.get('catalog_category'),
+            'category': own['category'],
+            'category_basis': own['basis'],
+            'category_unresolved': own['unresolved'],
+            'floor_area_m2': float(record.get('floor_area_m2') or 0.0),
+            'status': status,
+            'candidates': candidates,
+            'rejected': rejected,
+        })
+
+    return {
+        'schema': 1,
+        'code': ruleset.id,
+        'article': (
+            f"{_selection_table_citation(selection)} Notes (1) and (2)"),
+        'ruling': 'D-121',
+        'notice': (
+            'Suggestions are unconfirmed and are not compliance declarations. '
+            'Model geometry can show vicinity and relative floor area, but it '
+            'cannot establish that a space is functionally ancillary or that '
+            'it serves a host. Confirm each relationship before using the '
+            'separate declaration template.'),
+        'existing_declarations': existing,
+        'mixed_category_blocks': mixed_category_blocks,
+        'unresolved_blocks': unresolved_blocks,
+        'spaces': report_spaces,
+    }
 
 
 def ancillary_designation_problems(model, ruleset, declared):
@@ -624,8 +1012,9 @@ def _apply_ancillary_designations(building, selection, audit):
             'selection',
             f"space is ancillary to '{entry['host_space']}' — its reference "
             f"HVAC system is selected from {entry['host_category']}, the "
-            'larger space type it is located among; the tool verified the '
-            'vicinity and relative floor area, and "small" and "serving" '
+            'larger space type its declared cluster is located among; the '
+            'tool verified the cluster path and aggregate relative floor '
+            'area, and "small" and "serving" '
             'rest on the submitter\'s declaration',
             target=space,
             inputs={key: value for key, value in entry.items()

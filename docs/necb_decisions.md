@@ -10590,16 +10590,24 @@ model can show:
 
 5. A declaration maps a space name to a host space name, given as
    `building={'ancillary_spaces': {...}}` or `btap-compliance
-   --ancillary-spaces FILE` (a JSON object). Both spaces must be floor-area
-   spaces in the model, and a space may not be its own host.
-6. The host's REGION is the host plus every space linked to it, directly or
-   in a chain, that has the host's category and is not itself declared. Two
-   spaces are linked when they share a thermal zone or a matched interior
-   surface (`adjacentSurface`). That link is the Note (1) vicinity evidence.
-7. The declaration is accepted only if the declared space is linked to the
-   region ("located among") and its floor area is less than the region's
-   total ("small ... among larger spaces"). A host that is itself declared
-   ancillary is refused, as is an unknown name. Every refusal is listed and
+   --ancillary-spaces FILE` (a JSON object). Both names must be floor-area
+   spaces in the model, and a space may not be its own host. Every member of a
+   connected ancillary cluster names a host space in the same host region;
+   the host itself is not declared ancillary. A declaration chain in which an
+   ancillary space names another declared ancillary as its host is refused.
+6. The host's REGION is the host plus every non-ancillary space linked to it,
+   directly or in a chain, that has the host's category. Two spaces are linked
+   when they share a thermal zone or a matched interior surface
+   (`adjacentSurface`). Those links are the Note (1) vicinity evidence.
+7. Declared ancillary spaces linked to one another form a cluster. The cluster
+   is accepted only if it has a same-zone or matched-interior-surface path to
+   its host region ("located among") and its combined floor area is less than
+   that region's total ("small ... among larger spaces"). Each member need not
+   touch the host region directly: a washroom may reach the gym through a
+   declared storage space. Connected declarations that name different host
+   regions, clusters with no path to a host region, and clusters whose
+   combined area is not smaller are refused. The complete cluster is checked
+   together, independent of declaration order. Every refusal is listed and
    raises `PreflightError` before any transform (exit 3); the selector API
    raises `ValueError`.
 8. An accepted declaration changes HVAC SELECTION only. The space takes the
@@ -10616,8 +10624,10 @@ model can show:
    existing merge of blocks that select the same system.
 
 Note (1) is not used to merge blocks of different categories without a Note
-(2) declaration, and adjacency is read from the model only when declarations
-are supplied. A single-space block has no within-block category conflict.
+(2) declaration. The normal compliance path reads adjacency when declarations
+are supplied; the opt-in suggestion report also reads it to produce
+unconfirmed candidates. A single-space block has no within-block category
+conflict.
 
 Sentence 8.4.x.7.(2) permits an area of 10% or less of total conditioned space
 to be excluded from the energy model only if its area is added to an adjacent
@@ -10636,7 +10646,8 @@ declaration resolves, has no established target; the no-determination reason
 names the declaration as the remedy where it applies. A genuine mix of
 comparable spaces is not ancillary and stays withheld under AHJ-32. The tool
 cannot verify that a declared space is "small" in absolute terms or that it
-"serves" its host; those rest on the submitter's declaration. Vicinity
+"serves" its host; those rest on the submitter's declaration. The aggregate
+area check is geometric evidence, not proof of a shared function. Vicinity
 through an open plan with no interior surface or shared zone is not
 recognised. Sentence
 8.4.x.7.(2)'s optional energy-model simplification remains separate and is not
