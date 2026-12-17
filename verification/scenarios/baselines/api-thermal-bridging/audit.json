@@ -1265,21 +1265,14 @@
  },
  {
   "step": "thermal_bridging",
-  "action": "TBD: Zero 'ASHRAE 189.1-2009 ExtWall Mass ClimateZone 5:U-0.2759: new Rsi' (TBD::uo)",
+  "action": "TBD: Unable to completely uprate 'ASHRAE 189.1-2009 ExtWall Mass ClimateZone 5:U-0.2759' (TBD::uprate)",
   "article": "3.1.1.7.",
   "building": "reference building",
   "level": "warning"
  },
  {
   "step": "thermal_bridging",
-  "action": "TBD: Unable to uprate 'ASHRAE 189.1-2009 ExtWall Mass ClimateZone 5:U-0.2759' (TBD::uprate)",
-  "article": "3.1.1.7.",
-  "building": "reference building",
-  "level": "warning"
- },
- {
-  "step": "thermal_bridging",
-  "action": "TBD: No floor construction to uprate - skipping (TBD::uprate)",
+  "action": "TBD: Unable to uprate floor construction - skipping (TBD::uprate)",
   "article": "3.1.1.7.",
   "building": "reference building",
   "level": "warning"
@@ -1559,7 +1552,7 @@
   "action": "Thermal Characteristics of Building Assemblies (EFFECTIVE transmittance incl. thermal bridging) \u2014 implemented: TBD-based uprate/derate: assemblies uprated so the DERATED effective Ut meets the table targets (thermal_bridging: option, BETBG PSI sets)",
   "inputs": {
    "status": "implemented",
-   "decisions_citing": 12,
+   "decisions_citing": 11,
    "code": [
     "src/btap/codes/necb/envelope/thermal_bridging.py#apply"
    ]
