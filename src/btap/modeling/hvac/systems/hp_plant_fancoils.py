@@ -252,7 +252,10 @@ class HpPlantFanCoils(BaseSystem):
         loop.addDemandBranchForComponent(hw_hp)
         loop.addDemandBranchForComponent(chiller)
         # The SDK refuses WaterCooled until the chiller sits on a condenser loop.
-        chiller.setCondenserType('WaterCooled')
+        if (chiller.condenserType() != 'WaterCooled'
+                and not chiller.setCondenserType('WaterCooled')):
+            raise RuntimeError(
+                f"'{chiller.nameString()}' refused a WaterCooled condenser")
 
         # District-rate reporting used downstream for GLHX sizing (legacy also removes ALL
         # pre-existing output variables; that destructive step is deliberately not ported).

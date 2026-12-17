@@ -39,6 +39,7 @@ class TestVAVReheat(unittest.TestCase):
         self.assertEqual(['Primary Chiller WaterCooled Scroll',
                           'Secondary Chiller WaterCooled Scroll'],
                          sorted(c.nameString() for c in chillers))
+        self.assertEqual({'WaterCooled'}, {c.condenserType() for c in chillers})
         self.assertEqual(1, len(model.getCoolingTowerSingleSpeeds()))
         self.assertEqual(2, len(model.getPlantLoops()),
                          'CHW + CW loops (no boiler for all-electric)')

@@ -29,6 +29,8 @@ class TestHpPlantFanCoils(unittest.TestCase):
         chillers = model.getChillerElectricEIRs()
         self.assertEqual(['ChillerAirCooled', 'ChillerWaterCooled'],
                          sorted(c.nameString() for c in chillers))
+        water_cooled = next(c for c in chillers if c.nameString() == 'ChillerWaterCooled')
+        self.assertEqual('WaterCooled', water_cooled.condenserType())
 
         # GLHX condenser loop: district heating + cooling in series, HP + chiller on demand
         glhx = next((pl for pl in model.getPlantLoops()

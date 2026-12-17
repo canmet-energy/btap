@@ -1974,8 +1974,11 @@ def chilled_water(model, chiller_type='Scroll', reuse=True, source='water_cooled
     cw_loop.addDemandBranchForComponent(chiller1)
     cw_loop.addDemandBranchForComponent(chiller2)
     # The SDK refuses WaterCooled until the chiller sits on a condenser loop.
-    chiller1.setCondenserType('WaterCooled')
-    chiller2.setCondenserType('WaterCooled')
+    for chiller in (chiller1, chiller2):
+        if (chiller.condenserType() != 'WaterCooled'
+                and not chiller.setCondenserType('WaterCooled')):
+            raise RuntimeError(
+                f"'{chiller.nameString()}' refused a WaterCooled condenser")
 
     cw_stpt = openstudio.model.SetpointManagerScheduled(
         model, schedules.constant_ruleset(model, 'CW Temp', 29.0))
