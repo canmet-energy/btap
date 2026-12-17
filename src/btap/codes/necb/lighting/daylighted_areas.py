@@ -452,14 +452,15 @@ def _difference(subject, cutters, target, operation, audit):
     retry_area = _total_area(retry)
     if native_area > 0 and retry_area <= 0:
         retry_messages.append('Roundoff retry lost all of the returned partial area')
-    evidence = {'operation': operation, 'native_tolerance_m': TOLERANCE,
-                'retry_grid_m': grid, 'max_vertex_shift_m': shift,
+    # Picometres keep roundoff visible in the report's three-decimal audit view.
+    evidence = {'operation': operation,
+                'native_area_m2': native_area, 'retry_area_m2': retry_area,
+                'native_tolerance_m': TOLERANCE, 'retry_grid_pm': grid * 1e12,
+                'max_vertex_shift_pm': shift * 1e12,
                 'subject_area_m2': _total_area([subject]),
                 'cutter_count': len(cutters),
                 'native_messages': messages, 'native_pieces': len(pieces),
-                'native_area_m2': native_area,
-                'retry_messages': retry_messages, 'retry_pieces': len(retry),
-                'retry_area_m2': retry_area}
+                'retry_messages': retry_messages, 'retry_pieces': len(retry)}
     action = ('DAYLIGHTED AREA UNRESOLVED: polygon subtraction failed after roundoff retry'
               if retry_messages else
               'recovered daylighted area after native polygon subtraction failed')

@@ -140,8 +140,9 @@ class TestDaylightingNecb2020(unittest.TestCase):
         self.assertIn('Failed to partition polygon', ' '.join(evidence['native_messages']))
         self.assertAlmostEqual(1.0052224610, evidence['native_area_m2'], places=8)
         self.assertAlmostEqual(expected, evidence['retry_area_m2'], places=8)
-        self.assertGreater(evidence['max_vertex_shift_m'], 0)
-        self.assertLess(evidence['max_vertex_shift_m'], 1e-10)
+        self.assertGreater(evidence['max_vertex_shift_pm'], 0)
+        self.assertLessEqual(evidence['max_vertex_shift_pm'], evidence['retry_grid_pm'])
+        self.assertLess(evidence['retry_grid_pm'], 100)
 
     def test_subtraction_preserves_holes_small_pieces_and_empty_results(self):
         from btap.audit import AuditLog
