@@ -283,7 +283,7 @@ class TestForwardingFunctionsAreExecuted(unittest.TestCase):
                 ruleset=codes.resolve("necb2020"),
                 hdd=3890,
                 state={},
-                opts={"ground_model": "kiva"},
+                opts={"ground_model": "kiva", "thermal_bridging": None},
             )
             necb_path.prepare_model(run)
         finally:

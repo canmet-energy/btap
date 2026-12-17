@@ -22,6 +22,10 @@ from pathlib import Path
 
 from btap._compat import opt, ruby_round, ruby_str
 from btap.codes import code_ids, resolve
+from btap.codes._thermal_bridging_options import (
+    BUILT_IN_PSI_SETS,
+    DEFAULT_PSI_SET,
+)
 
 #: The code edition a run selects when the caller names none. A literal is
 #: deliberate: the default must not move when a NEW edition is registered.
@@ -70,6 +74,16 @@ def run(argv, out=None, err=None):
     o, early = parse(argv, out, err)
     if early is not None:
         return early
+
+    if o.get("ancillary_suggestions"):
+        try:
+            return _write_ancillary_suggestions(o, out)
+        except (OSError, ValueError) as error:
+            print(f"ERROR: {error}", file=err)
+            return EXIT["usage"]
+        except Exception as error:
+            print(f"ERROR: {error}", file=err)
+            return EXIT["internal"]
 
     backend_problem = select_backend(o)
     if backend_problem:
@@ -120,7 +134,8 @@ def parse(argv, out, err):
     """:return: (options, None) or (None, early exit code)"""
     o = {"code": DEFAULT_CODE, "simulate": "annual", "report_html": True,
          "backend": "local", "report_options": {}, "necb_loads": {},
-         "ground_model": "kiva"}
+         "ground_model": "kiva", "thermal_bridging": DEFAULT_PSI_SET,
+         "ancillary_policy": "auto"}
     parser = build_parser()
     try:
         namespace, rest = parser.parse_known_args(list(argv))
@@ -148,6 +163,7 @@ def parse(argv, out, err):
         return None, EXIT["compliant"]
 
     _collect(o, namespace)
+    o["simulate"] = o.get("simulate") or "annual"
 
     # Informational, like --help: answering "what weather do I have?" must
     # not require a model the user has not chosen yet.
@@ -165,7 +181,58 @@ def parse(argv, out, err):
               file=err)
         return None, EXIT["usage"]
 
-    problem = Weather.resolve(o) or validate(o)
+    if o.get("ancillary_suggestions") or o.get("ancillary_template"):
+        if not o.get("ancillary_suggestions") or not o.get("ancillary_template"):
+            print("ERROR: --suggest-ancillary-spaces and "
+                  "--ancillary-spaces-template must be used together",
+                  file=err)
+            return None, EXIT["usage"]
+        if namespace.simulate not in (None, "none"):
+            print("ERROR: suggestion mode does not run compliance; use "
+                  "--simulate none or omit --simulate", file=err)
+            return None, EXIT["usage"]
+        if o.get("backend") != "local":
+            print("ERROR: suggestion mode is local-only; --backend remote "
+                  "is not supported", file=err)
+            return None, EXIT["usage"]
+        unused = {
+            "epw": "--epw", "ddy": "--ddy", "hdd": "--hdd", "city": "--city",
+            "quick": "--quick", "space_type": "--space-type",
+            "space_type_map": "--space-type-map",
+            "space_type_vintage": "--space-type-vintage",
+            "space_type_overrides": "--space-type-overrides", "costs_csv":
+                "--costs-csv",
+        }
+        ignored = [flag for key, flag in unused.items() if o.get(key)]
+        if ignored or o.get("necb_loads"):
+            flags = ignored + (["--shw-fuel/--hvac-system"]
+                               if o.get("necb_loads") else [])
+            print("ERROR: suggestion mode reads the model as tagged and does "
+                  "not apply " + ", ".join(flags), file=err)
+            return None, EXIT["usage"]
+        o["simulate"] = "none"
+        problem = validate(o)
+        if not problem:
+            output_paths = [o["ancillary_suggestions"],
+                            o["ancillary_template"]]
+            input_paths = [o["model"]]
+            if o.get("ancillary_spaces"):
+                input_paths.append(o["ancillary_spaces"])
+            normalized_outputs = [os.path.realpath(path)
+                                  for path in output_paths]
+            if len(set(normalized_outputs)) != len(normalized_outputs):
+                problem = "suggestion report and declaration template must use different paths"
+            elif set(normalized_outputs) & {
+                    os.path.realpath(path) for path in input_paths}:
+                problem = "suggestion outputs must not overwrite the model or input declarations"
+            else:
+                for path in output_paths:
+                    parent = os.path.dirname(os.path.abspath(path))
+                    if not os.path.isdir(parent):
+                        problem = f"suggestion output directory not found: {parent}"
+                        break
+    else:
+        problem = Weather.resolve(o) or validate(o)
     if problem:
         print(f"ERROR: {problem}", file=err)
         return None, EXIT["usage"]
@@ -220,8 +287,23 @@ def build_parser():
                         "that serve larger spaces of another type and take "
                         "their reference HVAC system (Table 8.4.x.7.-A "
                         "Note (2)); each is checked against the model")
+    p.add_argument("--ancillary-policy", choices=("auto", "strict"),
+                   default="auto",
+                   help="ancillary-space handling: auto accepts only "
+                        "unambiguous, model-valid suggestions as explicitly "
+                        "warned assumptions (default); strict leaves "
+                        "suggestions inactive and requires review before "
+                        "sizing when selection remains unresolved")
+    p.add_argument("--suggest-ancillary-spaces", dest="ancillary_suggestions",
+                   metavar="REPORT",
+                   help="write a local, unconfirmed candidate report; requires "
+                        "--ancillary-spaces-template and does not simulate")
+    p.add_argument("--ancillary-spaces-template", dest="ancillary_template",
+                   metavar="FILE",
+                   help="write confirmed declarations only in the existing "
+                        "--ancillary-spaces JSON format")
     p.add_argument("--simulate", choices=["annual", "sizing", "none"],
-                   default="annual", help="annual (default), sizing, or none")
+                   default=None, help="annual (default), sizing, or none")
     p.add_argument("--ground-model", choices=["kiva", "simple"], default="kiva",
                    dest="ground_model",
                    help="ground heat transfer for slab-on-grade and basement "
@@ -234,6 +316,12 @@ def build_parser():
                              "the reference. Valid F-factor methods are preserved "
                              "but currently yield NO determination (exit 6) because "
                              "BTAP has no validated NECB factor translation")
+    p.add_argument(
+        "--thermal-bridging", choices=["none", *BUILT_IN_PSI_SETS],
+        default=DEFAULT_PSI_SET, metavar="SET",
+        help="thermal-bridge PSI set for the reference (and NECB 2025 proposed) "
+             f"model; default {DEFAULT_PSI_SET!r}. Use 'none' only when the "
+             "input already represents effective transmittance")
     p.add_argument("--quick", action="store_true",
                    help="one-week run period - NOT a code determination")
     p.add_argument("--backend", choices=["local", "remote"], default="local",
@@ -282,11 +370,15 @@ def _collect(o, namespace):
     for key in ("epw", "ddy", "hdd", "city", "run_dir", "code", "storeys",
                 "refrigerated_zones", "kitchen_hood_zones",
                 "space_type_vintage", "space_type_overrides",
-                "ancillary_spaces",
+                "ancillary_spaces", "ancillary_suggestions",
+                "ancillary_template", "ancillary_policy",
                 "simulate", "quick", "backend", "report_html", "json", "quiet",
-                "space_type", "space_type_map", "costs_csv", "ground_model"):
+                "space_type", "space_type_map", "costs_csv", "ground_model",
+                "thermal_bridging"):
         if ns.get(key) is not None:
             o[key] = ns[key]
+    if o["thermal_bridging"] == "none":
+        o["thermal_bridging"] = False
     o["list_cities"] = bool(ns.get("list_cities"))
     if ns.get("shw_fuel"):
         o["necb_loads"]["shw_fuel"] = ns["shw_fuel"]
@@ -370,7 +462,9 @@ def compliance_kwargs(o):
     performance_compliance, so it cannot ride in the kwargs dict."""
     kw = {"code": o["code"], "run_dir": o["run_dir"],
           "simulate": o["simulate"], "report_html": o["report_html"],
-          "report_options": default_report_options(o)}
+          "report_options": default_report_options(o),
+          "thermal_bridging": o["thermal_bridging"],
+          "ancillary_policy": o["ancillary_policy"]}
     if o.get("epw"):
         # `--simulate none` returns from validation BEFORE the .ddy default is
         # resolved, so the key may be absent while --epw/--city is set. The
@@ -427,11 +521,11 @@ def _ancillary_spaces(path):
     except json.JSONDecodeError as error:
         raise ValueError(f"ancillary-space file is not valid JSON: {path}: "
                          f"{error}") from error
-    if not isinstance(mapping, dict) or not mapping or not all(
+    if not isinstance(mapping, dict) or not all(
             isinstance(space, str) and isinstance(host, str)
             for space, host in mapping.items()):
         raise ValueError(
-            f"ancillary-space file must be a non-empty JSON object of "
+            f"ancillary-space file must be a JSON object of "
             f'"ancillary space": "host space" names: {path}')
     return mapping
 
@@ -472,9 +566,12 @@ def model_argument(o):
     # without the memo the "load once" contract above was a comment, not a
     # behaviour, and the VersionTranslator ran twice. Fixed Ruby-first
     # (found by review, 2026-08-28).
+    return _load_model(o)
+
+
+def _load_model(o):
     if "_loaded_model" in o:
         return o["_loaded_model"]
-
     import openstudio
 
     translator = openstudio.osversion.VersionTranslator()
@@ -483,6 +580,27 @@ def model_argument(o):
         raise ValueError(f"input model could not be loaded: {o['model']}")
     o["_loaded_model"] = model
     return model
+
+
+def _write_ancillary_suggestions(o, out):
+    from btap.codes import resolve
+    from btap.codes.necb.hvac import reference
+
+    model = _load_model(o)
+    _, kwargs = compliance_kwargs(o)
+    building = kwargs.get("building") or {}
+    report = reference.ancillary_space_suggestions(
+        model, resolve(o["code"]), building=building)
+    template = building.get("ancillary_spaces") or {}
+    Path(o["ancillary_suggestions"]).write_text(
+        json.dumps(report, indent=2, sort_keys=True) + "\n",
+        encoding="utf-8")
+    Path(o["ancillary_template"]).write_text(
+        json.dumps(template, indent=2, sort_keys=True) + "\n",
+        encoding="utf-8")
+    print(f"Candidate report: {o['ancillary_suggestions']}", file=out)
+    print(f"Declaration template: {o['ancillary_template']}", file=out)
+    return EXIT["compliant"]
 
 
 def necb_loads(o):
@@ -574,6 +692,7 @@ def json_payload(result, o):
                    if e.get("level") == "warning")
     return {"compliant": result.compliant, "annual": rep.get("annual"),
             "determination": determination(result, rep),
+            "ancillary_policy": rep.get("ancillary_policy"),
             "edition": rep.get("edition"), "code": rep.get("code"),
             "hdd": rep.get("hdd"),
             "tier": rep.get("tier"),
@@ -713,7 +832,11 @@ def verdict_block(result, rep):
                 lines.append(
                     f"  {cause['reason'].capitalize()} "
                     f"({cause.get('article', '')}).".rstrip(". ") + ".")
-            lines += ["  The energies above are DIAGNOSTIC only.", ""]
+            if block.get("before_simulation"):
+                lines += [
+                    "  No sizing or annual simulation was submitted.", ""]
+            else:
+                lines += ["  The energies above are DIAGNOSTIC only.", ""]
             for cause in causes:
                 fix = cause.get("what_would_fix_it")
                 if fix:
@@ -785,6 +908,22 @@ def artifact_block(result, o):
         lines.append(f"  Report   {os.path.join(dir, 'compliance_report.html')}")
     lines.append(f"  Audit    {os.path.join(dir, 'audit.txt')}")
     lines.append(f"  Data     {os.path.join(dir, 'report.json')}")
+    if result.report.get("ancillary_policy"):
+        lines.append(
+            "  Ancillary mapping "
+            f"{os.path.join(dir, 'effective_ancillary_spaces.json')}")
+        lines.append(
+            "  Provenance "
+            f"{os.path.join(dir, 'ancillary_provenance.json')}")
+        if (result.report["ancillary_policy"].get("policy") == "strict"
+                and result.report["ancillary_policy"].get(
+                    "unresolved_blocks")):
+            lines.append(
+                "  Suggestions "
+                f"{os.path.join(dir, 'ancillary_suggestions.json')}")
+            lines.append(
+                "  Template "
+                f"{os.path.join(dir, 'ancillary_spaces.template.json')}")
     warns = sum(1 for e in (result.audit.entries if result.audit else [])
                 if e.get("level") == "warning")
     if warns > 0:

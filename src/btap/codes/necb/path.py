@@ -109,12 +109,90 @@ def validate(run):
         # the proposed model, so a declaration the model contradicts is
         # refused before any simulation rather than after sizing.
         _validate_ancillary_spaces(proposed, ruleset, audit, opts["building"])
+        if opts.get("ancillary_policy", "auto") == "strict":
+            from btap.codes.necb.hvac import reference
+
+            ancillary = reference.resolve_ancillary_policy(
+                proposed, ruleset, building=opts["building"],
+                policy="strict")
+            opts["building"] = ancillary["building"]
+            policy_report = ancillary["report"]
+            if reference.ancillary_policy_has_disclosure(policy_report):
+                run.state["ancillary_policy"] = ancillary
+                run.state["ancillary_policy_report"] = policy_report
+            reference.record_ancillary_policy(ancillary, audit)
         _record_ideal_loads_limitation(run)
     audit.decision("compliance", "performance-path run started",
                    inputs={"code": ruleset.id, "edition": ruleset.edition,
                            "simulate": opts["simulate"],
                            "costing": opts["costing"]},
                    article="8.4.1.2.(1)")
+
+
+def preflight_result(run):
+    """Return a no-determination report when strict policy needs review.
+
+    The hook is called by the neutral pipeline immediately after the family's
+    phase-one validation and before weather, sizing, or annual execution.
+    """
+    ancillary = run.state.get("ancillary_policy")
+    if not ancillary or not ancillary["stop_before_simulation"]:
+        return None
+
+    policy_report = ancillary["report"]
+    code = run.ruleset.id
+    if code == "necb2025":
+        article = "8.4.5.7.(1)"
+        table = "Table 8.4.5.7.-A"
+    else:
+        article = "8.4.4.7.(1)"
+        table = "Table 8.4.4.7.-A"
+    detail = {
+        "policy": "strict",
+        "unresolved_blocks": policy_report["unresolved_blocks"],
+        "candidate_report": policy_report["candidate_report"],
+        "declaration_template": policy_report["declaration_template"],
+    }
+    block = {
+        "reason": "reference HVAC category not established for a thermal block",
+        "article": article,
+        "ruling": "D-121 D-124",
+        "ahj": "AHJ-32",
+        "detail": detail,
+        "what_would_fix_it": (
+            "Review the ancillary-space candidate report and explicitly "
+            "declare each functional relationship that applies using "
+            "building['ancillary_spaces'] or --ancillary-spaces FILE; "
+            f"otherwise resolve the incompatible categories in {table}."),
+        "before_simulation": True,
+    }
+    report = {
+        "edition": run.ruleset.edition,
+        "code": run.ruleset.id,
+        "code_label": run.ruleset.label,
+        "hdd": run.hdd,
+        "simulate": run.opts["simulate"],
+        "proposed": {},
+        "reference": {},
+        "compliance_determination": "no_determination",
+        "no_determination": block,
+        "ancillary_policy": policy_report,
+    }
+    run.compliant = None
+    warning = (
+        "NO DETERMINATION — strict ancillary policy leaves incompatible "
+        "reference HVAC categories unresolved; no sizing or annual "
+        "simulation was submitted. Review the candidate report and "
+        "declaration template before retrying.")
+    if code == "necb2025":
+        run.audit.warn("compliance", warning, inputs=detail,
+                       article="8.4.5.7.(1)", ruling="D-121 D-124",
+                       ahj="AHJ-32")
+    else:
+        run.audit.warn("compliance", warning, inputs=detail,
+                       article="8.4.4.7.(1)", ruling="D-121 D-124",
+                       ahj="AHJ-32")
+    return report
 
 
 def climate(run):
@@ -177,14 +255,58 @@ def _record_reference_limitations(run, limitations):
 def prepare_model(run):
     """Phase 2b — validate method-neutral slab facts, then normalize methods.
 
-    The NECB envelope owns the ground preparation details; this CodePath hook
-    keeps the established phase boundary and coverage pointer.
+    The NECB envelope owns ground preparation and proposed-side thermal-bridge
+    accounting; this CodePath hook keeps both changes before sizing.
     """
     from btap.codes.necb.envelope._ground_preparation import (
         prepare_model as prepare_ground_model,
     )
 
-    return prepare_ground_model(run, record_target_not_established)
+    result = prepare_ground_model(run, record_target_not_established)
+    _prepare_proposed_thermal_bridging(
+        run.proposed, run.ruleset, run.opts["thermal_bridging"], run.audit)
+    return result
+
+
+def _prepare_proposed_thermal_bridging(model, ruleset, selection, audit):
+    """Apply the proposed-side interpretation of Article 3.1.1.7.
+
+    NECB 2020 scopes the thermal-bridge calculation to comparisons with
+    Section 3.2; the proposed building is not adjusted. NECB 2025 extends it
+    to compliance with the Part, so a selected PSI set derates the proposed
+    without changing its clear-field U toward a prescriptive limit.
+    """
+    from btap.codes.necb.envelope import thermal_bridging
+
+    with audit.with_building("proposed building"):
+        if ruleset.edition == "2020":
+            audit.info(
+                "thermal_bridging",
+                "proposed opaque assemblies are not derated: NECB 2020 "
+                "3.1.1.7 applies to Section 3.2 comparisons",
+                article="3.1.1.7.(1)", ruling="D-123")
+            return
+        if selection is None or selection is False:
+            audit.warn(
+                "thermal_bridging",
+                "PROPOSED OPAQUE ASSEMBLIES HAVE NO SEPARATE THERMAL-BRIDGE "
+                "ADJUSTMENT: their input transmittances must already include "
+                "the effects required by 3.1.1.7.(1); otherwise use "
+                "thermal_bridging with a PSI set. This assumes the input "
+                "transmittances are effective, not clear-field values.",
+                article="3.1.1.7.(1)", ruling="D-123")
+            return
+
+        psi_set = (thermal_bridging.DEFAULT_PSI_SET
+                   if selection is True else selection)
+        audit.info(
+            "thermal_bridging",
+            "the selected PSI set is applied to proposed clear-field opaque "
+            "assembly transmittances; verify the input has not already "
+            "included these bridge losses",
+            inputs={"psi_set": "custom" if isinstance(psi_set, dict) else psi_set},
+            article="3.1.1.7.(1)", ruling="D-123")
+        thermal_bridging._derate(model, psi_set=psi_set, audit=audit)
 
 
 def prepare_annual(run):
@@ -302,7 +424,7 @@ def abort(audit, error):
 def alternate_path(model, name, *, ruleset, weather, hdd, run_dir, simulate,
                    run_period, archetypes_map, process_loads_kwh, costing,
                    city, province_state, costs_csv, necb_loads, report_html,
-                   report_options, audit, building=None):
+                   report_options, audit, thermal_bridging=None, building=None):
     """The NECB 2025 8.4.4 archetype-EUI path — the one NECB compliance path
     whose phase sequence is not the reference-building lifecycle (no
     reference is generated or simulated, and the input gate differs)."""
@@ -338,7 +460,8 @@ def alternate_path(model, name, *, ruleset, weather, hdd, run_dir, simulate,
                            province_state=province_state,
                            costs_csv=costs_csv, necb_loads=necb_loads,
                            report_html=report_html,
-                           report_options=report_options, audit=audit)
+                           report_options=report_options, audit=audit,
+                           thermal_bridging=thermal_bridging)
 
 
 # 5. reference building: HVAC, envelope, lighting (+ photocontrols) and SHW
@@ -361,6 +484,7 @@ def build_reference(run):
         reference_result = hvac.reference._reference_hvac(
             proposed, ruleset, building=opts["building"], audit=audit,
             proposed_annual=run.proposed_annual_data,
+            ancillary_policy=opts.get("ancillary_policy", "auto"),
             # `_size_reference` sizes and re-runs the efficiency pass for every
             # mode but `none`, so only `none` makes that pass's capacity
             # warnings the final word.
@@ -370,6 +494,14 @@ def build_reference(run):
             # than a run. Absent means "assume nothing sizes afterwards", which
             # keeps the capacity warnings instead of losing them.
             sizing_follows=opts.get("simulate", "none") != "none")
+        effective_building = getattr(reference_result, "building", None)
+        if effective_building is not None:
+            opts["building"] = effective_building
+        policy_report = getattr(
+            reference_result, "ancillary_policy_report", None)
+        if policy_report:
+            run.state["ancillary_policy_report"] = policy_report
+            run.report["ancillary_policy"] = policy_report
         reference = reference_result.model
         # D-116: the blocks 8.4.1.2.(3)/(4) count, from the presence facts
         # the reference was just built from. Held until an annual verdict
@@ -841,7 +973,8 @@ def _supplement_eui(run):
 def _eui_compliance(model, *, ruleset, weather, hdd, run_dir, simulate,
                     run_period, archetypes_map, process_loads_kwh, costing,
                     city, province_state, costs_csv, necb_loads,
-                    report_html=False, report_options=None, audit=None):
+                    report_html=False, report_options=None, audit=None,
+                    thermal_bridging=None):
     """The NECB 2025 8.4.4 archetype-EUI path: the building energy target
     comes from Table 8.4.4.1 (BET = sum(A_i x EUI_i) + PL) — NO reference
     building is generated or simulated. The proposed is CHECKED against the
@@ -877,6 +1010,8 @@ def _eui_compliance(model, *, ruleset, weather, hdd, run_dir, simulate,
                        article="8.4.4.1.")
 
         audit.building = "proposed building"
+        _prepare_proposed_thermal_bridging(
+            proposed, ruleset, thermal_bridging, audit)
         if simulate != "none":
             for k in ("epw", "ddy"):
                 if not weather.get(k):
@@ -2610,10 +2745,10 @@ def _validate_ancillary_spaces(proposed, ruleset, audit, building):
 
     A declaration is the submitter's statement that a small space serves a
     larger space of another type. The model can contradict it — an unknown
-    name, a space outside the host's vicinity, or one no smaller than the
-    spaces it is declared among — and applying it anyway would move a block
-    to a system the Note does not give it. Every refusal is warned, then the
-    run stops with the full list."""
+    name, a cluster with no path to the host region, or a cluster whose
+    combined area is not smaller than that region — and applying it anyway
+    would move a block to a system the Note does not give it. Every refusal
+    is warned, then the run stops with the full list."""
     from btap.codes.necb.hvac import reference
 
     declared = (building or {}).get("ancillary_spaces")
@@ -2625,7 +2760,8 @@ def _validate_ancillary_spaces(proposed, ruleset, audit, building):
     if not problems:
         audit.info("compliance",
                    "ancillary-space pre-flight passed — every declared space "
-                   "is in its host's vicinity and smaller than the host type",
+                   "belongs to a connected cluster that reaches its host "
+                   "region and is smaller in aggregate",
                    inputs={"declared": len(declared)}, article=note,
                    ruling="D-121")
         return
@@ -2728,8 +2864,8 @@ _NO_DETERMINATION_CAUSES = {
         "warning": (
             "NO DETERMINATION — multiple space types in a proposed thermal "
             "block select incompatible reference HVAC systems, and no "
-            "ancillary-space declaration under the vicinity and "
-            "ancillary-space notes of {table} establishes which type "
+            "Table -A Note (2) cluster with model-evidenced Note (1) "
+            "vicinity under {table} establishes which type "
             "governs; the building energy target is not established"),
         "necb2020": {
             "article": "8.4.4.7.(1)", "table": "Table 8.4.4.7.-A",

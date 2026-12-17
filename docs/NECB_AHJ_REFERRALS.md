@@ -353,13 +353,16 @@ diagnostic candidate but does not claim it as the reference target; it withholds
 the determination until the governing category is established. A
 space the submitter declares ancillary under Table -A Note (2)
 (`building['ancillary_spaces']`, CLI `--ancillary-spaces FILE`) takes its
-host's category once the model shows it shares a thermal zone or a matched
-interior surface with the host's space type (Note (1) vicinity) and has less
-floor area than that region; such a block is resolved by D-121 and does not
-cite this entry. A declaration the model contradicts is refused at
-preflight (exit 3). It never uses floor-area majority or ordering as a
-category rule. An unresolved individual catalog type still uses
-General Area only as a disclosed provisional target. The tool does not prompt,
+host region's category when model-evidenced same-zone or matched-interior-
+surface links connect the declared ancillary cluster to that region and the
+cluster's combined floor area is smaller than the region. A member can reach
+the host through another declared ancillary member, such as a washroom through
+a storage room to a gym; each member names a non-ancillary host in the same
+region. Such a block is resolved by D-121 and does not cite this entry. A
+declaration the model contradicts is refused at preflight (exit 3). It never
+uses floor-area majority or ordering as a category rule. An unresolved
+individual catalog type still uses General Area only as a disclosed
+provisional target. The tool does not prompt,
 remove spaces, or transfer floor area.
 
 **To close it.** Establish the governing target for a mixed block whose

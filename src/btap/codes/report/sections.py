@@ -20,7 +20,8 @@ from btap.codes.report import checklist as Checklist
 from btap.codes.report import html as Html
 
 ORDER = ("header", "verdict_banner", "path_declaration", "floor_plans",
-         "checklist", "energy", "ghg", "envelope", "hvac", "lighting", "loads",
+         "checklist", "ancillary_policy", "energy", "ghg", "envelope",
+         "hvac", "lighting", "loads",
          "shw", "costing", "coverage_appendix", "rulings_appendix",
          "ahj_appendix", "audit_appendix", "declarations")
 
@@ -73,6 +74,9 @@ def header(ctx):
     ]
     ghg_link = ('<a href="#ghg">GHG</a>'
                 if _dig(report, "proposed", "ghg_kg_co2e") is not None else "")
+    ancillary_link = (
+        '<a href="#ancillary-policy">Ancillary policy</a>'
+        if report.get("ancillary_policy") else "")
     return f"""<header>
   <h1>{esc(code_label(report))} Energy Code Compliance Report</h1>
   <p class="meta">Modelled compliance evidence package for the authority having jurisdiction.
@@ -82,10 +86,92 @@ def header(ctx):
     <a href="#verdict">Summary</a><a href="#paths">Compliance paths</a><a href="#checklist">Checklist</a>
     <a href="#floor-plans">Floor plans</a><a href="#energy">Energy</a>{ghg_link}<a href="#envelope">Envelope</a><a href="#hvac">HVAC</a>
     <a href="#lighting">Lighting</a><a href="#loads">Loads</a><a href="#shw">SHW</a>
+    {ancillary_link}
     <a href="#coverage">Coverage</a><a href="#rulings">Decisions</a><a href="#audit">Audit trail</a>
   </nav>
 </header>
 """
+
+
+def ancillary_policy(ctx):
+    policy = (ctx.get("report") or {}).get("ancillary_policy")
+    if not policy:
+        return ""
+    mode = policy.get("policy", "auto")
+    inferred = policy.get("inferred_relationships") or []
+    effective = policy.get("effective_declarations") or {}
+    origins = policy.get("declaration_origins") or {}
+    effective_rows = [
+        [space, host, origins.get(space, "explicit")]
+        for space, host in sorted(effective.items())]
+    effective_table = (
+        Html.table(["Space", "Host", "Origin"], effective_rows)
+        if effective_rows else "<p>No effective ancillary relationships.</p>")
+
+    inferred_rows = []
+    for record in inferred:
+        vicinity = ", ".join(
+            f"{item.get('space')} via {item.get('via')}"
+            for item in record.get("vicinity", []))
+        inferred_rows.append([
+            record.get("space"), record.get("host_space"),
+            f"{record.get('own_category')} → {record.get('host_category')}",
+            Html.fmt(record.get("floor_area_m2"), unit="m²"),
+            (f"{Html.fmt(record.get('ancillary_cluster_floor_area_m2'), unit='m²')} / "
+             f"{Html.fmt(record.get('host_type_floor_area_m2'), unit='m²')}"),
+            vicinity,
+            record.get("inference_rationale"),
+        ])
+    inferred_table = (
+        Html.table(
+            ["Inferred space", "Host", "Category", "Member area",
+             "Cluster / host-region area", "Vicinity evidence", "Assumption"],
+            inferred_rows)
+        if inferred_rows else "<p>No relationships were inferred.</p>")
+
+    candidate_rows = []
+    candidate_report = policy.get("candidate_report") or {}
+    for row in candidate_report.get("spaces") or []:
+        candidates = row.get("candidates") or []
+        hosts = ", ".join(candidate.get("host_space", "")
+                          for candidate in candidates)
+        reasons = "; ".join(
+            candidate.get("reason", "")
+            for candidate in (row.get("rejected") or []))
+        candidate_rows.append([
+            row.get("space"), row.get("thermal_block"), row.get("status"),
+            hosts, reasons,
+        ])
+    candidate_table = (
+        Html.table(
+            ["Candidate space", "Thermal block", "Status", "Possible hosts",
+             "Rejection detail"],
+            candidate_rows)
+        if candidate_rows else "<p>No additional candidates were identified.</p>")
+    unresolved = policy.get("unresolved_blocks") or []
+    unresolved_text = (
+        "<p><strong>Unresolved thermal blocks:</strong> "
+        + esc(", ".join(
+            f"{item.get('thermal_block')} "
+            f"({', '.join(item.get('categories') or [])})"
+            for item in unresolved))
+        + "</p>" if unresolved else "<p>No unresolved selection blocks.</p>")
+    warning = (
+        "<p><strong>Auto is an assumption, not confirmation.</strong> "
+        "Geometry establishes vicinity and relative area only; it cannot "
+        "establish a functional serving relationship. Review every inferred "
+        "relationship and its provenance.</p>"
+        if inferred else "")
+    body = (
+        f"<p>Effective policy: <strong>{esc(mode)}</strong>. "
+        "The effective mapping is exported separately from its provenance.</p>"
+        + warning + unresolved_text
+        + "<h3>Effective relationships</h3>" + effective_table
+        + "<h3>Inferred assumptions</h3>" + inferred_table
+        + Html.details(
+            "Suggestions, ambiguous/rejected candidates, and unresolved blocks",
+            candidate_table))
+    return Html.section("ancillary-policy", "Ancillary-space policy", body)
 
 
 # -- verdict_banner ------------------------------------------------

@@ -83,6 +83,10 @@ class Furnace(BaseSystem):
         air_loop = openstudio.model.AirLoopHVAC(model)
         name = self.config['id']
         air_loop.setName(f"{name} | {suffix}" if suffix else name)
+        if not ventilation:
+            sizing = air_loop.sizingSystem()
+            sizing.setAllOutdoorAirinCooling(False)
+            sizing.setAllOutdoorAirinHeating(False)
 
         fan = openstudio.model.FanConstantVolume(model, always_on)
         fan.setName(f"{air_loop.nameString()} Fan")
@@ -155,4 +159,5 @@ class Furnace(BaseSystem):
             # No reheat terminal: the central coil is these zones' only
             # air-side heat (#236). A reheat loop keeps its central default.
             self.match_central_heating_to_zones(air_loop, zones)
+        self.apply_system_sizing(air_loop)
         return air_loop

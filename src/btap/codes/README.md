@@ -158,6 +158,27 @@ the model it belongs to.
 | `'sizing'` | sizing only (models generated, sized, costable) | None |
 | `'none'` | model transforms only — proposed stays UNSIZED (loud warning: kW thresholds and capacity bins fall back) | None |
 
+## Ancillary-space policy
+
+`performance_compliance(..., ancillary_policy="auto")` is the default, as is
+`btap-compliance --ancillary-policy auto`. Auto mode reuses the edition-aware
+Table -A Note (2) candidate and connected-cluster checks. It activates only
+unambiguous suggestions that pass the complete accepted-set validation. Each
+accepted functional relationship is recorded as an inferred assumption;
+geometry proves vicinity and relative area, not that a space serves its host.
+BTAP emits a prominent warning, persists candidates and unresolved blocks in
+the audit/report, and exports `effective_ancillary_spaces.json` separately
+from `ancillary_provenance.json`. An annual determination is conditional on
+AHJ-32 when an inferred choice affects reference-system selection.
+
+Use `ancillary_policy="strict"` or `--ancillary-policy strict` to leave
+suggestions inactive. If explicit declarations do not resolve a mixed block,
+the run reports actionable suggestions and a declaration template, returns
+`no_determination`, and stops before sizing or annual simulation. Valid
+explicit declarations are checked first and may proceed. The standalone
+`--suggest-ancillary-spaces` mode remains nonmutating and never activates its
+suggestions.
+
 ## The two compliance paths
 
 **`path='reference'`** (default, 2020 + 2025) — everything above: build a

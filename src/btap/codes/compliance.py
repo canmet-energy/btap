@@ -31,6 +31,7 @@ from pathlib import Path
 
 from btap._compat import opt, ruby_round
 from btap.codes import resolve
+from btap.codes._thermal_bridging_options import DEFAULT_PSI_SET
 from btap.simulation import runner
 
 
@@ -59,8 +60,9 @@ class ComplianceResult:
 def performance_compliance(model, *, code="necb2020", weather=None, building=None,
                            hdd=None, run_dir, simulate="annual", run_period=None,
                            costing=False, city=None, province_state=None,
-                           costs_csv=None, thermal_bridging=None,
+                           costs_csv=None, thermal_bridging=DEFAULT_PSI_SET,
                            ground_model="kiva",
+                           ancillary_policy="auto",
                            actual_roof_absorptance_used=False,
                            max_capacity_iterations=3, capacity_step=1.25,
                            necb_loads=None, reference_daylighting=True,
@@ -76,6 +78,9 @@ def performance_compliance(model, *, code="necb2020", weather=None, building=Non
         simulate='none'
     :param building: facts for reference-system selection ({'storeys':,
         'zone_types':, 'winter_design_temp_c':, ...})
+    :param ancillary_policy: 'auto' (default; auditable inference of
+        unambiguous Table -A Note (2) candidates) or 'strict' (suggest and
+        require explicit declarations before sizing)
     :param hdd: heating degree-days; None resolves via the envelope domain
         (explicit > Table C-1 nearest city > .stat)
     :param run_dir: working directory (simulations, report.json, audit.json)
@@ -85,6 +90,12 @@ def performance_compliance(model, *, code="necb2020", weather=None, building=Non
     :param run_period: shortened weather run for TESTS — a non-annual period
         cannot determine code compliance and is flagged in the report
     :param costing: cost BOTH models (HVAC + envelope via btap.costing)
+    :param thermal_bridging: TBD PSI set, default ``"regular (BETBG)"``.
+        The reference is uprated for both editions; NECB 2025 also derates
+        the proposed model without changing its clear-field U-values.
+        Pass ``None`` or ``False`` only when the model already carries the
+        required effective transmittances (audited), or a set name/custom
+        detail-to-psi mapping to choose another assumption.
     :param necb_loads: bare-geometry on-ramp — {'space_type_map': {space name:
         [building_type, space_type]} (required), 'lights_type':, 'shw_fuel':,
         'hvac_system':}
@@ -109,6 +120,7 @@ def performance_compliance(model, *, code="necb2020", weather=None, building=Non
         costing=costing, city=city, province_state=province_state,
         costs_csv=costs_csv, thermal_bridging=thermal_bridging,
         ground_model=ground_model,
+        ancillary_policy=ancillary_policy,
         actual_roof_absorptance_used=actual_roof_absorptance_used,
         max_capacity_iterations=max_capacity_iterations,
         capacity_step=capacity_step, necb_loads=necb_loads,

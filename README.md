@@ -127,6 +127,14 @@ files come from [climate.onebuilding.org](https://climate.onebuilding.org).
 installer**; `btap-compliance --list-cities` shows what your install carries.
 A `pip install` carries none, so use `--epw` there.
 
+**Thermal bridging:** The default `regular (BETBG)` set adjusts the reference
+envelope for both editions and adds bridge losses to the proposed opaque
+assemblies for NECB 2025 only. To use a different assumption, pass a named set
+such as `--thermal-bridging "efficient (BETBG)"`. If your NECB 2025 model
+already includes bridge losses, `--thermal-bridging none` avoids counting them
+twice, but it also disables the reference adjustment. See the
+[thermal bridging guide](src/README.md#thermal-bridging).
+
 **Expect it to take 40–90 minutes.** A determination is four EnergyPlus
 simulations — proposed sizing, proposed annual, reference sizing, reference
 annual — plus up to three more if Article 8.4.1.2.(5) has to increase capacities
@@ -266,24 +274,65 @@ Two ways forward:
 
 **"reference HVAC category not resolved for a mixed block."** One thermal
 block holds spaces whose NECB Table 8.4.x.7.-A categories select different
-reference systems — say an office with a server room on the same zone. The
-table does not say which governs, and the tool will not pick by floor area.
-If the smaller spaces are ancillary to the larger type (Table -A Note (2): a
-conference room serving offices), declare them in a JSON file mapping each
-ancillary space to a space of the type it serves, and pass it with
-`--ancillary-spaces FILE`:
+reference systems — say an office with a server room on the same zone.
+`--ancillary-policy auto` is the default: BTAP applies only an unambiguous
+suggestion whose connected cluster passes the existing vicinity and aggregate
+area checks. It warns prominently and records each accepted relationship as
+an **inferred functional-ancillary assumption**; geometry cannot prove that a
+space serves its host. The resulting annual determination is conditional on
+AHJ-32 where the inferred category affects system selection. Ambiguous hosts,
+invalid clusters, and unresolved blocks are never auto-accepted.
+
+Use `--ancillary-policy strict` to keep suggestions inactive. If a mixed
+selection remains unresolved, BTAP writes the candidate report and editable
+declaration template, reports `no_determination`, and stops before sizing or
+annual simulation. Valid explicit declarations may proceed. Explicit
+declarations are always checked first and are never silently replaced. To
+provide confirmed declarations, pass a JSON mapping each ancillary space to a
+space of the type it serves with `--ancillary-spaces FILE`:
 
 ```json
 {"Server room": "Open office"}
 ```
 
-The tool accepts a declaration only if the model shows the space is in the
-same vicinity — it shares a thermal zone or a matched interior surface with
-the host's space type — and has less floor area than that region. The
-declared space then gets the host's reference HVAC system; its lighting and
-loads keep its own type. A declaration the model contradicts stops the run
-before simulation (exit 3) and says why. Spaces that are comparable rather
-than ancillary stay withheld (AHJ-32).
+The tool accepts declarations only if model-evidenced same-zone or matched
+interior-surface links connect the declared ancillary cluster to the host's
+space-type region, and the cluster's combined floor area is smaller than that
+region. Each member names a non-ancillary host in the same region; a member
+need not touch the host directly. For example, both a washroom and its
+connected storage space can name the gym as host, allowing the washroom to
+reach the gym through the declared storage space. The cluster then gets the
+host's reference HVAC system; lighting and loads keep each space's own type.
+A declaration the model contradicts stops the run before simulation (exit 3)
+and says why. Spaces that are comparable rather than ancillary stay withheld
+(AHJ-32).
+
+To review possible relationships before a compliance run, generate a
+local-only candidate report and a separate declaration template:
+
+```sh
+btap-compliance my-building.osm --code necb2025 \
+  --suggest-ancillary-spaces candidates.json \
+  --ancillary-spaces-template declarations.json
+```
+
+This mode needs no weather file and does not size, simulate, or change the
+model. It reads the space types already present in the model; it does not
+apply `--space-type`, legacy-tag translation, or other compliance on-ramps.
+The report lists catalog categories, areas, nearby and connected-cluster host
+candidates, the model-evidenced path and combined cluster area, rejected
+alternatives, and the selector's before/after effect where it can be
+established. A path may pass through a confirmed declaration or another
+unconfirmed candidate that independently meets the model checks; every member
+still requires the submitter's confirmation. Multiple plausible hosts remain
+ambiguous. The declaration template contains only declarations already
+supplied with `--ancillary-spaces` (or `{}` when there are none); suggestions
+never enter it automatically. Review the report and confirm each functional
+relationship yourself, then edit the template and pass it to the ordinary
+compliance command with the required weather file. geometry cannot prove that a space serves its host or establish a universal
+"small" threshold. A compliance run also exports
+`effective_ancillary_spaces.json` and a separate `ancillary_provenance.json`;
+the map alone never turns an inferred assumption into a confirmed fact.
 
 **"building energy target not established."** Your model uses a
 whole-foundation method — `GroundFCfactorMethod` or
@@ -359,8 +408,8 @@ usefully, for each partial article's specific gap.
 ## Decisions and assumptions
 
 Where the code needs interpreting, the interpretation is written down rather than
-buried in the source. **122 decisions** are recorded in
-**[necb_decisions.md](docs/necb_decisions.md)** — 69 of them
+buried in the source. **124 decisions** are recorded in
+**[necb_decisions.md](docs/necb_decisions.md)** — 71 of them
 active at runtime, tagging the audit entries they govern.
 
 A decision records what the code says, how we read it, what we rejected, and why.
@@ -370,7 +419,7 @@ energy is represented.
 
 The HTML report's **"Decisions and assumptions applied"** appendix lists the ones
 that actually fired in *your* run — so a reviewer sees the judgement calls that
-affected this building, not all 122.
+affected this building, not all 124.
 
 ---
 

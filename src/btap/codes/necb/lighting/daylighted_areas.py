@@ -47,15 +47,20 @@ HONEST LIMITS, audited every run (see #limitations):
 
 from __future__ import annotations
 
+import math
 import re
 
 import openstudio
 
-from btap._compat import NullAudit, ruby_round, sorted_by_name
+from btap._compat import NullAudit, sorted_by_name
 
 WINDOW_TYPES = ['FixedWindow', 'OperableWindow', 'GlassDoor']
 SKYLIGHT_EXTENT_FRACTION = 0.7  # 4.2.2.5.(2)(a)
 TOLERANCE = 0.01
+
+
+class DaylightGeometryError(RuntimeError):
+    """The daylighted area cannot be established from the polygon evidence."""
 
 
 def areas(space, audit=None):
@@ -153,13 +158,19 @@ def areas(space, audit=None):
     # NOTE this is the OPPOSITE of the openstudio-standards original this was
     # adapted from, which subtracts toplit from primary — correct for ASHRAE
     # 90.1, wrong for NECB.
-    toplit_only = _subtract(toplit_union, primary_union)
-    secondary_only = _subtract(_subtract(secondary_union, primary_union), toplit_union)
+    target = space.nameString()
+    toplit_only = _subtract(toplit_union, primary_union, target,
+                            'toplighted minus primary', audit)
+    secondary_only = _subtract(secondary_union, primary_union, target,
+                               'secondary minus primary', audit)
+    secondary_only = _subtract(secondary_only, toplit_union, target,
+                               'secondary minus toplighted', audit)
 
     result['floor_m2'] = _total_area(floor_union)
-    result['toplighted_m2'] = _overlap_area(toplit_only, floor_union)
-    result['primary_sidelighted_m2'] = _overlap_area(primary_union, floor_union)
-    result['secondary_sidelighted_m2'] = _overlap_area(secondary_only, floor_union)
+    for key, polygons in (('toplighted_m2', toplit_only),
+                          ('primary_sidelighted_m2', primary_union),
+                          ('secondary_sidelighted_m2', secondary_only)):
+        result[key] = _overlap_area(polygons, floor_union, target, key, audit)
     return result
 
 
@@ -364,7 +375,8 @@ def _join(space, polygons, name, audit):
         retry_failed = _join_failures(retry_sink)
         retry_sink.disable()
         if retry_failed == 0:
-            combined = rest + _subtract([first], rest)
+            combined = rest + _subtract([first], rest, space.nameString(),
+                                        f'{name} union retry', audit)
             failed = 0
 
     if failed > 0:
@@ -383,34 +395,89 @@ def _join_failures(sink):
                     or 'Union has inner loops' in message.logMessage()))
 
 
-def _subtract(a_polygons, b_polygons):
-    """a_polygons minus b_polygons."""
-    if not a_polygons:
-        return []
-    if not b_polygons:
+def _clockwise(polygon):
+    # OpenStudio silently returns an empty difference for counterclockwise rings.
+    x0, y0 = polygon[0].x(), polygon[0].y()
+    signed_area = math.fsum(
+        (a.x() - x0) * (b.y() - y0) - (b.x() - x0) * (a.y() - y0)
+        for a, b in zip(polygon, polygon[1:]))
+    return list(reversed(polygon)) if signed_area > 0 else polygon
+
+
+def _native_difference(subject, cutters):
+    sink = openstudio.StringStreamLogSink()
+    try:
+        sink.setLogLevel(openstudio.Warn)
+        messages = []
+        try:
+            pieces = list(openstudio.subtract(subject, cutters, TOLERANCE))
+        except RuntimeError as error:
+            pieces = []
+            messages.append(str(error))
+        messages.extend(m.logMessage() for m in sink.logMessages()
+                        if m.logChannel().startswith('utilities.geometry'))
+    finally:
+        sink.disable()
+
+    if not pieces and not messages and any(
+            openstudio.selfIntersects(polygon, TOLERANCE) for polygon in (subject, *cutters)):
+        messages.append('OpenStudio rejected a subtraction operand')
+    return pieces, messages
+
+
+def _difference(subject, cutters, target, operation, audit):
+    pieces, messages = _native_difference(subject, cutters)
+    if not messages:
+        return pieces
+
+    operands = (subject, *cutters)
+    # Retry only on failure, on a shared binary grid at a few hundred ULPs
+    # of the largest coordinate. The cap keeps this a roundoff repair,
+    # not a second model tolerance. Native's 1 cm tolerance is unchanged.
+    scale = max(1.0, *(abs(c) for p in operands for v in p for c in (v.x(), v.y())))
+    grid = min(256 * math.ulp(scale), 2**-30)
+    shift = 0.0
+    snapped = []
+    for polygon in operands:
+        ring = []
+        for vertex in polygon:
+            x, y = vertex.x(), vertex.y()
+            px, py = round(x / grid) * grid, round(y / grid) * grid
+            shift = max(shift, math.hypot(px - x, py - y))
+            ring.append(openstudio.Point3d(px, py, 0.0))
+        snapped.append(ring)
+
+    retry, retry_messages = _native_difference(snapped[0], snapped[1:])
+    native_area = _total_area(pieces)
+    retry_area = _total_area(retry)
+    if native_area > 0 and retry_area <= 0:
+        retry_messages.append('Roundoff retry lost all of the returned partial area')
+    # Picometres keep roundoff visible in the report's three-decimal audit view.
+    evidence = {'operation': operation,
+                'native_area_m2': native_area, 'retry_area_m2': retry_area,
+                'native_tolerance_m': TOLERANCE, 'retry_grid_pm': grid * 1e12,
+                'max_vertex_shift_pm': shift * 1e12,
+                'subject_area_m2': _total_area([subject]),
+                'cutter_count': len(cutters),
+                'native_messages': messages, 'native_pieces': len(pieces),
+                'retry_messages': retry_messages, 'retry_pieces': len(retry)}
+    action = ('DAYLIGHTED AREA UNRESOLVED: polygon subtraction failed after roundoff retry'
+              if retry_messages else
+              'recovered daylighted area after native polygon subtraction failed')
+    audit.warn('daylighting', action, target=target, inputs=evidence)
+    if retry_messages:
+        raise DaylightGeometryError(f'{action} for {target!r} ({operation})')
+    return retry
+
+
+def _subtract(a_polygons, b_polygons, target, operation, audit):
+    """Difference of already-unioned (interior-disjoint) polygon sets."""
+    if not a_polygons or not b_polygons:
         return list(a_polygons)
 
-    results = []
-    for a_polygon in a_polygons:
-        pieces = []
-        for piece in openstudio.subtract(a_polygon, list(b_polygons), TOLERANCE):
-            if len(piece) == 0:
-                continue
-            area = openstudio.getArea(piece)
-            if not area.is_initialized() or area.get() < 0.5:  # drop slivers, as the original does
-                continue
-            pieces.append(piece)
-        results.extend(_set_z_zero(piece) for piece in pieces)
-    return _dedupe(results)
-
-
-def _dedupe(polygons):
-    seen = {}
-    for polygon in polygons:
-        key = tuple((ruby_round(v.x(), 6), ruby_round(v.y(), 6)) for v in polygon)
-        if key not in seen:
-            seen[key] = polygon
-    return list(seen.values())
+    cutters = [_clockwise(polygon) for polygon in b_polygons]
+    return [piece for polygon in a_polygons
+            for piece in _difference(_clockwise(polygon), cutters, target, operation, audit)]
 
 
 def _total_area(polygons):
@@ -421,7 +488,7 @@ def _total_area(polygons):
     return total
 
 
-def _overlap_area(a_polygons, b_polygons):
+def _overlap_area(a_polygons, b_polygons, target, name, audit):
     """Area of a_polygons that lies inside b_polygons."""
     if not a_polygons or not b_polygons:
         return 0.0
@@ -438,11 +505,7 @@ def _overlap_area(a_polygons, b_polygons):
                 if not initial.is_initialized():
                     continue
 
-                remaining = 0.0
-                for piece in openstudio.subtract(b_polygon, [a_polygon], TOLERANCE):
-                    if len(piece) == 0:
-                        continue
-                    area = openstudio.getArea(piece)
-                    remaining += area.get() if area.is_initialized() else 0.0
-                overlap += (initial.get() - remaining)
+                remaining = _difference(b_polygon, [a_polygon], target,
+                                        f'{name} floor clipping', audit)
+                overlap += initial.get() - _total_area(remaining)
     return overlap

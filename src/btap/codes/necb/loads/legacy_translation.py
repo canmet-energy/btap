@@ -107,7 +107,7 @@ def translate(model, ruleset, building, audit):
             continue
 
         if override is not None:
-            target = override
+            target_groups = {override: spaces}
         elif entry["resolver"] == "explicit_override":
             problems.append(
                 f"{space_type.nameString()!r} {source!r} has multiple "
@@ -117,51 +117,59 @@ def translate(model, ruleset, building, audit):
             per_space = []
             for space in spaces:
                 try:
-                    per_space.append(_resolve_target(
-                        space, source, entry, edition, catalog,
-                        letters[space_type.nameString()], dominant_letter))
+                    per_space.append((
+                        space,
+                        _resolve_target(
+                            space, source, entry, edition, catalog,
+                            letters[space_type.nameString()], dominant_letter)))
                 except ValueError as error:
                     problems.append(f"{space.nameString()}: {error}")
-            distinct = sorted(set(per_space))
-            if len(distinct) > 1:
+            if len(per_space) != len(spaces):
+                continue
+            grouped_spaces = defaultdict(list)
+            for space, target in per_space:
+                grouped_spaces[target].append(space)
+            if len(grouped_spaces) > 1 and entry.get("resolver") != "office_area_25_m2":
                 problems.append(
                     f"SpaceType {space_type.nameString()!r} straddles "
-                    f"destination categories {distinct!r}; assign separate "
-                    "SpaceTypes before translating")
+                    f"destination categories {sorted(grouped_spaces)!r}; "
+                    "assign separate SpaceTypes before translating")
                 continue
-            if not distinct:
-                continue
-            target = distinct[0]
+            target_groups = {
+                target: grouped_spaces[target]
+                for target in sorted(grouped_spaces)
+            }
 
-        if target not in catalog:
-            raise ValueError(
-                f"space-type override for {source!r} targets {target!r}, "
-                f"which is not in the NECB {edition} catalog")
+        for target, target_spaces in target_groups.items():
+            if target not in catalog:
+                raise ValueError(
+                    f"space-type override for {source!r} targets {target!r}, "
+                    f"which is not in the NECB {edition} catalog")
 
-        required_declarations = set(
-            entry["required_declarations"] if entry else [])
-        target_text = " ".join(target).casefold()
-        if "refrigerat" in target_text:
-            required_declarations.add("refrigerated_zones")
-        if "food preparation - vented" in target_text:
-            required_declarations.add("kitchen_hood_zones")
-        for declaration in sorted(required_declarations):
-            required_zones, unzoned = _zones_for(spaces)
-            if unzoned:
-                problems.append(
-                    f"{space_type.nameString()!r} {source!r} requires "
-                    f"{declaration!r}, but spaces have no thermal zone: "
-                    f"{unzoned!r}")
-                continue
-            supplied_zones = declared_zones.get(declaration, set())
-            missing = sorted(required_zones - supplied_zones)
-            if missing:
-                problems.append(
-                    f"{space_type.nameString()!r} {source!r} loses a "
-                    f"{'hood' if declaration == 'kitchen_hood_zones' else 'refrigeration'} "
-                    f"distinction; list every affected zone under "
-                    f"building[{declaration!r}]: {missing!r}")
-        plan.append((space_type, source, target, entry, len(spaces)))
+            required_declarations = set(
+                entry["required_declarations"] if entry else [])
+            target_text = " ".join(target).casefold()
+            if "refrigerat" in target_text:
+                required_declarations.add("refrigerated_zones")
+            if "food preparation - vented" in target_text:
+                required_declarations.add("kitchen_hood_zones")
+            for declaration in sorted(required_declarations):
+                required_zones, unzoned = _zones_for(target_spaces)
+                if unzoned:
+                    problems.append(
+                        f"{space_type.nameString()!r} {source!r} requires "
+                        f"{declaration!r}, but spaces have no thermal zone: "
+                        f"{unzoned!r}")
+                    continue
+                supplied_zones = declared_zones.get(declaration, set())
+                missing = sorted(required_zones - supplied_zones)
+                if missing:
+                    problems.append(
+                        f"{space_type.nameString()!r} {source!r} loses a "
+                        f"{'hood' if declaration == 'kitchen_hood_zones' else 'refrigeration'} "
+                        f"distinction; list every affected zone under "
+                        f"building[{declaration!r}]: {missing!r}")
+        plan.append((space_type, source, entry, target_groups))
 
     if problems:
         for problem in problems:
@@ -172,27 +180,87 @@ def translate(model, ruleset, building, audit):
             f"completed ({len(problems)} issue(s)):\n  "
             + "\n  ".join(problems))
 
-    for space_type, source, target, entry, space_count in plan:
-        if source == target:
-            continue
-        if not space_type.setStandardsBuildingType(target[0]):
-            raise ValueError(
-                f"could not set standardsBuildingType on "
-                f"{space_type.nameString()!r}")
-        if not space_type.setStandardsSpaceType(target[1]):
-            raise ValueError(
-                f"could not set standardsSpaceType on "
-                f"{space_type.nameString()!r}")
-        classification = entry["classification"] if entry else "explicit_override"
-        audit.warn(
-            "compliance",
-            f"NECB2011 space type {source!r} automatically translated to "
-            f"{target!r} ({classification}); review this mapping",
-            target=space_type.nameString(),
-            inputs={"spaces": space_count, "code": ruleset.id,
+    for space_type, source, entry, target_groups in plan:
+        is_split = len(target_groups) > 1
+        if not is_split:
+            target, spaces = next(iter(target_groups.items()))
+            target_types = [(space_type, target, spaces)]
+        else:
+            targets = sorted(target_groups)
+            target_types = [(space_type, targets[0], target_groups[targets[0]])]
+            for target in targets[1:]:
+                clone = _clone_space_type_for_target(
+                    model, space_type, target, edition)
+                target_types.append((clone, target, target_groups[target]))
+
+        for translated_type, target, _ in target_types:
+            if not translated_type.setStandardsBuildingType(target[0]):
+                raise ValueError(
+                    f"could not set standardsBuildingType on "
+                    f"{translated_type.nameString()!r}")
+            if not translated_type.setStandardsSpaceType(target[1]):
+                raise ValueError(
+                    f"could not set standardsSpaceType on "
+                    f"{translated_type.nameString()!r}")
+
+        for translated_type, target, spaces in target_types:
+            if not is_split and source == target:
+                continue
+            if is_split:
+                for space in spaces:
+                    if not space.setSpaceType(translated_type):
+                        raise ValueError(
+                            f"could not assign {space.nameString()!r} to "
+                            f"{translated_type.nameString()!r}")
+                message = (
+                    f"NECB2011 space type {source!r} split by floor area "
+                    f"and automatically translated to {target!r} "
+                    f"({entry['resolver']}); review this mapping")
+                inputs = {
+                    "spaces": [space.nameString() for space in spaces],
+                    "resolver": entry["resolver"],
+                }
+            else:
+                classification = (
+                    entry["classification"] if entry else "explicit_override")
+                message = (
+                    f"NECB2011 space type {source!r} automatically translated "
+                    f"to {target!r} ({classification}); review this mapping")
+                inputs = {
+                    "spaces": len(spaces),
                     "lost_distinctions": (
-                        entry["required_declarations"] if entry else [])},
-            article="4.2.1.6.(1)(b)")
+                        entry["required_declarations"] if entry else []),
+                }
+            audit.warn(
+                "compliance", message, target=translated_type.nameString(),
+                inputs={"code": ruleset.id, **inputs},
+                article="4.2.1.6.(1)(b)")
+
+
+def _clone_space_type_for_target(model, space_type, target, edition):
+    clone = opt(space_type.clone(model).to_SpaceType())
+    if clone is None:
+        raise ValueError(
+            f"could not clone SpaceType {space_type.nameString()!r}")
+
+    name = f"{space_type.nameString()} [NECB{edition} {target[1]}]"
+    if not clone.setName(name):
+        raise ValueError(f"could not name cloned SpaceType {name!r}")
+
+    schedule_set = opt(space_type.defaultScheduleSet())
+    if schedule_set is not None:
+        cloned_schedule_set = opt(
+            schedule_set.clone(model).to_DefaultScheduleSet())
+        if cloned_schedule_set is None:
+            raise ValueError(
+                f"could not clone DefaultScheduleSet for "
+                f"{space_type.nameString()!r}")
+        if not cloned_schedule_set.setName(f"{name} Schedule Set"):
+            raise ValueError(f"could not name cloned schedule set for {name!r}")
+        if not clone.setDefaultScheduleSet(cloned_schedule_set):
+            raise ValueError(
+                f"could not assign cloned schedule set to {name!r}")
+    return clone
 
 
 def undefined_is_unconditioned_unlit(space_type):

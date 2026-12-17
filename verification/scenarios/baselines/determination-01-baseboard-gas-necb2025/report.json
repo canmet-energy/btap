@@ -7,95 +7,95 @@
  "proposed": {
   "mechanical_cooling": false,
   "clean_run": true,
-  "total_site_kwh": 118269.4,
-  "electricity_kwh": 40041.7,
-  "natural_gas_kwh": 78225.0,
+  "total_site_kwh": 126641.7,
+  "electricity_kwh": 40158.3,
+  "natural_gas_kwh": 86486.1,
   "district_heating_kwh": 0.0,
   "district_cooling_kwh": 0.0,
   "end_uses_kwh": {
-   "heating": 64000.0,
+   "heating": 72252.8,
    "cooling": 0.0,
    "fans": 0.0,
-   "pumps": 958.3,
+   "pumps": 1072.2,
    "interior_lighting": 16775.0,
    "interior_equipment": 22311.1,
-   "water_systems": 14227.8
+   "water_systems": 14230.6
   },
   "floor_area_m2": 800.0,
-  "eui_kwh_per_m2": 147.8,
+  "eui_kwh_per_m2": 158.3,
   "unmet_occupied_hours": {
-   "heating": 47.75,
-   "cooling": 2029.75
+   "heating": 47.0,
+   "cooling": 1954.25
   },
   "zone_unmet_occupied_hours": {
    "THERMAL ZONE 1": {
-    "heating": 0.75,
-    "cooling": 1897.75
+    "heating": 0.25,
+    "cooling": 1819.75
    },
    "THERMAL ZONE 2": {
-    "heating": 2.75,
-    "cooling": 1682.0
+    "heating": 1.25,
+    "cooling": 1622.25
    },
    "THERMAL ZONE 3": {
-    "heating": 3.75,
-    "cooling": 1365.5
+    "heating": 1.5,
+    "cooling": 1318.5
    },
    "THERMAL ZONE 4": {
-    "heating": 2.25,
-    "cooling": 1722.25
+    "heating": 1.0,
+    "cooling": 1666.0
    },
    "THERMAL ZONE 5": {
-    "heating": 47.75,
-    "cooling": 1152.75
+    "heating": 47.0,
+    "cooling": 1121.5
    }
   },
-  "ghg_kg_co2e": 16790.0
+  "ghg_kg_co2e": 18325.1
  },
  "reference": {
   "clean_run": true,
-  "total_site_kwh": 132169.4,
-  "electricity_kwh": 45580.6,
-  "natural_gas_kwh": 86588.9,
+  "total_site_kwh": 132444.4,
+  "electricity_kwh": 45675.0,
+  "natural_gas_kwh": 86769.4,
   "district_heating_kwh": 0.0,
   "district_cooling_kwh": 0.0,
   "end_uses_kwh": {
-   "heating": 72347.2,
+   "heating": 72527.8,
    "cooling": 0.0,
-   "fans": 12947.2,
+   "fans": 13044.4,
    "pumps": 58.3,
    "interior_lighting": 9402.8,
    "interior_equipment": 22311.1,
    "water_systems": 14241.7
   },
   "floor_area_m2": 800.0,
-  "eui_kwh_per_m2": 165.2,
+  "eui_kwh_per_m2": 165.6,
   "unmet_occupied_hours": {
    "heating": 0.0,
-   "cooling": 2010.25
+   "cooling": 1999.25
   },
   "zone_unmet_occupied_hours": {
    "THERMAL ZONE 1": {
     "heating": 0.0,
-    "cooling": 1798.75
+    "cooling": 1787.0
    },
    "THERMAL ZONE 2": {
     "heating": 0.0,
-    "cooling": 1563.5
+    "cooling": 1554.5
    },
    "THERMAL ZONE 3": {
     "heating": 0.0,
-    "cooling": 1257.5
+    "cooling": 1254.25
    },
    "THERMAL ZONE 4": {
     "heating": 0.0,
-    "cooling": 1636.75
+    "cooling": 1631.75
    },
    "THERMAL ZONE 5": {
     "heating": 0.0,
-    "cooling": 1209.25
+    "cooling": 1221.25
    }
   },
-  "ghg_kg_co2e": 18658.1
+  "ghg_kg_co2e": 18696.9
  },
  "conditioned_blocks": {
   "heating": [
@@ -108,7 +108,7 @@
   "cooling": []
  },
  "capacity_iterations": [],
- "percent_of_target": 89.5,
+ "percent_of_target": 95.6,
  "tier": 1,
  "annual": true,
  "ahj_applied": [
@@ -148,7 +148,7 @@
     "article": "8.4.5.9.(3); 8.4.2.10.(2)",
     "target": "Thermal Zone 1",
     "detail": "zone dispatch: the rooftop air terminal runs before the baseboard",
-    "entry_index": 41
+    "entry_index": 51
    },
    {
     "id": "AHJ-15",
@@ -157,7 +157,7 @@
     "article": "8.4.5.9.(3); 8.4.2.10.(2)",
     "target": "Thermal Zone 2",
     "detail": "zone dispatch: the rooftop air terminal runs before the baseboard",
-    "entry_index": 47
+    "entry_index": 57
    },
    {
     "id": "AHJ-15",
@@ -166,7 +166,7 @@
     "article": "8.4.5.9.(3); 8.4.2.10.(2)",
     "target": "Thermal Zone 3",
     "detail": "zone dispatch: the rooftop air terminal runs before the baseboard",
-    "entry_index": 53
+    "entry_index": 63
    },
    {
     "id": "AHJ-15",
@@ -175,7 +175,7 @@
     "article": "8.4.5.9.(3); 8.4.2.10.(2)",
     "target": "Thermal Zone 4",
     "detail": "zone dispatch: the rooftop air terminal runs before the baseboard",
-    "entry_index": 59
+    "entry_index": 69
    },
    {
     "id": "AHJ-15",
@@ -184,7 +184,7 @@
     "article": "8.4.5.9.(3); 8.4.2.10.(2)",
     "target": "Thermal Zone 5",
     "detail": "zone dispatch: the rooftop air terminal runs before the baseboard",
-    "entry_index": 65
+    "entry_index": 75
    },
    {
     "id": "AHJ-14",
@@ -193,7 +193,7 @@
     "article": "NECB 2025 Table 5.2.12.1.-N; 8.4.6.2.",
     "target": "Primary Boiler",
     "detail": "boiler efficiency applied",
-    "entry_index": 228
+    "entry_index": 261
    },
    {
     "id": "AHJ-14",
@@ -202,7 +202,7 @@
     "article": "NECB 2025 Table 5.2.12.1.-O; 8.4.6.3.",
     "target": "CoilHeatingGasMultiStage_gas",
     "detail": "staged gas heating efficiency applied to every stage",
-    "entry_index": 236
+    "entry_index": 269
    },
    {
     "id": "AHJ-14",
@@ -211,7 +211,7 @@
     "article": "NECB 2025 Table 5.2.12.1.-O; 8.4.6.3.",
     "target": "CoilHeatingGasMultiStage_gas 1",
     "detail": "staged gas heating efficiency applied to every stage",
-    "entry_index": 237
+    "entry_index": 270
    },
    {
     "id": "AHJ-14",
@@ -220,7 +220,7 @@
     "article": "NECB 2025 Table 5.2.12.1.-O; 8.4.6.3.",
     "target": "CoilHeatingGasMultiStage_gas 2",
     "detail": "staged gas heating efficiency applied to every stage",
-    "entry_index": 238
+    "entry_index": 271
    },
    {
     "id": "AHJ-14",
@@ -229,7 +229,7 @@
     "article": "NECB 2025 Table 5.2.12.1.-O; 8.4.6.3.",
     "target": "CoilHeatingGasMultiStage_gas 3",
     "detail": "staged gas heating efficiency applied to every stage",
-    "entry_index": 239
+    "entry_index": 272
    },
    {
     "id": "AHJ-14",
@@ -238,13 +238,13 @@
     "article": "NECB 2025 Table 5.2.12.1.-O; 8.4.6.3.",
     "target": "CoilHeatingGasMultiStage_gas 4",
     "detail": "staged gas heating efficiency applied to every stage",
-    "entry_index": 240
+    "entry_index": 273
    }
   ]
  },
  "ghg": {
-  "percent_of_ghg_target": 90.0,
-  "level": "E"
+  "percent_of_ghg_target": 98.0,
+  "level": "F"
  },
  "compliant": true,
  "warnings": [
@@ -273,7 +273,13 @@
   "Supply Air Systems (airflow rates, fan specs) \u2014 not implemented. Gaps: the identical-fan-power fallback for secondaries failing 5.2.3.1.(1)(b) is not modeled",
   "Supply Air Systems (airflow rates, fan specs) \u2014 not implemented. Gaps: the exemption for equipment whose fan energy is included in the Tables 5.2.12.1 minimum performance is not modeled",
   "8 conditioned-to-conditioned interzone assemblies left unchanged because an intended temperature difference greater than 10 C is NOT established from the model",
-  "thermal bridging not requested \u2014 applied U-values are clear-field; NECB 3.1.1.7 requires EFFECTIVE transmittance (pass thermal_bridging:)",
+  "TBD: Zero 'Surface 20 c tbd:U-0.2759: new Rsi' (TBD::uo)",
+  "TBD: Unable to uprate 'Surface 20 c tbd:U-0.2759' (TBD::uprate)",
+  "TBD: No floor construction to uprate - skipping (TBD::uprate)",
+  "TBD: Won't derate 'Surface 20 c tbd:U-0.2759 1': tagged as derated (TBD::derate)",
+  "TBD: Won't derate 'Surface 20 c tbd:U-0.2759 2': tagged as derated (TBD::derate)",
+  "TBD: Won't derate 'Surface 20 c tbd:U-0.2759 3': tagged as derated (TBD::derate)",
+  "TBD: Won't derate 'Surface 20 c tbd:U-0.2759 4': tagged as derated (TBD::derate)",
   "proposed infiltration total 0 L/s DEVIATES from the untested 8.4.3.3.(3) default 607 L/s by -100% \u2014 only a 3.2.4.2 airtightness test justifies a different value",
   "Thermal characteristics and insulation extent of floors in contact with the ground \u2014 partial. Applied: Sentence (3): ordinary floors use the zone-conditional extent (zone 8 full-area; zones 4-7B retain the slab field). A supported Kiva floor receives the physical 1.2 m interior-horizontal strip. Simple Ground uses D-32's disclosed uniform equivalent-UA approximation with strip area min(floor area, exposed perimeter x 1.2 m), Ustrip=min(Ufield,Utable), consistent film handling and a zero fraction for confirmed zero edge; the later reference lightweight rebuild retains that conductance and supplies dynamic mass. Valid simple constructions that cannot be converted to Kiva fall back to that method. Method-neutral missing geometry, adjacency or usable construction facts preflight-fail before sizing. Valid whole-foundation factor methods are preserved but explicitly produce no determination pending a validated NECB translation. Sentence (4): its prescribed transmittance and full-area action are implemented once applicability is established. Applicability is established from an internal-source ground-floor construction; a supported radiant object's surface view is derived from that construction and supplies equipment attribution rather than independent evidence. The inventory is taken before reference-HVAC teardown. Detected embedded floors receive the Table 3.2.3.1 target over their full area in every climate zone, while an indicated floor-radiant topology whose served surface is unresolved warns and is not guessed into Sentence (3). Sentence (5): for detected embedded floors, the required Kiva depth is the tallest adjoining Foundation-wall height in that floor's thermal zone plus the final floor thickness; an exterior-insulation exception is measured against that same wall-top-to-floor-bottom depth, otherwise the floor insulation is continued vertically to it. Mixed wall heights and an exposed-perimeter remainder of at least 0.001 m warn because one Kiva field over-insulates shorter or zero-wall-height remainder instances. Foundation objects shared by multiple floors warn about cross-contamination; same-zone sharing is additionally reported by EnergyPlus as a Severe input error, and BTAP classifies the run as not clean. EnergyPlus 25.2 rejects the internal-source/Foundation pairing used as applicability evidence, so that detected input also receives a surface-specific warning. An unrepresentable continuation warns.. Gaps: The simple-Ground equivalent-UA area is an approximation, not an exact geometric band: overlapping corners and partially exposed edge locations are unavailable. No validated NECB F-factor or other whole-foundation-factor applier exists, so those valid methods produce no determination. Sentence (5)'s vertical perimeter continuation is not yet applied or verified for ordinary Sentence (3) floors. EnergyPlus 25.2 rejects an internal-source construction on a Foundation surface, so the detected embedded-floor/Kiva input warns and its assigned continuation cannot be annual-verified without replacing the input representation. Mixed-height and engine-significant partial-perimeter inputs warn because their one Kiva depth can over-insulate shorter or zero-wall-height remainder instances. Shared-Foundation inputs warn because their fields can cross-contaminate instances, and same-zone sharing is an EnergyPlus Severe input error. Semi-heated applicability under Sentence (2) remains caller-supplied through the HDD input rather than inferred from model classification; an embedded component represented without inspectable internal-source construction evidence cannot be inferred.",
   "Occupancy and scheduled-shutoff lighting controls \u2014 partial. Applied: modeled as the lighting-schedule synthesis (hourly x (1 - rel_absence_occ x occ_sense - personal_control) when occupancy < rel_absence_occ) for space types with LPD > 8.6 W/m2, using the Table 4.3.2.10 factors carried in the space-type data. Gaps: control HARDWARE (sensors) is not modeled as objects; area-threshold occupancy-sensor space-type cloning is not modeled; renumbered from the former bogus 4.2.2.2. citation (4.2.2.2. is \"Lighting Controls in Storage Garages\" in this edition, not occupancy controls)",

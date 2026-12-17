@@ -153,7 +153,7 @@
      "src/btap/codes/necb/envelope/thermal_bridging.py#apply",
      "src/btap/codes/necb/envelope/prescriptive.py#_target_conductance"
     ],
-    "how": "effective thermal characteristics: clear-field conductances resolved by the prescriptive lookup, and effective (thermal-bridging-derated) values via the tbd-based uprate/derate pass when thermal_bridging: is requested"
+    "how": "performance_compliance defaults to regular (BETBG) for effective characteristics: the reference is uprated and the proposed model is derated without prescriptive uprating. Standalone prescriptive APIs accept a selected TBD PSI set"
    },
    {
     "article": "3.1.1.6.",
@@ -169,8 +169,8 @@
     "article": "3.1.1.7.",
     "title": "Thermal Characteristics of Building Assemblies (EFFECTIVE transmittance incl. thermal bridging)",
     "status": "implemented",
-    "gaps": "requires the tbd gem at runtime; without it (or when thermal_bridging: is not requested) values are clear-field and the audit WARNS",
-    "how": "TBD-based uprate/derate: assemblies uprated so the DERATED effective Ut meets the table targets (thermal_bridging: option, BETBG PSI sets)",
+    "gaps": "requires the pinned tbd gem (canmet-tbd); when unavailable, or when the caller disables the separate pass despite input already containing effective U-values, the audit WARNS",
+    "how": "performance_compliance defaults to regular (BETBG): reference assemblies are uprated to the effective targets and proposed assemblies are derated without prescriptive uprating; other built-in PSI sets and custom Python mappings are supported",
     "code": [
      "src/btap/codes/necb/envelope/thermal_bridging.py#apply"
     ]

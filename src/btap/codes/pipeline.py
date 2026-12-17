@@ -27,6 +27,7 @@ from typing import Protocol
 
 from btap.audit import AuditLog, emit_coverage
 from btap.codes import compliance, resolve
+from btap.codes._thermal_bridging_options import DEFAULT_PSI_SET
 from btap.simulation import runner
 
 
@@ -85,10 +86,11 @@ class CodePath(Protocol):
         is physical characteristics rather than numerical invariance: it may
         normalize one solver representation on BOTH buildings, but must not
         repair the submitted assembly or make it comply. NECB's implementation
-        preserves the slab-field resistance and does not add the prescribed
-        strip to the proposed. Correcting the proposed building remains out of
-        scope — the gates refuse what cannot be used, and everything past them
-        is disclosure.
+        preserves slab-field resistance, does not add the prescribed ground
+        strip, and for NECB 2025 only adds the selected bridge losses without
+        uprating the proposed assembly. Correcting the proposed building remains
+        out of scope — the gates refuse what cannot be used, and everything past
+        them is disclosure.
 
         Optional: a family that needs nothing here defines nothing."""
 
@@ -165,7 +167,8 @@ class _Run:
 def run(model, *, code="necb2020", weather=None, building=None,
         hdd=None, run_dir, simulate="annual", run_period=None,
         costing=False, city=None, province_state=None,
-        costs_csv=None, thermal_bridging=None, ground_model="kiva",
+        costs_csv=None, thermal_bridging=DEFAULT_PSI_SET, ground_model="kiva",
+        ancillary_policy="auto",
         actual_roof_absorptance_used=False,
         max_capacity_iterations=3, capacity_step=1.25,
         necb_loads=None, reference_daylighting=True,
@@ -180,6 +183,10 @@ def run(model, *, code="necb2020", weather=None, building=None,
     weather = weather or {}
     report_options = report_options or {}
     simulate = str(simulate)
+    if ancillary_policy not in ("auto", "strict"):
+        raise ValueError(
+            "ancillary_policy must be 'auto' or 'strict', "
+            f"got {ancillary_policy!r}")
     ruleset = resolve(code)
     code_path = ruleset.path()
     if str(path) != "reference":
@@ -194,7 +201,8 @@ def run(model, *, code="necb2020", weather=None, building=None,
             archetypes_map=archetypes_map,
             process_loads_kwh=process_loads_kwh, costing=costing, city=city,
             province_state=province_state, costs_csv=costs_csv,
-            necb_loads=necb_loads, report_html=report_html,
+            necb_loads=necb_loads, thermal_bridging=thermal_bridging,
+            report_html=report_html,
             report_options=report_options, audit=audit)
     audit = audit if audit is not None else AuditLog()
     os.makedirs(run_dir, exist_ok=True)
@@ -208,6 +216,7 @@ def run(model, *, code="necb2020", weather=None, building=None,
             "province_state": province_state, "costs_csv": costs_csv,
             "thermal_bridging": thermal_bridging,
             "ground_model": _ground_model(ground_model),
+            "ancillary_policy": ancillary_policy,
             "actual_roof_absorptance_used": actual_roof_absorptance_used,
             "max_capacity_iterations": max_capacity_iterations,
             "capacity_step": capacity_step, "necb_loads": necb_loads,
@@ -218,6 +227,12 @@ def run(model, *, code="necb2020", weather=None, building=None,
                  path=code_path)
     try:
         compliance._load_and_validate(state)  # 1. input model in, gates passed
+        preflight_result = getattr(code_path, "preflight_result", None)
+        if preflight_result is not None:
+            early_report = preflight_result(state)
+            if early_report is not None:
+                state.report = early_report
+                return _finalize(state)
         _attach_weather_and_hdd(state)   # 2. weather + the family's climate
         _prepare_model(state)            # 2b. the family's model preparation
 
@@ -324,9 +339,14 @@ def _size_proposed(run):
 def _base_report(run):
     """The determination report skeleton (rebound over the pre-flight {} once
     the proposed is sized — the flush-before-this-point contract above)."""
-    return {"edition": run.ruleset.edition, "code": run.ruleset.id,
-            "code_label": run.ruleset.label, "hdd": run.hdd,
-            "simulate": run.opts["simulate"], "proposed": {}, "reference": {}}
+    report = {"edition": run.ruleset.edition, "code": run.ruleset.id,
+              "code_label": run.ruleset.label, "hdd": run.hdd,
+              "simulate": run.opts["simulate"], "proposed": {},
+              "reference": {}}
+    ancillary = run.state.get("ancillary_policy_report")
+    if ancillary:
+        report["ancillary_policy"] = ancillary
+    return report
 
 
 # 4. the proposed ANNUAL run — BEFORE the determination (D-52). The proposed
@@ -463,6 +483,17 @@ def _write_outputs(run_dir, report, audit):
     with open(os.path.join(run_dir, "audit.txt"), "w",
               encoding="utf-8") as handle:
         handle.write(str(audit))
+    ancillary = report.get("ancillary_policy")
+    if ancillary:
+        for key, filename in (
+                ("effective_declarations", "effective_ancillary_spaces.json"),
+                ("provenance", "ancillary_provenance.json"),
+                ("candidate_report", "ancillary_suggestions.json"),
+                ("declaration_template", "ancillary_spaces.template.json")):
+            with open(os.path.join(run_dir, filename), "w",
+                      encoding="utf-8") as handle:
+                json.dump(ancillary[key], handle, indent=2,
+                          ensure_ascii=False, sort_keys=True)
 
 
 def _flush_on_failure(run_dir, report, audit, error, code_path):

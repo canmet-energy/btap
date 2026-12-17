@@ -171,6 +171,8 @@ audit are drained and archived — see `docs/README.md`.
 - **D-120** — Condensing gas-boiler plant template: a boiler_type identity key, ENERGY STAR efficiency and the NECB 2025 condensing part-load shape on a 60 C / 40 C loop _(runtime_unwired)_
 - **D-121** — Resolve reference HVAC categories from exact space catalog identities _(runtime)_
 - **D-122** — Reference lighting retains the proposed schedule and applies control factors to power _(runtime)_
+- **D-123** — Account for thermal bridges on the performance path _(runtime)_
+- **D-124** — Auto-accept unambiguous ancillary suggestions as assumptions _(runtime)_
 
 <!-- TOC END -->
 
@@ -10583,22 +10585,32 @@ reference building shall be the same as the one for the larger space type."
 
 The Code gives no threshold for "small" and no test for "serving", and the
 User's Guide (Example 8-4) shows the designer designating categories from
-context. The model cannot establish either predicate, so the tool does not
-infer them. The submitter declares them, and the tool checks the parts the
-model can show:
+context. The model cannot establish either predicate. In strict mode the
+submitter declares them, and the tool checks the parts the model can show.
+D-124 separately defines the default auto policy: it may apply only an
+unambiguous suggestion as an assumption, never as geometry-established
+functional evidence.
 
 5. A declaration maps a space name to a host space name, given as
    `building={'ancillary_spaces': {...}}` or `btap-compliance
-   --ancillary-spaces FILE` (a JSON object). Both spaces must be floor-area
-   spaces in the model, and a space may not be its own host.
-6. The host's REGION is the host plus every space linked to it, directly or
-   in a chain, that has the host's category and is not itself declared. Two
-   spaces are linked when they share a thermal zone or a matched interior
-   surface (`adjacentSurface`). That link is the Note (1) vicinity evidence.
-7. The declaration is accepted only if the declared space is linked to the
-   region ("located among") and its floor area is less than the region's
-   total ("small ... among larger spaces"). A host that is itself declared
-   ancillary is refused, as is an unknown name. Every refusal is listed and
+   --ancillary-spaces FILE` (a JSON object). Both names must be floor-area
+   spaces in the model, and a space may not be its own host. Every member of a
+   connected ancillary cluster names a host space in the same host region;
+   the host itself is not declared ancillary. A declaration chain in which an
+   ancillary space names another declared ancillary as its host is refused.
+6. The host's REGION is the host plus every non-ancillary space linked to it,
+   directly or in a chain, that has the host's category. Two spaces are linked
+   when they share a thermal zone or a matched interior surface
+   (`adjacentSurface`). Those links are the Note (1) vicinity evidence.
+7. Declared ancillary spaces linked to one another form a cluster. The cluster
+   is accepted only if it has a same-zone or matched-interior-surface path to
+   its host region ("located among") and its combined floor area is less than
+   that region's total ("small ... among larger spaces"). Each member need not
+   touch the host region directly: a washroom may reach the gym through a
+   declared storage space. Connected declarations that name different host
+   regions, clusters with no path to a host region, and clusters whose
+   combined area is not smaller are refused. The complete cluster is checked
+   together, independent of declaration order. Every refusal is listed and
    raises `PreflightError` before any transform (exit 3); the selector API
    raises `ValueError`.
 8. An accepted declaration changes HVAC SELECTION only. The space takes the
@@ -10615,8 +10627,10 @@ model can show:
    existing merge of blocks that select the same system.
 
 Note (1) is not used to merge blocks of different categories without a Note
-(2) declaration, and adjacency is read from the model only when declarations
-are supplied. A single-space block has no within-block category conflict.
+(2) declaration. The normal compliance path reads adjacency when declarations
+are supplied; the opt-in suggestion report also reads it to produce
+unconfirmed candidates. A single-space block has no within-block category
+conflict.
 
 Sentence 8.4.x.7.(2) permits an area of 10% or less of total conditioned space
 to be excluded from the energy model only if its area is added to an adjacent
@@ -10635,7 +10649,8 @@ declaration resolves, has no established target; the no-determination reason
 names the declaration as the remedy where it applies. A genuine mix of
 comparable spaces is not ancillary and stays withheld under AHJ-32. The tool
 cannot verify that a declared space is "small" in absolute terms or that it
-"serves" its host; those rest on the submitter's declaration. Vicinity
+"serves" its host; those rest on the submitter's declaration. The aggregate
+area check is geometric evidence, not proof of a shared function. Vicinity
 through an open plan with no interior surface or shared zone is not
 recognised. Sentence
 8.4.x.7.(2)'s optional energy-model simplification remains separate and is not
@@ -10660,3 +10675,82 @@ these power factors. This avoids discarding a proposed schedule and avoids
 applying the proposed schedule's occupancy profile a second time.
 
 **Who/when:** phylroy, 2026-12-08, in the #336 implementation discussion.
+
+<a id="d-123"></a>
+
+## D-123 — Account for thermal bridges on the performance path
+
+### Text and scope
+
+The 2020 Article 3.1.1.7.(1) requires thermal bridges to be considered when
+calculating transmittance **for comparison with Section 3.2**. Article
+8.4.4.1.(2) requires the reference building to meet Section 3.2, while Article
+8.4.3.1.(2) models the proposed building consistently with its specifications.
+The proposed-building calculation therefore does not receive an automatic
+thermal-bridge adjustment under this edition.
+
+NECB 2025 Article 3.1.1.7.(1) expands the scope to compliance with **this
+Part**, and 8.4.3.1.(2) requires proper accounting of the proposed opaque
+assembly types and areas. The selected thermal-bridge PSI set is applied to
+the proposed model without uprating its clear-field U-values. Article
+8.4.5.1.(2) continues to require the reference components to meet Section
+3.2, so the reference-side uprate remains in both editions.
+
+### Tool choice and disclosure
+
+The Code does not prescribe a PSI set. The tool uses `regular (BETBG)` as its
+default engineering assumption, records the selected set in the AuditLog and
+lets the caller choose another built-in or custom set. `None`, `False`, or the
+CLI's `--thermal-bridging none` disables the separate pass. This is appropriate
+only when the input constructions already represent the required effective
+transmittance; that assumption is disclosed. A selected set assumes the
+proposed model's opaque assembly U-values are clear-field, to avoid silently
+claiming a set already included in the input.
+
+The legacy `bad`/`good` selections and iterative cost ladder depend on
+BTAP-specific assembly identities and costed U-value variants. They are not
+aliases for the generic TBD PSI sets and are not ported into the NECB
+performance comparison. The supported generic options are the canmet-tbd
+built-in PSI sets and custom detail-to-psi mappings through the Python API.
+
+- **Who/when:** Copilot under #388, 2026-12-15; NECB articles verified through
+  the HBIX codes MCP.
+
+<a id="d-124"></a>
+
+## D-124 — Auto-accept unambiguous ancillary suggestions as assumptions
+
+### Policy
+
+Table 8.4.x.7.-A Note (2) permits a small individual space among larger spaces
+of another type to use the larger type's reference HVAC system. The model can
+establish some relevant structure: catalog categories, connected vicinity,
+and relative aggregate floor area. It cannot establish that the space
+functionally serves its host, and the Code provides no universal size
+threshold.
+
+The existing ancillary suggestion machinery may resolve that relationship
+automatically only when exactly one eligible host cluster remains and the
+complete proposed set passes the same Note (1)/(2) checks as explicit
+declarations. Explicit declarations are validated first and are never
+replaced. Ambiguous hosts, contradicted relationships, and unresolved blocks
+remain unaccepted; no floor-area majority or new threshold is introduced.
+
+### Disclosure and outcomes
+
+Auto is the default policy, not confirmation of the model's function. Every
+accepted relationship is labelled as an inferred functional-ancillary
+assumption, with space and host, edition, category, member and aggregate areas,
+host-region area, vicinity evidence, inference rationale, and its selection
+effect retained in the audit and report. The effective relationship mapping
+is exported separately from its provenance. Because AHJ-32 refers the choice
+where it affects reference-system selection, the annual determination is
+conditional on that authority's approval.
+
+Strict mode leaves suggestions inactive. If explicit declarations leave an
+incompatible selection unresolved, the run reports candidates and a declaration
+template as `no_determination` before sizing or annual execution. Valid
+explicit declarations may still proceed. Standalone suggestion/export remains
+nonmutating and never activates its output.
+
+- **Who/when:** issue #398 implementation, 2026-12-17.

@@ -137,7 +137,7 @@
       "method": "transcribed",
       "source_verification": "archived",
       "note": "This edition states the door requirements in their own Table 3.2.2.4. Re-verified 2026-08-02 against the post-hbix-fix extraction (D-61). The performance-path articles this file cites are in Subsection 8.4.5.",
-      "result_sha256": "ff36667d2ade33c7094aa16a9a0fe8310b1d3dcbc592e28e8f539d8c2ae1da76"
+      "result_sha256": "41eb035c5e473adf6069f8a135278a5dc565f8d9fae44a96347438a740bb928f"
     },
     "reference_rules.json": {
       "source": "mcp:necb:2025",
