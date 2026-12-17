@@ -76,7 +76,7 @@
       "warn": 1
     },
     "8.4.5.7": {
-      "warn": 2
+      "warn": 3
     },
     "8.4.4.6": {
       "cited": 3
@@ -164,7 +164,7 @@
     },
     "8.4.5.7": {
       "cited": 9,
-      "warn": 3
+      "warn": 4
     },
     "8.4.5.8": {
       "cited": 1
@@ -211,6 +211,7 @@
     "Re-baselined 2026-12-08 for #344 / D-121. The mixed-category refusal now carries an explicit edition-specific warning citation from `_refuse_determination`; the scanner sees one additional `warn` site at 8.4.5.7 in each edition's shared-source inventory, moving the total from 293 to 295. This is a new no-determination disclosure, not a lost runtime citation.",
     "Re-baselined 2026-12-08 for #336 / D-122. Reference lighting now audits the retained operating schedule and the catalog fallback using 8.4.3.2.(1) plus the edition's own reference-subsection 8.4.x.2.(1). These two new source sites each emit one cited and one warn classification per edition, adding four citation sites in 2020 and four in 2025 (295 -> 303); no previous citation is removed.",
     "Re-baselined 2026-12-09 for #324 / D-52. The proposed-Ideal-Loads refusal warns under 8.4.x.1.(5), because Ideal Loads does not establish real heating equipment or fuel. The shared path.py source adds three scanner-visible warning sites: 2020/8.4.5.1 and 2025/8.4.4.1 plus 8.4.5.1 (303 -> 306). The 2020 8.4.4 counterpart remains excluded by the existing umbrella/EUI rule. No previous citation is removed.",
-    "Re-baselined 2026-12-14 for #375 / D-11. The post-sizing reference-pump decision for the metered-power floor adds one edition-derived 8.4.x.14.(4)-(5) citation site per edition, increasing 2020/8.4.4.14 and 2025/8.4.5.14 from five to six cited sites (306 -> 308). Scoping that treatment to hot-water loops restores a distinct decision site for the retained cooling and heat-rejection flow clamp, adding one more cited site per edition (308 -> 310); no previous citation is removed."
+    "Re-baselined 2026-12-14 for #375 / D-11. The post-sizing reference-pump decision for the metered-power floor adds one edition-derived 8.4.x.14.(4)-(5) citation site per edition, increasing 2020/8.4.4.14 and 2025/8.4.5.14 from five to six cited sites (306 -> 308). Scoping that treatment to hot-water loops restores a distinct decision site for the retained cooling and heat-rejection flow clamp, adding one more cited site per edition (308 -> 310); no previous citation is removed.",
+    "Re-baselined 2026-12-17 for #398 / D-124. Strict ancillary-policy refusal adds an edition-specific warning citation for the governing reference-system selection rule, increasing the shared-source warning count for 8.4.5.7 by one in both edition inventories (310 -> 312). No prior citation is removed."
   ]
 }

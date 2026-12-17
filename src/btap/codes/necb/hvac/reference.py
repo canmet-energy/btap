@@ -2671,7 +2671,7 @@ def _reconcile_declared_storeys(reference, building, audit, ruleset=None):
 
 
 def _reference_hvac(model, ruleset, building=None, audit=None, proposed_annual=None,
-                    sizing_follows=False, ancillary_policy="auto"):
+                    sizing_follows=False, ancillary_policy="strict"):
     """The proposed -> reference HVAC transform against ONE resolved edition.
 
     Everything under it — the selection, the per-assignment rules, the
