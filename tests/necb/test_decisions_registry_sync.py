@@ -72,6 +72,7 @@ MIGRATED_IDS = (
 NATIVE_STRUCTURED_IDS = (
     "D-104", "D-105", "D-106", "D-107", "D-108", "D-110", "D-111", "D-114", "D-115",
     "D-116", "D-117", "D-118", "D-119", "D-120", "D-121", "D-122", "D-123",
+    "D-124",
 )
 STRUCTURED_IDS = MIGRATED_IDS + NATIVE_STRUCTURED_IDS
 #: Phase D decisions moved from `unverified` to the structured form; the other
@@ -173,9 +174,10 @@ STRUCTURED_RUNTIME_SHA256 = {
     "D-118": "beebf16dd7a3b897d57f9f30fa44db13a9ca41281953943ac2ab426cd62bc872",
     "D-119": "f62b2e61181e90e71b08f278093a472f49076ffd2cf78a20f2714fd64fdfe1fe",
     "D-120": "1b074a0a04387fee13f0d4fd8eff8aaa9a5c72d62db2ab5d29c7dd480cf09bd4",
-    "D-121": "d0cc829db1223d079d9e5361c6077109b9cab219f09894daa0dc55a44ade6936",
+    "D-121": "ad1fd3b74ace2ae2d9e63931a33f3521f1bf093c70e9f4fb54c073e8473e6153",
     "D-122": "9b634c9473d4547e3a187353a3aeb292f5266893ef3aa981832e202866d2d1e6",
     "D-123": "ca95da7c75212ed1054b69d8c93795da023f380082767fed65d3f3a702ea59fa",
+    "D-124": "d59b2f14dae4d0de016abb184feb9f5b63cd6914dcf9fd500934d4027b353832",
 }
 #: Each structured decision's requirement keys in AUTHORED order, as the
 #: sources record them. Phase C's 23 had them in legacy front matter; Phase
@@ -383,6 +385,7 @@ STRUCTURED_KEYS = {
         "reference_lighting_operating_schedule",
     ),
     "D-123": ("effective_transmittance_by_edition",),
+    "D-124": ("ancillary_assumption_policy",),
 }
 #: Each structured requirement as the sources record it: its label, then its
 #: NECB 2020 and NECB 2025 citations in authored order. A requirement the
@@ -398,6 +401,11 @@ STRUCTURED_REQUIREMENTS = {
         "Effective opaque transmittance in the performance path",
         ("3.1.1.7.(1)", "8.4.3.1.(2)", "8.4.4.1.(2)"),
         ("3.1.1.7.(1)", "8.4.3.1.(2)", "8.4.5.1.(2)"),
+    ),
+    "ancillary_assumption_policy": (
+        "Automatic ancillary-space assumptions in reference HVAC selection",
+        ("8.4.4.7.(1)", "Table 8.4.4.7.-A"),
+        ("8.4.5.7.(1)", "Table 8.4.5.7.-A"),
     ),
     "reference_lighting_operating_schedule": (
         "Reference lighting operating schedule follows the proposed building",
@@ -1825,10 +1833,10 @@ class TestTheCommittedProvisionView(unittest.TestCase):
     #: requirements, each governing both editions.
     #: D-123 (effective thermal transmittance and the proposed model) adds one
     #: requirement, governing both editions.
-    STRUCTURED, ESTABLISHED, HELD, INCLUDED, OMITTED = 82, 0, 3, 85, 38
-    SOURCE_ROWS = 274
-    GOVERNING_ROWS = 273
-    REQUIREMENTS = 145
+    STRUCTURED, ESTABLISHED, HELD, INCLUDED, OMITTED = 83, 0, 3, 86, 38
+    SOURCE_ROWS = 276
+    GOVERNING_ROWS = 275
+    REQUIREMENTS = 146
 
     @classmethod
     def setUpClass(cls):

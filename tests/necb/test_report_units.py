@@ -123,6 +123,54 @@ def canned_result():
 
 
 class TestReportUnits(unittest.TestCase):
+    def test_ancillary_policy_report_separates_inferred_assumptions(self):
+        rendered = Sections.ancillary_policy({
+            "report": {
+                "ancillary_policy": {
+                    "policy": "auto",
+                    "effective_declarations": {
+                        "Server room": "Office",
+                        "Washroom": "Gym",
+                    },
+                    "declaration_origins": {
+                        "Server room": "auto_inferred",
+                        "Washroom": "explicit",
+                    },
+                    "inferred_relationships": [{
+                        "space": "Server room", "host_space": "Office",
+                        "own_category": "Data Processing Area",
+                        "host_category": "General Area",
+                        "floor_area_m2": 20.0,
+                        "ancillary_cluster_floor_area_m2": 20.0,
+                        "host_type_floor_area_m2": 80.0,
+                        "vicinity": [{"space": "Office",
+                                      "via": "interior surface"}],
+                        "inference_rationale": (
+                            "Functional relationship is an assumption."),
+                    }],
+                    "unresolved_blocks": [{
+                        "thermal_block": "Zone 2",
+                        "categories": ["Office", "Data Processing Area"],
+                    }],
+                    "candidate_report": {
+                        "spaces": [{
+                            "space": "Server room",
+                            "thermal_block": "Zone 1",
+                            "status": "unconfirmed_candidate",
+                            "candidates": [{"host_space": "Office"}],
+                            "rejected": [],
+                        }],
+                    },
+                },
+            },
+        })
+
+        self.assertIn("Ancillary-space policy", rendered)
+        self.assertIn("auto_inferred", rendered)
+        self.assertIn("not confirmation", rendered)
+        self.assertIn("Functional relationship is an assumption", rendered)
+        self.assertIn("Zone 2", rendered)
+
     def test_escaping(self):
         self.assertEqual("&lt;a href=&quot;x&quot;&gt;&amp;&lt;/a&gt;",
                          H.esc('<a href="x">&</a>'))

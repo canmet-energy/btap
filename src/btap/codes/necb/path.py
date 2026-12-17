@@ -109,12 +109,112 @@ def validate(run):
         # the proposed model, so a declaration the model contradicts is
         # refused before any simulation rather than after sizing.
         _validate_ancillary_spaces(proposed, ruleset, audit, opts["building"])
+        from btap.codes.necb.hvac import reference
+
+        ancillary = reference.resolve_ancillary_policy(
+            proposed, ruleset, building=opts["building"],
+            policy=opts.get("ancillary_policy", "auto"))
+        opts["building"] = ancillary["building"]
+        run.state["ancillary_policy"] = ancillary
+        run.state["ancillary_policy_report"] = ancillary["report"]
+        provenance = ancillary["report"]["provenance"]
+        audit.info(
+            "compliance", "effective ancillary policy recorded",
+            inputs={
+                "policy": opts["ancillary_policy"],
+                "explicit_declarations": provenance["explicit_declarations"],
+                "inferred_declarations": provenance["inferred_declarations"],
+                "provenance_sha256": provenance["sha256"],
+            })
+        if ancillary["report"]["inferred_relationships"]:
+            audit.warn(
+                "compliance",
+                "AUTO ANCILLARY POLICY ACCEPTED INFERRED FUNCTIONAL "
+                "RELATIONSHIPS — geometry verifies vicinity and aggregate "
+                "area only; it does not verify that a space serves its host. "
+                "Review the assumptions and provenance in the run report.",
+                inputs={
+                    "relationships": [
+                        {"space": item["space"],
+                         "host_space": item["host_space"]}
+                        for item in ancillary["report"][
+                            "inferred_relationships"]],
+                    "provenance_sha256": provenance["sha256"],
+                },
+                article=ancillary["report"]["rule"],
+                ruling="D-121 D-124")
         _record_ideal_loads_limitation(run)
     audit.decision("compliance", "performance-path run started",
                    inputs={"code": ruleset.id, "edition": ruleset.edition,
                            "simulate": opts["simulate"],
                            "costing": opts["costing"]},
                    article="8.4.1.2.(1)")
+
+
+def preflight_result(run):
+    """Return a no-determination report when strict policy needs review.
+
+    The hook is called by the neutral pipeline immediately after the family's
+    phase-one validation and before weather, sizing, or annual execution.
+    """
+    ancillary = run.state.get("ancillary_policy")
+    if not ancillary or not ancillary["stop_before_simulation"]:
+        return None
+
+    policy_report = ancillary["report"]
+    code = run.ruleset.id
+    if code == "necb2025":
+        article = "8.4.5.7.(1)"
+        table = "Table 8.4.5.7.-A"
+    else:
+        article = "8.4.4.7.(1)"
+        table = "Table 8.4.4.7.-A"
+    detail = {
+        "policy": "strict",
+        "unresolved_blocks": policy_report["unresolved_blocks"],
+        "candidate_report": policy_report["candidate_report"],
+        "declaration_template": policy_report["declaration_template"],
+    }
+    block = {
+        "reason": "reference HVAC category not established for a thermal block",
+        "article": article,
+        "ruling": "D-121 D-124",
+        "ahj": "AHJ-32",
+        "detail": detail,
+        "what_would_fix_it": (
+            "Review the ancillary-space candidate report and explicitly "
+            "declare each functional relationship that applies using "
+            "building['ancillary_spaces'] or --ancillary-spaces FILE; "
+            f"otherwise resolve the incompatible categories in {table}."),
+        "before_simulation": True,
+    }
+    report = {
+        "edition": run.ruleset.edition,
+        "code": run.ruleset.id,
+        "code_label": run.ruleset.label,
+        "hdd": run.hdd,
+        "simulate": run.opts["simulate"],
+        "proposed": {},
+        "reference": {},
+        "compliance_determination": "no_determination",
+        "no_determination": block,
+        "ancillary_policy": policy_report,
+    }
+    run.compliant = None
+    warning = (
+        "NO DETERMINATION — strict ancillary policy leaves incompatible "
+        "reference HVAC categories unresolved; no sizing or annual "
+        "simulation was submitted. Review the candidate report and "
+        "declaration template before retrying.")
+    if code == "necb2025":
+        run.audit.warn("compliance", warning, inputs=detail,
+                       article="8.4.5.7.(1)", ruling="D-121 D-124",
+                       ahj="AHJ-32")
+    else:
+        run.audit.warn("compliance", warning, inputs=detail,
+                       article="8.4.4.7.(1)", ruling="D-121 D-124",
+                       ahj="AHJ-32")
+    return report
 
 
 def climate(run):

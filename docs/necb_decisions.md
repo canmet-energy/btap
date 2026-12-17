@@ -172,6 +172,7 @@ audit are drained and archived — see `docs/README.md`.
 - **D-121** — Resolve reference HVAC categories from exact space catalog identities _(runtime)_
 - **D-122** — Reference lighting retains the proposed schedule and applies control factors to power _(runtime)_
 - **D-123** — Account for thermal bridges on the performance path _(runtime)_
+- **D-124** — Auto-accept unambiguous ancillary suggestions as assumptions _(runtime)_
 
 <!-- TOC END -->
 
@@ -10584,9 +10585,11 @@ reference building shall be the same as the one for the larger space type."
 
 The Code gives no threshold for "small" and no test for "serving", and the
 User's Guide (Example 8-4) shows the designer designating categories from
-context. The model cannot establish either predicate, so the tool does not
-infer them. The submitter declares them, and the tool checks the parts the
-model can show:
+context. The model cannot establish either predicate. In strict mode the
+submitter declares them, and the tool checks the parts the model can show.
+D-124 separately defines the default auto policy: it may apply only an
+unambiguous suggestion as an assumption, never as geometry-established
+functional evidence.
 
 5. A declaration maps a space name to a host space name, given as
    `building={'ancillary_spaces': {...}}` or `btap-compliance
@@ -10712,3 +10715,42 @@ built-in PSI sets and custom detail-to-psi mappings through the Python API.
 
 - **Who/when:** Copilot under #388, 2026-12-15; NECB articles verified through
   the HBIX codes MCP.
+
+<a id="d-124"></a>
+
+## D-124 — Auto-accept unambiguous ancillary suggestions as assumptions
+
+### Policy
+
+Table 8.4.x.7.-A Note (2) permits a small individual space among larger spaces
+of another type to use the larger type's reference HVAC system. The model can
+establish some relevant structure: catalog categories, connected vicinity,
+and relative aggregate floor area. It cannot establish that the space
+functionally serves its host, and the Code provides no universal size
+threshold.
+
+The existing ancillary suggestion machinery may resolve that relationship
+automatically only when exactly one eligible host cluster remains and the
+complete proposed set passes the same Note (1)/(2) checks as explicit
+declarations. Explicit declarations are validated first and are never
+replaced. Ambiguous hosts, contradicted relationships, and unresolved blocks
+remain unaccepted; no floor-area majority or new threshold is introduced.
+
+### Disclosure and outcomes
+
+Auto is the default policy, not confirmation of the model's function. Every
+accepted relationship is labelled as an inferred functional-ancillary
+assumption, with space and host, edition, category, member and aggregate areas,
+host-region area, vicinity evidence, inference rationale, and its selection
+effect retained in the audit and report. The effective relationship mapping
+is exported separately from its provenance. Because AHJ-32 refers the choice
+where it affects reference-system selection, the annual determination is
+conditional on that authority's approval.
+
+Strict mode leaves suggestions inactive. If explicit declarations leave an
+incompatible selection unresolved, the run reports candidates and a declaration
+template as `no_determination` before sizing or annual execution. Valid
+explicit declarations may still proceed. Standalone suggestion/export remains
+nonmutating and never activates its output.
+
+- **Who/when:** issue #398 implementation, 2026-12-17.

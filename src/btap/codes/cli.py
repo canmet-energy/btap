@@ -134,7 +134,8 @@ def parse(argv, out, err):
     """:return: (options, None) or (None, early exit code)"""
     o = {"code": DEFAULT_CODE, "simulate": "annual", "report_html": True,
          "backend": "local", "report_options": {}, "necb_loads": {},
-         "ground_model": "kiva", "thermal_bridging": DEFAULT_PSI_SET}
+         "ground_model": "kiva", "thermal_bridging": DEFAULT_PSI_SET,
+         "ancillary_policy": "auto"}
     parser = build_parser()
     try:
         namespace, rest = parser.parse_known_args(list(argv))
@@ -286,6 +287,13 @@ def build_parser():
                         "that serve larger spaces of another type and take "
                         "their reference HVAC system (Table 8.4.x.7.-A "
                         "Note (2)); each is checked against the model")
+    p.add_argument("--ancillary-policy", choices=("auto", "strict"),
+                   default="auto",
+                   help="ancillary-space handling: auto accepts only "
+                        "unambiguous, model-valid suggestions as explicitly "
+                        "warned assumptions (default); strict leaves "
+                        "suggestions inactive and requires review before "
+                        "sizing when selection remains unresolved")
     p.add_argument("--suggest-ancillary-spaces", dest="ancillary_suggestions",
                    metavar="REPORT",
                    help="write a local, unconfirmed candidate report; requires "
@@ -363,7 +371,7 @@ def _collect(o, namespace):
                 "refrigerated_zones", "kitchen_hood_zones",
                 "space_type_vintage", "space_type_overrides",
                 "ancillary_spaces", "ancillary_suggestions",
-                "ancillary_template",
+                "ancillary_template", "ancillary_policy",
                 "simulate", "quick", "backend", "report_html", "json", "quiet",
                 "space_type", "space_type_map", "costs_csv", "ground_model",
                 "thermal_bridging"):
@@ -455,7 +463,8 @@ def compliance_kwargs(o):
     kw = {"code": o["code"], "run_dir": o["run_dir"],
           "simulate": o["simulate"], "report_html": o["report_html"],
           "report_options": default_report_options(o),
-          "thermal_bridging": o["thermal_bridging"]}
+          "thermal_bridging": o["thermal_bridging"],
+          "ancillary_policy": o["ancillary_policy"]}
     if o.get("epw"):
         # `--simulate none` returns from validation BEFORE the .ddy default is
         # resolved, so the key may be absent while --epw/--city is set. The
@@ -683,6 +692,7 @@ def json_payload(result, o):
                    if e.get("level") == "warning")
     return {"compliant": result.compliant, "annual": rep.get("annual"),
             "determination": determination(result, rep),
+            "ancillary_policy": rep.get("ancillary_policy"),
             "edition": rep.get("edition"), "code": rep.get("code"),
             "hdd": rep.get("hdd"),
             "tier": rep.get("tier"),
@@ -822,7 +832,11 @@ def verdict_block(result, rep):
                 lines.append(
                     f"  {cause['reason'].capitalize()} "
                     f"({cause.get('article', '')}).".rstrip(". ") + ".")
-            lines += ["  The energies above are DIAGNOSTIC only.", ""]
+            if block.get("before_simulation"):
+                lines += [
+                    "  No sizing or annual simulation was submitted.", ""]
+            else:
+                lines += ["  The energies above are DIAGNOSTIC only.", ""]
             for cause in causes:
                 fix = cause.get("what_would_fix_it")
                 if fix:
@@ -894,6 +908,22 @@ def artifact_block(result, o):
         lines.append(f"  Report   {os.path.join(dir, 'compliance_report.html')}")
     lines.append(f"  Audit    {os.path.join(dir, 'audit.txt')}")
     lines.append(f"  Data     {os.path.join(dir, 'report.json')}")
+    if result.report.get("ancillary_policy"):
+        lines.append(
+            "  Ancillary mapping "
+            f"{os.path.join(dir, 'effective_ancillary_spaces.json')}")
+        lines.append(
+            "  Provenance "
+            f"{os.path.join(dir, 'ancillary_provenance.json')}")
+        if (result.report["ancillary_policy"].get("policy") == "strict"
+                and result.report["ancillary_policy"].get(
+                    "unresolved_blocks")):
+            lines.append(
+                "  Suggestions "
+                f"{os.path.join(dir, 'ancillary_suggestions.json')}")
+            lines.append(
+                "  Template "
+                f"{os.path.join(dir, 'ancillary_spaces.template.json')}")
     warns = sum(1 for e in (result.audit.entries if result.audit else [])
                 if e.get("level") == "warning")
     if warns > 0:

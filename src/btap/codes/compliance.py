@@ -62,6 +62,7 @@ def performance_compliance(model, *, code="necb2020", weather=None, building=Non
                            costing=False, city=None, province_state=None,
                            costs_csv=None, thermal_bridging=DEFAULT_PSI_SET,
                            ground_model="kiva",
+                           ancillary_policy="auto",
                            actual_roof_absorptance_used=False,
                            max_capacity_iterations=3, capacity_step=1.25,
                            necb_loads=None, reference_daylighting=True,
@@ -77,6 +78,9 @@ def performance_compliance(model, *, code="necb2020", weather=None, building=Non
         simulate='none'
     :param building: facts for reference-system selection ({'storeys':,
         'zone_types':, 'winter_design_temp_c':, ...})
+    :param ancillary_policy: 'auto' (default; auditable inference of
+        unambiguous Table -A Note (2) candidates) or 'strict' (suggest and
+        require explicit declarations before sizing)
     :param hdd: heating degree-days; None resolves via the envelope domain
         (explicit > Table C-1 nearest city > .stat)
     :param run_dir: working directory (simulations, report.json, audit.json)
@@ -116,6 +120,7 @@ def performance_compliance(model, *, code="necb2020", weather=None, building=Non
         costing=costing, city=city, province_state=province_state,
         costs_csv=costs_csv, thermal_bridging=thermal_bridging,
         ground_model=ground_model,
+        ancillary_policy=ancillary_policy,
         actual_roof_absorptance_used=actual_roof_absorptance_used,
         max_capacity_iterations=max_capacity_iterations,
         capacity_step=capacity_step, necb_loads=necb_loads,

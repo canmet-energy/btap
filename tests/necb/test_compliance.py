@@ -3,14 +3,19 @@ proposed -> reference (HVAC + envelope, one clone, one audit) ->
 sizing/annual EnergyPlus -> 8.4.1.2 comparison -> unified costing ->
 report.json + audit.json."""
 
+import inspect
 import json
 import os
+import shutil
 import sqlite3
 import tempfile
 import unittest
 from pathlib import Path
+from unittest import mock
 
+from btap._compat import opt
 from btap.codes import performance_compliance
+from btap.codes.compliance import performance_compliance as compliance_pipeline
 from btap.codes.necb.path import (
     _bump_capacities,
     _next_sizing_factor,
@@ -42,6 +47,90 @@ def week(end_day=7):
 
 @needs_sdk
 class TestComplianceNoEngine(unittest.TestCase):
+    def test_ancillary_policy_api_defaults_to_auto(self):
+        self.assertEqual(
+            "auto",
+            inspect.signature(compliance_pipeline).parameters[
+                "ancillary_policy"].default)
+
+    def test_strict_ancillary_refusal_is_persisted_before_any_simulation(self):
+        run_dir = Path("tests/necb/.issue-398-strict-run")
+        self.assertFalse(run_dir.exists(), "test run directory must be unused")
+        model = proposed_with_hvac()
+        original_types = {
+            space_type.nameString(): (
+                opt(space_type.standardsBuildingType()),
+                opt(space_type.standardsSpaceType()))
+            for space_type in model.getSpaceTypes()
+        }
+        policy_report = {
+            "schema": 1, "policy": "strict", "code": "necb2020",
+            "edition": "2020", "rule": "Table 8.4.4.7.-A Note (2)",
+            "explicit_declarations": {}, "inferred_relationships": [],
+            "effective_declarations": {}, "declaration_template": {},
+            "declaration_origins": {}, "accepted_clusters": [],
+            "rejected_clusters": [], "ambiguous_candidates": [],
+            "rejected_candidates": [],
+            "unresolved_blocks": [
+                {"thermal_block": "Zone 1",
+                 "categories": ["Data Processing Area", "General Area"]}],
+            "candidate_report": {
+                "schema": 1, "code": "necb2020",
+                "spaces": [{"space": "Server room", "status": "ambiguous"}],
+            },
+            "provenance": {
+                "schema": 1, "policy": "strict",
+                "explicit_declarations": {},
+                "inferred_declarations": {},
+                "effective_declarations": {}, "sha256": "test-fingerprint",
+            },
+            "exports": {},
+        }
+        policy_result = {
+            "building": building_for(model), "report": policy_report,
+            "stop_before_simulation": True,
+        }
+        try:
+            with mock.patch(
+                    "btap.codes.necb.hvac.reference.resolve_ancillary_policy",
+                    return_value=policy_result), \
+                    mock.patch(
+                        "btap.codes.pipeline._size_proposed",
+                        side_effect=AssertionError("sizing must not run")), \
+                    mock.patch(
+                        "btap.codes.pipeline._proposed_annual",
+                        side_effect=AssertionError("annual must not run")):
+                result = performance_compliance(
+                    model, code="necb2020", weather=weather(), hdd=3890,
+                    building=building_for(model), run_dir=str(run_dir),
+                    ancillary_policy="strict", simulate="annual")
+
+            self.assertIsNone(result.compliant)
+            self.assertEqual(
+                "no_determination",
+                result.report["compliance_determination"])
+            self.assertTrue(result.report["no_determination"][
+                "before_simulation"])
+            self.assertIn("Server room", Path(
+                run_dir, "ancillary_suggestions.json").read_text(
+                    encoding="utf-8"))
+            self.assertEqual({}, json.loads(Path(
+                run_dir, "ancillary_spaces.template.json").read_text(
+                    encoding="utf-8")))
+            self.assertTrue(Path(
+                run_dir, "effective_ancillary_spaces.json").is_file())
+            self.assertIn(
+                "strict ancillary policy",
+                " ".join(entry["action"] for entry in result.audit.warnings))
+            self.assertEqual(original_types, {
+                space_type.nameString(): (
+                    opt(space_type.standardsBuildingType()),
+                    opt(space_type.standardsSpaceType()))
+                for space_type in model.getSpaceTypes()
+            })
+        finally:
+            shutil.rmtree(run_dir, ignore_errors=True)
+
     def test_failed_run_still_writes_audit_trail(self):
         # A run that aborts mid-pipeline must still flush its audit trail to
         # run_dir (a broken proposed dies before the reference is even

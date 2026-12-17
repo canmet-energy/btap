@@ -136,6 +136,23 @@ class TestCLIUsage(CLICase):
             _model, kwargs = cli.compliance_kwargs(options)
             self.assertEqual(expected, kwargs["thermal_bridging"])
 
+    def test_ancillary_policy_defaults_to_auto_and_forwards_strict(self):
+        for args, expected in (([], "auto"),
+                               (["--ancillary-policy", "strict"], "strict")):
+            options, early = cli.parse(
+                [FIXTURE, "--simulate", "none", "--hdd", "3890", *args],
+                self.out, self.err)
+            self.assertIsNone(early)
+            _model, kwargs = cli.compliance_kwargs(options)
+            self.assertEqual(expected, options["ancillary_policy"])
+            self.assertEqual(expected, kwargs["ancillary_policy"])
+
+    def test_ancillary_policy_help_describes_default_and_warning(self):
+        self.assertEqual(0, self.run_cli("--help"))
+        self.assertIn("--ancillary-policy", self.out.getvalue())
+        self.assertIn("default", self.out.getvalue())
+        self.assertIn("assumptions", self.out.getvalue())
+
 
 @needs_sdk
 class TestCLIPreflight(CLICase):
