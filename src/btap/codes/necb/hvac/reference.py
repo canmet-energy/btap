@@ -18,6 +18,8 @@ the per-block truth; see that field and the constant.
 
 from __future__ import annotations
 
+import hashlib
+import json
 import re
 from collections import deque
 from collections.abc import Mapping
@@ -976,6 +978,303 @@ def ancillary_space_suggestions(model, ruleset, *, building=None, facts=None):
     }
 
 
+def resolve_ancillary_policy(model, ruleset, *, building=None, policy="auto",
+                             facts=None):
+    """Resolve the effective Note (2) map using the existing suggestion rules.
+
+    Explicit relationships are validated by the caller before this function.
+    Auto acceptance is deliberately narrower than suggestion generation: every
+    member of a proposed connected cluster must have the same single eligible
+    host, and the complete accepted set is revalidated after each cluster.
+    """
+    if policy not in ("auto", "strict"):
+        raise ValueError(
+            "ancillary_policy must be 'auto' or 'strict', "
+            f"got {policy!r}")
+
+    supplied = dict(building or {})
+    explicit = dict(supplied.get("ancillary_spaces") or {})
+    if facts is None:
+        from btap.modeling import characterize
+
+        facts = characterize(model)
+
+    suggestions = ancillary_space_suggestions(
+        model, ruleset, building=supplied, facts=facts)
+    zone_space_types = _zone_space_types(model, ruleset, adjacency=True)
+    selection = ruleset.rules("hvac")["selection"]
+    effective = dict(explicit)
+    accepted_groups = []
+    rejected_groups = []
+    effects_by_space = {}
+
+    if policy == "auto":
+        rows = {row["space"]: row for row in suggestions["spaces"]}
+        unique_candidates = {}
+        candidate_groups = []
+        for space, row in sorted(rows.items()):
+            candidates = row.get("candidates") or []
+            if row.get("status") != "unconfirmed_candidate" or len(candidates) != 1:
+                continue
+            candidate = candidates[0]
+            cluster = tuple(sorted(set(candidate.get("suggested_cluster") or ())))
+            host = candidate.get("host_space")
+            if not cluster or space not in cluster or not host:
+                continue
+            unique_candidates[space] = candidate
+            candidate_groups.append((set(cluster), host))
+
+        # Candidates may describe overlapping views of one connected cluster:
+        # one member can reach the host directly while another reaches it
+        # through that member. Merge those views by host before validation.
+        merged_groups = []
+        for members, host in candidate_groups:
+            overlaps = [
+                group for group in merged_groups
+                if group["host"] == host and group["members"] & members]
+            if overlaps:
+                target = overlaps[0]
+                target["members"].update(members)
+                for other in overlaps[1:]:
+                    target["members"].update(other["members"])
+                    merged_groups.remove(other)
+            else:
+                merged_groups.append({"members": set(members), "host": host})
+            changed = True
+            while changed:
+                changed = False
+                for left in merged_groups:
+                    for right in merged_groups:
+                        if (left is not right and left["host"] == right["host"]
+                                and left["members"] & right["members"]):
+                            left["members"].update(right["members"])
+                            merged_groups.remove(right)
+                            changed = True
+                            break
+                    if changed:
+                        break
+
+        complete_groups = []
+        for candidate_group in sorted(
+                merged_groups,
+                key=lambda group: (
+                    tuple(sorted(group["members"])), group["host"])):
+            cluster = tuple(sorted(candidate_group["members"]))
+            host = candidate_group["host"]
+            member_candidates = {}
+            for member in cluster:
+                candidate = unique_candidates.get(member)
+                candidate_cluster = tuple(sorted(set(
+                    (candidate or {}).get("suggested_cluster") or ())))
+                if (candidate is None
+                        or candidate.get("host_space") != host
+                        or not set(candidate_cluster).issubset(cluster)):
+                    break
+                member_candidates[member] = candidate
+            if len(member_candidates) != len(cluster):
+                rejected_groups.append({
+                    "cluster": list(cluster), "host_space": host,
+                    "reason": (
+                        "every connected cluster member must have the same "
+                        "single eligible host")})
+                continue
+            effects = [
+                member_candidates[member].get("selection_effect") or {}
+                for member in cluster
+            ]
+            effects.extend(
+                effect for member in cluster
+                for effect in (member_candidates[member].get(
+                    "cluster_selection_effects") or ()))
+            if not any(
+                    effect.get("changed")
+                    or ((effect.get("before") or {}).get("selection_conflict")
+                        and not (effect.get("after") or {}).get(
+                            "selection_conflict"))
+                    for effect in effects):
+                continue
+            complete_groups.append(
+                (cluster, host, member_candidates))
+
+        for cluster, host, member_candidates in sorted(complete_groups):
+            proposed = {member: host for member in cluster}
+            trial = {**effective, **proposed}
+            _, _, problems = _ancillary_designations(
+                {"zone_space_types": zone_space_types,
+                 "ancillary_spaces": trial},
+                selection)
+            if problems:
+                rejected_groups.append({
+                    "cluster": list(cluster), "host_space": host,
+                    "reason": "the complete accepted set fails Note (2) "
+                              "validation",
+                    "problems": problems,
+                })
+                continue
+            effective.update(proposed)
+            accepted_groups.append({
+                "cluster": list(cluster), "host_space": host,
+            })
+            effects_by_space.update(member_candidates)
+
+    designations, _, problems = _ancillary_designations(
+        {"zone_space_types": zone_space_types,
+         "ancillary_spaces": effective},
+        selection)
+    if problems:
+        # This should already be caught by explicit preflight and complete-set
+        # checks above. Refuse rather than letting a stale candidate report
+        # override the submitted declarations.
+        raise ValueError(
+            "effective ancillary-space relationships failed validation:\n  "
+            + "\n  ".join(problems))
+
+    inferred = {}
+    for space in sorted(set(effective) - set(explicit)):
+        evidence = dict(designations[space])
+        candidate = effects_by_space.get(space)
+        candidate_info = (candidate.get("selection_effect")
+                          if candidate else None)
+        record = {
+            **evidence,
+            "space": space,
+            "host_space": effective[space],
+            "origin": "auto_inferred",
+            "code": ruleset.id,
+            "edition": ruleset.edition,
+            "rule": suggestions["article"],
+            "inference_rationale": (
+                "One eligible host cluster passed the edition's existing "
+                "vicinity and aggregate-area checks. Its functional serving "
+                "relationship is an assumption, not established by geometry."),
+            "selection_effect": candidate_info,
+            "cluster_selection_effects": (
+                candidate.get("cluster_selection_effects", [])
+                if candidate else []),
+        }
+        inferred[space] = record
+
+    if inferred:
+        effective_suggestions = ancillary_space_suggestions(
+            model, ruleset,
+            building={**supplied, "ancillary_spaces": effective},
+            facts=facts)
+    else:
+        effective_suggestions = suggestions
+
+    provenance_inputs = {
+        "policy": policy,
+        "code": ruleset.id,
+        "explicit_declarations": dict(sorted(explicit.items())),
+        "inferred_declarations": {
+            space: record["host_space"]
+            for space, record in sorted(inferred.items())},
+        "effective_declarations": dict(sorted(effective.items())),
+    }
+    fingerprint = hashlib.sha256(json.dumps(
+        provenance_inputs, ensure_ascii=False, sort_keys=True,
+        separators=(",", ":")).encode("utf-8")).hexdigest()
+    provenance = {
+        "schema": 1,
+        **provenance_inputs,
+        "sha256": fingerprint,
+        "declaration_origins": {
+            **{space: "explicit" for space in sorted(explicit)},
+            **{space: "auto_inferred" for space in sorted(inferred)},
+        },
+    }
+    unresolved = effective_suggestions.get("unresolved_blocks", [])
+    policy_report = {
+        "schema": 1,
+        "policy": policy,
+        "code": ruleset.id,
+        "edition": ruleset.edition,
+        "rule": suggestions["article"],
+        "explicit_declarations": dict(sorted(explicit.items())),
+        "inferred_relationships": list(inferred.values()),
+        "effective_declarations": dict(sorted(effective.items())),
+        "declaration_template": dict(sorted(explicit.items())),
+        "declaration_origins": provenance["declaration_origins"],
+        "accepted_clusters": accepted_groups,
+        "rejected_clusters": rejected_groups,
+        "ambiguous_candidates": [
+            row for row in suggestions["spaces"]
+            if row.get("status") == "ambiguous"],
+        "rejected_candidates": [
+            row for row in suggestions["spaces"]
+            if row.get("status") in ("rejected", "no_candidate")],
+        "unresolved_blocks": unresolved,
+        "candidate_report": suggestions,
+        "provenance": provenance,
+        "exports": {
+            "effective_declarations": "effective_ancillary_spaces.json",
+            "provenance": "ancillary_provenance.json",
+            "suggestions": "ancillary_suggestions.json",
+            "declaration_template": "ancillary_spaces.template.json",
+        },
+    }
+    effective_building = dict(supplied)
+    if effective or "ancillary_spaces" in effective_building:
+        effective_building["ancillary_spaces"] = dict(sorted(effective.items()))
+    effective_building["_inferred_ancillary_spaces"] = inferred
+    return {
+        "building": effective_building,
+        "report": policy_report,
+        "stop_before_simulation": policy == "strict" and bool(unresolved),
+    }
+
+
+def ancillary_policy_has_disclosure(report):
+    """Keep empty default-policy diagnostics out of ordinary run outputs."""
+    candidate_rows = (report.get("candidate_report") or {}).get("spaces") or []
+    return bool(
+        report.get("policy") == "strict"
+        or report.get("explicit_declarations")
+        or report.get("inferred_relationships")
+        or report.get("unresolved_blocks")
+        or report.get("ambiguous_candidates")
+        or report.get("rejected_clusters")
+        or any(row.get("status") in {"unconfirmed_candidate", "rejected"}
+               for row in candidate_rows)
+    )
+
+
+def record_ancillary_policy(ancillary, audit):
+    """Record the effective declarations and any geometry-based assumption."""
+    policy_report = ancillary["report"]
+    explicit = policy_report["explicit_declarations"]
+    inferred = policy_report["inferred_relationships"]
+    if explicit or inferred or policy_report["policy"] == "strict":
+        provenance = policy_report["provenance"]
+        audit.info(
+            "compliance", "effective ancillary policy recorded",
+            inputs={
+                "policy": policy_report["policy"],
+                "explicit_declarations": provenance[
+                    "explicit_declarations"],
+                "inferred_declarations": provenance[
+                    "inferred_declarations"],
+                "provenance_sha256": provenance["sha256"],
+            })
+    if inferred:
+        provenance = policy_report["provenance"]
+        audit.warn(
+            "compliance",
+            "AUTO ANCILLARY POLICY ACCEPTED INFERRED FUNCTIONAL "
+            "RELATIONSHIPS — geometry verifies vicinity and aggregate "
+            "area only; it does not verify that a space serves its host. "
+            "Review the assumptions and provenance in the run report.",
+            inputs={
+                "relationships": [
+                    {"space": item["space"],
+                     "host_space": item["host_space"]}
+                    for item in inferred],
+                "provenance_sha256": provenance["sha256"],
+            },
+            article=policy_report["rule"],
+            ruling="D-121 D-124")
+
+
 def ancillary_designation_problems(model, ruleset, declared):
     """Pre-flight form of :func:`_ancillary_designations` on a model.
 
@@ -1000,6 +1299,10 @@ def _apply_ancillary_designations(building, selection, audit):
             f"{_selection_table_citation(selection)} Note (2):\n  "
             + '\n  '.join(problems))
     note = f"{_selection_table_citation(selection)} Note (2)"
+    inferred = (building or {}).get('_inferred_ancillary_spaces') or {}
+    for space, provenance in inferred.items():
+        if space in designations:
+            designations[space].update(provenance)
     for entry in moot:
         audit.info(
             'selection',
@@ -1008,6 +1311,21 @@ def _apply_ancillary_designations(building, selection, audit):
             target=entry['space'], inputs=entry, value=entry['category'],
             article=note, ruling='D-121')
     for space, entry in sorted(designations.items()):
+        if entry.get('origin') == 'auto_inferred':
+            audit.decision(
+                'selection',
+                f"space is ASSUMED functionally ancillary to "
+                f"'{entry['host_space']}' under auto policy — reference HVAC "
+                "selection uses the host region's category; vicinity and "
+                "aggregate area were checked, but geometry cannot establish "
+                "that this space serves its host",
+                target=space,
+                inputs={key: value for key, value in entry.items()
+                        if key not in ('host_basis', 'host_ruling')},
+                value=entry['host_category'], article=note,
+                ruling='D-121 D-124',
+                ahj='AHJ-32')
+            continue
         audit.decision(
             'selection',
             f"space is ancillary to '{entry['host_space']}' — its reference "
@@ -2122,6 +2440,8 @@ class ReferenceResult:
     #: `conditioned_blocks(facts)` of the proposed (D-116): the blocks whose
     #: unmet heating, and cooling, hours 8.4.1.2.(3)/(4) count.
     conditioned_blocks: dict | None = None
+    building: dict | None = None
+    ancillary_policy_report: dict | None = None
 
 
 @dataclass
@@ -2133,7 +2453,8 @@ class _ReferencePlan:
     selected_flags: list
 
 
-def _select_reference_plan(reference, ruleset, building, audit, proposed_annual):
+def _select_reference_plan(reference, ruleset, building, audit, proposed_annual,
+                           ancillary_policy="auto"):
     """Resolve reference targets and representability before constructing them.
 
     The assignments remain block-scoped here. Construction may later merge
@@ -2145,8 +2466,23 @@ def _select_reference_plan(reference, ruleset, building, audit, proposed_annual)
     _clear_proposed_capacity_ownership(reference, audit)
 
     facts = _classify.characterize(reference, audit=audit)
+    effective_building = dict(building or {})
+    ancillary_policy_report = None
+    if ancillary_policy == "auto":
+        ancillary = resolve_ancillary_policy(
+            reference, ruleset, building=effective_building, policy="auto",
+            facts=facts)
+        effective_building = ancillary["building"]
+        report = ancillary["report"]
+        if ancillary_policy_has_disclosure(report):
+            ancillary_policy_report = report
+            record_ancillary_policy(ancillary, audit)
+    elif ancillary_policy != "strict":
+        raise ValueError(
+            "ancillary_policy must be 'auto' or 'strict', "
+            f"got {ancillary_policy!r}")
     target_limitations = _reference_target_limitations(facts)
-    info = _building_info(reference, building, audit, ruleset)
+    info = _building_info(reference, effective_building, audit, ruleset)
     assignments = _select_reference_systems(
         facts=facts, building=info, ruleset=ruleset, audit=audit,
         proposed_annual=proposed_annual)
@@ -2169,7 +2505,9 @@ def _select_reference_plan(reference, ruleset, building, audit, proposed_annual)
     result = ReferenceResult(
         model=reference, assignments=assignments, audit=audit,
         target_limitations=target_limitations,
-        conditioned_blocks=conditioned_blocks(facts))
+        conditioned_blocks=conditioned_blocks(facts),
+        building=effective_building,
+        ancillary_policy_report=ancillary_policy_report)
     return _ReferencePlan(
         result=result, facts=facts, selected_flags=selected_flags)
 
@@ -2333,7 +2671,7 @@ def _reconcile_declared_storeys(reference, building, audit, ruleset=None):
 
 
 def _reference_hvac(model, ruleset, building=None, audit=None, proposed_annual=None,
-                    sizing_follows=False):
+                    sizing_follows=False, ancillary_policy="strict"):
     """The proposed -> reference HVAC transform against ONE resolved edition.
 
     Everything under it — the selection, the per-assignment rules, the
@@ -2347,7 +2685,8 @@ def _reference_hvac(model, ruleset, building=None, audit=None, proposed_annual=N
     audit = audit if audit is not None else AuditLog()
     reference = _clone_model(model)
     plan = _select_reference_plan(
-        reference, ruleset, building, audit, proposed_annual)
+        reference, ruleset, building, audit, proposed_annual,
+        ancillary_policy=ancillary_policy)
     selection_result = plan.result
     facts = plan.facts
     assignments = selection_result.assignments

@@ -109,12 +109,90 @@ def validate(run):
         # the proposed model, so a declaration the model contradicts is
         # refused before any simulation rather than after sizing.
         _validate_ancillary_spaces(proposed, ruleset, audit, opts["building"])
+        if opts.get("ancillary_policy", "auto") == "strict":
+            from btap.codes.necb.hvac import reference
+
+            ancillary = reference.resolve_ancillary_policy(
+                proposed, ruleset, building=opts["building"],
+                policy="strict")
+            opts["building"] = ancillary["building"]
+            policy_report = ancillary["report"]
+            if reference.ancillary_policy_has_disclosure(policy_report):
+                run.state["ancillary_policy"] = ancillary
+                run.state["ancillary_policy_report"] = policy_report
+            reference.record_ancillary_policy(ancillary, audit)
         _record_ideal_loads_limitation(run)
     audit.decision("compliance", "performance-path run started",
                    inputs={"code": ruleset.id, "edition": ruleset.edition,
                            "simulate": opts["simulate"],
                            "costing": opts["costing"]},
                    article="8.4.1.2.(1)")
+
+
+def preflight_result(run):
+    """Return a no-determination report when strict policy needs review.
+
+    The hook is called by the neutral pipeline immediately after the family's
+    phase-one validation and before weather, sizing, or annual execution.
+    """
+    ancillary = run.state.get("ancillary_policy")
+    if not ancillary or not ancillary["stop_before_simulation"]:
+        return None
+
+    policy_report = ancillary["report"]
+    code = run.ruleset.id
+    if code == "necb2025":
+        article = "8.4.5.7.(1)"
+        table = "Table 8.4.5.7.-A"
+    else:
+        article = "8.4.4.7.(1)"
+        table = "Table 8.4.4.7.-A"
+    detail = {
+        "policy": "strict",
+        "unresolved_blocks": policy_report["unresolved_blocks"],
+        "candidate_report": policy_report["candidate_report"],
+        "declaration_template": policy_report["declaration_template"],
+    }
+    block = {
+        "reason": "reference HVAC category not established for a thermal block",
+        "article": article,
+        "ruling": "D-121 D-124",
+        "ahj": "AHJ-32",
+        "detail": detail,
+        "what_would_fix_it": (
+            "Review the ancillary-space candidate report and explicitly "
+            "declare each functional relationship that applies using "
+            "building['ancillary_spaces'] or --ancillary-spaces FILE; "
+            f"otherwise resolve the incompatible categories in {table}."),
+        "before_simulation": True,
+    }
+    report = {
+        "edition": run.ruleset.edition,
+        "code": run.ruleset.id,
+        "code_label": run.ruleset.label,
+        "hdd": run.hdd,
+        "simulate": run.opts["simulate"],
+        "proposed": {},
+        "reference": {},
+        "compliance_determination": "no_determination",
+        "no_determination": block,
+        "ancillary_policy": policy_report,
+    }
+    run.compliant = None
+    warning = (
+        "NO DETERMINATION — strict ancillary policy leaves incompatible "
+        "reference HVAC categories unresolved; no sizing or annual "
+        "simulation was submitted. Review the candidate report and "
+        "declaration template before retrying.")
+    if code == "necb2025":
+        run.audit.warn("compliance", warning, inputs=detail,
+                       article="8.4.5.7.(1)", ruling="D-121 D-124",
+                       ahj="AHJ-32")
+    else:
+        run.audit.warn("compliance", warning, inputs=detail,
+                       article="8.4.4.7.(1)", ruling="D-121 D-124",
+                       ahj="AHJ-32")
+    return report
 
 
 def climate(run):
@@ -406,6 +484,7 @@ def build_reference(run):
         reference_result = hvac.reference._reference_hvac(
             proposed, ruleset, building=opts["building"], audit=audit,
             proposed_annual=run.proposed_annual_data,
+            ancillary_policy=opts.get("ancillary_policy", "auto"),
             # `_size_reference` sizes and re-runs the efficiency pass for every
             # mode but `none`, so only `none` makes that pass's capacity
             # warnings the final word.
@@ -415,6 +494,14 @@ def build_reference(run):
             # than a run. Absent means "assume nothing sizes afterwards", which
             # keeps the capacity warnings instead of losing them.
             sizing_follows=opts.get("simulate", "none") != "none")
+        effective_building = getattr(reference_result, "building", None)
+        if effective_building is not None:
+            opts["building"] = effective_building
+        policy_report = getattr(
+            reference_result, "ancillary_policy_report", None)
+        if policy_report:
+            run.state["ancillary_policy_report"] = policy_report
+            run.report["ancillary_policy"] = policy_report
         reference = reference_result.model
         # D-116: the blocks 8.4.1.2.(3)/(4) count, from the presence facts
         # the reference was just built from. Held until an annual verdict

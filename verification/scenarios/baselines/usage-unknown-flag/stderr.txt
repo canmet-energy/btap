@@ -34,6 +34,12 @@ options:
                         that serve larger spaces of another type and take
                         their reference HVAC system (Table 8.4.x.7.-A Note
                         (2)); each is checked against the model
+  --ancillary-policy {auto,strict}
+                        ancillary-space handling: auto accepts only
+                        unambiguous, model-valid suggestions as explicitly
+                        warned assumptions (default); strict leaves
+                        suggestions inactive and requires review before sizing
+                        when selection remains unresolved
   --suggest-ancillary-spaces REPORT
                         write a local, unconfirmed candidate report; requires
                         --ancillary-spaces-template and does not simulate

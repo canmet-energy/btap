@@ -274,12 +274,22 @@ Two ways forward:
 
 **"reference HVAC category not resolved for a mixed block."** One thermal
 block holds spaces whose NECB Table 8.4.x.7.-A categories select different
-reference systems — say an office with a server room on the same zone. The
-table does not say which governs, and the tool will not pick by floor area.
-If the smaller spaces are ancillary to the larger type (Table -A Note (2): a
-conference room serving offices), declare them in a JSON file mapping each
-ancillary space to a space of the type it serves, and pass it with
-`--ancillary-spaces FILE`:
+reference systems — say an office with a server room on the same zone.
+`--ancillary-policy auto` is the default: BTAP applies only an unambiguous
+suggestion whose connected cluster passes the existing vicinity and aggregate
+area checks. It warns prominently and records each accepted relationship as
+an **inferred functional-ancillary assumption**; geometry cannot prove that a
+space serves its host. The resulting annual determination is conditional on
+AHJ-32 where the inferred category affects system selection. Ambiguous hosts,
+invalid clusters, and unresolved blocks are never auto-accepted.
+
+Use `--ancillary-policy strict` to keep suggestions inactive. If a mixed
+selection remains unresolved, BTAP writes the candidate report and editable
+declaration template, reports `no_determination`, and stops before sizing or
+annual simulation. Valid explicit declarations may proceed. Explicit
+declarations are always checked first and are never silently replaced. To
+provide confirmed declarations, pass a JSON mapping each ancillary space to a
+space of the type it serves with `--ancillary-spaces FILE`:
 
 ```json
 {"Server room": "Open office"}
@@ -319,10 +329,10 @@ ambiguous. The declaration template contains only declarations already
 supplied with `--ancillary-spaces` (or `{}` when there are none); suggestions
 never enter it automatically. Review the report and confirm each functional
 relationship yourself, then edit the template and pass it to the ordinary
-compliance command with the required weather file. Geometry cannot prove that a space
-serves its host or establish a universal "small" threshold; the existing
-preflight still validates confirmed declarations and refuses unresolved
-conflicts.
+compliance command with the required weather file. geometry cannot prove that a space serves its host or establish a universal
+"small" threshold. A compliance run also exports
+`effective_ancillary_spaces.json` and a separate `ancillary_provenance.json`;
+the map alone never turns an inferred assumption into a confirmed fact.
 
 **"building energy target not established."** Your model uses a
 whole-foundation method — `GroundFCfactorMethod` or
@@ -398,8 +408,8 @@ usefully, for each partial article's specific gap.
 ## Decisions and assumptions
 
 Where the code needs interpreting, the interpretation is written down rather than
-buried in the source. **123 decisions** are recorded in
-**[necb_decisions.md](docs/necb_decisions.md)** — 70 of them
+buried in the source. **124 decisions** are recorded in
+**[necb_decisions.md](docs/necb_decisions.md)** — 71 of them
 active at runtime, tagging the audit entries they govern.
 
 A decision records what the code says, how we read it, what we rejected, and why.
@@ -409,7 +419,7 @@ energy is represented.
 
 The HTML report's **"Decisions and assumptions applied"** appendix lists the ones
 that actually fired in *your* run — so a reviewer sees the judgement calls that
-affected this building, not all 123.
+affected this building, not all 124.
 
 ---
 

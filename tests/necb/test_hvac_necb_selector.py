@@ -539,6 +539,193 @@ class TestNecbSelector(unittest.TestCase):
         self.assertEqual([], report['existing_declarations'])
         self.assertIn('cannot establish', report['notice'])
 
+    def test_auto_policy_accepts_only_an_unambiguous_valid_candidate_both_editions(self):
+        zone_types = {
+            'Z1': [dict(self._space_record(
+                'Office', 'Office - enclosed', 100.0),
+                        adjacent_spaces=['Server A'])],
+            'Z2': [dict(self._space_record(
+                'Server A', 'Data centre', 10.0),
+                        adjacent_spaces=['Office', 'Server B'])],
+            'Z3': [dict(self._space_record(
+                'Server B', 'Data centre', 5.0),
+                        adjacent_spaces=['Server A'])],
+        }
+        for code in ('necb2020', 'necb2025'):
+            ruleset = resolve(code)
+            facts = facts_for(group(
+                zones=['Z1', 'Z2', 'Z3'], cooling_kw=25.0))
+            original_facts = copy.deepcopy(facts)
+            with self.subTest(code=code), mock.patch.object(
+                    reference, '_zone_space_types',
+                    return_value=zone_types):
+                result = reference.resolve_ancillary_policy(
+                    None, ruleset, building={'storeys': 1},
+                    policy='auto', facts=facts)
+                repeated = reference.resolve_ancillary_policy(
+                    None, ruleset, building={'storeys': 1},
+                    policy='auto', facts=facts)
+
+            self.assertEqual(
+                {'Server A': 'Office', 'Server B': 'Office'},
+                result['report']['effective_declarations'])
+            self.assertEqual(result, repeated)
+            self.assertEqual(original_facts, facts)
+            self.assertEqual(
+                ['Server A', 'Server B'],
+                [record['space']
+                 for record in result['report']['inferred_relationships']])
+            inferred = result['report']['inferred_relationships'][0]
+            self.assertEqual('auto_inferred', inferred['origin'])
+            self.assertEqual(code, inferred['code'])
+            self.assertEqual(ruleset.edition, inferred['edition'])
+            self.assertTrue(inferred['vicinity'])
+            self.assertEqual(10.0, inferred['floor_area_m2'])
+            self.assertEqual(
+                15.0, inferred['ancillary_cluster_floor_area_m2'])
+            self.assertEqual(100.0, inferred['host_type_floor_area_m2'])
+            self.assertIn('assumption', inferred['inference_rationale'])
+            self.assertEqual(
+                result['report']['provenance']['sha256'],
+                repeated['report']['provenance']['sha256'])
+
+            auto_audit = AuditLog()
+            auto_building = {
+                **result['building'], "zone_space_types": zone_types}
+            auto_assignments = reference._select_reference_systems(
+                facts=facts, building=auto_building, ruleset=ruleset,
+                audit=auto_audit)
+            explicit_assignments = reference._select_reference_systems(
+                facts=facts,
+                building={'storeys': 1, 'zone_space_types': zone_types,
+                          'ancillary_spaces': {
+                              'Server A': 'Office', 'Server B': 'Office'}},
+                ruleset=ruleset, audit=AuditLog())
+            self.assertEqual(
+                [(a.reference_system, a.category,
+                  a.target_selection_conflict) for a in explicit_assignments],
+                [(a.reference_system, a.category,
+                  a.target_selection_conflict) for a in auto_assignments])
+            inferred_entry = next(
+                entry for entry in auto_audit.entries
+                if entry.get('target') == 'Server A'
+                and entry.get('ruling') == 'D-121 D-124')
+            self.assertEqual('AHJ-32', inferred_entry['ahj'])
+            self.assertEqual('auto_inferred',
+                             inferred_entry['inputs']['origin'])
+
+    def test_reference_plan_reuses_characterization_for_auto_policy(self):
+        ruleset = resolve('necb2020')
+        facts = facts_for(group(zones=['Z1'], cooling_kw=25.0))
+        effective = {
+            'storeys': 1,
+            'ancillary_spaces': {'Server room': 'Office'},
+            '_inferred_ancillary_spaces': {'Server room': {
+                'space': 'Server room', 'host_space': 'Office',
+                'origin': 'auto_inferred'}},
+        }
+        policy_report = {
+            'policy': 'auto', 'rule': 'Table 8.4.4.7.-A Note (2)',
+            'explicit_declarations': {},
+            'inferred_relationships': [
+                {'space': 'Server room', 'host_space': 'Office'}],
+            'provenance': {
+                'sha256': 'fingerprint',
+                'explicit_declarations': {},
+                'inferred_declarations': {'Server room': 'Office'},
+            },
+        }
+        ancillary = {
+            'building': effective, 'report': policy_report,
+            'stop_before_simulation': False,
+        }
+        audit = AuditLog()
+        with mock.patch.object(
+                reference, '_reconcile_declared_storeys'), \
+                mock.patch.object(reference, '_clear_proposed_part_load_classes'), \
+                mock.patch.object(reference, '_clear_proposed_capacity_ownership'), \
+                mock.patch.object(
+                    reference._classify, 'characterize',
+                    return_value=facts) as characterize, \
+                mock.patch.object(
+                    reference, 'resolve_ancillary_policy',
+                    return_value=ancillary) as resolve_policy, \
+                mock.patch.object(
+                    reference, '_reference_target_limitations',
+                    return_value=[]), \
+                mock.patch.object(
+                    reference, '_building_info',
+                    return_value={'storeys': 1}) as building_info, \
+                mock.patch.object(
+                    reference, '_select_reference_systems',
+                    return_value=[]) as select_systems, \
+                mock.patch.object(
+                    reference, 'conditioned_blocks', return_value={}):
+            plan = reference._select_reference_plan(
+                None, ruleset, {'storeys': 1}, audit, None)
+
+        characterize.assert_called_once_with(None, audit=audit)
+        resolve_policy.assert_called_once()
+        self.assertIs(facts, resolve_policy.call_args.kwargs['facts'])
+        self.assertEqual(
+            effective, building_info.call_args.args[1])
+        self.assertEqual(
+            {'storeys': 1}, select_systems.call_args.kwargs['building'])
+        self.assertEqual(effective, plan.result.building)
+        self.assertEqual(policy_report, plan.result.ancillary_policy_report)
+        self.assertTrue(any(
+            entry['action'] == 'effective ancillary policy recorded'
+            for entry in audit.entries))
+        self.assertTrue(any(
+            'AUTO ANCILLARY POLICY ACCEPTED' in entry['action']
+            for entry in audit.warnings))
+
+    def test_auto_policy_keeps_ambiguous_hosts_inactive(self):
+        zone_types = {
+            'Z1': [
+                self._space_record('Office A', 'Office - enclosed', 40.0),
+                self._space_record('Office B', 'Office - enclosed', 40.0),
+                self._space_record('Server room', 'Data centre', 20.0),
+            ],
+        }
+        facts = facts_for(group(zones=['Z1'], cooling_kw=25.0))
+        with mock.patch.object(reference, '_zone_space_types',
+                               return_value=zone_types):
+            result = reference.resolve_ancillary_policy(
+                None, resolve('necb2020'), building={'storeys': 1},
+                policy='auto', facts=facts)
+
+        self.assertEqual([], result['report']['inferred_relationships'])
+        self.assertEqual({}, result['report']['effective_declarations'])
+        self.assertEqual(
+            ['Server room'],
+            [row['space'] for row in
+             result['report']['ambiguous_candidates']])
+        self.assertTrue(result['report']['unresolved_blocks'])
+
+    def test_strict_policy_preserves_valid_explicit_declarations(self):
+        zone_types = {
+            'Z1': [
+                self._space_record('Office', 'Office - enclosed', 70.0),
+                self._space_record('Server room', 'Data centre', 30.0),
+            ],
+        }
+        facts = facts_for(group(zones=['Z1'], cooling_kw=25.0))
+        explicit = {'Server room': 'Office'}
+        with mock.patch.object(reference, '_zone_space_types',
+                               return_value=zone_types):
+            result = reference.resolve_ancillary_policy(
+                None, resolve('necb2025'),
+                building={'storeys': 1, 'ancillary_spaces': explicit},
+                policy='strict', facts=facts)
+
+        self.assertFalse(result['stop_before_simulation'])
+        self.assertEqual(explicit, result['report']['explicit_declarations'])
+        self.assertEqual(explicit, result['report']['effective_declarations'])
+        self.assertEqual([], result['report']['inferred_relationships'])
+        self.assertEqual({}, result['building'][
+            '_inferred_ancillary_spaces'])
+
     def test_ancillary_suggestions_reject_large_storage_and_report_no_vicinity(self):
         zone_types = {
             'Z1': [
@@ -557,6 +744,9 @@ class TestNecbSelector(unittest.TestCase):
             report = reference.ancillary_space_suggestions(
                 None, resolve('necb2025'), building={'storeys': 1},
                 facts=facts)
+            policy = reference.resolve_ancillary_policy(
+                None, resolve('necb2025'), building={'storeys': 1},
+                policy='auto', facts=facts)
 
         storage = next(row for row in report['spaces']
                        if row['space'] == 'Storage')
@@ -569,6 +759,12 @@ class TestNecbSelector(unittest.TestCase):
             remote['rejected'][0]['reason'],
             'no same-zone or matched-interior-surface path')
         self.assertEqual('necb2025', report['code'])
+        effective = policy['report']['effective_declarations']
+        self.assertNotIn('Storage', effective)
+        self.assertNotIn('Remote storage', effective)
+        rejected = {
+            row['space'] for row in policy['report']['rejected_candidates']}
+        self.assertTrue({'Storage', 'Remote storage'} <= rejected)
 
     def test_ancillary_suggestions_propagate_through_a_declared_cluster(self):
         zone_types = {
