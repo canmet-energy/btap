@@ -2,7 +2,7 @@
  "version": 2,
  "spec_sha256": "f7d5cb76db9e77c526024a6545047ba19f6517332372b39242c64682168be76c",
  "provenance": {
-  "commit": "f617c04cd0052af301e15bd8c14fbfda2901d9d6",
+  "commit": "9db56d592620d2b88ee6a13db433ea92084a3732",
   "dirty": false,
   "openstudio_cli": "3.11.0+241b8abb4d",
   "producer": {
@@ -1258,7 +1258,7 @@
     "audit.txt": "cf26a03a85bef751b6f52dc9328e15b3d8033593425ae3d1548b6bd03d9d20cb",
     "report.json": "965aa2c9ac6ed067357bc736924f4522bd1c1fe8525dfb6db64e1fc95bad93ab",
     "stderr.txt": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-    "stdout.txt": "e86e21cf0ae18408aa17a0c919921fa9001dcbf1b2dbaed657d266090a4ee58f"
+    "stdout.txt": "7a0be8a272923efd06ed325c036306b001dfc41750730719f46c03ae4f45bbf2"
    },
    "produced_by": {
     "producer": {
@@ -1274,7 +1274,7 @@
     },
     "openstudio_cli": "3.11.0+241b8abb4d",
     "source": {
-     "commit": "f617c04cd0052af301e15bd8c14fbfda2901d9d6",
+     "commit": "9db56d592620d2b88ee6a13db433ea92084a3732",
      "dirty": false
     },
     "backend": "remote",
