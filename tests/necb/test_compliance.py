@@ -14,8 +14,10 @@ from pathlib import Path
 from unittest import mock
 
 from btap._compat import opt
-from btap.codes import performance_compliance
+from btap.audit import AuditLog
+from btap.codes import performance_compliance, pipeline, resolve
 from btap.codes.compliance import performance_compliance as compliance_pipeline
+from btap.codes.necb import path as necb_path
 from btap.codes.necb.path import (
     _bump_capacities,
     _next_sizing_factor,
@@ -52,6 +54,116 @@ class TestComplianceNoEngine(unittest.TestCase):
             "auto",
             inspect.signature(compliance_pipeline).parameters[
                 "ancillary_policy"].default)
+
+    def test_empty_auto_policy_does_not_add_report_or_audit_noise(self):
+        run_dir = Path("tests/necb/.issue-398-auto-run")
+        self.assertFalse(run_dir.exists(), "test run directory must be unused")
+        model = proposed_with_hvac()
+        audit = AuditLog()
+        run = pipeline._Run(
+            opts={
+                "necb_loads": None,
+                "building": building_for(model),
+                "ancillary_policy": "auto",
+                "costing": None,
+                "simulate": "none",
+            },
+            proposed=model,
+            audit=audit,
+            ruleset=resolve("necb2020"),
+            hdd=3890,
+            state={},
+        )
+        try:
+            with mock.patch(
+                    "btap.codes.necb.path._record_ideal_loads_limitation"):
+                necb_path.validate(run)
+            report = pipeline._base_report(run)
+            self.assertNotIn("ancillary_policy", report)
+            self.assertFalse(any(
+                entry["action"] == "effective ancillary policy recorded"
+                for entry in audit.entries))
+            run_dir.mkdir(parents=True)
+            pipeline._write_outputs(str(run_dir), report, audit)
+            self.assertEqual(
+                {"report.json", "audit.json", "audit.txt"},
+                {path.name for path in run_dir.iterdir()},
+            )
+        finally:
+            shutil.rmtree(run_dir, ignore_errors=True)
+
+    def test_auto_inference_is_persisted_after_reference_selection(self):
+        run_dir = Path("tests/necb/.issue-398-auto-persisted")
+        self.assertFalse(run_dir.exists(), "test run directory must be unused")
+        model = proposed_with_hvac()
+        policy_report = {
+            "policy": "auto",
+            "effective_declarations": {"Server A": "Office"},
+            "declaration_template": {},
+            "candidate_report": {"spaces": []},
+            "provenance": {
+                "sha256": "test-fingerprint",
+                "inferred_declarations": {"Server A": "Office"},
+            },
+        }
+        reference_result = mock.Mock(
+            model=object(), assignments=[], target_limitations=[],
+            conditioned_blocks={}, building={
+                "ancillary_spaces": {"Server A": "Office"}},
+            ancillary_policy_report=policy_report)
+        run = mock.Mock()
+        run.opts = {
+            "building": {"storeys": 1},
+            "ancillary_policy": "auto",
+            "simulate": "none",
+            "actual_roof_absorptance_used": 0.3,
+            "thermal_bridging": None,
+            "reference_daylighting": False,
+        }
+        run.audit = AuditLog()
+        run.proposed = model
+        run.proposed_annual_data = None
+        run.ruleset = resolve("necb2020")
+        run.hdd = 3890
+        run.state = {"embedded_floor_inventory": {},
+                     "ground_floor_perimeters": {}}
+        run.report = {}
+        try:
+            with mock.patch(
+                    "btap.codes.necb.hvac.reference._reference_hvac",
+                    return_value=reference_result) as build_hvac, \
+                    mock.patch(
+                        "btap.codes.necb.envelope.reference._apply"), \
+                    mock.patch(
+                        "btap.codes.necb.lighting.Reference."
+                        "_reference_lighting"), \
+                    mock.patch(
+                        "btap.codes.necb.shw.reference._reference_shw"):
+                necb_path.build_reference(run)
+
+            build_hvac.assert_called_once()
+            self.assertEqual(
+                "auto", build_hvac.call_args.kwargs["ancillary_policy"])
+            self.assertEqual(
+                {"Server A": "Office"},
+                run.opts["building"]["ancillary_spaces"])
+            self.assertEqual(policy_report, run.report["ancillary_policy"])
+            self.assertIs(model, run.proposed)
+
+            run_dir.mkdir(parents=True)
+            pipeline._write_outputs(str(run_dir), run.report, run.audit)
+            self.assertEqual(
+                {"Server A": "Office"},
+                json.loads(Path(
+                    run_dir, "effective_ancillary_spaces.json").read_text(
+                        encoding="utf-8")))
+            self.assertEqual(
+                "test-fingerprint",
+                json.loads(Path(
+                    run_dir, "ancillary_provenance.json").read_text(
+                        encoding="utf-8"))["sha256"])
+        finally:
+            shutil.rmtree(run_dir, ignore_errors=True)
 
     def test_strict_ancillary_refusal_is_persisted_before_any_simulation(self):
         run_dir = Path("tests/necb/.issue-398-strict-run")

@@ -1224,6 +1224,57 @@ def resolve_ancillary_policy(model, ruleset, *, building=None, policy="auto",
     }
 
 
+def ancillary_policy_has_disclosure(report):
+    """Keep empty default-policy diagnostics out of ordinary run outputs."""
+    candidate_rows = (report.get("candidate_report") or {}).get("spaces") or []
+    return bool(
+        report.get("policy") == "strict"
+        or report.get("explicit_declarations")
+        or report.get("inferred_relationships")
+        or report.get("unresolved_blocks")
+        or report.get("ambiguous_candidates")
+        or report.get("rejected_clusters")
+        or any(row.get("status") in {"unconfirmed_candidate", "rejected"}
+               for row in candidate_rows)
+    )
+
+
+def record_ancillary_policy(ancillary, audit):
+    """Record the effective declarations and any geometry-based assumption."""
+    policy_report = ancillary["report"]
+    explicit = policy_report["explicit_declarations"]
+    inferred = policy_report["inferred_relationships"]
+    if explicit or inferred or policy_report["policy"] == "strict":
+        provenance = policy_report["provenance"]
+        audit.info(
+            "compliance", "effective ancillary policy recorded",
+            inputs={
+                "policy": policy_report["policy"],
+                "explicit_declarations": provenance[
+                    "explicit_declarations"],
+                "inferred_declarations": provenance[
+                    "inferred_declarations"],
+                "provenance_sha256": provenance["sha256"],
+            })
+    if inferred:
+        provenance = policy_report["provenance"]
+        audit.warn(
+            "compliance",
+            "AUTO ANCILLARY POLICY ACCEPTED INFERRED FUNCTIONAL "
+            "RELATIONSHIPS — geometry verifies vicinity and aggregate "
+            "area only; it does not verify that a space serves its host. "
+            "Review the assumptions and provenance in the run report.",
+            inputs={
+                "relationships": [
+                    {"space": item["space"],
+                     "host_space": item["host_space"]}
+                    for item in inferred],
+                "provenance_sha256": provenance["sha256"],
+            },
+            article=policy_report["rule"],
+            ruling="D-121 D-124")
+
+
 def ancillary_designation_problems(model, ruleset, declared):
     """Pre-flight form of :func:`_ancillary_designations` on a model.
 
@@ -2389,6 +2440,8 @@ class ReferenceResult:
     #: `conditioned_blocks(facts)` of the proposed (D-116): the blocks whose
     #: unmet heating, and cooling, hours 8.4.1.2.(3)/(4) count.
     conditioned_blocks: dict | None = None
+    building: dict | None = None
+    ancillary_policy_report: dict | None = None
 
 
 @dataclass
@@ -2400,7 +2453,8 @@ class _ReferencePlan:
     selected_flags: list
 
 
-def _select_reference_plan(reference, ruleset, building, audit, proposed_annual):
+def _select_reference_plan(reference, ruleset, building, audit, proposed_annual,
+                           ancillary_policy="auto"):
     """Resolve reference targets and representability before constructing them.
 
     The assignments remain block-scoped here. Construction may later merge
@@ -2412,8 +2466,23 @@ def _select_reference_plan(reference, ruleset, building, audit, proposed_annual)
     _clear_proposed_capacity_ownership(reference, audit)
 
     facts = _classify.characterize(reference, audit=audit)
+    effective_building = dict(building or {})
+    ancillary_policy_report = None
+    if ancillary_policy == "auto":
+        ancillary = resolve_ancillary_policy(
+            reference, ruleset, building=effective_building, policy="auto",
+            facts=facts)
+        effective_building = ancillary["building"]
+        report = ancillary["report"]
+        if ancillary_policy_has_disclosure(report):
+            ancillary_policy_report = report
+            record_ancillary_policy(ancillary, audit)
+    elif ancillary_policy != "strict":
+        raise ValueError(
+            "ancillary_policy must be 'auto' or 'strict', "
+            f"got {ancillary_policy!r}")
     target_limitations = _reference_target_limitations(facts)
-    info = _building_info(reference, building, audit, ruleset)
+    info = _building_info(reference, effective_building, audit, ruleset)
     assignments = _select_reference_systems(
         facts=facts, building=info, ruleset=ruleset, audit=audit,
         proposed_annual=proposed_annual)
@@ -2436,7 +2505,9 @@ def _select_reference_plan(reference, ruleset, building, audit, proposed_annual)
     result = ReferenceResult(
         model=reference, assignments=assignments, audit=audit,
         target_limitations=target_limitations,
-        conditioned_blocks=conditioned_blocks(facts))
+        conditioned_blocks=conditioned_blocks(facts),
+        building=effective_building,
+        ancillary_policy_report=ancillary_policy_report)
     return _ReferencePlan(
         result=result, facts=facts, selected_flags=selected_flags)
 
@@ -2600,7 +2671,7 @@ def _reconcile_declared_storeys(reference, building, audit, ruleset=None):
 
 
 def _reference_hvac(model, ruleset, building=None, audit=None, proposed_annual=None,
-                    sizing_follows=False):
+                    sizing_follows=False, ancillary_policy="auto"):
     """The proposed -> reference HVAC transform against ONE resolved edition.
 
     Everything under it — the selection, the per-assignment rules, the
@@ -2614,7 +2685,8 @@ def _reference_hvac(model, ruleset, building=None, audit=None, proposed_annual=N
     audit = audit if audit is not None else AuditLog()
     reference = _clone_model(model)
     plan = _select_reference_plan(
-        reference, ruleset, building, audit, proposed_annual)
+        reference, ruleset, building, audit, proposed_annual,
+        ancillary_policy=ancillary_policy)
     selection_result = plan.result
     facts = plan.facts
     assignments = selection_result.assignments

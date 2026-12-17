@@ -614,6 +614,72 @@ class TestNecbSelector(unittest.TestCase):
             self.assertEqual('auto_inferred',
                              inferred_entry['inputs']['origin'])
 
+    def test_reference_plan_reuses_characterization_for_auto_policy(self):
+        ruleset = resolve('necb2020')
+        facts = facts_for(group(zones=['Z1'], cooling_kw=25.0))
+        effective = {
+            'storeys': 1,
+            'ancillary_spaces': {'Server room': 'Office'},
+            '_inferred_ancillary_spaces': {'Server room': {
+                'space': 'Server room', 'host_space': 'Office',
+                'origin': 'auto_inferred'}},
+        }
+        policy_report = {
+            'policy': 'auto', 'rule': 'Table 8.4.4.7.-A Note (2)',
+            'explicit_declarations': {},
+            'inferred_relationships': [
+                {'space': 'Server room', 'host_space': 'Office'}],
+            'provenance': {
+                'sha256': 'fingerprint',
+                'explicit_declarations': {},
+                'inferred_declarations': {'Server room': 'Office'},
+            },
+        }
+        ancillary = {
+            'building': effective, 'report': policy_report,
+            'stop_before_simulation': False,
+        }
+        audit = AuditLog()
+        with mock.patch.object(
+                reference, '_reconcile_declared_storeys'), \
+                mock.patch.object(reference, '_clear_proposed_part_load_classes'), \
+                mock.patch.object(reference, '_clear_proposed_capacity_ownership'), \
+                mock.patch.object(
+                    reference._classify, 'characterize',
+                    return_value=facts) as characterize, \
+                mock.patch.object(
+                    reference, 'resolve_ancillary_policy',
+                    return_value=ancillary) as resolve_policy, \
+                mock.patch.object(
+                    reference, '_reference_target_limitations',
+                    return_value=[]), \
+                mock.patch.object(
+                    reference, '_building_info',
+                    return_value={'storeys': 1}) as building_info, \
+                mock.patch.object(
+                    reference, '_select_reference_systems',
+                    return_value=[]) as select_systems, \
+                mock.patch.object(
+                    reference, 'conditioned_blocks', return_value={}):
+            plan = reference._select_reference_plan(
+                None, ruleset, {'storeys': 1}, audit, None)
+
+        characterize.assert_called_once_with(None, audit=audit)
+        resolve_policy.assert_called_once()
+        self.assertIs(facts, resolve_policy.call_args.kwargs['facts'])
+        self.assertEqual(
+            effective, building_info.call_args.args[1])
+        self.assertEqual(
+            {'storeys': 1}, select_systems.call_args.kwargs['building'])
+        self.assertEqual(effective, plan.result.building)
+        self.assertEqual(policy_report, plan.result.ancillary_policy_report)
+        self.assertTrue(any(
+            entry['action'] == 'effective ancillary policy recorded'
+            for entry in audit.entries))
+        self.assertTrue(any(
+            'AUTO ANCILLARY POLICY ACCEPTED' in entry['action']
+            for entry in audit.warnings))
+
     def test_auto_policy_keeps_ambiguous_hosts_inactive(self):
         zone_types = {
             'Z1': [

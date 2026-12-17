@@ -109,40 +109,18 @@ def validate(run):
         # the proposed model, so a declaration the model contradicts is
         # refused before any simulation rather than after sizing.
         _validate_ancillary_spaces(proposed, ruleset, audit, opts["building"])
-        from btap.codes.necb.hvac import reference
+        if opts.get("ancillary_policy", "auto") == "strict":
+            from btap.codes.necb.hvac import reference
 
-        ancillary = reference.resolve_ancillary_policy(
-            proposed, ruleset, building=opts["building"],
-            policy=opts.get("ancillary_policy", "auto"))
-        opts["building"] = ancillary["building"]
-        run.state["ancillary_policy"] = ancillary
-        run.state["ancillary_policy_report"] = ancillary["report"]
-        provenance = ancillary["report"]["provenance"]
-        audit.info(
-            "compliance", "effective ancillary policy recorded",
-            inputs={
-                "policy": opts["ancillary_policy"],
-                "explicit_declarations": provenance["explicit_declarations"],
-                "inferred_declarations": provenance["inferred_declarations"],
-                "provenance_sha256": provenance["sha256"],
-            })
-        if ancillary["report"]["inferred_relationships"]:
-            audit.warn(
-                "compliance",
-                "AUTO ANCILLARY POLICY ACCEPTED INFERRED FUNCTIONAL "
-                "RELATIONSHIPS — geometry verifies vicinity and aggregate "
-                "area only; it does not verify that a space serves its host. "
-                "Review the assumptions and provenance in the run report.",
-                inputs={
-                    "relationships": [
-                        {"space": item["space"],
-                         "host_space": item["host_space"]}
-                        for item in ancillary["report"][
-                            "inferred_relationships"]],
-                    "provenance_sha256": provenance["sha256"],
-                },
-                article=ancillary["report"]["rule"],
-                ruling="D-121 D-124")
+            ancillary = reference.resolve_ancillary_policy(
+                proposed, ruleset, building=opts["building"],
+                policy="strict")
+            opts["building"] = ancillary["building"]
+            policy_report = ancillary["report"]
+            if reference.ancillary_policy_has_disclosure(policy_report):
+                run.state["ancillary_policy"] = ancillary
+                run.state["ancillary_policy_report"] = policy_report
+            reference.record_ancillary_policy(ancillary, audit)
         _record_ideal_loads_limitation(run)
     audit.decision("compliance", "performance-path run started",
                    inputs={"code": ruleset.id, "edition": ruleset.edition,
@@ -506,6 +484,7 @@ def build_reference(run):
         reference_result = hvac.reference._reference_hvac(
             proposed, ruleset, building=opts["building"], audit=audit,
             proposed_annual=run.proposed_annual_data,
+            ancillary_policy=opts.get("ancillary_policy", "auto"),
             # `_size_reference` sizes and re-runs the efficiency pass for every
             # mode but `none`, so only `none` makes that pass's capacity
             # warnings the final word.
@@ -515,6 +494,14 @@ def build_reference(run):
             # than a run. Absent means "assume nothing sizes afterwards", which
             # keeps the capacity warnings instead of losing them.
             sizing_follows=opts.get("simulate", "none") != "none")
+        effective_building = getattr(reference_result, "building", None)
+        if effective_building is not None:
+            opts["building"] = effective_building
+        policy_report = getattr(
+            reference_result, "ancillary_policy_report", None)
+        if policy_report:
+            run.state["ancillary_policy_report"] = policy_report
+            run.report["ancillary_policy"] = policy_report
         reference = reference_result.model
         # D-116: the blocks 8.4.1.2.(3)/(4) count, from the presence facts
         # the reference was just built from. Held until an annual verdict
