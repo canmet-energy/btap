@@ -191,7 +191,6 @@ class HpPlantFanCoils(BaseSystem):
         if plant_type == 'gshp':
             chiller = openstudio.model.ChillerElectricEIR(model)
             chiller.setName('ChillerWaterCooled')
-            chiller.setCondenserType('WaterCooled')
             self._finish_plant_loop(model, loop, chiller, 7.0)
             sec = openstudio.model.ChillerElectricEIR(model)
             sec.addToNode(chiller.supplyOutletModelObject().get().to_Node().get())
@@ -252,6 +251,8 @@ class HpPlantFanCoils(BaseSystem):
 
         loop.addDemandBranchForComponent(hw_hp)
         loop.addDemandBranchForComponent(chiller)
+        # The SDK refuses WaterCooled until the chiller sits on a condenser loop.
+        chiller.setCondenserType('WaterCooled')
 
         # District-rate reporting used downstream for GLHX sizing (legacy also removes ALL
         # pre-existing output variables; that destructive step is deliberately not ported).
