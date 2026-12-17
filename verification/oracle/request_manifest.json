@@ -975,7 +975,13 @@
     "129",
     "130",
     "131",
-    "132",
+    "132"
+   ]
+  },
+  {
+   "key": "slab/BTAP-GroundContactFloor-Isoboard/2.639",
+   "type": "opaque",
+   "id_layers": [
     "133"
    ]
   },
@@ -1592,6 +1598,7 @@
       "bg_roof/BTAP-GroundContactRoof-Mass-2/3.521": "num",
       "bg_roof/BTAP-GroundContactRoof-Mass-2/4.762": "num",
       "slab/BTAP-GroundContactFloor-Unheated-1/1.319": "num",
+      "slab/BTAP-GroundContactFloor-Isoboard/2.639": "num",
       "slab/BTAP-GroundContactFloor-Unheated-1/2.639": "num",
       "window/BTAP-ExteriorWindow-FixedWindow-1/0.417": "num",
       "window/BTAP-ExteriorWindow-FixedWindow-1/0.455": "num",

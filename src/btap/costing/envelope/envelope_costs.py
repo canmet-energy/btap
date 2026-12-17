@@ -1,4 +1,5 @@
-"""Envelope costing — port of legacy cost_audit_envelope + cost_construction.
+"""Envelope costing — port of legacy cost_audit_envelope + cost_construction
+(nrcan 6bfdfd6, after PR #2144 / f49b33a).
 
 For each censused surface: the costed-assembly catalog supplies (RSI, cost)
 pairs (each candidate construction's id_layers priced through the materials
@@ -6,28 +7,50 @@ sheet -> costs table -> regional factors), the surface's cost per ft2 is the
 linear interpolation of that curve at the surface's own RSI, glazing adds the
 nearest-SHGC solar-film premium, and the line total is cost/ft2 x net area x
 zone multiplier.
+
+Slabs on grade below HDD18 7000 also carry the 1.2 m perimeter strip of
+Isoboard (NECB Table 3.2.3.1 extent; legacy attributes.rb) as its own
+``BTAP-GroundContactFloor-Isoboard`` line, because the catalog's slab no
+longer includes that layer.
+
+Legacy tallies one area per construction and prices it at the construction's
+nominal RSI (its ``btap_uo``); this port keeps pricing each surface at its
+own RSI, which a model without legacy's ``btap_*`` properties requires.
 """
 
 from __future__ import annotations
 
 import re
 
-from btap._compat import ruby_round, ruby_str
+from btap._compat import opt, ruby_round, ruby_str
 from btap.costing.envelope import assemblies, quantify
 from btap.costing.envelope import interpolate as interpolate_mod
 from btap.costing.envelope.database import to_f, to_s
 
+ISOBOARD = "BTAP-GroundContactFloor-Isoboard"
+# NECB Table 3.2.3.1: unheated slabs are insulated over their full area only
+# at HDD18 >= 7000 (zone 8); elsewhere over a 1.2 m perimeter strip.
+SLAB_FULL_AREA_MIN_HDD = 7000
+SLAB_STRIP_WIDTH_M = 1.2
+SLAB_PERIMETER_PROPERTY = "btap_slab_perimeter_m2"
+
 
 def cost(model, *, database, province_state, city, structure=None,
-         performance="lp", tb_tallies=None, audit=None) -> dict:
+         performance="lp", tb_tallies=None, hdd=None, audit=None) -> dict:
     """Returns the envelope section of the report."""
     import openstudio  # SDK needed only for unit conversion at costing time
 
     census = quantify.census(model, audit=audit)
     curve_cache = {}
-    section = {"construction_costs": [], "surface_types": {},
-               "total_envelope_cost": 0.0}
+    section = {"surface_type_costs": [], "construction_costs": {},
+               "surface_types": {}, "total_envelope_cost": 0.0}
     upper_exceeded = []
+
+    def curve_for(sheet, assembly):
+        if (sheet, assembly) not in curve_cache:
+            curve_cache[(sheet, assembly)] = cost_curve(database, sheet, assembly,
+                                                        province_state, city)
+        return curve_cache[(sheet, assembly)]
 
     for surface_type in quantify.SURFACE_TYPES:
         items = census[surface_type]
@@ -38,14 +61,8 @@ def cost(model, *, database, province_state, city, structure=None,
             assembly = assemblies.for_surface_type(surface_type, structure,
                                                    performance)
             sheet = assemblies.SHEETS[surface_type]
-            cache_key = (sheet, assembly)
-            if cache_key not in curve_cache:
-                curve_cache[cache_key] = cost_curve(database, sheet, assembly,
-                                                    province_state, city)
-            curve = curve_cache[cache_key]
-
-            result = interpolate_mod.interpolate(x_y_array=curve["points"],
-                                                 x2=item.rsi)
+            result = interpolate_mod.interpolate(
+                x_y_array=curve_for(sheet, assembly)["points"], x2=item.rsi)
             if result.upper_bound_exceeded:
                 upper_exceeded.append(
                     f"{item.surface.nameString()} ({surface_type}, "
@@ -62,8 +79,22 @@ def cost(model, *, database, province_state, city, structure=None,
             type_cost += line_cost
             type_area += area_m2
 
-            accumulate_row(section["construction_costs"], assembly,
-                           surface_type, item, line_cost, area_m2, result.note)
+            accumulate_row(section, assembly, surface_type, item.rsi,
+                           line_cost, area_m2, result.note)
+
+        if surface_type == "GroundContactFloor":
+            strip = slab_perimeter_strip(model, items, hdd, audit)
+            if strip is not None:
+                candidates = curve_for("slab", ISOBOARD)
+                rsi = next(iter(candidates["candidates"]))
+                result = interpolate_mod.interpolate(
+                    x_y_array=candidates["points"], x2=rsi)
+                area_ft2 = openstudio.convert(strip, "m^2", "ft^2").get()
+                line_cost = result.value * area_ft2
+                type_cost += line_cost
+                type_area += strip
+                accumulate_row(section, ISOBOARD, surface_type, rsi,
+                               line_cost, strip, result.note)
 
         snake = re.sub(r"([a-z\d])([A-Z])", r"\1_\2", surface_type).lower()
         section["surface_types"][snake] = {
@@ -73,6 +104,7 @@ def cost(model, *, database, province_state, city, structure=None,
         }
         section["total_envelope_cost"] += type_cost
 
+    finalize_construction_costs(section)
     if tb_tallies is not None:
         add_parapet(section, tb_tallies, audit)
 
@@ -89,6 +121,11 @@ def cost(model, *, database, province_state, city, structure=None,
         section["unrealistic_assembly"] = True
         section["unrealistic_assembly_note"] = message
 
+    compliance = opt(model.getBuilding().additionalProperties()
+                     .getFeatureAsBoolean("tbd_compliance"))
+    if compliance is not None:
+        section["tbd_compliance"] = bool(compliance)
+
     section["total_envelope_cost"] = ruby_round(section["total_envelope_cost"], 2)
     if audit is not None:
         audit.decision(
@@ -101,6 +138,53 @@ def cost(model, *, database, province_state, city, structure=None,
                                   else "default (steel-framed)")},
             value=f"${ruby_str(ruby_round(section['total_envelope_cost'], 2))}")
     return section
+
+
+def slab_perimeter_strip(model, slabs, hdd, audit):
+    """Area (m2) of the Isoboard perimeter strip, or None when none applies.
+
+    Legacy reads the area from the Building's ``btap_slab_perimeter_m2``
+    property (a polygon buffer of the joined slabs). That property is honoured
+    when present; otherwise each slab's exposed perimeter x 1.2 m, capped at
+    the slab's area, stands in. That overstates the strip by up to w2 at each
+    convex corner."""
+    if not slabs:
+        return None
+    if hdd is None:
+        if audit is not None:
+            audit.warn("costing_envelope",
+                       "HDD not supplied — the slab perimeter insulation strip "
+                       f"({ISOBOARD}, NECB Table 3.2.3.1) is NOT costed")
+        return None
+    if hdd >= SLAB_FULL_AREA_MIN_HDD:
+        return None
+
+    stored = opt(model.getBuilding().additionalProperties()
+                 .getFeatureAsDouble(SLAB_PERIMETER_PROPERTY))
+    if stored is not None:
+        area, source = stored, f"Building property {SLAB_PERIMETER_PROPERTY}"
+    else:
+        from btap.modeling.envelope.foundations import exposed_perimeters
+
+        perimeters = exposed_perimeters(
+            model, [item.surface for item in slabs])["perimeters"]
+        area = sum(min(item.area_m2,
+                       perimeters.get(item.surface.nameString(), 0.0)
+                       * SLAB_STRIP_WIDTH_M) * item.multiplier
+                   for item in slabs)
+        source = (f"exposed slab perimeter x {ruby_str(SLAB_STRIP_WIDTH_M)} m, "
+                  "capped at each slab's area")
+    if area <= 0:
+        return None
+
+    if audit is not None:
+        audit.info("costing_envelope",
+                   "slab perimeter insulation strip costed (HDD18 below "
+                   f"{SLAB_FULL_AREA_MIN_HDD})",
+                   inputs={"hdd": hdd, "source": source},
+                   value=f"{ruby_str(ruby_round(area, 2))} m2",
+                   article="NECB Table 3.2.3.1")
+    return area
 
 
 def cost_curve(database, sheet, assembly, province_state, city) -> dict:
@@ -212,25 +296,50 @@ def add_parapet(section, tb_tallies, audit):
                    value=f"${ruby_str(parapet_cost)}")
 
 
-def accumulate_row(rows, assembly, surface_type, item, line_cost, area_m2, note):
-    conductance = ruby_round(1.0 / item.rsi, 3)
+def accumulate_row(section, construction_name, surface_type, rsi, line_cost,
+                   area_m2, notes):
+    """surface_type_costs: one row per (construction, surface type, U);
+    construction_costs: per construction, across surface types, with the
+    area-weighted conductance. ``conductance`` is U (W/m2K); legacy writes the
+    construction's RSI under that key."""
+    conductance = ruby_round(1.0 / rsi, 3)
+    rows = section["surface_type_costs"]
     row = next((r for r in rows
-                if r["assembly_name"] == assembly
+                if r["construction_name"] == construction_name
                 and r["conductance"] == conductance
                 and r["surface_type"] == surface_type), None)
     if row is None:
-        rows.append({"assembly_name": assembly, "surface_type": surface_type,
+        rows.append({"construction_name": construction_name,
+                     "surface_type": surface_type,
                      "conductance": conductance,
                      "area": ruby_round(area_m2, 2),
                      "cost": ruby_round(line_cost, 2),
                      "cost_per_area": (ruby_round(line_cost / area_m2, 2)
                                        if area_m2 > 0 else 0.0),
-                     "note": note})
+                     "notes": notes})
     else:
         row["area"] = ruby_round(row["area"] + area_m2, 2)
         row["cost"] = ruby_round(row["cost"] + line_cost, 2)
         row["cost_per_area"] = (ruby_round(row["cost"] / row["area"], 2)
                                 if row["area"] > 0 else 0.0)
+
+    bins = section["construction_costs"]
+    entry = bins.setdefault(construction_name,
+                            {"_ua": 0.0, "_area": 0.0, "_cost": 0.0})
+    entry["_ua"] += area_m2 / rsi
+    entry["_area"] += area_m2
+    entry["_cost"] += line_cost
+
+
+def finalize_construction_costs(section):
+    for name, entry in section["construction_costs"].items():
+        area, cost_ = entry["_area"], entry["_cost"]
+        section["construction_costs"][name] = {
+            "conductance": ruby_round(entry["_ua"] / area, 3) if area > 0 else 0.0,
+            "area": ruby_round(area, 2),
+            "cost": ruby_round(cost_, 2),
+            "cost_per_area": ruby_round(cost_ / area, 2) if area > 0 else 0.0,
+        }
 
 
 def mult(value) -> float:

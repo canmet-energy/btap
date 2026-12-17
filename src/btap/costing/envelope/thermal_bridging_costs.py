@@ -1,14 +1,16 @@
-"""Thermal-bridging costing — port of BTAP::BridgingData
-.get_material_quantities_for_edges + cost_audit_thermal_bridging, keyed on
-the vendored thermal_bridging.csv ($/ft piecework recipes per TBD edge type x
+"""Thermal-bridging costing — port of BTAP::BridgingData#gen_tallies (edge
+normalization) + cost_audit_thermal_bridging (nrcan 6bfdfd6), keyed on the
+vendored thermal_bridging.csv ($/ft piecework recipes per BTAP edge type x
 wall reference "<assembly> <quality>", BETB detail provenance).
 
-LEGACY DEFECT (fixed here, loudly): legacy cost_audit_thermal_bridging
-iterates the id=>quantity map but its ``materials_opaque.find`` block never
-tests the id — the block body (``total += ...``) is truthy, so ``find``
-stops at the FIRST row and EVERY thermal-bridge material is priced as
-materials_opaque row 1 ("gypsum wallboard 0.5 in thick"). This port matches
-materials BY ID (the obvious intent) and audits the deviation.
+Tallies are keyed by the five BTAP-costed edge types only (rimjoist,
+parapet, fenestration, corner, grade); TBD's other types are recast or
+dropped when the tallies are built, never at costing time. Legacy raises on
+a tally with no recipe row; this port warns and leaves it uncosted.
+
+Materials are matched BY ID. Legacy before PR #2144 priced every edge as
+materials_opaque row 1 (its ``find`` block ignored the id); the pinned legacy
+matches by id as well.
 
 Per legacy comment, NO regional factors apply: edge piecework is costed
 nationwide.
@@ -28,16 +30,27 @@ from collections import defaultdict
 from btap._compat import ruby_round, ruby_str
 from btap.costing.envelope.database import to_f, to_s
 
-SKIPPED_EDGE_TYPES = ("transition", "ceiling")
-FENESTRATION_EDGE = re.compile(r"(skylight)?(jamb|sill|head)")  # anchored via fullmatch
+ADMISSIBLE_EDGES = ("rimjoist", "parapet", "fenestration", "corner", "grade")
+# gen_tallies' recasts, in its case order: first match wins; "" drops the edge
+RECASTS = (("balcony", "rimjoist"), ("roof", "parapet"), ("sky", "fenestration"),
+           ("sill", "fenestration"), ("jamb", "fenestration"),
+           ("head", "fenestration"), ("door", ""), ("party", ""), ("joint", ""))
+MIN_LENGTH_M = 0.025
 
 
-def tallies_from_tbd(tbd_result, wall_reference):
-    """Normalize a tallies dict out of a TBD.process result: io edges grouped
-    by (normalized edge type) with lengths in metres, all referenced to one
-    wall assembly+quality (the census can't attribute edges per wall type —
-    same as legacy, which tallies against the building's costed wall
-    assembly)."""
+def edge_type_of(tbd_type) -> str:
+    edge_type = re.sub(r"concave|convex", "", to_s(tbd_type))
+    return next((cast for key, cast in RECASTS if key in edge_type), edge_type)
+
+
+def tallies_from_tbd(tbd_result, wall_reference, model=None):
+    """Port of gen_tallies: TBD io edges -> {BTAP edge type: {wall_reference:
+    length m}}. Edges shorter than 25 mm are ignored; with ``model``, each
+    length is scaled by the largest space multiplier among its surfaces and,
+    for fenestration, the largest sub-surface multiplier. Every edge is
+    referenced to one wall assembly+quality (legacy reads it from each edge's
+    PSI set, which BTAP's TBD inputs name the same way). Totals are rounded
+    to cm, as legacy stores them; totals under 25 mm are dropped."""
     edges = None
     if isinstance(tbd_result, dict):
         io = tbd_result.get("io")
@@ -48,10 +61,40 @@ def tallies_from_tbd(tbd_result, wall_reference):
 
     tallies = defaultdict(lambda: defaultdict(float))
     for edge in edges:
-        edge_type = re.sub(r"convex$", "",
-                           re.sub(r"concave$", "", to_s(edge["type"])))
-        tallies[edge_type][wall_reference] += to_f(edge["length"])
-    return tallies
+        length = to_f(edge.get("length"))
+        if length < MIN_LENGTH_M:
+            continue
+        edge_type = edge_type_of(edge.get("type"))
+        if edge_type not in ADMISSIBLE_EDGES:
+            continue
+        tallies[edge_type][wall_reference] += (
+            length * _multipliers(model, edge, edge_type))
+
+    out = defaultdict(lambda: defaultdict(float))
+    for edge_type, references in tallies.items():
+        for reference, length in references.items():
+            if length >= MIN_LENGTH_M:
+                out[edge_type][reference] = ruby_round(length, 2)
+    return out
+
+
+def _multipliers(model, edge, edge_type) -> int:
+    if model is None:
+        return 1
+    from btap._compat import opt
+
+    sub_multiplier = 1
+    space_multiplier = 1
+    for name in edge.get("surfaces") or ():
+        if edge_type == "fenestration":
+            sub = opt(model.getSubSurfaceByName(to_s(name)))
+            if sub is not None:
+                sub_multiplier = max(sub_multiplier, sub.multiplier())
+        surface = opt(model.getSurfaceByName(to_s(name)))
+        space = opt(surface.space()) if surface is not None else None
+        if space is not None:
+            space_multiplier = max(space_multiplier, space.multiplier())
+    return sub_multiplier * space_multiplier
 
 
 def cost(tallies, *, database, audit=None) -> dict:
@@ -104,29 +147,22 @@ def cost(tallies, *, database, audit=None) -> dict:
             "thermal-bridge edges costed via thermal_bridging.csv piecework recipes, materials matched BY ID",
             inputs={"edge_rows": tally_rows, "materials": len(by_material)},
             value=f"${ruby_str(ruby_round(total, 2))}",
-            evidence="legacy defect corrected: cost_audit_thermal_bridging's "
-                     "find block ignores the id and prices every edge as "
-                     "materials_opaque row 1 (gypsum wallboard)")
+            evidence="legacy before PR #2144 priced every edge as "
+                     "materials_opaque row 1 (gypsum wallboard): its find "
+                     "block ignored the id. The pinned legacy matches by id.")
 
     return {"total_thermal_bridging_cost": ruby_round(total, 2),
             "by_material": by_material}
 
 
 def material_quantities(tallies, database, audit):
-    """Port of get_material_quantities_for_edges: edge tallies ->
-    materials_opaque id => accumulated quantity (m), via the CSV's
-    id_layers x multipliers."""
+    """Edge tallies -> materials_opaque id => accumulated quantity (m), via
+    the CSV's id_layers x multipliers (cost_audit_thermal_bridging)."""
     quantities = defaultdict(float)
     rows_used = 0
 
     for edge_type, references in tallies.items():
-        if to_s(edge_type) in SKIPPED_EDGE_TYPES:
-            continue
-
         normalized = to_s(edge_type)
-        if FENESTRATION_EDGE.fullmatch(normalized):
-            normalized = "fenestration"
-
         for wall_reference, quantity_m in references.items():
             row = next((r for r in database.thermal_bridging
                         if r.get("edge_type") == normalized

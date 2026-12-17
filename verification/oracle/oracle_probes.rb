@@ -334,11 +334,12 @@ module OracleProbes
       [[2.0, 55.5]]
     ].freeze
     INTERPOLATE_XS = [0.4, 0.5, 0.55, 0.99, 1.0, 1.5, 2.0, 3.05, 3.99, 4.0, 4.05, 4.2, 9.0].freeze
+    # BTAP-costed edge types only: gen_tallies recasts jamb/sill to
+    # fenestration and drops transition before costing, and the pinned
+    # cost_audit_thermal_bridging raises on any other type.
     TB_TALLIES = { 'parapet' => { 'BTAP-ExteriorWall-SteelFramed-1 good' => 100.0 },
-                   'jamb' => { 'BTAP-ExteriorWall-SteelFramed-1 good' => 50.0 },
-                   'sill' => { 'BTAP-ExteriorWall-SteelFramed-1 good' => 25.0 },
-                   'rimjoist' => { 'BTAP-ExteriorWall-SteelFramed-1 good' => 30.0 },
-                   'transition' => { 'BTAP-ExteriorWall-SteelFramed-1 good' => 500.0 } }.freeze
+                   'fenestration' => { 'BTAP-ExteriorWall-SteelFramed-1 good' => 75.0 },
+                   'rimjoist' => { 'BTAP-ExteriorWall-SteelFramed-1 good' => 30.0 } }.freeze
 
     module_function
 
@@ -363,9 +364,10 @@ module OracleProbes
     def construction_costs(coster, candidates, province, city)
       out = {}
       candidates.each do |candidate|
-        legacy_hash = { 'type' => candidate['type'], 'id_layers' => candidate['id_layers'].dup }
-        coster.cost_construction(legacy_hash, province, city)
-        out[candidate['key']] = legacy_hash['cost'].to_f
+        subset = { 'id_layers' => candidate['id_layers'].dup }
+        coster.cost_envelope_construction({ 'type' => candidate['type'], 'subsets' => [subset] },
+                                          province, city)
+        out[candidate['key']] = subset['cost'].to_f
       end
       out
     end
@@ -393,14 +395,26 @@ module OracleProbes
       { 'surfaces' => surfaces, 'sub_surfaces' => sub_surfaces }
     end
 
-    # {material_id => quantity} for the fixed bridging tallies.
+    # {material_id => quantity} for the fixed bridging tallies. The pin
+    # accumulates these inside cost_audit_thermal_bridging and exposes no
+    # accessor, so this repeats its lookup verbatim over the same CSV path.
     def tb_material_quantities
-      BTAP::BridgingData.get_material_quantities_for_edges(TB_TALLIES).transform_keys(&:to_s)
-    rescue NameError
-      # BridgingData needs the tbd-dependent bridging.rb; load it explicitly.
-      require File.join(Gem.loaded_specs['openstudio-standards'].full_gem_path,
-                        'lib/openstudio-standards/btap/bridging')
-      retry
+      require 'csv'
+      csv = CSV.read(BTAP::Paths::THERMAL_BRIDGING_PATH, headers: true)
+      quantities = {}
+      TB_TALLIES.each do |edge_type, tallies|
+        tallies.each do |wall_reference, quantity|
+          row = csv.find { |r| r['edge_type'] == edge_type && r['wall_reference'] == wall_reference }
+          raise("no thermal bridging row for #{edge_type} / #{wall_reference}") if row.nil?
+
+          ids = row['material_opaque_id_layers'].split(',')
+          scales = row['id_layers_quantity_multipliers'].split(',')
+          ids.zip(scales).each do |id, scale|
+            quantities[id] = (quantities[id] || 0.0) + (scale.to_f * quantity)
+          end
+        end
+      end
+      quantities
     end
 
     # The one legacy lighting dollar total (fixtures only; sensors + LED

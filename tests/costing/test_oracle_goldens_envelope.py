@@ -39,10 +39,8 @@ INTERPOLATE_POINT_SETS = (
 INTERPOLATE_XS = (0.4, 0.5, 0.55, 0.99, 1.0, 1.5, 2.0, 3.05, 3.99, 4.0,
                   4.05, 4.2, 9.0)
 TB_TALLIES = {"parapet": {"BTAP-ExteriorWall-SteelFramed-1 good": 100.0},
-              "jamb": {"BTAP-ExteriorWall-SteelFramed-1 good": 50.0},
-              "sill": {"BTAP-ExteriorWall-SteelFramed-1 good": 25.0},
-              "rimjoist": {"BTAP-ExteriorWall-SteelFramed-1 good": 30.0},
-              "transition": {"BTAP-ExteriorWall-SteelFramed-1 good": 500.0}}
+              "fenestration": {"BTAP-ExteriorWall-SteelFramed-1 good": 75.0},
+              "rimjoist": {"BTAP-ExteriorWall-SteelFramed-1 good": 30.0}}
 CITY = "TORONTO"
 PROVINCE = "ONTARIO"
 

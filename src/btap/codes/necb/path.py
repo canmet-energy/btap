@@ -1200,7 +1200,7 @@ def _cost_both(run):
 
     _cost_models(run.proposed, run.reference, run.report, city=opts["city"],
                  province_state=opts["province_state"],
-                 costs_csv=opts["costs_csv"], audit=run.audit)
+                 costs_csv=opts["costs_csv"], hdd=run.hdd, audit=run.audit)
 
 
 # 10. optional (2025): the 8.4.4 archetype-EUI verdict alongside the
@@ -1393,7 +1393,7 @@ def _eui_compliance(model, *, ruleset, weather, hdd, run_dir, simulate,
             with audit.with_building("proposed building"):
                 hvac_cost, envelope_cost = _cost_single_model(
                     proposed, city=city, province_state=province_state,
-                    costs_csv=costs_csv, audit=audit)
+                    costs_csv=costs_csv, hdd=hdd, audit=audit)
                 report["proposed"]["cost"] = {
                     "hvac": hvac_cost.total, "envelope": envelope_cost.total,
                     "total": ruby_round(hvac_cost.total + envelope_cost.total,
@@ -3142,7 +3142,7 @@ def _bump_sizing_factors(model, step, *, heating, cooling):
     return result
 
 
-def _cost_single_model(model, *, city, province_state, costs_csv, audit):
+def _cost_single_model(model, *, city, province_state, costs_csv, hdd, audit):
     """Cost ONE model (HVAC + envelope, same audit) — the shared computation
     behind both compliance paths' costing blocks (each path formats its own
     report dict; the eui path deliberately omits the location keys)."""
@@ -3153,17 +3153,17 @@ def _cost_single_model(model, *, city, province_state, costs_csv, audit):
                              costs_csv=costs_csv, audit=audit)
     envelope = costing_envelope.cost(model, city=hvac.city,
                                      province_state=hvac.province_state,
-                                     costs_csv=costs_csv, audit=audit)
+                                     hdd=hdd, costs_csv=costs_csv, audit=audit)
     return hvac, envelope
 
 
 def _cost_models(proposed, reference, report, *, city, province_state,
-                 costs_csv, audit):
+                 costs_csv, hdd, audit):
     for label, model in (("proposed", proposed), ("reference", reference)):
         with audit.with_building(f"{label} building"):
             hvac, envelope = _cost_single_model(
                 model, city=city, province_state=province_state,
-                costs_csv=costs_csv, audit=audit)
+                costs_csv=costs_csv, hdd=hdd, audit=audit)
             report[label]["cost"] = {
                 "hvac": hvac.total, "envelope": envelope.total,
                 "total": ruby_round(hvac.total + envelope.total, 2),

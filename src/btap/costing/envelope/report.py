@@ -30,7 +30,7 @@ class Report:
 
 def cost(model, *, city=None, province_state=None, structure=None,
          performance="lp", tbd_result=None, tb_tallies=None, tb_quality="good",
-         costs_csv=None, local_factors_csv=None, audit=None) -> Report:
+         hdd=None, costs_csv=None, local_factors_csv=None, audit=None) -> Report:
     """Cost a model's envelope (and optionally its thermal-bridge edges).
 
     model: openstudio.model.Model
@@ -45,6 +45,8 @@ def cost(model, *, city=None, province_state=None, structure=None,
     tb_tallies: pre-built {edge_type: {wall_ref: m}} tallies (legacy shape);
       takes precedence over tbd_result
     tb_quality: 'good' or 'bad' detail tier for the wall reference
+    hdd: heating degree-days (18 °C); below 7000 a slab on grade also costs
+      its 1.2 m perimeter Isoboard strip. None skips the strip, with a warning
     costs_csv: runtime-injected priced cost table
     local_factors_csv: runtime-injected localization table
     audit: shared AuditLog (compliance + costing in ONE log)
@@ -67,12 +69,13 @@ def cost(model, *, city=None, province_state=None, structure=None,
     if tallies is None and tbd_result is not None:
         wall_reference = (f"{assemblies.costed_assembly(structure, 'walls', performance)}"
                           f" {tb_quality}")
-        tallies = thermal_bridging_costs.tallies_from_tbd(tbd_result, wall_reference)
+        tallies = thermal_bridging_costs.tallies_from_tbd(tbd_result, wall_reference,
+                                                     model=model)
 
     envelope = envelope_costs.cost(model, database=database,
                                    province_state=province_state, city=city,
                                    structure=structure, performance=performance,
-                                   tb_tallies=tallies, audit=audit)
+                                   tb_tallies=tallies, hdd=hdd, audit=audit)
     tb_section = (thermal_bridging_costs.cost(tallies, database=database, audit=audit)
                   if tallies is not None else None)
 

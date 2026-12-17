@@ -30,7 +30,7 @@ class TestEnvelopeDatabase(unittest.TestCase):
         self.assertTrue(db.thermal_bridging)
         self.assertTrue(db.constructions)
         # priced tables resolved from the shared data/ copies
-        record = db.cost_record("070026")
+        record = db.cost_record("090052")
         self.assertGreater(record["materialOpCost"] + record["laborOpCost"], 0)
         # vendored materials sheets are UNPRICED (reference columns blanked at
         # vendoring; '' loads as None per the port's CSV normalization)
@@ -44,19 +44,19 @@ class TestEnvelopeDatabase(unittest.TestCase):
     def test_costs_csv_override(self):
         from btap.costing.envelope.database import Database
         db = Database()
-        base = db.cost_record("070026")
+        base = db.cost_record("090052")
         with tempfile.TemporaryDirectory() as tmp:
             path = Path(tmp) / "override.csv"
             path.write_text(
                 "id,sheet,source,description,city,province_state,"
                 "materialOpCost,laborOpCost,equipmentOpCost\n"
-                "070026,materials_opaque,test,override,,,999.0,111.0,0.0\n",
+                "090052,materials_opaque,test,override,,,999.0,111.0,0.0\n",
                 encoding="utf-8")
             injected = Database(costs_csv=str(path))
-            self.assertAlmostEqual(999.0, injected.cost_record("070026")["materialOpCost"],
+            self.assertAlmostEqual(999.0, injected.cost_record("090052")["materialOpCost"],
                                    delta=1e-9)
             self.assertNotAlmostEqual(base["materialOpCost"],
-                                      injected.cost_record("070026")["materialOpCost"],
+                                      injected.cost_record("090052")["materialOpCost"],
                                       delta=1e-9)
 
 
@@ -146,10 +146,12 @@ class TestEnvelopeCosting(unittest.TestCase):
         window = report.envelope["surface_types"]["exterior_fixed_window"]
         self.assertGreater(window["cost"], 0,
                            "windows costed (assembly curve + SHGC film premium)")
-        row = next((r for r in report.envelope["construction_costs"]
+        row = next((r for r in report.envelope["surface_type_costs"]
                     if r["surface_type"] == "ExteriorFixedWindow"), None)
         self.assertIsNotNone(row)
-        self.assertEqual("BTAP-ExteriorWindow-FixedWindow-1", row["assembly_name"])
+        self.assertEqual("BTAP-ExteriorWindow-FixedWindow-1", row["construction_name"])
+        self.assertIn("BTAP-ExteriorWindow-FixedWindow-1",
+                      report.envelope["construction_costs"])
 
     def test_zone_multiplier_scales_cost(self):
         import btap.costing.envelope as envelope
@@ -166,9 +168,7 @@ class TestEnvelopeCosting(unittest.TestCase):
         import btap.costing.envelope as envelope
         from btap.audit import AuditLog
         tallies = {"parapet": {"BTAP-ExteriorWall-SteelFramed-1 good": 100.0},
-                   "jamb": {"BTAP-ExteriorWall-SteelFramed-1 good": 50.0},
-                   "transition": {"BTAP-ExteriorWall-SteelFramed-1 good": 500.0},
-                   "ceiling": {"BTAP-ExteriorWall-SteelFramed-1 good": 500.0}}
+                   "fenestration": {"BTAP-ExteriorWall-SteelFramed-1 good": 50.0}}
         audit = AuditLog()
         report = envelope.cost(self.costed_model(), city=CITY, province_state=PROVINCE,
                                tb_tallies=tallies, audit=audit)
@@ -178,8 +178,8 @@ class TestEnvelopeCosting(unittest.TestCase):
         descriptions = [m["description"] for m in tb["by_material"]]
         self.assertFalse(
             all("gypsum wallboard" in d for d in descriptions),
-            "legacy defect: every edge priced as materials_opaque row 1 (gypsum); "
-            "the port matches BY id")
+            "legacy before PR #2144 priced every edge as materials_opaque row 1 "
+            "(gypsum); the port matches BY id")
         ids = [m["materials_opaque_id"] for m in tb["by_material"]]
         self.assertEqual(sorted(set(ids)), sorted(ids))
         decision = next((e for e in audit.entries
@@ -214,21 +214,89 @@ class TestEnvelopeCosting(unittest.TestCase):
                         "id '0' rows are skipped LOUDLY")
 
     def test_tallies_from_tbd_result(self):
+        """gen_tallies: concave/convex stripped, TBD types recast to the five
+        costed edges, door/party/joint and other types dropped, sub-25 mm
+        edges ignored, totals rounded to cm."""
         from btap.costing.envelope import thermal_bridging_costs
+        ref = "BTAP-ExteriorWall-SteelFramed-1 good"
         tbd_result = {"io": {"edges": [
             {"type": "parapetconvex", "length": 12.0},
+            {"type": "roofconcave", "length": 3.0},
             {"type": "cornerconcave", "length": 4.0},
             {"type": "jamb", "length": 2.0},
+            {"type": "sill", "length": 1.004},
+            {"type": "skylighthead", "length": 1.0},
+            {"type": "balcony", "length": 5.0},
+            {"type": "door", "length": 7.0},
+            {"type": "party", "length": 7.0},
             {"type": "transition", "length": 9.0},
+            {"type": "grade", "length": 0.02},
         ]}}
-        tallies = thermal_bridging_costs.tallies_from_tbd(
-            tbd_result, "BTAP-ExteriorWall-SteelFramed-1 good")
+        tallies = thermal_bridging_costs.tallies_from_tbd(tbd_result, ref)
+        self.assertEqual({"parapet": 15.0, "corner": 4.0, "fenestration": 4.0,
+                          "rimjoist": 5.0},
+                         {k: v[ref] for k, v in tallies.items()})
+
+    def test_tallies_from_tbd_scale_by_multipliers(self):
+        from btap.costing.envelope import thermal_bridging_costs
+        model = self.costed_model()
+        wall = next(s for s in model.getSurfaces()
+                    if s.outsideBoundaryCondition() == "Outdoors"
+                    and s.surfaceType() == "Wall")
+        wall.space().get().thermalZone().get().setMultiplier(3)
+        edges = {"io": {"edges": [
+            {"type": "corner", "length": 2.0, "surfaces": [wall.nameString()]}]}}
+        tallies = thermal_bridging_costs.tallies_from_tbd(edges, "w good", model=model)
+        self.assertEqual(6.0, tallies["corner"]["w good"])
+
+    def test_basement_floors_not_costed(self):
+        """Legacy hard-sets an uninsulated floor in any space with a ground
+        wall and never tallies it."""
+        import btap.costing.envelope as envelope
+        from btap.audit import AuditLog
+        base = envelope.cost(self.costed_model(), city=CITY, province_state=PROVINCE)
+        model = self.costed_model()
+        floor, wall = next(
+            (f, w) for f in sorted(model.getSurfaces(), key=lambda s: s.nameString())
+            if f.outsideBoundaryCondition() == "Ground" and f.surfaceType() == "Floor"
+            for w in sorted(f.space().get().surfaces(), key=lambda s: s.nameString())
+            if w.surfaceType() == "Wall" and w.outsideBoundaryCondition() == "Outdoors")
+        for sub in wall.subSurfaces():
+            sub.remove()
+        wall.setOutsideBoundaryCondition("Ground")
+        audit = AuditLog()
+        report = envelope.cost(model, city=CITY, province_state=PROVINCE, audit=audit)
         self.assertAlmostEqual(
-            12.0, tallies["parapet"]["BTAP-ExteriorWall-SteelFramed-1 good"], delta=1e-9)
-        self.assertAlmostEqual(
-            4.0, tallies["corner"]["BTAP-ExteriorWall-SteelFramed-1 good"], delta=1e-9)
-        self.assertIn("transition", tallies,
-                      "kept in tallies; skipped at costing time")
+            base.envelope["surface_types"]["ground_contact_floor"]["area_m2"]
+            - floor.grossArea(),
+            report.envelope["surface_types"]["ground_contact_floor"]["area_m2"],
+            delta=0.5)
+        self.assertTrue(any("basement floors not costed" in e["action"]
+                            for e in audit.entries))
+
+    def test_slab_perimeter_isoboard_below_7000_hdd(self):
+        import btap.costing.envelope as envelope
+        from btap.audit import AuditLog
+
+        def isoboard(hdd):
+            audit = AuditLog()
+            report = envelope.cost(self.costed_model(), city=CITY,
+                                   province_state=PROVINCE, hdd=hdd, audit=audit)
+            row = next((r for r in report.envelope["surface_type_costs"]
+                        if r["construction_name"]
+                        == "BTAP-GroundContactFloor-Isoboard"), None)
+            return row, audit
+
+        row, _ = isoboard(3890.0)
+        self.assertIsNotNone(row)
+        self.assertAlmostEqual(120.0 * 1.2, row["area"], delta=0.5,
+                               msg="40 x 20 m footprint: 1.2 m strip")
+        self.assertGreater(row["cost"], 0)
+        self.assertIsNone(isoboard(7000.0)[0])
+        row, audit = isoboard(None)
+        self.assertIsNone(row)
+        self.assertTrue(any("Isoboard" in w["action"] for w in audit.warnings),
+                        "no HDD: the strip is skipped LOUDLY")
 
     def test_unified_audit_spans_compliance_and_costing(self):
         """ONE audit spans reference generation + costing: the steps

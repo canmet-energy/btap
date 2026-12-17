@@ -67,8 +67,8 @@ def hdd18(model, *, edition, hdd=None, audit=None):
 
 
 def cost(model, *, city=None, province_state=None, structure=None, performance="lp",
-         tbd_result=None, tb_tallies=None, tb_quality="good", costs_csv=None,
-         local_factors_csv=None, audit=None):
+         tbd_result=None, tb_tallies=None, tb_quality="good", hdd=None,
+         costs_csv=None, local_factors_csv=None, audit=None):
     """Cost the model's envelope. Forwards to :func:`btap.costing.envelope.cost`,
     whose signature this one mirrors exactly (tests/necb/test_facade_signatures.py)."""
     from btap.costing import envelope as costing
@@ -76,7 +76,7 @@ def cost(model, *, city=None, province_state=None, structure=None, performance="
     return costing.cost(model, city=city, province_state=province_state,
                         structure=structure, performance=performance,
                         tbd_result=tbd_result, tb_tallies=tb_tallies,
-                        tb_quality=tb_quality, costs_csv=costs_csv,
+                        tb_quality=tb_quality, hdd=hdd, costs_csv=costs_csv,
                         local_factors_csv=local_factors_csv, audit=audit)
 
 

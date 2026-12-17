@@ -25,7 +25,7 @@ class TestCostingEngine(unittest.TestCase):
         self.assertTrue(any(c['component'] == 'piping' for c in self.db.mech_sizing))
 
     def test_cost_record_and_missing_id(self):
-        rec = self.db.cost_record('240001')
+        rec = self.db.cost_record('230001')
         self.assertGreater(rec['materialOpCost'], 0)
         with self.assertRaises(ValueError):
             self.db.cost_record('NO_SUCH_ID')
@@ -49,22 +49,22 @@ class TestCostingEngine(unittest.TestCase):
         try:
             custom.write('id,sheet,source,description,city,province_state,'
                          'materialOpCost,laborOpCost,equipmentOpCost\n')
-            custom.write('240001,materials_glazing,custom,test,,,999.0,1.0,0.0\n')
+            custom.write('230001,materials_glazing,custom,test,,,999.0,1.0,0.0\n')
             custom.close()
             custom_db = Database(costs_csv=custom.name)
-            self.assertAlmostEqual(999.0, custom_db.cost_record('240001')['materialOpCost'],
+            self.assertAlmostEqual(999.0, custom_db.cost_record('230001')['materialOpCost'],
                                    delta=1e-6)
-            self.assertGreater(custom_db.cost_record('240002')['materialOpCost'], 0,
+            self.assertGreater(custom_db.cost_record('230002')['materialOpCost'], 0,
                                'non-overridden ids still present')
         finally:
             Path(custom.name).unlink(missing_ok=True)
 
     def test_ledger_pricing_math_and_categories(self):
         ledger = Ledger()
-        ledger.add(id='240001', quantity=2, tags=['HEATING_COOLING'])
-        rec = self.db.cost_record('240001')
+        ledger.add(id='230001', quantity=2, tags=['HEATING_COOLING'])
+        rec = self.db.cost_record('230001')
         result = ledger.price(self.db, province_state='ONTARIO', city='TORONTO')
-        mat_f, inst_f, _ = self.db.regional_factors('ONTARIO', 'TORONTO', '240001')
+        mat_f, inst_f, _ = self.db.regional_factors('ONTARIO', 'TORONTO', '230001')
         expected = (rec['materialOpCost'] * mat_f / 100.0 +
                     rec['laborOpCost'] * inst_f / 100.0) * 2
         self.assertAlmostEqual(expected, result['total'], delta=0.01)
@@ -81,7 +81,7 @@ class TestCostingEngine(unittest.TestCase):
 
     def test_zero_quantities_skipped(self):
         ledger = Ledger()
-        ledger.add(id='240001', quantity=0, tags=['ZONAL'])
+        ledger.add(id='230001', quantity=0, tags=['ZONAL'])
         self.assertEqual([], ledger.items)
 
 

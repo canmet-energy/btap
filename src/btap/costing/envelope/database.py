@@ -139,15 +139,18 @@ class Database:
 
     def construction_candidates(self, sheet, assembly_name) -> dict:
         """Candidate constructions for a sheet + assembly: {rsi: construction
-        dict (with 'usi', 'name', 'type', 'id_layers')}, RSI ascending."""
-        by_usi = self.constructions.get(sheet, {}).get(assembly_name, {}).get("usi")
+        dict (with 'usi', 'name', 'type', 'id_layers')}, RSI ascending. The
+        material ``type`` is declared once per assembly (nrcan f49b33a)."""
+        assembly = self.constructions.get(sheet, {}).get(assembly_name, {})
+        by_usi = assembly.get("usi")
         if by_usi is None:
             raise ValueError(
                 f"no costed assembly '{assembly_name}' in constructions "
                 f"sheet '{sheet}'")
 
         pairs = [(1.0 / to_f(usi),
-                  {**construction, "name": assembly_name, "usi": to_f(usi)})
+                  {"type": assembly.get("type"), **construction,
+                   "name": assembly_name, "usi": to_f(usi)})
                  for usi, construction in by_usi.items()]
         return dict(sorted(pairs, key=lambda pair: pair[0]))
 

@@ -92,7 +92,11 @@ print(result.total, result.by_category, result.items, result.warnings)
 ```
 
 The HVAC report's `items` is the priced bill of materials. For envelope
-construction costs, see `envelope.cost(model).envelope["construction_costs"]`.
+costs, `envelope.cost(model, hdd=...).envelope` carries one
+`surface_type_costs` row per construction, surface type and U-value, and a
+`construction_costs` total per construction. Pass `hdd` (HDD18) so a slab on
+grade below 7000 HDD also costs its 1.2 m Isoboard perimeter strip.
+Basement floors are not costed.
 Lighting and service-water heating have their own reports from
 `lighting.cost(model, ...)` and `shw.cost(model)`. For models with daylighting
 controls, lighting costing requires a `daylighting_areas` provider.

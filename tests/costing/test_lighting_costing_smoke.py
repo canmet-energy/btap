@@ -135,7 +135,7 @@ class TestLightingCostingSmoke(unittest.TestCase):
         with self.assertRaises(ValueError):
             db.cost_record("no-such-id")
         # ids are matched case-insensitively (upcased on both sides)
-        record = db.cost_record("180135")
+        record = db.cost_record("190211")
         self.assertEqual(sorted(record), ["equipmentOpCost", "laborOpCost", "materialOpCost"])
         # unknown city falls back to 100/100 WITH a recorded warning — never silent
         factors = db.regional_factors("NOWHERE", "NOWHERE CITY", "170391")

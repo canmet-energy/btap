@@ -14,6 +14,11 @@ package's proxy (partofTotalFloorArea + dual-setpoint thermostat) decides.
 Unconditioned spaces contribute no exterior roofs/floors — instead their
 floor/wall surfaces' ADJACENT (conditioned-side) mirrors are censused as
 InterzonalRoof / InterzonalSkylightWalls (attic pattern).
+
+Basement floors are not costed: a ground-contact floor in a space that also
+has a ground-contact wall is outside the NECB's scope and uninsulated
+(legacy set_basement_floor_construction + attributes.rb at nrcan 6bfdfd6),
+so only slabs on grade reach GroundContactFloor.
 """
 
 from __future__ import annotations
@@ -62,15 +67,20 @@ def census(model, audit=None) -> dict:
     """Returns {surface type: [Item, ...]} (a defaultdict — reading a key
     creates it, exactly like the Ruby Hash.new block)."""
     items = defaultdict(list)
+    basement_floors = []
     for space in sorted_by_name(model.getSpaces()):
         zone = opt(space.thermalZone())
         multiplier = zone.multiplier() if zone is not None else 1
         unconditioned = is_unconditioned(space)
+        basement = is_basement(space)
 
         for surface in sorted_by_name(space.surfaces()):
             if surface.outsideBoundaryCondition() == "Outdoors":
                 census_exterior(items, space, surface, multiplier, unconditioned)
             elif surface.outsideBoundaryCondition() in GROUND_BOUNDARIES:
+                if basement and surface.surfaceType() == "Floor":
+                    basement_floors.append(surface)
+                    continue
                 surface_type = {"Wall": "GroundContactWall",
                                 "RoofCeiling": "GroundContactRoof",
                                 "Floor": "GroundContactFloor"}.get(surface.surfaceType())
@@ -86,6 +96,14 @@ def census(model, audit=None) -> dict:
             for surface_type, item_list in items.items() if len(item_list) > 0
         }
         audit.info("costing_envelope", "envelope surface census", inputs=summary)
+        if basement_floors:
+            audit.info(
+                "costing_envelope",
+                "basement floors not costed (ground-contact floor in a space "
+                "with ground-contact walls: uninsulated, outside the NECB)",
+                inputs={"floors": len(basement_floors),
+                        "area_m2": ruby_round(
+                            sum(s.netArea() for s in basement_floors), 1)})
     return items
 
 
@@ -166,6 +184,13 @@ def rsi_of(surface, *, film):
     if film:
         rsi += surface.filmResistance()
     return rsi
+
+
+def is_basement(space) -> bool:
+    """Legacy set_basement_floor_construction: any ground-contact wall."""
+    return any(surface.surfaceType() == "Wall"
+               and surface.outsideBoundaryCondition() in GROUND_BOUNDARIES
+               for surface in space.surfaces())
 
 
 def is_unconditioned(space) -> bool:

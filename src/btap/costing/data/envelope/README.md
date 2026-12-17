@@ -6,8 +6,12 @@ as the openstudio-hvac gem's `data/costing/README.md`.
 
 Files vendored here (all UNPRICED):
 - `constructions.json` — costed assembly catalogs per surface sheet (wall/roof/floor/
-  window/skylight/door/door_glass/bg_wall/bg_roof/slab): BTAP-* assembly name → per-USI
-  construction variants with `id_layers` (materials sheet row ids). No dollar values.
+  window/skylight/door/door_glass/bg_wall/bg_roof/slab): BTAP-* assembly name → its
+  material `type` plus per-USI construction variants with `id_layers` (materials sheet
+  row ids). No dollar values. Synced with nrcan `6bfdfd6` (PR #2144, `f49b33a`): `type`
+  moved to the assembly, the `BTAP-GroundContactFloor-Isoboard` perimeter strip was
+  added, and the slab's USI 0.758 variant dropped its Isoboard layer (133), which is
+  now costed through that strip.
 - `materials_opaque.csv` / `materials_glazing.csv` — layer id → RS-Means line-item id
   mapping + per-layer quantity/multipliers (+ glazing optical/frame attributes used for
   SHGC solar-film matching). The vestigial `material_cost`/`labour_cost`/
