@@ -44,6 +44,7 @@ class FakeSpaceType:
         self.space_type = space_type
         self.name = name
         self.associated_spaces = []
+        self.schedule_set = None
 
     def nameString(self):
         return self.name
@@ -55,7 +56,7 @@ class FakeSpaceType:
         return OptionalValue(self.space_type)
 
     def defaultScheduleSet(self):
-        return OptionalValue(None)
+        return OptionalValue(self.schedule_set)
 
     def spaces(self):
         return self.associated_spaces
@@ -70,6 +71,23 @@ class FakeSpaceType:
     def setStandardsSpaceType(self, value):
         self.space_type = value
         return True
+
+    def setName(self, value):
+        self.name = value
+        return True
+
+    def setDefaultScheduleSet(self, value):
+        self.schedule_set = value
+        return True
+
+    def clone(self, model):
+        clone = FakeSpaceType(self.building_type, self.space_type, self.name)
+        clone.schedule_set = self.schedule_set
+        model.space_types.append(clone)
+        return clone
+
+    def to_SpaceType(self):
+        return OptionalValue(self)
 
 
 class FakeSpace:
@@ -98,6 +116,12 @@ class FakeSpace:
     def lights(self):
         return self.lighting
 
+    def setSpaceType(self, space_type):
+        self.space_type.associated_spaces.remove(self)
+        self.space_type = space_type
+        space_type.associated_spaces.append(self)
+        return True
+
 
 class FakeModel:
     def __init__(self, spaces, zones=()):
@@ -106,6 +130,8 @@ class FakeModel:
         self.zones = list(zones)
         for space in spaces:
             space.space_type.associated_spaces.append(space)
+        for space_type in self.space_types:
+            space_type.model = self
 
     def getSpaces(self):
         return self.spaces
@@ -133,17 +159,153 @@ class TestLegacySpaceTypeTranslation(unittest.TestCase):
 
         self.assertEqual("Office enclosed > 25 m2", space_type.space_type)
 
-    def test_shared_office_type_that_straddles_area_threshold_is_refused(self):
+    def test_shared_office_type_splits_at_25_m2_in_both_editions(self):
+        for code in ("necb2020", "necb2025"):
+            with self.subTest(code=code):
+                space_type = FakeSpaceType(
+                    "Space Function", "Office - enclosed")
+                spaces = {
+                    "Small office": FakeSpace("Small office", space_type, 20.0),
+                    "Boundary office": FakeSpace(
+                        "Boundary office", space_type, 25.0),
+                    "Large office": FakeSpace("Large office", space_type, 30.0),
+                }
+                model = FakeModel(list(spaces.values()))
+
+                legacy_translation.translate(
+                    model, resolve(code), {}, AuditLog())
+
+                self.assertEqual(
+                    "Office enclosed <= 25 m2",
+                    spaces["Small office"].space_type.space_type)
+                self.assertIs(
+                    spaces["Small office"].space_type,
+                    spaces["Boundary office"].space_type)
+                self.assertEqual(
+                    "Office enclosed > 25 m2",
+                    spaces["Large office"].space_type.space_type)
+                self.assertIsNot(
+                    spaces["Small office"].space_type,
+                    spaces["Large office"].space_type)
+                self.assertEqual(2, len(model.getSpaceTypes()))
+
+    def test_invalid_office_area_refuses_without_splitting(self):
         space_type = FakeSpaceType("Space Function", "Office - enclosed")
         model = FakeModel([
-            FakeSpace("Small office", space_type, 20.0),
+            FakeSpace("Invalid office", space_type, 0.0),
             FakeSpace("Large office", space_type, 30.0),
         ])
 
-        with self.assertRaisesRegex(PreflightError, "straddles"):
+        with self.assertRaisesRegex(PreflightError, "not finite and positive"):
             self.translate(model)
 
         self.assertEqual("Office - enclosed", space_type.space_type)
+        self.assertTrue(all(
+            space.space_type is space_type for space in model.getSpaces()))
+        self.assertEqual(1, len(model.getSpaceTypes()))
+
+    def test_working_copy_split_preserves_default_lighting_schedule(self):
+        from unittest.mock import patch
+
+        import openstudio
+
+        from btap._compat import opt
+        from btap.codes import pipeline
+        from btap.codes.compliance import _load_model
+        from btap.codes.necb import path
+
+        model = openstudio.model.Model()
+        space_type = openstudio.model.SpaceType(model)
+        space_type.setName("Shared office")
+        space_type.setStandardsBuildingType("Space Function")
+        space_type.setStandardsSpaceType("Office - enclosed")
+        schedule = openstudio.model.ScheduleConstant(model)
+        schedule.setName("Shared office lighting schedule")
+        schedule.setValue(0.5)
+        schedule_set = openstudio.model.DefaultScheduleSet(model)
+        schedule_set.setName("Shared office schedules")
+        schedule_set.setLightingSchedule(schedule)
+        space_type.setDefaultScheduleSet(schedule_set)
+
+        definition = openstudio.model.LightsDefinition(model)
+        definition.setWattsperSpaceFloorArea(10.0)
+        lights = openstudio.model.Lights(definition)
+        lights.setName("Shared office lights")
+        lights.setSpaceType(space_type)
+
+        for name, area, offset in (
+                ("Small office", 20.0, 0.0),
+                ("Large office", 30.0, 10.0)):
+            space = openstudio.model.Space(model)
+            space.setName(name)
+            space.setSpaceType(space_type)
+            width = area / 5.0
+            points = openstudio.Point3dVector([
+                openstudio.Point3d(offset, 0.0, 0.0),
+                openstudio.Point3d(offset + width, 0.0, 0.0),
+                openstudio.Point3d(offset + width, 5.0, 0.0),
+                openstudio.Point3d(offset, 5.0, 0.0),
+            ])
+            floor = openstudio.model.Surface(points, model)
+            floor.setSpace(space)
+            floor.setSurfaceType("Floor")
+
+        working = _load_model(model)
+        working_spaces = {
+            space.nameString(): space for space in working.getSpaces()}
+        working_source = opt(working_spaces["Small office"].spaceType())
+        original_working_schedule = opt(
+            working_source.defaultScheduleSet())
+
+        run = pipeline._Run(
+            opts={"necb_loads": {}, "building": {}, "simulate": "none",
+                  "costing": False},
+            proposed=working, audit=AuditLog(), ruleset=resolve("necb2020"),
+            report={})
+        with patch("btap.codes.necb.path.pipeline._validate_input_model"):
+            path.validate(run)
+
+        self.assertTrue(any(
+            entry["level"] == "warning"
+            and "split by floor area" in entry["action"]
+            for entry in run.audit.entries))
+
+        small_type = opt(working_spaces["Small office"].spaceType())
+        large_type = opt(working_spaces["Large office"].spaceType())
+        self.assertEqual(
+            "Office enclosed <= 25 m2",
+            small_type.standardsSpaceType().get())
+        self.assertEqual(
+            "Office enclosed > 25 m2",
+            large_type.standardsSpaceType().get())
+        self.assertEqual(1, len(small_type.lights()))
+        self.assertEqual(1, len(large_type.lights()))
+
+        small_schedule_set = opt(small_type.defaultScheduleSet())
+        large_schedule_set = opt(large_type.defaultScheduleSet())
+        self.assertNotEqual(
+            str(small_schedule_set.handle()),
+            str(large_schedule_set.handle()))
+        self.assertEqual(
+            str(original_working_schedule.handle()),
+            str(small_schedule_set.handle()))
+        self.assertEqual(
+            "Shared office lighting schedule",
+            opt(large_schedule_set.lightingSchedule()).nameString())
+
+        original_spaces = {
+            space.nameString(): space for space in model.getSpaces()}
+        original_small_type = opt(
+            original_spaces["Small office"].spaceType())
+        original_large_type = opt(
+            original_spaces["Large office"].spaceType())
+        self.assertEqual(
+            "Office - enclosed",
+            original_small_type.standardsSpaceType().get())
+        self.assertEqual(
+            str(original_small_type.handle()),
+            str(original_large_type.handle()))
+        self.assertEqual(1, len(model.getSpaceTypes()))
 
     def test_ambiguous_server_room_uses_dominant_legacy_schedule_letter(self):
         office_type = FakeSpaceType("Space Function", "Office - enclosed", "office")
