@@ -171,6 +171,7 @@ audit are drained and archived — see `docs/README.md`.
 - **D-120** — Condensing gas-boiler plant template: a boiler_type identity key, ENERGY STAR efficiency and the NECB 2025 condensing part-load shape on a 60 C / 40 C loop _(runtime_unwired)_
 - **D-121** — Resolve reference HVAC categories from exact space catalog identities _(runtime)_
 - **D-122** — Reference lighting retains the proposed schedule and applies control factors to power _(runtime)_
+- **D-123** — The thermal-bridging engine moves to TBD 3.6.1 with the legacy oracle _(process)_
 
 <!-- TOC END -->
 
@@ -10527,3 +10528,41 @@ these power factors. This avoids discarding a proposed schedule and avoids
 applying the proposed schedule's occupancy profile a second time.
 
 **Who/when:** phylroy, 2026-12-08, in the #336 implementation discussion.
+
+<a id="d-123"></a>
+
+## D-123 — TBD 3.6.1 replaces the 3.5.2 verification baseline
+
+- **Decision:** `canmet-tbd==3.6.1` replaces `canmet-tbd==3.5.2` as the
+  NECB 3.1.1.7 engine (`PINNED_TBD_VERSION`, `pyproject.toml`, the CI image),
+  and `legacy_pin/Gemfile` moves the Ruby triplet to tbd 3.6.1 / osut 0.9.1 /
+  topolys 0.6.2. The engine identity is still asserted exactly
+  (`tests/necb/test_envelope_thermal_bridging.py`); only the baseline moves.
+
+- **Who/when:** directed by nicholaspneu under #365 (costing comparison
+  against the openstudio-standards `nrcan` branch), together with the
+  `legacy_pin/REF` bump to `6bfdfd6`.
+
+- **Why now:** D-79 Option A chose py-tbd's `tbd-3.5.2-compat` branch
+  because the oracle was frozen on Ruby TBD 3.5.2. That is no longer true:
+  openstudio-standards `nrcan` at `6bfdfd6` declares `tbd ~> 3.6.1`
+  (NRCan 496, PR #2144, `f49b33a`), so keeping 3.5.2 would now compare
+  different physics against the oracle — the exact hazard the pin exists to
+  prevent.
+
+- **What changes physically:** 3.6.x PARTIALLY uprates a construction whose
+  edge losses alone exceed the effective target, where 3.5.2 refused the
+  uprate outright (~43% apart on the btap fixture's tiny walls). The audit
+  still carries a LOUD `Unable to completely uprate` warning, so the
+  infeasibility is disclosed, not hidden. TBD 3.6.1 itself only fixes typos
+  and bugs over 3.6.0 (catalogued in py-tbd's `UPSTREAM.md`); one of them
+  (`farthest_mag`) can reclassify an edge's concave/convex type.
+
+- **Consequences:** the `api-thermal-bridging` scenario is re-frozen; the
+  oracle goldens need a full re-export under the new pin (dispatch-only
+  `parity`), per `legacy_pin/README.md`. py-tbd's 3.6.1 release is built
+  from its `tbd-3.6.1` branch; until it is published, the exact pin cannot
+  be installed from PyPI.
+
+- **Supersedes:** the 3.5.2 baseline of D-79 Option A and the version named in
+  D-109 (whose default-dependency decision stands unchanged).

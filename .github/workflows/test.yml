@@ -108,11 +108,9 @@ jobs:
         run: pip install -q 'openstudio~=3.11.0' pytest pytest-xdist import-linter ruff build quickjs
       # The Python thermal-bridging engine is required on the bare runner too.
       - name: Install the pinned py-tbd engine (a default dependency, D-109; this job runs from source)
-        # py-tbd from its released v3.5.2 tag (exactly the version the
-        # pyproject ==3.5.2 pin names) until the PyPI publication lands;
-        # the release checklist flips this to the plain PyPI install.
+        # exactly the version the pyproject ==3.6.1 pin names (D-123).
         run: |
-          pip install -q "canmet-tbd==3.5.2"
+          pip install -q "canmet-tbd==3.6.1"
       # The D-77 dependency arrows as an enforced contract, not a convention:
       # codes -> costing -> modeling -> audit, simulation beside, and audit
       # SDK-free (the property the bare-runner audit suite depends on). It
@@ -164,7 +162,7 @@ jobs:
       packages: read
     # The tag is content-addressed; test_ci_image_pin.py keeps it current.
     container:
-      image: ghcr.io/canmet-energy/btap-ci:3.11.0-b08531885439
+      image: ghcr.io/canmet-energy/btap-ci:3.11.0-eff1fa4f8fb5
       credentials:
         username: ${{ github.actor }}
         password: ${{ secrets.GITHUB_TOKEN }}
@@ -271,7 +269,7 @@ jobs:
       packages: read
     # The tag is content-addressed; test_ci_image_pin.py keeps it current.
     container:
-      image: ghcr.io/canmet-energy/btap-ci:3.11.0-b08531885439
+      image: ghcr.io/canmet-energy/btap-ci:3.11.0-eff1fa4f8fb5
       credentials:
         username: ${{ github.actor }}
         password: ${{ secrets.GITHUB_TOKEN }}
@@ -336,7 +334,7 @@ jobs:
       contents: read
       packages: read
     container:
-      image: ghcr.io/canmet-energy/btap-ci:3.11.0-b08531885439
+      image: ghcr.io/canmet-energy/btap-ci:3.11.0-eff1fa4f8fb5
       credentials:
         username: ${{ github.actor }}
         password: ${{ secrets.GITHUB_TOKEN }}
@@ -413,7 +411,7 @@ jobs:
       contents: read
       packages: read
     container:
-      image: ghcr.io/canmet-energy/btap-ci:3.11.0-b08531885439
+      image: ghcr.io/canmet-energy/btap-ci:3.11.0-eff1fa4f8fb5
       credentials:
         username: ${{ github.actor }}
         password: ${{ secrets.GITHUB_TOKEN }}

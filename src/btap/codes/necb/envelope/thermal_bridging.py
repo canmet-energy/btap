@@ -6,15 +6,15 @@ each opaque assembly so its DERATED effective transmittance meets the
 prescriptive target.
 
 M7 (D-79, Option A of the M6/M7 review): the engine is **py-tbd**, the
-native Python port of rd2/tbd, pinned to the ``tbd-3.5.2-compat`` branch —
-a revision verified against the SAME Ruby TBD 3.5.2 / OSut 0.8.2 baseline
-the family's verification oracle is frozen on (main ports 3.6.0, which
-PARTIALLY uprates an infeasible construction where 3.5.2 refuses — ~43%
-apart on the same wall; see py-tbd's UPSTREAM.md). No Ruby subprocess
+native Python port of rd2/tbd, pinned to TBD 3.6.1 (D-123) — the SAME
+Ruby TBD 3.6.1 / OSut 0.9.1 baseline the pinned legacy oracle requires.
+D-79 first pinned 3.5.2; 3.6.x PARTIALLY uprates an infeasible construction
+where 3.5.2 refuses — ~43% apart on the same wall — which is why the move
+was an adjudicated rebaseline (see py-tbd's UPSTREAM.md). No Ruby subprocess
 bridge: ``tbd.process(model, argh)`` mutates the same in-process SDK model
 the Ruby gem's TBD.process does.
 
-``canmet-tbd==3.5.2`` is a DEFAULT dependency of canmet-btap since D-109, so
+``canmet-tbd==3.6.1`` is a DEFAULT dependency of canmet-btap since D-109, so
 an ordinary install brings it. (It was the optional ``[tbd]`` extra before
 that, and this paragraph said for a while that it had no PyPI release — true
 before R5, stale after.) It can still be absent — a ``--no-deps`` install, a
@@ -44,12 +44,12 @@ BUILT_IN_PSI_SETS = ["poor (BETBG)", "regular (BETBG)", "efficient (BETBG)",
                      "spandrel (BETBG)", "spandrel HP (BETBG)",
                      "code (Quebec)", "uncompliant (Quebec)", "(non thermal bridging)"]
 
-#: The verified engine baseline (Option A): the py-tbd tbd-3.5.2-compat
-#: branch. tests/necb/test_envelope_thermal_bridging.py asserts the
+#: The verified engine baseline (D-79 Option A, moved to 3.6.1 by D-123):
+#: py-tbd tracking Ruby TBD 3.6.1. tests/necb/test_envelope_thermal_bridging.py asserts the
 #: installed engine matches — a silently different engine would compare
 #: different physics against the frozen goldens.
-PINNED_TBD_VERSION = "3.5.2"
-PINNED_TBD_UPSTREAM_SHA = "95156a922f54e45293e1896eba11bc29cd1b5c6d"
+PINNED_TBD_VERSION = "3.6.1"
+PINNED_TBD_UPSTREAM_SHA = "88bd0ae0c3ecd602d9a95322fef1de3e13f7e75a"
 
 _available: bool | None = None
 

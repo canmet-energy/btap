@@ -139,7 +139,7 @@ jobs:
           test -z "$extra" || { echo "non-distribution files in dist/: $extra"; exit 1; }
           cd ..
           # REFUSE to publish while a hard dependency is unresolvable.
-          for dep in "canmet-tbd 3.5.2" "py-topolys 0.1.0" "canmet-energyplus 25.2.0.2"; do
+          for dep in "canmet-tbd 3.6.1" "py-topolys 0.1.0" "canmet-energyplus 25.2.0.2"; do
             set -- $dep
             pip index versions "$1" 2>/dev/null | grep -q "$2" \
               || { echo "$1 $2 is not on PyPI — publish upstream first"; exit 1; }

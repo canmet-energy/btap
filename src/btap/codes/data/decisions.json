@@ -4984,6 +4984,18 @@
           ]
         }
       ]
+    },
+    {
+      "id": "D-123",
+      "title": "The thermal-bridging engine moves to TBD 3.6.1 with the legacy oracle",
+      "kind": "process",
+      "articles": {
+        "not_applicable": []
+      },
+      "editions": [
+        "not_applicable"
+      ],
+      "summary": "Directed under #365 (nicholaspneu): canmet-tbd moves from 3.5.2 to 3.6.1, and legacy_pin's Ruby triplet from tbd 3.5.2 / osut 0.8.2 to tbd 3.6.1 / osut 0.9.1 / topolys 0.6.2, because the pinned openstudio-standards nrcan revision (6bfdfd6) now requires tbd ~> 3.6.1. This is the adjudicated rebaseline that D-79 and the pyproject pin comment require for any 3.6.x move: 3.6.x partially uprates an infeasible construction where 3.5.2 refuses it, so the reference envelope's physics changes. The api-thermal-bridging frozen scenario is re-frozen in the same change."
     }
   ]
 }

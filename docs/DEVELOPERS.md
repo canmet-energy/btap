@@ -68,11 +68,10 @@ imports THIS checkout's `btap`, even if the venv's editable install points at
 another worktree. Anything that is not pytest and runs without the install
 needs `PYTHONPATH=src`.
 
-The exact `canmet-tbd==3.5.2` thermal-bridging line is a default dependency
+The exact `canmet-tbd==3.6.1` thermal-bridging line is a default dependency
 (D-109), so it arrives with the install above; there is no `[tbd]` extra. Do
-not casually move it to upstream
-3.6.x: the uprate physics differ materially and require an adjudicated
-rebaseline. `test_ci_image_pin.py` fails if the dependency pin and
+not casually move it: the uprate physics differ materially between releases
+(3.5.2 -> 3.6.1 was an adjudicated rebaseline, D-123). `test_ci_image_pin.py` fails if the dependency pin and
 `PINNED_TBD_VERSION` disagree.
 
 ### MCP servers

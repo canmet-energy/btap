@@ -1816,7 +1816,7 @@ class TestTheCommittedProvisionView(unittest.TestCase):
     #: ancillary declarations, #344) adds one governing both editions.
     #: D-122 (reference lighting schedule and control factors) adds two
     #: requirements, each governing both editions.
-    STRUCTURED, ESTABLISHED, HELD, INCLUDED, OMITTED = 81, 0, 3, 84, 38
+    STRUCTURED, ESTABLISHED, HELD, INCLUDED, OMITTED = 81, 0, 3, 84, 39
     SOURCE_ROWS = 272
     GOVERNING_ROWS = 271
     REQUIREMENTS = 144

@@ -719,11 +719,13 @@ local checkout, run `bundle install` with that value and keep using it. A
 different remote makes `bundle check` report the source as not checked out.
 
 **Thermal bridging has two distinct pins.** Product Python uses
-`canmet-tbd==3.5.2` — a DEFAULT dependency since D-109, declared once in
+`canmet-tbd==3.6.1` — a DEFAULT dependency since D-109, declared once in
 `[project] dependencies` (the `[tbd]` extra was removed),
-and tied to `PINNED_TBD_VERSION` by `test_ci_image_pin.py`. The oracle bundle retains its Ruby tbd/osut/topolys triplet.
-Upstream 3.6.x changes the physics by roughly 43% on the same wall, so upgrading
-either side is an adjudicated rebaseline, never routine dependency maintenance.
+and tied to `PINNED_TBD_VERSION` by `test_ci_image_pin.py`. The oracle bundle
+carries its own Ruby tbd 3.6.1 / osut 0.9.1 / topolys 0.6.2 triplet in
+`legacy_pin/Gemfile`. 3.5.2 -> 3.6.x changed the physics by roughly 43% on the
+same wall (D-123), so upgrading either side is an adjudicated rebaseline, never
+routine dependency maintenance.
 
 **One MCP key, exported.** `HBIX_API_KEY` covers all six NRCan MCP servers and
 the two Python maintainers' scripts, `scripts/building_stock.py` and

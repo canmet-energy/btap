@@ -24,7 +24,7 @@ RUN apt-get update -qq \
 RUN python3 -m venv /opt/btap-ci/venv \
  && /opt/btap-ci/venv/bin/pip install -q --no-cache-dir pytest pytest-xdist pytest-cov \
       "oslg==0.4.0" "osut==0.9.1" "jsonschema>=4" "py-topolys==0.1.0" \
- && /opt/btap-ci/venv/bin/pip install -q --no-cache-dir --no-deps "canmet-tbd==3.5.2"
+ && /opt/btap-ci/venv/bin/pip install -q --no-cache-dir --no-deps "canmet-tbd==3.6.1"
 
 # verify: the optional ground-source extra (D-117), so the GSHP end-to-end
 # test runs here instead of skipping. Its pin mirrors pyproject's `gshp` extra

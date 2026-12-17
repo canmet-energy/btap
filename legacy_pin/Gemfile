@@ -25,14 +25,14 @@ remote = ENV.fetch('LEGACY_PIN_REMOTE', DEFAULT_REMOTE)
 gem 'openstudio-standards', git: remote, ref: ref
 
 # The tbd/osut/topolys TRIPLET is pinned to the ORACLE-ERA resolution (what
-# the repo bundle runs). Left floating, bundler resolves tbd 3.6.0 /
-# osut 0.9.1 — the April-2026 releases carrying interzone/film fixes — and
-# even with tbd pinned, tbd's own `osut ~> 0` constraint floats osut to
-# 0.9.1, which CHANGES generated insulation conductivities (proven by a
-# SmallOffice generation A/B: OSut:K material drift). Bump the triplet
-# DELIBERATELY, alongside a REF bump, with the gates run.
-gem 'tbd', '3.5.2'
-gem 'osut', '0.8.2'
+# the oracle's own Gemfile.lock runs). Left floating, tbd's own `osut ~> 0`
+# constraint lets osut drift, which CHANGES generated insulation
+# conductivities (proven by a SmallOffice generation A/B: OSut:K material
+# drift). Bump the triplet DELIBERATELY, alongside a REF bump, with the gates
+# run. tbd 3.6.1 / osut 0.9.1 since REF 6bfdfd6, whose gemspec requires
+# tbd ~> 3.6.1 (D-123; was tbd 3.5.2 / osut 0.8.2).
+gem 'tbd', '3.6.1'
+gem 'osut', '0.9.1'
 gem 'topolys', '0.6.2'
 
 # Undeclared legacy runtime deps: the gemspec never declares these, but

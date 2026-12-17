@@ -228,7 +228,7 @@ def run_checks() -> int:
     def tbd_engine_operates():
         # M7 (D-79 Option A): the pinned py-tbd engine — a DEFAULT dependency
         # since D-109, so it arrives with a PLAIN install — must import with
-        # the verified 3.5.2-compat identity
+        # the verified 3.6.1 identity (D-123)
         # and run a REAL process operation on the packaged seed model.
         import tbd
 
@@ -494,7 +494,7 @@ def main(argv) -> int:
                       "resolution fails NAMING canmet-energyplus")
         else:
             print("H-6 skipped: the marker excludes the companion here")
-        # Everything resolves from PyPI now — canmet-tbd 3.5.2 (which pins
+        # Everything resolves from PyPI now — canmet-tbd 3.6.1 (which pins
         # py-topolys==0.1.0 transitively) and canmet-energyplus 25.2.0.2 are
         # published, so this install is EXACTLY what a user's plain
         # `pip install canmet-btap` does.

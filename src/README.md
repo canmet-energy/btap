@@ -157,10 +157,10 @@ these helpers rather than reimplementing their semantics at call sites.
 
 ## Thermal bridging
 
-NECB 3.1.1.7 uses native Python `canmet-tbd==3.5.2`, a default dependency (D-109).
+NECB 3.1.1.7 uses native Python `canmet-tbd==3.6.1`, a default dependency (D-109, D-123).
 Without it, the pipeline continues but emits the explicit audited warning that
-thermal bridging was not accounted for. The 3.6.x line changes uprate physics
-and requires a deliberate family-wide rebaseline.
+thermal bridging was not accounted for. Moving the engine changes uprate physics
+and requires a deliberate family-wide rebaseline, as 3.5.2 -> 3.6.1 did (D-123).
 
 ## Verification history
 

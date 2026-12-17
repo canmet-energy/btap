@@ -50,20 +50,20 @@ dependencies = [
   # canmet-energyplus on exactly that ground ("pip has no default extras");
   # this applies the same reasoning to the other engine.
   #
-  # Released pin since R5 (D-83): canmet-tbd 3.5.2 — PyPI blocked the py-tbd
-  # name as too similar to pytbd/tbd — IS the pinned verification tree bfb23e6
-  # plus one diff-proven metadata-only commit (its v3.5.2 tag), published from
-  # canmet-energy/py-tbd; py-topolys==0.1.0 rides transitively (its v0.1.0 tag
-  # sits at exactly the D-79 pinned SHA). There is no `[tbd]` extra any more:
+  # Released pin: canmet-tbd (PyPI blocked the py-tbd name as too similar to
+  # pytbd/tbd), published from canmet-energy/py-tbd. 3.5.2 since R5 (D-83);
+  # 3.6.1 since D-123, matching the Ruby TBD the pinned legacy oracle requires.
+  # py-topolys==0.1.0 rides transitively (its v0.1.0 tag sits at exactly the
+  # D-79 pinned SHA). There is no `[tbd]` extra any more:
   # it was removed rather than kept empty, since nothing outside this
   # repository depended on it (phylroy, 2026-11-14: no clients yet).
   #
   # Pure Python (py3-none-any, as is py-topolys), so unlike the EnergyPlus
   # companion it needs no platform marker. The pin is EXACT and must match
   # `PINNED_TBD_VERSION` in btap/codes/necb/envelope/thermal_bridging.py —
-  # upstream 3.6.x changes the physics by ~43% on the same wall, so an upgrade
-  # is an adjudicated rebaseline, never routine maintenance.
-  "canmet-tbd==3.5.2",
+  # 3.5.2 -> 3.6.x changed the physics by ~43% on the same wall (D-123), so
+  # any upgrade is an adjudicated rebaseline, never routine maintenance.
+  "canmet-tbd==3.6.1",
 ]
 
 # Ground-source borefield sizing (D-117): `btap.modeling.size_borefield` runs
@@ -78,13 +78,11 @@ dependencies = [
 [project.optional-dependencies]
 gshp = ["ghedesigner==1.5"]
 
-# NECB 3.1.1.7 thermal bridging (M7, D-79 Option A): py-tbd's
-# tbd-3.5.2-compat branch — the revision verified against the SAME Ruby
-# TBD 3.5.2 / OSut 0.8.2 oracle baseline the family is frozen on (py-tbd
-# main ports 3.6.0, a physically different uprate). Pinned by COMMIT SHA on
-# both py-tbd and (transitively, inside py-tbd's own pyproject) py-topolys:
-# neither has a tagged release yet, and an unpinned git ref would let the
-# verification baseline move without a commit here.
+# NECB 3.1.1.7 thermal bridging (M7, D-79 Option A; D-123): py-tbd tracking
+# Ruby TBD 3.6.1 — the SAME Ruby TBD 3.6.1 / OSut 0.9.1 baseline the pinned
+# legacy oracle requires. Pinned by exact version, with py-tbd's own
+# dependencies (oslg, osut, py-topolys) pinned exactly inside its pyproject,
+# so the verification baseline cannot move without a commit here.
 # tests/necb/test_envelope_thermal_bridging.py asserts the installed engine
 # identity; BTAP_TBD_REQUIRED=1 turns its absence from a skip into a failure.
 

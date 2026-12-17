@@ -3,9 +3,9 @@ uprated so the derated Ut meets the table targets; unavailability/omission is
 loud, never silent.
 
 Port of btap-necb/test/test_envelope_thermal_bridging.rb, plus the M7
-(D-79 Option A) gates: the engine is py-tbd's ``tbd-3.5.2-compat`` branch —
-verified against the SAME Ruby TBD 3.5.2 / OSut 0.8.2 baseline the family's
-oracle is frozen on — and its identity is asserted, so a silently different
+(D-79 Option A, D-123) gates: the engine is py-tbd tracking Ruby TBD 3.6.1 —
+the SAME Ruby TBD 3.6.1 / OSut 0.9.1 baseline the pinned legacy oracle
+requires — and its identity is asserted, so a silently different
 engine cannot compare different physics against the frozen goldens.
 BTAP_TBD_REQUIRED=1 turns the engine's absence from a skip into a failure
 (CI's verify job sets it)."""
@@ -124,8 +124,8 @@ class TestThermalBridgingEngine(unittest.TestCase):
         return envelope
 
     def test_engine_identity_matches_the_option_a_pin(self):
-        # A silently different engine (e.g. py-tbd main, which ports upstream
-        # 3.6.0 and PARTIALLY uprates where 3.5.2 refuses) would compare
+        # A silently different engine (e.g. the old 3.5.2 baseline, which
+        # REFUSES where 3.6.x partially uprates) would compare
         # different physics against the frozen oracle goldens. The pin is a
         # verification baseline, so its identity is asserted, not assumed.
         import tbd
