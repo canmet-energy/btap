@@ -131,6 +131,57 @@ def ancillary_policy(ctx):
 
     candidate_rows = []
     candidate_report = policy.get("candidate_report") or {}
+
+    def selection_label(selection):
+        if not selection:
+            return "no reference target"
+        label = f"{selection.get('category')} / System {selection.get('reference_system')}"
+        if selection.get("selection_conflict"):
+            label += " (unresolved)"
+        if selection.get("catalog_name"):
+            label += f" / {selection['catalog_name']}"
+        if selection.get("config"):
+            label += " (" + ", ".join(f"{key}={value}"
+                                     for key, value in sorted(selection["config"].items())) + ")"
+        return label
+
+    comparisons = []
+    for cluster in (*(policy.get("accepted_clusters") or ()),
+                    *(policy.get("rejected_clusters") or ())):
+        regions = "; ".join(
+            ", ".join(region["spaces"]) for region in cluster.get("candidate_regions", ()))
+        effects = "; ".join(
+            f"{effect['thermal_block']}: {selection_label(effect['before'])} → "
+            + ", ".join(f"{host}: {selection_label(target)}"
+                        for host, target in effect["by_host"].items())
+            for effect in cluster.get("selection_comparisons", ()))
+        comparisons.append([
+            ", ".join(cluster["cluster"]), regions, ", ".join(cluster.get("candidate_hosts", ())),
+            cluster.get("reason") or f"Assumed host: {cluster['host_space']}", effects,
+        ])
+    region_table = (Html.table(
+        ["Ancillary cluster", "Candidate regions (spaces)", "Eligible hosts",
+         "Decision", "Reference selection by thermal block"], comparisons)
+                    if comparisons else "")
+    hvac = candidate_report.get("proposed_hvac_evidence") or {}
+    hvac_rows = []
+    for block, item in (hvac.get("thermal_blocks") or {}).items():
+        loops = ", ".join(
+            loop["name"] + (f" (control: {', '.join(loop['control_zones'])})"
+                            if loop["control_zones"] else "")
+            for loop in item["air_loops"])
+        equipment = ", ".join(f"{unit['name']} ({unit['type']})"
+                              for unit in item["zone_equipment"])
+        hvac_rows.append([
+            block, loops or "none recorded", equipment or "none recorded",
+            "observed" if item["observed_heating"] else "not observed",
+            "observed" if item["observed_cooling"] else "not observed",
+        ])
+    hvac_table = (
+        f"<p>{esc(hvac['limitation'])}</p>"
+        + Html.table(["Proposed block", "Air loops", "Zone equipment", "Heating", "Cooling"],
+                     hvac_rows) if hvac_rows else "")
+
     for row in candidate_report.get("spaces") or []:
         candidates = row.get("candidates") or []
         hosts = ", ".join(candidate.get("host_space", "")
@@ -170,7 +221,7 @@ def ancillary_policy(ctx):
         + "<h3>Inferred assumptions</h3>" + inferred_table
         + Html.details(
             "Suggestions, ambiguous/rejected candidates, and unresolved blocks",
-            candidate_table))
+            candidate_table + region_table + hvac_table))
     return Html.section("ancillary-policy", "Ancillary-space policy", body)
 
 

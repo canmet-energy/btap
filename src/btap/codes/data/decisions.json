@@ -5037,7 +5037,7 @@
         {
           "id": "ancillary_assumption_policy",
           "label": "Automatic ancillary-space assumptions in reference HVAC selection",
-          "decided": "BTAP may apply a single-host ancillary suggestion after full model-evidenced vicinity and aggregate-area validation, but must disclose that functional service is assumed; unresolved or ambiguous choices remain unaccepted.",
+          "decided": "BTAP may infer an ancillary relationship to one validated host-type region if every eligible representative gives the same reference selection for the complete cluster. Functional service remains an assumption; distinct regions or different selections remain unresolved.",
           "sources": [
             {
               "code": "necb",

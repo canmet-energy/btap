@@ -277,7 +277,11 @@ block holds spaces whose NECB Table 8.4.x.7.-A categories select different
 reference systems — say an office with a server room on the same zone.
 `--ancillary-policy auto` is the default: BTAP applies only an unambiguous
 suggestion whose connected cluster passes the existing vicinity and aggregate
-area checks. It warns prominently and records each accepted relationship as
+area checks. Several named hosts are interchangeable only within one
+connected host-type region and only if assigning the full cluster to each
+gives the same reference HVAC selection. Proposed HVAC layout is supporting
+evidence, not proof of use or a way to break ties. BTAP warns prominently and
+records each accepted relationship as
 an **inferred functional-ancillary assumption**; geometry cannot prove that a
 space serves its host. The resulting annual determination is conditional on
 AHJ-32 where the inferred category affects system selection. Ambiguous hosts,

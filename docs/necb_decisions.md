@@ -10730,11 +10730,21 @@ functionally serves its host, and the Code provides no universal size
 threshold.
 
 The existing ancillary suggestion machinery may resolve that relationship
-automatically only when exactly one eligible host cluster remains and the
-complete proposed set passes the same Note (1)/(2) checks as explicit
-declarations. Explicit declarations are validated first and are never
-replaced. Ambiguous hosts, contradicted relationships, and unresolved blocks
-remain unaccepted; no floor-area majority or new threshold is introduced.
+automatically only when all cluster members have one eligible connected
+host-type region and the complete proposed set passes the same Note (1)/(2)
+checks as explicit declarations. Several named hosts within that region are
+interchangeable only when assigning the full cluster to each gives the same
+reference selections across the thermal blocks, including the target build
+configuration. The first eligible name is recorded as a representative, not
+as evidence of service. Disconnected regions are not equivalent, even if they
+share a category or system number. Explicit declarations are validated first
+and are never replaced. No floor-area majority or new threshold is introduced.
+
+Proposed air loops and their control zones, zone equipment, and separately
+observed heating and cooling are supporting evidence. Shared systems do not
+establish functional use or vicinity, and absent or simplified equipment is
+not evidence against a relationship. These hints do not resolve competing
+regions or override the geometry and aggregate-area checks.
 
 ### Disclosure and outcomes
 
@@ -10742,7 +10752,8 @@ Auto is the default policy, not confirmation of the model's function. Every
 accepted relationship is labelled as an inferred functional-ancillary
 assumption, with space and host, edition, category, member and aggregate areas,
 host-region area, vicinity evidence, inference rationale, and its selection
-effect retained in the audit and report. The effective relationship mapping
+effect retained in the audit and report, together with the eligible hosts,
+region membership and proposed HVAC evidence. The effective relationship mapping
 is exported separately from its provenance. Because AHJ-32 refers the choice
 where it affects reference-system selection, the annual determination is
 conditional on that authority's approval.
@@ -10753,4 +10764,5 @@ template as `no_determination` before sizing or annual execution. Valid
 explicit declarations may still proceed. Standalone suggestion/export remains
 nonmutating and never activates its output.
 
-- **Who/when:** issue #398 implementation, 2026-12-17.
+- **Who/when:** issue #398 implementation, 2026-12-17; equivalent host regions
+  and supporting HVAC evidence refined in issue #403.
