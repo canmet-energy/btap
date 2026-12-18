@@ -6,7 +6,11 @@
 	// TLS-inspecting proxy has broken github.com — which is precisely when the
 	// certs are needed. The old routine cloned linux_nrcan_certs from GitHub to
 	// fix GitHub, and deadlocked. certs/*.crt is gitignored; nothing is committed.
-	"initializeCommand": "mkdir -p ${localWorkspaceFolder}/.devcontainer/certs && cp /usr/local/share/ca-certificates/*.crt ${localWorkspaceFolder}/.devcontainer/certs/ 2>/dev/null || true",
+	// The host's full CA bundle is staged too, and CURL_CA_BUNDLE (below) points at it. VS Code installs its
+	// server in the container BEFORE postCreateCommand runs, using curl; without this the download fails TLS
+	// on an intercepted network ("Installing Server" never finishes). Do not bind-mount the bundle over
+	// /etc/ssl/certs: certctl/update-ca-certificates in setup.sh could not replace it.
+	"initializeCommand": "mkdir -p ${localWorkspaceFolder}/.devcontainer/certs && cp /usr/local/share/ca-certificates/*.crt ${localWorkspaceFolder}/.devcontainer/certs/ 2>/dev/null; for b in /etc/ssl/certs/ca-certificates.crt /etc/pki/tls/certs/ca-bundle.crt; do [ -f $b ] && cp $b ${localWorkspaceFolder}/.devcontainer/certs/host-ca-bundle.pem && break; done; [ -f ${localWorkspaceFolder}/.devcontainer/certs/host-ca-bundle.pem ] || cat ${localWorkspaceFolder}/.devcontainer/certs/*.crt > ${localWorkspaceFolder}/.devcontainer/certs/host-ca-bundle.pem 2>/dev/null; true",
 	// Same image the openstudio-standards fork uses, so the gems develop against
 	// exactly the SDK they target: Ubuntu 24.04, Ruby 3.2.2,
 	// OpenStudio 3.11.0, EnergyPlus 25.2.0.
@@ -15,6 +19,7 @@
 	"remoteUser": "vscode",
 	"containerEnv": {
 		"VSCODE": "TRUE",
+		"CURL_CA_BUNDLE": "${containerWorkspaceFolder}/.devcontainer/certs/host-ca-bundle.pem",
 		"PYTEST_XDIST_AUTO_NUM_WORKERS": "8",
 		// Machine-wide limits on heavy local jobs, for every agent, terminal and
 		// worktree in this container (#314, btap/simulation/slots.py). Applied
