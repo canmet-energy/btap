@@ -20,6 +20,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import math
 import re
 from collections import deque
 from collections.abc import Mapping
@@ -93,6 +94,9 @@ class Assignment:
     #: Categories in one retained thermal block selected incompatible reference
     #: systems. The chosen assignment is diagnostic only; the verdict is withheld.
     target_selection_conflict: dict | None = None
+    #: A strict-majority floor-area rule selected the category for this block;
+    #: the assumption requires AHJ approval.
+    target_selection_assumption: dict | None = None
     #: ``{block: action}`` for every selection assignment this one absorbed.
     #: The merge keys on ``[catalog_name, config]`` and NOT on ``action``,
     #: deliberately — adding action would split one Note (2) common ventilation
@@ -217,6 +221,8 @@ def _select_reference_systems(*, facts, building, ruleset, audit=None,
                                  unsized=unsized)
             assignment.target_selection_conflict = block.get(
                 '_category_selection_conflict')
+            assignment.target_selection_assumption = block.get(
+                '_category_selection_assumption')
             planned.append((block, assignment))
         if unsized:
             # ONE warning per serving system, naming exactly the blocks whose
@@ -691,7 +697,77 @@ def _path_to_region(space, cluster, region, links):
             for current, other in zip(path_nodes, path_nodes[1:])]
 
 
-def ancillary_space_suggestions(model, ruleset, *, building=None, facts=None):
+def _ancillary_selections(building, facts, ruleset, proposed_annual):
+    """Compare block selections including build configuration, not just system number."""
+    by_zone = {}
+    for assignment in _select_reference_systems(
+            facts=facts, building=building, ruleset=ruleset, audit=NullAudit(),
+            proposed_annual=proposed_annual):
+        conflict = assignment.target_selection_conflict
+        detail = {
+            'category': assignment.category,
+            'reference_system': assignment.reference_system,
+            'action': assignment.action,
+            'catalog_name': assignment.catalog_name,
+            'config': assignment.config,
+            'energy_type': assignment.energy_type,
+            'equipment_class_inferred': assignment.equipment_class_inferred,
+            'presence_not_expressible': assignment.presence_not_expressible,
+            'presence_not_established': assignment.presence_not_established,
+            'selection_conflict': bool(conflict),
+            'selection_assumption': assignment.target_selection_assumption,
+        }
+        if conflict:
+            detail['conflicting_categories'] = sorted({
+                entry['category'] for entry in conflict['candidate_systems']})
+            detail['conflicting_systems'] = conflict['candidate_systems']
+        for zone in assignment.zones:
+            by_zone[zone] = detail
+    return by_zone
+
+
+_ANCILLARY_HVAC_LIMIT = (
+    'Proposed HVAC connections are supporting evidence only. Shared equipment '
+    'does not establish functional service; absent or simplified HVAC does not '
+    'rule it out. HVAC evidence does not establish vicinity or break ties.')
+
+
+def _ancillary_hvac_evidence(model, facts, zones):
+    from btap.modeling.hvac import control_zones
+
+    evidence = {zone: {'air_loops': [], 'zone_equipment': [],
+                       'observed_heating': None, 'observed_cooling': None}
+                for zone in sorted(zones)}
+    for group in facts.get('zone_groups', ()):
+        for zone in zones.intersection(group['zones']):
+            presence = group.get('zone_presence', {}).get(zone, {})
+            for role, flag in (('heating', 'heated'), ('cooling', 'cooled')):
+                if flag in presence:
+                    key = f'observed_{role}'
+                    evidence[zone][key] = bool(evidence[zone][key] or presence[flag])
+    if model is not None:
+        controls = {}
+        for zone in sorted_by_name(model.getThermalZones()):
+            name = zone.nameString()
+            if name not in evidence:
+                continue
+            for loop in sorted_by_name(zone.airLoopHVACs()):
+                key = str(loop.handle())
+                if key not in controls:
+                    controls[key] = sorted({
+                        control_zone.nameString()
+                        for control in control_zones.controls(loop)
+                        if (control_zone := control_zones._control_zone(control)) is not None})
+                evidence[name]['air_loops'].append({
+                    'name': loop.nameString(), 'control_zones': controls[key]})
+            evidence[name]['zone_equipment'] = [
+                {'name': unit.nameString(), 'type': unit.iddObjectType().valueName()}
+                for unit in sorted_by_name(zone.equipment())]
+    return {'limitation': _ANCILLARY_HVAC_LIMIT, 'thermal_blocks': evidence}
+
+
+def ancillary_space_suggestions(model, ruleset, *, building=None, facts=None,
+                                proposed_annual=None):
     """Return deterministic, unconfirmed Table -A Note (2) candidates.
 
     Geometry is used only for the same vicinity and relative-area checks as
@@ -730,25 +806,7 @@ def ancillary_space_suggestions(model, ruleset, *, building=None, facts=None):
         facts = characterize(model)
 
     def selections_for(current_building):
-        assignments = _select_reference_systems(
-            facts=facts, building=current_building, ruleset=ruleset,
-            audit=NullAudit())
-        by_zone = {}
-        for assignment in assignments:
-            conflict = assignment.target_selection_conflict
-            detail = {
-                'category': assignment.category,
-                'reference_system': assignment.reference_system,
-                'action': assignment.action,
-                'selection_conflict': bool(conflict),
-            }
-            if conflict:
-                detail['conflicting_categories'] = sorted({
-                    entry['category']
-                    for entry in conflict['candidate_systems']})
-            for zone in assignment.zones:
-                by_zone[zone] = detail
-        return by_zone
+        return _ancillary_selections(current_building, facts, ruleset, proposed_annual)
 
     baseline = (selections_for(supplied) if storeys_problem is None else {})
     serving_zones = {}
@@ -757,10 +815,10 @@ def ancillary_space_suggestions(model, ruleset, *, building=None, facts=None):
         for zone in zones:
             serving_zones.setdefault(zone, set()).update(zones)
 
-    def selection_effect(zone, candidate_building):
+    def selection_effect(zone, after_by_zone):
         if storeys_problem is not None:
             return {'available': False, 'reason': storeys_problem}
-        after = selections_for(candidate_building).get(zone)
+        after = after_by_zone.get(zone)
         before = baseline.get(zone)
         effect = {
             'available': True,
@@ -817,6 +875,12 @@ def ancillary_space_suggestions(model, ruleset, *, building=None, facts=None):
     report_spaces = []
     unresolved_zones = {entry['thermal_block']
                         for entry in unresolved_blocks}
+    regions = {}
+    for host, (_, _, category) in sorted(index.items()):
+        if host not in regions and host not in declared and not category['unresolved']:
+            region = _ancillary_host_region(
+                host, index, links, excluded=active_declarations)
+            regions.update((member, region) for member in region if member not in declared)
     for space, (zone, record, own) in sorted(index.items()):
         if space in declared:
             continue
@@ -833,12 +897,17 @@ def ancillary_space_suggestions(model, ruleset, *, building=None, facts=None):
             and index[host][2]['category'] != own['category']]
         host_paths = []
         if not own['unresolved']:
+            paths_by_region = {}
             for host, (_, _, host_category) in sorted(index.items()):
                 if (host in declared or host_category['unresolved']
                         or host_category['category'] == own['category']):
                     continue
-                region = _ancillary_host_region(
-                    host, index, links, excluded=active_declarations)
+                region = regions[host]
+                key = tuple(sorted(region))
+                if key in paths_by_region:
+                    if paths_by_region[key]:
+                        host_paths.append((host, region, paths_by_region[key]))
+                    continue
                 region_area = sum(
                     float(index[name][1].get('floor_area_m2') or 0.0)
                     for name in region)
@@ -856,13 +925,12 @@ def ancillary_space_suggestions(model, ruleset, *, building=None, facts=None):
                     member_host = declared[member]
                     if member_host not in index:
                         continue
-                    member_region = _ancillary_host_region(
-                        member_host, index, links,
-                        excluded=active_declarations)
+                    member_region = regions.get(member_host)
                     if member_region == region:
                         candidate_members.add(member)
                 path = _path_to_region(
                     space, candidate_members | {space}, region, links)
+                paths_by_region[key] = path
                 if path:
                     host_paths.append((host, region, path))
         relevant = bool(
@@ -897,6 +965,8 @@ def ancillary_space_suggestions(model, ruleset, *, building=None, facts=None):
                     continue
 
                 designation = candidate_designations[space]
+                after = (selections_for(candidate_building)
+                         if storeys_problem is None else {})
                 candidates.append({
                     'host_space': host,
                     'host_zone': host_zone,
@@ -915,11 +985,10 @@ def ancillary_space_suggestions(model, ruleset, *, building=None, facts=None):
                     'cluster_floor_area_m2':
                         designation['ancillary_cluster_floor_area_m2'],
                     'vicinity': designation['vicinity'],
-                    'selection_effect': selection_effect(
-                        zone, candidate_building),
+                    'selection_effect': selection_effect(zone, after),
                     'cluster_selection_effects': [
-                        selection_effect(index[member][0], candidate_building)
-                        for member in sorted(set(path_spaces) - region)],
+                        selection_effect(block, after) for block in sorted({
+                            index[member][0] for member in set(path_spaces) - region})],
                     'confirmation_required': True,
                 })
 
@@ -959,6 +1028,12 @@ def ancillary_space_suggestions(model, ruleset, *, building=None, facts=None):
             'rejected': rejected,
         })
 
+    evidence_zones = {
+        index[name][0]
+        for row in report_spaces
+        for name in (row['space'], *(item['host_space']
+                                     for item in row['candidates'] + row['rejected']
+                                     if 'host_space' in item))}
     return {
         'schema': 1,
         'code': ruleset.id,
@@ -975,17 +1050,166 @@ def ancillary_space_suggestions(model, ruleset, *, building=None, facts=None):
         'mixed_category_blocks': mixed_category_blocks,
         'unresolved_blocks': unresolved_blocks,
         'spaces': report_spaces,
+        **({'proposed_hvac_evidence': _ancillary_hvac_evidence(
+            model, facts, evidence_zones)} if evidence_zones else {}),
     }
 
 
+def _ancillary_region_candidates(row):
+    regions = {}
+    for candidate in row['candidates']:
+        region = tuple(candidate['host_type_spaces'])
+        regions.setdefault(region, []).append(candidate)
+    return regions
+
+
+def _infer_ancillary_regions(suggestions, building, facts, ruleset, proposed_annual):
+    rows = {row['space']: row for row in suggestions['spaces']}
+    explicit = building['ancillary_spaces']
+    zone_types = building['zone_space_types']
+    selection = ruleset.rules('hvac')['selection']
+    index, links = _ancillary_space_index(zone_types, selection)
+
+    def select(declarations):
+        return _ancillary_selections(
+            {**building, 'ancillary_spaces': declarations}, facts, ruleset, proposed_annual)
+
+    def validate(declarations, regions):
+        designations, _, problems = _ancillary_designations(
+            {**building, 'ancillary_spaces': declarations}, selection)
+        if not problems and any(designations[member]['host_type_spaces'] != region
+                                for member, region in regions.items()):
+            return ['the declaration set changes a validated host-type region']
+        return problems
+
+    eligible, rejected = [], []
+    regions_by_space = {space: _ancillary_region_candidates(row)
+                        for space, row in rows.items()}
+    members_by_region = {}
+    for regions in regions_by_space.values():
+        for region, candidates in regions.items():
+            members = members_by_region.setdefault(region, set())
+            for candidate in candidates:
+                members.update(candidate['suggested_cluster'])
+    before = select(explicit)
+    for region, members in sorted(members_by_region.items()):
+        for cluster in _connected_components(members, links):
+            pending = [member for member in cluster if member not in explicit]
+            member_regions = {member: regions_by_space.get(member, {}) for member in pending}
+            candidates = [candidate for regions in member_regions.values()
+                          for candidate in regions.get(region, ())]
+            hosts = sorted({candidate['host_space'] for candidate in candidates})
+            candidate_regions = [
+                {'spaces': list(key), 'candidate_hosts': sorted({
+                    candidate['host_space'] for regions in member_regions.values()
+                    for candidate in regions.get(key, ())})}
+                for key in sorted({key for regions in member_regions.values() for key in regions})]
+            group = {'cluster': cluster, 'host_region': list(region),
+                     'candidate_hosts': hosts, 'candidate_regions': candidate_regions}
+            if any(set(regions) != {region} for regions in member_regions.values()):
+                rejected.append({**group, 'reason':
+                                 'cluster members do not share one eligible host-type region'})
+                continue
+            if len(hosts) > 1 and any(index[name][2]['unresolved'] for name in region):
+                rejected.append({**group, 'reason':
+                                 'the host-type region includes unresolved catalog categories'})
+                continue
+            outcomes = {}
+            for host in hosts:
+                trial = {**explicit, **dict.fromkeys(pending, host)}
+                problems = validate(trial, dict.fromkeys(pending, list(region)))
+                if problems:
+                    rejected.append({
+                        **group, 'host_space': host,
+                        'reason': 'the complete accepted set fails Note (2) validation',
+                        'problems': problems})
+                    break
+                outcomes[host] = select(trial)
+            else:
+                if not outcomes:
+                    continue
+                host = hosts[0]
+                after = outcomes[host]
+                cluster_zones = {index[member][0] for member in cluster}
+                blocks = sorted(set(before) | {
+                    block for outcome in outcomes.values() for block in outcome})
+                comparisons = [
+                    {'thermal_block': block, 'before': before.get(block),
+                     'by_host': {name: outcome.get(block)
+                                 for name, outcome in outcomes.items()}}
+                    for block in blocks if (
+                        any(outcome.get(block) != before.get(block)
+                            for outcome in outcomes.values())
+                        or block in cluster_zones)
+                ]
+                if any(outcome != after for outcome in outcomes.values()):
+                    rejected.append({**group, 'reason':
+                                     'host representatives select different reference targets',
+                                     'selection_comparisons': comparisons})
+                    continue
+                if any(value['selection_conflict']
+                       and not before.get(block, {}).get('selection_conflict')
+                       for block, value in after.items()):
+                    rejected.append({**group, 'reason':
+                                     'the complete cluster introduces a selection conflict',
+                                     'selection_comparisons': comparisons})
+                    continue
+                if after == before:
+                    continue
+                decision = {**group, 'host_space': host, 'selection_comparisons': comparisons}
+                eligible.append((set(pending), decision))
+
+    # Do not let iteration order decide which of two individually valid
+    # proposals gets to use the other as part of its host region.
+    accepted, evidence = [], {}
+    for members, decision in eligible:
+        region = set(decision['host_region'])
+        neighbors = {other for name in decision['cluster'] for other in links[name]}
+        if any(other is not decision and (
+                other_members & (members | region | neighbors)
+                or members.intersection(other['host_region']))
+               for other_members, other in eligible):
+            rejected.append({**decision, 'reason':
+                             'interacting clusters cannot be inferred independently'})
+            continue
+        accepted.append(decision)
+        evidence.update(dict.fromkeys(members, decision))
+    effective = {**explicit, **{member: item['host_space'] for member, item in evidence.items()}}
+    if not evidence:
+        return effective, accepted, rejected, evidence, before, before
+    regions = {member: item['host_region'] for member, item in evidence.items()}
+    problems = validate(effective, regions)
+    if not problems:
+        after = select(effective)
+        if any(value['selection_conflict'] and not before.get(block, {}).get('selection_conflict')
+               for block, value in after.items()):
+            problems = ['the complete accepted set introduces a selection conflict']
+        elif len(accepted) > 1:
+            for decision in accepted:
+                members = [member for member in decision['cluster'] if member in evidence]
+                for host in decision['candidate_hosts'][1:]:
+                    trial = {**effective, **dict.fromkeys(members, host)}
+                    problems = validate(trial, regions)
+                    if not problems and select(trial) != after:
+                        problems = ['host representatives differ with the complete accepted set']
+                    if problems:
+                        break
+                if problems:
+                    break
+    if problems:
+        rejected.extend({**decision, 'reason': 'the complete accepted set failed validation',
+                         'problems': problems} for decision in accepted)
+        return dict(explicit), [], rejected, {}, before, before
+    return effective, accepted, rejected, evidence, before, after
+
+
 def resolve_ancillary_policy(model, ruleset, *, building=None, policy="auto",
-                             facts=None):
+                             facts=None, proposed_annual=None):
     """Resolve the effective Note (2) map using the existing suggestion rules.
 
     Explicit relationships are validated by the caller before this function.
-    Auto acceptance is deliberately narrower than suggestion generation: every
-    member of a proposed connected cluster must have the same single eligible
-    host, and the complete accepted set is revalidated after each cluster.
+    Auto requires one connected host-type region for every cluster member and
+    equivalent reference selections for every representative of the full cluster.
     """
     if policy not in ("auto", "strict"):
         raise ValueError(
@@ -1000,122 +1224,26 @@ def resolve_ancillary_policy(model, ruleset, *, building=None, policy="auto",
         facts = characterize(model)
 
     suggestions = ancillary_space_suggestions(
-        model, ruleset, building=supplied, facts=facts)
+        model, ruleset, building=supplied, facts=facts, proposed_annual=proposed_annual)
     zone_space_types = _zone_space_types(model, ruleset, adjacency=True)
     selection = ruleset.rules("hvac")["selection"]
     effective = dict(explicit)
     accepted_groups = []
     rejected_groups = []
-    effects_by_space = {}
+    group_by_space, before, after = {}, {}, {}
+    rows = {row["space"]: row for row in suggestions["spaces"]}
+    if policy == "auto" and any(
+            candidate["selection_effect"]["available"] for row in rows.values()
+            for candidate in row["candidates"]):
+        from btap.modeling.geometry.helpers import above_ground_storeys
 
-    if policy == "auto":
-        rows = {row["space"]: row for row in suggestions["spaces"]}
-        unique_candidates = {}
-        candidate_groups = []
-        for space, row in sorted(rows.items()):
-            candidates = row.get("candidates") or []
-            if row.get("status") != "unconfirmed_candidate" or len(candidates) != 1:
-                continue
-            candidate = candidates[0]
-            cluster = tuple(sorted(set(candidate.get("suggested_cluster") or ())))
-            host = candidate.get("host_space")
-            if not cluster or space not in cluster or not host:
-                continue
-            unique_candidates[space] = candidate
-            candidate_groups.append((set(cluster), host))
-
-        # Candidates may describe overlapping views of one connected cluster:
-        # one member can reach the host directly while another reaches it
-        # through that member. Merge those views by host before validation.
-        merged_groups = []
-        for members, host in candidate_groups:
-            overlaps = [
-                group for group in merged_groups
-                if group["host"] == host and group["members"] & members]
-            if overlaps:
-                target = overlaps[0]
-                target["members"].update(members)
-                for other in overlaps[1:]:
-                    target["members"].update(other["members"])
-                    merged_groups.remove(other)
-            else:
-                merged_groups.append({"members": set(members), "host": host})
-            changed = True
-            while changed:
-                changed = False
-                for left in merged_groups:
-                    for right in merged_groups:
-                        if (left is not right and left["host"] == right["host"]
-                                and left["members"] & right["members"]):
-                            left["members"].update(right["members"])
-                            merged_groups.remove(right)
-                            changed = True
-                            break
-                    if changed:
-                        break
-
-        complete_groups = []
-        for candidate_group in sorted(
-                merged_groups,
-                key=lambda group: (
-                    tuple(sorted(group["members"])), group["host"])):
-            cluster = tuple(sorted(candidate_group["members"]))
-            host = candidate_group["host"]
-            member_candidates = {}
-            for member in cluster:
-                candidate = unique_candidates.get(member)
-                candidate_cluster = tuple(sorted(set(
-                    (candidate or {}).get("suggested_cluster") or ())))
-                if (candidate is None
-                        or candidate.get("host_space") != host
-                        or not set(candidate_cluster).issubset(cluster)):
-                    break
-                member_candidates[member] = candidate
-            if len(member_candidates) != len(cluster):
-                rejected_groups.append({
-                    "cluster": list(cluster), "host_space": host,
-                    "reason": (
-                        "every connected cluster member must have the same "
-                        "single eligible host")})
-                continue
-            effects = [
-                member_candidates[member].get("selection_effect") or {}
-                for member in cluster
-            ]
-            effects.extend(
-                effect for member in cluster
-                for effect in (member_candidates[member].get(
-                    "cluster_selection_effects") or ()))
-            if not any(
-                    effect.get("changed")
-                    or ((effect.get("before") or {}).get("selection_conflict")
-                        and not (effect.get("after") or {}).get(
-                            "selection_conflict"))
-                    for effect in effects):
-                continue
-            complete_groups.append(
-                (cluster, host, member_candidates))
-
-        for cluster, host, member_candidates in sorted(complete_groups):
-            proposed = {member: host for member in cluster}
-            trial = {**effective, **proposed}
-            _, _, problems = _ancillary_designations(
-                {"zone_space_types": zone_space_types,
-                 "ancillary_spaces": trial},
-                selection)
-            if problems:
-                rejected_groups.append({
-                    "cluster": list(cluster), "host_space": host,
-                    "reason": "the complete accepted set fails Note (2) "
-                              "validation",
-                    "problems": problems,
-                })
-                continue
-            effective.update(proposed)
-            accepted_groups.append({
-                "cluster": list(cluster), "host_space": host,
-            })
-            effects_by_space.update(member_candidates)
+        selection_building = {**supplied, "zone_space_types": zone_space_types,
+                              "ancillary_spaces": explicit}
+        if selection_building.get("storeys") is None:
+            selection_building["storeys"] = above_ground_storeys(model)
+        effective, accepted_groups, rejected_groups, group_by_space, before, after = (
+            _infer_ancillary_regions(
+                suggestions, selection_building, facts, ruleset, proposed_annual))
 
     designations, _, problems = _ancillary_designations(
         {"zone_space_types": zone_space_types,
@@ -1132,9 +1260,16 @@ def resolve_ancillary_policy(model, ruleset, *, building=None, policy="auto",
     inferred = {}
     for space in sorted(set(effective) - set(explicit)):
         evidence = dict(designations[space])
-        candidate = effects_by_space.get(space)
-        candidate_info = (candidate.get("selection_effect")
-                          if candidate else None)
+        group = group_by_space[space]
+        cluster_blocks = {rows[member]["thermal_block"]
+                          for member in group["cluster"] if member in rows}
+        comparisons = group["selection_comparisons"]
+        relevant_blocks = cluster_blocks | {item["thermal_block"] for item in comparisons}
+        effects = [{
+            "available": True, "thermal_block": block,
+            "before": before.get(block), "after": after.get(block),
+            "changed": before.get(block) != after.get(block),
+        } for block in sorted(relevant_blocks)]
         record = {
             **evidence,
             "space": space,
@@ -1144,13 +1279,24 @@ def resolve_ancillary_policy(model, ruleset, *, building=None, policy="auto",
             "edition": ruleset.edition,
             "rule": suggestions["article"],
             "inference_rationale": (
-                "One eligible host cluster passed the edition's existing "
-                "vicinity and aggregate-area checks. Its functional serving "
-                "relationship is an assumption, not established by geometry."),
-            "selection_effect": candidate_info,
-            "cluster_selection_effects": (
-                candidate.get("cluster_selection_effects", [])
-                if candidate else []),
+                "One eligible host-type region passed the edition's vicinity "
+                "and aggregate-area checks. All eligible representatives select "
+                "the same reference targets for the complete cluster; the first "
+                "by name is recorded. Functional service remains an assumption."),
+            "candidate_hosts": group["candidate_hosts"],
+            "candidate_regions": group["candidate_regions"],
+            "selection_effect": next(effect for effect in effects
+                                     if effect["thermal_block"] == rows[space]["thermal_block"]),
+            "cluster_selection_effects": effects,
+            "proposed_hvac_evidence": {
+                "limitation": _ANCILLARY_HVAC_LIMIT,
+                "thermal_blocks": {
+                    block: item for block, item in suggestions.get(
+                        "proposed_hvac_evidence", {}).get("thermal_blocks", {}).items()
+                    if block in relevant_blocks or any(
+                        candidate["host_zone"] == block
+                        for candidate in rows[space]["candidates"])},
+            },
         }
         inferred[space] = record
 
@@ -1158,7 +1304,7 @@ def resolve_ancillary_policy(model, ruleset, *, building=None, policy="auto",
         effective_suggestions = ancillary_space_suggestions(
             model, ruleset,
             building={**supplied, "ancillary_spaces": effective},
-            facts=facts)
+            facts=facts, proposed_annual=proposed_annual)
     else:
         effective_suggestions = suggestions
 
@@ -1199,7 +1345,7 @@ def resolve_ancillary_policy(model, ruleset, *, building=None, policy="auto",
         "rejected_clusters": rejected_groups,
         "ambiguous_candidates": [
             row for row in suggestions["spaces"]
-            if row.get("status") == "ambiguous"],
+            if row.get("status") == "ambiguous" and row["space"] not in inferred],
         "rejected_candidates": [
             row for row in suggestions["spaces"]
             if row.get("status") in ("rejected", "no_candidate")],
@@ -1273,6 +1419,18 @@ def record_ancillary_policy(ancillary, audit):
             },
             article=policy_report["rule"],
             ruling="D-121 D-124")
+    ambiguous = policy_report.get("ambiguous_candidates") or []
+    rejected = policy_report.get("rejected_clusters") or []
+    if ambiguous or rejected:
+        candidate_report = policy_report["candidate_report"]
+        audit.info(
+            "compliance", "ancillary candidates left inactive; review the "
+            "host regions and declare functional use where known",
+            inputs={
+                "ambiguous_candidates": ambiguous,
+                "rejected_clusters": rejected,
+                "proposed_hvac_evidence": candidate_report.get("proposed_hvac_evidence"),
+            })
 
 
 def ancillary_designation_problems(model, ruleset, declared):
@@ -1359,6 +1517,7 @@ def _category_for(group, building, selection, audit):
     ancillary = building.get('_ancillary') or {}
     details = []
     area_by_category = {}
+    invalid_area_categories = set()
     unresolved = []
 
     for record in sorted(records, key=lambda row: (
@@ -1380,8 +1539,16 @@ def _category_for(group, building, selection, audit):
         if is_unresolved:
             unresolved.append(record)
 
-        area = float(record.get('floor_area_m2') or 0.0)
-        area_by_category[category] = area_by_category.get(category, 0.0) + area
+        try:
+            area = (float(record['floor_area_m2'])
+                    if record.get('floor_area_m2') is not None else math.nan)
+        except (TypeError, ValueError):
+            area = math.nan
+        area_valid = math.isfinite(area) and area >= 0
+        if not area_valid:
+            invalid_area_categories.add(category)
+        area_by_category[category] = (
+            area_by_category.get(category, 0.0) + (area if area_valid else 0.0))
         detail = {
             'space': record.get('space'),
             'building_type': record.get('building_type'),
@@ -1389,7 +1556,7 @@ def _category_for(group, building, selection, audit):
             'catalog_alias': record.get('catalog_alias'),
             'catalog_category': record.get('catalog_category'),
             'effective_category': category,
-            'floor_area_m2': area,
+            'floor_area_m2': area if area_valid else None,
             'basis': basis,
             'ruling': ruling,
             'unresolved_override': record.get('unresolved_override'),
@@ -1420,9 +1587,23 @@ def _category_for(group, building, selection, audit):
         ]
         candidate_specs = [
             {'category': candidate, 'reference_system': spec[0],
-             'action': spec[1], 'floor_area_m2': area_by_category[candidate]}
+             'action': spec[1],
+             'floor_area_m2': (
+                 None if candidate in invalid_area_categories
+                 else area_by_category[candidate])}
             for candidate, spec in zip(candidate_categories, signatures)
         ]
+        total_area = sum(area_by_category.values())
+        valid_areas = (
+            not unresolved
+            and not invalid_area_categories
+            and total_area > 0
+            and math.isfinite(total_area)
+            and all(math.isfinite(area) and area >= 0
+                    for area in area_by_category.values()))
+        for item in candidate_specs:
+            item['area_fraction'] = (
+                item['floor_area_m2'] / total_area if valid_areas else None)
         if len(set(signatures)) == 1:
             audit.info(
                 'selection',
@@ -1435,30 +1616,63 @@ def _category_for(group, building, selection, audit):
                 article=_selection_table_citation(selection),
                 ruling='D-121')
         else:
-            conflict = {
-                'blocks': sorted(group['zones']),
-                'candidate_systems': candidate_specs,
-                'spaces': details,
-                'basis': 'no Table -A Note (2) ancillary-space declaration '
-                         'resolves the competing categories',
-                'remedy': "declare the smaller spaces in "
-                          "building['ancillary_spaces'] (CLI: "
-                          '--ancillary-spaces FILE) if Note (2) applies',
-                'diagnostic_category': category,
-            }
-            group['_category_selection_conflict'] = conflict
-            audit.warn(
-                'selection',
-                'multiple space-type categories select incompatible reference '
-                'HVAC systems; no Table -A basis establishes one category. '
-                f'{category} is used only to build a diagnostic reference; '
-                'the building energy target is not established',
-                target=target,
-                inputs=conflict,
-                value=category,
-                article=f"{_selection_article_base(selection)}.(1)",
-                ruling='D-121',
-                ahj='AHJ-32')
+            majority = next((
+                item for item in candidate_specs
+                if valid_areas
+                and item['floor_area_m2'] > total_area / 2), None)
+            if majority:
+                category = majority['category']
+                assumption = {
+                    'blocks': sorted(group['zones']),
+                    'basis': 'largest category exceeds half of the total '
+                             'floor area in this thermal block',
+                    'threshold_fraction': 0.5,
+                    'total_floor_area_m2': total_area,
+                    'category_floor_area_m2': dict(sorted(
+                        area_by_category.items())),
+                    'candidate_systems': candidate_specs,
+                    'selected_category': category,
+                    'selected_reference_system': majority['reference_system'],
+                    'selected_action': majority['action'],
+                }
+                group['_category_selection_assumption'] = assumption
+                audit.warn(
+                    'selection',
+                    'FLOOR-AREA MAJORITY USED AS AN INTERIM REFERENCE HVAC '
+                    'CATEGORY RULE — NECB does not specify this tie-break; '
+                    f'{category} exceeds half of the thermal block floor area. '
+                    'This target is conditional on AHJ-33 approval.',
+                    target=target,
+                    inputs=assumption,
+                    value=category,
+                    article=f"{_selection_article_base(selection)}.(1)",
+                    ruling='D-121 D-125',
+                    ahj='AHJ-33')
+            else:
+                conflict = {
+                    'blocks': sorted(group['zones']),
+                    'candidate_systems': candidate_specs,
+                    'spaces': details,
+                    'basis': 'no Table -A Note (2) ancillary-space declaration '
+                             'resolves the competing categories',
+                    'remedy': "declare the smaller spaces in "
+                              "building['ancillary_spaces'] (CLI: "
+                              '--ancillary-spaces FILE) if Note (2) applies',
+                    'diagnostic_category': category,
+                }
+                group['_category_selection_conflict'] = conflict
+                audit.warn(
+                    'selection',
+                    'multiple space-type categories select incompatible reference '
+                    'HVAC systems; no Table -A basis establishes one category. '
+                    f'{category} is used only to build a diagnostic reference; '
+                    'the building energy target is not established',
+                    target=target,
+                    inputs=conflict,
+                    value=category,
+                    article=f"{_selection_article_base(selection)}.(1)",
+                    ruling='D-121',
+                    ahj='AHJ-32')
 
     if unresolved:
         audit.warn(
@@ -2442,6 +2656,7 @@ class ReferenceResult:
     conditioned_blocks: dict | None = None
     building: dict | None = None
     ancillary_policy_report: dict | None = None
+    target_selection_assumptions: list = field(default_factory=list)
 
 
 @dataclass
@@ -2471,7 +2686,7 @@ def _select_reference_plan(reference, ruleset, building, audit, proposed_annual,
     if ancillary_policy == "auto":
         ancillary = resolve_ancillary_policy(
             reference, ruleset, building=effective_building, policy="auto",
-            facts=facts)
+            facts=facts, proposed_annual=proposed_annual)
         effective_building = ancillary["building"]
         report = ancillary["report"]
         if ancillary_policy_has_disclosure(report):
@@ -2493,6 +2708,10 @@ def _select_reference_plan(reference, ruleset, building, audit, proposed_annual,
         for a in assignments
     ]
     selection_conflicts = [flag[4] for flag in selected_flags if flag[4]]
+    selection_assumptions = [
+        assignment.target_selection_assumption
+        for assignment in assignments
+        if assignment.target_selection_assumption]
     if selection_conflicts:
         target_limitations.append({
             'reason': 'mixed_reference_hvac_categories_not_resolved',
@@ -2507,7 +2726,8 @@ def _select_reference_plan(reference, ruleset, building, audit, proposed_annual,
         target_limitations=target_limitations,
         conditioned_blocks=conditioned_blocks(facts),
         building=effective_building,
-        ancillary_policy_report=ancillary_policy_report)
+        ancillary_policy_report=ancillary_policy_report,
+        target_selection_assumptions=selection_assumptions)
     return _ReferencePlan(
         result=result, facts=facts, selected_flags=selected_flags)
 

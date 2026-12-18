@@ -110,7 +110,12 @@ class TestComplianceNoEngine(unittest.TestCase):
             model=object(), assignments=[], target_limitations=[],
             conditioned_blocks={}, building={
                 "ancillary_spaces": {"Server A": "Office"}},
-            ancillary_policy_report=policy_report)
+            ancillary_policy_report=policy_report,
+            target_selection_assumptions=[{
+                "blocks": ["Thermal Zone 1"],
+                "selected_category": "General Area",
+                "total_floor_area_m2": 100.0,
+            }])
         run = mock.Mock()
         run.opts = {
             "building": {"storeys": 1},
@@ -148,6 +153,9 @@ class TestComplianceNoEngine(unittest.TestCase):
                 {"Server A": "Office"},
                 run.opts["building"]["ancillary_spaces"])
             self.assertEqual(policy_report, run.report["ancillary_policy"])
+            self.assertEqual(
+                reference_result.target_selection_assumptions,
+                run.report["reference_selection_assumptions"])
             self.assertIs(model, run.proposed)
 
             run_dir.mkdir(parents=True)
@@ -164,6 +172,106 @@ class TestComplianceNoEngine(unittest.TestCase):
                         encoding="utf-8"))["sha256"])
         finally:
             shutil.rmtree(run_dir, ignore_errors=True)
+
+    def test_equivalent_ancillary_hosts_are_inferred_and_persisted(self):
+        import openstudio
+
+        from btap.codes.report.sections import ancillary_policy
+
+        model = proposed_with_hvac()
+        server = model.getSpaceByName("Story 1 East Perimeter Space").get()
+        office = model.getSpaceByName("Story 1 Core Space").get()
+        server.setThermalZone(office.thermalZone().get())
+        server_type = openstudio.model.SpaceType(model)
+        server_type.setStandardsBuildingType("Space Function")
+        server_type.setStandardsSpaceType("Computer/Server room-sch-A")
+        server.setSpaceType(server_type)
+        before = str(model)
+        for code in ("necb2020", "necb2025"):
+            for policy in ("auto", "strict", "explicit"):
+                with self.subTest(code=code, policy=policy), \
+                        tempfile.TemporaryDirectory() as run_dir:
+                    declarations = {server.nameString(): office.nameString()}
+                    building = {"storeys": 1, "winter_design_temp_c": -20}
+                    if policy == "explicit":
+                        building["ancillary_spaces"] = declarations
+                    result = performance_compliance(
+                        model, code=code, simulate="none", hdd=3890,
+                        run_dir=run_dir, building=building,
+                        ancillary_policy="auto" if policy == "auto" else "strict",
+                        reference_daylighting=False)
+                    report = json.loads(Path(run_dir, "report.json").read_text(
+                        encoding="utf-8"))
+                    ancillary = report["ancillary_policy"]
+                    warnings = Path(run_dir, "audit.json").read_text(encoding="utf-8")
+                    self.assertEqual(before, str(model))
+                    if policy == "strict":
+                        self.assertIsNone(result.compliant)
+                        self.assertEqual({}, ancillary["effective_declarations"])
+                        self.assertEqual([], ancillary["inferred_relationships"])
+                        assumption, = report["reference_selection_assumptions"]
+                        self.assertEqual("General Area",
+                                         assumption["selected_category"])
+                        self.assertGreater(
+                            next(item["area_fraction"]
+                                 for item in assumption["candidate_systems"]
+                                 if item["category"] == "General Area"),
+                            0.5)
+                        self.assertIn('"ahj": "AHJ-33"', warnings)
+                        continue
+                    self.assertEqual(declarations, ancillary["effective_declarations"])
+                    self.assertEqual([], ancillary["unresolved_blocks"])
+                    persisted = json.loads(Path(
+                        run_dir, "ancillary_provenance.json").read_text(encoding="utf-8"))
+                    origin = "auto_inferred" if policy == "auto" else "explicit"
+                    self.assertEqual({server.nameString(): origin},
+                                     persisted["declaration_origins"])
+                    if policy == "auto":
+                        relationship, = ancillary["inferred_relationships"]
+                        self.assertGreater(len(relationship["candidate_hosts"]), 1)
+                        self.assertEqual(office.nameString(), relationship["host_space"])
+                        self.assertIn("AUTO ANCILLARY POLICY ACCEPTED", warnings)
+                        self.assertIn("cluster_selection_effects", warnings)
+                        rendered = ancillary_policy({"report": report})
+                        self.assertIn(f"Assumed host: {office.nameString()}", rendered)
+                        self.assertIn("supporting evidence only", rendered)
+                    else:
+                        self.assertEqual([], ancillary["inferred_relationships"])
+                        self.assertNotIn("AUTO ANCILLARY POLICY ACCEPTED", warnings)
+
+    def test_auto_withholds_a_determination_for_competing_uses(self):
+        import openstudio
+
+        model = proposed_with_hvac()
+        east = model.getSpaceByName("Story 1 East Perimeter Space").get()
+        west = model.getSpaceByName("Story 1 West Perimeter Space").get()
+        west.setThermalZone(east.thermalZone().get())
+        # Equal-area spaces in one zone, with no links to a third host region.
+        for space, label in ((east, "Dwelling units general"),
+                             (west, "Storage garage interior")):
+            space_type = openstudio.model.SpaceType(model)
+            space_type.setStandardsBuildingType("Space Function")
+            space_type.setStandardsSpaceType(label)
+            space.setSpaceType(space_type)
+            for surface in space.surfaces():
+                if surface.adjacentSurface().is_initialized():
+                    surface.resetAdjacentSurface()
+        before = str(model)
+        for code in ("necb2020", "necb2025"):
+            with self.subTest(code=code), tempfile.TemporaryDirectory() as run_dir:
+                result = performance_compliance(
+                    model, code=code, simulate="none", hdd=3890, run_dir=run_dir,
+                    building={"storeys": 1, "winter_design_temp_c": -20},
+                    reference_daylighting=False)
+                report = json.loads(Path(run_dir, "report.json").read_text(
+                    encoding="utf-8"))
+                self.assertIsNone(result.compliant)
+                self.assertEqual("no_determination", report["compliance_determination"])
+                self.assertIn("reference HVAC category not established for a thermal block",
+                              [cause["reason"] for cause in report["no_determination"]["causes"]])
+                self.assertEqual({}, report["ancillary_policy"]["effective_declarations"])
+                self.assertTrue(report["ancillary_policy"]["unresolved_blocks"])
+                self.assertEqual(before, str(model))
 
     def test_strict_ancillary_refusal_is_persisted_before_any_simulation(self):
         run_dir = Path("tests/necb/.issue-398-strict-run")

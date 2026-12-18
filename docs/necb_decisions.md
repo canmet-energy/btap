@@ -173,6 +173,7 @@ audit are drained and archived — see `docs/README.md`.
 - **D-122** — Reference lighting retains the proposed schedule and applies control factors to power _(runtime)_
 - **D-123** — Account for thermal bridges on the performance path _(runtime)_
 - **D-124** — Auto-accept unambiguous ancillary suggestions as assumptions _(runtime)_
+- **D-125** — Use a strict floor-area majority for mixed-block HVAC selection _(runtime)_
 
 <!-- TOC END -->
 
@@ -10730,11 +10731,21 @@ functionally serves its host, and the Code provides no universal size
 threshold.
 
 The existing ancillary suggestion machinery may resolve that relationship
-automatically only when exactly one eligible host cluster remains and the
-complete proposed set passes the same Note (1)/(2) checks as explicit
-declarations. Explicit declarations are validated first and are never
-replaced. Ambiguous hosts, contradicted relationships, and unresolved blocks
-remain unaccepted; no floor-area majority or new threshold is introduced.
+automatically only when all cluster members have one eligible connected
+host-type region and the complete proposed set passes the same Note (1)/(2)
+checks as explicit declarations. Several named hosts within that region are
+interchangeable only when assigning the full cluster to each gives the same
+reference selections across the thermal blocks, including the target build
+configuration. The first eligible name is recorded as a representative, not
+as evidence of service. Disconnected regions are not equivalent, even if they
+share a category or system number. Explicit declarations are validated first
+and are never replaced. No floor-area majority or new threshold is introduced.
+
+Proposed air loops and their control zones, zone equipment, and separately
+observed heating and cooling are supporting evidence. Shared systems do not
+establish functional use or vicinity, and absent or simplified equipment is
+not evidence against a relationship. These hints do not resolve competing
+regions or override the geometry and aggregate-area checks.
 
 ### Disclosure and outcomes
 
@@ -10742,7 +10753,8 @@ Auto is the default policy, not confirmation of the model's function. Every
 accepted relationship is labelled as an inferred functional-ancillary
 assumption, with space and host, edition, category, member and aggregate areas,
 host-region area, vicinity evidence, inference rationale, and its selection
-effect retained in the audit and report. The effective relationship mapping
+effect retained in the audit and report, together with the eligible hosts,
+region membership and proposed HVAC evidence. The effective relationship mapping
 is exported separately from its provenance. Because AHJ-32 refers the choice
 where it affects reference-system selection, the annual determination is
 conditional on that authority's approval.
@@ -10753,4 +10765,49 @@ template as `no_determination` before sizing or annual execution. Valid
 explicit declarations may still proceed. Standalone suggestion/export remains
 nonmutating and never activates its output.
 
-- **Who/when:** issue #398 implementation, 2026-12-17.
+- **Who/when:** issue #398 implementation, 2026-12-17; equivalent host regions
+  and supporting HVAC evidence refined in issue #403.
+
+<a id="d-125"></a>
+
+## D-125 — Use a strict floor-area majority for mixed-block HVAC selection
+
+### Policy
+
+NECB selects a reference HVAC type for each thermal block from its building or
+space type, but does not state how to select one when multiple types in the
+same retained block lead to incompatible systems and Table -A Note (2) does
+not establish an ancillary relationship. The reference keeps the proposed
+number, type and conditioning of thermal blocks (8.4.4.1.(4)(c) and
+8.4.5.1.(4)(c)); this rule never splits a block.
+
+As an interim tool policy, when the resolved categories select incompatible
+reference HVAC systems, a category may govern only if its summed floor area is
+strictly greater than half of the total floor area in that thermal block. The
+rule is applied only when every contributing space has a resolved category
+and a finite, non-negative area. A tie, no strict majority, or any unresolved
+category leaves the reference target unestablished. A majority is not proof of
+functional service or ancillary use and does not create a Note (2) declaration.
+
+The Code does not prescribe this threshold or majority method. Every use is
+recorded with the selected and competing categories, areas, reference systems
+and shares, and cites AHJ-33. The annual determination is conditional on the
+authority's approval. Proposed geometry, thermal-block membership, loads and
+schedules are unchanged.
+
+### Scope and outcomes
+
+This rule applies only to a conflict between distinct resolved categories'
+reference-system selections. Where categories select the same reference
+system, the existing equivalent-system treatment applies. A valid explicit
+Note (2) declaration or an unambiguous D-124 auto inference continues to
+resolve the affected category before this fallback. The area rule does not
+choose among distinct ancillary host regions; it selects a category for the
+retained mixed block without asserting that any space serves another.
+
+When no category has a strict majority, BTAP retains the diagnostic candidate,
+records the competing systems and withholds the determination under AHJ-32.
+It never breaks a tie by name, input order or an invented tolerance.
+
+- **Who/when:** issue #406, at phylroy's direction, 2026-12-18; this is an
+  interim tool policy referred to the AHJ, not a NECB-prescribed rule.

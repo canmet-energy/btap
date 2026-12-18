@@ -72,12 +72,12 @@ MIGRATED_IDS = (
 NATIVE_STRUCTURED_IDS = (
     "D-104", "D-105", "D-106", "D-107", "D-108", "D-110", "D-111", "D-114", "D-115",
     "D-116", "D-117", "D-118", "D-119", "D-120", "D-121", "D-122", "D-123",
-    "D-124",
+    "D-124", "D-125",
 )
 STRUCTURED_IDS = MIGRATED_IDS + NATIVE_STRUCTURED_IDS
 #: Phase D decisions moved from `unverified` to the structured form; the other
-#: 23 migrated decisions are Phase C's. D-104 through D-106 are native
-#: structured sources.
+#: 23 migrated decisions are Phase C's; later decisions may also be authored
+#: directly in structured form.
 #: Every digest below pins the report-visible title and summary.
 PHASE_D_BATCH_1_IDS = (
     "D-18", "D-28", "D-34", "D-37", "D-42", "D-43", "D-45", "D-55",
@@ -178,6 +178,7 @@ STRUCTURED_RUNTIME_SHA256 = {
     "D-122": "9b634c9473d4547e3a187353a3aeb292f5266893ef3aa981832e202866d2d1e6",
     "D-123": "ca95da7c75212ed1054b69d8c93795da023f380082767fed65d3f3a702ea59fa",
     "D-124": "d59b2f14dae4d0de016abb184feb9f5b63cd6914dcf9fd500934d4027b353832",
+    "D-125": "5b4578c818653f77c2b8bd7cc1c5b418ae6add88ffeacdd5e638e465ed5ec6ed",
 }
 #: Each structured decision's requirement keys in AUTHORED order, as the
 #: sources record them. Phase C's 23 had them in legacy front matter; Phase
@@ -386,6 +387,7 @@ STRUCTURED_KEYS = {
     ),
     "D-123": ("effective_transmittance_by_edition",),
     "D-124": ("ancillary_assumption_policy",),
+    "D-125": ("mixed_block_floor_area_majority",),
 }
 #: Each structured requirement as the sources record it: its label, then its
 #: NECB 2020 and NECB 2025 citations in authored order. A requirement the
@@ -421,6 +423,11 @@ STRUCTURED_REQUIREMENTS = {
         "Reference HVAC category selection from space-type identities",
         ("8.4.4.7.(1)", "8.4.4.7.(2)", "8.4.4.7.(3)", "Table 8.4.4.7.-A"),
         ("8.4.5.7.(1)", "8.4.5.7.(2)", "8.4.5.7.(3)", "Table 8.4.5.7.-A"),
+    ),
+    "mixed_block_floor_area_majority": (
+        "Interim area-majority rule for a mixed thermal block",
+        ("8.4.4.1.(4)", "8.4.4.7.(1)", "Table 8.4.4.7.-A"),
+        ("8.4.5.1.(4)", "8.4.5.7.(1)", "Table 8.4.5.7.-A"),
     ),
     "condensing_proposal_moves_no_reference": (
         "Reference heating for a proposed condensing gas boiler",
@@ -1832,11 +1839,11 @@ class TestTheCommittedProvisionView(unittest.TestCase):
     #: D-122 (reference lighting schedule and control factors) adds two
     #: requirements, each governing both editions.
     #: D-123 (effective thermal transmittance and the proposed model) adds one
-    #: requirement, governing both editions.
-    STRUCTURED, ESTABLISHED, HELD, INCLUDED, OMITTED = 83, 0, 3, 86, 38
-    SOURCE_ROWS = 276
-    GOVERNING_ROWS = 275
-    REQUIREMENTS = 146
+    #: requirement; D-125 adds one governing both editions.
+    STRUCTURED, ESTABLISHED, HELD, INCLUDED, OMITTED = 84, 0, 3, 87, 38
+    SOURCE_ROWS = 278
+    GOVERNING_ROWS = 277
+    REQUIREMENTS = 147
 
     @classmethod
     def setUpClass(cls):

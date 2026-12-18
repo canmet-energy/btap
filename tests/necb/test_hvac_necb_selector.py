@@ -176,8 +176,9 @@ class TestNecbSelector(unittest.TestCase):
             }
             self.assertEqual(wildcard_bases, set(rules['closest_space_types']))
 
-    def test_mixed_categories_are_order_invariant_and_record_conflicting_systems(self):
+    def test_mixed_categories_use_a_strict_floor_area_majority(self):
         from btap.codes.necb.hvac import reference
+        from btap.codes.necb.path import _resolve_ahj_conditions
 
         records = [
             {'space': 'Office', 'building_type': 'Space Function',
@@ -187,28 +188,84 @@ class TestNecbSelector(unittest.TestCase):
              'space_type': 'Computer/Server room-sch-A',
              'catalog_category': 'Wildcard', 'floor_area_m2': 30.0},
         ]
-        selection = hvac.rules('2020')['selection']
-        audit = AuditLog()
-        block = {'zones': ['Z1'], 'design_cooling_kw': 25.0}
-        category = reference._category_for(
-            block, {'storeys': 1, 'zone_space_types': {'Z1': records}},
-            selection, audit)
-        reverse = reference._category_for(
-            {'zones': ['Z1'], 'design_cooling_kw': 25.0},
-            {'storeys': 1,
-             'zone_space_types': {'Z1': list(reversed(records))}},
-            selection, AuditLog())
+        for code in ('necb2020', 'necb2025'):
+            with self.subTest(code=code):
+                ruleset = resolve(code)
+                audit = AuditLog()
+                assignments = reference._select_reference_systems(
+                    facts=facts_for(group(zones=['Z1'], cooling_kw=25.0)),
+                    building={'storeys': 1,
+                              'zone_space_types': {'Z1': records}},
+                    ruleset=ruleset, audit=audit)
+                reversed_assignments = reference._select_reference_systems(
+                    facts=facts_for(group(zones=['Z1'], cooling_kw=25.0)),
+                    building={'storeys': 1,
+                              'zone_space_types': {'Z1': list(reversed(records))}},
+                    ruleset=ruleset, audit=AuditLog())
 
-        self.assertEqual('Data Processing Area', category)
-        self.assertEqual(category, reverse)
-        self.assertIn('_category_selection_conflict', block)
-        self.assertTrue(any(entry.get('ahj') == 'AHJ-32'
-                            for entry in audit.warnings))
-        category_entry = next(
-            entry for entry in audit.entries
-            if entry.get('action') == 'space-type categories resolved for thermal block')
-        self.assertEqual({'Data Processing Area': 30.0, 'General Area': 70.0},
-                         category_entry['inputs']['category_floor_area_m2'])
+                assignment, = assignments
+                self.assertEqual(3, assignment.reference_system)
+                self.assertEqual('General Area', assignment.category)
+                self.assertIsNone(assignment.target_selection_conflict)
+                assumption = assignment.target_selection_assumption
+                self.assertEqual('General Area', assumption['selected_category'])
+                self.assertEqual(100.0, assumption['total_floor_area_m2'])
+                self.assertEqual(0.7, next(
+                    item['area_fraction'] for item in assumption['candidate_systems']
+                    if item['category'] == 'General Area'))
+                self.assertEqual(assignment.reference_system,
+                                 reversed_assignments[0].reference_system)
+                warning, = [entry for entry in audit.warnings
+                            if entry.get('ahj') == 'AHJ-33']
+                self.assertEqual('D-121 D-125', warning['ruling'])
+                self.assertEqual(
+                    {'Data Processing Area': 30.0, 'General Area': 70.0},
+                    warning['inputs']['category_floor_area_m2'])
+
+                run = type('Run', (), {
+                    'report': {'annual': True, 'code': code},
+                    'ruleset': ruleset,
+                })()
+                _resolve_ahj_conditions(run, audit)
+                self.assertEqual(
+                    'conditional', run.report['compliance_determination'])
+                self.assertEqual(
+                    ['AHJ-33'],
+                    run.report['compliance_determination_reason']['ahj_ids'])
+
+    def test_mixed_categories_without_a_strict_majority_stay_unresolved(self):
+        from btap.codes.necb.hvac import reference
+
+        office = {'space': 'Office', 'building_type': 'Space Function',
+                  'space_type': 'Office enclosed <= 25 m2',
+                  'catalog_category': 'General Area', 'floor_area_m2': 50.0}
+        server = {'space': 'Server room', 'building_type': 'Space Function',
+                  'space_type': 'Computer/Server room-sch-A',
+                  'catalog_category': 'Wildcard', 'floor_area_m2': 50.0}
+        no_majority = [
+            office,
+            dict(server, **{'floor_area_m2': 30.0}),
+            {'space': 'Storage', 'building_type': 'Space Function',
+             'space_type': 'Storage garage interior',
+             'catalog_category': 'Warehouse Area', 'floor_area_m2': 20.0},
+        ]
+        missing_area = [office, dict(server, **{'floor_area_m2': None})]
+        for code in ('necb2020', 'necb2025'):
+            for records in ([office, server], no_majority, missing_area):
+                with self.subTest(code=code, areas=[
+                        item.get('floor_area_m2') for item in records]):
+                    audit = AuditLog()
+                    assignment, = reference._select_reference_systems(
+                        facts=facts_for(group(zones=['Z1'], cooling_kw=25.0)),
+                        building={'storeys': 1,
+                                  'zone_space_types': {'Z1': records}},
+                        ruleset=resolve(code), audit=audit)
+                    self.assertIsNone(assignment.target_selection_assumption)
+                    self.assertIsNotNone(assignment.target_selection_conflict)
+                    self.assertTrue(any(entry.get('ahj') == 'AHJ-32'
+                                        for entry in audit.warnings))
+                    self.assertFalse(any(entry.get('ahj') == 'AHJ-33'
+                                         for entry in audit.warnings))
 
     def test_different_categories_with_same_reference_system_are_not_a_conflict(self):
         audit = AuditLog()
@@ -230,7 +287,7 @@ class TestNecbSelector(unittest.TestCase):
         self.assertFalse(any(entry.get('ahj') == 'AHJ-32'
                              for entry in audit.warnings))
 
-    def test_system_conflict_withholds_a_definitive_target(self):
+    def test_system_conflict_with_a_strict_majority_uses_area_category(self):
         audit = AuditLog()
         assignment = select(
             [group(cooling_kw=25.0)],
@@ -246,15 +303,12 @@ class TestNecbSelector(unittest.TestCase):
                      'catalog_category': 'Wildcard',
                      'floor_area_m2': 30.0},
                 ]})[0]
-        self.assertEqual(2, assignment.reference_system)
-        self.assertEqual(
-            [2, 3],
-            sorted(spec['reference_system'] for spec in
-                   assignment.target_selection_conflict['candidate_systems']))
-        self.assertIn('Server room',
-                      [space['space'] for space in
-                       assignment.target_selection_conflict['spaces']])
-        self.assertTrue(any(entry.get('ahj') == 'AHJ-32'
+        self.assertEqual(3, assignment.reference_system)
+        self.assertEqual('General Area', assignment.category)
+        self.assertIsNone(assignment.target_selection_conflict)
+        self.assertEqual('General Area',
+                         assignment.target_selection_assumption['selected_category'])
+        self.assertTrue(any(entry.get('ahj') == 'AHJ-33'
                             for entry in audit.warnings))
 
     def test_incompatible_category_target_withholds_the_determination(self):
@@ -525,8 +579,10 @@ class TestNecbSelector(unittest.TestCase):
                          suggestion['candidates'][0]['vicinity'][0]['via'])
         effect = suggestion['candidates'][0]['selection_effect']
         self.assertTrue(effect['changed'])
-        self.assertTrue(effect['before']['selection_conflict'])
+        self.assertFalse(effect['before']['selection_conflict'])
+        self.assertIsNotNone(effect['before']['selection_assumption'])
         self.assertFalse(effect['after']['selection_conflict'])
+        self.assertIsNone(effect['after']['selection_assumption'])
         self.assertTrue(suggestion['candidates'][0]['confirmation_required'])
         confirmed = {
             suggestion['space']: suggestion['candidates'][0]['host_space']}
@@ -680,7 +736,7 @@ class TestNecbSelector(unittest.TestCase):
             'AUTO ANCILLARY POLICY ACCEPTED' in entry['action']
             for entry in audit.warnings))
 
-    def test_auto_policy_keeps_ambiguous_hosts_inactive(self):
+    def test_auto_uses_one_representative_of_a_connected_host_region(self):
         zone_types = {
             'Z1': [
                 self._space_record('Office A', 'Office - enclosed', 40.0),
@@ -689,19 +745,161 @@ class TestNecbSelector(unittest.TestCase):
             ],
         }
         facts = facts_for(group(zones=['Z1'], cooling_kw=25.0))
-        with mock.patch.object(reference, '_zone_space_types',
-                               return_value=zone_types):
-            result = reference.resolve_ancillary_policy(
-                None, resolve('necb2020'), building={'storeys': 1},
-                policy='auto', facts=facts)
+        for code in ('necb2020', 'necb2025'):
+            ruleset = resolve(code)
+            with self.subTest(code=code), mock.patch.object(
+                    reference, '_zone_space_types', return_value=zone_types) as census:
+                result = reference.resolve_ancillary_policy(
+                    None, ruleset, building={'storeys': 1}, facts=facts)
+                census.return_value = {'Z1': list(reversed(zone_types['Z1']))}
+                repeated = reference.resolve_ancillary_policy(
+                    None, ruleset, building={'storeys': 1}, facts=facts)
+                strict = reference.resolve_ancillary_policy(
+                    None, ruleset, building={'storeys': 1}, facts=facts, policy='strict')
+                explicit = reference.resolve_ancillary_policy(
+                    None, ruleset, building={'storeys': 1, 'ancillary_spaces': {
+                        'Server room': 'Office B'}}, facts=facts, policy='strict')
+            self.assertEqual(result, repeated)
+            report = result['report']
+            self.assertEqual([], report['ambiguous_candidates'])
+            self.assertEqual([], report['unresolved_blocks'])
+            self.assertFalse(strict['stop_before_simulation'])
+            self.assertEqual({}, strict['report']['effective_declarations'])
+            self.assertEqual([], strict['report']['inferred_relationships'])
+            self.assertFalse(explicit['stop_before_simulation'])
+            self.assertEqual({'Server room': 'explicit'}, explicit['report']['declaration_origins'])
+            inferred, = report['inferred_relationships']
+            self.assertEqual('Office A', inferred['host_space'])
+            self.assertEqual(['Office A', 'Office B'], inferred['candidate_hosts'])
+            self.assertEqual('auto_inferred', inferred['origin'])
+            self.assertEqual({'Server room': 'Office A'}, report['effective_declarations'])
+            self.assertEqual(
+                reference._select_reference_systems(
+                    facts=facts, ruleset=ruleset, building={
+                        **explicit['building'], 'zone_space_types': zone_types}),
+                reference._select_reference_systems(
+                    facts=facts, ruleset=ruleset, building={
+                        **result['building'], 'zone_space_types': zone_types}))
 
-        self.assertEqual([], result['report']['inferred_relationships'])
-        self.assertEqual({}, result['report']['effective_declarations'])
-        self.assertEqual(
-            ['Server room'],
-            [row['space'] for row in
-             result['report']['ambiguous_candidates']])
-        self.assertTrue(result['report']['unresolved_blocks'])
+    def test_auto_leaves_disconnected_and_competing_host_regions_inactive(self):
+        office = self._space_record('Office A', 'Office - enclosed', 40.0)
+        server = dict(self._space_record('Server room', 'Data centre', 20.0),
+                      adjacent_spaces=['Other host'])
+        facts = facts_for(group(zones=['Z1', 'Z2'], cooling_kw=25.0))
+        for code in ('necb2020', 'necb2025'):
+            for other_type in ('Office - enclosed', 'Classroom/lecture/training'):
+                zone_types = {'Z1': [office, server], 'Z2': [
+                    self._space_record('Other host', other_type, 60.0)]}
+                with self.subTest(code=code, other=other_type), mock.patch.object(
+                        reference, '_zone_space_types', return_value=zone_types):
+                    report = reference.resolve_ancillary_policy(
+                        None, resolve(code), building={'storeys': 1}, facts=facts)['report']
+                self.assertEqual({}, report['effective_declarations'])
+                row, = report['ambiguous_candidates']
+                candidates = row['candidates']
+                self.assertEqual([['Office A'], ['Other host']],
+                                 [candidate['host_type_spaces'] for candidate in candidates])
+                if other_type != 'Office - enclosed':
+                    self.assertNotEqual(candidates[0]['selection_effect']['after'],
+                                        candidates[1]['selection_effect']['after'])
+                self.assertFalse(report['effective_declarations'])
+
+    def test_auto_refuses_connected_cluster_when_individual_suggestions_fit_but_sum_does_not(self):
+        zone_types = {'Z1': [
+            self._space_record('Office A', 'Office - enclosed', 20.0),
+            self._space_record('Office B', 'Office - enclosed', 30.0),
+            self._space_record('Server A', 'Data centre', 25.0),
+            self._space_record('Server B', 'Data centre', 25.0),
+        ]}
+        facts = facts_for(group(zones=['Z1'], cooling_kw=25.0))
+        for code in ('necb2020', 'necb2025'):
+            with self.subTest(code=code), mock.patch.object(
+                    reference, '_zone_space_types', return_value=zone_types):
+                report = reference.resolve_ancillary_policy(
+                    None, resolve(code), building={'storeys': 1}, facts=facts)['report']
+            self.assertEqual({}, report['effective_declarations'])
+            self.assertTrue(report['unresolved_blocks'])
+            self.assertTrue(any(
+                cluster['cluster'] == ['Server A', 'Server B']
+                and 'not smaller' in ' '.join(cluster.get('problems', ()))
+                for cluster in report['rejected_clusters']))
+
+    def test_auto_rechecks_alternate_configurations_with_the_complete_set(self):
+        zone_types = {zone: [
+            self._space_record(f'{zone} Office A', 'Office - enclosed', 40.0),
+            self._space_record(f'{zone} Office B', 'Office - enclosed', 40.0),
+            self._space_record(f'{zone} Server', 'Data centre', 20.0),
+        ] for zone in ('Z1', 'Z2')}
+        facts = facts_for(group(zones=['Z1', 'Z2'], cooling_kw=25.0))
+        selections = reference._ancillary_selections
+
+        def combined_configuration(building, facts, ruleset, proposed_annual):
+            targets = selections(building, facts, ruleset, proposed_annual)
+            declared = building['ancillary_spaces']
+            if len(declared) == 2 and declared['Z1 Server'] == 'Z1 Office B':
+                targets['Z1']['config'] = {'different_option': True}
+            return targets
+
+        for code in ('necb2020', 'necb2025'):
+            with self.subTest(code=code), mock.patch.object(
+                    reference, '_zone_space_types', return_value=zone_types), \
+                    mock.patch.object(reference, '_ancillary_selections',
+                                      side_effect=combined_configuration):
+                report = reference.resolve_ancillary_policy(
+                    None, resolve(code), building={'storeys': 1}, facts=facts)['report']
+                self.assertEqual({}, report['effective_declarations'])
+                self.assertEqual([], report['accepted_clusters'])
+                self.assertEqual(2, len(report['rejected_clusters']))
+                self.assertTrue(all(
+                    'host representatives differ with the complete accepted set'
+                    in cluster.get('problems', [])
+                    for cluster in report['rejected_clusters']))
+
+    def test_shared_or_separate_proposed_hvac_does_not_replace_vicinity(self):
+        import openstudio
+
+        zone_types = {'Z1': [self._space_record('Server', 'Data centre', 20.0)],
+                      'Z2': [self._space_record('Office', 'Office - enclosed', 60.0)]}
+        for code in ('necb2020', 'necb2025'):
+            for layout in ('shared', 'separate', 'missing'):
+                model = openstudio.model.Model()
+                zones = [openstudio.model.ThermalZone(model) for _ in range(2)]
+                for name, zone in zip(zone_types, zones):
+                    zone.setName(name)
+                if layout != 'missing':
+                    loop = openstudio.model.AirLoopHVAC(model)
+                    loop.setName('Server air loop')
+                    self.assertTrue(loop.addBranchForZone(zones[0]))
+                    control = openstudio.model.SetpointManagerSingleZoneReheat(model)
+                    control.setControlZone(zones[0])
+                    self.assertTrue(control.addToNode(loop.supplyOutletNode()))
+                    if layout == 'separate':
+                        loop = openstudio.model.AirLoopHVAC(model)
+                        loop.setName('Office air loop')
+                    self.assertTrue(loop.addBranchForZone(zones[1]))
+                    baseboard = openstudio.model.ZoneHVACBaseboardConvectiveElectric(model)
+                    self.assertTrue(baseboard.addToThermalZone(zones[0]))
+                facts = reference._classify.characterize(model)
+                before = str(model)
+                with self.subTest(code=code, layout=layout), mock.patch.object(
+                        reference, '_zone_space_types', return_value=zone_types):
+                    report = reference.resolve_ancillary_policy(
+                        model, resolve(code), building={'storeys': 1}, facts=facts)['report']
+                self.assertEqual(before, str(model))
+                self.assertEqual({}, report['effective_declarations'])
+                hvac = report['candidate_report'].get('proposed_hvac_evidence')
+                if layout == 'shared':
+                    source = hvac['thermal_blocks']['Z1']
+                    self.assertEqual(source['air_loops'],
+                                     hvac['thermal_blocks']['Z2']['air_loops'])
+                    self.assertEqual(['Z1'], source['air_loops'][0]['control_zones'])
+                    self.assertTrue(source['observed_heating'])
+                    self.assertFalse(source['observed_cooling'])
+                    self.assertTrue(any('Baseboard' in unit['type']
+                                        for unit in source['zone_equipment']))
+                    self.assertTrue(any('no same-zone' in rejected['reason']
+                                        for row in report['rejected_candidates']
+                                        for rejected in row['rejected']))
 
     def test_strict_policy_preserves_valid_explicit_declarations(self):
         zone_types = {

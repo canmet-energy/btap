@@ -277,11 +277,23 @@ block holds spaces whose NECB Table 8.4.x.7.-A categories select different
 reference systems — say an office with a server room on the same zone.
 `--ancillary-policy auto` is the default: BTAP applies only an unambiguous
 suggestion whose connected cluster passes the existing vicinity and aggregate
-area checks. It warns prominently and records each accepted relationship as
+area checks. Several named hosts are interchangeable only within one
+connected host-type region and only if assigning the full cluster to each
+gives the same reference HVAC selection. Proposed HVAC layout is supporting
+evidence, not proof of use or a way to break ties. BTAP warns prominently and
+records each accepted relationship as
 an **inferred functional-ancillary assumption**; geometry cannot prove that a
 space serves its host. The resulting annual determination is conditional on
 AHJ-32 where the inferred category affects system selection. Ambiguous hosts,
 invalid clusters, and unresolved blocks are never auto-accepted.
+
+If the resolved categories in a retained block still select incompatible
+systems, BTAP uses the category with **strictly more than half** of the
+block's floor area as an interim selection rule. This is not a NECB threshold
+or proof of ancillary use, so the annual result is conditional on AHJ-33.
+The report records every category's area and candidate system. A tie, no
+majority, unresolved category, or invalid area evidence stays unresolved
+(AHJ-32). No thermal blocks, proposed loads, or schedules are changed.
 
 Use `--ancillary-policy strict` to keep suggestions inactive. If a mixed
 selection remains unresolved, BTAP writes the candidate report and editable
@@ -304,8 +316,7 @@ connected storage space can name the gym as host, allowing the washroom to
 reach the gym through the declared storage space. The cluster then gets the
 host's reference HVAC system; lighting and loads keep each space's own type.
 A declaration the model contradicts stops the run before simulation (exit 3)
-and says why. Spaces that are comparable rather than ancillary stay withheld
-(AHJ-32).
+and says why. Mixed blocks without an area majority stay withheld (AHJ-32).
 
 To review possible relationships before a compliance run, generate a
 local-only candidate report and a separate declaration template:
@@ -408,8 +419,8 @@ usefully, for each partial article's specific gap.
 ## Decisions and assumptions
 
 Where the code needs interpreting, the interpretation is written down rather than
-buried in the source. **124 decisions** are recorded in
-**[necb_decisions.md](docs/necb_decisions.md)** — 71 of them
+buried in the source. **125 decisions** are recorded in
+**[necb_decisions.md](docs/necb_decisions.md)** — 72 of them
 active at runtime, tagging the audit entries they govern.
 
 A decision records what the code says, how we read it, what we rejected, and why.
@@ -419,7 +430,7 @@ energy is represented.
 
 The HTML report's **"Decisions and assumptions applied"** appendix lists the ones
 that actually fired in *your* run — so a reviewer sees the judgement calls that
-affected this building, not all 124.
+affected this building, not all 125.
 
 ---
 
@@ -447,9 +458,9 @@ That distinction is the point of the register. Calling a tool gap an
 ambiguity would launder a defect as a question for someone else, and twelve
 decisions Sol audited were rejected as referrals for exactly that reason.
 
-**Fifteen of them change what a run reports: AHJ-1, AHJ-2, AHJ-3, AHJ-7,
+**Sixteen of them change what a run reports: AHJ-1, AHJ-2, AHJ-3, AHJ-7,
 AHJ-10, AHJ-11, AHJ-12, AHJ-14, AHJ-15, AHJ-16, AHJ-22, AHJ-25, AHJ-26,
-AHJ-28 and AHJ-32.** Where they apply,
+AHJ-28, AHJ-32 and AHJ-33.** Where they apply,
 the verdict is still reported, marked as not a determination, and the report
 names what your authority must accept:
 
@@ -496,7 +507,8 @@ One caution it states against itself: where an entry says the underlying
 decision is audited, that means the modelling action is recorded — it does NOT
 mean the audit tells you an authority's approval is wanted. AHJ-1, AHJ-2,
 AHJ-3, AHJ-5, AHJ-7, AHJ-10, AHJ-11, AHJ-12, AHJ-14, AHJ-15, AHJ-16,
-AHJ-22, AHJ-25, AHJ-26, AHJ-27, AHJ-28, AHJ-29, AHJ-30 and AHJ-31 are cited in product output today, and AHJ-5 is a settled RULING that
+AHJ-22, AHJ-25, AHJ-26, AHJ-27, AHJ-28, AHJ-29, AHJ-30, AHJ-31, AHJ-32
+and AHJ-33 are cited in product output today, and AHJ-5 is a settled RULING that
 explains why a choice was made rather than a condition on it.
 
 The HTML report carries the same thing as a **CONDITIONAL — AHJ APPROVAL

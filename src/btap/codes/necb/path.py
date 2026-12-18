@@ -502,6 +502,11 @@ def build_reference(run):
         if policy_report:
             run.state["ancillary_policy_report"] = policy_report
             run.report["ancillary_policy"] = policy_report
+        selection_assumptions = getattr(
+            reference_result, "target_selection_assumptions", None)
+        if selection_assumptions:
+            run.report["reference_selection_assumptions"] = (
+                selection_assumptions)
         reference = reference_result.model
         # D-116: the blocks 8.4.1.2.(3)/(4) count, from the presence facts
         # the reference was just built from. Held until an annual verdict
