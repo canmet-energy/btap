@@ -113,6 +113,7 @@ nonconformity with 8.4.x.9.(6)(e).
 | AHJ-30 | 8.4.x.1.(5) an uncooled block on reference System 2 or 5 | tool-gap | necb2020, necb2025 | no |
 | AHJ-31 | 8.4.x.1.(5) conditioning equipment the classifier does not recognise | tool-gap | necb2020, necb2025 | no |
 | AHJ-32 | 8.4.x.7.(1)-(3) closest type for mixed or insufficiently classified thermal blocks | referral | necb2020, necb2025 | yes, where the category affects system selection |
+| AHJ-33 | interim strict-majority floor-area rule for mixed thermal blocks | referral | necb2020, necb2025 | yes, where incompatible categories select a majority |
 
 ## AHJ-29 — purchased energy behind a heat exchanger in a copied residential block
 
@@ -1621,17 +1622,21 @@ edition-specific space-type catalogs, D-45, and the NECB 2020 User's Guide
 Example 8-4. The guide's context-specific examples inform closest-type choices
 but do not establish universal classifications.
 
-**Runtime.** cited in `reference.py` and `path.py`: mixed-category blocks,
-missing catalog identities and unresolved closest-type mappings cite `AHJ-32`;
-incompatible mixed-category systems withhold the determination.
+**Runtime.** cited in `reference.py` and `path.py`: missing catalog identities,
+unresolved closest-type mappings, and incompatible mixed-category systems
+without a resolved strict area majority cite `AHJ-32`. A strict-majority
+selection follows the interim policy in AHJ-33.
 
 **What the tool does meanwhile.** Exact catalog identities, explicit
 overrides and authored closest-type mappings determine each space's category.
 When multiple categories in one thermal block select the same reference HVAC
 system, that system is established and the category equivalence is disclosed.
-When they select incompatible systems, the tool records a deterministic
-diagnostic candidate but does not claim it as the reference target; it withholds
-the determination until the governing category is established. A
+When they select incompatible systems, a category that exceeds half the
+thermal block's area is used under the interim policy and the annual result is
+conditional under AHJ-33. Otherwise the tool records a deterministic
+diagnostic candidate but does not claim it as the reference target; it
+withholds the determination until the governing category is established under
+AHJ-32. A
 space the submitter declares ancillary under Table -A Note (2)
 (`building['ancillary_spaces']`, CLI `--ancillary-spaces FILE`) takes its
 host region's category when model-evidenced same-zone or matched-interior-
@@ -1652,3 +1657,46 @@ do not resolve incompatible systems, and the applicable classifications for
 ambiguous arena/support types. Whether a declared space is "small" and
 "serves" its host rests on the submitter's declaration, because the Code
 gives no threshold; an authority may still question a declaration.
+
+## AHJ-33 — whether a strict floor-area majority may select a mixed-block target
+
+**Article.** NECB 2020 8.4.4.1.(4)(c), 8.4.4.7.(1) and Table 8.4.4.7.-A;
+NECB 2025 8.4.5.1.(4)(c), 8.4.5.7.(1) and Table 8.4.5.7.-A.
+
+**The ambiguity.** Where multiple resolved space-type categories remain in
+one proposed thermal block and select incompatible reference HVAC systems,
+may the category occupying strictly more than half of that block's floor area
+be used as an interim reference target-selection rule when Note (2) does not
+establish an ancillary relationship?
+
+**Status: `referral`.** The Code selects a system for each thermal block by
+building or space type and retains the proposed number, type and conditioning
+of thermal blocks. It does not prescribe a dominant-category or floor-area
+majority rule for incompatible types within one block. The area rule is a
+tool-selected interim methodology, not a claim that the category is
+functionally predominant or that the other spaces serve it.
+
+**Established by.** phylroy's direction in issue #406, following a phase-one
+replay of four Recreation Facility age bands under NECB 2020 and 2025. Each of
+the seven unresolved blocks in those cases had a single category above 50% of
+floor area; this model evidence established feasibility, not normative
+authority.
+
+**Runtime.** cited in `reference.py`: when conflicting resolved categories
+have a strict floor-area majority, the tool uses the winning category and
+records all category areas, selection outcomes and shares. The annual
+determination is conditional on approval. Ties, no-majority blocks and
+unresolved catalog categories remain without a target under AHJ-32.
+
+**What the tool does meanwhile.** For a mixed block whose resolved categories
+select incompatible reference systems, it selects a category only when its
+area is strictly greater than half the block's total floor area. It leaves the
+target unresolved if no such majority exists, any contributing space type is
+unresolved, or the area evidence is not finite and non-negative. No zones,
+loads, schedules or proposed-model objects are changed. Every selection is
+disclosed in the audit and report and makes an annual determination
+conditional; otherwise the existing AHJ-32 no-determination path applies.
+
+**To close it.** Confirm or reject the strict-majority interim policy for
+selecting the HVAC category of a mixed thermal block, including its scope and
+the evidence required for a category to be considered predominant.

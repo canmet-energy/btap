@@ -173,6 +173,7 @@ audit are drained and archived — see `docs/README.md`.
 - **D-122** — Reference lighting retains the proposed schedule and applies control factors to power _(runtime)_
 - **D-123** — Account for thermal bridges on the performance path _(runtime)_
 - **D-124** — Auto-accept unambiguous ancillary suggestions as assumptions _(runtime)_
+- **D-125** — Use a strict floor-area majority for mixed-block HVAC selection _(runtime)_
 
 <!-- TOC END -->
 
@@ -10766,3 +10767,47 @@ nonmutating and never activates its output.
 
 - **Who/when:** issue #398 implementation, 2026-12-17; equivalent host regions
   and supporting HVAC evidence refined in issue #403.
+
+<a id="d-125"></a>
+
+## D-125 — Use a strict floor-area majority for mixed-block HVAC selection
+
+### Policy
+
+NECB selects a reference HVAC type for each thermal block from its building or
+space type, but does not state how to select one when multiple types in the
+same retained block lead to incompatible systems and Table -A Note (2) does
+not establish an ancillary relationship. The reference keeps the proposed
+number, type and conditioning of thermal blocks (8.4.4.1.(4)(c) and
+8.4.5.1.(4)(c)); this rule never splits a block.
+
+As an interim tool policy, when the resolved categories select incompatible
+reference HVAC systems, a category may govern only if its summed floor area is
+strictly greater than half of the total floor area in that thermal block. The
+rule is applied only when every contributing space has a resolved category
+and a finite, non-negative area. A tie, no strict majority, or any unresolved
+category leaves the reference target unestablished. A majority is not proof of
+functional service or ancillary use and does not create a Note (2) declaration.
+
+The Code does not prescribe this threshold or majority method. Every use is
+recorded with the selected and competing categories, areas, reference systems
+and shares, and cites AHJ-33. The annual determination is conditional on the
+authority's approval. Proposed geometry, thermal-block membership, loads and
+schedules are unchanged.
+
+### Scope and outcomes
+
+This rule applies only to a conflict between distinct resolved categories'
+reference-system selections. Where categories select the same reference
+system, the existing equivalent-system treatment applies. A valid explicit
+Note (2) declaration or an unambiguous D-124 auto inference continues to
+resolve the affected category before this fallback. The area rule does not
+choose among distinct ancillary host regions; it selects a category for the
+retained mixed block without asserting that any space serves another.
+
+When no category has a strict majority, BTAP retains the diagnostic candidate,
+records the competing systems and withholds the determination under AHJ-32.
+It never breaks a tie by name, input order or an invented tolerance.
+
+- **Who/when:** issue #406, at phylroy's direction, 2026-12-18; this is an
+  interim tool policy referred to the AHJ, not a NECB-prescribed rule.

@@ -5060,6 +5060,45 @@
           ]
         }
       ]
+    },
+    {
+      "id": "D-125",
+      "title": "Use a strict floor-area majority for mixed-block HVAC selection",
+      "kind": "runtime",
+      "editions": [
+        "necb2020",
+        "necb2025"
+      ],
+      "summary": "When distinct space-type categories in one retained thermal block select incompatible reference HVAC systems, BTAP uses the category occupying strictly more than half of that block's floor area as an interim target-selection rule. The rule does not split blocks or change loads or schedules; an annual determination is conditional on AHJ-33, and no majority leaves the target unresolved.",
+      "requirements": [
+        {
+          "id": "mixed_block_floor_area_majority",
+          "label": "Interim area-majority rule for a mixed thermal block",
+          "decided": "A category occupying strictly more than half of a mixed thermal block's floor area may select its reference HVAC target as an interim policy; the choice requires AHJ approval.",
+          "sources": [
+            {
+              "code": "necb",
+              "edition": "2020",
+              "role": "governing",
+              "references": [
+                "8.4.4.1.(4)",
+                "8.4.4.7.(1)",
+                "Table 8.4.4.7.-A"
+              ]
+            },
+            {
+              "code": "necb",
+              "edition": "2025",
+              "role": "governing",
+              "references": [
+                "8.4.5.1.(4)",
+                "8.4.5.7.(1)",
+                "Table 8.4.5.7.-A"
+              ]
+            }
+          ]
+        }
+      ]
     }
   ]
 }

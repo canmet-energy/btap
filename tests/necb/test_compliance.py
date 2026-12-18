@@ -110,7 +110,12 @@ class TestComplianceNoEngine(unittest.TestCase):
             model=object(), assignments=[], target_limitations=[],
             conditioned_blocks={}, building={
                 "ancillary_spaces": {"Server A": "Office"}},
-            ancillary_policy_report=policy_report)
+            ancillary_policy_report=policy_report,
+            target_selection_assumptions=[{
+                "blocks": ["Thermal Zone 1"],
+                "selected_category": "General Area",
+                "total_floor_area_m2": 100.0,
+            }])
         run = mock.Mock()
         run.opts = {
             "building": {"storeys": 1},
@@ -148,6 +153,9 @@ class TestComplianceNoEngine(unittest.TestCase):
                 {"Server A": "Office"},
                 run.opts["building"]["ancillary_spaces"])
             self.assertEqual(policy_report, run.report["ancillary_policy"])
+            self.assertEqual(
+                reference_result.target_selection_assumptions,
+                run.report["reference_selection_assumptions"])
             self.assertIs(model, run.proposed)
 
             run_dir.mkdir(parents=True)
@@ -199,10 +207,17 @@ class TestComplianceNoEngine(unittest.TestCase):
                     self.assertEqual(before, str(model))
                     if policy == "strict":
                         self.assertIsNone(result.compliant)
-                        self.assertEqual("no_determination",
-                                         report["compliance_determination"])
-                        self.assertTrue(report["no_determination"]["before_simulation"])
                         self.assertEqual({}, ancillary["effective_declarations"])
+                        self.assertEqual([], ancillary["inferred_relationships"])
+                        assumption, = report["reference_selection_assumptions"]
+                        self.assertEqual("General Area",
+                                         assumption["selected_category"])
+                        self.assertGreater(
+                            next(item["area_fraction"]
+                                 for item in assumption["candidate_systems"]
+                                 if item["category"] == "General Area"),
+                            0.5)
+                        self.assertIn('"ahj": "AHJ-33"', warnings)
                         continue
                     self.assertEqual(declarations, ancillary["effective_declarations"])
                     self.assertEqual([], ancillary["unresolved_blocks"])

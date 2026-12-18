@@ -20,6 +20,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import math
 import re
 from collections import deque
 from collections.abc import Mapping
@@ -93,6 +94,9 @@ class Assignment:
     #: Categories in one retained thermal block selected incompatible reference
     #: systems. The chosen assignment is diagnostic only; the verdict is withheld.
     target_selection_conflict: dict | None = None
+    #: A strict-majority floor-area rule selected the category for this block;
+    #: the assumption requires AHJ approval.
+    target_selection_assumption: dict | None = None
     #: ``{block: action}`` for every selection assignment this one absorbed.
     #: The merge keys on ``[catalog_name, config]`` and NOT on ``action``,
     #: deliberately — adding action would split one Note (2) common ventilation
@@ -217,6 +221,8 @@ def _select_reference_systems(*, facts, building, ruleset, audit=None,
                                  unsized=unsized)
             assignment.target_selection_conflict = block.get(
                 '_category_selection_conflict')
+            assignment.target_selection_assumption = block.get(
+                '_category_selection_assumption')
             planned.append((block, assignment))
         if unsized:
             # ONE warning per serving system, naming exactly the blocks whose
@@ -709,6 +715,7 @@ def _ancillary_selections(building, facts, ruleset, proposed_annual):
             'presence_not_expressible': assignment.presence_not_expressible,
             'presence_not_established': assignment.presence_not_established,
             'selection_conflict': bool(conflict),
+            'selection_assumption': assignment.target_selection_assumption,
         }
         if conflict:
             detail['conflicting_categories'] = sorted({
@@ -1510,6 +1517,7 @@ def _category_for(group, building, selection, audit):
     ancillary = building.get('_ancillary') or {}
     details = []
     area_by_category = {}
+    invalid_area_categories = set()
     unresolved = []
 
     for record in sorted(records, key=lambda row: (
@@ -1531,8 +1539,16 @@ def _category_for(group, building, selection, audit):
         if is_unresolved:
             unresolved.append(record)
 
-        area = float(record.get('floor_area_m2') or 0.0)
-        area_by_category[category] = area_by_category.get(category, 0.0) + area
+        try:
+            area = (float(record['floor_area_m2'])
+                    if record.get('floor_area_m2') is not None else math.nan)
+        except (TypeError, ValueError):
+            area = math.nan
+        area_valid = math.isfinite(area) and area >= 0
+        if not area_valid:
+            invalid_area_categories.add(category)
+        area_by_category[category] = (
+            area_by_category.get(category, 0.0) + (area if area_valid else 0.0))
         detail = {
             'space': record.get('space'),
             'building_type': record.get('building_type'),
@@ -1540,7 +1556,7 @@ def _category_for(group, building, selection, audit):
             'catalog_alias': record.get('catalog_alias'),
             'catalog_category': record.get('catalog_category'),
             'effective_category': category,
-            'floor_area_m2': area,
+            'floor_area_m2': area if area_valid else None,
             'basis': basis,
             'ruling': ruling,
             'unresolved_override': record.get('unresolved_override'),
@@ -1571,9 +1587,23 @@ def _category_for(group, building, selection, audit):
         ]
         candidate_specs = [
             {'category': candidate, 'reference_system': spec[0],
-             'action': spec[1], 'floor_area_m2': area_by_category[candidate]}
+             'action': spec[1],
+             'floor_area_m2': (
+                 None if candidate in invalid_area_categories
+                 else area_by_category[candidate])}
             for candidate, spec in zip(candidate_categories, signatures)
         ]
+        total_area = sum(area_by_category.values())
+        valid_areas = (
+            not unresolved
+            and not invalid_area_categories
+            and total_area > 0
+            and math.isfinite(total_area)
+            and all(math.isfinite(area) and area >= 0
+                    for area in area_by_category.values()))
+        for item in candidate_specs:
+            item['area_fraction'] = (
+                item['floor_area_m2'] / total_area if valid_areas else None)
         if len(set(signatures)) == 1:
             audit.info(
                 'selection',
@@ -1586,30 +1616,63 @@ def _category_for(group, building, selection, audit):
                 article=_selection_table_citation(selection),
                 ruling='D-121')
         else:
-            conflict = {
-                'blocks': sorted(group['zones']),
-                'candidate_systems': candidate_specs,
-                'spaces': details,
-                'basis': 'no Table -A Note (2) ancillary-space declaration '
-                         'resolves the competing categories',
-                'remedy': "declare the smaller spaces in "
-                          "building['ancillary_spaces'] (CLI: "
-                          '--ancillary-spaces FILE) if Note (2) applies',
-                'diagnostic_category': category,
-            }
-            group['_category_selection_conflict'] = conflict
-            audit.warn(
-                'selection',
-                'multiple space-type categories select incompatible reference '
-                'HVAC systems; no Table -A basis establishes one category. '
-                f'{category} is used only to build a diagnostic reference; '
-                'the building energy target is not established',
-                target=target,
-                inputs=conflict,
-                value=category,
-                article=f"{_selection_article_base(selection)}.(1)",
-                ruling='D-121',
-                ahj='AHJ-32')
+            majority = next((
+                item for item in candidate_specs
+                if valid_areas
+                and item['floor_area_m2'] > total_area / 2), None)
+            if majority:
+                category = majority['category']
+                assumption = {
+                    'blocks': sorted(group['zones']),
+                    'basis': 'largest category exceeds half of the total '
+                             'floor area in this thermal block',
+                    'threshold_fraction': 0.5,
+                    'total_floor_area_m2': total_area,
+                    'category_floor_area_m2': dict(sorted(
+                        area_by_category.items())),
+                    'candidate_systems': candidate_specs,
+                    'selected_category': category,
+                    'selected_reference_system': majority['reference_system'],
+                    'selected_action': majority['action'],
+                }
+                group['_category_selection_assumption'] = assumption
+                audit.warn(
+                    'selection',
+                    'FLOOR-AREA MAJORITY USED AS AN INTERIM REFERENCE HVAC '
+                    'CATEGORY RULE — NECB does not specify this tie-break; '
+                    f'{category} exceeds half of the thermal block floor area. '
+                    'This target is conditional on AHJ-33 approval.',
+                    target=target,
+                    inputs=assumption,
+                    value=category,
+                    article=f"{_selection_article_base(selection)}.(1)",
+                    ruling='D-121 D-125',
+                    ahj='AHJ-33')
+            else:
+                conflict = {
+                    'blocks': sorted(group['zones']),
+                    'candidate_systems': candidate_specs,
+                    'spaces': details,
+                    'basis': 'no Table -A Note (2) ancillary-space declaration '
+                             'resolves the competing categories',
+                    'remedy': "declare the smaller spaces in "
+                              "building['ancillary_spaces'] (CLI: "
+                              '--ancillary-spaces FILE) if Note (2) applies',
+                    'diagnostic_category': category,
+                }
+                group['_category_selection_conflict'] = conflict
+                audit.warn(
+                    'selection',
+                    'multiple space-type categories select incompatible reference '
+                    'HVAC systems; no Table -A basis establishes one category. '
+                    f'{category} is used only to build a diagnostic reference; '
+                    'the building energy target is not established',
+                    target=target,
+                    inputs=conflict,
+                    value=category,
+                    article=f"{_selection_article_base(selection)}.(1)",
+                    ruling='D-121',
+                    ahj='AHJ-32')
 
     if unresolved:
         audit.warn(
@@ -2593,6 +2656,7 @@ class ReferenceResult:
     conditioned_blocks: dict | None = None
     building: dict | None = None
     ancillary_policy_report: dict | None = None
+    target_selection_assumptions: list = field(default_factory=list)
 
 
 @dataclass
@@ -2644,6 +2708,10 @@ def _select_reference_plan(reference, ruleset, building, audit, proposed_annual,
         for a in assignments
     ]
     selection_conflicts = [flag[4] for flag in selected_flags if flag[4]]
+    selection_assumptions = [
+        assignment.target_selection_assumption
+        for assignment in assignments
+        if assignment.target_selection_assumption]
     if selection_conflicts:
         target_limitations.append({
             'reason': 'mixed_reference_hvac_categories_not_resolved',
@@ -2658,7 +2726,8 @@ def _select_reference_plan(reference, ruleset, building, audit, proposed_annual,
         target_limitations=target_limitations,
         conditioned_blocks=conditioned_blocks(facts),
         building=effective_building,
-        ancillary_policy_report=ancillary_policy_report)
+        ancillary_policy_report=ancillary_policy_report,
+        target_selection_assumptions=selection_assumptions)
     return _ReferencePlan(
         result=result, facts=facts, selected_flags=selected_flags)
 
