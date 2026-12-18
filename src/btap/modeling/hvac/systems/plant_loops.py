@@ -1931,8 +1931,6 @@ def chilled_water(model, chiller_type='Scroll', reuse=True, source='water_cooled
     else:  # water_cooled
         chiller1 = openstudio.model.ChillerElectricEIR(model)
         chiller2 = openstudio.model.ChillerElectricEIR(model)
-        chiller1.setCondenserType('WaterCooled')
-        chiller2.setCondenserType('WaterCooled')
         # Names are load-bearing downstream (NECB chiller efficiency rules match on them).
         chiller1.setName(f"Primary Chiller WaterCooled {chiller_type}".strip())
         chiller2.setName(f"Secondary Chiller WaterCooled {chiller_type}".strip())
@@ -1975,6 +1973,12 @@ def chilled_water(model, chiller_type='Scroll', reuse=True, source='water_cooled
     openstudio.model.PipeAdiabatic(model).addToNode(cw_loop.supplyOutletNode())
     cw_loop.addDemandBranchForComponent(chiller1)
     cw_loop.addDemandBranchForComponent(chiller2)
+    # The SDK refuses WaterCooled until the chiller sits on a condenser loop.
+    for chiller in (chiller1, chiller2):
+        if (chiller.condenserType() != 'WaterCooled'
+                and not chiller.setCondenserType('WaterCooled')):
+            raise RuntimeError(
+                f"'{chiller.nameString()}' refused a WaterCooled condenser")
 
     cw_stpt = openstudio.model.SetpointManagerScheduled(
         model, schedules.constant_ruleset(model, 'CW Temp', 29.0))
