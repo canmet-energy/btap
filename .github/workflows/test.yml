@@ -104,8 +104,8 @@ jobs:
           python-version: '3.11'   # the project floor; local dev may be newer
           cache: pip
           cache-dependency-path: pyproject.toml
-      - name: Install the openstudio wheel + test runner
-        run: pip install -q 'openstudio~=3.11.0' pytest pytest-xdist import-linter ruff build quickjs
+      - name: Install the OpenStudio wheel, daylight geometry and test runner
+        run: pip install -q 'openstudio~=3.11.0' 'shapely==2.1.2' pytest pytest-xdist import-linter ruff build quickjs
       # The Python thermal-bridging engine is required on the bare runner too.
       - name: Install the pinned py-tbd engine (a default dependency, D-109; this job runs from source)
         # py-tbd from its released v3.5.2 tag (exactly the version the
@@ -151,6 +151,26 @@ jobs:
       - name: Installed-wheel smoke (distribution integrity)
         run: python3 scripts/wheel_smoke.py
 
+  daylight-wheel:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+          cache: pip
+          cache-dependency-path: pyproject.toml
+      - name: Install BTAP and its binary dependencies
+        run: python -m pip install . pytest
+      - name: Exercise installed daylight geometry
+        env:
+          BTAP_SDK_REQUIRED: '1'
+        run: python -m pytest -q tests/necb/test_lighting_daylighting_necb2020.py
+
   # Full Python rule verification in the CI image (infra/ci-image: the nrel
   # OpenStudio 3.11.0 image plus the test dependencies, so nothing is
   # installed per run). EnergyPlus, the SDK, rasterizer, generated sample
@@ -164,7 +184,7 @@ jobs:
       packages: read
     # The tag is content-addressed; test_ci_image_pin.py keeps it current.
     container:
-      image: ghcr.io/canmet-energy/btap-ci:3.11.0-b08531885439
+      image: ghcr.io/canmet-energy/btap-ci:3.11.0-db9b0c528b2b
       credentials:
         username: ${{ github.actor }}
         password: ${{ secrets.GITHUB_TOKEN }}
@@ -271,7 +291,7 @@ jobs:
       packages: read
     # The tag is content-addressed; test_ci_image_pin.py keeps it current.
     container:
-      image: ghcr.io/canmet-energy/btap-ci:3.11.0-b08531885439
+      image: ghcr.io/canmet-energy/btap-ci:3.11.0-db9b0c528b2b
       credentials:
         username: ${{ github.actor }}
         password: ${{ secrets.GITHUB_TOKEN }}
@@ -336,7 +356,7 @@ jobs:
       contents: read
       packages: read
     container:
-      image: ghcr.io/canmet-energy/btap-ci:3.11.0-b08531885439
+      image: ghcr.io/canmet-energy/btap-ci:3.11.0-db9b0c528b2b
       credentials:
         username: ${{ github.actor }}
         password: ${{ secrets.GITHUB_TOKEN }}
@@ -413,7 +433,7 @@ jobs:
       contents: read
       packages: read
     container:
-      image: ghcr.io/canmet-energy/btap-ci:3.11.0-b08531885439
+      image: ghcr.io/canmet-energy/btap-ci:3.11.0-db9b0c528b2b
       credentials:
         username: ${{ github.actor }}
         password: ${{ secrets.GITHUB_TOKEN }}

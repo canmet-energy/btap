@@ -43,6 +43,10 @@ def polygon(points):
     return [openstudio.Point3d(x, y, 0) for x, y in points]
 
 
+def rectangle(x0, y0, x1, y1):
+    return polygon([(x0, y0), (x0, y1), (x1, y1), (x1, y0)])
+
+
 def partition_regression():
     y0, y1, y2, y3, y4 = (-0.488908048645741, 8.259200000000002,
                            10.409200000000002, 12.5592, 12.788785330699199)
@@ -122,65 +126,82 @@ class TestDaylightingNecb2020(unittest.TestCase):
 
     # --- geometry: 4.2.2.3. / 4.2.2.5. ---------------------------------------
 
-    def test_partial_native_subtraction_recovers_the_whole_difference(self):
+    def test_recreation_regression_retains_the_whole_difference(self):
         from btap.audit import AuditLog
 
         a, b = partition_regression()
         audit = AuditLog()
-        pieces = self.DA._subtract([a], [b], 'test space', 'secondary minus primary', audit)
+        areas = self.DA._floor_overlay(
+            [rectangle(-30, -1, 1, 13)], [b], [], [a], 'test space', audit)
         # A is a cross. B takes a 2.15 m-high bite out of the vertical
         # strip above the crossbar, leaving the crossbar itself intact.
         expected = 2.15 * (12.788785330699199 + 0.488908048645741 - 2.15)
         expected += (29.1007 - 4.3 + 0.2379600000000449) * 2.15
-        self.assertAlmostEqual(expected, self.DA._total_area(pieces), places=8)
-        recovery, = audit.warnings
-        self.assertEqual('test space', recovery['target'])
-        evidence = recovery['inputs']
-        self.assertEqual('secondary minus primary', evidence['operation'])
-        self.assertIn('Failed to partition polygon', ' '.join(evidence['native_messages']))
-        self.assertAlmostEqual(1.0052224610, evidence['native_area_m2'], places=8)
-        self.assertAlmostEqual(expected, evidence['retry_area_m2'], places=8)
-        self.assertGreater(evidence['max_vertex_shift_pm'], 0)
-        self.assertLessEqual(evidence['max_vertex_shift_pm'], evidence['retry_grid_pm'])
-        self.assertLess(evidence['retry_grid_pm'], 100)
+        self.assertAlmostEqual(expected, areas['secondary_sidelighted_m2'], places=8)
+        self.assertFalse(audit.warnings)
 
-    def test_subtraction_preserves_holes_small_pieces_and_empty_results(self):
+    def test_union_retains_a_hole_and_a_disconnected_component(self):
         from btap.audit import AuditLog
 
-        def rectangle(x0, y0, x1, y1):
-            return polygon([(x0, y0), (x0, y1), (x1, y1), (x1, y0)])
-
-        base = rectangle(0, 0, 10, 10)
-        inside = rectangle(3, 3, 7, 7)
+        # Four overlapping bands enclose a 4x4 hole. The separate 0.4 m2
+        # piece is just beyond an edge and must survive the union as well.
+        bands = [rectangle(0, 0, 10, 3), rectangle(0, 7, 10, 10),
+                 rectangle(0, 0, 3, 10), rectangle(7, 0, 10, 10)]
         small = rectangle(10 + 1e-13, 0, 10.4, 1)
-        for winding in (lambda p: p, lambda p: list(reversed(p))):
-            for cutters, expected in (([], 100.4), ([inside, small], 84),
-                                      ([small, inside], 84), ([base, small], 0)):
-                with self.subTest(cutters=len(cutters), expected=expected):
-                    audit = AuditLog()
-                    pieces = self.DA._subtract(
-                        [winding(small), winding(base)], [winding(p) for p in cutters],
-                        'test space', 'difference', audit)
-                    self.assertAlmostEqual(expected, self.DA._total_area(pieces), places=8)
-                    self.assertFalse(audit.warnings)
+        inside = rectangle(3, 3, 7, 7)
+        for rings in (bands + [small], [r[::-1] for r in [small] + bands[::-1]]):
+            with self.subTest(reversed=rings[0] != bands[0]):
+                audit = AuditLog()
+                areas = self.DA._floor_overlay(
+                    [rectangle(0, 0, 11, 10)], rings, [inside], [inside], 'test space', audit)
+                self.assertAlmostEqual(84.4, areas['primary_sidelighted_m2'], places=8)
+                self.assertEqual(16, areas['toplighted_m2'])
+                self.assertEqual(0, areas['secondary_sidelighted_m2'])
+                self.assertFalse(audit.warnings)
 
-    def test_failed_retry_rejects_nonempty_native_result(self):
+    def test_point_touching_cutter_and_disconnected_floor_clip(self):
         from btap.audit import AuditLog
 
-        a, b = partition_regression()
-        for retry in (([a], ['Failed to partition polygon']), ([], [])):
-            with self.subTest(retry=bool(retry[0])):
-                audit = AuditLog()
-                with mock.patch.object(self.DA, '_native_difference', side_effect=[
-                        ([a], ['Failed to partition polygon']), retry]), \
-                        self.assertRaisesRegex(self.DA.DaylightGeometryError, 'test space'):
-                    self.DA._overlap_area([b], [a], 'test space', 'secondary', audit)
-                failure, = audit.warnings
-                self.assertEqual('secondary floor clipping', failure['inputs']['operation'])
-                self.assertGreater(failure['inputs']['native_area_m2'], 0)
-                self.assertTrue(failure['inputs']['retry_messages'])
+        # The diamond touches the 4x4 floor at one point. Another floor
+        # contributes only a shared edge to the intersection; its area
+        # must not enter the daylight total.
+        floors = [rectangle(0, 0, 4, 4), rectangle(5, 0, 6, 2)]
+        primary = polygon([(0, 2), (1, 1), (2, 2), (1, 3)])
+        areas = self.DA._floor_overlay(
+            floors, [primary], [], [rectangle(0, 0, 5, 4)], 'test space', AuditLog())
+        self.assertEqual(18, areas['floor_m2'])
+        self.assertEqual(2, areas['primary_sidelighted_m2'])
+        self.assertEqual(14, areas['secondary_sidelighted_m2'])
 
-    def test_reference_photocontrols_use_the_recovered_clipped_area_both_editions(self):
+    def test_invalid_rings_are_rejected_and_audited(self):
+        from btap.audit import AuditLog
+
+        invalid = (polygon([(0, 0), (2, 2), (0, 2), (2, 0)]),
+                   polygon([(0, 0), (0, float('inf')), (2, 0)]),
+                   polygon([(0, 0), (1, 0), (2, 0)]))
+        for ring in invalid:
+            with self.subTest(ring=ring):
+                audit = AuditLog()
+                with self.assertRaisesRegex(self.DA.DaylightGeometryError, 'test space'):
+                    self.DA._floor_overlay(
+                        [rectangle(0, 0, 4, 4)], [ring], [], [], 'test space', audit)
+                failure, = audit.warnings
+                self.assertEqual('primary_sidelighted_m2', failure['inputs']['operation'])
+                self.assertIn('operand 1', failure['inputs']['error'])
+
+    def test_missing_floor_does_not_establish_zero_daylight_area(self):
+        from btap.audit import AuditLog
+
+        model, space = box(windows=[(1, 4, 0.5, 2.5)])
+        floor, = (s for s in model.getSurfaces() if s.surfaceType() == 'Floor')
+        floor.remove()
+        audit = AuditLog()
+        with self.assertRaisesRegex(self.DA.DaylightGeometryError, 'no floor surface'):
+            self.DA.areas(space, audit=audit)
+        failure, = audit.warnings
+        self.assertEqual('test space', failure['target'])
+
+    def test_reference_photocontrols_use_the_complete_clipped_area_both_editions(self):
         from btap.audit import AuditLog
         from btap.codes.necb import lighting
 

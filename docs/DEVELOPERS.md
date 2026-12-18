@@ -212,6 +212,19 @@ The `verify` CI job is the authoritative full-runtime lane: SDK, EnergyPlus,
 rasterizer, sample corpus, thermal bridging, all 97 HVAC systems, and sizing
 frozen scenarios are required rather than skipped.
 
+**NECB daylight polygons (#407).** OpenStudio still constructs the derived
+aperture bands. The 1 cm extrema tolerance applies only to that construction;
+Shapely/GEOS unions and clips the projected XY coordinates at double precision
+without a fixed snap grid, ring repair, sliver-area cutoff, or native fallback.
+The floor union clips every category, then primary takes precedence over
+toplighting, and both take precedence over secondary. Touch-only lines and
+points contribute no area; holes and disconnected polygons are retained.
+An invalid operand or invalid/unresolved overlay stops daylighting and names
+the space and failed operation in the audit. Smaller-than-1 cm overlaps or
+gaps can now affect areas, so review area and controlled-fraction changes
+before any rebaseline. An unsimulated comparison does not establish annual
+energy neutrality.
+
 **Running today's tests against an OLDER product tree** — to show a new test
 fails without its fix — needs more than `PYTHONPATH`. The venv installs `btap`
 as an editable install whose finder resolves the package to this checkout
