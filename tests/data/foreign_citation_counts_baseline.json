@@ -74,7 +74,7 @@
       "cited": 1
     },
     "f\"{_selection_article_base(selection)}.(1)\"": {
-      "warn": 1
+      "warn": 2
     },
     "f\"{prefix}.5.(1); 4.2.1.6.\"": {
       "warn": 1
@@ -386,6 +386,7 @@
       "Re-baselined 2026-12-08 for the Table -A Note (2) implementation in #344 / D-121. Removing the former largest-area provisional path also removes its generic `article`-bound info and warning sites (cited 21->20, warn 22->21); the replacement cites the edition-derived Table -A for category-equivalence and incompatibility notices. The added warning calls are keyed by `f\"{_selection_article_base(selection)}.(1)\"` and the literal `8.4.4.7.(1)`. Three accepted/moot ancillary audit entries and one declaration warning use `note`, adding four dynamic sites; `_selection_table_citation(selection)` gains one cited site. The dynamic total rises 135->139, and no existing runtime requirement is left without its replacement citation.",
       "Re-baselined for #378 / D-56. The efficiency pass adds one decision on water-economizer chilled-water loops, citing the plant article's clause (d) (8.4.4.10.(6)(d) in NECB 2020): its chillers run NotModulated, the constant-speed primary system. The dynamic total rises 139->140. No citation was removed.",
       "Re-baselined for #384 / D-38. The staged condenser resizing audit adds one citation to 5.2.6.3.(1), increasing its cited count from 3 to 4. No citation was removed.",
-      "Re-baselined 2026-12-17 for #398 / D-124. The auto/strict ancillary policy adds a selected-rule warning through `policy_report[\"rule\"]` and one inferred-relationship citation through `note`; the dynamic citation total rises 140 -> 142. No prior citation is removed."
+      "Re-baselined 2026-12-17 for #398 / D-124. The auto/strict ancillary policy adds a selected-rule warning through `policy_report[\"rule\"]` and one inferred-relationship citation through `note`; the dynamic citation total rises 140 -> 142. No prior citation is removed.",
+      "Re-baselined 2026-12-18 for #406 / D-125. The strict-majority selection warning adds one call at `f\"{_selection_article_base(selection)}.(1)\"`, increasing its warning count from 1 to 2 and the dynamic total from 142 to 143. This is the new conditional target-selection disclosure; no prior citation is removed."
     ]
   }

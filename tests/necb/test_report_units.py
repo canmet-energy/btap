@@ -616,7 +616,7 @@ class TestTheRulingsAppendixReadsOnlyTitleAndSummary(unittest.TestCase):
 
 
 #: The decisions represented as structured requirements (Phase C's 23, Phase
-#: D's 42, and native D-104 through D-108, D-110, D-111 and D-114 to D-124), in id order.
+#: D's 42, and native structured decisions), in id order.
 #: tests/necb/test_decisions_registry_sync.py pins the same set as MIGRATED_IDS.
 MIGRATED = ("D-02", "D-03", "D-04", "D-05", "D-06", "D-07", "D-09", "D-11",
             "D-12", "D-13", "D-14", "D-15", "D-17", "D-18", "D-19", "D-21",
@@ -629,7 +629,7 @@ MIGRATED = ("D-02", "D-03", "D-04", "D-05", "D-06", "D-07", "D-09", "D-11",
             "D-102",
             "D-104", "D-105", "D-106", "D-107", "D-108", "D-110", "D-111",
             "D-114", "D-115", "D-116", "D-117", "D-118", "D-119", "D-120",
-            "D-121", "D-122", "D-123", "D-124")
+            "D-121", "D-122", "D-123", "D-124", "D-125")
 
 
 def migrated_audit():
@@ -659,8 +659,8 @@ def legacy_shaped(entry):
 class TestTheMigratedDecisionsRenderAsTheirLegacyShape(unittest.TestCase):
     """The migrations (Phase C's 23 decisions, then Phase D's 42)
     changed how 65 decisions record their provisions, and D-104 through D-108,
-    D-110, D-111 and D-114 to D-124 were authored directly in that form. A run
-    that fires all 83 renders the same rulings appendix and report whether
+    D-110, D-111 and D-114 to D-125 were authored directly in that form. A run
+    that fires all 84 renders the same rulings appendix and report whether
     the registry holds them
     structured, in the equivalent per-code-id shape, or reduced to the fields
     the runtime reads."""
