@@ -847,6 +847,108 @@ class TestPrescriptive(unittest.TestCase):
                          'the paired boundary is disclosed once, not once per face')
         self.assertIn('greater than 10 C', disclosures[0]['action'])
 
+    def test_thermal_bridging_preserves_inside_interzone_pair(self):
+        import openstudio
+
+        from btap.audit import AuditLog
+
+        model = openstudio.model.Model()
+        lower = openstudio.model.Space.fromFloorPrint(
+            print_at(0.0), 3.0, model).get()
+        upper = openstudio.model.Space.fromFloorPrint(
+            print_at(3.0), 3.0, model).get()
+        lower.setName('Lower conditioned space')
+        upper.setName('Upper space without setpoints')
+        zone = openstudio.model.ThermalZone(model)
+        lower.setThermalZone(zone)
+        setpoint = openstudio.model.ScheduleConstant(model)
+        setpoint.setValue(20.0)
+        thermostat = openstudio.model.ThermostatSetpointDualSetpoint(model)
+        thermostat.setHeatingSetpointTemperatureSchedule(setpoint)
+        thermostat.setCoolingSetpointTemperatureSchedule(setpoint)
+        zone.setThermostatSetpointDualSetpoint(thermostat)
+
+        spaces = openstudio.model.SpaceVector()
+        spaces.append(lower)
+        spaces.append(upper)
+        openstudio.model.matchSurfaces(spaces)
+
+        concrete = openstudio.model.StandardOpaqueMaterial(
+            model, 'MediumRough', 0.2, 1.5, 2200, 900)
+        insulation = openstudio.model.StandardOpaqueMaterial(
+            model, 'MediumSmooth', 0.1, 0.04, 30, 1200)
+        tile = openstudio.model.StandardOpaqueMaterial(
+            model, 'MediumSmooth', 0.02, 0.05, 800, 900)
+        ceiling_construction = openstudio.model.Construction(model)
+        ceiling_construction.setLayers([concrete, insulation, tile])
+        floor_construction = openstudio.model.Construction(model)
+        floor_construction.setLayers([tile, insulation, concrete])
+        ceiling = next(
+            surface for surface in lower.surfaces()
+            if surface.outsideBoundaryCondition() == 'Surface'
+            and surface.surfaceType() == 'RoofCeiling')
+        floor = ceiling.adjacentSurface().get()
+        ceiling.setName('Interzone ceiling')
+        floor.setName('Interzone floor')
+        ceiling.setConstruction(ceiling_construction)
+        floor.setConstruction(floor_construction)
+        for surface in model.getSurfaces():
+            if surface != ceiling and surface != floor:
+                surface.setConstruction(ceiling_construction)
+
+        before = {
+            surface.nameString(): (
+                tuple(layer.nameString()
+                      for layer in surface.construction().get()
+                      .to_Construction().get().layers()),
+                surface.construction().get().to_Construction().get()
+                .thermalConductance().get(),
+            )
+            for surface in (ceiling, floor)
+        }
+        reference = model.clone().to_Model()
+        audit = AuditLog()
+        self.n.apply_prescriptive(
+            reference, code='necb2020', hdd=HDD,
+            thermal_bridging='regular (BETBG)', audit=audit)
+
+        reference_pair = (
+            reference.getSurfaceByName('Interzone ceiling').get(),
+            reference.getSurfaceByName('Interzone floor').get(),
+        )
+        after = {
+            surface.nameString(): (
+                tuple(layer.nameString()
+                      for layer in surface.construction().get()
+                      .to_Construction().get().layers()),
+                surface.construction().get().to_Construction().get()
+                .thermalConductance().get(),
+            )
+            for surface in reference_pair
+        }
+        self.assertEqual(before, after)
+        self.assertEqual(
+            before,
+            {
+                surface.nameString(): (
+                    tuple(layer.nameString()
+                    for layer in surface.construction().get()
+                    .to_Construction().get().layers()),
+                    surface.construction().get().to_Construction().get()
+                    .thermalConductance().get(),
+                )
+                for surface in (ceiling, floor)
+            },
+            'the submitted model remains unchanged when its reference clone is transformed')
+        self.assertTrue(any(
+            entry.get('ruling') == 'D-24'
+            and 'greater than 10 C' in entry.get('action', '')
+            for entry in audit.warnings))
+        self.assertFalse(any(
+            entry.get('target') in ('Interzone ceiling', 'Interzone floor')
+            and 'surface derated for linear thermal bridging' in entry.get('action', '')
+            for entry in audit.entries))
+
     def test_simple_ground_equivalent_ua_is_one_decision_naming_every_floor(self):
         """The approximation is disclosed once without losing floor inputs."""
         from btap.audit import AuditLog

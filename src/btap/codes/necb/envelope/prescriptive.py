@@ -385,8 +385,10 @@ def _apply(model, ruleset, *, hdd=None, apply_fdwr=False, apply_srr=False,
     # must not become a bare Python truth test.
     if thermal_bridging is not None and thermal_bridging is not False:
         psi = "regular (BETBG)" if thermal_bridging is True else thermal_bridging
+        excluded_surfaces = _thermal_bridging_exclusions(model)
         thermal_bridging_module._apply(model, ruleset=ruleset, hdd=hdd, psi_set=psi,
-                                      audit=audit)
+                                      audit=audit,
+                                      excluded_surfaces=excluded_surfaces)
     else:
         audit.warn("thermal_bridging",
                    "thermal bridging not requested — applied U-values are clear-field; "
@@ -394,6 +396,30 @@ def _apply(model, ruleset, *, hdd=None, apply_fdwr=False, apply_srr=False,
                    article="3.1.1.7.", ruling="D-123")
 
     return audit
+
+
+def _thermal_bridging_exclusions(model):
+    """Keep TBD's thermostat-based eligibility inside BTAP's envelope scope.
+
+    TBD treats a surface bordering a space without setpoints as envelope.
+    D-24 instead uses the model's inside-envelope predicate and leaves a pair
+    unchanged when both spaces are inside.
+    """
+    excluded = set()
+    for surface in sorted_by_name(model.getSurfaces()):
+        space = opt(surface.space())
+        if space is None:
+            continue
+        if not inside_envelope(space):
+            excluded.add(surface.nameString())
+            continue
+        if boundary_of(surface) is not None:
+            continue
+        adjacent = opt(surface.adjacentSurface())
+        adjacent_space = None if adjacent is None else opt(adjacent.space())
+        if adjacent_space is None or inside_envelope(adjacent_space):
+            excluded.add(surface.nameString())
+    return tuple(sorted(excluded))
 
 
 def boundary_of(surface):

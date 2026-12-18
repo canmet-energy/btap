@@ -183,6 +183,105 @@ class TestThermalBridgingEngine(unittest.TestCase):
         self.assertTrue(per_surface,
                         'per-surface derating evidence in the audit')
 
+    def test_excluded_interzone_surface_keeps_shared_assembly_unchanged(self):
+        import openstudio
+
+        from btap.audit import AuditLog
+        from btap.codes import resolve
+        from btap.codes.necb.envelope import thermal_bridging
+
+        def floor_print(z, x0=0.0):
+            points = openstudio.Point3dVector()
+            for x, y in ((x0, 0), (x0, 10), (x0 + 10, 10), (x0 + 10, 0)):
+                points.append(openstudio.Point3d(x, y, z))
+            return points
+
+        model = openstudio.model.Model()
+        lower = openstudio.model.Space.fromFloorPrint(
+            floor_print(0.0), 3.0, model).get()
+        upper = openstudio.model.Space.fromFloorPrint(
+            floor_print(3.0), 3.0, model).get()
+        roof_space = openstudio.model.Space.fromFloorPrint(
+            floor_print(0.0, 20.0), 3.0, model).get()
+        spaces = openstudio.model.SpaceVector()
+        for space in (lower, upper, roof_space):
+            spaces.append(space)
+        openstudio.model.matchSurfaces(spaces)
+
+        for space in (lower, roof_space):
+            zone = openstudio.model.ThermalZone(model)
+            space.setThermalZone(zone)
+            setpoint = openstudio.model.ScheduleConstant(model)
+            setpoint.setValue(20.0)
+            thermostat = openstudio.model.ThermostatSetpointDualSetpoint(model)
+            thermostat.setHeatingSetpointTemperatureSchedule(setpoint)
+            thermostat.setCoolingSetpointTemperatureSchedule(setpoint)
+            zone.setThermostatSetpointDualSetpoint(thermostat)
+
+        concrete = openstudio.model.StandardOpaqueMaterial(
+            model, 'MediumRough', 0.2, 1.5, 2200, 900)
+        insulation = openstudio.model.StandardOpaqueMaterial(
+            model, 'MediumSmooth', 0.1, 0.04, 30, 1200)
+        tile = openstudio.model.StandardOpaqueMaterial(
+            model, 'MediumSmooth', 0.02, 0.05, 800, 900)
+        shared = openstudio.model.Construction(model)
+        shared.setLayers([concrete, insulation, tile])
+        reverse = openstudio.model.Construction(model)
+        reverse.setLayers([tile, insulation, concrete])
+        for surface in model.getSurfaces():
+            surface.setConstruction(shared)
+
+        ceiling = next(
+            surface for surface in lower.surfaces()
+            if surface.outsideBoundaryCondition() == 'Surface'
+            and surface.surfaceType() == 'RoofCeiling')
+        ceiling.setName('Interzone ceiling')
+        floor = ceiling.adjacentSurface().get()
+        floor.setName('Interzone floor')
+        floor.setConstruction(reverse)
+        roof = next(
+            surface for surface in roof_space.surfaces()
+            if surface.outsideBoundaryCondition() == 'Outdoors'
+            and surface.surfaceType() == 'RoofCeiling')
+        roof.setName('Target roof')
+        unthermostated_wall = next(
+            surface for surface in upper.surfaces()
+            if surface.outsideBoundaryCondition() == 'Outdoors'
+            and surface.surfaceType() == 'Wall')
+        unthermostated_wall.setName('In-scope wall without setpoints')
+
+        original_layers = tuple(layer.nameString()
+                                for layer in ceiling.construction().get()
+                                .to_Construction().get().layers())
+        original_conductance = ceiling.construction().get() \
+            .to_Construction().get().thermalConductance().get()
+        roof_construction = roof.construction().get()
+        original_roof_conductance = roof_construction.thermalConductance().get()
+
+        result = thermal_bridging._apply(
+            model, resolve('necb2020'), hdd=4670, audit=AuditLog(),
+            excluded_surfaces=('Interzone ceiling', 'Interzone floor'))
+
+        self.assertEqual(
+            original_layers,
+            tuple(layer.nameString() for layer in ceiling.construction().get()
+                  .to_Construction().get().layers()))
+        self.assertAlmostEqual(
+            original_conductance,
+            ceiling.construction().get().to_Construction().get()
+            .thermalConductance().get(),
+            delta=1e-9)
+        self.assertLess(
+            roof.construction().get().to_Construction().get()
+            .thermalConductance().get(),
+            original_roof_conductance - 0.01,
+            'the shared construction remains eligible for roof uprating')
+        self.assertFalse(result['surfaces']['Interzone ceiling']['deratable'])
+        self.assertFalse(result['surfaces']['Interzone floor']['deratable'])
+        self.assertTrue(
+            result['surfaces']['In-scope wall without setpoints']['deratable'],
+            'BTAP envelope membership, not thermostat coverage, controls scope')
+
     def test_reference_envelope_keeps_the_effective_target_after_rebuild(self):
         # The reference path REBUILDS opaque constructions as lightweight
         # assemblies after the prescriptive/TBD step — a later transform

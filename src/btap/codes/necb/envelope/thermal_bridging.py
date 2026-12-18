@@ -85,9 +85,12 @@ def is_available() -> bool:
     return _bridge_available()
 
 
-def _process(model, argh):
+def _process(model, argh, *, excluded_surfaces=()):
     """TBD.clean! + TBD.process + TBD.logs — one engine operation, under
     the engine lock (tbd.oslg is process-global).
+
+    Excluded surfaces retain their BTAP envelope eligibility rather than TBD's
+    thermostat-only eligibility.
 
     :return: (the TBD result dict, THAT call's logs) — logs are captured
         here, call-locally, so a later operation cannot mutate them.
@@ -97,10 +100,27 @@ def _process(model, argh):
         narrating that partial result would record 'assemblies uprated' for
         a failed run. Same fix landed Ruby-first (review, 2026-08-28)."""
     import tbd
+    import tbd.psi
 
     with _ENGINE_LOCK:
+        original_properties = tbd.psi.geo.properties
+        excluded = frozenset(excluded_surfaces)
+
+        def properties_with_envelope_scope(surface, argh=None):
+            result = original_properties(surface, argh)
+            if result is not None:
+                # This pinned TBD version has no per-surface eligibility input.
+                result["conditioned"] = surface.nameString() not in excluded
+            return result
+
         tbd.oslg.clean()
-        result = tbd.process(model, argh)
+        try:
+            if excluded:
+                _isolate_shared_constructions(model, excluded)
+                tbd.psi.geo.properties = properties_with_envelope_scope
+            result = tbd.process(model, argh)
+        finally:
+            tbd.psi.geo.properties = original_properties
         logs = [dict(entry) for entry in tbd.oslg.logs()]
         status = int(tbd.oslg.status())
         failed = bool(tbd.oslg.is_fatal() or tbd.oslg.is_error())
@@ -111,6 +131,44 @@ def _process(model, argh):
             f"TBD FAILED (status {status}) — NECB 3.1.1.7 effective "
             f"transmittance has NOT been applied: {problems}")
     return result, logs
+
+
+def _isolate_shared_constructions(model, excluded_surfaces):
+    """Detach excluded surfaces from constructions shared with TBD targets."""
+    from btap._compat import opt, sorted_by_name
+
+    excluded = set(excluded_surfaces)
+    surfaces = sorted_by_name(model.getSurfaces())
+    excluded_by_construction = {}
+    eligible_constructions = set()
+
+    for surface in surfaces:
+        construction = opt(surface.construction())
+        layered = (
+            None if construction is None
+            else opt(construction.to_LayeredConstruction())
+        )
+        if layered is None:
+            continue
+        key = str(layered.handle())
+        if surface.nameString() in excluded:
+            excluded_by_construction.setdefault(key, []).append((surface, layered))
+        else:
+            eligible_constructions.add(key)
+
+    for key in sorted(eligible_constructions & excluded_by_construction.keys()):
+        surfaces_and_construction = excluded_by_construction[key]
+        original = surfaces_and_construction[0][1]
+        clone = opt(original.clone(model).to_LayeredConstruction())
+        if clone is None:
+            raise RuntimeError(
+                f"could not clone construction shared with excluded surface "
+                f"'{surfaces_and_construction[0][0].nameString()}'")
+        for surface, _ in surfaces_and_construction:
+            if not surface.setConstruction(clone):
+                raise RuntimeError(
+                    f"could not isolate construction on excluded surface "
+                    f"'{surface.nameString()}'")
 
 
 def apply(model, *, code, hdd=None, psi_set=DEFAULT_PSI_SET, audit=None):
@@ -125,7 +183,8 @@ def apply(model, *, code, hdd=None, psi_set=DEFAULT_PSI_SET, audit=None):
                   psi_set=psi_set, audit=audit)
 
 
-def _apply(model, ruleset, *, hdd=None, psi_set=DEFAULT_PSI_SET, audit=None):
+def _apply(model, ruleset, *, hdd=None, psi_set=DEFAULT_PSI_SET, audit=None,
+           excluded_surfaces=()):
     """The uprate against ONE resolved edition — the prescriptive pass that
     calls this already holds the ruleset (Stage 6)."""
     audit = audit if audit is not None else AuditLog()
@@ -150,7 +209,7 @@ def _apply(model, ruleset, *, hdd=None, psi_set=DEFAULT_PSI_SET, audit=None):
     argh.update(targets)
     argh.update(_psi_options(psi_set))
 
-    result, logs = _process(model, argh)
+    result, logs = _process(model, argh, excluded_surfaces=excluded_surfaces)
     return _record(result, logs, psi_set, hdd, targets, audit, mode="uprate")
 
 
