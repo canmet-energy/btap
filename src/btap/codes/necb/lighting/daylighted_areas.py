@@ -12,10 +12,10 @@ edge of a primary sidelighted area. A per-window sum cannot express either.
 This is an adaptation of openstudio-standards' Standard#space_daylighted_areas
 (lib/openstudio-standards/standards/Standards.Space.rb): build one polygon
 per aperture, flatten every polygon to z = 0, JOIN each set into a union,
-then SUBTRACT in priority order (toplit wins over primary, primary over
-secondary) and intersect the result with the floor. Polygon booleans are
-OpenStudio's own (openstudio.joinAll / .subtract / .within / .intersects /
-.getArea) — no new dependency.
+then apply NECB precedence (primary > toplit > secondary) within the floor.
+Shapely/GEOS operates on the original projected XY doubles, with no fixed
+overlay grid, near-edge merging, geometry repair, or native fallback. The
+1 cm aperture-extrema tolerance is for polygon construction only.
 
 NECB-SPECIFIC DEVIATIONS from the openstudio-standards original (which
 implements ASHRAE 90.1):
@@ -48,9 +48,12 @@ HONEST LIMITS, audited every run (see #limitations):
 from __future__ import annotations
 
 import math
-import re
 
 import openstudio
+from shapely import difference, intersection, union_all
+from shapely.errors import GEOSException
+from shapely.geometry import Polygon
+from shapely.validation import explain_validity
 
 from btap._compat import NullAudit, sorted_by_name
 
@@ -88,11 +91,11 @@ def areas(space, audit=None):
         floor_polygons.append([openstudio.Point3d(v.x(), v.y(), 0.0)
                                for v in surface.vertices()])
     if floor_surface is None:
-        audit.warn('daylighting',
-                   f"space '{space.nameString()}' has NO FLOOR SURFACE — daylighted areas cannot be "
-                   'determined, so 4.2.2.1.(10)/(13) are evaluated against zero area',
+        target = space.nameString()
+        action = 'DAYLIGHTED AREA UNRESOLVED: no floor surface'
+        audit.warn('daylighting', action, target=target,
                    article='4.2.2.3.; 4.2.2.5.')
-        return result
+        raise DaylightGeometryError(f'{action} for {target!r}')
 
     toplit = []
     primary = []
@@ -140,11 +143,13 @@ def areas(space, audit=None):
 
     # Join each set into its own union — this is what "without double-counting
     # overlapping areas" (4.2.2.3.(1)/(5), 4.2.2.4.(1), 4.2.2.5.(1)) requires.
-    floor_union = _join(space, floor_polygons, 'floor', audit)
-    toplit_union = _join(space, toplit, 'toplighted', audit)
-    primary_union = _join(space, primary, 'primary sidelighted', audit)
-    secondary_union = _join(space, secondary, 'secondary sidelighted', audit)
+    result.update(_floor_overlay(floor_polygons, primary, toplit, secondary,
+                                 space.nameString(), audit))
+    return result
 
+
+def _floor_overlay(floors, primary, toplit, secondary, target, audit):
+    """Return mutually exclusive areas, retaining holes and all components."""
     # Subtract in NECB's OWN precedence order: PRIMARY > TOPLIT > SECONDARY.
     #   * 4.2.2.5.(2)(b) caps each skylight extension at "the distance to any
     #     primary sidelighted area", so the toplit area STOPS at the primary
@@ -158,20 +163,67 @@ def areas(space, audit=None):
     # NOTE this is the OPPOSITE of the openstudio-standards original this was
     # adapted from, which subtracts toplit from primary — correct for ASHRAE
     # 90.1, wrong for NECB.
-    target = space.nameString()
-    toplit_only = _subtract(toplit_union, primary_union, target,
-                            'toplighted minus primary', audit)
-    secondary_only = _subtract(secondary_union, primary_union, target,
-                               'secondary minus primary', audit)
-    secondary_only = _subtract(secondary_only, toplit_union, target,
-                               'secondary minus toplighted', audit)
+    def checked(operation, geom):
+        area = geom.area
+        if not math.isfinite(area) or area < 0:
+            raise ValueError(f'{operation}: invalid area')
+        if not geom.is_valid:
+            raise ValueError(f'{operation}: {explain_validity(geom)}')
+        return geom
 
-    result['floor_m2'] = _total_area(floor_union)
-    for key, polygons in (('toplighted_m2', toplit_only),
-                          ('primary_sidelighted_m2', primary_union),
-                          ('secondary_sidelighted_m2', secondary_only)):
-        result[key] = _overlap_area(polygons, floor_union, target, key, audit)
+    def merged(kind, rings):
+        polygons = []
+        for index, ring in enumerate(rings, 1):
+            operation = f'{kind} operand {index}'
+            xy = [(v.x(), v.y()) for v in ring]
+            if len(xy) < 3 or not all(math.isfinite(c) for point in xy for c in point):
+                raise ValueError(f'{operation}: too few or non-finite vertices')
+            polygon = checked(operation, Polygon(xy))
+            if polygon.area <= 0:
+                raise ValueError(f'{operation}: zero projected area')
+            polygons.append(polygon)
+        return checked(f'{kind} union', union_all(polygons))
+
+    operation = 'floor union'
+    try:
+        floor = merged('floor', floors)
+        floor_area = floor.area
+        if floor_area <= 0:
+            raise ValueError('no positive projected floor area')
+        result = {'floor_m2': floor_area}
+        occupied = Polygon()
+        for key, rings in (('primary_sidelighted_m2', primary),
+                           ('toplighted_m2', toplit),
+                           ('secondary_sidelighted_m2', secondary)):
+            operation = key
+            clipped = checked(f'{key} floor clipping', intersection(merged(key, rings), floor))
+            # Touching floors/cutters can leave lines or points. They have no
+            # daylight area and GEOS difference needs homogeneous operands.
+            clipped = checked(f'{key} polygonal clipping', _polygonal(clipped))
+            exclusive = checked(f'{key} precedence', difference(clipped, occupied))
+            result[key] = exclusive.area
+            if key != 'secondary_sidelighted_m2':
+                occupied = checked(f'{key} occupied union', union_all([occupied, clipped]))
+        operation = 'area conservation'
+        # This is an arithmetic check, not an overlay tolerance.
+        if math.fsum(result[key] for key in result if key != 'floor_m2') > (
+                floor_area + max(1e-10, floor_area * 1e-12)):
+            raise ValueError('exclusive daylight areas exceed projected floor area')
+    except (GEOSException, ValueError) as error:
+        action = 'DAYLIGHTED AREA UNRESOLVED: polygon overlay failed'
+        audit.warn('daylighting', action, target=target,
+                   inputs={'operation': operation, 'backend': 'Shapely/GEOS',
+                           'error': str(error)}, article='4.2.2.3.; 4.2.2.5.')
+        raise DaylightGeometryError(f'{action} for {target!r} ({operation}): {error}') from error
     return result
+
+
+def _polygonal(geom):
+    if geom.geom_type in ('Polygon', 'MultiPolygon'):
+        return geom
+    if geom.geom_type == 'GeometryCollection':
+        return union_all([_polygonal(part) for part in geom.geoms])
+    return Polygon()
 
 
 def limitations():
@@ -347,165 +399,3 @@ def _toplit_polygon(space, sub_surface, floor_surface, audit):
 
 def _set_z_zero(polygon):
     return [openstudio.Point3d(vertex.x(), vertex.y(), 0.0) for vertex in polygon]
-
-
-# --- polygon booleans (thin wrappers over the OpenStudio utilities) -------
-
-def _join(space, polygons, name, audit):
-    """Union a set of polygons. joinAll can fail on sets that form an inner loop
-    (the classic case: windows on all four walls); the openstudio-standards
-    original retries with n-1 polygons and adds the remainder back, and that
-    workaround is kept here."""
-    if not polygons:
-        return []
-    if len(polygons) == 1:
-        return polygons
-
-    sink = openstudio.StringStreamLogSink()
-    sink.setLogLevel(openstudio.Info)
-    combined = list(openstudio.joinAll(polygons, TOLERANCE))
-    failed = _join_failures(sink)
-    sink.disable()
-
-    if failed > 0:
-        retry_sink = openstudio.StringStreamLogSink()
-        retry_sink.setLogLevel(openstudio.Info)
-        first = polygons[0]
-        rest = list(openstudio.joinAll(polygons[1:], TOLERANCE))
-        retry_failed = _join_failures(retry_sink)
-        retry_sink.disable()
-        if retry_failed == 0:
-            combined = rest + _subtract([first], rest, space.nameString(),
-                                        f'{name} union retry', audit)
-            failed = 0
-
-    if failed > 0:
-        audit.warn('daylighting',
-                   f"POLYGON UNION FAILED for the {name} areas of space '{space.nameString()}' "
-                   f"({failed} joinAll complaint(s) over {len(polygons)} polygons) — the area reported is "
-                   'SMALLER than the code requires, so the 4.2.2.1.(10)/(13) power test may under-trigger',
-                   article='4.2.2.3.; 4.2.2.5.')
-    return combined
-
-
-def _join_failures(sink):
-    return sum(1 for message in sink.logMessages()
-               if re.search('utilities.geometry', message.logChannel())
-               and ('Expected polygons to join together' in message.logMessage()
-                    or 'Union has inner loops' in message.logMessage()))
-
-
-def _clockwise(polygon):
-    # OpenStudio silently returns an empty difference for counterclockwise rings.
-    x0, y0 = polygon[0].x(), polygon[0].y()
-    signed_area = math.fsum(
-        (a.x() - x0) * (b.y() - y0) - (b.x() - x0) * (a.y() - y0)
-        for a, b in zip(polygon, polygon[1:]))
-    return list(reversed(polygon)) if signed_area > 0 else polygon
-
-
-def _native_difference(subject, cutters):
-    sink = openstudio.StringStreamLogSink()
-    try:
-        sink.setLogLevel(openstudio.Warn)
-        messages = []
-        try:
-            pieces = list(openstudio.subtract(subject, cutters, TOLERANCE))
-        except RuntimeError as error:
-            pieces = []
-            messages.append(str(error))
-        messages.extend(m.logMessage() for m in sink.logMessages()
-                        if m.logChannel().startswith('utilities.geometry'))
-    finally:
-        sink.disable()
-
-    if not pieces and not messages and any(
-            openstudio.selfIntersects(polygon, TOLERANCE) for polygon in (subject, *cutters)):
-        messages.append('OpenStudio rejected a subtraction operand')
-    return pieces, messages
-
-
-def _difference(subject, cutters, target, operation, audit):
-    pieces, messages = _native_difference(subject, cutters)
-    if not messages:
-        return pieces
-
-    operands = (subject, *cutters)
-    # Retry only on failure, on a shared binary grid at a few hundred ULPs
-    # of the largest coordinate. The cap keeps this a roundoff repair,
-    # not a second model tolerance. Native's 1 cm tolerance is unchanged.
-    scale = max(1.0, *(abs(c) for p in operands for v in p for c in (v.x(), v.y())))
-    grid = min(256 * math.ulp(scale), 2**-30)
-    shift = 0.0
-    snapped = []
-    for polygon in operands:
-        ring = []
-        for vertex in polygon:
-            x, y = vertex.x(), vertex.y()
-            px, py = round(x / grid) * grid, round(y / grid) * grid
-            shift = max(shift, math.hypot(px - x, py - y))
-            ring.append(openstudio.Point3d(px, py, 0.0))
-        snapped.append(ring)
-
-    retry, retry_messages = _native_difference(snapped[0], snapped[1:])
-    native_area = _total_area(pieces)
-    retry_area = _total_area(retry)
-    if native_area > 0 and retry_area <= 0:
-        retry_messages.append('Roundoff retry lost all of the returned partial area')
-    # Picometres keep roundoff visible in the report's three-decimal audit view.
-    evidence = {'operation': operation,
-                'native_area_m2': native_area, 'retry_area_m2': retry_area,
-                'native_tolerance_m': TOLERANCE, 'retry_grid_pm': grid * 1e12,
-                'max_vertex_shift_pm': shift * 1e12,
-                'subject_area_m2': _total_area([subject]),
-                'cutter_count': len(cutters),
-                'native_messages': messages, 'native_pieces': len(pieces),
-                'retry_messages': retry_messages, 'retry_pieces': len(retry)}
-    action = ('DAYLIGHTED AREA UNRESOLVED: polygon subtraction failed after roundoff retry'
-              if retry_messages else
-              'recovered daylighted area after native polygon subtraction failed')
-    audit.warn('daylighting', action, target=target, inputs=evidence)
-    if retry_messages:
-        raise DaylightGeometryError(f'{action} for {target!r} ({operation})')
-    return retry
-
-
-def _subtract(a_polygons, b_polygons, target, operation, audit):
-    """Difference of already-unioned (interior-disjoint) polygon sets."""
-    if not a_polygons or not b_polygons:
-        return list(a_polygons)
-
-    cutters = [_clockwise(polygon) for polygon in b_polygons]
-    return [piece for polygon in a_polygons
-            for piece in _difference(_clockwise(polygon), cutters, target, operation, audit)]
-
-
-def _total_area(polygons):
-    total = 0.0
-    for polygon in polygons:
-        area = openstudio.getArea(polygon)
-        total += area.get() if area.is_initialized() else 0.0
-    return total
-
-
-def _overlap_area(a_polygons, b_polygons, target, name, audit):
-    """Area of a_polygons that lies inside b_polygons."""
-    if not a_polygons or not b_polygons:
-        return 0.0
-
-    overlap = 0.0
-    for b_polygon in b_polygons:
-        for a_polygon in a_polygons:
-            if openstudio.within(a_polygon, b_polygon, TOLERANCE):
-                area = openstudio.getArea(a_polygon)
-                if area.is_initialized():
-                    overlap += area.get()
-            elif openstudio.intersects(a_polygon, b_polygon, TOLERANCE):
-                initial = openstudio.getArea(b_polygon)
-                if not initial.is_initialized():
-                    continue
-
-                remaining = _difference(b_polygon, [a_polygon], target,
-                                        f'{name} floor clipping', audit)
-                overlap += initial.get() - _total_area(remaining)
-    return overlap

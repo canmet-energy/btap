@@ -64,6 +64,7 @@ dependencies = [
   # upstream 3.6.x changes the physics by ~43% on the same wall, so an upgrade
   # is an adjudicated rebaseline, never routine maintenance.
   "canmet-tbd==3.5.2",
+  "shapely==2.1.2",
 ]
 
 # Ground-source borefield sizing (D-117): `btap.modeling.size_borefield` runs

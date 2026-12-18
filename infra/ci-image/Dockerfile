@@ -15,15 +15,14 @@ RUN apt-get update -qq \
  && rm -rf /var/lib/apt/lists/*
 
 # verify: the test runner, pytest-cov (verify measures line coverage of btap),
-# and the pure-Python thermal-bridging stack. The SDK
+# and the thermal-bridging/daylight geometry dependencies. The SDK
 # still comes from the image via PYTHONPATH. canmet-tbd goes in with --no-deps
 # because its openstudio requirement would pull the PyPI wheel into the venv
-# and SHADOW the image SDK (venv site-packages beat PYTHONPATH). Every other
-# dependency is pure Python; the py-topolys pin mirrors the one inside
-# canmet-tbd's own pyproject.
+# and SHADOW the image SDK (venv site-packages beat PYTHONPATH). The py-topolys
+# pin mirrors canmet-tbd's pyproject; Shapely mirrors BTAP's runtime pin.
 RUN python3 -m venv /opt/btap-ci/venv \
  && /opt/btap-ci/venv/bin/pip install -q --no-cache-dir pytest pytest-xdist pytest-cov \
-      "oslg==0.4.0" "osut==0.9.1" "jsonschema>=4" "py-topolys==0.1.0" \
+      "oslg==0.4.0" "osut==0.9.1" "jsonschema>=4" "py-topolys==0.1.0" "shapely==2.1.2" \
  && /opt/btap-ci/venv/bin/pip install -q --no-cache-dir --no-deps "canmet-tbd==3.5.2"
 
 # verify: the optional ground-source extra (D-117), so the GSHP end-to-end
@@ -32,10 +31,7 @@ RUN python3 -m venv /opt/btap-ci/venv \
 # are wheels with no openstudio requirement, so nothing shadows the image SDK.
 RUN /opt/btap-ci/venv/bin/pip install -q --no-cache-dir "ghedesigner==1.5"
 
-# parity: plain pytest only, as the SmallOffice gate and Live Leg C have always
-# run — thermal bridging stays unimportable there, so those gates cannot change
-# behaviour merely because the image gained a package. pytest-xdist (#304) only
-# distributes tests: the parity-lane frozen scenarios are one test each and ran
-# serially (6.6 min); it adds no package any gate imports.
+# Parity needs the daylight geometry runtime but deliberately leaves thermal
+# bridging unimportable, as in the original SmallOffice and Live Leg C gates.
 RUN python3 -m venv /opt/btap-ci/pytest \
- && /opt/btap-ci/pytest/bin/pip install -q --no-cache-dir pytest pytest-xdist
+ && /opt/btap-ci/pytest/bin/pip install -q --no-cache-dir pytest pytest-xdist "shapely==2.1.2"

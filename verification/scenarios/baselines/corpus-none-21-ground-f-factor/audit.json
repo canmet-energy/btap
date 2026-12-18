@@ -2988,7 +2988,7 @@
   "inputs": {
    "general_lpd_w_per_m2": 7.1,
    "primary_sidelighted_m2": 40.46,
-   "secondary_sidelighted_m2": 30.05,
+   "secondary_sidelighted_m2": 30.03,
    "toplighted_m2": 0.0,
    "floor_m2": 70.52,
    "sidelighting": true,
@@ -3008,13 +3008,13 @@
   "inputs": {
    "general_lpd_w_per_m2": 7.1,
    "primary_sidelighted_m2": 86.07,
-   "secondary_sidelighted_m2": 75.85,
+   "secondary_sidelighted_m2": 75.66,
    "toplighted_m2": 0.0,
    "floor_m2": 161.92,
    "sidelighting": true,
    "toplighting": false
   },
-  "value": "161.9 m2 under photocontrol",
+  "value": "161.7 m2 under photocontrol",
   "article": "4.2.2.1.(10); 4.2.2.1.(13)",
   "ruling": "D-57",
   "evidence": "4.2.2.1.(10)(a): 611 W of general lighting in 86.1 m2 of primary sidelighted area >= 150 W",
@@ -3028,13 +3028,13 @@
   "inputs": {
    "general_lpd_w_per_m2": 7.1,
    "primary_sidelighted_m2": 86.07,
-   "secondary_sidelighted_m2": 75.85,
+   "secondary_sidelighted_m2": 75.66,
    "toplighted_m2": 0.0,
    "floor_m2": 161.92,
    "sidelighting": true,
    "toplighting": false
   },
-  "value": "161.9 m2 under photocontrol",
+  "value": "161.7 m2 under photocontrol",
   "article": "4.2.2.1.(10); 4.2.2.1.(13)",
   "ruling": "D-57",
   "evidence": "4.2.2.1.(10)(a): 611 W of general lighting in 86.1 m2 of primary sidelighted area >= 150 W",
@@ -3048,7 +3048,7 @@
   "inputs": {
    "general_lpd_w_per_m2": 7.1,
    "primary_sidelighted_m2": 40.46,
-   "secondary_sidelighted_m2": 30.05,
+   "secondary_sidelighted_m2": 30.03,
    "toplighted_m2": 0.0,
    "floor_m2": 70.52,
    "sidelighting": true,
@@ -3084,7 +3084,7 @@
   "inputs": {
    "illuminance_lux": 400.0,
    "control": "Stepped x3",
-   "zone_fraction": 1.0
+   "zone_fraction": 0.9997
   },
   "article": "4.2.2.1.(10); 4.2.2.1.(11); 4.2.2.1.(13); 4.2.2.1.(14)",
   "ruling": "D-57",
@@ -3098,7 +3098,7 @@
   "inputs": {
    "illuminance_lux": 400.0,
    "control": "Stepped x3",
-   "zone_fraction": 1.0
+   "zone_fraction": 0.9988
   },
   "article": "4.2.2.1.(10); 4.2.2.1.(11); 4.2.2.1.(13); 4.2.2.1.(14)",
   "ruling": "D-57",
@@ -3112,7 +3112,7 @@
   "inputs": {
    "illuminance_lux": 400.0,
    "control": "Stepped x3",
-   "zone_fraction": 1.0
+   "zone_fraction": 0.9988
   },
   "article": "4.2.2.1.(10); 4.2.2.1.(11); 4.2.2.1.(13); 4.2.2.1.(14)",
   "ruling": "D-57",
@@ -3126,7 +3126,7 @@
   "inputs": {
    "illuminance_lux": 400.0,
    "control": "Stepped x3",
-   "zone_fraction": 1.0
+   "zone_fraction": 0.9997
   },
   "article": "4.2.2.1.(10); 4.2.2.1.(11); 4.2.2.1.(13); 4.2.2.1.(14)",
   "ruling": "D-57",

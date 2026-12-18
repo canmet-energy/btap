@@ -87,6 +87,15 @@ class TestTheCiImagePin(unittest.TestCase):
         self.assertEqual(f"ghedesigner=={declared.group(1)}", extra.group(1),
                          "the gshp extra and GHEDESIGNER_VERSION disagree")
 
+    def test_source_ci_uses_the_package_daylight_geometry_pin(self):
+        project = PYPROJECT.read_text(encoding="utf-8")
+        (pin,) = re.findall(r'"(shapely==[^"]+)"', project)
+        dockerfile = DOCKERFILE.read_text(encoding="utf-8")
+        for venv in ("venv", "pytest"):
+            self.assertRegex(dockerfile,
+                             rf'/opt/btap-ci/{venv}/bin/pip install[^&]*"{re.escape(pin)}"')
+        self.assertIn(f"'{pin}'", TEST_WORKFLOW.read_text(encoding="utf-8"))
+
 
 if __name__ == "__main__":
     unittest.main()
