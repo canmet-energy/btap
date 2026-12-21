@@ -36,6 +36,7 @@ from __future__ import annotations
 import openstudio
 
 from btap._compat import sorted_by_name
+from btap._reference_daylighting import mark_reference_daylighting_control
 from btap.audit import AuditLog
 from btap.codes import resolve
 from btap.codes.necb.lighting import daylighting as Daylighting
@@ -100,6 +101,14 @@ def _apply(reference, ruleset, proposed=None, placement='necb2020',
 
         control.setIlluminanceSetpoint(setpoint)
         overridden += 1
+
+    for zone in reference.getThermalZones():
+        if zone.secondaryDaylightingControl().is_initialized():
+            continue
+        primary = zone.primaryDaylightingControl()
+        if not primary.is_initialized() or not primary.get().space().is_initialized():
+            continue
+        mark_reference_daylighting_control(primary.get())
 
     audit.decision('lighting_reference',
                    'reference photocontrols evaluated by DETAILED daylighting (E+ DaylightingControl '
