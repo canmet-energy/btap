@@ -1,0 +1,36 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://canmet-energy.github.io/btap/ui-operation-proposal-v1.schema.json",
+  "title": "BTAP OpenStudio operation proposal",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["version", "operation", "title", "reason"],
+  "properties": {
+    "version": { "const": 1 },
+    "operation": {
+      "enum": [
+        "build_hvac_template",
+        "connect_plant_component",
+        "edit_air_zone",
+        "edit_air_supply",
+        "disconnect_plant_component",
+        "delete_hvac_component",
+        "set_zone_priority",
+        "unsupported"
+      ]
+    },
+    "title": { "type": "string", "minLength": 1, "maxLength": 120 },
+    "reason": { "type": "string", "minLength": 1, "maxLength": 400 },
+    "template_id": { "type": "string", "minLength": 1 }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": { "operation": { "const": "build_hvac_template" } },
+        "required": ["operation"]
+      },
+      "then": { "required": ["template_id"] },
+      "else": { "not": { "required": ["template_id"] } }
+    }
+  ]
+}

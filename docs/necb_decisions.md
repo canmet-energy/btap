@@ -174,6 +174,7 @@ audit are drained and archived — see `docs/README.md`.
 - **D-123** — Account for thermal bridges on the performance path _(runtime)_
 - **D-124** — Auto-accept unambiguous ancillary suggestions as assumptions _(runtime)_
 - **D-125** — Use a strict floor-area majority for mixed-block HVAC selection _(runtime)_
+- **D-126** — Keep the OpenStudio authoring UI code-neutral and versioned _(process)_
 
 <!-- TOC END -->
 
@@ -10811,3 +10812,41 @@ It never breaks a tie by name, input order or an invented tolerance.
 
 - **Who/when:** issue #406, at phylroy's direction, 2026-12-18; this is an
   interim tool policy referred to the AHJ, not a NECB-prescribed rule.
+
+<a id="d-126"></a>
+
+## D-126 — Keep the OpenStudio authoring UI code-neutral and versioned
+
+### Decision
+
+`btap.ui` owns the OpenStudio object catalog, declarative UI-spec validation,
+the fixed browser renderer and neutral model-authoring API. It does not import
+code-compliance or modeling packages. Integrations that need BTAP-specific
+behavior, including HVAC templates and NECB compliance, remain in application
+adapters outside `btap.ui` and are injected across that boundary.
+
+The package's `__all__` is its supported Python API and is pinned by
+`tests/test_public_api.py`. A UI-spec format change requires a schema version
+and an explicit migration. Version 2 is current; version 1 remains readable
+through a migration that preserves the selected object types and field IDs.
+Unknown versions are rejected.
+
+English and French translations are presentation overlays. They may change
+labels and messages, but never object or field identifiers, catalog
+constraints, allowed references or model values. The renderer remains fixed:
+an LLM supplies validated declarative data, never executable browser code.
+Keyboard operation, visible focus, accessible names and sufficient contrast
+are release requirements; automated checks supplement, but do not replace,
+manual screen-reader review.
+
+### Rationale
+
+The service is intended to be reused independently of BTAP code families.
+Keeping the integration boundary explicit prevents UI support from importing
+compliance policy into the neutral authoring path. Versioned migration and
+presentation-only translations preserve compatibility for API clients and
+protect the catalog's stable identifiers.
+
+**Who/when:** product owner direction, implemented for M9.
+**Evidence:** `src/btap/ui/CLAUDE.md`, the `btap.ui` import-linter contract in
+`pyproject.toml`, and the OpenStudio Dynamic UI plan.

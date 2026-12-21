@@ -1,0 +1,50 @@
+name: UI sidecar Windows spike
+
+on:
+  push:
+    branches: [ui-windows-sidecar-pilot]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ui-sidecar-windows-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build-and-smoke:
+    runs-on: windows-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.11'
+          cache: pip
+          cache-dependency-path: pyproject.toml
+      - name: Install the UI package and Windows OpenStudio SDK
+        run: |
+          python -m pip install --upgrade pip
+          # Exclude EnergyPlus and other unrelated optional runtime payloads;
+          # this mirrors the Linux SDK-sidecar spike.
+          python -m pip install --no-deps .
+          python -m pip install "openstudio~=3.11.0"
+          python -m pip install pyinstaller==6.13.0
+      - name: Build the frozen Windows sidecar
+        run: python -m PyInstaller --noconfirm --clean --onedir --console --name btap-ui --collect-all btap.ui --collect-all openstudio packaging/ui/sidecar_entry.py
+      - name: Smoke-test the SDK and sidecar outside the checkout
+        run: python packaging/ui/smoke_sidecar.py --executable dist/btap-ui/btap-ui.exe
+      - name: Report bundle size
+        shell: pwsh
+        run: |
+          $bytes = (Get-ChildItem dist/btap-ui -Recurse -File |
+            Measure-Object -Property Length -Sum).Sum
+          "Windows sidecar bundle: $([math]::Round($bytes / 1MB, 1)) MiB" |
+            Tee-Object -FilePath $env:GITHUB_STEP_SUMMARY -Append
+      - uses: actions/upload-artifact@v6
+        with:
+          name: btap-ui-sidecar-windows
+          path: dist/btap-ui/
+          retention-days: 7
+          if-no-files-found: error

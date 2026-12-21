@@ -5099,6 +5099,18 @@
           ]
         }
       ]
+    },
+    {
+      "id": "D-126",
+      "title": "Keep the OpenStudio authoring UI code-neutral and versioned",
+      "kind": "process",
+      "articles": {
+        "not_applicable": []
+      },
+      "editions": [
+        "not_applicable"
+      ],
+      "summary": "The declarative UI service remains independent of code-specific BTAP adapters. Its public API is pinned, UI specs evolve through explicit migrations, and English/French overlays affect presentation only; model identifiers and constraints stay stable."
     }
   ]
 }

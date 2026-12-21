@@ -78,6 +78,7 @@ dependencies = [
 # other release.
 [project.optional-dependencies]
 gshp = ["ghedesigner==1.5"]
+ui-test = ["playwright==1.52.0"]
 
 # NECB 3.1.1.7 thermal bridging (M7, D-79 Option A): py-tbd's
 # tbd-3.5.2-compat branch — the revision verified against the SAME Ruby
@@ -92,6 +93,7 @@ gshp = ["ghedesigner==1.5"]
 [project.scripts]
 btap-compliance = "btap.codes.cli:main"
 btap-necb-coverage = "btap.codes.coverage:main"
+btap-ui = "btap.ui_hvac:main"
 
 # #229: the standard src layout. This file is at the repository root, so
 #   pip install git+https://github.com/canmet-energy/btap
@@ -119,6 +121,7 @@ include = ["btap*"]
 # runtime-injected (costs_csv= / BTAP_COSTING_DIR) and never live in the tree.
 [tool.setuptools.package-data]
 "*" = ["data/**/*.json", "data/**/*.csv", "data/**/*.md", "data/**/*.osm"]
+"btap.ui" = ["static/*.html", "static/*.js", "static/*.css"]
 
 [tool.ruff]
 # `src` makes ruff's isort rules classify `btap` (under src/) and `tests`
@@ -160,7 +163,8 @@ filterwarnings = [
 ]
 
 # The D-77 one-way dependency arrows, enforced in-package (one distribution,
-# five subpackages): necb -> costing -> modeling -> audit; simulation beside.
+# seven subpackages): codes -> costing -> modeling -> audit; simulation, ui
+# and stock are siblings at the top layer.
 [tool.importlinter]
 root_package = "btap"
 # Required because the audit contract forbids an EXTERNAL module (openstudio).
@@ -173,13 +177,19 @@ include_external_packages = true
 [[tool.importlinter.contracts]]
 name = "family dependency direction (D-77)"
 type = "layers"
-layers = ["btap.codes | btap.stock", "btap.costing", "btap.modeling", "btap.audit"]
+layers = ["btap.codes | btap.stock | btap.ui", "btap.costing", "btap.modeling", "btap.audit"]
 
 [[tool.importlinter.contracts]]
 name = "simulation depends only on audit"
 type = "forbidden"
 source_modules = ["btap.simulation"]
-forbidden_modules = ["btap.modeling", "btap.costing", "btap.codes"]
+forbidden_modules = ["btap.modeling", "btap.costing", "btap.codes", "btap.ui", "btap.stock"]
+
+[[tool.importlinter.contracts]]
+name = "the UI authoring service stays code-agnostic"
+type = "forbidden"
+source_modules = ["btap.ui"]
+forbidden_modules = ["btap.codes", "btap.costing", "btap.modeling", "btap.simulation", "btap.stock"]
 
 # Stage 9a of the multi-edition plan: the determination lifecycle is
 # code-family-NEUTRAL. A code family (btap.codes.necb, and later an OBC or BC

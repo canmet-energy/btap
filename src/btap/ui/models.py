@@ -1,0 +1,1373 @@
+"""In-memory OpenStudio model sessions and IDD-validated commands."""
+
+from __future__ import annotations
+
+import json
+import math
+import os
+import sys
+import tempfile
+import threading
+import time
+import uuid
+from dataclasses import dataclass, field
+from pathlib import Path
+from typing import Any
+
+from btap.audit import AuditLog
+from btap.ui.catalog import CatalogError, get_catalog, get_object_type
+
+MAX_MODEL_BYTES = 50 * 1024 * 1024
+MAX_HISTORY_BYTES = MAX_MODEL_BYTES
+MAX_HISTORY_ITEMS = 3
+MAX_SCHEDULE_RULES = 500
+STATE_FORMAT_VERSION = 1
+_M3_PER_FT3 = 0.028316846592
+_M3_PER_GALLON = 0.003785411784
+_PA_PER_IN_H2O = 249.08891
+_UNIT_CONVERSION_FACTORS = {
+    ("J/kg-K", "Btu/lb-R"): 1 / 4186.8,
+    ("Pa", "inH2O"): 1 / _PA_PER_IN_H2O,
+    ("Pa", "ftH2O"): 1 / (_PA_PER_IN_H2O * 12),
+    ("W-s/m3-Pa", "W-min/ft3-inH2O"): _M3_PER_FT3 * _PA_PER_IN_H2O / 60,
+    ("W-s/m3-Pa", "W-min/gal-ftH2O"): _M3_PER_GALLON * _PA_PER_IN_H2O * 12 / 60,
+    ("W/(m3/s)", "W/(ft3/min)"): _M3_PER_FT3 / 60,
+    ("W/(m3/s)", "W/(gal/min)"): _M3_PER_GALLON / 60,
+    ("W/m-K", "Btu-in/hr-ft2-R"): 12 * 0.577789318,
+    ("W/m-K", "Btu/h-ft-F"): 0.577789318,
+    ("W/m2", "W/ft2"): 0.09290304,
+    ("m2", "ft2"): 10.7639104167097,
+    ("m3", "ft3"): 35.31466672148859,
+    ("m3/s", "ft3/min"): 2118.880003,
+    ("m3", "gal"): 1 / _M3_PER_GALLON,
+    ("m3/s", "gal/min"): 60 / _M3_PER_GALLON,
+}
+
+
+@dataclass
+class ModelSession:
+    id: str
+    model: Any
+    audit: AuditLog = field(default_factory=AuditLog)
+    revision: int = 0
+    reference_usage_revision: int = -1
+    reference_usage: dict[str, int] = field(default_factory=dict)
+    undo_stack: list[bytes] = field(default_factory=list)
+    redo_stack: list[bytes] = field(default_factory=list)
+    last_access: float = field(default_factory=time.time)
+    owner: str | None = None
+
+
+class ModelSessions:
+    """Thread-safe session store; models are never read from user-supplied paths.
+
+    With ``state_dir`` each session's current model, revision, owner and audit
+    trail are written after every change and restored on start, so sessions
+    survive a restart. Undo/redo history is memory-only and is not restored.
+    """
+
+    def __init__(
+        self,
+        *,
+        max_sessions: int = 3,
+        ttl_seconds: int = 3600,
+        max_model_bytes: int = MAX_MODEL_BYTES,
+        max_history_bytes: int = MAX_HISTORY_BYTES,
+        max_sessions_per_owner: int | None = None,
+        state_dir: str | os.PathLike | None = None,
+    ) -> None:
+        if (
+            max_sessions < 1
+            or ttl_seconds < 1
+            or max_model_bytes < 1
+            or max_history_bytes < max_model_bytes
+            or (max_sessions_per_owner is not None and max_sessions_per_owner < 1)
+        ):
+            raise ValueError(
+                "session limits must be positive and history must fit one model snapshot"
+            )
+        self._sessions: dict[str, ModelSession] = {}
+        self._lock = threading.RLock()
+        self._max_sessions = max_sessions
+        self._ttl_seconds = ttl_seconds
+        self._max_model_bytes = max_model_bytes
+        self._max_history_bytes = max_history_bytes
+        self._reaper_stop = threading.Event()
+        self._reaper_thread: threading.Thread | None = None
+        self._max_sessions_per_owner = max_sessions_per_owner
+        self._state_dir = Path(state_dir) if state_dir is not None else None
+        if self._state_dir is not None:
+            self._state_dir.mkdir(mode=0o700, parents=True, exist_ok=True)
+            self._restore_all()
+
+    @property
+    def persistent(self) -> bool:
+        return self._state_dir is not None
+
+    def count(self) -> int:
+        with self._lock:
+            self._expire()
+            return len(self._sessions)
+
+    def _check_capacity(self, owner: str | None) -> None:
+        if len(self._sessions) >= self._max_sessions:
+            raise ValueError(f"Model session limit reached ({self._max_sessions})")
+        if self._max_sessions_per_owner is not None and sum(
+            1 for session in self._sessions.values() if session.owner == owner
+        ) >= self._max_sessions_per_owner:
+            raise ValueError(
+                f"Model session limit per user reached ({self._max_sessions_per_owner})"
+            )
+
+    def create(self, osm: bytes, *, owner: str | None = None) -> ModelSession:
+        if not osm or len(osm) > self._max_model_bytes:
+            raise ValueError("OSM upload exceeds the configured model size limit")
+        with self._lock:
+            self._expire()
+            self._check_capacity(owner)
+        import openstudio
+
+        idd_version = openstudio.IddFactory.instance().getVersion(
+            openstudio.IddFileType("OpenStudio")
+        )
+        expected_version = get_catalog()["idd_version"]
+        if idd_version != expected_version:
+            raise RuntimeError(
+                f"UI catalog targets OpenStudio IDD {expected_version}, "
+                f"but the runtime provides {idd_version}; regenerate the catalog"
+            )
+        from btap._sdk import load_model
+
+        with tempfile.NamedTemporaryFile(suffix=".osm") as source:
+            source.write(osm)
+            source.flush()
+            model = load_model(source.name)
+        if self._serialized_size(model) > self._max_model_bytes:
+            raise ValueError("Loaded model exceeds the configured model size limit")
+        session = ModelSession(id=str(uuid.uuid4()), model=model, owner=owner)
+        with self._lock:
+            self._expire()
+            self._check_capacity(owner)
+            self._sessions[session.id] = session
+            try:
+                self._persist(session)
+            except Exception:
+                del self._sessions[session.id]
+                self._remove_state(session.id)
+                raise
+        return session
+
+    def require_owner(self, session_id: str, owner: str | None) -> None:
+        """Refuse another principal's session exactly as an unknown one."""
+        session = self.get(session_id)
+        if session.owner != owner:
+            raise ValueError("Unknown or expired model session")
+
+    def start_reaper(self, *, interval_seconds: float = 60) -> None:
+        """Start periodic TTL cleanup for long-running server processes."""
+        interval = min(interval_seconds, self._ttl_seconds)
+        if interval <= 0:
+            raise ValueError("reaper interval must be positive")
+        with self._lock:
+            if self._reaper_thread and self._reaper_thread.is_alive():
+                return
+            self._reaper_stop.clear()
+            self._reaper_thread = threading.Thread(
+                target=self._reap_expired,
+                args=(interval,),
+                daemon=True,
+                name="btap-ui-session-reaper",
+            )
+            self._reaper_thread.start()
+
+    def stop_reaper(self) -> None:
+        """Stop the TTL cleanup worker and wait for it to exit."""
+        self._reaper_stop.set()
+        thread = self._reaper_thread
+        if thread:
+            thread.join()
+        with self._lock:
+            self._reaper_thread = None
+
+    def _reap_expired(self, interval_seconds: float) -> None:
+        while not self._reaper_stop.wait(interval_seconds):
+            with self._lock:
+                self._expire()
+
+    def get(self, session_id: str) -> ModelSession:
+        if not isinstance(session_id, str):
+            raise ValueError("session_id must be text")
+        with self._lock:
+            self._expire()
+            try:
+                session = self._sessions[session_id]
+            except KeyError as exc:
+                raise ValueError("Unknown or expired model session") from exc
+            session.last_access = time.time()
+            return session
+
+    def delete(self, session_id: str) -> None:
+        with self._lock:
+            try:
+                del self._sessions[session_id]
+            except KeyError as exc:
+                raise ValueError("Unknown or expired model session") from exc
+            self._remove_state(session_id)
+
+    def _expire(self) -> None:
+        now = time.time()
+        expired = [
+            session_id
+            for session_id, session in self._sessions.items()
+            if now - session.last_access > self._ttl_seconds
+        ]
+        for session_id in expired:
+            del self._sessions[session_id]
+            self._remove_state(session_id)
+
+    def _session_dir(self, session_id: str) -> Path:
+        assert self._state_dir is not None
+        return self._state_dir / str(uuid.UUID(session_id))
+
+    def _persist(self, session: ModelSession) -> None:
+        """Atomically write a session's current model and metadata."""
+        if self._state_dir is None:
+            return
+        directory = self._session_dir(session.id)
+        directory.mkdir(mode=0o700, exist_ok=True)
+        meta = {
+            "format": STATE_FORMAT_VERSION,
+            "id": session.id,
+            "owner": session.owner,
+            "revision": session.revision,
+            "last_access": session.last_access,
+            "audit": session.audit.entries,
+        }
+        for name, content in (
+            ("model.osm", self._serialize(session.model)),
+            ("meta.json", json.dumps(meta, ensure_ascii=False).encode("utf-8")),
+        ):
+            temporary = directory / f".{name}.tmp"
+            temporary.write_bytes(content)
+            os.replace(temporary, directory / name)
+
+    def _remove_state(self, session_id: str) -> None:
+        if self._state_dir is None:
+            return
+        try:
+            directory = self._session_dir(session_id)
+        except ValueError:
+            return
+        if directory.is_dir():
+            for item in directory.iterdir():
+                item.unlink()
+            directory.rmdir()
+
+    def _restore_all(self) -> None:
+        assert self._state_dir is not None
+        now = time.time()
+        for directory in sorted(self._state_dir.iterdir()):
+            if not directory.is_dir():
+                continue
+            try:
+                meta = json.loads((directory / "meta.json").read_text(encoding="utf-8"))
+                if (
+                    meta.get("format") != STATE_FORMAT_VERSION
+                    or meta.get("id") != directory.name
+                    or str(uuid.UUID(directory.name)) != directory.name
+                ):
+                    raise ValueError("unrecognized session state")
+                if now - float(meta["last_access"]) > self._ttl_seconds:
+                    self._remove_state(directory.name)
+                    continue
+                if len(self._sessions) >= self._max_sessions:
+                    raise ValueError("session limit reached while restoring")
+                model = self._load((directory / "model.osm").read_bytes())
+            except Exception as exc:  # noqa: BLE001 - one bad entry must not stop the service
+                print(
+                    f"WARNING: model session state {directory.name} was not restored: {exc}",
+                    file=sys.stderr,
+                )
+                continue
+            audit = AuditLog()
+            audit.entries = list(meta.get("audit", []))
+            self._sessions[directory.name] = ModelSession(
+                id=directory.name,
+                model=model,
+                audit=audit,
+                revision=int(meta["revision"]),
+                last_access=float(meta["last_access"]),
+                owner=meta.get("owner"),
+            )
+
+    def _commit(
+        self,
+        session: ModelSession,
+        before: bytes,
+        *,
+        action: str,
+        target: str | None,
+        inputs: dict[str, Any],
+        value: Any = None,
+    ) -> None:
+        """Record one applied change; restore the prior state if it cannot be saved."""
+        undo, redo = list(session.undo_stack), list(session.redo_stack)
+        revision, audit_length = session.revision, len(session.audit.entries)
+        session.undo_stack.append(before)
+        del session.undo_stack[:-MAX_HISTORY_ITEMS]
+        session.redo_stack.clear()
+        self._trim_history(session, session.undo_stack)
+        session.revision += 1
+        session.audit.info(
+            "ui",
+            action,
+            target=target,
+            inputs={"revision": session.revision, **inputs},
+            value=value,
+        )
+        try:
+            self._persist(session)
+        except Exception:
+            session.model = self._load(before)
+            session.undo_stack[:], session.redo_stack[:] = undo, redo
+            session.revision = revision
+            del session.audit.entries[audit_length:]
+            raise
+
+    def list_objects(
+        self,
+        session_id: str,
+        *,
+        object_type: str | None = None,
+        search: str = "",
+        limit: int = 100,
+        offset: int = 0,
+    ) -> dict[str, Any]:
+        session = self.get(session_id)
+        if not isinstance(search, str):
+            raise ValueError("search must be text")
+        if object_type is not None:
+            get_object_type(object_type)
+        search = search.casefold().strip()
+        limit = max(1, min(int(limit), 500))
+        offset = max(0, int(offset))
+        rows = []
+        with self._lock:
+            supported_types = get_catalog()["objects"]
+            for obj in session.model.objects():
+                idd = obj.iddObject()
+                name = _object_name(obj, idd)
+                kind = idd.name().removeprefix("OS:")
+                if kind not in supported_types:
+                    continue
+                if object_type and kind != object_type:
+                    continue
+                label = name or f"{kind} ({str(obj.handle())[:8]})"
+                if search and search not in label.casefold() and search not in kind.casefold():
+                    continue
+                rows.append({"handle": str(obj.handle()), "type": kind, "name": label})
+        rows.sort(key=lambda row: (row["type"].casefold(), row["name"].casefold(), row["handle"]))
+        return {
+            "items": rows[offset:offset + limit],
+            "total": len(rows),
+            "offset": offset,
+            "next_offset": offset + limit if offset + limit < len(rows) else None,
+        }
+
+    def read_object(
+        self, session_id: str, handle: str, *, unit_system: str = "SI"
+    ) -> dict[str, Any]:
+        if unit_system not in {"SI", "IP"}:
+            raise ValueError("units must be SI or IP")
+        session = self.get(session_id)
+        with self._lock:
+            obj = _find_object(session.model, handle)
+            idd = obj.iddObject()
+            kind = idd.name().removeprefix("OS:")
+            schema = get_object_type(kind)
+            computed = _computed_values(obj, kind, unit_system)
+            values = {}
+            field_metadata = {}
+            for item in schema["fields"]:
+                raw = _read_string(obj, item["index"])
+                values[item["id"]] = _display_value(item, raw, unit_system)
+                field_metadata[item["id"]] = _display_field_metadata(
+                    item, unit_system
+                )
+            group_values = []
+            group_schema = schema["extensible_group"]
+            reference_options = {}
+            reference_links = {}
+            model_objects = session.model.objects()
+            if session.reference_usage_revision != session.revision:
+                session.reference_usage = _reference_usage_counts(model_objects)
+                session.reference_usage_revision = session.revision
+            for item in [*schema["fields"], *group_schema]:
+                if item["type"] == "objectlist":
+                    reference_options[item["id"]] = _reference_options(item, model_objects)
+            for item in schema["fields"]:
+                if item["type"] != "objectlist":
+                    continue
+                target = _get_target(obj, item["index"])
+                if target is not None:
+                    target_handle = str(target.handle())
+                    target_type = target.iddObject().name().removeprefix("OS:")
+                    reference_links[item["id"]] = {
+                        "handle": target_handle,
+                        "type": target_type,
+                        "name": _object_name(target, target.iddObject()),
+                        "usage_count": session.reference_usage.get(target_handle, 0),
+                    }
+            if group_schema:
+                base_count = len(idd.nonextensibleFields())
+                group_count = max(0, (obj.numFields() - base_count) // len(group_schema))
+                for group_index in range(group_count):
+                    start = base_count + group_index * len(group_schema)
+                    group_values.append({
+                        item["id"]: _read_string(obj, start + relative_index)
+                        for relative_index, item in enumerate(group_schema)
+                    })
+            return {
+                "handle": str(obj.handle()),
+                "type": kind,
+                "name": _object_name(obj, idd),
+                "values": values,
+                "field_metadata": field_metadata,
+                "computed": computed,
+                "extensible_groups": group_values,
+                "reference_options": reference_options,
+                "reference_links": reference_links,
+                "reference_usage": session.reference_usage.get(str(obj.handle()), 0),
+            }
+
+    def list_related_objects(
+        self, session_id: str, handle: str, relationship_id: str
+    ) -> dict[str, Any]:
+        from btap.ui.relationships import get_relationship, resolve_relationship
+
+        relationship = get_relationship(relationship_id)
+        session = self.get(session_id)
+        with self._lock:
+            owner = _find_object(session.model, handle)
+            owner_type = owner.iddObject().name().removeprefix("OS:")
+            if owner_type != relationship["owner_type"]:
+                raise ValueError(
+                    f"{relationship_id} requires an {relationship['owner_type']} owner"
+                )
+            items = resolve_relationship(relationship, owner)
+            return {
+                "relationship": relationship_id,
+                "label": relationship["label"],
+                "owner": {"handle": handle, "type": owner_type},
+                "items": items,
+                "total": len(items),
+            }
+
+    def list_schedule_rules(self, session_id: str, ruleset_handle: str) -> dict[str, Any]:
+        session = self.get(session_id)
+        with self._lock:
+            ruleset_object = _find_object(session.model, ruleset_handle)
+            if ruleset_object.iddObject().name() != "OS:Schedule:Ruleset":
+                raise ValueError("ruleset_handle must identify a Schedule:Ruleset")
+            ruleset = ruleset_object.to_ScheduleRuleset()
+            if not ruleset.is_initialized():
+                raise ValueError("OpenStudio could not access the Schedule:Ruleset")
+            schedule_ruleset = ruleset.get()
+            rules = sorted(
+                schedule_ruleset.scheduleRules(),
+                key=lambda rule: (rule.ruleIndex(), str(rule.handle())),
+            )
+            rule_schema = get_object_type("Schedule:Rule")
+            items = []
+            for rule in rules[:MAX_SCHEDULE_RULES]:
+                values = {
+                    field["id"]: _read_string(rule, field["index"])
+                    for field in rule_schema["fields"]
+                }
+                day_schedule = rule.daySchedule()
+                items.append({
+                    "handle": str(rule.handle()),
+                    "name": _object_name(rule, rule.iddObject()) or "Unnamed rule",
+                    "priority": rule.ruleIndex(),
+                    "day_schedule_name": (
+                        _object_name(day_schedule, day_schedule.iddObject())
+                        or "Unnamed day schedule"
+                    ),
+                    "applies_to": [
+                        day
+                        for day, enabled in (
+                            ("Sunday", rule.applySunday()),
+                            ("Monday", rule.applyMonday()),
+                            ("Tuesday", rule.applyTuesday()),
+                            ("Wednesday", rule.applyWednesday()),
+                            ("Thursday", rule.applyThursday()),
+                            ("Friday", rule.applyFriday()),
+                            ("Saturday", rule.applySaturday()),
+                        )
+                        if enabled
+                    ],
+                    "date_specification_type": values.get("Date Specification Type"),
+                    "start_month": values.get("Start Month"),
+                    "start_day": values.get("Start Day"),
+                    "end_month": values.get("End Month"),
+                    "end_day": values.get("End Day"),
+                })
+            return {
+                "ruleset_handle": ruleset_handle,
+                "items": items,
+                "total": len(rules),
+                "truncated": len(rules) > MAX_SCHEDULE_RULES,
+            }
+
+    def preview_model_mutation(self, session_id: str, mutation) -> dict[str, Any]:
+        """Run an injected authoring operation on a serialized model copy."""
+        with self._lock:
+            session = self.get(session_id)
+            preview_model = self._load(self._serialize(session.model))
+            result = mutation(preview_model)
+            if not isinstance(result, dict):
+                raise TypeError("Model preview operations must return an object")
+            return result
+
+    def inspect_model(self, session_id: str, inspection) -> dict[str, Any]:
+        """Run a read-only injected inspection while holding the session lock."""
+        with self._lock:
+            session = self.get(session_id)
+            result = inspection(session.model)
+            if not isinstance(result, dict):
+                raise TypeError("Model inspection operations must return an object")
+            return result
+
+    def apply_model_mutation(
+        self,
+        session_id: str,
+        *,
+        operation: str,
+        target: str,
+        inputs: dict[str, Any],
+        mutation,
+    ) -> dict[str, Any]:
+        """Apply an injected authoring operation as one undoable model change."""
+        if not isinstance(operation, str) or not operation.strip():
+            raise ValueError("Model mutation operation must be named")
+        if not isinstance(target, str) or not target.strip():
+            raise ValueError("Model mutation target must be named")
+        if not isinstance(inputs, dict):
+            raise ValueError("Model mutation inputs must be an object")
+        with self._lock:
+            session = self.get(session_id)
+            before = self._serialize(session.model)
+            try:
+                result = mutation(session.model)
+                if not isinstance(result, dict):
+                    raise TypeError("Model mutation operations must return an object")
+                if self._serialized_size(session.model) > self._max_model_bytes:
+                    raise ValueError("Command would exceed the configured model size limit")
+            except Exception:
+                session.model = self._load(before)
+                raise
+            self._commit(
+                session,
+                before,
+                action=f"{operation} applied",
+                target=target,
+                inputs=inputs,
+                value=result.get("value"),
+            )
+            result["revision"] = session.revision
+            result["can_undo"] = bool(session.undo_stack)
+            result["can_redo"] = bool(session.redo_stack)
+            return result
+
+    def apply_command(self, session_id: str, command: dict[str, Any]) -> dict[str, Any]:
+        if not isinstance(command, dict):
+            raise ValueError("Command must be a JSON object")
+        operation = command.get("type")
+        with self._lock:
+            session = self.get(session_id)
+            if operation == "set_field":
+                before = self._serialize(session.model)
+                result = _set_field(session.model, command)
+            elif operation == "add_object":
+                before = self._serialize(session.model)
+                result = _add_object(session.model, command)
+            elif operation == "remove_object":
+                before = self._serialize(session.model)
+                result = _remove_object(session.model, command)
+            elif operation == "add_extensible_group":
+                before = self._serialize(session.model)
+                result = _add_extensible_group(session.model, command)
+            elif operation == "remove_extensible_group":
+                before = self._serialize(session.model)
+                result = _remove_extensible_group(session.model, command)
+            elif operation == "add_schedule_day_value":
+                before = self._serialize(session.model)
+                result = _add_schedule_day_value(session.model, command)
+            elif operation == "update_schedule_day_value":
+                before = self._serialize(session.model)
+                result = _update_schedule_day_value(session.model, command)
+            elif operation == "remove_schedule_day_value":
+                before = self._serialize(session.model)
+                result = _remove_schedule_day_value(session.model, command)
+            elif operation == "set_schedule_rule_priority":
+                before = self._serialize(session.model)
+                result = _set_schedule_rule_priority(session.model, command)
+            else:
+                raise ValueError(
+                    "Unsupported command type; use set_field, add_object, remove_object, "
+                    "add_extensible_group, remove_extensible_group, or a schedule command"
+                )
+            try:
+                if self._serialized_size(session.model) > self._max_model_bytes:
+                    raise ValueError("Command would exceed the configured model size limit")
+            except Exception:
+                session.model = self._load(before)
+                raise
+            self._commit(
+                session,
+                before,
+                action=f"{operation} applied",
+                target=result["target"],
+                inputs=result.get("inputs", {}),
+                value=result.get("value"),
+            )
+            result["revision"] = session.revision
+            result["can_undo"] = bool(session.undo_stack)
+            result["can_redo"] = bool(session.redo_stack)
+            return result
+
+    def history(self, session_id: str, action: str) -> dict[str, Any]:
+        if not isinstance(action, str):
+            raise ValueError("History action must be text")
+        if action not in {"undo", "redo"}:
+            raise ValueError("History action must be undo or redo")
+        with self._lock:
+            session = self.get(session_id)
+            source = session.undo_stack if action == "undo" else session.redo_stack
+            destination = session.redo_stack if action == "undo" else session.undo_stack
+            if not source:
+                raise ValueError(f"Nothing to {action}")
+            restored_model = self._load(source[-1])
+            current_model = self._serialize(session.model)
+            undo, redo = list(session.undo_stack), list(session.redo_stack)
+            source.pop()
+            destination.append(current_model)
+            previous_model, session.model = session.model, restored_model
+            self._trim_history(session, destination)
+            session.revision += 1
+            session.audit.info(
+                "ui",
+                f"{action} applied",
+                inputs={"revision": session.revision},
+            )
+            try:
+                self._persist(session)
+            except Exception:
+                session.audit.entries.pop()
+                session.revision -= 1
+                session.undo_stack[:], session.redo_stack[:] = undo, redo
+                session.model = previous_model
+                raise
+            return {
+                "action": action,
+                "revision": session.revision,
+                "can_undo": bool(session.undo_stack),
+                "can_redo": bool(session.redo_stack),
+            }
+
+    def download(self, session_id: str) -> bytes:
+        session = self.get(session_id)
+        import openstudio
+
+        with self._lock, tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "model.osm"
+            if not session.model.save(openstudio.path(str(path)), True):
+                raise RuntimeError("OpenStudio failed to serialize the model")
+            return path.read_bytes()
+
+    def snapshot(self, session_id: str) -> tuple[bytes, int]:
+        """Return one serialized model revision for background work."""
+        with self._lock:
+            session = self.get(session_id)
+            return self._serialize(session.model), session.revision
+
+    def audit_entries(self, session_id: str) -> list[dict[str, Any]]:
+        return list(self.get(session_id).audit.entries)
+
+    @staticmethod
+    def _serialize(model) -> bytes:
+        import openstudio
+
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "snapshot.osm"
+            if not model.save(openstudio.path(str(path)), True):
+                raise RuntimeError("OpenStudio failed to snapshot the model")
+            return path.read_bytes()
+
+    @staticmethod
+    def _serialized_size(model) -> int:
+        import openstudio
+
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "model.osm"
+            if not model.save(openstudio.path(str(path)), True):
+                raise RuntimeError("OpenStudio failed to measure the model")
+            return path.stat().st_size
+
+    def _trim_history(self, session: ModelSession, preserve: list[bytes]) -> None:
+        while sum(
+            len(snapshot)
+            for snapshot in session.undo_stack + session.redo_stack
+        ) > self._max_history_bytes:
+            other = session.undo_stack if preserve is session.redo_stack else session.redo_stack
+            if other:
+                other.pop(0)
+            elif len(preserve) > 1:
+                preserve.pop(0)
+            else:
+                raise RuntimeError("Model history exceeds its configured memory limit")
+
+    @staticmethod
+    def _load(osm: bytes):
+        from btap._sdk import load_model
+
+        with tempfile.NamedTemporaryFile(suffix=".osm") as source:
+            source.write(osm)
+            source.flush()
+            return load_model(source.name)
+
+
+def _find_object(model, handle: str):
+    if not isinstance(handle, str) or not handle:
+        raise ValueError("A model object handle is required")
+    for obj in model.objects():
+        if str(obj.handle()) == handle:
+            return obj
+    raise ValueError("Model object handle does not exist in this session")
+
+
+def _object_name(obj, idd) -> str | None:
+    index = idd.nameFieldIndex()
+    if not index.is_initialized():
+        return None
+    return _read_string(obj, index.get())
+
+
+def _read_string(obj, index: int) -> str | None:
+    value = obj.getString(index, True, True)
+    return value.get() if value.is_initialized() else None
+
+
+def _convert_units(value: float, source: str, target: str) -> float:
+    if source == target:
+        return value
+    factor = _UNIT_CONVERSION_FACTORS.get((source, target))
+    if factor is None:
+        reverse = _UNIT_CONVERSION_FACTORS.get((target, source))
+        if reverse is not None:
+            factor = 1 / reverse
+    if factor is not None:
+        result = value * factor
+    else:
+        import openstudio
+
+        converted = openstudio.convert(value, source, target)
+        if not converted.is_initialized():
+            raise ValueError(f"OpenStudio cannot convert {source} to {target}")
+        result = converted.get()
+    if not math.isfinite(result):
+        raise ValueError(f"OpenStudio returned a non-finite {target} value")
+    return result
+
+
+def _display_value(field: dict, value: str | None, unit_system: str) -> str | None:
+    if (
+        unit_system != "IP"
+        or value is None
+        or field["type"] not in {"real", "integer"}
+        or not field.get("units")
+        or not field.get("ip_units")
+        or field["units"] == field["ip_units"]
+        or value.strip().lower() in {"", "autosize", "autocalculate"}
+    ):
+        return value
+    try:
+        converted = _convert_units(
+            float(value), field["units"], field["ip_units"]
+        )
+    except ValueError as exc:
+        raise ValueError(f"Unable to display {field['name']} in IP units: {exc}") from exc
+    return format(converted, ".15g")
+
+
+def _display_field_metadata(field: dict, unit_system: str) -> dict[str, Any]:
+    units = field.get("units")
+    use_ip = unit_system == "IP" and field.get("ip_units")
+    display_units = field["ip_units"] if use_ip else units
+    limits = {}
+    for key in ("minimum", "maximum"):
+        value = field.get(key)
+        if value is not None and use_ip and units and units != display_units:
+            value = _convert_units(value, units, display_units)
+        limits[key] = value
+    return {"units": display_units, **limits}
+
+
+def _computed_values(obj, kind: str, unit_system: str) -> list[dict[str, Any]]:
+    def measurement(label: str, value, si_units: str, ip_units: str) -> dict[str, Any]:
+        units = ip_units if unit_system == "IP" else si_units
+        if value is not None and unit_system == "IP":
+            value = _convert_units(value, si_units, ip_units)
+        return {
+            "label": label,
+            "value": None if value is None else format(value, ".15g"),
+            "units": units,
+        }
+
+    if kind == "Space":
+        space = obj.to_Space()
+        if not space.is_initialized():
+            raise ValueError("OpenStudio could not access the Space computed values")
+        space = space.get()
+        return [
+            measurement("Floor area", space.floorArea(), "m2", "ft2"),
+            measurement("Volume", space.volume(), "m3", "ft3"),
+        ]
+    if kind == "ThermalZone":
+        zone = obj.to_ThermalZone()
+        if not zone.is_initialized():
+            raise ValueError("OpenStudio could not access the ThermalZone computed values")
+        zone = zone.get()
+        volume = zone.volume()
+        has_sql_file = zone.model().sqlFile().is_initialized()
+        cooling_flow = zone.autosizedCoolingDesignAirFlowRate() if has_sql_file else None
+        heating_flow = zone.autosizedHeatingDesignAirFlowRate() if has_sql_file else None
+        cooling_load = zone.autosizedCoolingDesignLoad() if has_sql_file else None
+        heating_load = zone.autosizedHeatingDesignLoad() if has_sql_file else None
+        return [
+            measurement("Floor area", zone.floorArea(), "m2", "ft2"),
+            measurement(
+                "Volume", volume.get() if volume.is_initialized() else None,
+                "m3", "ft3",
+            ),
+            measurement(
+                "Cooling design airflow",
+                (
+                    cooling_flow.get()
+                    if cooling_flow is not None and cooling_flow.is_initialized()
+                    else None
+                ),
+                "m3/s", "ft3/min",
+            ),
+            measurement(
+                "Heating design airflow",
+                (
+                    heating_flow.get()
+                    if heating_flow is not None and heating_flow.is_initialized()
+                    else None
+                ),
+                "m3/s", "ft3/min",
+            ),
+            measurement(
+                "Cooling design load",
+                (
+                    cooling_load.get()
+                    if cooling_load is not None and cooling_load.is_initialized()
+                    else None
+                ),
+                "W", "Btu/h",
+            ),
+            measurement(
+                "Heating design load",
+                (
+                    heating_load.get()
+                    if heating_load is not None and heating_load.is_initialized()
+                    else None
+                ),
+                "W", "Btu/h",
+            ),
+        ]
+    return []
+
+
+def _actual_index(schema: dict, field: dict, group_index: int | None, idd) -> int:
+    if field in schema["fields"]:
+        if group_index is not None:
+            raise ValueError("group_index is only valid for an extensible field")
+        return field["index"]
+    group = schema["extensible_group"]
+    if (
+        field not in group
+        or isinstance(group_index, bool)
+        or not isinstance(group_index, int)
+        or group_index < 0
+    ):
+        raise ValueError("A valid group_index is required for an extensible field")
+    return len(idd.nonextensibleFields()) + group_index * len(group) + field["index"]
+
+
+def _field_by_id(schema: dict, field_id: Any, group_index: int | None, idd) -> tuple[dict, int]:
+    if not isinstance(field_id, str):
+        raise ValueError("field_id must be a catalog field identifier")
+    field = next(
+        (item for item in schema["fields"] if item["id"] == field_id),
+        None,
+    )
+    if field is None and group_index is not None:
+        field = next(
+            (item for item in schema["extensible_group"] if item["id"] == field_id),
+            None,
+        )
+    if field is None or not field.get("editable", True):
+        raise ValueError("Field is not editable or is not in the object catalog")
+    return field, _actual_index(schema, field, group_index, idd)
+
+
+def _normalized_value(field: dict, value: Any) -> str:
+    if value is None:
+        if field["required"]:
+            raise ValueError(f"{field['name']} is required")
+        return ""
+    kind = field["type"]
+    if kind in {"real", "integer"}:
+        if isinstance(value, bool):
+            raise ValueError(f"{field['name']} must be numeric")
+        special = str(value).strip().lower()
+        if special in {"autosize", "autocalculate"}:
+            if not (field["autosizable"] if special == "autosize" else field["autocalculatable"]):
+                raise ValueError(f"{field['name']} does not accept {special}")
+            return special
+        try:
+            number = float(value)
+        except (TypeError, ValueError) as exc:
+            raise ValueError(f"{field['name']} must be numeric") from exc
+        if not math.isfinite(number):
+            raise ValueError(f"{field['name']} must be finite")
+        if kind == "integer" and not number.is_integer():
+            raise ValueError(f"{field['name']} must be an integer")
+        if field["minimum"] is not None and number < field["minimum"]:
+            raise ValueError(f"{field['name']} is below its minimum")
+        if field["maximum"] is not None and number > field["maximum"]:
+            raise ValueError(f"{field['name']} is above its maximum")
+        return str(int(number)) if kind == "integer" else str(number)
+    if not isinstance(value, str) or len(value) > 2000:
+        raise ValueError(f"{field['name']} must be text of at most 2000 characters")
+    if field["required"] and not value.strip():
+        raise ValueError(f"{field['name']} is required")
+    if kind == "choice" and field["choices"]:
+        choices = {choice["value"] for choice in field["choices"]}
+        if value not in choices:
+            raise ValueError(f"{field['name']} is not one of its IDD choices")
+    if kind == "objectlist" and value:
+        return value
+    return value
+
+
+def _reference_name(model, value: str, field: dict) -> str:
+    target = _find_object(model, value)
+    allowed_lists = set(field["object_lists"])
+    references = set(target.iddObject().references())
+    if not allowed_lists.intersection(references) and "AllObjects" not in allowed_lists:
+        raise ValueError(f"Selected object is not allowed for {field['name']}")
+    name = _object_name(target, target.iddObject())
+    if not name:
+        raise ValueError("Selected reference object has no name")
+    return name
+
+
+def _reference_options(field: dict, model_objects) -> list[dict[str, str]]:
+    allowed_lists = set(field["object_lists"])
+    options = []
+    for candidate in model_objects:
+        idd = candidate.iddObject()
+        if not allowed_lists.intersection(idd.references()) and "AllObjects" not in allowed_lists:
+            continue
+        options.append({
+            "handle": str(candidate.handle()),
+            "type": idd.name().removeprefix("OS:"),
+            "name": _object_name(candidate, idd) or str(candidate.handle()),
+        })
+    options.sort(key=lambda item: (item["type"].casefold(), item["name"].casefold(), item["handle"]))
+    return options
+
+
+def _get_target(obj, index: int):
+    target = obj.getTarget(index)
+    return target.get() if target.is_initialized() else None
+
+
+def _reference_usage_counts(model_objects) -> dict[str, int]:
+    references: dict[str, set[str]] = {}
+    for source in model_objects:
+        source_handle = str(source.handle())
+        idd = source.iddObject()
+        fields = idd.nonextensibleFields()
+        for index, idd_field in enumerate(fields):
+            if idd_field.properties().objectLists:
+                target = _get_target(source, index)
+                if target is not None:
+                    references.setdefault(str(target.handle()), set()).add(source_handle)
+
+        group_fields = idd.extensibleGroup()
+        if not group_fields:
+            continue
+        base_count = len(fields)
+        group_count = max(0, (source.numFields() - base_count) // len(group_fields))
+        for group_index in range(group_count):
+            start = base_count + group_index * len(group_fields)
+            for relative_index, idd_field in enumerate(group_fields):
+                if idd_field.properties().objectLists:
+                    target = _get_target(source, start + relative_index)
+                    if target is not None:
+                        references.setdefault(str(target.handle()), set()).add(source_handle)
+    return {handle: len(sources) for handle, sources in references.items()}
+
+
+def _assign(
+    model, obj, idd, schema, field_id, value, group_index=None, unit_system="SI"
+) -> tuple[str, str | None]:
+    field, index = _field_by_id(schema, field_id, group_index, idd)
+    if unit_system not in {"SI", "IP"}:
+        raise ValueError("units must be SI or IP")
+    if (
+        unit_system == "IP"
+        and value is not None
+        and field["type"] in {"real", "integer"}
+        and field.get("units")
+        and field.get("ip_units")
+        and field["units"] != field["ip_units"]
+        and str(value).strip().lower() not in {"", "autosize", "autocalculate"}
+    ):
+        try:
+            value = _convert_units(float(value), field["ip_units"], field["units"])
+        except ValueError as exc:
+            raise ValueError(f"Unable to convert {field['name']} from IP units: {exc}") from exc
+    actual_value = _normalized_value(field, value)
+    if field["type"] == "objectlist" and actual_value:
+        actual_value = _reference_name(model, actual_value, field)
+    if field["name"] == "Name" and group_index is None:
+        result = obj.setName(actual_value)
+        if not result.is_initialized():
+            raise ValueError(f"OpenStudio rejected the name for {schema['idd_name']}")
+        return field["id"], result.get()
+    if field["type"] == "real" and actual_value not in {"autosize", "autocalculate", ""}:
+        accepted = obj.setDouble(index, float(actual_value))
+    elif field["type"] == "integer" and actual_value not in {"autosize", "autocalculate", ""}:
+        accepted = obj.setInt(index, int(actual_value))
+    else:
+        accepted = obj.setString(index, actual_value)
+    if not accepted:
+        raise ValueError(f"OpenStudio rejected the value for {field['name']}")
+    return field["id"], actual_value or None
+
+
+def _set_field(model, command: dict) -> dict:
+    _require_keys(command, {"type", "handle", "field_id", "value", "group_index", "units"},
+                  {"type", "handle", "field_id", "value"})
+    obj = _find_object(model, command.get("handle"))
+    idd = obj.iddObject()
+    kind = idd.name().removeprefix("OS:")
+    schema = get_object_type(kind)
+    field_id, value = _assign(
+        model, obj, idd, schema, command.get("field_id"), command.get("value"),
+        command.get("group_index"), command.get("units", "SI"),
+    )
+    return {
+        "target": f"{kind}:{_object_name(obj, idd) or str(obj.handle())}",
+        "inputs": {
+            "field_id": field_id,
+            "group_index": command.get("group_index"),
+            "units": command.get("units", "SI"),
+        },
+        "value": value,
+    }
+
+
+def _set_schedule_rule_priority(model, command: dict) -> dict:
+    _require_keys(
+        command,
+        {"type", "ruleset_handle", "rule_handle", "priority"},
+        {"type", "ruleset_handle", "rule_handle", "priority"},
+    )
+    ruleset_object = _find_object(model, command["ruleset_handle"])
+    if ruleset_object.iddObject().name() != "OS:Schedule:Ruleset":
+        raise ValueError("ruleset_handle must identify a Schedule:Ruleset")
+    ruleset_optional = ruleset_object.to_ScheduleRuleset()
+    if not ruleset_optional.is_initialized():
+        raise ValueError("OpenStudio could not access the Schedule:Ruleset")
+    ruleset = ruleset_optional.get()
+    rule_object = _find_object(model, command["rule_handle"])
+    if rule_object.iddObject().name() != "OS:Schedule:Rule":
+        raise ValueError("rule_handle must identify a Schedule:Rule")
+    rule_optional = rule_object.to_ScheduleRule()
+    if not rule_optional.is_initialized():
+        raise ValueError("OpenStudio could not access the Schedule:Rule")
+    rule = rule_optional.get()
+    if str(rule.scheduleRuleset().handle()) != str(ruleset.handle()):
+        raise ValueError("The Schedule:Rule does not belong to this Schedule:Ruleset")
+    rules = ruleset.scheduleRules()
+    priority = command["priority"]
+    if isinstance(priority, bool) or not isinstance(priority, int):
+        raise ValueError("priority must be an integer")
+    if not 0 <= priority < len(rules):
+        raise ValueError(f"priority must be between 0 and {len(rules) - 1}")
+    old_priority = rule.ruleIndex()
+    if old_priority == priority:
+        raise ValueError("Schedule:Rule already has that priority")
+    if not ruleset.setScheduleRuleIndex(rule, priority):
+        raise ValueError("OpenStudio could not change the Schedule:Rule priority")
+    return {
+        "target": f"Schedule:Rule:{_object_name(rule, rule.iddObject()) or str(rule.handle())}",
+        "inputs": {
+            "ruleset_handle": str(ruleset.handle()),
+            "rule_handle": str(rule.handle()),
+            "old_priority": old_priority,
+            "priority": priority,
+        },
+        "value": priority,
+    }
+
+
+def _add_object(model, command: dict) -> dict:
+    _require_keys(command, {"type", "object_type", "values"}, {"type", "object_type"})
+    object_type = command.get("object_type")
+    schema = get_object_type(object_type)
+    values = command.get("values", {})
+    if not isinstance(values, dict):
+        raise ValueError("values must be an object keyed by catalog field ID")
+    required = {item["id"] for item in schema["fields"] if item["required"] and item["editable"]}
+    if required - values.keys():
+        raise ValueError("Missing required field IDs: " + ", ".join(sorted(required - values.keys())))
+    import openstudio
+
+    idd_factory = openstudio.IddFactory.instance()
+    idd_optional = idd_factory.getObject(schema["idd_name"])
+    if not idd_optional.is_initialized():
+        raise CatalogError(f"OpenStudio SDK no longer has {schema['idd_name']}")
+    idf_object = openstudio.IdfObject(idd_optional.get())
+    for field_id, value in values.items():
+        _assign(model, idf_object, idf_object.iddObject(), schema, field_id, value)
+    added = model.addObject(idf_object)
+    if not added.is_initialized():
+        raise ValueError(f"OpenStudio could not add {object_type}")
+    obj = added.get()
+    idd = obj.iddObject()
+    return {
+        "target": f"{object_type}:{_object_name(obj, idd) or str(obj.handle())}",
+        "inputs": {"object_type": object_type},
+        "value": str(obj.handle()),
+    }
+
+
+def _remove_object(model, command: dict) -> dict:
+    _require_keys(command, {"type", "handle"}, {"type", "handle"})
+    obj = _find_object(model, command.get("handle"))
+    idd = obj.iddObject()
+    kind = idd.name().removeprefix("OS:")
+    target = f"{kind}:{_object_name(obj, idd) or str(obj.handle())}"
+    if not model.removeObject(obj.handle()):
+        raise ValueError(f"OpenStudio could not remove {target}")
+    return {"target": target, "inputs": {"handle": command["handle"]}, "value": "removed"}
+
+
+def _add_extensible_group(model, command: dict) -> dict:
+    _require_keys(command, {"type", "handle", "values"}, {"type", "handle", "values"})
+    obj = _find_object(model, command.get("handle"))
+    idd = obj.iddObject()
+    kind = idd.name().removeprefix("OS:")
+    schema = get_object_type(kind)
+    group_schema = schema["extensible_group"]
+    if not group_schema:
+        raise ValueError(f"{kind} has no extensible fields")
+    supplied = command.get("values", {})
+    if not isinstance(supplied, dict):
+        raise ValueError("values must be an object keyed by extensible field ID")
+    allowed_ids = {item["id"] for item in group_schema}
+    if set(supplied) - allowed_ids:
+        raise ValueError("values contains a field ID outside the extensible group")
+    values = []
+    for item in group_schema:
+        raw = supplied.get(item["id"])
+        normalized = _normalized_value(item, raw)
+        if item["type"] == "objectlist" and normalized:
+            normalized = _reference_name(model, normalized, item)
+        values.append(normalized)
+    group = obj.pushExtensibleGroup(values)
+    if group.empty():
+        raise ValueError(f"OpenStudio could not add a {kind} group")
+    group_index = len(obj.extensibleGroups()) - 1
+    return {
+        "target": f"{kind}:{_object_name(obj, idd) or str(obj.handle())}",
+        "inputs": {"group_index": group_index},
+        "value": {item["id"]: supplied.get(item["id"]) for item in group_schema},
+    }
+
+
+def _remove_extensible_group(model, command: dict) -> dict:
+    _require_keys(command, {"type", "handle", "group_index"}, {"type", "handle", "group_index"})
+    obj = _find_object(model, command.get("handle"))
+    idd = obj.iddObject()
+    kind = idd.name().removeprefix("OS:")
+    schema = get_object_type(kind)
+    if not schema["extensible_group"]:
+        raise ValueError(f"{kind} has no extensible fields")
+    group_index = command.get("group_index")
+    count = len(obj.extensibleGroups())
+    if (
+        isinstance(group_index, bool)
+        or not isinstance(group_index, int)
+        or not 0 <= group_index < count
+    ):
+        raise ValueError("group_index is outside the current extensible groups")
+    if count <= schema["minimum_extensible_groups"]:
+        raise ValueError(f"{kind} requires at least {schema['minimum_extensible_groups']} groups")
+    obj.eraseExtensibleGroup(group_index)
+    return {
+        "target": f"{kind}:{_object_name(obj, idd) or str(obj.handle())}",
+        "inputs": {"group_index": group_index},
+        "value": "removed",
+    }
+
+
+def _schedule_day(model, handle: Any):
+    obj = _find_object(model, handle)
+    if obj.iddObject().name() != "OS:Schedule:Day":
+        raise ValueError("Schedule profile commands require an OS:Schedule:Day object")
+    schedule_day = obj.to_ScheduleDay()
+    if not schedule_day.is_initialized():
+        raise ValueError("Could not cast the selected object to ScheduleDay")
+    return schedule_day.get()
+
+
+def _schedule_day_fields() -> tuple[dict, dict, dict]:
+    fields = get_object_type("Schedule:Day")["extensible_group"]
+    by_name = {field["name"]: field for field in fields}
+    try:
+        return by_name["Hour"], by_name["Minute"], by_name["Value Until Time"]
+    except KeyError as exc:
+        raise RuntimeError(f"Schedule:Day catalog is missing the {exc.args[0]} field") from exc
+
+
+def _schedule_day_time(hour_field: dict, minute_field: dict, hour: Any, minute: Any):
+    import openstudio
+
+    normalized_hour = _normalized_value(hour_field, hour)
+    normalized_minute = _normalized_value(minute_field, minute)
+    time = openstudio.Time(0, int(normalized_hour), int(normalized_minute))
+    total_minutes = time.totalMinutes()
+    if not 0 <= total_minutes <= 1440:
+        raise ValueError("Schedule interval time must be within one day")
+    return time
+
+
+def _schedule_day_value(value_field: dict, value: Any) -> float:
+    return float(_normalized_value(value_field, value))
+
+
+def _schedule_day_group_index(command: dict, count: int) -> int:
+    index = command.get("group_index")
+    if isinstance(index, bool) or not isinstance(index, int) or not 0 <= index < count:
+        raise ValueError("group_index is outside the current Schedule:Day intervals")
+    return index
+
+
+def _add_schedule_day_value(model, command: dict) -> dict:
+    _require_keys(
+        command,
+        {"type", "handle", "hour", "minute", "value"},
+        {"type", "handle", "hour", "minute", "value"},
+    )
+    hour_field, minute_field, value_field = _schedule_day_fields()
+    time = _schedule_day_time(
+        hour_field, minute_field, command["hour"], command["minute"]
+    )
+    value = _schedule_day_value(value_field, command["value"])
+    day = _schedule_day(model, command["handle"])
+    if any(existing.totalMinutes() == time.totalMinutes() for existing in day.times()):
+        raise ValueError("A Schedule:Day interval already exists at that time")
+    if not day.addValue(time, value):
+        raise ValueError("OpenStudio could not add the Schedule:Day interval")
+    return {
+        "target": f"Schedule:Day:{day.nameString()}",
+        "inputs": {
+            "hour": command["hour"],
+            "minute": command["minute"],
+        },
+        "value": value,
+    }
+
+
+def _update_schedule_day_value(model, command: dict) -> dict:
+    _require_keys(
+        command,
+        {"type", "handle", "group_index", "hour", "minute", "value"},
+        {"type", "handle", "group_index", "hour", "minute", "value"},
+    )
+    day = _schedule_day(model, command["handle"])
+    times = day.times()
+    values = day.values()
+    index = _schedule_day_group_index(command, len(times))
+    if len(times) != len(values):
+        raise RuntimeError("Schedule:Day returned mismatched time and value counts")
+    hour_field, minute_field, value_field = _schedule_day_fields()
+    new_time = _schedule_day_time(
+        hour_field, minute_field, command["hour"], command["minute"]
+    )
+    new_value = _schedule_day_value(value_field, command["value"])
+    new_minutes = new_time.totalMinutes()
+    if any(
+        other_index != index and existing.totalMinutes() == new_minutes
+        for other_index, existing in enumerate(times)
+    ):
+        raise ValueError("A Schedule:Day interval already exists at that time")
+
+    old_time = times[index]
+    old_value = values[index]
+    if old_time.totalMinutes() == new_minutes:
+        if not day.addValue(new_time, new_value):
+            raise ValueError("OpenStudio could not update the Schedule:Day interval")
+    else:
+        removed = day.removeValue(old_time)
+        if not removed.is_initialized():
+            raise ValueError("OpenStudio could not locate the Schedule:Day interval")
+        if not day.addValue(new_time, new_value):
+            if not day.addValue(old_time, old_value):
+                raise RuntimeError("Could not restore a Schedule:Day interval after update failure")
+            raise ValueError("OpenStudio could not move the Schedule:Day interval")
+    return {
+        "target": f"Schedule:Day:{day.nameString()}",
+        "inputs": {
+            "group_index": index,
+            "hour": command["hour"],
+            "minute": command["minute"],
+        },
+        "value": new_value,
+    }
+
+
+def _remove_schedule_day_value(model, command: dict) -> dict:
+    _require_keys(
+        command,
+        {"type", "handle", "group_index"},
+        {"type", "handle", "group_index"},
+    )
+    day = _schedule_day(model, command["handle"])
+    times = day.times()
+    index = _schedule_day_group_index(command, len(times))
+    removed = day.removeValue(times[index])
+    if not removed.is_initialized():
+        raise ValueError("OpenStudio could not remove the Schedule:Day interval")
+    return {
+        "target": f"Schedule:Day:{day.nameString()}",
+        "inputs": {"group_index": index},
+        "value": "removed",
+    }
+
+
+def _require_keys(command: dict, allowed: set[str], required: set[str]) -> None:
+    unknown = command.keys() - allowed
+    missing = required - command.keys()
+    if unknown:
+        raise ValueError(f"Command contains unsupported keys: {', '.join(sorted(unknown))}")
+    if missing:
+        raise ValueError(f"Command is missing keys: {', '.join(sorted(missing))}")

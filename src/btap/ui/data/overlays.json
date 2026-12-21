@@ -1,0 +1,397 @@
+{
+  "Building": {
+    "label": "Building",
+    "description": "Building identity, orientation, standards classification and default assignments.",
+    "field_order": ["Name", "Building Sector Type", "North Axis", "Nominal Floor to Floor Height", "Nominal Floor to Ceiling Height", "Standards Template", "Standards Building Type", "Standards Number of Above Ground Stories", "Standards Number of Stories", "Standards Number of Living Units", "Relocatable", "Space Type Name", "Default Construction Set Name", "Default Schedule Set Name"],
+    "field_sections": {
+      "Name": "Identity",
+      "Building Sector Type": "Identity",
+      "North Axis": "Orientation",
+      "Nominal Floor to Floor Height": "Geometry",
+      "Nominal Floor to Ceiling Height": "Geometry",
+      "Standards Template": "Standards classification",
+      "Standards Building Type": "Standards classification",
+      "Standards Number of Above Ground Stories": "Standards classification",
+      "Standards Number of Stories": "Standards classification",
+      "Standards Number of Living Units": "Standards classification",
+      "Relocatable": "Standards classification",
+      "Space Type Name": "Default assignments",
+      "Default Construction Set Name": "Default assignments",
+      "Default Schedule Set Name": "Default assignments"
+    }
+  },
+  "Space": {
+    "label": "Space",
+    "description": "A thermal space, its type, construction and zone assignments.",
+    "field_order": ["Name", "Space Type Name", "Thermal Zone Name", "Building Story Name", "Default Construction Set Name", "Default Schedule Set Name", "Part of Total Floor Area"],
+    "field_sections": {
+      "Name": "Identity",
+      "Space Type Name": "Assignments",
+      "Thermal Zone Name": "Assignments",
+      "Building Story Name": "Assignments",
+      "Default Construction Set Name": "Assignments",
+      "Default Schedule Set Name": "Assignments",
+      "Part of Total Floor Area": "Area reporting",
+      "Direction of Relative North": "Placement",
+      "X Origin": "Placement",
+      "Y Origin": "Placement",
+      "Z Origin": "Placement",
+      "Volume": "Geometry",
+      "Ceiling Height": "Geometry",
+      "Floor Area": "Geometry"
+    },
+    "widget_hints": {
+      "Space Type Name": "object-picker",
+      "Thermal Zone Name": "object-picker",
+      "Building Story Name": "object-picker"
+    }
+  },
+  "ThermalZone": {
+    "label": "Thermal zone",
+    "description": "Zone HVAC, air connections and controls.",
+    "field_order": ["Name", "Multiplier", "Ceiling Height", "Volume", "Floor Area", "Use Ideal Air Loads", "Thermostat Name", "Humidistat Name"],
+    "field_sections": {
+      "Name": "Identity",
+      "Multiplier": "Sizing and geometry",
+      "Ceiling Height": "Sizing and geometry",
+      "Volume": "Sizing and geometry",
+      "Floor Area": "Sizing and geometry",
+      "Use Ideal Air Loads": "HVAC systems",
+      "Zone Conditioning Equipment List Name": "HVAC systems",
+      "Thermostat Name": "Controls",
+      "Humidistat Name": "Controls",
+      "Zone Air Inlet Port List": "Air connections",
+      "Zone Air Exhaust Port List": "Air connections",
+      "Zone Air Node Name": "Air connections",
+      "Zone Return Air Port List": "Air connections"
+    },
+    "widget_hints": {
+      "Thermostat Name": "object-picker",
+      "Humidistat Name": "object-picker"
+    }
+  },
+  "Construction": {
+    "label": "Construction",
+    "description": "A named construction with outside-to-inside material layers.",
+    "field_order": ["Name", "Surface Rendering Name"],
+    "field_sections": {
+      "Name": "Identity",
+      "Surface Rendering Name": "Appearance"
+    },
+    "widget_hints": {
+      "Layer": "layer-stack"
+    }
+  },
+  "Lights": {
+    "label": "Lights",
+    "description": "A lighting load, assignment and operating schedule.",
+    "field_order": ["Name", "Lights Definition Name", "Space or SpaceType Name", "Schedule Name", "Multiplier", "Fraction Replaceable", "End-Use Subcategory"],
+    "field_sections": {
+      "Name": "Identity",
+      "Lights Definition Name": "Lighting",
+      "Space or SpaceType Name": "Assignment",
+      "Schedule Name": "Operation",
+      "Multiplier": "Lighting",
+      "Fraction Replaceable": "Lighting",
+      "End-Use Subcategory": "Reporting"
+    },
+    "widget_hints": {
+      "Lights Definition Name": "object-picker",
+      "Space or SpaceType Name": "object-picker",
+      "Schedule Name": "object-picker"
+    }
+  },
+  "Schedule:Ruleset": {
+    "label": "Ruleset schedule",
+    "description": "A schedule with a default day and optional seasonal, design-day and holiday day schedules.",
+    "field_order": ["Name", "Schedule Type Limits Name", "Default Day Schedule Name", "Summer Design Day Schedule Name", "Winter Design Day Schedule Name", "Holiday Schedule Name", "Custom Day 1 Schedule Name", "Custom Day 2 Schedule Name"],
+    "field_sections": {
+      "Name": "Identity",
+      "Schedule Type Limits Name": "Schedule type",
+      "Default Day Schedule Name": "Default day",
+      "Summer Design Day Schedule Name": "Design days",
+      "Winter Design Day Schedule Name": "Design days",
+      "Holiday Schedule Name": "Holidays",
+      "Custom Day 1 Schedule Name": "Custom days",
+      "Custom Day 2 Schedule Name": "Custom days"
+    },
+    "widget_hints": {
+      "Schedule Type Limits Name": "object-picker",
+      "Default Day Schedule Name": "object-picker",
+      "Summer Design Day Schedule Name": "object-picker",
+      "Winter Design Day Schedule Name": "object-picker",
+      "Holiday Schedule Name": "object-picker"
+    }
+  },
+  "Schedule:Constant": {
+    "label": "Constant schedule",
+    "description": "A schedule with one constant value and optional type limits.",
+    "field_order": ["Name", "Schedule Type Limits Name", "Value"],
+    "field_sections": {
+      "Name": "Identity",
+      "Schedule Type Limits Name": "Schedule type",
+      "Value": "Schedule value"
+    },
+    "widget_hints": {
+      "Schedule Type Limits Name": "object-picker"
+    }
+  },
+  "AirLoopHVAC": {
+    "label": "Air loop",
+    "description": "An air loop's availability, design airflow and supply/demand node connections.",
+    "field_order": ["Name", "Availability Schedule", "Design Supply Air Flow Rate", "Supply Side Inlet Node Name", "Demand Side Inlet Node A", "Demand Side Outlet Node Name", "Demand Side Inlet Node B", "Supply Side Outlet Node A", "Supply Side Outlet Node B"],
+    "field_sections": {
+      "Name": "Identity",
+      "Availability Schedule": "Operation",
+      "Availability Manager List Name": "Operation",
+      "Design Supply Air Flow Rate": "Design",
+      "Design Return Air Flow Fraction of Supply Air Flow": "Design",
+      "Supply Side Inlet Node Name": "Supply connections",
+      "Supply Side Outlet Node A": "Supply connections",
+      "Supply Side Outlet Node B": "Supply connections",
+      "Demand Side Inlet Node A": "Demand connections",
+      "Demand Side Inlet Node B": "Demand connections",
+      "Demand Side Outlet Node Name": "Demand connections",
+      "Controller List Name": "Components",
+      "Branch List Name": "Components",
+      "Connector List Name": "Components"
+    },
+    "widget_hints": {
+      "Availability Schedule": "object-picker",
+      "Supply Side Inlet Node Name": "object-picker",
+      "Demand Side Inlet Node A": "object-picker",
+      "Demand Side Inlet Node B": "object-picker",
+      "Demand Side Outlet Node Name": "object-picker"
+    }
+  },
+  "SpaceType": {
+    "label": "Space type",
+    "description": "A space classification with standards tags, default sets and outdoor-air assignment.",
+    "field_order": ["Name", "Standards Template", "Standards Building Type", "Standards Space Type", "Default Construction Set Name", "Default Schedule Set Name", "Design Specification Outdoor Air Object Name"],
+    "field_sections": {
+      "Name": "Identity",
+      "Standards Template": "Standards classification",
+      "Standards Building Type": "Standards classification",
+      "Standards Space Type": "Standards classification",
+      "Default Construction Set Name": "Defaults",
+      "Default Schedule Set Name": "Defaults",
+      "Design Specification Outdoor Air Object Name": "Outdoor air",
+      "Group Rendering Name": "Appearance"
+    },
+    "widget_hints": {
+      "Default Construction Set Name": "object-picker",
+      "Default Schedule Set Name": "object-picker",
+      "Design Specification Outdoor Air Object Name": "object-picker"
+    }
+  },
+  "People": {
+    "label": "People load",
+    "description": "An occupancy load assigned to a space or space type, with people and comfort schedules.",
+    "field_order": ["Name", "People Definition Name", "Space or SpaceType Name", "Number of People Schedule Name", "Activity Level Schedule Name", "Clothing Insulation Calculation Method", "Clothing Insulation Calculation Method Schedule Name", "Clothing Insulation Schedule Name"],
+    "field_sections": {
+      "Name": "Identity",
+      "People Definition Name": "People definition",
+      "Space or SpaceType Name": "Assignment",
+      "Number of People Schedule Name": "Schedules",
+      "Activity Level Schedule Name": "Schedules",
+      "Work Efficiency Schedule Name": "Schedules",
+      "Clothing Insulation Calculation Method": "Thermal comfort",
+      "Clothing Insulation Calculation Method Schedule Name": "Thermal comfort",
+      "Clothing Insulation Schedule Name": "Thermal comfort",
+      "Air Velocity Schedule Name": "Thermal comfort",
+      "Ankle Level Air Velocity Schedule Name": "Thermal comfort",
+      "Multiplier": "Sizing",
+      "Cold Stress Temperature Threshold": "Thermal comfort",
+      "Heat Stress Temperature Threshold": "Thermal comfort"
+    },
+    "widget_hints": {
+      "People Definition Name": "object-picker",
+      "Space or SpaceType Name": "object-picker",
+      "Number of People Schedule Name": "object-picker",
+      "Activity Level Schedule Name": "object-picker",
+      "Clothing Insulation Calculation Method Schedule Name": "object-picker",
+      "Clothing Insulation Schedule Name": "object-picker"
+    }
+  },
+  "BuildingStory": {
+    "label": "Building story",
+    "description": "A story assignment with its elevation and typical floor-to-floor height.",
+    "field_sections": {
+      "Name": "Identity",
+      "Nominal Z Coordinate": "Elevation",
+      "Nominal Floor to Floor Height": "Geometry",
+      "Nominal Floor to Ceiling Height": "Geometry"
+    }
+  },
+  "Lights:Definition": {
+    "label": "Lighting definition",
+    "description": "Lighting power, calculation method and radiant/visible fractions.",
+    "field_sections": {
+      "Name": "Identity",
+      "Design Level Calculation Method": "Sizing method",
+      "Lighting Level": "Design input",
+      "Watts per Space Floor Area": "Design input",
+      "Watts per Person": "Design input",
+      "Fraction Radiant": "Heat gains",
+      "Fraction Visible": "Heat gains"
+    }
+  },
+  "ElectricEquipment:Definition": {
+    "label": "Electric equipment definition",
+    "description": "Equipment power, calculation method and heat-gain fractions.",
+    "field_sections": {
+      "Name": "Identity",
+      "Design Level Calculation Method": "Sizing method",
+      "Design Level": "Design input",
+      "Watts per Space Floor Area": "Design input",
+      "Watts per Person": "Design input",
+      "Fraction Latent": "Heat gains",
+      "Fraction Radiant": "Heat gains",
+      "Fraction Lost": "Heat gains"
+    }
+  },
+  "People:Definition": {
+    "label": "People definition",
+    "description": "Occupancy density and sensible, radiant and carbon-dioxide properties.",
+    "field_sections": {
+      "Name": "Identity",
+      "Number of People Calculation Method": "Sizing method",
+      "Number of People": "Design input",
+      "People per Space Floor Area": "Design input",
+      "Space Floor Area per Person": "Design input",
+      "Fraction Radiant": "Heat gains",
+      "Sensible Heat Fraction": "Heat gains"
+    }
+  },
+  "DesignSpecification:OutdoorAir": {
+    "label": "Outdoor-air specification",
+    "description": "Ventilation requirement by people, floor area, flow rate or air changes.",
+    "field_sections": {
+      "Name": "Identity",
+      "Outdoor Air Method": "Calculation method",
+      "Outdoor Air Flow per Person": "Design input",
+      "Outdoor Air Flow per Floor Area": "Design input",
+      "Outdoor Air Flow Rate": "Design input",
+      "Outdoor Air Flow Air Changes per Hour": "Design input",
+      "Outdoor Air Flow Rate Fraction Schedule Name": "Schedule"
+    },
+    "widget_hints": {
+      "Outdoor Air Flow Rate Fraction Schedule Name": "object-picker"
+    }
+  },
+  "Sizing:Zone": {
+    "label": "Zone sizing",
+    "description": "Design supply temperatures, humidity and airflow methods for a zone.",
+    "field_sections": {
+      "Zone or ZoneList Name": "Zone assignment",
+      "Zone Cooling Design Supply Air Temperature": "Cooling design",
+      "Zone Heating Design Supply Air Temperature": "Heating design",
+      "Zone Heating Sizing Factor": "Sizing factors",
+      "Zone Cooling Sizing Factor": "Sizing factors"
+    },
+    "widget_hints": {
+      "Zone or ZoneList Name": "object-picker"
+    }
+  },
+  "Sizing:System": {
+    "label": "Air-system sizing",
+    "description": "Design airflow and supply conditions for an air loop.",
+    "field_sections": {
+      "AirLoop Name": "Air-loop assignment",
+      "Type of Load to Size On": "Sizing method",
+      "Design Outdoor Air Flow Rate": "Design airflow",
+      "Central Cooling Design Supply Air Temperature": "Cooling design",
+      "Central Heating Design Supply Air Temperature": "Heating design"
+    },
+    "widget_hints": {
+      "AirLoop Name": "object-picker"
+    }
+  },
+  "Sizing:Plant": {
+    "label": "Plant-loop sizing",
+    "description": "Design exit temperature and temperature difference for a plant loop.",
+    "field_sections": {
+      "Plant or Condenser Loop Name": "Loop assignment",
+      "Loop Type": "Sizing method",
+      "Design Loop Exit Temperature": "Design condition",
+      "Loop Design Temperature Difference": "Design condition"
+    },
+    "widget_hints": {
+      "Plant or Condenser Loop Name": "object-picker"
+    }
+  },
+  "Schedule:Day": {
+    "label": "Daily schedule profile",
+    "description": "A day profile made of time/value pairs.",
+    "field_sections": {
+      "Name": "Identity",
+      "Schedule Type Limits Name": "Schedule type",
+      "Interpolate to Timestep": "Interpolation"
+    },
+    "widget_hints": {
+      "Schedule Type Limits Name": "object-picker"
+    }
+  },
+  "Schedule:Rule": {
+    "label": "Schedule rule",
+    "description": "A date-range and weekday rule that selects a daily schedule profile.",
+    "field_sections": {
+      "Name": "Identity",
+      "Schedule Ruleset Name": "Ruleset",
+      "Rule Order": "Priority",
+      "Day Schedule Name": "Daily profile",
+      "Date Specification Type": "Date range"
+    },
+    "widget_hints": {
+      "Schedule Ruleset Name": "object-picker",
+      "Day Schedule Name": "object-picker"
+    }
+  },
+  "Schedule:Week": {
+    "label": "Schedule week",
+    "description": "A weekly mapping from weekdays and special days to daily profiles."
+  },
+  "Schedule:Year": {
+    "label": "Schedule year",
+    "description": "An annual schedule assembled from week schedules and date ranges."
+  },
+  "ZoneHVAC:FourPipeFanCoil": {
+    "label": "Four-pipe fan coil",
+    "description": "Zone terminal with separate hot-water and chilled-water coils."
+  },
+  "ZoneHVAC:PackagedTerminalHeatPump": {
+    "label": "Packaged terminal heat pump",
+    "description": "Zone terminal heat pump with outdoor-air and supplemental-heating controls."
+  },
+  "ZoneHVAC:IdealLoadsAirSystem": {
+    "label": "Ideal loads air system",
+    "description": "Idealized zone conditioning with heating, cooling and ventilation limits."
+  },
+  "Pump:VariableSpeed": {
+    "label": "Variable-speed pump",
+    "description": "Hydronic pump with rated flow, head, power and part-load performance."
+  },
+  "Pump:ConstantSpeed": {
+    "label": "Constant-speed pump",
+    "description": "Hydronic pump with rated flow, head, power and operating schedule."
+  },
+  "Chiller:Electric:EIR": {
+    "label": "Electric EIR chiller",
+    "description": "Electric chiller defined by capacity, COP, flow and performance curves."
+  },
+  "Coil:Heating:Water": {
+    "label": "Hot-water heating coil",
+    "description": "Heating coil with water-flow, capacity and air-side design inputs."
+  },
+  "Coil:Cooling:Water": {
+    "label": "Chilled-water cooling coil",
+    "description": "Cooling coil with water-flow, capacity and air-side design inputs."
+  },
+  "SetpointManager:Scheduled": {
+    "label": "Scheduled setpoint manager",
+    "description": "A scheduled control temperature or humidity target for a node.",
+    "widget_hints": {
+      "Schedule Name": "object-picker"
+    }
+  }
+}

@@ -1,0 +1,304 @@
+[
+  {
+    "id": "building_identity",
+    "prompt": "Make a form for the building name and its north-axis rotation.",
+    "expected": [{"object_type": "Building", "fields": ["Name", "North Axis"]}]
+  },
+  {
+    "id": "building_geometry",
+    "prompt": "Show the nominal floor-to-floor and floor-to-ceiling heights for the building.",
+    "expected": [{"object_type": "Building", "fields": ["Nominal Floor to Floor Height", "Nominal Floor to Ceiling Height"]}]
+  },
+  {
+    "id": "building_standards",
+    "prompt": "I need the building type, standards template and above-ground story count.",
+    "expected": [{"object_type": "Building", "fields": ["Standards Building Type", "Standards Template", "Standards Number of Above Ground Stories"]}]
+  },
+  {
+    "id": "space_assignments",
+    "prompt": "Let me assign a space to its story, thermal zone and space type.",
+    "expected": [{"object_type": "Space", "fields": ["Name", "Building Story Name", "Thermal Zone Name", "Space Type Name"]}]
+  },
+  {
+    "id": "space_defaults",
+    "prompt": "Create a space form for its default construction set and schedule set.",
+    "expected": [{"object_type": "Space", "fields": ["Default Construction Set Name", "Default Schedule Set Name"]}]
+  },
+  {
+    "id": "space_area",
+    "prompt": "Show the space floor area, volume and ceiling height.",
+    "expected": [{"object_type": "Space", "fields": ["Floor Area", "Volume", "Ceiling Height"]}]
+  },
+  {
+    "id": "space_outdoor_air",
+    "prompt": "I need to assign a design specification outdoor-air object to a space.",
+    "expected": [{"object_type": "Space", "fields": ["Design Specification Outdoor Air Object Name"]}]
+  },
+  {
+    "id": "zone_multiplier",
+    "prompt": "Create a thermal-zone form to rename the zone and set its multiplier.",
+    "expected": [{"object_type": "ThermalZone", "fields": ["Name", "Multiplier"]}]
+  },
+  {
+    "id": "zone_controls",
+    "prompt": "Show a zone's ideal-air-loads setting, thermostat and humidistat assignments.",
+    "expected": [{"object_type": "ThermalZone", "fields": ["Use Ideal Air Loads", "Thermostat Name", "Humidistat Name"]}]
+  },
+  {
+    "id": "zone_air_ports",
+    "prompt": "I want to inspect a zone's inlet, exhaust and return air connections.",
+    "expected": [{"object_type": "ThermalZone", "fields": ["Zone Air Inlet Port List", "Zone Air Exhaust Port List", "Zone Return Air Port List"]}]
+  },
+  {
+    "id": "surface_construction",
+    "prompt": "Make a surface form for its name, surface type, construction and space.",
+    "expected": [{"object_type": "Surface", "fields": ["Name", "Surface Type", "Construction Name", "Space Name"]}]
+  },
+  {
+    "id": "surface_boundary",
+    "prompt": "Show a surface's outside boundary condition, sun exposure and wind exposure.",
+    "expected": [{"object_type": "Surface", "fields": ["Outside Boundary Condition", "Sun Exposure", "Wind Exposure"]}]
+  },
+  {
+    "id": "subsurface_basics",
+    "prompt": "I need to edit a window or door's name, type, construction and multiplier.",
+    "expected": [{"object_type": "SubSurface", "fields": ["Name", "Sub Surface Type", "Construction Name", "Multiplier"]}]
+  },
+  {
+    "id": "subsurface_frame",
+    "prompt": "Show the subsurface frame-and-divider and outside-boundary references.",
+    "expected": [{"object_type": "SubSurface", "fields": ["Frame and Divider Name", "Outside Boundary Condition Object"]}]
+  },
+  {
+    "id": "space_type_defaults",
+    "prompt": "Create a space-type form for its default construction and schedule sets.",
+    "expected": [{"object_type": "SpaceType", "fields": ["Default Construction Set Name", "Default Schedule Set Name"]}]
+  },
+  {
+    "id": "space_type_classification",
+    "prompt": "I need to classify a space type with its standards template, building type and space type.",
+    "expected": [{"object_type": "SpaceType", "fields": ["Standards Template", "Standards Building Type", "Standards Space Type"]}]
+  },
+  {
+    "id": "construction_identity",
+    "prompt": "Show a construction's name and surface rendering assignment.",
+    "expected": [{"object_type": "Construction", "fields": ["Name", "Surface Rendering Name"]}]
+  },
+  {
+    "id": "material_thickness",
+    "prompt": "Build a material form for roughness and layer thickness.",
+    "expected": [{"object_type": "Material", "fields": ["Roughness", "Thickness"]}]
+  },
+  {
+    "id": "material_thermal",
+    "prompt": "Show a material's conductivity, density and specific heat.",
+    "expected": [{"object_type": "Material", "fields": ["Conductivity", "Density", "Specific Heat"]}]
+  },
+  {
+    "id": "material_no_mass",
+    "prompt": "I need to edit a no-mass material's thermal resistance and absorptances.",
+    "expected": [{"object_type": "Material:NoMass", "fields": ["Thermal Resistance", "Thermal Absorptance", "Solar Absorptance", "Visible Absorptance"]}]
+  },
+  {
+    "id": "schedule_constant_value",
+    "prompt": "Create a constant schedule with its type limits and numeric value.",
+    "expected": [{"object_type": "Schedule:Constant", "fields": ["Schedule Type Limits Name", "Value"]}]
+  },
+  {
+    "id": "schedule_ruleset_default",
+    "prompt": "Show a ruleset schedule's name, type limits and default day schedule.",
+    "expected": [{"object_type": "Schedule:Ruleset", "fields": ["Name", "Schedule Type Limits Name", "Default Day Schedule Name"]}]
+  },
+  {
+    "id": "schedule_ruleset_design_days",
+    "prompt": "I need to assign summer, winter and holiday design-day schedules.",
+    "expected": [{"object_type": "Schedule:Ruleset", "fields": ["Summer Design Day Schedule Name", "Winter Design Day Schedule Name", "Holiday Schedule Name"]}]
+  },
+  {
+    "id": "lights_assignment",
+    "prompt": "Show a lights object's definition, assigned space or space type, and operating schedule.",
+    "expected": [{"object_type": "Lights", "fields": ["Lights Definition Name", "Space or SpaceType Name", "Schedule Name"]}]
+  },
+  {
+    "id": "lights_reporting",
+    "prompt": "I need the lighting multiplier, replaceable fraction and end-use subcategory.",
+    "expected": [{"object_type": "Lights", "fields": ["Multiplier", "Fraction Replaceable", "End-Use Subcategory"]}]
+  },
+  {
+    "id": "equipment_assignment",
+    "prompt": "Make an electric-equipment form for definition, space assignment and schedule.",
+    "expected": [{"object_type": "ElectricEquipment", "fields": ["Electric Equipment Definition Name", "Space or SpaceType Name", "Schedule Name"]}]
+  },
+  {
+    "id": "people_schedules",
+    "prompt": "Show a people load's definition, number-of-people schedule and activity schedule.",
+    "expected": [{"object_type": "People", "fields": ["People Definition Name", "Number of People Schedule Name", "Activity Level Schedule Name"]}]
+  },
+  {
+    "id": "people_clothing",
+    "prompt": "I need a people form to choose clothing insulation calculation method and schedule.",
+    "expected": [{"object_type": "People", "fields": ["Clothing Insulation Calculation Method", "Clothing Insulation Calculation Method Schedule Name", "Clothing Insulation Schedule Name"]}]
+  },
+  {
+    "id": "dual_setpoint",
+    "prompt": "Create a dual-setpoint thermostat form for its heating and cooling schedules.",
+    "expected": [{"object_type": "ThermostatSetpoint:DualSetpoint", "fields": ["Heating Setpoint Temperature Schedule Name", "Cooling Setpoint Temperature Schedule Name"]}]
+  },
+  {
+    "id": "airloop_design",
+    "prompt": "Show an air loop's availability schedule and design supply airflow.",
+    "expected": [{"object_type": "AirLoopHVAC", "fields": ["Availability Schedule", "Design Supply Air Flow Rate"]}]
+  },
+  {
+    "id": "airloop_connections",
+    "prompt": "I want to inspect an air loop's supply inlet and demand-side inlet and outlet nodes.",
+    "expected": [{"object_type": "AirLoopHVAC", "fields": ["Supply Side Inlet Node Name", "Demand Side Inlet Node A", "Demand Side Outlet Node Name"]}]
+  },
+  {
+    "id": "plant_fluid",
+    "prompt": "Show a plant loop's fluid type and glycol concentration.",
+    "expected": [{"object_type": "PlantLoop", "fields": ["Fluid Type", "Glycol Concentration"]}]
+  },
+  {
+    "id": "plant_limits",
+    "prompt": "I need to set plant-loop minimum and maximum temperatures and maximum flow.",
+    "expected": [{"object_type": "PlantLoop", "fields": ["Minimum Loop Temperature", "Maximum Loop Temperature", "Maximum Loop Flow Rate"]}]
+  },
+  {
+    "id": "plant_setpoint",
+    "prompt": "Create a plant-loop form for its setpoint node and load-distribution scheme.",
+    "expected": [{"object_type": "PlantLoop", "fields": ["Loop Temperature Setpoint Node Name", "Load Distribution Scheme"]}]
+  },
+  {
+    "id": "boiler_efficiency",
+    "prompt": "Show a hot-water boiler's fuel, nominal capacity and thermal efficiency.",
+    "expected": [{"object_type": "Boiler:HotWater", "fields": ["Fuel Type", "Nominal Capacity", "Nominal Thermal Efficiency"]}]
+  },
+  {
+    "id": "boiler_part_load",
+    "prompt": "I need to configure a boiler's minimum, optimum and maximum part-load ratios.",
+    "expected": [{"object_type": "Boiler:HotWater", "fields": ["Minimum Part Load Ratio", "Optimum Part Load Ratio", "Maximum Part Load Ratio"]}]
+  },
+  {
+    "id": "fan_design",
+    "prompt": "Make a variable-volume fan form for efficiency, pressure rise and maximum airflow.",
+    "expected": [{"object_type": "Fan:VariableVolume", "fields": ["Fan Total Efficiency", "Pressure Rise", "Maximum Flow Rate"]}]
+  },
+  {
+    "id": "fan_motor",
+    "prompt": "Show the fan's motor efficiency, motor-in-airstream fraction and power minimum-flow method.",
+    "expected": [{"object_type": "Fan:VariableVolume", "fields": ["Motor Efficiency", "Motor In Airstream Fraction", "Fan Power Minimum Flow Rate Input Method"]}]
+  },
+  {
+    "id": "dx_coil_performance",
+    "prompt": "Show a single-speed DX cooling coil's rated capacity, sensible heat ratio and COP.",
+    "expected": [{"object_type": "Coil:Cooling:DX:SingleSpeed", "fields": ["Rated Total Cooling Capacity", "Rated Sensible Heat Ratio", "Rated COP"]}]
+  },
+  {
+    "id": "dx_coil_airflow",
+    "prompt": "I need a DX coil form for availability, rated airflow and minimum compressor outdoor temperature.",
+    "expected": [{"object_type": "Coil:Cooling:DX:SingleSpeed", "fields": ["Availability Schedule Name", "Rated Air Flow Rate", "Minimum Outdoor Dry-Bulb Temperature for Compressor Operation"]}]
+  },
+  {
+    "id": "building_story",
+    "prompt": "Show a building story name and the story assignment on its spaces.",
+    "expected": [
+      {"object_type": "BuildingStory", "fields": ["Name"]},
+      {"object_type": "Space", "fields": ["Building Story Name"]}
+    ]
+  },
+  {
+    "id": "load_definitions",
+    "prompt": "Create forms for the names of people, lighting and electric-equipment load definitions.",
+    "expected": [
+      {"object_type": "People:Definition", "fields": ["Name"]},
+      {"object_type": "Lights:Definition", "fields": ["Name"]},
+      {"object_type": "ElectricEquipment:Definition", "fields": ["Name"]}
+    ]
+  },
+  {
+    "id": "sizing_inputs",
+    "prompt": "Show the outdoor-air specification, zone and system sizing assignments, and plant-loop sizing assignment.",
+    "expected": [
+      {"object_type": "DesignSpecification:OutdoorAir", "fields": ["Name"]},
+      {"object_type": "Sizing:Zone", "fields": ["Zone or ZoneList Name"]},
+      {"object_type": "Sizing:System", "fields": ["AirLoop Name"]},
+      {"object_type": "Sizing:Plant", "fields": ["Plant or Condenser Loop Name"]}
+    ]
+  },
+  {
+    "id": "heating_components",
+    "prompt": "Create name fields for electric, gas and water heating coils and electric and water baseboards.",
+    "expected": [
+      {"object_type": "Coil:Heating:Electric", "fields": ["Name"]},
+      {"object_type": "Coil:Heating:Gas", "fields": ["Name"]},
+      {"object_type": "Coil:Heating:Water", "fields": ["Name"]},
+      {"object_type": "ZoneHVAC:Baseboard:Convective:Electric", "fields": ["Name"]},
+      {"object_type": "ZoneHVAC:Baseboard:Convective:Water", "fields": ["Name"]}
+    ]
+  },
+  {
+    "id": "cooling_plant_components",
+    "prompt": "Show name fields for a water cooling coil, electric chiller and constant- and variable-speed pumps.",
+    "expected": [
+      {"object_type": "Coil:Cooling:Water", "fields": ["Name"]},
+      {"object_type": "Chiller:Electric:EIR", "fields": ["Name"]},
+      {"object_type": "Pump:ConstantSpeed", "fields": ["Name"]},
+      {"object_type": "Pump:VariableSpeed", "fields": ["Name"]}
+    ]
+  },
+  {
+    "id": "zone_hvac_equipment",
+    "prompt": "Create object-name fields for a four-pipe fan coil, ideal-loads system, unit heater and unit ventilator.",
+    "expected": [
+      {"object_type": "ZoneHVAC:FourPipeFanCoil", "fields": ["Name"]},
+      {"object_type": "ZoneHVAC:IdealLoadsAirSystem", "fields": ["Name"]},
+      {"object_type": "ZoneHVAC:UnitHeater", "fields": ["Name"]},
+      {"object_type": "ZoneHVAC:UnitVentilator", "fields": ["Name"]}
+    ]
+  },
+  {
+    "id": "packaged_heat_pump",
+    "prompt": "Show the packaged terminal heat pump name and the attached system-model and constant-volume fan names.",
+    "expected": [
+      {"object_type": "ZoneHVAC:PackagedTerminalHeatPump", "fields": ["Name"]},
+      {"object_type": "Fan:SystemModel", "fields": ["Name"]},
+      {"object_type": "Fan:ConstantVolume", "fields": ["Name"]}
+    ]
+  },
+  {
+    "id": "schedule_cycle",
+    "prompt": "Create a form with names for daily, rule, weekly, yearly and compact schedules.",
+    "expected": [
+      {"object_type": "Schedule:Day", "fields": ["Name"]},
+      {"object_type": "Schedule:Rule", "fields": ["Name"]},
+      {"object_type": "Schedule:Week", "fields": ["Name"]},
+      {"object_type": "Schedule:Year", "fields": ["Name"]},
+      {"object_type": "Schedule:Compact", "fields": ["Name"]}
+    ]
+  },
+  {
+    "id": "setpoint_managers",
+    "prompt": "Show object names for scheduled, dual-setpoint scheduled, outdoor-air-reset and single-zone-reheat setpoint managers.",
+    "expected": [
+      {"object_type": "SetpointManager:Scheduled", "fields": ["Name"]},
+      {"object_type": "SetpointManager:Scheduled:DualSetpoint", "fields": ["Name"]},
+      {"object_type": "SetpointManager:OutdoorAirReset", "fields": ["Name"]},
+      {"object_type": "SetpointManager:SingleZone:Reheat", "fields": ["Name"]}
+    ]
+  },
+  {
+    "id": "construction_variants",
+    "prompt": "Create name fields for air-boundary, C-factor, F-factor, internal-source and window-data-file constructions, plus air-gap, infrared-transparent and roof-vegetation materials.",
+    "expected": [
+      {"object_type": "Construction:AirBoundary", "fields": ["Name"]},
+      {"object_type": "Construction:CfactorUndergroundWall", "fields": ["Name"]},
+      {"object_type": "Construction:FfactorGroundFloor", "fields": ["Name"]},
+      {"object_type": "Construction:InternalSource", "fields": ["Name"]},
+      {"object_type": "Construction:WindowDataFile", "fields": ["Name"]},
+      {"object_type": "Material:AirGap", "fields": ["Name"]},
+      {"object_type": "Material:InfraredTransparent", "fields": ["Name"]},
+      {"object_type": "Material:RoofVegetation", "fields": ["Name"]}
+    ]
+  }
+]

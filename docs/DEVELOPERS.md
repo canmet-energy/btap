@@ -4,17 +4,18 @@ This guide is for contributors changing the product. To run a compliance check,
 start with the [user README](../README.md).
 
 R6 (D-84) retired the five product Ruby gems. The repository now ships one
-Python distribution, `canmet-btap`, whose import package has five subpackages:
-`btap.audit`, `btap.simulation`, `btap.modeling`, `btap.costing`, and
-`btap.codes`. Ruby remains only for the pinned external oracle in `legacy_pin/`
-and `verification/oracle/`.
+Python distribution, `canmet-btap`, whose import package has seven subpackages:
+`btap.audit`, `btap.simulation`, `btap.modeling`, `btap.costing`, `btap.codes`,
+`btap.stock` and `btap.ui`. Ruby remains only for the pinned external oracle in
+`legacy_pin/` and `verification/oracle/`.
 
 ## Contract
 
 - Product code uses the OpenStudio SDK directly, not `openstudio-standards` or
   measures.
 - Import direction is `necb` → `costing` → `modeling` → `audit`, with
-  `simulation` beside and depending only on `audit`. Import-linter enforces it.
+  `simulation` beside and depending only on `audit`. `ui` depends on the SDK
+  and `audit` only; it does not import modeling or compliance. Import-linter enforces it.
 - `btap.audit` is SDK-free and owns the shared audit schema:
   `{step, target, action, inputs, value, article, ruling, evidence, building, level}`.
 - `article` cites a code requirement; `ruling` cites a D-XX interpretation.

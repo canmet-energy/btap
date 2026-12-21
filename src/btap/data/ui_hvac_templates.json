@@ -1,0 +1,521 @@
+{
+  "schema_version": 1,
+  "source": "tests/fixtures/system_simulation_status.json",
+  "source_schema_version": 3,
+  "source_revision": "4cb333d1fcce4e408d68466006006115e1ee559c",
+  "source_status_sha256": "9330ccf9d6274137d14983b4abc02b6193f8fc6104c7d1be4306cb1d3f000ff4",
+  "sizing_mode": "sizing-only (design days from the DDY; no run period)",
+  "catalogue_sha256": "47cbecf30ed139b27cd75f9cfcd4b58c086d4ad4daf37407f60f56a7d9cea85f",
+  "plants_sha256": "2f219af86ad844815474a63d325c1cc77cbf87e30577da578f482edfbffcfb49",
+  "shared_data_sha256": "45cb73db7c4450e6e44db28b22300dbc71e03231783b443af4aa0215ccf3c76d",
+  "systems": [
+    {
+      "id": "bb-elecbb",
+      "family": "baseboards"
+    },
+    {
+      "id": "bb-hwbb-awhp-elecbu",
+      "family": "baseboards"
+    },
+    {
+      "id": "bb-hwbb-awhp-elecbu-lift",
+      "family": "baseboards"
+    },
+    {
+      "id": "bb-hwbb-awhp-gasbu",
+      "family": "baseboards"
+    },
+    {
+      "id": "bb-hwbb-awhp-gasbu-lift",
+      "family": "baseboards"
+    },
+    {
+      "id": "bb-hwbb-condgasboiler",
+      "family": "baseboards"
+    },
+    {
+      "id": "bb-hwbb-district",
+      "family": "baseboards"
+    },
+    {
+      "id": "bb-hwbb-gasboiler",
+      "family": "baseboards"
+    },
+    {
+      "id": "crah-acscrollchiller",
+      "family": "crah"
+    },
+    {
+      "id": "cvrh-ashp-elecrh-elecbb",
+      "family": "mau_ptac"
+    },
+    {
+      "id": "cvrh-ashp-elecrh-hwbb-gasboiler",
+      "family": "mau_ptac"
+    },
+    {
+      "id": "cvrh-ashp-gasrh-elecbb",
+      "family": "mau_ptac"
+    },
+    {
+      "id": "cvrh-ashp-gasrh-hwbb-gasboiler",
+      "family": "mau_ptac"
+    },
+    {
+      "id": "cvrh-hw-gasboiler",
+      "family": "furnace"
+    },
+    {
+      "id": "ddvav-gas-dx",
+      "family": "dual_duct"
+    },
+    {
+      "id": "ddvav-hw-gasboiler-scrollchiller",
+      "family": "dual_duct"
+    },
+    {
+      "id": "doas-acb-elec-elecbb-acscrollchiller",
+      "family": "chilled_beams"
+    },
+    {
+      "id": "doas-elec",
+      "family": "doas"
+    },
+    {
+      "id": "doas-fc4-ashp-elecsupp-awhp-elecboiler",
+      "family": "ecm_hp_fancoils"
+    },
+    {
+      "id": "doas-fc4-elec-district-acscrollchiller",
+      "family": "composite"
+    },
+    {
+      "id": "doas-fc4-elec-district-districtchw",
+      "family": "composite"
+    },
+    {
+      "id": "doas-fc4-elec-district-scrollchiller",
+      "family": "composite"
+    },
+    {
+      "id": "doas-fc4-elec-gasboiler-acscrollchiller",
+      "family": "composite"
+    },
+    {
+      "id": "doas-fc4-elec-gasboiler-districtchw",
+      "family": "composite"
+    },
+    {
+      "id": "doas-fc4-elec-gasboiler-scrollchiller",
+      "family": "composite"
+    },
+    {
+      "id": "doas-fc4-hw-chw-awhp-elecboiler",
+      "family": "ecm_hp_fancoils"
+    },
+    {
+      "id": "doas-fc4-hw-chw-gshp-elecboiler",
+      "family": "ecm_hp_fancoils"
+    },
+    {
+      "id": "doas-pcb-elec-elecbb-acscrollchiller",
+      "family": "chilled_beams"
+    },
+    {
+      "id": "doas-ptac-ashp-elecsupp-elecbb",
+      "family": "ecm_ashp_baseboard"
+    },
+    {
+      "id": "doas-ptac-ccashp-elecsupp-elecbb",
+      "family": "ecm_ashp_baseboard"
+    },
+    {
+      "id": "doas-pthp-ashp-elecsupp",
+      "family": "doas_pthp"
+    },
+    {
+      "id": "doas-untempered",
+      "family": "doas"
+    },
+    {
+      "id": "doas-vrf-ashp-elecsupp",
+      "family": "ecm_doas_vrf"
+    },
+    {
+      "id": "doas-vrf-ccashp-elecsupp",
+      "family": "ecm_doas_vrf"
+    },
+    {
+      "id": "doas-vrf-elec",
+      "family": "composite"
+    },
+    {
+      "id": "doas-wshp-elec-gasboiler-fluidcooler",
+      "family": "composite"
+    },
+    {
+      "id": "doas-wshp-elec-gasboiler-tower",
+      "family": "composite"
+    },
+    {
+      "id": "doas-wshp-elec-groundloop",
+      "family": "composite"
+    },
+    {
+      "id": "evap",
+      "family": "evap_cooler"
+    },
+    {
+      "id": "evap-elecbb",
+      "family": "composite"
+    },
+    {
+      "id": "furnace-gas",
+      "family": "furnace"
+    },
+    {
+      "id": "furnace-gas-dx-nooa-shared",
+      "family": "furnace"
+    },
+    {
+      "id": "hv-elec",
+      "family": "furnace"
+    },
+    {
+      "id": "hv-hw-100oa-gasboiler-shared",
+      "family": "furnace"
+    },
+    {
+      "id": "hv-hw-gasboiler-shared",
+      "family": "furnace"
+    },
+    {
+      "id": "mau-fc2-gas-chw-gasboiler-centrifchiller",
+      "family": "fan_coils"
+    },
+    {
+      "id": "mau-fc2-gas-chw-gasboiler-recipchiller",
+      "family": "fan_coils"
+    },
+    {
+      "id": "mau-fc2-gas-chw-gasboiler-screwchiller",
+      "family": "fan_coils"
+    },
+    {
+      "id": "mau-fc2-gas-chw-gasboiler-scrollchiller",
+      "family": "fan_coils"
+    },
+    {
+      "id": "mau-fc2-gas-gasboiler-centrifchiller",
+      "family": "fan_coils"
+    },
+    {
+      "id": "mau-fc2-gas-gasboiler-recipchiller",
+      "family": "fan_coils"
+    },
+    {
+      "id": "mau-fc2-gas-gasboiler-screwchiller",
+      "family": "fan_coils"
+    },
+    {
+      "id": "mau-fc2-gas-gasboiler-scrollchiller",
+      "family": "fan_coils"
+    },
+    {
+      "id": "mau-fc4-elec-awhp-elecbu-scrollchiller",
+      "family": "fan_coils"
+    },
+    {
+      "id": "mau-fc4-gas-awhp-gasbu-scrollchiller",
+      "family": "fan_coils"
+    },
+    {
+      "id": "mau-fc4-gas-chw-gasboiler-centrifchiller",
+      "family": "fan_coils"
+    },
+    {
+      "id": "mau-fc4-gas-chw-gasboiler-recipchiller",
+      "family": "fan_coils"
+    },
+    {
+      "id": "mau-fc4-gas-chw-gasboiler-screwchiller",
+      "family": "fan_coils"
+    },
+    {
+      "id": "mau-fc4-gas-chw-gasboiler-scrollchiller",
+      "family": "fan_coils"
+    },
+    {
+      "id": "mau-fc4-gas-condgasboiler-scrollchiller",
+      "family": "fan_coils"
+    },
+    {
+      "id": "mau-fc4-gas-gasboiler-centrifchiller",
+      "family": "fan_coils"
+    },
+    {
+      "id": "mau-fc4-gas-gasboiler-recipchiller",
+      "family": "fan_coils"
+    },
+    {
+      "id": "mau-fc4-gas-gasboiler-screwchiller",
+      "family": "fan_coils"
+    },
+    {
+      "id": "mau-fc4-gas-gasboiler-scrollchiller",
+      "family": "fan_coils"
+    },
+    {
+      "id": "mau-ptac-elec-elecbb",
+      "family": "mau_ptac"
+    },
+    {
+      "id": "mau-ptac-elec-hwbb-gasboiler",
+      "family": "mau_ptac"
+    },
+    {
+      "id": "mau-ptac-hw-elecbb-gasboiler",
+      "family": "mau_ptac"
+    },
+    {
+      "id": "mau-ptac-hw-hwbb-gasboiler",
+      "family": "mau_ptac"
+    },
+    {
+      "id": "mau-ptac-hw-hwptac-gasboiler",
+      "family": "mau_ptac"
+    },
+    {
+      "id": "psz-ashp-elecsupp-elecbb",
+      "family": "psz"
+    },
+    {
+      "id": "psz-ashp-elecsupp-hwbb-gasboiler",
+      "family": "psz"
+    },
+    {
+      "id": "psz-ashp-elecsupp-perzone",
+      "family": "psz"
+    },
+    {
+      "id": "psz-ashp-gassupp-elecbb",
+      "family": "psz"
+    },
+    {
+      "id": "psz-ashp-gassupp-hwbb-gasboiler",
+      "family": "psz"
+    },
+    {
+      "id": "psz-elec-elecbb",
+      "family": "psz"
+    },
+    {
+      "id": "psz-elec-elecbb-perzone",
+      "family": "psz"
+    },
+    {
+      "id": "psz-elec-hwbb-gasboiler",
+      "family": "psz"
+    },
+    {
+      "id": "psz-elec-perzone",
+      "family": "psz"
+    },
+    {
+      "id": "psz-gas-100oa-perzone",
+      "family": "psz"
+    },
+    {
+      "id": "psz-gas-elecbb",
+      "family": "psz"
+    },
+    {
+      "id": "psz-gas-hwbb-gasboiler",
+      "family": "psz"
+    },
+    {
+      "id": "psz-gas-perzone",
+      "family": "psz"
+    },
+    {
+      "id": "psz-hw-gasboiler-perzone",
+      "family": "psz"
+    },
+    {
+      "id": "psz-hw-hwbb-awhp-gasbu",
+      "family": "psz"
+    },
+    {
+      "id": "psz-hw-hwbb-gasboiler",
+      "family": "psz"
+    },
+    {
+      "id": "ptac-elecbb",
+      "family": "zone_terminal"
+    },
+    {
+      "id": "ptac-hwbb-gasboiler",
+      "family": "zone_terminal"
+    },
+    {
+      "id": "ptac-hwptac-gasboiler",
+      "family": "zone_terminal"
+    },
+    {
+      "id": "pthp",
+      "family": "zone_terminal"
+    },
+    {
+      "id": "pvav-elec-pfp",
+      "family": "vav_reheat"
+    },
+    {
+      "id": "pvav-hw-gasboiler",
+      "family": "vav_reheat"
+    },
+    {
+      "id": "pvav-hw-hwbb-awhp-elecbu",
+      "family": "vav_reheat"
+    },
+    {
+      "id": "pvav-hw-hwbb-awhp-gasbu",
+      "family": "vav_reheat"
+    },
+    {
+      "id": "pvav-hw-hwbb-gasboiler",
+      "family": "vav_reheat"
+    },
+    {
+      "id": "pvav-hw-hwbb-hrv-gasboiler",
+      "family": "vav_reheat"
+    },
+    {
+      "id": "splitac-dx-elecbb-nooa",
+      "family": "composite"
+    },
+    {
+      "id": "uh-elec",
+      "family": "unit_heaters"
+    },
+    {
+      "id": "uh-gas",
+      "family": "unit_heaters"
+    },
+    {
+      "id": "uh-hw-awhp-elecbu",
+      "family": "unit_heaters"
+    },
+    {
+      "id": "uh-hw-awhp-gasbu",
+      "family": "unit_heaters"
+    },
+    {
+      "id": "uh-hw-gasboiler",
+      "family": "unit_heaters"
+    },
+    {
+      "id": "vav-elec-elecbb-centrifchiller",
+      "family": "vav_reheat"
+    },
+    {
+      "id": "vav-elec-elecbb-recipchiller",
+      "family": "vav_reheat"
+    },
+    {
+      "id": "vav-elec-elecbb-screwchiller",
+      "family": "vav_reheat"
+    },
+    {
+      "id": "vav-elec-elecbb-scrollchiller",
+      "family": "vav_reheat"
+    },
+    {
+      "id": "vav-elec-hwbb-gasboiler-centrifchiller",
+      "family": "vav_reheat"
+    },
+    {
+      "id": "vav-elec-hwbb-gasboiler-recipchiller",
+      "family": "vav_reheat"
+    },
+    {
+      "id": "vav-elec-hwbb-gasboiler-screwchiller",
+      "family": "vav_reheat"
+    },
+    {
+      "id": "vav-elec-hwbb-gasboiler-scrollchiller",
+      "family": "vav_reheat"
+    },
+    {
+      "id": "vav-elec-pfp-scrollchiller",
+      "family": "vav_reheat"
+    },
+    {
+      "id": "vav-hw-elecbb-gasboiler-centrifchiller",
+      "family": "vav_reheat"
+    },
+    {
+      "id": "vav-hw-elecbb-gasboiler-recipchiller",
+      "family": "vav_reheat"
+    },
+    {
+      "id": "vav-hw-elecbb-gasboiler-screwchiller",
+      "family": "vav_reheat"
+    },
+    {
+      "id": "vav-hw-elecbb-gasboiler-scrollchiller",
+      "family": "vav_reheat"
+    },
+    {
+      "id": "vav-hw-gasboiler-scrollchiller",
+      "family": "vav_reheat"
+    },
+    {
+      "id": "vav-hw-hwbb-awhp-elecbu-scrollchiller",
+      "family": "vav_reheat"
+    },
+    {
+      "id": "vav-hw-hwbb-awhp-gasbu-scrollchiller",
+      "family": "vav_reheat"
+    },
+    {
+      "id": "vav-hw-hwbb-condgasboiler-scrollchiller",
+      "family": "vav_reheat"
+    },
+    {
+      "id": "vav-hw-hwbb-erv-gasboiler-scrollchiller",
+      "family": "vav_reheat"
+    },
+    {
+      "id": "vav-hw-hwbb-gasboiler-centrifchiller",
+      "family": "vav_reheat"
+    },
+    {
+      "id": "vav-hw-hwbb-gasboiler-recipchiller",
+      "family": "vav_reheat"
+    },
+    {
+      "id": "vav-hw-hwbb-gasboiler-screwchiller",
+      "family": "vav_reheat"
+    },
+    {
+      "id": "vav-hw-hwbb-gasboiler-scrollchiller",
+      "family": "vav_reheat"
+    },
+    {
+      "id": "vrf",
+      "family": "vrf"
+    },
+    {
+      "id": "windowac-elecbb",
+      "family": "zone_terminal"
+    },
+    {
+      "id": "wshp-gasboiler",
+      "family": "wshp"
+    },
+    {
+      "id": "zone-erv",
+      "family": "zone_ervs"
+    }
+  ]
+}

@@ -598,7 +598,7 @@ Each is described in `samples\README.txt` with the article it exercises.
 ## Architecture
 
 The product is one Python distribution, `canmet-btap` (import package `btap`),
-with five subpackages and one-way dependencies:
+with seven subpackages and one-way dependencies:
 
 | Subpackage | Responsibility |
 |---|---|
@@ -607,6 +607,8 @@ with five subpackages and one-way dependencies:
 | `btap.costing` | capital costing and the licensed-data boundary; priced data is runtime-injected, never redistributed |
 | `btap.codes` | code families (`btap.codes.necb` — NECB 2020/2025): rules, reference-building pipeline, determination, coverage, report, and CLI |
 | `btap.simulation` | local EnergyPlus execution and the HBIX remote backend |
+| `btap.stock` | building-stock recipes |
+| `btap.ui` | generated OpenStudio object forms, model-edit API and MCP tools |
 
 The former product Ruby gems were retired by D-84. Ruby remains only in
 `legacy_pin/` and `verification/oracle/` to run the pinned

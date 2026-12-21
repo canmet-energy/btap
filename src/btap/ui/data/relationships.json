@@ -1,0 +1,33 @@
+{
+  "schema_version": 1,
+  "relationships": [
+    {
+      "id": "air_loop_supply_components",
+      "owner_type": "AirLoopHVAC",
+      "label": "Supply-side equipment",
+      "description": "Equipment connected to this air loop's supply side, in SDK traversal order.",
+      "side": "Supply"
+    },
+    {
+      "id": "air_loop_demand_components",
+      "owner_type": "AirLoopHVAC",
+      "label": "Demand-side equipment",
+      "description": "Equipment connected to this air loop's demand side, in SDK traversal order.",
+      "side": "Demand"
+    },
+    {
+      "id": "plant_loop_supply_components",
+      "owner_type": "PlantLoop",
+      "label": "Supply-side equipment",
+      "description": "Equipment connected to this plant loop's supply side, in SDK traversal order.",
+      "side": "Supply"
+    },
+    {
+      "id": "plant_loop_demand_components",
+      "owner_type": "PlantLoop",
+      "label": "Demand-side equipment",
+      "description": "Equipment connected to this plant loop's demand side, in SDK traversal order.",
+      "side": "Demand"
+    }
+  ]
+}

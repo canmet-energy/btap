@@ -1,0 +1,307 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>BTAP OpenStudio UI</title>
+    <link rel="stylesheet" href="/static/styles.css">
+  </head>
+  <body>
+    <a class="skip-link" href="#main-content" data-i18n="skip.main">Skip to main content</a>
+    <header>
+      <div>
+        <p class="eyebrow" data-i18n="brand">BTAP · OpenStudio authoring</p>
+        <h1 data-i18n="workspace.title">Model workspace</h1>
+      </div>
+      <div class="header-actions">
+        <label class="locale-control" for="language">
+          <span data-i18n="language.label">Language</span>
+          <select id="language">
+            <option value="en">English</option>
+            <option value="fr">Français</option>
+          </select>
+        </label>
+        <label class="unit-system-control">
+          <span data-i18n="units.label">Units</span>
+          <select id="unit-system" aria-label="Display units" data-i18n-aria-label="units.aria">
+            <option value="SI">SI</option>
+            <option value="IP">IP</option>
+          </select>
+        </label>
+        <button id="download" class="secondary" disabled data-i18n="download">Download OSM</button>
+        <button id="undo" class="secondary" disabled data-i18n="undo">Undo</button>
+        <button id="redo" class="secondary" disabled data-i18n="redo">Redo</button>
+      </div>
+    </header>
+    <main id="main-content" tabindex="-1">
+      <aside class="chat-panel" aria-label="Model and authoring controls" data-i18n-aria-label="authoring.controls">
+        <section class="card">
+          <h2 data-i18n="model.open">Open a model</h2>
+          <p data-i18n="model.upload_help">Upload an OSM to edit a temporary, in-memory session.</p>
+          <label class="file-picker">
+            <span data-i18n="model.choose">Choose an OpenStudio model (.osm)</span>
+            <input id="model-file" type="file" accept=".osm">
+          </label>
+          <button id="upload" disabled data-i18n="model.load">Load model</button>
+          <p id="model-state" class="status" data-i18n="model.none">No model loaded</p>
+        </section>
+        <section id="compliance-card" class="card" hidden>
+          <h2 data-i18n="compliance.title">NECB compliance</h2>
+          <p data-i18n="compliance.help">Preflight checks the input gates without sizing or simulation. A full determination is queued separately and may run EnergyPlus.</p>
+          <label for="compliance-code" data-i18n="compliance.edition">Code edition</label>
+          <select id="compliance-code">
+            <option value="necb2020">NECB 2020</option>
+            <option value="necb2025">NECB 2025</option>
+          </select>
+          <label for="compliance-storeys" data-i18n="compliance.storeys">Above-ground storeys (optional override)</label>
+          <input id="compliance-storeys" type="number" min="1" step="1">
+          <label for="compliance-epw" data-i18n="compliance.epw">Weather file (EPW)</label>
+          <input id="compliance-epw" type="file" accept=".epw">
+          <label for="compliance-ddy" data-i18n="compliance.ddy">Design days (DDY)</label>
+          <input id="compliance-ddy" type="file" accept=".ddy">
+          <p id="compliance-weather-state" class="status" aria-live="polite" data-i18n="compliance.upload_weather">Upload both weather files.</p>
+          <div class="button-row">
+            <button id="compliance-preflight" type="button" disabled data-i18n="compliance.preflight">Run preflight</button>
+            <button id="compliance-submit" type="button" disabled data-i18n="compliance.queue">Queue compliance run</button>
+          </div>
+          <div id="compliance-preflight-result" class="compliance-result" hidden aria-live="polite">
+            <h3 id="compliance-preflight-title" tabindex="-1"></h3>
+            <p id="compliance-preflight-message"></p>
+            <ul id="compliance-issues"></ul>
+          </div>
+          <div id="compliance-job-result" class="compliance-result" hidden aria-live="polite">
+            <h3 id="compliance-job-state"></h3>
+            <p id="compliance-job-message"></p>
+            <button id="compliance-cancel" class="secondary" type="button" hidden data-i18n="compliance.cancel">Cancel run</button>
+            <div id="compliance-report"></div>
+          </div>
+          <div id="compliance-audit"></div>
+        </section>
+        <section id="hvac-card" class="card" hidden>
+          <h2 data-i18n="hvac.title">Add a packaged HVAC system</h2>
+          <p data-i18n="hvac.help">Choose a clean BTAP catalogue system and one or more eligible zones. Replacement effects require explicit review; this action does not simulate the model.</p>
+          <label for="hvac-template" data-i18n="hvac.template">System template</label>
+          <select id="hvac-template" disabled>
+            <option value="" data-i18n="hvac.choose_template">Choose a system template</option>
+          </select>
+          <label for="hvac-zone" data-i18n="hvac.zones">Thermal zones (use Ctrl/Cmd to select several)</label>
+          <select id="hvac-zone" multiple size="7" disabled>
+            <option value="" data-i18n="hvac.choose_zones">Choose thermal zones</option>
+          </select>
+          <label class="check-label">
+            <input id="hvac-replace" type="checkbox">
+            <span data-i18n="hvac.replace">Replace existing zone HVAC equipment</span>
+          </label>
+          <div id="hvac-control-zone-field" hidden>
+            <label for="hvac-control-zone" data-i18n="hvac.control_zone">Control zone for shared systems</label>
+            <select id="hvac-control-zone" disabled>
+              <option value="" data-i18n="hvac.choose_control_zone">Choose a selected control zone</option>
+            </select>
+          </div>
+          <label for="hvac-plant-sharing" data-i18n="hvac.plant_loops">Plant loops</label>
+          <select id="hvac-plant-sharing">
+            <option value="reuse_compatible" data-i18n="hvac.reuse_loops">Reuse compatible existing plant loops</option>
+            <option value="create_new" data-i18n="hvac.new_loops">Create new plant loops</option>
+          </select>
+          <button id="hvac-preview" type="button" disabled data-i18n="hvac.preview">Preview system</button>
+          <div id="hvac-preview-result" class="hvac-preview" hidden aria-live="polite">
+            <p id="hvac-preview-summary" tabindex="-1"></p>
+            <p id="hvac-preview-zones"></p>
+            <p id="hvac-preview-resources"></p>
+            <ul id="hvac-preview-objects"></ul>
+            <ul id="hvac-preview-removed"></ul>
+            <label id="hvac-review-label" class="check-label" hidden>
+              <input id="hvac-reviewed" type="checkbox">
+              <span data-i18n="hvac.review_removal">I reviewed the exact objects that will be removed</span>
+            </label>
+            <button id="hvac-confirm" type="button" disabled data-i18n="hvac.confirm">Confirm and build</button>
+          </div>
+        </section>
+        <section id="plant-connection-card" class="card" hidden>
+          <h2 data-i18n="plant.connect_title">Connect existing plant equipment</h2>
+          <p data-i18n="plant.connect_help">Preview connecting a component that is not already on a plant loop. The SDK validates compatibility; this operation never deletes equipment.</p>
+          <label for="plant-loop" data-i18n="plant.loop">Plant loop</label>
+          <select id="plant-loop" disabled>
+            <option value="" data-i18n="plant.choose_loop">Choose a plant loop</option>
+          </select>
+          <label for="plant-side" data-i18n="plant.side">Loop side</label>
+          <select id="plant-side" disabled>
+            <option value="Supply" data-i18n="plant.supply">Supply</option>
+            <option value="Demand" data-i18n="plant.demand">Demand</option>
+          </select>
+          <label for="plant-component" data-i18n="plant.component">Existing HVAC component</label>
+          <select id="plant-component" disabled>
+            <option value="" data-i18n="plant.choose_component">Choose a component</option>
+          </select>
+          <button id="plant-preview" type="button" disabled data-i18n="plant.preview_connection">Preview connection</button>
+          <div id="plant-preview-result" class="hvac-preview" hidden aria-live="polite">
+            <p id="plant-preview-summary" tabindex="-1"></p>
+            <ul id="plant-preview-objects"></ul>
+            <button id="plant-confirm" type="button" disabled data-i18n="plant.confirm_connection">Confirm and connect</button>
+          </div>
+        </section>
+        <section id="air-zone-card" class="card" hidden>
+          <h2 data-i18n="air_zone.title">Edit AirLoop zone branches</h2>
+          <p data-i18n="air_zone.help">Attach, move, or disconnect a thermal zone. Moving a served zone requires explicit replacement confirmation.</p>
+          <label for="air-zone-action" data-i18n="operation">Operation</label>
+          <select id="air-zone-action">
+            <option value="connect" data-i18n="air_zone.connect">Connect or replace terminal</option>
+            <option value="disconnect" data-i18n="air_zone.disconnect">Disconnect zone</option>
+          </select>
+          <label for="air-zone-loop" data-i18n="air_loop">Air loop</label>
+          <select id="air-zone-loop" disabled><option value="" data-i18n="air_zone.choose_loop">Choose an air loop</option></select>
+          <label for="air-zone-target" data-i18n="thermal_zone">Thermal zone</label>
+          <select id="air-zone-target" disabled><option value="" data-i18n="choose_zone">Choose a zone</option></select>
+          <div id="air-terminal-fields">
+            <label for="air-zone-terminal" data-i18n="air_zone.terminal">Existing detached air terminal (optional)</label>
+            <select id="air-zone-terminal" disabled>
+              <option value="" data-i18n="air_zone.default_terminal">Use the SDK default terminal</option>
+            </select>
+            <label class="check-label">
+              <input id="air-zone-replace" type="checkbox">
+              <span data-i18n="air_zone.replace">Replace the zone's current AirLoop connection</span>
+            </label>
+          </div>
+          <button id="air-zone-preview" type="button" disabled data-i18n="air_zone.preview">Preview zone edit</button>
+          <div id="air-zone-preview-result" class="hvac-preview" hidden aria-live="polite">
+            <p id="air-zone-preview-summary" tabindex="-1"></p>
+            <ul id="air-zone-preview-objects"></ul>
+            <label id="air-zone-review-label" class="check-label" hidden>
+              <input id="air-zone-reviewed" type="checkbox">
+              <span data-i18n="review.removal_air">I reviewed the listed AirLoop equipment that will be removed</span>
+            </label>
+            <button id="air-zone-confirm" type="button" disabled data-i18n="air_zone.confirm">Confirm zone edit</button>
+          </div>
+        </section>
+        <section id="air-supply-card" class="card" hidden>
+          <h2 data-i18n="air_supply.title">Edit AirLoop supply equipment</h2>
+          <p data-i18n="air_supply.help">Connect an eligible component, move it to another supply node, or disconnect it without deleting it. The SDK determines and reports resulting order.</p>
+          <label for="air-supply-action" data-i18n="operation">Operation</label>
+          <select id="air-supply-action">
+            <option value="connect" data-i18n="air_supply.connect">Connect component</option>
+            <option value="reorder" data-i18n="air_supply.reorder">Move within supply side</option>
+            <option value="disconnect" data-i18n="air_supply.disconnect">Disconnect component</option>
+          </select>
+          <label for="air-supply-loop" data-i18n="air_loop">Air loop</label>
+          <select id="air-supply-loop" disabled><option value="" data-i18n="air_zone.choose_loop">Choose an air loop</option></select>
+          <label for="air-supply-component" data-i18n="hvac_component">HVAC component</label>
+          <select id="air-supply-component" disabled><option value="" data-i18n="plant.choose_component">Choose a component</option></select>
+          <div id="air-supply-node-field">
+            <label for="air-supply-node" data-i18n="air_supply.node">Supply node</label>
+            <select id="air-supply-node" disabled><option value="" data-i18n="air_supply.choose_node">Choose a node</option></select>
+          </div>
+          <button id="air-supply-preview" type="button" disabled data-i18n="air_supply.preview">Preview supply edit</button>
+          <div id="air-supply-preview-result" class="hvac-preview" hidden aria-live="polite">
+            <p id="air-supply-preview-summary" tabindex="-1"></p>
+            <ol id="air-supply-preview-order"></ol>
+            <ul id="air-supply-preview-effects"></ul>
+            <label id="air-supply-review-label" class="check-label" hidden>
+              <input id="air-supply-reviewed" type="checkbox">
+              <span data-i18n="review.removal">I reviewed the listed objects that will be removed</span>
+            </label>
+            <button id="air-supply-confirm" type="button" disabled data-i18n="air_supply.confirm">Confirm supply edit</button>
+          </div>
+        </section>
+        <section id="plant-disconnect-card" class="card" hidden>
+          <h2 data-i18n="plant.disconnect_title">Disconnect plant equipment</h2>
+          <p data-i18n="plant.disconnect_help">Disconnects a component while keeping the object. Components may be deleted separately after reviewing the deletion preview.</p>
+          <label for="plant-disconnect-loop" data-i18n="plant.loop">Plant loop</label>
+          <select id="plant-disconnect-loop" disabled><option value="" data-i18n="plant.choose_loop">Choose a plant loop</option></select>
+          <label for="plant-disconnect-side" data-i18n="plant.side">Loop side</label>
+          <select id="plant-disconnect-side">
+            <option value="Supply" data-i18n="plant.supply">Supply</option>
+            <option value="Demand" data-i18n="plant.demand">Demand</option>
+          </select>
+          <label for="plant-disconnect-component" data-i18n="plant.connected_component">Connected component</label>
+          <select id="plant-disconnect-component" disabled><option value="" data-i18n="plant.choose_component">Choose a component</option></select>
+          <button id="plant-disconnect-preview" type="button" disabled data-i18n="plant.preview_disconnection">Preview disconnection</button>
+          <div id="plant-disconnect-preview-result" class="hvac-preview" hidden aria-live="polite">
+            <p id="plant-disconnect-preview-summary" tabindex="-1"></p>
+            <ul id="plant-disconnect-preview-objects"></ul>
+            <label id="plant-disconnect-review-label" class="check-label" hidden>
+              <input id="plant-disconnect-reviewed" type="checkbox">
+              <span data-i18n="review.removal">I reviewed the listed objects that will be removed</span>
+            </label>
+            <button id="plant-disconnect-confirm" type="button" disabled data-i18n="plant.confirm_disconnection">Confirm disconnection</button>
+          </div>
+        </section>
+        <section id="hvac-delete-card" class="card" hidden>
+          <h2 data-i18n="delete.title">Delete detached HVAC equipment</h2>
+          <p data-i18n="delete.help">Only detached equipment can be deleted. Review every object in the preview; the operation requires explicit confirmation.</p>
+          <label for="hvac-delete-component" data-i18n="hvac_component">HVAC component</label>
+          <select id="hvac-delete-component" disabled><option value="" data-i18n="delete.choose_equipment">Choose detached equipment</option></select>
+          <button id="hvac-delete-preview" type="button" disabled data-i18n="delete.preview">Preview deletion</button>
+          <div id="hvac-delete-preview-result" class="hvac-preview" hidden aria-live="polite">
+            <p id="hvac-delete-preview-summary" tabindex="-1"></p>
+            <ul id="hvac-delete-preview-objects"></ul>
+            <label class="check-label">
+              <input id="hvac-delete-reviewed" type="checkbox">
+              <span data-i18n="review.removal">I reviewed the listed objects that will be removed</span>
+            </label>
+            <button id="hvac-delete-confirm" type="button" disabled data-i18n="delete.confirm">Confirm deletion</button>
+          </div>
+        </section>
+        <section id="zone-priority-card" class="card" hidden>
+          <h2 data-i18n="priority.title">Edit zone equipment priority</h2>
+          <p data-i18n="priority.help">Set heating or cooling sequence for equipment already assigned to a zone. Active priority values remain unique.</p>
+          <label for="priority-zone" data-i18n="thermal_zone">Thermal zone</label>
+          <select id="priority-zone" disabled><option value="" data-i18n="choose_zone">Choose a zone</option></select>
+          <label for="priority-equipment" data-i18n="priority.equipment">Zone equipment</label>
+          <select id="priority-equipment" disabled><option value="" data-i18n="priority.choose_equipment">Choose equipment</option></select>
+          <label for="priority-load" data-i18n="priority.load">Load</label>
+          <select id="priority-load">
+            <option value="heating" data-i18n="heating">Heating</option>
+            <option value="cooling" data-i18n="cooling">Cooling</option>
+          </select>
+          <label for="priority-value" data-i18n="priority.value">Priority (0 disables equipment for this load)</label>
+          <input id="priority-value" type="number" min="0" step="1" value="1" disabled>
+          <button id="priority-preview" type="button" disabled data-i18n="priority.preview">Preview priority</button>
+          <div id="priority-preview-result" class="hvac-preview" hidden aria-live="polite">
+            <p id="priority-preview-summary" tabindex="-1"></p>
+            <button id="priority-confirm" type="button" disabled data-i18n="priority.confirm">Confirm priority</button>
+          </div>
+        </section>
+        <section class="card chat-card">
+          <h2 id="chat-heading" data-i18n="chat.describe_form">Describe a form</h2>
+          <p data-i18n="chat.help">The configured LLM receives your prompt and catalog metadata, never model contents. Operation proposals require your target selection, preview and confirmation.</p>
+          <div id="chat" class="chat-log" role="log" aria-label="Conversation" data-i18n-aria-label="chat.conversation" aria-live="polite"></div>
+          <section id="operation-proposal" class="operation-proposal" hidden aria-live="polite">
+            <h3 id="operation-proposal-title" tabindex="-1"></h3>
+            <p id="operation-proposal-reason"></p>
+            <button id="operation-proposal-configure" type="button" data-i18n="proposal.configure">Configure proposal</button>
+            <button id="operation-proposal-dismiss" class="secondary" type="button" data-i18n="dismiss">Dismiss</button>
+          </section>
+          <form id="chat-form">
+            <label for="chat-mode" data-i18n="chat.task">Assistant task</label>
+            <select id="chat-mode">
+              <option value="form" data-i18n="chat.compose">Compose an object form</option>
+              <option value="patch" disabled data-i18n="chat.patch">Patch the current form</option>
+              <option value="operation" data-i18n="chat.operation">Propose a model operation</option>
+            </select>
+            <label id="prompt-label" for="prompt" data-i18n="chat.prompt_form">What would you like to edit?</label>
+            <textarea id="prompt" rows="3" maxlength="4000" placeholder="Show thermal-zone sizing and thermostat fields" data-i18n-placeholder="chat.placeholder_form"></textarea>
+            <button id="chat-submit" type="submit" data-i18n="chat.create">Create form</button>
+          </form>
+        </section>
+        <p class="small" data-i18n="session.notice">The model session is in memory only. Download changes before closing this page.</p>
+      </aside>
+      <section class="canvas" aria-labelledby="form-title">
+        <div class="canvas-heading">
+          <div>
+            <p class="eyebrow" data-i18n="canvas.eyebrow">FORM CANVAS</p>
+            <h2 id="form-title" data-i18n="canvas.title">Ask for an interface</h2>
+          </div>
+          <p id="form-description"></p>
+        </div>
+        <div id="form-canvas" class="form-canvas">
+          <div class="empty-state">
+            <strong data-i18n="canvas.empty_title">Your generated form will appear here.</strong>
+            <span data-i18n="canvas.empty_help">Load a model, then describe the OpenStudio objects and properties you need.</span>
+          </div>
+        </div>
+      </section>
+    </main>
+    <div id="toast" role="status" aria-live="polite"></div>
+    <script src="/static/app.js" defer></script>
+  </body>
+</html>

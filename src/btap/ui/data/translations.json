@@ -1,0 +1,879 @@
+{
+  "locales": ["en", "fr"],
+  "strings": {
+    "skip.main": {
+      "en": "Skip to main content",
+      "fr": "Aller au contenu principal"
+    },
+    "brand": {
+      "en": "BTAP · OpenStudio authoring",
+      "fr": "BTAP · Création OpenStudio"
+    },
+    "workspace.title": {
+      "en": "Model workspace",
+      "fr": "Espace de travail du modèle"
+    },
+    "language.label": {
+      "en": "Language",
+      "fr": "Langue"
+    },
+    "units.label": {
+      "en": "Units",
+      "fr": "Unités"
+    },
+    "units.aria": {
+      "en": "Display units",
+      "fr": "Unités d’affichage"
+    },
+    "download": {
+      "en": "Download OSM",
+      "fr": "Télécharger OSM"
+    },
+    "undo": {
+      "en": "Undo",
+      "fr": "Annuler"
+    },
+    "redo": {
+      "en": "Redo",
+      "fr": "Rétablir"
+    },
+    "authoring.controls": {
+      "en": "Model and authoring controls",
+      "fr": "Commandes du modèle et de création"
+    },
+    "model.open": {
+      "en": "Open a model",
+      "fr": "Ouvrir un modèle"
+    },
+    "model.upload_help": {
+      "en": "Upload an OSM to edit a temporary, in-memory session.",
+      "fr": "Téléversez un fichier OSM pour modifier une session temporaire en mémoire."
+    },
+    "model.choose": {
+      "en": "Choose an OpenStudio model (.osm)",
+      "fr": "Choisir un modèle OpenStudio (.osm)"
+    },
+    "model.load": {
+      "en": "Load model",
+      "fr": "Charger le modèle"
+    },
+    "model.none": {
+      "en": "No model loaded",
+      "fr": "Aucun modèle chargé"
+    },
+    "compliance.title": {
+      "en": "NECB compliance",
+      "fr": "Conformité à la CNÉB"
+    },
+    "compliance.help": {
+      "en": "Preflight checks the input gates without sizing or simulation. A full determination is queued separately and may run EnergyPlus.",
+      "fr": "La vérification préalable contrôle les exigences d’entrée sans dimensionnement ni simulation. Une détermination complète est mise en file séparément et peut exécuter EnergyPlus."
+    },
+    "compliance.edition": {
+      "en": "Code edition",
+      "fr": "Édition du code"
+    },
+    "compliance.storeys": {
+      "en": "Above-ground storeys (optional override)",
+      "fr": "Étages hors sol (remplacement facultatif)"
+    },
+    "compliance.epw": {
+      "en": "Weather file (EPW)",
+      "fr": "Fichier météo (EPW)"
+    },
+    "compliance.ddy": {
+      "en": "Design days (DDY)",
+      "fr": "Journées de conception (DDY)"
+    },
+    "compliance.upload_weather": {
+      "en": "Upload both weather files.",
+      "fr": "Téléversez les deux fichiers météorologiques."
+    },
+    "compliance.preflight": {
+      "en": "Run preflight",
+      "fr": "Lancer la vérification préalable"
+    },
+    "compliance.queue": {
+      "en": "Queue compliance run",
+      "fr": "Mettre l’analyse de conformité en file"
+    },
+    "compliance.cancel": {
+      "en": "Cancel run",
+      "fr": "Annuler l’analyse"
+    },
+    "hvac.title": {
+      "en": "Add a packaged HVAC system",
+      "fr": "Ajouter un système CVCA monobloc"
+    },
+    "hvac.help": {
+      "en": "Choose a clean BTAP catalogue system and one or more eligible zones. Replacement effects require explicit review; this action does not simulate the model.",
+      "fr": "Choisissez un système du catalogue BTAP sans erreur grave et une ou plusieurs zones admissibles. Les remplacements doivent être examinés; cette action ne simule pas le modèle."
+    },
+    "hvac.template": {
+      "en": "System template",
+      "fr": "Modèle de système"
+    },
+    "hvac.choose_template": {
+      "en": "Choose a system template",
+      "fr": "Choisir un modèle de système"
+    },
+    "hvac.zones": {
+      "en": "Thermal zones (use Ctrl/Cmd to select several)",
+      "fr": "Zones thermiques (Ctrl/Cmd pour en sélectionner plusieurs)"
+    },
+    "hvac.choose_zones": {
+      "en": "Choose thermal zones",
+      "fr": "Choisir les zones thermiques"
+    },
+    "hvac.replace": {
+      "en": "Replace existing zone HVAC equipment",
+      "fr": "Remplacer l’équipement CVCA existant de la zone"
+    },
+    "hvac.control_zone": {
+      "en": "Control zone for shared systems",
+      "fr": "Zone de contrôle des systèmes partagés"
+    },
+    "hvac.choose_control_zone": {
+      "en": "Choose a selected control zone",
+      "fr": "Choisir une zone de contrôle sélectionnée"
+    },
+    "hvac.plant_loops": {
+      "en": "Plant loops",
+      "fr": "Boucles d’eau"
+    },
+    "hvac.reuse_loops": {
+      "en": "Reuse compatible existing plant loops",
+      "fr": "Réutiliser les boucles d’eau existantes compatibles"
+    },
+    "hvac.new_loops": {
+      "en": "Create new plant loops",
+      "fr": "Créer de nouvelles boucles d’eau"
+    },
+    "hvac.preview": {
+      "en": "Preview system",
+      "fr": "Prévisualiser le système"
+    },
+    "hvac.review_removal": {
+      "en": "I reviewed the exact objects that will be removed",
+      "fr": "J’ai examiné les objets exacts qui seront supprimés"
+    },
+    "hvac.confirm": {
+      "en": "Confirm and build",
+      "fr": "Confirmer et construire"
+    },
+    "plant.connect_title": {
+      "en": "Connect existing plant equipment",
+      "fr": "Connecter un équipement de boucle d’eau existant"
+    },
+    "plant.connect_help": {
+      "en": "Preview connecting a component that is not already on a plant loop. The SDK validates compatibility; this operation never deletes equipment.",
+      "fr": "Prévisualisez la connexion d’un composant qui n’est pas déjà raccordé à une boucle d’eau. Le SDK vérifie la compatibilité; cette opération ne supprime jamais l’équipement."
+    },
+    "plant.loop": {
+      "en": "Plant loop",
+      "fr": "Boucle d’eau"
+    },
+    "plant.choose_loop": {
+      "en": "Choose a plant loop",
+      "fr": "Choisir une boucle d’eau"
+    },
+    "plant.side": {
+      "en": "Loop side",
+      "fr": "Côté de la boucle"
+    },
+    "plant.supply": {
+      "en": "Supply",
+      "fr": "Alimentation"
+    },
+    "plant.demand": {
+      "en": "Demand",
+      "fr": "Demande"
+    },
+    "plant.component": {
+      "en": "Existing HVAC component",
+      "fr": "Composant CVCA existant"
+    },
+    "plant.choose_component": {
+      "en": "Choose a component",
+      "fr": "Choisir un composant"
+    },
+    "plant.preview_connection": {
+      "en": "Preview connection",
+      "fr": "Prévisualiser la connexion"
+    },
+    "plant.confirm_connection": {
+      "en": "Confirm and connect",
+      "fr": "Confirmer et connecter"
+    },
+    "air_zone.title": {
+      "en": "Edit AirLoop zone branches",
+      "fr": "Modifier les branches de zone de la boucle d’air"
+    },
+    "air_zone.help": {
+      "en": "Attach, move, or disconnect a thermal zone. Moving a served zone requires explicit replacement confirmation.",
+      "fr": "Raccordez, déplacez ou déconnectez une zone thermique. Le déplacement d’une zone desservie exige une confirmation explicite du remplacement."
+    },
+    "operation": {
+      "en": "Operation",
+      "fr": "Opération"
+    },
+    "air_zone.connect": {
+      "en": "Connect or replace terminal",
+      "fr": "Connecter ou remplacer le terminal"
+    },
+    "air_zone.disconnect": {
+      "en": "Disconnect zone",
+      "fr": "Déconnecter la zone"
+    },
+    "air_loop": {
+      "en": "Air loop",
+      "fr": "Boucle d’air"
+    },
+    "air_zone.choose_loop": {
+      "en": "Choose an air loop",
+      "fr": "Choisir une boucle d’air"
+    },
+    "thermal_zone": {
+      "en": "Thermal zone",
+      "fr": "Zone thermique"
+    },
+    "choose_zone": {
+      "en": "Choose a zone",
+      "fr": "Choisir une zone"
+    },
+    "air_zone.terminal": {
+      "en": "Existing detached air terminal (optional)",
+      "fr": "Terminal de boucle d’air existant et détaché (facultatif)"
+    },
+    "air_zone.default_terminal": {
+      "en": "Use the SDK default terminal",
+      "fr": "Utiliser le terminal par défaut du SDK"
+    },
+    "air_zone.replace": {
+      "en": "Replace the zone's current AirLoop connection",
+      "fr": "Remplacer la connexion actuelle de la zone à la boucle d’air"
+    },
+    "air_zone.preview": {
+      "en": "Preview zone edit",
+      "fr": "Prévisualiser la modification de zone"
+    },
+    "review.removal_air": {
+      "en": "I reviewed the listed AirLoop equipment that will be removed",
+      "fr": "J’ai examiné l’équipement de la boucle d’air qui sera supprimé"
+    },
+    "air_zone.confirm": {
+      "en": "Confirm zone edit",
+      "fr": "Confirmer la modification de zone"
+    },
+    "air_supply.title": {
+      "en": "Edit AirLoop supply equipment",
+      "fr": "Modifier l’équipement d’alimentation de la boucle d’air"
+    },
+    "air_supply.help": {
+      "en": "Connect an eligible component, move it to another supply node, or disconnect it without deleting it. The SDK determines and reports resulting order.",
+      "fr": "Connectez un composant admissible, déplacez-le vers un autre nœud d’alimentation ou déconnectez-le sans le supprimer. Le SDK détermine et indique l’ordre obtenu."
+    },
+    "air_supply.connect": {
+      "en": "Connect component",
+      "fr": "Connecter le composant"
+    },
+    "air_supply.reorder": {
+      "en": "Move within supply side",
+      "fr": "Déplacer du côté alimentation"
+    },
+    "air_supply.disconnect": {
+      "en": "Disconnect component",
+      "fr": "Déconnecter le composant"
+    },
+    "hvac_component": {
+      "en": "HVAC component",
+      "fr": "Composant CVCA"
+    },
+    "air_supply.node": {
+      "en": "Supply node",
+      "fr": "Nœud d’alimentation"
+    },
+    "air_supply.choose_node": {
+      "en": "Choose a node",
+      "fr": "Choisir un nœud"
+    },
+    "air_supply.preview": {
+      "en": "Preview supply edit",
+      "fr": "Prévisualiser la modification d’alimentation"
+    },
+    "review.removal": {
+      "en": "I reviewed the listed objects that will be removed",
+      "fr": "J’ai examiné les objets répertoriés qui seront supprimés"
+    },
+    "air_supply.confirm": {
+      "en": "Confirm supply edit",
+      "fr": "Confirmer la modification d’alimentation"
+    },
+    "plant.disconnect_title": {
+      "en": "Disconnect plant equipment",
+      "fr": "Déconnecter l’équipement de boucle d’eau"
+    },
+    "plant.disconnect_help": {
+      "en": "Disconnects a component while keeping the object. Components may be deleted separately after reviewing the deletion preview.",
+      "fr": "Déconnecte un composant tout en conservant l’objet. Les composants peuvent être supprimés séparément après examen de l’aperçu de suppression."
+    },
+    "plant.connected_component": {
+      "en": "Connected component",
+      "fr": "Composant connecté"
+    },
+    "plant.preview_disconnection": {
+      "en": "Preview disconnection",
+      "fr": "Prévisualiser la déconnexion"
+    },
+    "plant.confirm_disconnection": {
+      "en": "Confirm disconnection",
+      "fr": "Confirmer la déconnexion"
+    },
+    "delete.title": {
+      "en": "Delete detached HVAC equipment",
+      "fr": "Supprimer l’équipement CVCA détaché"
+    },
+    "delete.help": {
+      "en": "Only detached equipment can be deleted. Review every object in the preview; the operation requires explicit confirmation.",
+      "fr": "Seul l’équipement détaché peut être supprimé. Examinez chaque objet dans l’aperçu; l’opération exige une confirmation explicite."
+    },
+    "delete.choose_equipment": {
+      "en": "Choose detached equipment",
+      "fr": "Choisir l’équipement détaché"
+    },
+    "delete.preview": {
+      "en": "Preview deletion",
+      "fr": "Prévisualiser la suppression"
+    },
+    "delete.confirm": {
+      "en": "Confirm deletion",
+      "fr": "Confirmer la suppression"
+    },
+    "priority.title": {
+      "en": "Edit zone equipment priority",
+      "fr": "Modifier la priorité de l’équipement de zone"
+    },
+    "priority.help": {
+      "en": "Set heating or cooling sequence for equipment already assigned to a zone. Active priority values remain unique.",
+      "fr": "Définissez la séquence de chauffage ou de refroidissement pour l’équipement déjà affecté à une zone. Les priorités actives restent uniques."
+    },
+    "priority.equipment": {
+      "en": "Zone equipment",
+      "fr": "Équipement de zone"
+    },
+    "priority.choose_equipment": {
+      "en": "Choose equipment",
+      "fr": "Choisir l’équipement"
+    },
+    "priority.load": {
+      "en": "Load",
+      "fr": "Charge"
+    },
+    "heating": {
+      "en": "Heating",
+      "fr": "Chauffage"
+    },
+    "cooling": {
+      "en": "Cooling",
+      "fr": "Refroidissement"
+    },
+    "priority.value": {
+      "en": "Priority (0 disables equipment for this load)",
+      "fr": "Priorité (0 désactive l’équipement pour cette charge)"
+    },
+    "priority.preview": {
+      "en": "Preview priority",
+      "fr": "Prévisualiser la priorité"
+    },
+    "priority.confirm": {
+      "en": "Confirm priority",
+      "fr": "Confirmer la priorité"
+    },
+    "chat.describe_form": {
+      "en": "Describe a form",
+      "fr": "Décrire un formulaire"
+    },
+    "chat.help": {
+      "en": "The configured LLM receives your prompt and catalog metadata, never model contents. Operation proposals require your target selection, preview and confirmation.",
+      "fr": "Le LLM configuré reçoit votre demande et les métadonnées du catalogue, jamais le contenu du modèle. Les propositions d’opération exigent votre sélection de cible, un aperçu et une confirmation."
+    },
+    "chat.conversation": {
+      "en": "Conversation",
+      "fr": "Conversation"
+    },
+    "proposal.configure": {
+      "en": "Configure proposal",
+      "fr": "Configurer la proposition"
+    },
+    "dismiss": {
+      "en": "Dismiss",
+      "fr": "Ignorer"
+    },
+    "chat.task": {
+      "en": "Assistant task",
+      "fr": "Tâche de l’assistant"
+    },
+    "chat.compose": {
+      "en": "Compose an object form",
+      "fr": "Créer un formulaire d’objet"
+    },
+    "chat.patch": {
+      "en": "Patch the current form",
+      "fr": "Modifier le formulaire actuel"
+    },
+    "chat.operation": {
+      "en": "Propose a model operation",
+      "fr": "Proposer une opération sur le modèle"
+    },
+    "chat.prompt_form": {
+      "en": "What would you like to edit?",
+      "fr": "Que souhaitez-vous modifier?"
+    },
+    "chat.placeholder_form": {
+      "en": "Show thermal-zone sizing and thermostat fields",
+      "fr": "Afficher le dimensionnement et les thermostats de la zone thermique"
+    },
+    "chat.create": {
+      "en": "Create form",
+      "fr": "Créer le formulaire"
+    },
+    "session.notice": {
+      "en": "The model session is in memory only. Download changes before closing this page.",
+      "fr": "La session du modèle est conservée uniquement en mémoire. Téléchargez les modifications avant de fermer cette page."
+    },
+    "canvas.eyebrow": {
+      "en": "FORM CANVAS",
+      "fr": "ESPACE DU FORMULAIRE"
+    },
+    "canvas.title": {
+      "en": "Ask for an interface",
+      "fr": "Demander une interface"
+    },
+    "canvas.empty_title": {
+      "en": "Your generated form will appear here.",
+      "fr": "Le formulaire généré apparaîtra ici."
+    },
+    "canvas.empty_help": {
+      "en": "Load a model, then describe the OpenStudio objects and properties you need.",
+      "fr": "Chargez un modèle, puis décrivez les objets et propriétés OpenStudio dont vous avez besoin."
+    },
+    "chat.describe_operation": {
+      "en": "Describe an operation",
+      "fr": "Décrire une opération"
+    },
+    "chat.update_form": {
+      "en": "Update the current form",
+      "fr": "Mettre à jour le formulaire actuel"
+    },
+    "chat.prompt_operation": {
+      "en": "What should the operation do?",
+      "fr": "Que doit faire l’opération?"
+    },
+    "chat.prompt_patch": {
+      "en": "What should change in this form?",
+      "fr": "Que faut-il modifier dans ce formulaire?"
+    },
+    "chat.placeholder_operation": {
+      "en": "Add a packaged HVAC system to the eligible zones",
+      "fr": "Ajouter un système CVCA monobloc aux zones admissibles"
+    },
+    "chat.placeholder_patch": {
+      "en": "Add zone multipliers and remove fields no longer needed",
+      "fr": "Ajouter les multiplicateurs de zone et retirer les champs inutiles"
+    },
+    "chat.propose": {
+      "en": "Propose operation",
+      "fr": "Proposer l’opération"
+    },
+    "chat.patch_button": {
+      "en": "Patch form",
+      "fr": "Modifier le formulaire"
+    },
+    "form.load_more": {
+      "en": "Load more",
+      "fr": "Afficher plus"
+    },
+    "form.search_objects": {
+      "en": "Search objects by name or type",
+      "fr": "Rechercher des objets par nom ou type"
+    },
+    "form.no_linked_object": {
+      "en": "No linked object",
+      "fr": "Aucun objet lié"
+    },
+    "form.save_changes": {
+      "en": "Save changes",
+      "fr": "Enregistrer les modifications"
+    },
+    "form.remove": {
+      "en": "Remove",
+      "fr": "Supprimer"
+    },
+    "form.add_layer": {
+      "en": "Add layer",
+      "fr": "Ajouter une couche"
+    },
+    "form.add_interval": {
+      "en": "Add interval",
+      "fr": "Ajouter un intervalle"
+    },
+    "form.computed_values": {
+      "en": "Computed values",
+      "fr": "Valeurs calculées"
+    },
+    "form.rules_priority": {
+      "en": "Rules and priority",
+      "fr": "Règles et priorité"
+    },
+    "form.loading_rules": {
+      "en": "Loading schedule rules…",
+      "fr": "Chargement des règles d’horaire…"
+    },
+    "form.unable_rules": {
+      "en": "Unable to load schedule rules.",
+      "fr": "Impossible de charger les règles d’horaire."
+    },
+    "form.daily_profile": {
+      "en": "Daily profile",
+      "fr": "Profil quotidien"
+    },
+    "form.daily_chart": {
+      "en": "Daily schedule values by time",
+      "fr": "Valeurs horaires du programme quotidien"
+    },
+    "form.empty_profile": {
+      "en": "Add valid time/value intervals to display the daily profile.",
+      "fr": "Ajoutez des intervalles heure/valeur valides pour afficher le profil quotidien."
+    },
+    "form.actions": {
+      "en": "Actions",
+      "fr": "Actions"
+    },
+    "compliance.preflight_passed": {
+      "en": "Preflight passed",
+      "fr": "Vérification préalable réussie"
+    },
+    "compliance.preflight_failed": {
+      "en": "Preflight failed",
+      "fr": "Échec de la vérification préalable"
+    },
+    "compliance.preflight_refused": {
+      "en": "Preflight refused",
+      "fr": "Vérification préalable refusée"
+    },
+    "compliance.audit_trail": {
+      "en": "Audit trail",
+      "fr": "Piste d’audit"
+    },
+    "compliance.conditional": {
+      "en": "Conditional AHJ outcome",
+      "fr": "Résultat conditionnel de l’autorité compétente"
+    },
+    "compliance.full_report": {
+      "en": "Full report data",
+      "fr": "Données complètes du rapport"
+    },
+    "form.no_connected_equipment": {
+      "en": "No connected equipment found.",
+      "fr": "Aucun équipement connecté."
+    },
+    "form.unsupported_details": {
+      "en": "Details are not supported in this catalog yet.",
+      "fr": "Les détails ne sont pas encore pris en charge dans ce catalogue."
+    },
+    "form.not_available": {
+      "en": "Not available",
+      "fr": "Non disponible"
+    },
+    "form.choose_object": {
+      "en": "Choose {label}",
+      "fr": "Choisir {label}"
+    },
+    "form.search_object_aria": {
+      "en": "Search {label} objects",
+      "fr": "Rechercher des objets {label}"
+    },
+    "form.load_more_remaining": {
+      "en": "Load more ({count} remaining)",
+      "fr": "Afficher plus (encore {count})"
+    },
+    "form.not_set": {
+      "en": "Not set",
+      "fr": "Non défini"
+    },
+    "form.value": {
+      "en": "Value",
+      "fr": "Valeur"
+    },
+    "form.autosize": {
+      "en": "Autosize",
+      "fr": "Dimensionnement automatique"
+    },
+    "form.autocalculate": {
+      "en": "Autocalculate",
+      "fr": "Calcul automatique"
+    },
+    "form.field_mode": {
+      "en": "{field} mode",
+      "fr": "Mode de {field}"
+    },
+    "form.required": {
+      "en": "Required",
+      "fr": "Obligatoire"
+    },
+    "form.choose_material": {
+      "en": "Choose material",
+      "fr": "Choisir un matériau"
+    },
+    "form.remove_layer": {
+      "en": "Remove layer {number}",
+      "fr": "Supprimer la couche {number}"
+    },
+    "form.layer": {
+      "en": "Layer {number}",
+      "fr": "Couche {number}"
+    },
+    "form.remove_interval": {
+      "en": "Remove interval {number}",
+      "fr": "Supprimer l’intervalle {number}"
+    },
+    "compliance.run_not_queued": {
+      "en": "Compliance run not queued",
+      "fr": "L’analyse de conformité n’a pas été mise en file"
+    },
+    "compliance.run_state": {
+      "en": "Compliance run: {state}",
+      "fr": "Analyse de conformité : {state}"
+    },
+    "compliance.determination": {
+      "en": "Determination: {value}",
+      "fr": "Détermination : {value}"
+    },
+    "model.loaded": {
+      "en": "Loaded {filename} · {count} supported objects",
+      "fr": "{filename} chargé · {count} objets pris en charge"
+    },
+    "form.choose_existing_component": {
+      "en": "Choose an existing component",
+      "fr": "Choisir un composant existant"
+    },
+    "form.linked_unavailable": {
+      "en": "Linked object unavailable",
+      "fr": "Objet lié indisponible"
+    },
+    "form.material_layers": {
+      "en": "Material layers",
+      "fr": "Couches de matériau"
+    },
+    "form.supply_order": {
+      "en": "OpenStudio supply traversal order",
+      "fr": "Ordre de parcours de l’alimentation OpenStudio"
+    },
+    "form.unresolved_reference": {
+      "en": "Unresolved reference: {value}",
+      "fr": "Référence non résolue : {value}"
+    },
+    "form.shared_by": {
+      "en": "Shared by {count} model objects. Editing here changes all of them.",
+      "fr": "Partagé par {count} objets du modèle. Toute modification ici les affecte tous."
+    },
+    "form.layer_field": {
+      "en": "Layer {number} {field}",
+      "fr": "Couche {number} {field}"
+    },
+    "form.priority_rule": {
+      "en": "Priority {number}: {name}",
+      "fr": "Priorité {number} : {name}"
+    },
+    "form.day_profile": {
+      "en": "Day profile: {name}",
+      "fr": "Profil quotidien : {name}"
+    },
+    "model.resumed": {
+      "en": "Resumed model session · {count} supported objects · revision {revision}",
+      "fr": "Session de modèle reprise · {count} objets pris en charge · révision {revision}"
+    },
+    "form.move_up": {
+      "en": "Move up",
+      "fr": "Monter"
+    },
+    "form.move_down": {
+      "en": "Move down",
+      "fr": "Descendre"
+    },
+    "form.move_rule_up": {
+      "en": "Move up {name}",
+      "fr": "Monter {name}"
+    },
+    "form.move_rule_down": {
+      "en": "Move down {name}",
+      "fr": "Descendre {name}"
+    },
+    "form.interval_field": {
+      "en": "{field}, interval {number}",
+      "fr": "{field}, intervalle {number}"
+    },
+    "form.new_interval_field": {
+      "en": "New interval {field}",
+      "fr": "Nouvel intervalle {field}"
+    },
+    "message.model_loaded": {
+      "en": "Model loaded into a temporary server-side session.",
+      "fr": "Modèle chargé dans une session temporaire côté serveur."
+    },
+    "message.operation_disabled": {
+      "en": "This proposed operation is not enabled for the current model session.",
+      "fr": "Cette opération proposée n’est pas activée pour la session de modèle actuelle."
+    },
+    "message.confirm_flow": {
+      "en": "Choose the targets, preview the operation, then confirm it explicitly.",
+      "fr": "Choisissez les cibles, prévisualisez l’opération, puis confirmez-la explicitement."
+    },
+    "message.connected": {
+      "en": "Connected {name} to the plant-loop {side} side.",
+      "fr": "{name} connecté du côté {side} de la boucle d’eau."
+    },
+    "message.zone_disconnected": {
+      "en": "Zone disconnected.",
+      "fr": "Zone déconnectée."
+    },
+    "message.air_zone_updated": {
+      "en": "AirLoop zone branch updated.",
+      "fr": "Branche de zone de la boucle d’air mise à jour."
+    },
+    "message.supply_connected": {
+      "en": "AirLoop supply component connected.",
+      "fr": "Composant connecté à l’alimentation de la boucle d’air."
+    },
+    "message.supply_reordered": {
+      "en": "AirLoop supply component reordered.",
+      "fr": "Ordre du composant d’alimentation de la boucle d’air modifié."
+    },
+    "message.supply_disconnected": {
+      "en": "AirLoop supply component disconnected.",
+      "fr": "Composant déconnecté de l’alimentation de la boucle d’air."
+    },
+    "message.plant_disconnected": {
+      "en": "Plant-loop component disconnected; equipment was kept.",
+      "fr": "Composant de boucle d’eau déconnecté; l’équipement a été conservé."
+    },
+    "message.deleted_objects": {
+      "en": "Deleted {count} HVAC-related model object(s).",
+      "fr": "{count} objet(s) du modèle liés au CVCA supprimés."
+    },
+    "message.priority_integer": {
+      "en": "Priority must be a whole number.",
+      "fr": "La priorité doit être un nombre entier."
+    },
+    "message.priority_updated": {
+      "en": "Zone equipment priority updated.",
+      "fr": "Priorité de l’équipement de zone mise à jour."
+    },
+    "message.hvac_added": {
+      "en": "Added {count} HVAC objects. The model was not simulated.",
+      "fr": "{count} objets CVCA ajoutés. Le modèle n’a pas été simulé."
+    },
+    "message.form_missing_object": {
+      "en": "This form does not include {label}. Ask chat to add its details first.",
+      "fr": "Ce formulaire ne comprend pas {label}. Demandez d’abord à la conversation d’ajouter ses détails."
+    },
+    "message.form_missing": {
+      "en": "This form does not include {label}. Ask chat to add it first.",
+      "fr": "Ce formulaire ne comprend pas {label}. Demandez d’abord à la conversation de l’ajouter."
+    },
+    "message.changes_saved": {
+      "en": "Changes saved and added to the audit trail.",
+      "fr": "Modifications enregistrées et ajoutées à la piste d’audit."
+    },
+    "message.save_stopped": {
+      "en": "Save stopped; earlier fields may already be saved. {error}",
+      "fr": "Enregistrement interrompu; des champs précédents peuvent déjà être enregistrés. {error}"
+    },
+    "message.layer_updated": {
+      "en": "Construction layer updated.",
+      "fr": "Couche de construction mise à jour."
+    },
+    "message.choose_material": {
+      "en": "Choose a material before adding a layer.",
+      "fr": "Choisissez un matériau avant d’ajouter une couche."
+    },
+    "message.required_field": {
+      "en": "{field} is required.",
+      "fr": "{field} est obligatoire."
+    },
+    "message.unique_interval": {
+      "en": "Each schedule interval must have a unique time within 24 hours.",
+      "fr": "Chaque intervalle d’horaire doit avoir une heure unique dans une période de 24 heures."
+    },
+    "message.enter_interval": {
+      "en": "Enter an hour, minute and value before adding an interval.",
+      "fr": "Saisissez une heure, une minute et une valeur avant d’ajouter un intervalle."
+    },
+    "message.unique_new_interval": {
+      "en": "New intervals need a unique time within 24 hours.",
+      "fr": "Les nouveaux intervalles doivent avoir une heure unique dans une période de 24 heures."
+    },
+    "message.undo": {
+      "en": "Last command undone.",
+      "fr": "Dernière commande annulée."
+    },
+    "message.redo": {
+      "en": "Last undone command reapplied.",
+      "fr": "Dernière commande rétablie."
+    },
+    "chat.stale": {
+      "en": "Ignored a stale form update; the current form was preserved.",
+      "fr": "Mise à jour périmée ignorée; le formulaire actuel a été conservé."
+    },
+    "chat.updated": {
+      "en": "Updated the form “{title}”.",
+      "fr": "Formulaire « {title} » mis à jour."
+    },
+    "chat.created": {
+      "en": "Created “{title}” from the object catalog.",
+      "fr": "Formulaire « {title} » créé à partir du catalogue d’objets."
+    },
+    "chat.proposed_operation": {
+      "en": "Proposed “{title}”. Nothing changed in the model.",
+      "fr": "Proposition « {title} ». Le modèle n’a pas été modifié."
+    }
+  },
+  "catalog": {
+    "labels": {
+      "Thermal zone": {
+        "en": "Thermal zone",
+        "fr": "Zone thermique"
+      },
+      "Space": {
+        "en": "Space",
+        "fr": "Espace"
+      },
+      "Building": {
+        "en": "Building",
+        "fr": "Bâtiment"
+      },
+      "Material": {
+        "en": "Material",
+        "fr": "Matériau"
+      }
+    },
+    "sections": {
+      "Properties": {
+        "en": "Properties",
+        "fr": "Propriétés"
+      },
+      "Air connections": {
+        "en": "Air connections",
+        "fr": "Raccordements d’air"
+      },
+      "Demand connections": {
+        "en": "Demand connections",
+        "fr": "Raccordements côté demande"
+      },
+      "Design days": {
+        "en": "Design days",
+        "fr": "Journées de conception"
+      }
+    }
+  }
+}

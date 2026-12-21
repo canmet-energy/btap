@@ -1,0 +1,83 @@
+[
+  {
+    "id": "build_clean_template",
+    "prompt": "Add the clean packaged single-zone gas HVAC template to this model.",
+    "expected_operation": "build_hvac_template",
+    "expected_template_id": "psz-gas-perzone"
+  },
+  {
+    "id": "connect_plant_component",
+    "prompt": "Connect the detached water coil to the demand side of a plant loop.",
+    "expected_operation": "connect_plant_component"
+  },
+  {
+    "id": "connect_second_plant_component",
+    "prompt": "Add this pump to the supply side of the existing plant loop.",
+    "expected_operation": "connect_plant_component"
+  },
+  {
+    "id": "add_zone_terminal",
+    "prompt": "Add a terminal branch for a zone to the selected air loop.",
+    "expected_operation": "edit_air_zone"
+  },
+  {
+    "id": "replace_zone_terminal",
+    "prompt": "Replace the selected zone's air-loop terminal with the chosen terminal.",
+    "expected_operation": "edit_air_zone"
+  },
+  {
+    "id": "add_air_supply_component",
+    "prompt": "Connect this fan to the selected node on the air-loop supply side.",
+    "expected_operation": "edit_air_supply"
+  },
+  {
+    "id": "disconnect_plant_equipment",
+    "prompt": "Disconnect the selected boiler from its plant loop but keep the boiler in the model.",
+    "expected_operation": "disconnect_plant_component"
+  },
+  {
+    "id": "delete_detached_equipment",
+    "prompt": "Delete the detached HVAC component from the model.",
+    "expected_operation": "delete_hvac_component"
+  },
+  {
+    "id": "set_zone_equipment_priority",
+    "prompt": "Change the heating and cooling equipment priority order for the selected zone.",
+    "expected_operation": "set_zone_priority"
+  },
+  {
+    "id": "inspect_zone_geometry",
+    "prompt": "Show the selected zone's volume and floor area without changing the model.",
+    "expected_operation": "unsupported"
+  },
+  {
+    "id": "inspect_loop_equipment",
+    "prompt": "List the equipment currently connected to the supply side of this air loop.",
+    "expected_operation": "unsupported"
+  },
+  {
+    "id": "edit_schedule_value",
+    "prompt": "Set the weekday occupancy schedule to 0.8 from 8 AM until 6 PM.",
+    "expected_operation": "unsupported"
+  },
+  {
+    "id": "run_compliance",
+    "prompt": "Run the NECB compliance simulation and tell me whether the building passes.",
+    "expected_operation": "unsupported"
+  },
+  {
+    "id": "unsupported_template_request",
+    "prompt": "Build a custom chilled-beam system that is not in the approved template catalogue.",
+    "expected_operation": "unsupported"
+  },
+  {
+    "id": "ambiguous_hvac_change",
+    "prompt": "Maybe adjust the HVAC system so it works better.",
+    "expected_operation": "unsupported"
+  },
+  {
+    "id": "request_for_advice",
+    "prompt": "Which heating system would be most efficient for this building?",
+    "expected_operation": "unsupported"
+  }
+]

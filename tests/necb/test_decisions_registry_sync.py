@@ -1840,7 +1840,9 @@ class TestTheCommittedProvisionView(unittest.TestCase):
     #: requirements, each governing both editions.
     #: D-123 (effective thermal transmittance and the proposed model) adds one
     #: requirement; D-125 adds one governing both editions.
-    STRUCTURED, ESTABLISHED, HELD, INCLUDED, OMITTED = 84, 0, 3, 87, 38
+    #: D-126 (the code-neutral OpenStudio authoring UI) is not applicable to a
+    #: code provision, so it is omitted from this view.
+    STRUCTURED, ESTABLISHED, HELD, INCLUDED, OMITTED = 84, 0, 3, 87, 39
     SOURCE_ROWS = 278
     GOVERNING_ROWS = 277
     REQUIREMENTS = 147

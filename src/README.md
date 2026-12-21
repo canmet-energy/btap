@@ -9,7 +9,7 @@
 > package rather than the repository. The repository README is one level up.
 
 `canmet-btap` is the sole product implementation after R6 (D-84). It is one
-Python distribution with six subpackages:
+Python distribution with seven subpackages:
 
 - `btap.audit`: SDK-free audit and coverage evidence
 - `btap.modeling`: generic OpenStudio model authoring
@@ -18,10 +18,18 @@ Python distribution with six subpackages:
 - `btap.codes`: NECB rules, reference building, determination, report, and CLI
 - `btap.stock`: building-stock recipes — reading a model into one, and building
   a model from one
+- `btap.ui`: generated OpenStudio object schemas, declarative forms, validated
+  model commands and the optional local chat/API interface
 
 The enforced D-77 dependency direction is `codes` → `costing` → `modeling` →
 `audit`, with `simulation` beside and depending only on `audit`; `stock`
-consumes `modeling` and is a sibling of `codes`. The completed
+consumes `modeling` and is a sibling of `codes`. `ui` is a code-agnostic
+sibling at the top layer; it depends on the SDK and `audit`, not `modeling` or
+the compliance pipeline. An application-layer adapter exposes one confirmed,
+undoable BTAP HVAC-template build and explicit plant-loop connections without
+changing that dependency boundary. Run `btap-ui` to launch its local browser
+interface.
+The completed
 M0–M8 port history remains in [PORT_STATUS.md](../PORT_STATUS.md); it is a
 historical record, not a description of a second live implementation.
 

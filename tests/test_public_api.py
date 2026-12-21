@@ -11,7 +11,7 @@ it cannot happen silently; adding one fails too, so a new name is published on
 purpose. Either way the fix is to update ``PUBLIC`` below in the same change,
 and the policy for doing so is in ``src/README.md`` ("Public API").
 
-Six of the seven modules import without the SDK — the facades import lazily
+Seven of the eight modules import without the SDK — the facades import lazily
 (D-79), and ``btap.costing``'s public names are submodules, checked by
 ``find_spec`` rather than imported. ``btap.stock`` imports OpenStudio eagerly,
 so its checks run under ``needs_sdk``: skipped by the zero-install fallback,
@@ -46,11 +46,13 @@ PUBLIC: dict[str, list[str]] = {
                    "controls_section", "envelope_section", "equipment_section",
                    "hvac_section", "loads_section", "space_types_section",
                    "write_recipe"],
+    "btap.ui": ["CatalogError", "UISpecError", "get_catalog", "get_object_type",
+                "get_ui_spec_schema", "migrate_ui_spec", "validate_ui_spec"],
 }
 
-#: The six subpackages. A seventh must declare its API before it ships.
+#: The seven subpackages.
 SUBPACKAGES = {"btap.audit", "btap.simulation", "btap.modeling", "btap.costing",
-               "btap.codes", "btap.stock"}
+               "btap.codes", "btap.stock", "btap.ui"}
 
 #: Modules whose import needs the OpenStudio SDK.
 SDK_BACKED = {"btap.stock"}

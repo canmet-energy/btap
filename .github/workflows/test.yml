@@ -105,7 +105,7 @@ jobs:
           cache: pip
           cache-dependency-path: pyproject.toml
       - name: Install the OpenStudio wheel, daylight geometry and test runner
-        run: pip install -q 'openstudio~=3.11.0' 'shapely==2.1.2' pytest pytest-xdist import-linter ruff build quickjs
+        run: pip install -q 'openstudio~=3.11.0' 'shapely==2.1.2' pytest pytest-xdist import-linter ruff build quickjs 'playwright==1.52.0'
       # The Python thermal-bridging engine is required on the bare runner too.
       - name: Install the pinned py-tbd engine (a default dependency, D-109; this job runs from source)
         # py-tbd from its released v3.5.2 tag (exactly the version the
@@ -133,6 +133,10 @@ jobs:
         # `ruff check .` from the root would widen it to verification/ and
         # docs/, which this policy never covered.
         run: ruff check src tests scripts
+      - name: Packaged clean HVAC template manifest is current
+        run: PYTHONPATH=src python3 scripts/generate_ui_hvac_templates.py --check
+      - name: OpenStudio UI catalog matches the installed SDK IDD
+        run: PYTHONPATH=src python3 scripts/generate_ui_catalog.py --check
       - name: Python suites (SDK required, engine tests skip here)
         env:
           BTAP_SDK_REQUIRED: '1'
@@ -150,6 +154,12 @@ jobs:
       # its seed model outside the package and degraded silently from a wheel.
       - name: Installed-wheel smoke (distribution integrity)
         run: python3 scripts/wheel_smoke.py
+      - name: Install Chromium for the UI browser lane
+        run: python -m playwright install --with-deps chromium
+      - name: Browser UI end-to-end
+        env:
+          BTAP_UI_E2E: '1'
+        run: PYTHONPATH=src pytest -q tests/ui/test_browser_e2e.py
 
   daylight-wheel:
     strategy:
@@ -240,6 +250,7 @@ jobs:
           BTAP_SDK_REQUIRED=1 BTAP_ENGINE_REQUIRED=1 BTAP_TBD_REQUIRED=1 \
           BTAP_RASTERIZER_REQUIRED=1 BTAP_SAMPLES_REQUIRED=1 FULL_MATRIX=1 \
           BTAP_SCENARIO_LANES=verify BTAP_SCENARIOS_REQUIRED=1 \
+          BTAP_UI_COMPLIANCE_VERIFY=1 \
             /opt/btap-ci/venv/bin/pytest -n auto -q -rs --durations=40 --durations-min=5 \
               --cov=btap --cov-report=xml:coverage.xml --cov-report=html:htmlcov \
               --cov-fail-under=84 tests/

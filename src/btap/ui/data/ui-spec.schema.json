@@ -1,0 +1,70 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://canmet-energy.github.io/btap/ui-spec-v2.schema.json",
+  "title": "BTAP OpenStudio UI spec",
+  "oneOf": [
+    { "$ref": "#/$defs/version1" },
+    { "$ref": "#/$defs/version2" }
+  ],
+  "$defs": {
+    "section": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["title", "object_type", "fields"],
+      "properties": {
+        "title": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "object_type": { "type": "string" },
+        "fields": {
+          "type": "array",
+          "minItems": 0,
+          "maxItems": 60,
+          "uniqueItems": true,
+          "items": { "type": "string" }
+        },
+        "relationships": {
+          "type": "array",
+          "maxItems": 5,
+          "uniqueItems": true,
+          "items": { "type": "string" }
+        }
+      },
+      "anyOf": [
+        { "properties": { "fields": { "minItems": 1 } } },
+        { "properties": { "relationships": { "minItems": 1 } }, "required": ["relationships"] }
+      ]
+    },
+    "version1": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["version", "title", "sections"],
+      "properties": {
+        "version": { "const": 1 },
+        "title": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "description": { "type": "string", "maxLength": 500 },
+        "sections": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 12,
+          "items": { "$ref": "#/$defs/section" }
+        }
+      }
+    },
+    "version2": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["version", "locale", "title", "sections"],
+      "properties": {
+        "version": { "const": 2 },
+        "locale": { "enum": ["en", "fr"] },
+        "title": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "description": { "type": "string", "maxLength": 500 },
+        "sections": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 12,
+          "items": { "$ref": "#/$defs/section" }
+        }
+      }
+    }
+  }
+}

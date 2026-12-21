@@ -1,0 +1,110 @@
+[
+  {
+    "prompt": "On the lights form, show which space it is assigned to. Just the reference; do not open the Space itself.",
+    "spec": {
+      "version": 1,
+      "title": "Lights assignment",
+      "sections": [
+        {
+          "title": "Assignment",
+          "object_type": "Lights",
+          "fields": ["A4"]
+        }
+      ]
+    }
+  },
+  {
+    "prompt": "For this thermal zone, show its zone air node, thermostat and humidistat references.",
+    "spec": {
+      "version": 1,
+      "title": "Zone connections and controls",
+      "sections": [
+        {
+          "title": "Connections and controls",
+          "object_type": "ThermalZone",
+          "fields": ["A8", "A14", "A16"]
+        }
+      ]
+    }
+  },
+  {
+    "prompt": "Show which schedule the lights use, then open the linked constant schedule to inspect its value.",
+    "spec": {
+      "version": 1,
+      "title": "Lights schedule and value",
+      "sections": [
+        {
+          "title": "Operation",
+          "object_type": "Lights",
+          "fields": ["A5"]
+        },
+        {
+          "title": "Constant schedule value",
+          "object_type": "Schedule:Constant",
+          "fields": ["N1"]
+        }
+      ]
+    }
+  },
+  {
+    "prompt": "For this people load, show its space assignment and number-of-people schedule. Leave out comfort schedules.",
+    "spec": {
+      "version": 1,
+      "title": "People assignment and occupancy",
+      "sections": [
+        {
+          "title": "Assignment and schedule",
+          "object_type": "People",
+          "fields": ["A4", "A5"]
+        }
+      ]
+    }
+  },
+  {
+    "prompt": "List this air loop's connected supply-side equipment and show its fan pressure rise.",
+    "spec": {
+      "version": 1,
+      "title": "Air-loop supply equipment",
+      "sections": [
+        {
+          "title": "Supply equipment",
+          "object_type": "AirLoopHVAC",
+          "fields": [],
+          "relationships": ["air_loop_supply_components"]
+        },
+        {
+          "title": "Fan pressure",
+          "object_type": "Fan:VariableVolume",
+          "fields": ["N2"]
+        }
+      ]
+    }
+  },
+  {
+    "prompt": "List the equipment connected to both sides of this air loop, and list the supply and demand equipment connected to this plant loop.",
+    "spec": {
+      "version": 1,
+      "title": "Air and plant loop equipment",
+      "sections": [
+        {
+          "title": "Air loop equipment",
+          "object_type": "AirLoopHVAC",
+          "fields": [],
+          "relationships": [
+            "air_loop_supply_components",
+            "air_loop_demand_components"
+          ]
+        },
+        {
+          "title": "Plant loop equipment",
+          "object_type": "PlantLoop",
+          "fields": [],
+          "relationships": [
+            "plant_loop_supply_components",
+            "plant_loop_demand_components"
+          ]
+        }
+      ]
+    }
+  }
+]
