@@ -278,7 +278,12 @@ class TestCatalogAndSpec(unittest.TestCase):
         app = static_dir.joinpath("app.js").read_text(encoding="utf-8")
         workflow_scripts = "\n".join(
             static_dir.joinpath(name).read_text(encoding="utf-8")
-            for name in ("hvac-diagrams.js", "schedules.js")
+            for name in (
+                "hvac-diagrams.js",
+                "schedules.js",
+                "construction-editor.js",
+                "loads.js",
+            )
         )
         html_keys = set(re.findall(r'data-i18n(?:-[\w-]+)?="([^"]+)"', index))
         script_keys = set(re.findall(r'\btf?\("([^"]+)"', app + workflow_scripts))
@@ -738,13 +743,21 @@ class TestLocalApi(unittest.TestCase):
         self.assertTrue(result["status"].startswith("200"))
         self.assertIn(b"Model workspace", body)
         static_bodies = {}
-        for asset in ("app.js", "hvac-diagrams.js", "schedules.js"):
+        for asset in (
+            "app.js",
+            "hvac-diagrams.js",
+            "schedules.js",
+            "construction-editor.js",
+            "loads.js",
+        ):
             result, body = self.request("GET", f"/static/{asset}")
             self.assertTrue(result["status"].startswith("200"))
             self.assertTrue(body)
             static_bodies[asset] = body
         self.assertIn(b"createHvacDiagramWorkflow", static_bodies["hvac-diagrams.js"])
         self.assertIn(b"createScheduleWorkflow", static_bodies["schedules.js"])
+        self.assertIn(b"createConstructionWorkflow", static_bodies["construction-editor.js"])
+        self.assertIn(b"createLoadWorkflow", static_bodies["loads.js"])
         self.assertIn("Content-Security-Policy", result["headers"])
         self.assertIn("img-src 'self' data:", result["headers"]["Content-Security-Policy"])
         result, body = self.request("GET", "/api/hvac/templates")

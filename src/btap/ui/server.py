@@ -886,7 +886,9 @@ def _route(
     static_asset = path.removeprefix("/static/")
     if method == "GET" and static_asset in {
         "app.js",
+        "construction-editor.js",
         "hvac-diagrams.js",
+        "loads.js",
         "schedules.js",
         "styles.css",
     }:
