@@ -449,6 +449,12 @@ DETERMINATION_SCENARIOS = [
     #
     # 114.0 -> 107.9 after D-123 applies the default thermal-bridge set to the
     # reference envelope; reference cooling unmet hours move 10.5 -> 10.25.
+    #
+    # 107.9 -> 105.7 after D-129 (#413) keeps the reference's staged PSZ
+    # units at full design airflow on every stage: low-stage fan energy
+    # rises, the target grows and proposed/target falls, the predicted
+    # direction. Reference cooling unmet hours move 10.25 -> 13.75; heating
+    # stays 0.0.
     {"id": "determination-03-18-vav-hw-subset-reheat-annual",
      "lane": "parity", "kind": "cli", "replaces": [],
      "argv": ["<CORPUS>/18-vav-hw-subset-reheat.osm",
@@ -470,7 +476,7 @@ DETERMINATION_SCENARIOS = [
          {"op": "json_equals", "file": "report.json",
           "path": "reference.unmet_occupied_hours.heating", "value": 0.0},
          {"op": "json_equals", "file": "report.json",
-           "path": "reference.unmet_occupied_hours.cooling", "value": 10.25},
+           "path": "reference.unmet_occupied_hours.cooling", "value": 13.75},
          {"op": "json_equals", "file": "report.json",
            "path": "proposed.unmet_occupied_hours.cooling", "value": 1.25},
          # Per block, because an aggregate can hide four drifting blocks.
@@ -482,7 +488,7 @@ DETERMINATION_SCENARIOS = [
           "value": 0.0},
          # And the verdict is about the PROPOSED building.
          {"op": "json_equals", "file": "report.json",
-          "path": "percent_of_target", "value": 107.9},
+          "path": "percent_of_target", "value": 105.7},
          {"op": "json_equals", "file": "report.json", "path": "compliant",
           "value": False},
      ]},
