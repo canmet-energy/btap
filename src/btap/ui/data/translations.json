@@ -583,6 +583,31 @@
     "facility.unassigned_spaces": {"en": "Spaces without a building story ({count})", "fr": "Espaces sans étage ({count})"},
     "workflow.spaces": {"en": "Spaces", "fr": "Espaces"},
     "workflow.outputs": {"en": "Output variables", "fr": "Variables de sortie"},
+    "outputs.title": {"en": "Output variables", "fr": "Variables de sortie"},
+    "outputs.help": {
+      "en": "Add an EnergyPlus Output:Variable request. Variable names are checked during simulation; this browser does not run one. Requests apply to all keys (*).",
+      "fr": "Ajoutez une requête EnergyPlus Output:Variable. Les noms de variables sont vérifiés pendant la simulation; ce navigateur n’en exécute aucune. Les requêtes s’appliquent à toutes les clés (*)."
+    },
+    "outputs.variable_label": {"en": "Variable name", "fr": "Nom de la variable"},
+    "outputs.variable_placeholder": {
+      "en": "e.g. Zone Mean Air Temperature",
+      "fr": "p. ex. Zone Mean Air Temperature"
+    },
+    "outputs.frequency_label": {"en": "Reporting frequency", "fr": "Fréquence de rapport"},
+    "outputs.loading": {"en": "Loading supported frequencies…", "fr": "Chargement des fréquences prises en charge…"},
+    "outputs.add": {"en": "Add output request", "fr": "Ajouter une requête de sortie"},
+    "outputs.load_model": {"en": "Load a model to browse output requests.", "fr": "Chargez un modèle pour parcourir les requêtes de sortie."},
+    "outputs.count": {
+      "en": "{count} output request(s) configured.",
+      "fr": "{count} requête(s) de sortie configurée(s)."
+    },
+    "outputs.truncated": {
+      "en": "Showing the first 500 requests.",
+      "fr": "Affichage des 500 premières requêtes."
+    },
+    "outputs.none": {"en": "No output-variable requests configured.", "fr": "Aucune requête de variable de sortie configurée."},
+    "outputs.added": {"en": "Output request added.", "fr": "Requête de sortie ajoutée."},
+    "outputs.configured": {"en": "Configured output requests", "fr": "Requêtes de sortie configurées"},
     "workflow.settings": {"en": "Simulation settings", "fr": "Paramètres de simulation"},
     "workflow.run": {"en": "Run simulation", "fr": "Exécuter la simulation"},
     "workflow.results": {"en": "Results summary", "fr": "Sommaire des résultats"},

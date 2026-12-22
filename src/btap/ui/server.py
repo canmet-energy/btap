@@ -890,6 +890,7 @@ def _route(
         "facility-workflow.js",
         "hvac-diagrams.js",
         "loads.js",
+        "outputs-workflow.js",
         "schedules.js",
         "site-workflow.js",
         "space-types-workflow.js",
@@ -1130,6 +1131,11 @@ def _route(
             raise ValueError("A Schedule:Ruleset handle is required")
         return 200, {"Content-Type": "application/json"}, _json(
             sessions.list_schedule_rules(match.group(1), ruleset_handle)
+        )
+    match = re.fullmatch(r"/api/models/([0-9a-f-]+)/output-variables", path)
+    if method == "GET" and match:
+        return 200, {"Content-Type": "application/json"}, _json(
+            sessions.list_output_variables(match.group(1))
         )
     match = re.fullmatch(r"/api/models/([0-9a-f-]+)/hvac/diagrams", path)
     if method == "GET" and match:
@@ -1754,6 +1760,9 @@ def _openapi() -> dict:
             },
             "/api/models/{session_id}/schedule-rules": {
                 "get": {"summary": "List rules and priorities in a Schedule:Ruleset"}
+            },
+            "/api/models/{session_id}/output-variables": {
+                "get": {"summary": "List configured Output:Variable requests and supported reporting frequencies"}
             },
             "/api/models/{session_id}/hvac/diagrams": {
                 "get": {"summary": "Render model HVAC loop diagrams and list selectable components"}

@@ -640,6 +640,36 @@ class ModelSessions:
                 ],
             }
 
+    def list_output_variables(self, session_id: str) -> dict[str, Any]:
+        session = self.get(session_id)
+        import openstudio
+
+        with self._lock:
+            variables = sorted(
+                session.model.getOutputVariables(),
+                key=lambda item: (
+                    item.variableName().casefold(),
+                    item.keyValue().casefold(),
+                    item.reportingFrequency().casefold(),
+                ),
+            )
+            return {
+                "items": [
+                    {
+                        "handle": str(item.handle()),
+                        "variable_name": item.variableName(),
+                        "key_value": item.keyValue(),
+                        "reporting_frequency": item.reportingFrequency(),
+                    }
+                    for item in variables[:500]
+                ],
+                "total": len(variables),
+                "truncated": len(variables) > 500,
+                "reporting_frequencies": (
+                    openstudio.model.OutputVariable.reportingFrequencyValues()
+                ),
+            }
+
     def preview_model_mutation(self, session_id: str, mutation) -> dict[str, Any]:
         """Run an injected authoring operation on a serialized model copy."""
         with self._lock:
@@ -780,10 +810,18 @@ class ModelSessions:
             elif operation == "add_schedule_rule":
                 before = self._serialize(session.model)
                 result = _add_schedule_rule(session.model, command)
+            elif operation == "add_output_variable":
+                before = self._serialize(session.model)
+                try:
+                    result = _add_output_variable(session.model, command)
+                except Exception:
+                    session.model = self._load(before)
+                    raise
             else:
                 raise ValueError(
                     "Unsupported command type; use set_field, add_object, remove_object, "
-                    "add_extensible_group, remove_extensible_group, or a schedule command"
+                    "add_extensible_group, remove_extensible_group, a schedule command, "
+                    "or add_output_variable"
                 )
             try:
                 if self._serialized_size(session.model) > self._max_model_bytes:
@@ -1560,6 +1598,61 @@ def _add_schedule_rule(model, command: dict) -> dict:
         "value": {
             "handle": str(rule.handle()),
             "priority": initial_rule_count,
+        },
+    }
+
+
+def _add_output_variable(model, command: dict) -> dict:
+    allowed = {"type", "variable_name", "reporting_frequency"}
+    _require_keys(command, allowed, allowed)
+    variable_name = command["variable_name"]
+    if not isinstance(variable_name, str) or not variable_name.strip() or len(variable_name) > 2000:
+        raise ValueError("Output variable name must be non-empty text of at most 2000 characters")
+    variable_name = variable_name.strip()
+    reporting_frequency = command["reporting_frequency"]
+    if not isinstance(reporting_frequency, str):
+        raise ValueError("reporting_frequency must be text")
+
+    import openstudio
+
+    supported_frequencies = openstudio.model.OutputVariable.reportingFrequencyValues()
+    if reporting_frequency not in supported_frequencies:
+        raise ValueError(
+            "Unsupported reporting frequency; choose one of "
+            + ", ".join(supported_frequencies)
+        )
+    if any(
+        existing.variableName().strip().casefold() == variable_name.casefold()
+        and existing.keyValue().strip() == "*"
+        for existing in model.getOutputVariables()
+    ):
+        raise ValueError(
+            f"An all-keys Output:Variable request already exists for {variable_name!r}"
+        )
+
+    variable = openstudio.model.OutputVariable(variable_name, model)
+    if not variable.setKeyValue("*"):
+        raise ValueError("OpenStudio could not set the Output:Variable key to all keys")
+    if not variable.setReportingFrequency(reporting_frequency):
+        raise ValueError("OpenStudio rejected the Output:Variable reporting frequency")
+    if (
+        variable.variableName() != variable_name
+        or variable.keyValue() != "*"
+        or variable.reportingFrequency() != reporting_frequency
+    ):
+        raise RuntimeError("OpenStudio did not preserve the requested Output:Variable settings")
+    return {
+        "target": f"Output:Variable:{variable_name}",
+        "inputs": {
+            "variable_name": variable_name,
+            "key_value": "*",
+            "reporting_frequency": reporting_frequency,
+        },
+        "value": {
+            "handle": str(variable.handle()),
+            "variable_name": variable.variableName(),
+            "key_value": variable.keyValue(),
+            "reporting_frequency": variable.reportingFrequency(),
         },
     }
 

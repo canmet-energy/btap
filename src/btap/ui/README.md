@@ -28,6 +28,12 @@ With the HVAC authoring integration enabled,
 assignments, heating and cooling sizing, and thermostat assignments; choose
 any linked object to edit it.
 
+The **Output variables** workflow lists configured `Output:Variable` requests
+and adds all-key requests at an SDK-supported reporting frequency. EnergyPlus
+determines variable-name availability during simulation; the browser does not
+run simulations or claim that a requested name is available in a particular
+model.
+
 The browser workspace does not include chat. The optional form-composition
 API is disabled until configured:
 

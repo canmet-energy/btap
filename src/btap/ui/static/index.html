@@ -101,6 +101,21 @@
         </div>
       </section>
       <div id="tools" class="model-tools" hidden>
+        <section id="outputs-card" class="card" hidden aria-labelledby="outputs-title">
+          <h2 id="outputs-title" data-i18n="outputs.title">Output variables</h2>
+          <p data-i18n="outputs.help">Add an EnergyPlus Output:Variable request. Variable names are checked during simulation; this browser does not run one. Requests apply to all keys (*).</p>
+          <form id="outputs-form">
+            <label for="output-variable-name" data-i18n="outputs.variable_label">Variable name</label>
+            <input id="output-variable-name" type="text" maxlength="2000" required placeholder="e.g. Zone Mean Air Temperature" data-i18n-placeholder="outputs.variable_placeholder">
+            <label for="output-reporting-frequency" data-i18n="outputs.frequency_label">Reporting frequency</label>
+            <select id="output-reporting-frequency" required disabled>
+              <option value="" data-i18n="outputs.loading">Loading supported frequencies…</option>
+            </select>
+            <button id="output-add" type="submit" disabled data-i18n="outputs.add">Add output request</button>
+          </form>
+          <p id="outputs-status" class="status" aria-live="polite" data-i18n="outputs.load_model">Load a model to browse output requests.</p>
+          <ul id="output-request-list" aria-label="Configured output requests" data-i18n-aria-label="outputs.configured"></ul>
+        </section>
         <section id="compliance-card" class="card" hidden>
           <h2 data-i18n="compliance.title">NECB compliance</h2>
           <p data-i18n="compliance.help">Preflight checks the input gates without sizing or simulation. A full determination is queued separately and may run EnergyPlus.</p>
