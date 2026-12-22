@@ -891,6 +891,7 @@ def _route(
         "loads.js",
         "schedules.js",
         "site-workflow.js",
+        "space-types-workflow.js",
         "styles.css",
     }:
         return 200, {
@@ -1076,6 +1077,23 @@ def _route(
             result = compliance_authoring.cancel(match.group(1), match.group(2))
             return 200, {"Content-Type": "application/json"}, _json(result)
 
+    match = re.fullmatch(r"/api/models/([0-9a-f-]+)/space-types", path)
+    if method == "GET" and match:
+        return 200, {"Content-Type": "application/json"}, _json(
+            sessions.space_type_comparison(match.group(1))
+        )
+    match = re.fullmatch(r"/api/models/([0-9a-f-]+)/space-types/assignments", path)
+    if method == "POST" and match:
+        payload = _read_json(environ)
+        if set(payload) != {"handles", "field_id", "value"}:
+            raise ValueError("SpaceType assignment requires handles, field_id and value")
+        result = sessions.apply_space_type_assignment(
+            match.group(1),
+            payload["handles"],
+            payload["field_id"],
+            payload["value"],
+        )
+        return 200, {"Content-Type": "application/json"}, _json(result)
     match = re.fullmatch(r"/api/models/([0-9a-f-]+)/objects", path)
     if method == "GET" and match:
         query = parse_qs(environ.get("QUERY_STRING", ""))
@@ -1717,6 +1735,12 @@ def _openapi() -> dict:
                 "delete": {"summary": "Cancel a queued or running compliance job"}
             },
             "/api/models/{session_id}/objects": {"get": {"summary": "List model objects"}},
+            "/api/models/{session_id}/space-types": {
+                "get": {"summary": "Compare SpaceType loads and default assignments"}
+            },
+            "/api/models/{session_id}/space-types/assignments": {
+                "post": {"summary": "Apply one confirmed SpaceType assignment to selected rows"}
+            },
             "/api/models/{session_id}/schedule-rules": {
                 "get": {"summary": "List rules and priorities in a Schedule:Ruleset"}
             },

@@ -378,6 +378,28 @@ class ModelSessions:
             "type_counts": dict(sorted(type_counts.items())),
         }
 
+    def space_type_comparison(self, session_id: str) -> dict[str, Any]:
+        session = self.get(session_id)
+        with self._lock:
+            return _space_type_comparison(session.model)
+
+    def apply_space_type_assignment(
+        self,
+        session_id: str,
+        handles: list[str],
+        field_id: str,
+        value: str | None,
+    ) -> dict[str, Any]:
+        return self.apply_model_mutation(
+            session_id,
+            operation="set_space_type_assignment",
+            target=f"SpaceType assignment {field_id}",
+            inputs={"handles": handles, "field_id": field_id, "value": value},
+            mutation=lambda model: _set_space_type_assignments(
+                model, handles, field_id, value
+            ),
+        )
+
     def read_object(
         self, session_id: str, handle: str, *, unit_system: str = "SI"
     ) -> dict[str, Any]:
@@ -1080,6 +1102,148 @@ def _reference_options(field: dict, model_objects) -> list[dict[str, str]]:
         })
     options.sort(key=lambda item: (item["type"].casefold(), item["name"].casefold(), item["handle"]))
     return options
+
+
+def _space_type_comparison(model) -> dict[str, Any]:
+    model_objects = list(model.objects())
+    supported_assignments = {
+        "Default Construction Set Name",
+        "Default Schedule Set Name",
+        "Design Specification Outdoor Air Object Name",
+    }
+    assignment_fields = {
+        field["name"]: field
+        for field in get_object_type("SpaceType")["fields"]
+        if field["name"] in supported_assignments
+    }
+    rows = {}
+    for obj in model_objects:
+        idd = obj.iddObject()
+        if idd.name() != "OS:SpaceType":
+            continue
+        handle = str(obj.handle())
+        assignments = {}
+        for field_item in assignment_fields.values():
+            target = _get_target(obj, field_item["index"])
+            assignments[field_item["id"]] = (
+                {
+                    "handle": str(target.handle()),
+                    "type": target.iddObject().name().removeprefix("OS:"),
+                    "name": _object_name(target, target.iddObject()),
+                }
+                if target is not None
+                else None
+            )
+        rows[handle] = {
+            "handle": handle,
+            "name": _object_name(obj, idd) or f"SpaceType ({handle[:8]})",
+            "assignments": assignments,
+            "loads": [],
+        }
+
+    load_types = {"Lights", "ElectricEquipment", "People"}
+    for obj in model_objects:
+        idd = obj.iddObject()
+        kind = idd.name().removeprefix("OS:")
+        if kind not in load_types:
+            continue
+        schema = get_object_type(kind)
+        owner_field = next(
+            (
+                field for field in schema["fields"]
+                if field["name"] == "Space or SpaceType Name"
+            ),
+            None,
+        )
+        if owner_field is None:
+            continue
+        owner = _get_target(obj, owner_field["index"])
+        if owner is None:
+            continue
+        row = rows.get(str(owner.handle()))
+        if row is None:
+            continue
+        schedule_fields = [
+            field for field in schema["fields"]
+            if field["type"] == "objectlist"
+            and any("ScheduleNames" in value for value in field["object_lists"])
+        ]
+        schedules = []
+        for schedule_field in schedule_fields:
+            target = _get_target(obj, schedule_field["index"])
+            schedules.append({
+                "field": schedule_field["name"],
+                "name": _object_name(target, target.iddObject()) if target else None,
+            })
+        row["loads"].append({
+            "handle": str(obj.handle()),
+            "type": kind,
+            "name": _object_name(obj, idd) or f"{kind} ({str(obj.handle())[:8]})",
+            "schedules": schedules,
+        })
+
+    for row in rows.values():
+        row["loads"].sort(
+            key=lambda item: (item["type"].casefold(), item["name"].casefold(), item["handle"])
+        )
+    return {
+        "items": sorted(
+            rows.values(),
+            key=lambda item: (item["name"].casefold(), item["handle"]),
+        ),
+        "assignment_fields": [
+            {
+                "id": field["id"],
+                "name": field["name"],
+                "options": _reference_options(field, model_objects),
+            }
+            for field in assignment_fields.values()
+        ],
+    }
+
+
+def _set_space_type_assignments(
+    model, handles: list[str], field_id: str, value: str | None
+) -> dict[str, Any]:
+    if not isinstance(handles, list) or not handles:
+        raise ValueError("Select one or more SpaceTypes")
+    if len(handles) > 500 or any(not isinstance(handle, str) or not handle for handle in handles):
+        raise ValueError("SpaceType handles must be a list of at most 500 handles")
+    if len(set(handles)) != len(handles):
+        raise ValueError("SpaceType handles must be unique")
+    if value is not None and not isinstance(value, str):
+        raise ValueError("Assignment value must be a model object handle or null")
+
+    schema = get_object_type("SpaceType")
+    supported_names = {
+        "Default Construction Set Name",
+        "Default Schedule Set Name",
+        "Design Specification Outdoor Air Object Name",
+    }
+    field = next(
+        (
+            item for item in schema["fields"]
+            if item["id"] == field_id and item["name"] in supported_names
+        ),
+        None,
+    )
+    if field is None:
+        raise ValueError("Multi-edit is only available for supported SpaceType assignments")
+
+    objects = [_find_object(model, handle) for handle in handles]
+    if any(obj.iddObject().name() != "OS:SpaceType" for obj in objects):
+        raise ValueError("Every selected object must be a SpaceType")
+    if value:
+        _reference_name(model, value, field)
+
+    for obj in objects:
+        _assign(model, obj, obj.iddObject(), schema, field_id, value)
+    return {
+        "target": "SpaceType assignments",
+        "inputs": {"handles": handles, "field_id": field_id},
+        "value": value,
+        "updated_count": len(handles),
+    }
 
 
 def _get_target(obj, index: int):

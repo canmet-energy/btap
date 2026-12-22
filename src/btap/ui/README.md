@@ -16,7 +16,11 @@ connected in this preview. Use **Download OSM** to save a copy of your edits.
 The Schedules workflow exposes ruleset priorities, recurring calendar rules,
 day profiles, type limits and consuming objects. **HVAC systems** opens on
 **Diagrams & operations**. Choose a component next to the diagrams to open
-its supported fields in **Edit**.
+its supported fields in **Edit**. **Space types** compares each SpaceType’s
+assigned loads and their schedules with its default schedule, construction and
+outdoor-air assignments. Select rows to review and confirm a shared default
+construction, schedule or outdoor-air assignment; the change is atomic and
+undoable. Other SpaceType fields are edited individually in **Edit**.
 
 The browser workspace does not include chat. The optional form-composition
 API is disabled until configured:

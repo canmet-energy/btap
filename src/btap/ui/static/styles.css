@@ -68,6 +68,26 @@ main { display: grid; grid-template-columns: 170px minmax(0, 1fr) clamp(300px, 3
 .object-row { overflow-wrap: anywhere; }
 #object-list-search { margin-bottom: 6px; }
 #object-list-status { margin: 0 0 6px; }
+.space-types-workflow { min-width: 0; }
+.space-types-workflow > h2 { margin: 4px 0 6px; }
+.space-types-workflow > p { max-width: 900px; }
+.space-type-edit { display: grid; grid-template-columns: minmax(150px, .8fr) minmax(190px, 1fr) auto; align-items: end; gap: 8px; margin: 14px 0; }
+.space-type-edit label { grid-row: 1; }
+.space-type-edit select { grid-row: 2; min-width: 0; }
+.space-type-edit label:nth-of-type(2) { grid-column: 2; }
+.space-type-edit button { grid-column: 3; grid-row: 2; }
+.space-type-confirmation { margin: 12px 0; padding: 12px; border: 1px solid var(--line); border-radius: 8px; background: var(--wash); }
+.space-type-confirmation p { margin: 0 0 10px; }
+.space-type-grid-wrap { max-width: 100%; overflow-x: auto; }
+.space-type-grid { width: 100%; min-width: 850px; border-collapse: collapse; }
+.space-type-grid th, .space-type-grid td { padding: 8px; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; }
+.space-type-grid th { position: sticky; top: 0; background: var(--wash); font-size: .82rem; }
+.space-type-grid td { font-size: .82rem; overflow-wrap: anywhere; }
+.space-type-grid td:first-child, .space-type-grid th:first-child { width: 38px; text-align: center; }
+.space-type-grid td input { width: auto; }
+.space-type-open { padding: 3px 4px; color: var(--accent-dark); background: transparent; text-align: left; }
+.space-type-open:hover { background: #e6edf1; }
+.space-type-grid div + div { margin-top: 5px; padding-top: 5px; border-top: 1px solid var(--line); }
 .form-canvas.browse-mode .object-picker, .form-canvas.browse-mode .object-picker-controls { display: none; }
 .field-group { grid-column: 1 / -1; margin: 6px 0 0; padding-top: 10px; border-top: 1px solid var(--line); color: var(--muted); font-size: .78rem; letter-spacing: .06em; text-transform: uppercase; }
 .field-group:first-child { margin-top: 0; padding-top: 0; border-top: 0; }
@@ -199,4 +219,6 @@ textarea { resize: vertical; }
   .canvas-heading { display: block; }
   #form-description { max-width: none; margin-top: 8px; }
   .related-items li { grid-template-columns: 1fr; gap: 3px; }
+  .space-type-edit { grid-template-columns: 1fr; }
+  .space-type-edit label, .space-type-edit select, .space-type-edit button { grid-column: 1; grid-row: auto; }
 }

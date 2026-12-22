@@ -1121,6 +1121,94 @@
       "en": "Space types",
       "fr": "Types d’espaces"
     },
+    "space_types.title": {
+      "en": "SpaceType comparison",
+      "fr": "Comparaison des types d’espace"
+    },
+    "space_types.help": {
+      "en": "Compare assigned loads and schedules with each SpaceType’s default schedule, construction and outdoor-air assignments. Select rows to make one reviewed assignment change.",
+      "fr": "Comparez les charges et horaires attribués aux horaires, constructions et à la ventilation extérieure par défaut de chaque type d’espace. Sélectionnez des lignes pour examiner une modification d’attribution."
+    },
+    "space_types.select_all": {
+      "en": "Select all SpaceTypes",
+      "fr": "Sélectionner tous les types d’espace"
+    },
+    "space_types.space_type": {
+      "en": "SpaceType",
+      "fr": "Type d’espace"
+    },
+    "space_types.loads": {
+      "en": "Assigned loads",
+      "fr": "Charges attribuées"
+    },
+    "space_types.load_schedules": {
+      "en": "Load schedules",
+      "fr": "Horaires des charges"
+    },
+    "space_types.default_schedule": {
+      "en": "Default schedule set",
+      "fr": "Ensemble d’horaires par défaut"
+    },
+    "space_types.construction": {
+      "en": "Default construction set",
+      "fr": "Ensemble de constructions par défaut"
+    },
+    "space_types.outdoor_air": {
+      "en": "Outdoor air",
+      "fr": "Air extérieur"
+    },
+    "space_types.field": {
+      "en": "Assignment to edit",
+      "fr": "Attribution à modifier"
+    },
+    "space_types.choose_field": {
+      "en": "Choose a supported assignment",
+      "fr": "Choisir une attribution prise en charge"
+    },
+    "space_types.value": {
+      "en": "New assignment",
+      "fr": "Nouvelle attribution"
+    },
+    "space_types.choose_value": {
+      "en": "Choose an assignment",
+      "fr": "Choisir une attribution"
+    },
+    "space_types.review": {
+      "en": "Review change",
+      "fr": "Examiner la modification"
+    },
+    "space_types.cancel": {
+      "en": "Cancel",
+      "fr": "Annuler"
+    },
+    "space_types.confirm": {
+      "en": "Confirm assignment",
+      "fr": "Confirmer l’attribution"
+    },
+    "space_types.no_assignment": {
+      "en": "Not assigned",
+      "fr": "Non attribué"
+    },
+    "space_types.default_schedule_used": {
+      "en": "Use default schedule",
+      "fr": "Utiliser l’horaire par défaut"
+    },
+    "space_types.selected_summary": {
+      "en": "Set {field} to {value} for {count} selected SpaceType(s): {names}",
+      "fr": "Définir {field} sur {value} pour {count} type(s) d’espace sélectionné(s) : {names}"
+    },
+    "space_types.no_selection": {
+      "en": "Select at least one SpaceType and an assignment value.",
+      "fr": "Sélectionnez au moins un type d’espace et une valeur d’attribution."
+    },
+    "space_types.loaded": {
+      "en": "{count} SpaceType(s) shown.",
+      "fr": "{count} type(s) d’espace affiché(s)."
+    },
+    "space_types.empty": {
+      "en": "This model has no SpaceTypes.",
+      "fr": "Ce modèle ne contient aucun type d’espace."
+    },
     "browser.tab.spaces": {
       "en": "Spaces and geometry",
       "fr": "Espaces et géométrie"

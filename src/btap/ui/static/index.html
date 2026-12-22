@@ -58,6 +58,45 @@
           <thead><tr><th scope="col" data-i18n="workflow.object_name">Object name</th></tr></thead>
           <tbody id="object-list"></tbody>
         </table>
+        <section id="space-types-workflow" class="space-types-workflow" hidden aria-labelledby="space-types-title">
+          <h2 id="space-types-title" data-i18n="space_types.title">SpaceType comparison</h2>
+          <p class="small" data-i18n="space_types.help">Compare assigned loads and schedules with each SpaceType’s default schedule, construction and outdoor-air assignments. Select rows to make one reviewed assignment change.</p>
+          <div class="space-type-edit">
+            <label for="space-type-assignment-field" data-i18n="space_types.field">Assignment to edit</label>
+            <select id="space-type-assignment-field" aria-label="Assignment to edit" data-i18n-aria-label="space_types.field">
+              <option value="" data-i18n="space_types.choose_field">Choose a supported assignment</option>
+            </select>
+            <label for="space-type-assignment-value" data-i18n="space_types.value">New assignment</label>
+            <select id="space-type-assignment-value" aria-label="New assignment" data-i18n-aria-label="space_types.value" disabled>
+              <option value="" data-i18n="space_types.choose_value">Choose an assignment</option>
+            </select>
+            <button id="space-type-review" type="button" disabled data-i18n="space_types.review">Review change</button>
+          </div>
+          <div id="space-type-confirmation" class="space-type-confirmation" hidden aria-live="polite">
+            <p id="space-type-confirmation-summary" tabindex="-1"></p>
+            <div class="button-row">
+              <button id="space-type-cancel" class="secondary" type="button" data-i18n="space_types.cancel">Cancel</button>
+              <button id="space-type-confirm" type="button" data-i18n="space_types.confirm">Confirm assignment</button>
+            </div>
+          </div>
+          <p id="space-type-status" class="status" aria-live="polite"></p>
+          <div class="space-type-grid-wrap">
+            <table class="space-type-grid">
+              <thead>
+                <tr>
+                  <th scope="col"><input id="space-type-select-all" type="checkbox" aria-label="Select all SpaceTypes" data-i18n-aria-label="space_types.select_all"></th>
+                  <th scope="col" data-i18n="space_types.space_type">SpaceType</th>
+                  <th scope="col" data-i18n="space_types.loads">Assigned loads</th>
+                  <th scope="col" data-i18n="space_types.load_schedules">Load schedules</th>
+                  <th scope="col" data-i18n="space_types.default_schedule">Default schedule set</th>
+                  <th scope="col" data-i18n="space_types.construction">Default construction set</th>
+                  <th scope="col" data-i18n="space_types.outdoor_air">Outdoor air</th>
+                </tr>
+              </thead>
+              <tbody id="space-type-rows"></tbody>
+            </table>
+          </div>
+        </section>
         <button id="object-list-more" class="secondary" type="button" hidden data-i18n="form.load_more">Load more</button>
         </div>
       </section>

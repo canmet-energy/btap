@@ -5,6 +5,7 @@ import { createScheduleWorkflow } from "./schedules.js";
 import { createConstructionWorkflow } from "./construction-editor.js";
 import { createLoadWorkflow } from "./loads.js";
 import { createSiteWorkflow } from "./site-workflow.js";
+import { createSpaceTypesWorkflow } from "./space-types-workflow.js";
 
 // A desktop shell passes its per-launch token in the URL fragment, which is
 // never sent to the server; keep it for this tab and remove it from the URL.
@@ -61,6 +62,9 @@ const loadWorkflow = createLoadWorkflow();
 const siteWorkflow = createSiteWorkflow({
   state, byId, api, t, toast,
   weatherChanged: () => loadComplianceAuthoring().catch((error) => toast(error.message)),
+});
+const spaceTypesWorkflow = createSpaceTypesWorkflow({
+  state, byId, api, t, tf, toast, openBrowserObject, refreshBrowser,
 });
 
 
@@ -1471,6 +1475,15 @@ function renderBrowserTree() {
         void siteWorkflow.load().catch((error) => toast(error.message));
         return;
       }
+      if (group.id === "space_types") {
+        browser.type = "SpaceType";
+        browser.handle = null;
+        clearInspector();
+        showDetails("model");
+        showWorkspace("space-types");
+        void spaceTypesWorkflow.open();
+        return;
+      }
       if (group.id === "hvac" && state.hvacDiagramsAvailable) {
         showWorkspace("hvac");
         return;
@@ -1533,8 +1546,15 @@ function navigationButton(label, key, current, action) {
 function showWorkspace(view) {
   browser.view = view;
   byId("object-pane").hidden = view === "compliance" || view === "site";
-  byId("tools").hidden = view === "objects";
-  byId("object-list-content").hidden = view !== "objects";
+  byId("tools").hidden = view === "objects" || view === "space-types";
+  byId("object-list-content").hidden = !["objects", "space-types"].includes(view);
+  const isSpaceTypes = view === "space-types";
+  byId("object-pane-title").hidden = isSpaceTypes;
+  byId("object-list-search").hidden = isSpaceTypes;
+  byId("object-list-status").hidden = isSpaceTypes;
+  document.querySelector(".object-table").hidden = isSpaceTypes;
+  byId("object-list-more").hidden = isSpaceTypes || browser.nextOffset === null;
+  byId("space-types-workflow").hidden = !isSpaceTypes;
   byId("site-card").hidden = view !== "site";
   byId("hvac-tools").hidden = view !== "hvac";
   byId("hvac-diagram-card").hidden = view !== "hvac" || !state.hvacDiagramsAvailable;
@@ -1654,6 +1674,13 @@ async function selectBrowserType(type, handle = null, name = "") {
   browser.type = type;
   if (type) browser.group = browserGroupFor(type);
   browser.handle = handle;
+  if (type === "SpaceType") {
+    clearInspector();
+    showDetails("model");
+    showWorkspace("space-types");
+    await spaceTypesWorkflow.open();
+    return;
+  }
   browser.nextOffset = null;
   browser.request += 1;
   clearInspector();
@@ -2419,6 +2446,7 @@ byId("undo").addEventListener("click", async () => {
     await refreshPlantConnectionOptions();
     await refreshHvacTopologyOptions();
     await refreshBrowser();
+    if (browser.view === "space-types") await spaceTypesWorkflow.refresh();
     toast(t("message.undo"));
   } catch (error) { toast(error.message); }
 });
@@ -2435,6 +2463,7 @@ byId("redo").addEventListener("click", async () => {
     await refreshPlantConnectionOptions();
     await refreshHvacTopologyOptions();
     await refreshBrowser();
+    if (browser.view === "space-types") await spaceTypesWorkflow.refresh();
     toast(t("message.redo"));
   } catch (error) { toast(error.message); }
 });
