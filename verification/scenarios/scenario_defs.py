@@ -1131,6 +1131,12 @@ EDITION_SCENARIOS = [
     # D-123 accounts for thermal bridges on both sides under NECB 2025; the
     # proposed losses move the GHG ratio to 98.0% and level F. Tier 1 and the
     # compliant determination remain unchanged.
+    # D-129 (#413) keeps the reference's System 3 rooftop units at full
+    # design airflow on every stage: reference fans 13.0 -> 20.9 MWh, and
+    # that fan heat displaces reference gas heating 72.5 -> 64.0 MWh. On the
+    # Ontario grid the reference's GHG falls 18.7 -> 17.6 t, so the proposed
+    # is 104.3% of the GHG target and earns no GHG level. Energy tier 1 and
+    # the compliant determination are unchanged (95.6 -> 96.1% of target).
     {"id": f"determination-01-baseboard-gas-{NECB2025_EDITION}",
      "lane": "parity", "kind": "api", "replaces": [],
      "api_call": {"code": NECB2025_EDITION, "simulate": "annual",
@@ -1157,9 +1163,9 @@ EDITION_SCENARIOS = [
           "value": 1},
          {"op": "json_exists", "file": "report.json", "path": "ghg"},
          {"op": "json_equals", "file": "report.json", "path": "ghg.level",
-          "value": "F"},
+          "value": None},
          {"op": "json_equals", "file": "report.json",
-          "path": "ghg.percent_of_ghg_target", "value": 98.0},
+          "path": "ghg.percent_of_ghg_target", "value": 104.3},
          {"op": "audit_entry", "step": "compliance", "level": "decision",
           "action": "proposed does not exceed the building energy target",
           "article": "8.4.1.2.(2)", "count": 1},
