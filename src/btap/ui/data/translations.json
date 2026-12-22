@@ -502,6 +502,7 @@
     "workflow.types": {"en": "Object types", "fr": "Types d’objets"},
     "workflow.construction_sets": {"en": "Construction sets", "fr": "Jeux de constructions"},
     "workflow.constructions": {"en": "Constructions", "fr": "Constructions"},
+    "workflow.construction_assemblies": {"en": "Construction assemblies", "fr": "Assemblages de construction"},
     "workflow.materials": {"en": "Materials", "fr": "Matériaux"},
     "workflow.object_name": {"en": "Object name", "fr": "Nom de l’objet"},
     "workflow.site": {"en": "Site", "fr": "Site"},
@@ -768,6 +769,22 @@
       "en": "Choose material",
       "fr": "Choisir un matériau"
     },
+    "form.save_layer_stack": {
+      "en": "Save layer stack",
+      "fr": "Enregistrer l’empilement de couches"
+    },
+    "form.inspect_material": {
+      "en": "Inspect material",
+      "fr": "Inspecter le matériau"
+    },
+    "form.move_layer_up": {
+      "en": "Move layer {number} up",
+      "fr": "Déplacer la couche {number} vers le haut"
+    },
+    "form.move_layer_down": {
+      "en": "Move layer {number} down",
+      "fr": "Déplacer la couche {number} vers le bas"
+    },
     "form.remove_layer": {
       "en": "Remove layer {number}",
       "fr": "Supprimer la couche {number}"
@@ -807,6 +824,10 @@
     "form.material_layers": {
       "en": "Material layers",
       "fr": "Couches de matériau"
+    },
+    "message.layers_saved": {
+      "en": "Construction layer stack saved.",
+      "fr": "Empilement des couches de construction enregistré."
     },
     "form.supply_order": {
       "en": "OpenStudio supply traversal order",

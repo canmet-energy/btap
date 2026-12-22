@@ -399,6 +399,7 @@ class ModelSessions:
                     item, unit_system
                 )
             group_values = []
+            group_links = []
             group_schema = schema["extensible_group"]
             reference_options = {}
             reference_links = {}
@@ -431,6 +432,19 @@ class ModelSessions:
                         item["id"]: _read_string(obj, start + relative_index)
                         for relative_index, item in enumerate(group_schema)
                     })
+                    links = {}
+                    for relative_index, item in enumerate(group_schema):
+                        if item["type"] != "objectlist":
+                            continue
+                        target = _get_target(obj, start + relative_index)
+                        if target is not None:
+                            target_idd = target.iddObject()
+                            links[item["id"]] = {
+                                "handle": str(target.handle()),
+                                "type": target_idd.name().removeprefix("OS:"),
+                                "name": _object_name(target, target_idd),
+                            }
+                    group_links.append(links)
             return {
                 "handle": str(obj.handle()),
                 "type": kind,
@@ -439,6 +453,7 @@ class ModelSessions:
                 "field_metadata": field_metadata,
                 "computed": computed,
                 "extensible_groups": group_values,
+                "extensible_group_links": group_links,
                 "reference_options": reference_options,
                 "reference_links": reference_links,
                 "reference_usage": session.reference_usage.get(str(obj.handle()), 0),
@@ -629,6 +644,13 @@ class ModelSessions:
             elif operation == "remove_extensible_group":
                 before = self._serialize(session.model)
                 result = _remove_extensible_group(session.model, command)
+            elif operation == "set_construction_layers":
+                before = self._serialize(session.model)
+                try:
+                    result = _set_construction_layers(session.model, command)
+                except Exception:
+                    session.model = self._load(before)
+                    raise
             elif operation == "add_schedule_day_value":
                 before = self._serialize(session.model)
                 result = _add_schedule_day_value(session.model, command)
@@ -1384,6 +1406,49 @@ def _remove_extensible_group(model, command: dict) -> dict:
         "target": f"{kind}:{_object_name(obj, idd) or str(obj.handle())}",
         "inputs": {"group_index": group_index},
         "value": "removed",
+    }
+
+
+def _set_construction_layers(model, command: dict) -> dict:
+    _require_keys(
+        command,
+        {"type", "handle", "layer_handles"},
+        {"type", "handle", "layer_handles"},
+    )
+    obj = _find_object(model, command["handle"])
+    idd = obj.iddObject()
+    kind = idd.name().removeprefix("OS:")
+    if kind not in {"Construction", "Construction:InternalSource"}:
+        raise ValueError("handle must identify a layered construction")
+
+    layer_handles = command["layer_handles"]
+    if not isinstance(layer_handles, list):
+        raise ValueError("layer_handles must be an array")
+
+    construction_optional = (
+        obj.to_Construction()
+        if kind == "Construction"
+        else obj.to_ConstructionWithInternalSource()
+    )
+    if not construction_optional.is_initialized():
+        raise ValueError("OpenStudio could not access the layered construction")
+    construction = construction_optional.get()
+    layers = []
+    for handle in layer_handles:
+        material_object = _find_object(model, handle)
+        if "MaterialNames" not in material_object.iddObject().references():
+            raise ValueError("Every construction layer must reference a material")
+        material_optional = material_object.to_Material()
+        if not material_optional.is_initialized():
+            raise ValueError("Every construction layer must be a compatible material")
+        layers.append(material_optional.get())
+
+    if not construction.setLayers(layers):
+        raise ValueError("OpenStudio rejected an incompatible construction layer stack")
+    return {
+        "target": f"{kind}:{_object_name(obj, idd) or str(obj.handle())}",
+        "inputs": {"layer_handles": layer_handles},
+        "value": layer_handles,
     }
 
 

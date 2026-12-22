@@ -180,6 +180,11 @@ textarea { resize: vertical; }
 .layer-list { display: grid; gap: 8px; margin-bottom: 10px; }
 .layer-row { display: grid; grid-template-columns: 90px minmax(0, 1fr) auto; align-items: center; gap: 8px; }
 .layer-row span { color: var(--muted); font-size: .84rem; }
+.construction-layer-row { grid-template-columns: 90px minmax(0, 1fr); align-items: start; }
+.construction-layer-actions { grid-column: 2; display: flex; flex-wrap: wrap; gap: 5px; }
+.construction-layer-actions button, .construction-layer-add button { padding: 6px 9px; font-size: .8rem; }
+.construction-layer-add { grid-template-columns: minmax(0, 1fr) auto; }
+.construction-layer-save { margin-top: 8px; }
 #toast { position: fixed; right: 20px; bottom: 20px; max-width: 480px; padding: 12px 16px; border-radius: 8px; color: white; background: #263b48; opacity: 0; pointer-events: none; transition: opacity .15s ease; }
 #toast.show { opacity: 1; }
 .inspector .fields { grid-template-columns: minmax(0, 1fr); }
