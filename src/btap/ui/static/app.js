@@ -37,7 +37,6 @@ const state = {
   relationshipCatalog: null,
   hvacAuthoring: false,
   hvacDiagramsAvailable: false,
-  hvacDiagramRequest: 0,
   plantConnection: false,
   topology: null,
   deletionPreview: null,
@@ -222,6 +221,7 @@ async function uploadModel() {
   const previousSession = state.sessionId;
   const result = await api("/api/models", { method: "POST", body: file });
   if (state.compliancePollTimer) clearTimeout(state.compliancePollTimer);
+  hvacDiagrams.cancel();
   state.sessionId = result.session_id;
   sessionStorage.setItem("btapUiSession", state.sessionId);
   state.complianceJobId = null;
@@ -527,7 +527,7 @@ async function loadHvacAuthoring() {
   clearPlantPreview();
   clearTopologyPreviews();
   state.hvacDiagramsAvailable = false;
-  state.hvacDiagramRequest += 1;
+  hvacDiagrams.cancel();
   byId("hvac-diagram-card").hidden = true;
   byId("hvac-diagram-status").textContent = "";
   byId("hvac-diagram-content").replaceChildren();
@@ -1648,6 +1648,7 @@ function navigationButton(label, key, current, action) {
 }
 
 function showWorkspace(view) {
+  if (browser.view === "hvac" && view !== "hvac") hvacDiagrams.cancel();
   browser.view = view;
   byId("object-pane").hidden = ["compliance", "site", "simulation-run"].includes(view);
   byId("tools").hidden = view === "objects" || view === "space-types";

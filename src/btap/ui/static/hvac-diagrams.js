@@ -1,6 +1,13 @@
 export function createHvacDiagramWorkflow({
   state, byId, api, t, tf, toast, openBrowserObject,
 }) {
+  let pending;
+
+  function cancel() {
+    pending?.abort();
+    pending = undefined;
+  }
+
   function appendTrustedHvacSvg(container, source, iconDefs) {
     const parser = new DOMParser();
     const svgDocument = parser.parseFromString(source, "image/svg+xml");
@@ -117,21 +124,33 @@ export function createHvacDiagramWorkflow({
 
   async function refreshHvacDiagrams() {
     if (!state.hvacDiagramsAvailable || !state.sessionId) return;
-    const request = ++state.hvacDiagramRequest;
+    cancel();
+    const request = new AbortController();
+    pending = request;
+    const { signal } = request;
+    const path = `/api/models/${state.sessionId}/hvac/diagrams`;
     byId("hvac-diagram-card").hidden = false;
     byId("hvac-diagram-status").textContent = t("hvac.diagrams_loading");
     try {
-      const result = await api(`/api/models/${state.sessionId}/hvac/diagrams`);
-      if (request === state.hvacDiagramRequest) renderHvacDiagrams(result);
-    } catch (error) {
-      if (request === state.hvacDiagramRequest) {
-        byId("hvac-diagram-content").replaceChildren();
-        byId("hvac-diagram-status").textContent = tf("hvac.diagrams_error", {
-          error: error.message,
-        });
+      let result;
+      try {
+        result = await api(path, { signal });
+      } catch (error) {
+        // Fetch reports a dropped connection as a TypeError, not an HTTP error.
+        if (signal.aborted || !(error instanceof TypeError)) throw error;
+        result = await api(path, { signal });
       }
+      if (!signal.aborted) renderHvacDiagrams(result);
+    } catch (error) {
+      if (signal.aborted) return;
+      byId("hvac-diagram-content").replaceChildren();
+      byId("hvac-diagram-status").textContent = tf("hvac.diagrams_error", {
+        error: error.message,
+      });
       toast(error.message);
+    } finally {
+      if (pending === request) pending = undefined;
     }
   }
-  return { refresh: refreshHvacDiagrams };
+  return { refresh: refreshHvacDiagrams, cancel };
 }

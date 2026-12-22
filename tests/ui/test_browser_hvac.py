@@ -94,6 +94,9 @@ class TestBrowserHvac(unittest.TestCase):
                 page.goto(f"http://127.0.0.1:{web.server_port}")
                 page.locator("#model-file").set_input_files(str(model_path))
                 page.locator("#upload").click()
+                page.route(
+                    "**/hvac/diagrams", lambda route: route.abort("connectionreset"), times=1
+                )
                 _open_hvac_operations(page)
 
                 fan_button = page.locator(
@@ -140,6 +143,20 @@ class TestBrowserHvac(unittest.TestCase):
                         f'#hvac-component-list button[data-component-handle="{boiler.handle()}"]'
                     )
                 ).to_contain_text("UI HVAC diagram plant loop")
+
+                facility = page.get_by_role("button", name="Facility", exact=True)
+                facility.click()
+                page.route("**/hvac/diagrams", lambda route: None, times=1)
+                with page.expect_request("**/hvac/diagrams"):
+                    _open_hvac_operations(page)
+                with page.expect_event(
+                    "requestfailed", predicate=lambda request: request.url.endswith("/hvac/diagrams")
+                ):
+                    facility.click()
+                expect(page.locator("#hvac-diagram-card")).to_be_hidden()
+                _open_hvac_operations(page)
+                expect(fan_button).to_be_visible()
+                expect(page.locator("#hvac-diagram-status")).not_to_contain_text("Failed to fetch")
 
                 self.assertEqual(page_errors, [])
                 browser.close()
