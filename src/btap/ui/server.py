@@ -913,6 +913,7 @@ def _route(
         "simulation-settings-workflow.js",
         "simulation-workflow.js",
         "library-workflow.js",
+        "results-workflow.js",
         "styles.css",
     }:
         return 200, {

@@ -17,6 +17,7 @@ import { createSimulationSettingsWorkflow } from "./simulation-settings-workflow
 import { createSpacesWorkflow } from "./spaces-workflow.js";
 import { createSimulationWorkflow } from "./simulation-workflow.js";
 import { createLibraryWorkflow } from "./library-workflow.js";
+import { createResultsWorkflow } from "./results-workflow.js";
 
 // A desktop shell passes its per-launch token in the URL fragment, which is
 // never sent to the server; keep it for this tab and remove it from the URL.
@@ -107,6 +108,9 @@ const simulationWorkflow = createSimulationWorkflow({ state, byId, api, t });
 const libraryWorkflow = createLibraryWorkflow({
   state, root: byId("details-library"), api, refreshBrowser,
 });
+const resultsWorkflow = createResultsWorkflow({
+  state, root: byId("results-workflow"), api, t, tf,
+});
 
 
 function t(key) {
@@ -166,6 +170,7 @@ async function setLocale(locale) {
   renderBrowserTree();
   siteWorkflow.translate();
   if (browser.type) byId("object-pane-title").textContent = typeLabel(browser.type);
+  if (browser.view === "results") await resultsWorkflow.refresh();
   if (browser.view === "geometry") await geometryWorkflow.refresh();
   if (browser.view === "spaces") await spacesWorkflow.refresh();
   if (browser.view === "thermal-zones") await thermalZonesWorkflow.refresh();
@@ -226,6 +231,7 @@ async function uploadModel() {
   const previousSession = state.sessionId;
   const result = await api("/api/models", { method: "POST", body: file });
   if (state.compliancePollTimer) clearTimeout(state.compliancePollTimer);
+  resultsWorkflow.clear();
   geometryWorkflow.clear();
   hvacDiagrams.cancel();
   state.sessionId = result.session_id;
@@ -1554,6 +1560,11 @@ function renderBrowserTree() {
         showWorkspace("simulation-run");
         return;
       }
+      if (group.id === "results") {
+        browser.type = null;
+        showWorkspace("results");
+        return;
+      }
       if (group.id === "outputs") {
         showWorkspace("outputs");
         void outputsWorkflow.refresh();
@@ -1670,6 +1681,7 @@ function navigationButton(label, key, current, action) {
 }
 
 function showWorkspace(view) {
+  if (browser.view === "results" && view !== "results") resultsWorkflow.clear();
   if (browser.view === "geometry" && view !== "geometry") geometryWorkflow.clear();
   if (browser.view === "hvac" && view !== "hvac") hvacDiagrams.cancel();
   browser.view = view;
@@ -1694,8 +1706,10 @@ function showWorkspace(view) {
   byId("outputs-card").hidden = view !== "outputs";
   byId("spaces-workflow").hidden = view !== "spaces";
   byId("simulation-run-card").hidden = view !== "simulation-run";
+  byId("results-workflow").hidden = view !== "results";
   byId("compliance-tab").setAttribute("aria-current", String(view === "compliance"));
   renderBrowserTree();
+  if (view === "results") void resultsWorkflow.refresh();
   if (view === "facility") void facilityWorkflow.refresh();
   if (view === "geometry") void geometryWorkflow.refresh();
   if (view === "thermal-zones") void thermalZonesWorkflow.refresh();

@@ -612,9 +612,9 @@ integration read-only until selection and refresh after edits work reliably.
 ### Workflow parity milestones
 
 These are web authoring milestones, separate from the hosting and packaging
-milestones above. The pilot has integrated W0-W13 and the core W16
-workflows; W14, W15 and the remaining W16 object-action breadth are still
-open. The table follows the desktop rail order, not implementation priority.
+milestones above. The pilot has integrated W0-W15 and the core W16
+workflows; the remaining W16 object-action breadth is still open. The table
+follows the desktop rail order, not implementation priority.
 Use the pinned upstream controller, view and interface guide for each section's
 interaction contract.
 Match the task flow, not Qt source, branded artwork or visual pixels. Chat
@@ -670,6 +670,8 @@ The acceptance coverage includes:
 | W11 Outputs | `test_browser_outputs.py`: add output-variable requests, reject invalid/duplicate inputs and verify saved model state. |
 | W12 Simulation Settings | `test_browser_simulation_settings.py`: round-trip run-period/timestep settings, reject invalid values and verify downloaded OSM contents. |
 | W13 Run Simulation | `test_browser_simulation_workflow.py` and `test_ui_simulation.py`: stubbed queue, progress, failure, cancellation and ownership. The verify lane submits `5ZoneNoHVAC.osm` with the Toronto CWEC2020 EPW/DDY through the native API and checks that EnergyPlus completes cleanly and receives the configured run period and timestep. |
+| W14 Results Summary | `test_ui_simulation_results.py`, `test_browser_results.py`, and `test_spaces_library_and_simulation_workflows_are_wired_to_the_shell`: retained run history is owner-checked and revision-bound; only successful jobs expose bounded results; energy and unmet-hour units, unavailable values, stale model revisions, loading/errors and selection are covered. |
+| W15 NECB Compliance | `test_ui_compliance_acceptance.py` and `test_browser_compliance_acceptance.py`: fatal preflight refusal, editable remediation and fresh-preflight requirement, queued conditional report/audit, linked-object navigation, foreign-session denial and failed-job presentation. Uses an injected CLI adapter, with no EnergyPlus run in the browser tests. |
 | W16 Library and object actions | `test_browser_library.py`, `test_object_actions_api.py`: curated library insertion, typed-target refusal, preview/confirm, safe delete/purge and undo. Broader duplication actions remain open. |
 
 ## Current implementation boundary

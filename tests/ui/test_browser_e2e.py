@@ -208,6 +208,44 @@ class TestBrowserEndToEnd(unittest.TestCase):
                     "progress": 0,
                 }
 
+            def list_session(self, _session_id, _owner):
+                return [{
+                    "job_id": "a8d1c93a-1499-4961-a980-b4538aa22010",
+                    "status": "succeeded",
+                    "progress": 100,
+                    "message": "Integration simulation completed.",
+                    "source_revision": 0,
+                    "created_at": "2026-12-22T00:00:00+00:00",
+                }]
+
+            def get_results(self, job_id, _owner):
+                return {
+                    "job_id": job_id,
+                    "source_revision": 0,
+                    "current_revision": 0,
+                    "stale": False,
+                    "clean": True,
+                    "energy": {
+                        "total_site_kwh": 123.4,
+                        "electricity_kwh": 123.4,
+                        "natural_gas_kwh": None,
+                        "district_heating_kwh": None,
+                        "district_cooling_kwh": None,
+                        "floor_area_m2": 25.0,
+                        "eui_kwh_per_m2": 4.9,
+                        "end_uses_kwh": {
+                            "heating": 10.0,
+                            "cooling": 0.0,
+                            "fans": 0.0,
+                            "pumps": 0.0,
+                            "interior_lighting": 5.0,
+                            "interior_equipment": 8.0,
+                            "water_systems": 0.0,
+                        },
+                    },
+                    "unmet_hours": {"heating": 0.0, "cooling": 0.0},
+                }
+
         with tempfile.TemporaryDirectory() as temp_dir:
             model_path = Path(temp_dir) / "integrated-workflows.osm"
             self.assertTrue(model.save(openstudio.path(str(model_path)), True))
@@ -255,6 +293,19 @@ class TestBrowserEndToEnd(unittest.TestCase):
                 )
                 expect(page.locator("#simulation-run-status")).to_have_text(
                     "Integration simulation completed.", timeout=3000
+                )
+                page.locator('.browser-group-toggle[data-group="results"]').click()
+                expect(page.locator("#results-workflow")).to_be_visible()
+                result_run = page.get_by_role(
+                    "button", name="a8d1c93a-1499-4961-a980-b4538aa22010", exact=False
+                )
+                expect(result_run).to_be_visible()
+                result_run.click()
+                expect(page.locator(".results-revision-disclosure")).to_contain_text(
+                    "match the current model revision"
+                )
+                expect(page.locator(".results-energy-totals")).to_contain_text(
+                    "123.4 kWh"
                 )
                 self.assertEqual(page_errors, [])
                 browser.close()
