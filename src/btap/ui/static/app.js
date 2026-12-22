@@ -4,6 +4,7 @@ import { createHvacDiagramWorkflow } from "./hvac-diagrams.js";
 import { createScheduleWorkflow } from "./schedules.js";
 import { createConstructionWorkflow } from "./construction-editor.js";
 import { createLoadWorkflow } from "./loads.js";
+import { createSiteWorkflow } from "./site-workflow.js";
 
 // A desktop shell passes its per-launch token in the URL fragment, which is
 // never sent to the server; keep it for this tab and remove it from the URL.
@@ -57,6 +58,10 @@ const constructionWorkflow = createConstructionWorkflow({
   state, byId, api, t, tf, toast, openBrowserObject, makeSelect,
 });
 const loadWorkflow = createLoadWorkflow();
+const siteWorkflow = createSiteWorkflow({
+  state, byId, api, t, toast,
+  weatherChanged: () => loadComplianceAuthoring().catch((error) => toast(error.message)),
+});
 
 
 function t(key) {
@@ -113,6 +118,7 @@ async function setLocale(locale) {
   applyTranslations(bundle);
   if (state.spec?.version === 2) state.spec.locale = state.locale;
   renderBrowserTree();
+  siteWorkflow.translate();
   if (browser.type) byId("object-pane-title").textContent = typeLabel(browser.type);
 }
 
@@ -1460,6 +1466,11 @@ function renderBrowserTree() {
     const selected = browser.group === group.id && browser.view !== "compliance";
     const button = navigationButton(group.label(), group.id, selected, () => {
       browser.group = group.id;
+      if (group.id === "building") {
+        showWorkspace("site");
+        void siteWorkflow.load().catch((error) => toast(error.message));
+        return;
+      }
       if (group.id === "hvac" && state.hvacDiagramsAvailable) {
         showWorkspace("hvac");
         return;
@@ -1521,9 +1532,10 @@ function navigationButton(label, key, current, action) {
 
 function showWorkspace(view) {
   browser.view = view;
-  byId("object-pane").hidden = view === "compliance";
+  byId("object-pane").hidden = view === "compliance" || view === "site";
   byId("tools").hidden = view === "objects";
   byId("object-list-content").hidden = view !== "objects";
+  byId("site-card").hidden = view !== "site";
   byId("hvac-tools").hidden = view !== "hvac";
   byId("hvac-diagram-card").hidden = view !== "hvac" || !state.hvacDiagramsAvailable;
   byId("compliance-card").hidden = view !== "compliance" || !state.complianceAvailable;

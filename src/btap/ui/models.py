@@ -582,6 +582,43 @@ class ModelSessions:
                 raise TypeError("Model inspection operations must return an object")
             return result
 
+    def site(self, session_id: str) -> dict[str, Any]:
+        """Return the editable site location fields for a model session."""
+        return self.inspect_model(session_id, lambda model: _site_values(model))
+
+    def update_site(self, session_id: str, values: dict[str, Any]) -> dict[str, Any]:
+        """Apply one validated, undoable site-location edit."""
+        normalized = _normalize_site_values(values)
+
+        def update(model):
+            site = model.getSite()
+            name = site.setName(normalized["name"])
+            if not name.is_initialized():
+                raise ValueError("OpenStudio rejected the site location name")
+            for key, setter in (
+                ("latitude", site.setLatitude),
+                ("longitude", site.setLongitude),
+                ("time_zone", site.setTimeZone),
+                ("elevation", site.setElevation),
+            ):
+                if not setter(normalized[key]):
+                    raise ValueError(f"OpenStudio rejected the site {key.replace('_', ' ')}")
+            return {"value": normalized}
+
+        result = self.apply_model_mutation(
+            session_id,
+            operation="site location update",
+            target="Site",
+            inputs=normalized,
+            mutation=update,
+        )
+        return {
+            **self.site(session_id),
+            "revision": result["revision"],
+            "can_undo": result["can_undo"],
+            "can_redo": result["can_redo"],
+        }
+
     def apply_model_mutation(
         self,
         session_id: str,
@@ -1643,3 +1680,45 @@ def _require_keys(command: dict, allowed: set[str], required: set[str]) -> None:
         raise ValueError(f"Command contains unsupported keys: {', '.join(sorted(unknown))}")
     if missing:
         raise ValueError(f"Command is missing keys: {', '.join(sorted(missing))}")
+
+
+def _site_values(model) -> dict[str, Any]:
+    site = model.getSite()
+    return {
+        "name": site.nameString(),
+        "latitude": site.latitude(),
+        "longitude": site.longitude(),
+        "time_zone": site.timeZone(),
+        "elevation": site.elevation(),
+    }
+
+
+def _normalize_site_values(values: dict[str, Any]) -> dict[str, Any]:
+    fields = {"name", "latitude", "longitude", "time_zone", "elevation"}
+    if not isinstance(values, dict) or set(values) != fields:
+        raise ValueError("Site updates require name, latitude, longitude, time_zone, and elevation")
+    name = values["name"]
+    if not isinstance(name, str) or not name.strip() or len(name) > 2000:
+        raise ValueError("Site location name must contain 1 to 2000 characters")
+
+    normalized: dict[str, Any] = {"name": name.strip()}
+    limits = {
+        "latitude": (-90, 90),
+        "longitude": (-180, 180),
+        "time_zone": (-12, 14),
+        "elevation": (-1000, 10000),
+    }
+    for key, (minimum, maximum) in limits.items():
+        value = values[key]
+        if isinstance(value, bool):
+            raise ValueError(f"Site {key.replace('_', ' ')} must be a finite number")
+        try:
+            number = float(value)
+        except (TypeError, ValueError) as exc:
+            raise ValueError(f"Site {key.replace('_', ' ')} must be a finite number") from exc
+        if not math.isfinite(number) or not minimum <= number <= maximum:
+            raise ValueError(
+                f"Site {key.replace('_', ' ')} must be between {minimum} and {maximum}"
+            )
+        normalized[key] = number
+    return normalized

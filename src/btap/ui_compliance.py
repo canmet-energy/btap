@@ -4,7 +4,9 @@ from __future__ import annotations
 
 import hashlib
 import json
+import math
 import os
+import re
 import signal
 import subprocess
 import sys
@@ -82,9 +84,36 @@ class ComplianceJobs:
         if b"\x00" in content[:4096]:
             raise ValueError(f"{kind.upper()} upload is not a text weather file")
         if kind == "epw":
-            first_line = content.splitlines()[0][:64].decode("ascii", "replace")
-            if not first_line.upper().startswith("LOCATION,"):
+            first_line = content.splitlines()[0].decode("ascii", "replace")
+            fields = [field.strip() for field in first_line.split(",")]
+            if len(fields) < 10 or fields[0].upper() != "LOCATION":
                 raise ValueError("EPW file must start with a LOCATION record")
+            try:
+                latitude, longitude, time_zone, elevation = map(float, fields[6:10])
+            except ValueError as exc:
+                raise ValueError("EPW LOCATION record has invalid site coordinates") from exc
+            if not all(map(math.isfinite, (latitude, longitude, time_zone, elevation))):
+                raise ValueError("EPW LOCATION record has invalid site coordinates")
+            if not -90 <= latitude <= 90 or not -180 <= longitude <= 180:
+                raise ValueError("EPW LOCATION record has invalid latitude or longitude")
+            if not -12 <= time_zone <= 14:
+                raise ValueError("EPW LOCATION record has an invalid time zone")
+        else:
+            text = content.decode("utf-8-sig", "replace")
+            records = [
+                line.split("!", 1)[0].strip()
+                for line in text.splitlines()
+                if line.strip() and not line.lstrip().startswith("!")
+            ]
+            record_text = "\n".join(records)
+            match = re.search(
+                r"(?im)^\s*(?:SizingPeriod:DesignDay|DESIGNDAY)\s*,([\s\S]*?);",
+                record_text,
+            )
+            if match is None or not match.group(1).strip():
+                raise ValueError(
+                    "DDY file must contain a complete design-day record"
+                )
         self.sessions.get(session_id)
         with self._lock:
             if session_id not in self._weather and len(self._weather) >= MAX_WEATHER_SESSIONS:

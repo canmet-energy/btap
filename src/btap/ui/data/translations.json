@@ -89,6 +89,70 @@
       "en": "Upload both weather files.",
       "fr": "Téléversez les deux fichiers météorologiques."
     },
+    "site.title": {
+      "en": "Site and location",
+      "fr": "Site et emplacement"
+    },
+    "site.help": {
+      "en": "Edit the model location separately from the weather files attached for compliance.",
+      "fr": "Modifiez l’emplacement du modèle séparément des fichiers météo joints pour la conformité."
+    },
+    "site.location_name": {
+      "en": "Location name",
+      "fr": "Nom de l’emplacement"
+    },
+    "site.latitude": {
+      "en": "Latitude (°)",
+      "fr": "Latitude (°)"
+    },
+    "site.longitude": {
+      "en": "Longitude (°)",
+      "fr": "Longitude (°)"
+    },
+    "site.time_zone": {
+      "en": "Time zone (UTC offset)",
+      "fr": "Fuseau horaire (décalage UTC)"
+    },
+    "site.elevation": {
+      "en": "Elevation (m)",
+      "fr": "Altitude (m)"
+    },
+    "site.save": {
+      "en": "Save site location",
+      "fr": "Enregistrer l’emplacement"
+    },
+    "site.saved": {
+      "en": "Site location saved.",
+      "fr": "Emplacement enregistré."
+    },
+    "site.weather_title": {
+      "en": "Attached weather files",
+      "fr": "Fichiers météo joints"
+    },
+    "site.weather_help": {
+      "en": "Weather filenames are separate from the model location name.",
+      "fr": "Les noms des fichiers météo sont distincts du nom de l’emplacement du modèle."
+    },
+    "site.epw": {
+      "en": "EnergyPlus weather file (EPW)",
+      "fr": "Fichier météo EnergyPlus (EPW)"
+    },
+    "site.ddy": {
+      "en": "Design days (DDY)",
+      "fr": "Journées de conception (DDY)"
+    },
+    "site.weather_not_attached": {
+      "en": "No file attached.",
+      "fr": "Aucun fichier joint."
+    },
+    "site.weather_attached": {
+      "en": "Attached: {file}",
+      "fr": "Joint : {file}"
+    },
+    "site.weather_attached_unknown": {
+      "en": "A file is attached.",
+      "fr": "Un fichier est joint."
+    },
     "compliance.preflight": {
       "en": "Run preflight",
       "fr": "Lancer la vérification préalable"

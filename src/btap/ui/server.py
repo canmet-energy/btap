@@ -890,6 +890,7 @@ def _route(
         "hvac-diagrams.js",
         "loads.js",
         "schedules.js",
+        "site-workflow.js",
         "styles.css",
     }:
         return 200, {
@@ -992,6 +993,17 @@ def _route(
         return 200, {"Content-Type": "application/json"}, _json({
             "available": compliance_authoring is not None,
         })
+    site_match = re.fullmatch(r"/api/models/([0-9a-f-]+)/site", path)
+    if site_match and method == "GET":
+        session = sessions.get(site_match.group(1))
+        return 200, {"Content-Type": "application/json"}, _json({
+            **sessions.site(session.id),
+            "revision": session.revision,
+        })
+    if site_match and method == "PUT":
+        return 200, {"Content-Type": "application/json"}, _json(
+            sessions.update_site(site_match.group(1), _read_json(environ))
+        )
     weather_match = re.fullmatch(
         r"/api/models/([0-9a-f-]+)/compliance/weather/(epw|ddy)", path
     )
@@ -1689,6 +1701,10 @@ def _openapi() -> dict:
             "/api/models/{session_id}/compliance/weather/{kind}": {
                 "get": {"summary": "Check weather-file readiness"},
                 "put": {"summary": "Upload an EPW or DDY for preflight and compliance"}
+            },
+            "/api/models/{session_id}/site": {
+                "get": {"summary": "Read site location fields"},
+                "put": {"summary": "Update supported site location fields"}
             },
             "/api/models/{session_id}/compliance/preflight": {
                 "post": {"summary": "Run NECB input gates without sizing or simulation"}

@@ -94,6 +94,34 @@
           </div>
           <div id="compliance-audit"></div>
         </section>
+        <section id="site-card" class="card" hidden>
+          <h2 data-i18n="site.title">Site and location</h2>
+          <p data-i18n="site.help">Edit the model location separately from the weather files attached for compliance.</p>
+          <form id="site-form">
+            <label for="site-name" data-i18n="site.location_name">Location name</label>
+            <input id="site-name" type="text" maxlength="2000" required>
+            <label for="site-latitude" data-i18n="site.latitude">Latitude (°)</label>
+            <input id="site-latitude" type="number" min="-90" max="90" step="any" required>
+            <label for="site-longitude" data-i18n="site.longitude">Longitude (°)</label>
+            <input id="site-longitude" type="number" min="-180" max="180" step="any" required>
+            <label for="site-time-zone" data-i18n="site.time_zone">Time zone (UTC offset)</label>
+            <input id="site-time-zone" type="number" min="-12" max="14" step="any" required>
+            <label for="site-elevation" data-i18n="site.elevation">Elevation (m)</label>
+            <input id="site-elevation" type="number" min="-1000" max="10000" step="any" required>
+            <button id="site-save" type="button" data-i18n="site.save">Save site location</button>
+          </form>
+          <div id="site-weather-fields" hidden>
+            <h3 data-i18n="site.weather_title">Attached weather files</h3>
+            <p data-i18n="site.weather_help">Weather filenames are separate from the model location name.</p>
+            <label for="site-epw-file" data-i18n="site.epw">EnergyPlus weather file (EPW)</label>
+            <input id="site-epw-file" type="file" accept=".epw">
+            <p id="site-epw-attached" class="status" aria-live="polite" data-i18n="site.weather_not_attached">No file attached.</p>
+            <label for="site-ddy-file" data-i18n="site.ddy">Design days (DDY)</label>
+            <input id="site-ddy-file" type="file" accept=".ddy">
+            <p id="site-ddy-attached" class="status" aria-live="polite" data-i18n="site.weather_not_attached">No file attached.</p>
+            <p id="site-weather-error" class="status" aria-live="polite"></p>
+          </div>
+        </section>
         <div id="hvac-tools" hidden>
         <section id="hvac-diagram-card" class="card" hidden>
           <h2 data-i18n="hvac.diagram_title">HVAC loop diagrams</h2>
