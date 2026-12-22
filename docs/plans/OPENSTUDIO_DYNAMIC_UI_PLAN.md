@@ -596,8 +596,9 @@ as references for an independently authored web port of the workflow:
   construction sets, constructions and materials.
 - The right rail has **My Model**, **Library** and **Edit**. Selecting a row
   opens its catalog-backed inspector. Reference links and loop relationships
-  navigate to the corresponding object. Library is explicitly unavailable;
-  no BCL connection, drag-and-drop or spreadsheet multi-edit is implied.
+  navigate to the corresponding object. Library exposes curated, approved
+  local components; it does not imply an online BCL connection, native
+  drag-and-drop or spreadsheet multi-edit.
 - The browser does not show chat. The composition API remains available for
   later integration. Existing HVAC operations live in the HVAC Systems
   workspace; NECB compliance has its own entry when configured.
@@ -611,11 +612,13 @@ integration read-only until selection and refresh after edits work reliably.
 ### Workflow parity milestones
 
 These are web authoring milestones, separate from the hosting and packaging
-milestones above. **W0 is complete; next are Schedules and HVAC Systems.** The
-table follows the desktop rail order, not implementation priority. Use the pinned
-upstream controller, view and interface guide for each section's interaction
-contract. Match the task flow, not Qt source, branded artwork or visual pixels.
-Chat stays out of the acceptance flow.
+milestones above. The pilot has integrated W0, W1-W5, W7-W8, W10-W13 and the
+core W16 workflows; W6, W9, W14 and W15 remain. W13's real-engine acceptance
+run and W16's remaining object-action breadth are still open. The table follows
+the desktop rail order, not implementation priority. Use the pinned upstream
+controller, view and interface guide for each section's interaction contract.
+Match the task flow, not Qt source, branded artwork or visual pixels. Chat
+stays out of the acceptance flow.
 
 | Milestone | What must work in the browser | Exit test |
 |---|---|---|
@@ -648,10 +651,11 @@ out of scope under the product's Python/SDK boundary.
 **Status (2026-12-22):** W0's no-chat workspace shell, workflow navigation,
 catalog-backed object inspector, pointer/keyboard navigation, undo/redo,
 download/reopen, English/French labels and narrow viewport are covered by
-Playwright. Two additional worktree waves are integrated on
-`ui-windows-sidecar-pilot`. The complete browser suite passes (113 passed,
-1 skipped, 41 subtests), alongside the public API, import-boundary and Ruff
-checks. The browser acceptance coverage includes:
+Playwright. The W8, W13 and W16 worktree slices are integrated on
+`ui-windows-sidecar-pilot`. The complete UI suite passes (136 passed,
+1 skipped, 41 subtests), alongside focused API/browser checks, public API,
+import-boundary and Ruff checks. No EnergyPlus run was started; W13's
+real-engine acceptance remains open. The browser acceptance coverage includes:
 
 | Milestone | Fixture and tests (under `tests/ui/`) |
 |---|---|
@@ -661,10 +665,13 @@ checks. The browser acceptance coverage includes:
 | W4 Loads | `test_browser_loads.py`: two lights share a definition while keeping independent schedules; the browser exercises calculation modes, units, fractions, undo and save/reopen. |
 | W5 Space Types | `test_browser_space_types.py`: compare assigned loads/defaults, confirm a multi-row assignment and verify undo and unaffected rows. |
 | W7 Facility | `test_browser_facility.py`: inspect building/story hierarchy and edit supported properties without losing space relationships. |
+| W8 Spaces | `test_browser_spaces.py` and `test_ui_spaces.py`: inspect properties, loads, surfaces and subsurfaces; follow object links; validate and undo space-type reassignment. |
 | W9 Thermal Zones | `test_browser_thermal_zones.py`: compare HVAC/sizing/thermostat assignments, edit linked objects, and verify undo and unaffected zones. |
 | W10 HVAC | `test_browser_hvac.py`: SDK air and plant loops exercise component editing and diagram refresh/undo; a plant connection exercises preview, cancel, confirm, audit and undo. |
 | W11 Outputs | `test_browser_outputs.py`: add output-variable requests, reject invalid/duplicate inputs and verify saved model state. |
 | W12 Simulation Settings | `test_browser_simulation_settings.py`: round-trip run-period/timestep settings, reject invalid values and verify downloaded OSM contents. |
+| W13 Run Simulation | `test_browser_simulation_workflow.py` and `test_ui_simulation.py`: stubbed queue, progress, failure, cancellation, ownership and clean-result behavior; no engine run was part of this integration. |
+| W16 Library and object actions | `test_browser_library.py`, `test_object_actions_api.py`: curated library insertion, typed-target refusal, preview/confirm, safe delete/purge and undo. Broader duplication actions remain open. |
 
 ## Current implementation boundary
 

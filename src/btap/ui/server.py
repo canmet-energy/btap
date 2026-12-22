@@ -906,9 +906,11 @@ def _route(
         "schedules.js",
         "site-workflow.js",
         "space-types-workflow.js",
+        "spaces-workflow.js",
         "thermal-zones-workflow.js",
         "simulation-settings-workflow.js",
         "simulation-workflow.js",
+        "library-workflow.js",
         "styles.css",
     }:
         return 200, {

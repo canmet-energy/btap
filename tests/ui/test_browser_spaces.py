@@ -270,6 +270,7 @@ class TestBrowserSpaces(unittest.TestCase):
                 "(body, html) => body.insertAdjacentHTML('beforeend', html)",
                 markup,
             )
+            spaces = page.locator("#spaces-workflow").last
             page.evaluate(
                 """async () => {
                   const { createSpacesWorkflow } = await import(
@@ -286,9 +287,11 @@ class TestBrowserSpaces(unittest.TestCase):
                   };
                   window.__spacesOpened = [];
                   window.__historyChanges = [];
+                  const roots = document.querySelectorAll("#spaces-workflow");
+                  const root = roots.item(roots.length - 1);
                   window.__spacesWorkflow = createSpacesWorkflow({
                     state: { sessionId: "browser-session" },
-                    byId: (id) => document.getElementById(id),
+                    byId: (id) => root.querySelector(`#${id}`),
                     api,
                     openBrowserObject: async (type, handle, name) => {
                       window.__spacesOpened.push({ type, handle, name });
@@ -300,10 +303,10 @@ class TestBrowserSpaces(unittest.TestCase):
                 }"""
             )
 
-            expect(page.locator("#spaces-status")).to_have_text("Space loaded")
-            expect(page.locator("#spaces-selected-name")).to_have_text("UI Office")
+            expect(spaces.locator("#spaces-status")).to_have_text("Space loaded")
+            expect(spaces.locator("#spaces-selected-name")).to_have_text("UI Office")
             expect(page.locator("#spaces-space-type")).to_have_value("space-type-office")
-            construction = page.locator(
+            construction = spaces.locator(
                 '#spaces-defaults tr[data-default-field="construction_set"]'
             )
             expect(construction.locator("[data-assignment=explicit]")).to_be_visible()
@@ -311,15 +314,15 @@ class TestBrowserSpaces(unittest.TestCase):
             expect(construction).to_contain_text("Space construction override")
             expect(construction).to_contain_text("Office construction defaults")
 
-            page.get_by_role("button", name="Edit space properties").click()
+            spaces.get_by_role("button", name="Edit space properties").click()
             self.assertEqual(
                 page.evaluate("window.__spacesOpened.at(-1)"),
                 {"type": "Space", "handle": "space-office", "name": "UI Office"},
             )
 
             page.locator("#spaces-space-type").select_option("space-type-classroom")
-            page.get_by_role("button", name="Save SpaceType").click()
-            expect(page.locator("#spaces-status")).to_have_text(
+            spaces.get_by_role("button", name="Save SpaceType").click()
+            expect(spaces.locator("#spaces-status")).to_have_text(
                 "SpaceType assignment saved"
             )
             expect(page.locator("#spaces-space-type")).to_have_value(
@@ -357,37 +360,37 @@ class TestBrowserSpaces(unittest.TestCase):
                 }],
             )
             page.evaluate("window.__spacesWorkflow.open('space-meeting')")
-            expect(page.locator("#spaces-selected-name")).to_have_text("UI Meeting")
+            expect(spaces.locator("#spaces-selected-name")).to_have_text("UI Meeting")
             page.evaluate("window.__spacesWorkflow.open('space-office')")
-            expect(page.locator("#spaces-selected-name")).to_have_text("UI Office")
+            expect(spaces.locator("#spaces-selected-name")).to_have_text("UI Office")
 
-            page.locator('[data-spaces-view="loads"]').click()
-            expect(page.locator("#spaces-loads")).to_be_visible()
-            expect(page.locator("#spaces-loads")).to_contain_text("Space lighting")
-            expect(page.locator("#spaces-loads")).to_contain_text("SpaceType lighting")
+            spaces.locator('[data-spaces-view="loads"]').click()
+            expect(spaces.locator("#spaces-loads")).to_be_visible()
+            expect(spaces.locator("#spaces-loads")).to_contain_text("Space lighting")
+            expect(spaces.locator("#spaces-loads")).to_contain_text("SpaceType lighting")
             expect(
-                page.locator("#spaces-loads [data-assignment=explicit]")
+                spaces.locator("#spaces-loads [data-assignment=explicit]")
             ).to_be_visible()
             expect(
-                page.locator("#spaces-loads [data-assignment=inherited]")
+                spaces.locator("#spaces-loads [data-assignment=inherited]")
             ).to_be_visible()
-            page.get_by_role("button", name="Open Lights: SpaceType lighting").click()
+            spaces.get_by_role("button", name="Open Lights: SpaceType lighting").click()
             self.assertEqual(
                 page.evaluate("window.__spacesOpened.at(-1).handle"),
                 "lights-space-type",
             )
 
-            page.locator('[data-spaces-view="surfaces"]').click()
-            expect(page.locator("#spaces-surfaces")).to_be_visible()
-            page.get_by_role("button", name="Open Surface: South Wall").click()
+            spaces.locator('[data-spaces-view="surfaces"]').click()
+            expect(spaces.locator("#spaces-surfaces")).to_be_visible()
+            spaces.get_by_role("button", name="Open Surface: South Wall").click()
             self.assertEqual(
                 page.evaluate("window.__spacesOpened.at(-1).type"),
                 "Surface",
             )
 
-            page.locator('[data-spaces-view="subsurfaces"]').click()
-            expect(page.locator("#spaces-subsurfaces")).to_be_visible()
-            page.get_by_role("button", name="Open SubSurface: South Window").click()
+            spaces.locator('[data-spaces-view="subsurfaces"]').click()
+            expect(spaces.locator("#spaces-subsurfaces")).to_be_visible()
+            spaces.get_by_role("button", name="Open SubSurface: South Window").click()
             self.assertEqual(
                 page.evaluate("window.__spacesOpened.at(-1).handle"),
                 "window-south",

@@ -87,6 +87,92 @@ class TestBrowserAccessibility(unittest.TestCase):
     "Set BTAP_UI_E2E=1 and install Playwright, Chromium and the OpenStudio SDK.",
 )
 class TestBrowserEndToEnd(unittest.TestCase):
+    def test_spaces_library_and_simulation_workflows_are_wired_to_the_shell(self):
+        import openstudio
+        from playwright.sync_api import expect, sync_playwright
+
+        model = openstudio.model.Model()
+        space = openstudio.model.Space(model)
+        space.setName("UI integrated space")
+        space_type = openstudio.model.SpaceType(model)
+        space_type.setName("UI integrated space type")
+        self.assertTrue(space.setSpaceType(space_type))
+
+        class FakeSimulation:
+            def submit(self, _model_id, _payload, _owner):
+                return {
+                    "job_id": "a8d1c93a-1499-4961-a980-b4538aa22010",
+                    "status": "queued",
+                    "progress": 0,
+                    "message": "Integration simulation queued.",
+                }
+
+            def get_job(self, _job_id, _owner):
+                return {
+                    "job_id": "a8d1c93a-1499-4961-a980-b4538aa22010",
+                    "status": "succeeded",
+                    "progress": 100,
+                    "message": "Integration simulation completed.",
+                }
+
+            def cancel(self, _job_id, _owner):
+                return {
+                    "job_id": "a8d1c93a-1499-4961-a980-b4538aa22010",
+                    "status": "cancelled",
+                    "progress": 0,
+                }
+
+        with tempfile.TemporaryDirectory() as temp_dir:
+            model_path = Path(temp_dir) / "integrated-workflows.osm"
+            self.assertTrue(model.save(openstudio.path(str(model_path)), True))
+            web = make_server(
+                "127.0.0.1",
+                0,
+                create_app(ModelSessions(), simulation_authoring=FakeSimulation()),
+            )
+            web_thread = threading.Thread(target=web.serve_forever, daemon=True)
+            web_thread.start()
+            self.addCleanup(_stop_server, web, web_thread)
+
+            page_errors = []
+            with sync_playwright() as playwright:
+                browser = playwright.chromium.launch()
+                page = browser.new_page()
+                page.on("pageerror", lambda error: page_errors.append(str(error)))
+                page.goto(f"http://127.0.0.1:{web.server_port}")
+                page.locator("#model-file").set_input_files(str(model_path))
+                page.locator("#upload").click()
+                expect(page.locator("#model-state")).to_contain_text(
+                    "Loaded integrated-workflows.osm"
+                )
+
+                page.locator('.browser-group-toggle[data-group="spaces"]').click()
+                page.locator('.browser-type[data-object-type="Space"]').click()
+                page.locator("#object-list").get_by_role(
+                    "button", name="UI integrated space", exact=True
+                ).click()
+                expect(page.locator("#spaces-workflow")).to_be_visible()
+                expect(page.locator("#spaces-selected-name")).to_have_text(
+                    "UI integrated space"
+                )
+
+                page.get_by_role("button", name="Library", exact=True).click()
+                expect(page.locator("#details-library")).to_contain_text(
+                    "approved built-in component"
+                )
+
+                page.locator('.browser-group-toggle[data-group="run"]').click()
+                expect(page.locator("#simulation-run-card")).to_be_visible()
+                page.locator("#simulation-run-start").click()
+                expect(page.locator("#simulation-run-status")).to_have_text(
+                    "Integration simulation queued."
+                )
+                expect(page.locator("#simulation-run-status")).to_have_text(
+                    "Integration simulation completed.", timeout=3000
+                )
+                self.assertEqual(page_errors, [])
+                browser.close()
+
     def test_compliance_preflight_job_report_and_audit_navigation(self):
         import openstudio
         from playwright.sync_api import expect, sync_playwright
@@ -403,11 +489,14 @@ class TestBrowserEndToEnd(unittest.TestCase):
                 expect(spaces).to_have_attribute("aria-current", "true")
                 expect(page.locator("#details-model")).to_be_visible()
                 page.get_by_role("button", name="Library", exact=True).click()
-                expect(page.locator("#details-library")).to_contain_text("not connected")
+                expect(page.locator("#details-library")).to_contain_text(
+                    "Built-in component library"
+                )
                 expect(
                     page.locator('.browser-type[data-object-type="Space"]')
                 ).to_have_attribute("aria-current", "true")
                 page.locator(".object-row", has_text="UI browse space").click()
+                page.get_by_role("button", name="Edit space properties").click()
 
                 card = page.locator('.section-card[data-object-type="Space"]')
                 expect(page.locator("#details-edit")).to_be_visible()

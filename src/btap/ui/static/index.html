@@ -101,6 +101,31 @@
         </div>
       </section>
       <div id="tools" class="model-tools" hidden>
+        <section id="spaces-workflow" class="card spaces-workflow" hidden aria-labelledby="spaces-selected-name">
+          <p id="spaces-status" class="status" aria-live="polite"></p>
+          <h2 id="spaces-selected-name"></h2>
+          <nav id="spaces-view-tabs" class="tab-strip" aria-label="Space views" data-i18n-aria-label="spaces.views">
+            <button type="button" data-spaces-view="properties" data-i18n="spaces.properties">Properties</button>
+            <button type="button" data-spaces-view="loads" data-i18n="spaces.loads">Loads</button>
+            <button type="button" data-spaces-view="surfaces" data-i18n="spaces.surfaces">Surfaces</button>
+            <button type="button" data-spaces-view="subsurfaces" data-i18n="spaces.subsurfaces">Subsurfaces</button>
+          </nav>
+          <section id="spaces-properties"></section>
+          <section id="spaces-loads" hidden></section>
+          <section id="spaces-surfaces" hidden></section>
+          <section id="spaces-subsurfaces" hidden></section>
+        </section>
+        <section id="simulation-run-card" class="card" hidden aria-labelledby="simulation-run-title">
+          <h2 id="simulation-run-title" data-i18n="simulation_run.title">Run simulation</h2>
+          <p data-i18n="simulation_run.help">Run the current model in EnergyPlus. The simulation uses a snapshot and does not change the open model.</p>
+          <form id="simulation-run-form">
+            <button id="simulation-run-start" type="submit" disabled data-i18n="simulation_run.start">Start simulation</button>
+            <button id="simulation-run-cancel" class="secondary" type="button" disabled data-i18n="simulation_run.cancel">Cancel simulation</button>
+          </form>
+          <p id="simulation-run-status" class="status" aria-live="polite" data-i18n="simulation_run.load_model">Load a model to start a simulation.</p>
+          <progress id="simulation-run-progress" max="100" value="0" aria-label="Simulation progress"></progress>
+          <p id="simulation-run-error" class="status" role="alert"></p>
+        </section>
         <section id="outputs-card" class="card" hidden aria-labelledby="outputs-title">
           <h2 id="outputs-title" data-i18n="outputs.title">Output variables</h2>
           <p data-i18n="outputs.help">Add an EnergyPlus Output:Variable request. Variable names are checked during simulation; this browser does not run one. Requests apply to all keys (*).</p>

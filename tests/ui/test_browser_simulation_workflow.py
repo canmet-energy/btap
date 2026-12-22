@@ -45,7 +45,8 @@ def _mount_workflow(page):
           );
           window.simulationWorkflow = createSimulationWorkflow({
             state: {sessionId: "session-123"},
-            byId: id => document.getElementById(id),
+            byId: id => document.getElementById("simulation-workflow-test")
+              .querySelector(`#${id}`),
             api: async (path, options = {}) => {
               const response = await fetch(path, options);
               const body = await response.json();
@@ -146,22 +147,22 @@ class TestBrowserSimulationWorkflow(unittest.TestCase):
             ],
         )
 
-        page.locator("#simulation-run-start").click()
-        expect(page.locator("#simulation-run-status")).to_have_text(
+        page.locator("#simulation-workflow-test #simulation-run-start").click()
+        expect(page.locator("#simulation-workflow-test #simulation-run-status")).to_have_text(
             "Simulation queued."
         )
-        expect(page.locator("#simulation-run-status")).to_have_text(
+        expect(page.locator("#simulation-workflow-test #simulation-run-status")).to_have_text(
             "Sizing the building", timeout=2000
         )
         self.assertEqual(
-            page.locator("#simulation-run-progress").evaluate("element => element.value"),
+            page.locator("#simulation-workflow-test #simulation-run-progress").evaluate("element => element.value"),
             47,
         )
-        expect(page.locator("#simulation-run-status")).to_have_text(
+        expect(page.locator("#simulation-workflow-test #simulation-run-status")).to_have_text(
             "Simulation complete", timeout=2000
         )
         self.assertEqual(
-            page.locator("#simulation-run-progress").evaluate("element => element.value"),
+            page.locator("#simulation-workflow-test #simulation-run-progress").evaluate("element => element.value"),
             100,
         )
         self.assertEqual(
@@ -188,15 +189,15 @@ class TestBrowserSimulationWorkflow(unittest.TestCase):
             ],
         )
 
-        page.locator("#simulation-run-start").click()
-        expect(page.locator("#simulation-run-status")).to_have_text(
+        page.locator("#simulation-workflow-test #simulation-run-start").click()
+        expect(page.locator("#simulation-workflow-test #simulation-run-status")).to_have_text(
             "Simulation failed.", timeout=2000
         )
-        expect(page.locator("#simulation-run-error")).to_have_text(
+        expect(page.locator("#simulation-workflow-test #simulation-run-error")).to_have_text(
             "EnergyPlus exited with an error"
         )
-        expect(page.locator("#simulation-run-start")).to_be_enabled()
-        expect(page.locator("#simulation-run-cancel")).to_be_disabled()
+        expect(page.locator("#simulation-workflow-test #simulation-run-start")).to_be_enabled()
+        expect(page.locator("#simulation-workflow-test #simulation-run-cancel")).to_be_disabled()
 
     def test_running_job_can_be_cancelled(self):
         from playwright.sync_api import expect
@@ -225,17 +226,17 @@ class TestBrowserSimulationWorkflow(unittest.TestCase):
             },
         )
 
-        page.locator("#simulation-run-start").click()
-        expect(page.locator("#simulation-run-status")).to_have_text(
+        page.locator("#simulation-workflow-test #simulation-run-start").click()
+        expect(page.locator("#simulation-workflow-test #simulation-run-status")).to_have_text(
             "Running", timeout=2000
         )
         page.get_by_role("button", name="Cancel simulation").click()
 
-        expect(page.locator("#simulation-run-status")).to_have_text(
+        expect(page.locator("#simulation-workflow-test #simulation-run-status")).to_have_text(
             "Simulation cancelled."
         )
-        expect(page.locator("#simulation-run-start")).to_be_enabled()
-        expect(page.locator("#simulation-run-cancel")).to_be_disabled()
+        expect(page.locator("#simulation-workflow-test #simulation-run-start")).to_be_enabled()
+        expect(page.locator("#simulation-workflow-test #simulation-run-cancel")).to_be_disabled()
         self.assertTrue(
             any(
                 item["method"] == "POST"
