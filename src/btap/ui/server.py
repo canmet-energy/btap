@@ -31,6 +31,7 @@ from btap.ui.catalog import (
     get_ui_translations,
     search_object_types,
 )
+from btap.ui.geometry import MAX_GEOMETRY_ITEMS, model_geometry
 from btap.ui.models import (
     MAX_MODEL_BYTES,
     ModelSessions,
@@ -1157,6 +1158,11 @@ def _route(
             payload["value"],
         )
         return 200, {"Content-Type": "application/json"}, _json(result)
+    match = re.fullmatch(r"/api/models/([0-9a-f-]+)/geometry", path)
+    if method == "GET" and match:
+        return 200, {"Content-Type": "application/json"}, _json(
+            sessions.inspect_model(match.group(1), model_geometry)
+        )
     match = re.fullmatch(r"/api/models/([0-9a-f-]+)/spaces/([^/]+)", path)
     if method == "GET" and match:
         return 200, {"Content-Type": "application/json"}, _json(
@@ -1880,6 +1886,61 @@ def _respond(start_response, status: int, body, headers=None):
     return [body]
 
 
+def _geometry_operation() -> dict:
+    def array(items: dict) -> dict:
+        return {"type": "array", "items": items}
+
+    def record(**properties: dict) -> dict:
+        return {"type": "object", "properties": properties, "required": list(properties)}
+
+    string = {"type": "string"}
+    nullable_string = {"type": ["string", "null"]}
+    number = {"type": "number"}
+    vertex = {
+        **array(number),
+        "minItems": 3,
+        "maxItems": 3,
+        "description": "[x, y, z] in metres in the building coordinate frame.",
+    }
+    polygon = {
+        "handle": string, "name": string, "surface_type": string, "vertices": array(vertex),
+    }
+    surface = record(
+        **polygon, outside_boundary_condition=string, subsurfaces=array(record(**polygon)),
+    )
+    space = record(
+        handle=string, name=string, floor_area_m2=number, volume_m3=number, surfaces=array(surface),
+    )
+    story = record(handle=nullable_string, name=nullable_string, spaces=array(space))
+    return {
+        "summary": "Read OpenStudio model geometry by story and Space",
+        "description": (
+            "Read-only Space surfaces and their openings, in building-relative metres "
+            "(the building north axis is not applied). Empty stories are omitted; "
+            "unassigned Spaces are grouped in a single story with null handle and name. "
+            "The complete result is returned or the request fails; no geometry is truncated."
+        ),
+        "parameters": [
+            {"name": "session_id", "in": "path", "required": True, "schema": string},
+        ],
+        "responses": {
+            "200": {
+                "description": "SDK geometry and Space floor area and volume, without multipliers",
+                "content": {"application/json": {"schema": record(stories=array(story))}},
+            },
+            "400": {
+                "description": (
+                    "Unknown, expired or inaccessible model session; non-finite geometry; "
+                    f"or over {MAX_GEOMETRY_ITEMS:,} geometry items "
+                    "(Spaces, surfaces, subsurfaces and vertices combined)."
+                ),
+                "content": {"application/json": {"schema": record(error=string)}},
+            },
+            "401": {"description": "Missing or invalid credentials"},
+        },
+    }
+
+
 def _openapi() -> dict:
     return {
         "openapi": "3.1.0",
@@ -1997,6 +2058,7 @@ def _openapi() -> dict:
             "/api/models/{session_id}/space-types/assignments": {
                 "post": {"summary": "Apply one confirmed SpaceType assignment to selected rows"}
             },
+            "/api/models/{session_id}/geometry": {"get": _geometry_operation()},
             "/api/models/{session_id}/spaces/{space_handle}": {
                 "get": {
                     "summary": "Read a Space's zone, SpaceType, effective defaults, loads and surfaces"
