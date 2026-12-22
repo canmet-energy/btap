@@ -10,6 +10,7 @@ import {
   createFacilityWorkflow,
   facilityPropertyFieldIds,
 } from "./facility-workflow.js";
+import { createGeometryWorkflow } from "./geometry-workflow.js";
 import { createThermalZonesWorkflow } from "./thermal-zones-workflow.js";
 import { createOutputsWorkflow } from "./outputs-workflow.js";
 import { createSimulationSettingsWorkflow } from "./simulation-settings-workflow.js";
@@ -77,6 +78,9 @@ const spaceTypesWorkflow = createSpaceTypesWorkflow({
 });
 const facilityWorkflow = createFacilityWorkflow({
   state, byId, api, t, tf, typeLabel, openBrowserObject,
+});
+const geometryWorkflow = createGeometryWorkflow({
+  state, root: byId("geometry-workflow"), api, t, tf, openBrowserObject,
 });
 const thermalZonesWorkflow = createThermalZonesWorkflow({
   state, byId, api, t, tf, toast, openBrowserObject,
@@ -162,6 +166,7 @@ async function setLocale(locale) {
   renderBrowserTree();
   siteWorkflow.translate();
   if (browser.type) byId("object-pane-title").textContent = typeLabel(browser.type);
+  if (browser.view === "geometry") await geometryWorkflow.refresh();
   if (browser.view === "spaces") await spacesWorkflow.refresh();
   if (browser.view === "thermal-zones") await thermalZonesWorkflow.refresh();
   if (browser.view === "outputs") void outputsWorkflow.refresh();
@@ -221,6 +226,7 @@ async function uploadModel() {
   const previousSession = state.sessionId;
   const result = await api("/api/models", { method: "POST", body: file });
   if (state.compliancePollTimer) clearTimeout(state.compliancePollTimer);
+  geometryWorkflow.clear();
   hvacDiagrams.cancel();
   state.sessionId = result.session_id;
   sessionStorage.setItem("btapUiSession", state.sessionId);
@@ -1534,6 +1540,11 @@ function renderBrowserTree() {
         showWorkspace("facility");
         return;
       }
+      if (group.id === "geometry") {
+        browser.type = null;
+        showWorkspace("geometry");
+        return;
+      }
       if (group.id === "zones" && state.hvacAuthoring) {
         browser.type = null;
         showWorkspace("thermal-zones");
@@ -1578,6 +1589,17 @@ function renderBrowserTree() {
       }
       let activeTypes = categories;
       let typeTabs = subtabs;
+      if (group.id === "geometry") {
+        subtabs.append(navigationButton(
+          t("geometry.overview"),
+          "geometry-overview",
+          browser.view === "geometry",
+          () => {
+            browser.type = null;
+            showWorkspace("geometry");
+          },
+        ));
+      }
       if (group.id === "facility") {
         subtabs.append(navigationButton(
           t("facility.hierarchy"),
@@ -1648,6 +1670,7 @@ function navigationButton(label, key, current, action) {
 }
 
 function showWorkspace(view) {
+  if (browser.view === "geometry" && view !== "geometry") geometryWorkflow.clear();
   if (browser.view === "hvac" && view !== "hvac") hvacDiagrams.cancel();
   browser.view = view;
   byId("object-pane").hidden = ["compliance", "site", "simulation-run"].includes(view);
@@ -1662,6 +1685,7 @@ function showWorkspace(view) {
   byId("space-types-workflow").hidden = !isSpaceTypes;
   byId("site-card").hidden = view !== "site";
   byId("facility-tools").hidden = view !== "facility";
+  byId("geometry-workflow").hidden = view !== "geometry";
   byId("thermal-zones-card").hidden = view !== "thermal-zones";
   byId("simulation-settings-card").hidden = view !== "simulation-settings";
   byId("hvac-tools").hidden = view !== "hvac";
@@ -1673,6 +1697,7 @@ function showWorkspace(view) {
   byId("compliance-tab").setAttribute("aria-current", String(view === "compliance"));
   renderBrowserTree();
   if (view === "facility") void facilityWorkflow.refresh();
+  if (view === "geometry") void geometryWorkflow.refresh();
   if (view === "thermal-zones") void thermalZonesWorkflow.refresh();
   if (view === "spaces") void spacesWorkflow.refresh();
   if (view === "hvac" && state.hvacDiagramsAvailable) {
@@ -1821,7 +1846,11 @@ async function selectBrowserType(type, handle = null, name = "") {
 
 function inspectorSpec(type) {
   const schema = state.catalog.objects[type];
-  const fields = schema.fields.filter((field) => field.editable).map((field) => field.id).slice(0, 60);
+  const isGeometry = ["Surface", "SubSurface"].includes(type);
+  const fields = schema.fields
+    .filter((field) => field.editable && (!isGeometry || ["Name", "Construction Name"].includes(field.name)))
+    .map((field) => field.id)
+    .slice(0, 60);
   const facilityFields = facilityPropertyFieldIds(type, schema);
   const selectedFields = facilityFields || fields;
   const relationships = (state.relationshipCatalog?.relationships || [])
@@ -2325,6 +2354,7 @@ async function renderSpec(spec, preserveSelections = false, options = {}) {
         if (browse) {
           void loadObjectList(true);
           if (browser.group === "facility") await facilityWorkflow.refresh();
+          if (browser.view === "geometry") await geometryWorkflow.refresh();
         }
       } catch (error) {
         toast(tf("message.save_stopped", { error: error.message }));
@@ -2581,6 +2611,7 @@ byId("undo").addEventListener("click", async () => {
     await refreshPlantConnectionOptions();
     await refreshHvacTopologyOptions();
     await refreshBrowser();
+    if (browser.view === "geometry") await geometryWorkflow.refresh();
     if (browser.view === "space-types") await spaceTypesWorkflow.refresh();
     if (browser.view === "thermal-zones") await thermalZonesWorkflow.refresh();
     if (browser.view === "spaces") await spacesWorkflow.refresh();
@@ -2602,6 +2633,7 @@ byId("redo").addEventListener("click", async () => {
     await refreshPlantConnectionOptions();
     await refreshHvacTopologyOptions();
     await refreshBrowser();
+    if (browser.view === "geometry") await geometryWorkflow.refresh();
     if (browser.view === "space-types") await spaceTypesWorkflow.refresh();
     if (browser.view === "thermal-zones") await thermalZonesWorkflow.refresh();
     if (browser.view === "spaces") await spacesWorkflow.refresh();

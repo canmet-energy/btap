@@ -612,11 +612,11 @@ integration read-only until selection and refresh after edits work reliably.
 ### Workflow parity milestones
 
 These are web authoring milestones, separate from the hosting and packaging
-milestones above. The pilot has integrated W0, W1-W5, W7-W8, W10-W13 and the
-core W16 workflows; W6, W9, W14 and W15 remain. W13's real-engine acceptance
-run and W16's remaining object-action breadth are still open. The table follows
-the desktop rail order, not implementation priority. Use the pinned upstream
-controller, view and interface guide for each section's interaction contract.
+milestones above. The pilot has integrated W0-W13 and the core W16
+workflows; W14, W15 and the remaining W16 object-action breadth are still
+open. The table follows the desktop rail order, not implementation priority.
+Use the pinned upstream controller, view and interface guide for each section's
+interaction contract.
 Match the task flow, not Qt source, branded artwork or visual pixels. Chat
 stays out of the acceptance flow.
 
@@ -651,11 +651,9 @@ out of scope under the product's Python/SDK boundary.
 **Status (2026-12-22):** W0's no-chat workspace shell, workflow navigation,
 catalog-backed object inspector, pointer/keyboard navigation, undo/redo,
 download/reopen, English/French labels and narrow viewport are covered by
-Playwright. The W8, W13 and W16 worktree slices are integrated on
-`ui-windows-sidecar-pilot`. The complete UI suite passes (136 passed,
-1 skipped, 41 subtests), alongside focused API/browser checks, public API,
-import-boundary and Ruff checks. No EnergyPlus run was started; W13's
-real-engine acceptance remains open. The browser acceptance coverage includes:
+Playwright. The workflow slices are integrated on `ui-windows-sidecar-pilot`,
+including W6 geometry browsing and the W13 real-engine acceptance test.
+The acceptance coverage includes:
 
 | Milestone | Fixture and tests (under `tests/ui/`) |
 |---|---|
@@ -664,13 +662,14 @@ real-engine acceptance remains open. The browser acceptance coverage includes:
 | W3 Constructions | `test_browser_constructions.py`: default construction sets and layered assemblies exercise assignment, save/reopen, linked-material inspection, and refusal without partial mutation. |
 | W4 Loads | `test_browser_loads.py`: two lights share a definition while keeping independent schedules; the browser exercises calculation modes, units, fractions, undo and save/reopen. |
 | W5 Space Types | `test_browser_space_types.py`: compare assigned loads/defaults, confirm a multi-row assignment and verify undo and unaffected rows. |
+| W6 Geometry | `test_ui_geometry.py`, `test_browser_geometry.py`, and `test_geometry_drawing_opens_safe_surface_editor_and_saves` in `test_browser_e2e.py`: use synthetic OpenStudio spaces and adjacent faces to verify building-relative geometry, story and boundary filters, drawing-to-inspector selection, and a saved name edit that preserves area, volume and adjacency. Vertex and topology edits are not offered. |
 | W7 Facility | `test_browser_facility.py`: inspect building/story hierarchy and edit supported properties without losing space relationships. |
 | W8 Spaces | `test_browser_spaces.py` and `test_ui_spaces.py`: inspect properties, loads, surfaces and subsurfaces; follow object links; validate and undo space-type reassignment. |
 | W9 Thermal Zones | `test_browser_thermal_zones.py`: compare HVAC/sizing/thermostat assignments, edit linked objects, and verify undo and unaffected zones. |
 | W10 HVAC | `test_browser_hvac.py`: SDK air and plant loops exercise component editing and diagram refresh/undo; a plant connection exercises preview, cancel, confirm, audit and undo. |
 | W11 Outputs | `test_browser_outputs.py`: add output-variable requests, reject invalid/duplicate inputs and verify saved model state. |
 | W12 Simulation Settings | `test_browser_simulation_settings.py`: round-trip run-period/timestep settings, reject invalid values and verify downloaded OSM contents. |
-| W13 Run Simulation | `test_browser_simulation_workflow.py` and `test_ui_simulation.py`: stubbed queue, progress, failure, cancellation, ownership and clean-result behavior; no engine run was part of this integration. |
+| W13 Run Simulation | `test_browser_simulation_workflow.py` and `test_ui_simulation.py`: stubbed queue, progress, failure, cancellation and ownership. The verify lane submits `5ZoneNoHVAC.osm` with the Toronto CWEC2020 EPW/DDY through the native API and checks that EnergyPlus completes cleanly and receives the configured run period and timestep. |
 | W16 Library and object actions | `test_browser_library.py`, `test_object_actions_api.py`: curated library insertion, typed-target refusal, preview/confirm, safe delete/purge and undo. Broader duplication actions remain open. |
 
 ## Current implementation boundary

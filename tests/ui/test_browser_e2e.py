@@ -87,6 +87,92 @@ class TestBrowserAccessibility(unittest.TestCase):
     "Set BTAP_UI_E2E=1 and install Playwright, Chromium and the OpenStudio SDK.",
 )
 class TestBrowserEndToEnd(unittest.TestCase):
+    def test_geometry_drawing_opens_safe_surface_editor_and_saves(self):
+        import openstudio
+        from playwright.sync_api import expect, sync_playwright
+
+        model = openstudio.model.Model()
+        story = openstudio.model.BuildingStory(model)
+        story.setName("Geometry ground story")
+        spaces = {}
+        for z, name in [(0, "Lower"), (3, "Upper")]:
+            ring = openstudio.Point3dVector()
+            for x, y in [(0, 0), (0, 4), (5, 4), (5, 0)]:
+                ring.append(openstudio.Point3d(x, y, z))
+            generated = openstudio.model.Space.fromFloorPrint(ring, 3.0, model)
+            self.assertTrue(generated.is_initialized())
+            space = generated.get()
+            space.setName(name)
+            spaces[name] = space
+        lower = spaces["Lower"]
+        self.assertTrue(lower.setBuildingStory(story))
+        surface = next(s for s in lower.surfaces() if s.surfaceType() == "RoofCeiling")
+        floor = next(s for s in spaces["Upper"].surfaces() if s.surfaceType() == "Floor")
+        self.assertTrue(surface.setAdjacentSurface(floor))
+        surface.setName("Shared ceiling")
+        area_and_volume = (lower.floorArea(), lower.volume())
+        fields = {f["name"]: f["id"] for f in get_object_type("Surface")["fields"]}
+
+        with tempfile.TemporaryDirectory() as temp_dir:
+            model_path = Path(temp_dir) / "geometry.osm"
+            self.assertTrue(model.save(openstudio.path(str(model_path)), True))
+            web = make_server("127.0.0.1", 0, create_app(ModelSessions()))
+            web_thread = threading.Thread(target=web.serve_forever, daemon=True)
+            web_thread.start()
+            self.addCleanup(_stop_server, web, web_thread)
+
+            with sync_playwright() as playwright:
+                browser = playwright.chromium.launch()
+                page = browser.new_page()
+                page.goto(f"http://127.0.0.1:{web.server_port}")
+                page.locator("#model-file").set_input_files(str(model_path))
+                page.locator("#upload").click()
+                expect(page.locator("#model-state")).to_contain_text("Loaded geometry.osm")
+                page.get_by_role("button", name="Geometry", exact=True).click()
+
+                geometry = page.locator("#geometry-workflow")
+                geometry.get_by_label("Building story").select_option(label="Geometry ground story")
+                geometry.get_by_label("Outside boundary").select_option(label="Surface")
+                geometry.get_by_label("Projection").select_option(label="Axonometric")
+                geometry.locator(f'svg [data-geometry-handle="{surface.handle()}"]').click(timeout=5000)
+                expect(page.locator("#form-title")).to_have_text("Surface: Shared ceiling")
+                card = page.locator('.section-card[data-object-type="Surface"]')
+                expect(card.locator(f'[data-field-id="{fields["Number of Vertices"]}"]')).to_have_count(0)
+                expect(card.locator(f'[data-field-id="{fields["Outside Boundary Condition"]}"]')).to_have_count(0)
+                name_input = card.locator(f'[data-field-id="{fields["Name"]}"]')
+                expect(name_input).to_have_value("Shared ceiling")
+                name_input.fill("Renamed ceiling")
+                card.get_by_role("button", name="Save changes").click()
+                expect(page.locator("#toast")).to_contain_text("Changes saved")
+                expect(geometry.get_by_role("button", name="Renamed ceiling")).to_be_visible()
+                page.set_viewport_size({"width": 390, "height": 844})
+                self.assertTrue(
+                    page.evaluate("document.documentElement.scrollWidth <= window.innerWidth")
+                )
+
+                with page.expect_download() as result:
+                    page.get_by_role("button", name="Download OSM").click()
+                downloaded = Path(temp_dir) / "renamed.osm"
+                result.value.save_as(downloaded)
+                page.locator("#language").select_option("fr")
+                expect(geometry.get_by_label("Étage", exact=True)).to_be_visible()
+                browser.close()
+
+            translator = openstudio.osversion.VersionTranslator()
+            translated = translator.loadModel(openstudio.path(str(downloaded)))
+            self.assertTrue(translated.is_initialized())
+            reopened = translated.get()
+            found = reopened.getSurfaceByName("Renamed ceiling")
+            self.assertTrue(found.is_initialized())
+            renamed = found.get()
+            self.assertEqual(renamed.handle(), surface.handle())
+            adjacent, owner = renamed.adjacentSurface(), renamed.space()
+            self.assertTrue(adjacent.is_initialized())
+            self.assertTrue(owner.is_initialized())
+            self.assertEqual(adjacent.get().handle(), floor.handle())
+            restored_space = owner.get()
+            self.assertEqual((restored_space.floorArea(), restored_space.volume()), area_and_volume)
+
     def test_spaces_library_and_simulation_workflows_are_wired_to_the_shell(self):
         import openstudio
         from playwright.sync_api import expect, sync_playwright

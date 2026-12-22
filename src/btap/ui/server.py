@@ -901,6 +901,7 @@ def _route(
         "app.js",
         "construction-editor.js",
         "facility-workflow.js",
+        "geometry-workflow.js",
         "hvac-diagrams.js",
         "loads.js",
         "outputs-workflow.js",

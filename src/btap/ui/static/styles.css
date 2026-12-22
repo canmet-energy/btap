@@ -126,6 +126,12 @@ button.secondary:hover { background: #d5e0e6; }
 .hvac-loop-diagram svg { display: block; width: auto; height: auto; max-width: none; }
 .hvac-diagram-components ul { display: grid; gap: 5px; max-height: 260px; overflow-y: auto; margin: 0; padding: 0; list-style: none; }
 .hvac-component-link { width: 100%; overflow-wrap: anywhere; text-align: left; font-size: .82rem; }
+.geometry-filters { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 10rem), 1fr)); gap: 8px; margin: 12px 0; }
+.geometry-filter { min-width: 0; }
+.geometry-projection { display: block; border: 1px solid var(--line); border-radius: 8px; }
+.geometry-space { overflow-wrap: anywhere; }
+.geometry-object { max-width: 100%; text-align: left; }
+.geometry-object[aria-current="true"] { box-shadow: inset 0 0 0 2px var(--accent); }
 .compliance-result { margin-top: 12px; padding-top: 10px; border-top: 1px solid var(--line); }
 .compliance-result > ul { max-height: 220px; overflow-y: auto; padding-left: 20px; }
 .compliance-result details { margin-top: 10px; }
