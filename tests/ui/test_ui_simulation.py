@@ -2,16 +2,24 @@ from __future__ import annotations
 
 import io
 import json
+import os
+import sqlite3
+import tempfile
 import threading
 import time
 import unittest
 import uuid
+from contextlib import ExitStack, closing, nullcontext
+from http.client import HTTPConnection
+from pathlib import Path
 from types import SimpleNamespace
 from unittest.mock import patch
 from urllib.parse import urlsplit
+from wsgiref.simple_server import make_server
 
 from btap.ui.server import create_app
 from btap.ui_simulation import MAX_ACTIVE_SIMULATIONS, SimulationJobs
+from tests import support
 
 
 class _Sessions:
@@ -223,3 +231,105 @@ class TestSimulationJobs(unittest.TestCase):
         second = self.jobs.submit("model-2", {"model_id": "model-2"}, "bob")
         self.assertNotEqual(first["job_id"], second["job_id"])
         self.assertNotEqual(uuid.UUID(first["job_id"]), uuid.UUID(second["job_id"]))
+
+
+@unittest.skipUnless(
+    os.environ.get("BTAP_ENGINE_REQUIRED") == "1",
+    "native EnergyPlus acceptance runs only with BTAP_ENGINE_REQUIRED=1",
+)
+class TestNativeSimulationEngine(unittest.TestCase):
+    def test_submit_and_poll_a_clean_local_weather_run(self):
+        self.assertTrue(support.HAVE_SDK, "verify lane requires the OpenStudio SDK")
+        self.assertTrue(support.engine_available(), "verify lane requires EnergyPlus")
+        import openstudio
+
+        from btap._compat import opt
+        from btap.simulation import runner
+        from btap.ui.models import ModelSessions
+
+        settings = {
+            "start_month": 2,
+            "start_day": 3,
+            "end_month": 2,
+            "end_day": 5,
+            "timesteps_per_hour": 6,
+        }
+
+        with ExitStack() as stack:
+            root = Path(stack.enter_context(tempfile.TemporaryDirectory()))
+            model_path = root / "proposed.osm"
+            model = support.load_fixture()
+            runner.attach_weather(model, epw=support.EPW, ddy=support.DDY)
+            self.assertTrue(model.save(openstudio.path(str(model_path)), True))
+
+            # Keep the job's scratch directory alive for artifact checks without
+            # replacing the simulation runner, backend, or EnergyPlus.
+            stack.enter_context(patch(
+                "btap.ui_simulation.tempfile",
+                SimpleNamespace(TemporaryDirectory=lambda **_: nullcontext(root)),
+            ))
+            stack.enter_context(patch.object(runner, "_default_backend", None))
+            stack.enter_context(patch.dict(os.environ, {
+                "BTAP_UI_AUTH_MODE": "token",
+                "BTAP_UI_API_TOKEN": "",
+            }))
+            sessions = ModelSessions()
+            jobs = SimulationJobs(sessions)
+            stack.callback(jobs.shutdown)
+            app = create_app(sessions, simulation_authoring=jobs)
+            server = stack.enter_context(make_server("127.0.0.1", 0, app))
+            thread = threading.Thread(target=server.serve_forever, daemon=True)
+            thread.start()
+            stack.callback(thread.join)
+            stack.callback(server.shutdown)
+            client = stack.enter_context(closing(HTTPConnection(
+                "127.0.0.1", server.server_port, timeout=15,
+            )))
+
+            def request(method, path, status, body=None, content_type="application/json"):
+                client.request(method, path, body, {"Content-Type": content_type})
+                response = client.getresponse()
+                data = json.loads(response.read())
+                self.assertEqual(response.status, status, data)
+                return data
+
+            session = request(
+                "POST", "/api/models", 201, model_path.read_bytes(), "application/octet-stream",
+            )
+            queued = request("POST", "/api/simulations", 202, json.dumps({
+                "model_id": session["session_id"],
+                "settings": settings,
+            }))
+            self.assertEqual(queued["status"], "queued")
+            job_path = f"/api/simulations/{queued['job_id']}"
+            deadline = time.monotonic() + 180
+            result = request("GET", job_path, 200)
+            while result["status"] in {"queued", "running"}:
+                self.assertLess(time.monotonic(), deadline, result)
+                time.sleep(1)
+                result = request("GET", job_path, 200)
+
+            out_dir = root / "run" / "run"
+            err_path = out_dir / "eplusout.err"
+            err = err_path.read_text(encoding="utf-8", errors="replace") if err_path.is_file() else ""
+            self.assertEqual(result["status"], "succeeded", f"{result}\n{err[-4000:]}")
+            self.assertEqual(result["progress"], 100)
+            self.assertNotIn("error", result)
+            self.assertRegex(err, r"EnergyPlus Completed Successfully--.*\b0 Severe Errors")
+            self.assertNotRegex(err, r"\*\*\s*(?:Severe|Fatal)\s*\*\*")
+            sql = (out_dir / "eplusout.sql").as_uri()
+            with closing(sqlite3.connect(f"{sql}?mode=ro", uri=True)) as db:
+                self.assertEqual(db.execute(
+                    "SELECT COUNT(*) FROM EnvironmentPeriods WHERE EnvironmentType = 3"
+                ).fetchone(), (1,))
+
+            idf = opt(openstudio.IdfFile.load(
+                openstudio.path(str(root / "run" / "in.idf")),
+                openstudio.IddFileType("EnergyPlus"),
+            ))
+            self.assertIsNotNone(idf, "Local did not write a readable EnergyPlus input")
+            (period,) = idf.getObjectsByType(openstudio.IddObjectType("RunPeriod"))
+            (timestep,) = idf.getObjectsByType(openstudio.IddObjectType("Timestep"))
+            # EnergyPlus interleaves the begin/end years with the month/day fields.
+            self.assertEqual([opt(period.getInt(i)) for i in (1, 2, 4, 5)], [2, 3, 2, 5])
+            self.assertEqual(opt(timestep.getInt(0)), 6)
