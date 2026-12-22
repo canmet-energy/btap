@@ -667,7 +667,7 @@ The acceptance coverage includes:
 | W7 Facility | `test_browser_facility.py`: inspect building/story hierarchy and edit supported properties without losing space relationships. |
 | W8 Spaces | `test_browser_spaces.py` and `test_ui_spaces.py`: inspect properties, loads, surfaces and subsurfaces; follow object links; validate and undo space-type reassignment. |
 | W9 Thermal Zones | `test_browser_thermal_zones.py`: compare HVAC/sizing/thermostat assignments, edit linked objects, and verify undo and unaffected zones. |
-| W10 HVAC | `test_browser_hvac.py`: SDK air and plant loops exercise component editing and diagram refresh/undo; a plant connection exercises preview, cancel, confirm, audit and undo. |
+| W10 HVAC | `test_select_air_and_plant_components_edit_property_refresh_and_undo` verifies real OpenStudio AirLoopHVAC and PlantLoop component names in SVG tooltips, the component list, inspector and SDK model after edits and undo. `test_plant_topology_preview_cancel_confirm_audit_and_undo` verifies a real plant connection's preview/cancel/confirm, SDK membership, audit entry and undo. |
 | W11 Outputs | `test_browser_outputs.py`: add output-variable requests, reject invalid/duplicate inputs and verify saved model state. |
 | W12 Simulation Settings | `test_browser_simulation_settings.py`: round-trip run-period/timestep settings, reject invalid values and verify downloaded OSM contents. |
 | W13 Run Simulation | `test_browser_simulation_workflow.py` and `test_ui_simulation.py`: stubbed queue, progress, failure, cancellation and ownership. The verify lane submits `5ZoneNoHVAC.osm` with the Toronto CWEC2020 EPW/DDY through the native API and checks that EnergyPlus completes cleanly and receives the configured run period and timestep. |

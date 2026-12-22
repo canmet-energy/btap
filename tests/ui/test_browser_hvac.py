@@ -77,6 +77,7 @@ class TestBrowserHvac(unittest.TestCase):
             model_path = Path(temp_dir) / "hvac-diagram-selection.osm"
             self.assertTrue(model.save(openstudio.path(str(model_path)), True))
             sessions = ModelSessions()
+            uploaded = _capture_uploaded_sessions(sessions)
             web = make_server(
                 "127.0.0.1",
                 0,
@@ -109,35 +110,87 @@ class TestBrowserHvac(unittest.TestCase):
                 expect(fan_button).to_contain_text("UI HVAC diagram air loop")
                 expect(boiler_button).to_be_enabled()
                 expect(boiler_button).to_contain_text("UI HVAC diagram plant loop")
+                expect(page.locator(".hvac-loop-card")).to_have_count(2)
+
+                def expect_diagram_name(name):
+                    page.wait_for_function(
+                        """expected => [
+                          ...document.querySelectorAll(
+                            "#hvac-diagram-content .hvac-loop-diagram svg title"
+                          )
+                        ].some(title => title.textContent.includes(expected))""",
+                        arg=f"Name: {name}",
+                    )
+
+                def session_object_name(handle):
+                    optional = uploaded[0].model.getModelObject(str(handle))
+                    self.assertTrue(optional.is_initialized())
+                    return optional.get().nameString()
+
+                def name_input(object_type):
+                    schema = get_object_type(object_type)
+                    field = next(
+                        item for item in schema["fields"]
+                        if item["name"] == "Name"
+                    )
+                    return page.locator(
+                        f'.section-card[data-object-type="{object_type}"] '
+                        f'input[data-field-id="{field["id"]}"]'
+                    )
+
+                expect_diagram_name("UI HVAC diagram fan")
+                expect_diagram_name("UI HVAC diagram boiler")
+
                 boiler_button.click()
-                expect(
-                    page.locator('.section-card[data-object-type="Boiler:HotWater"]')
-                ).to_be_visible()
+                boiler_name_input = name_input("Boiler:HotWater")
+                expect(boiler_name_input).to_be_visible()
+                expect(boiler_name_input).to_have_value("UI HVAC diagram boiler")
+                original_boiler_name = boiler_name_input.input_value()
+                updated_boiler_name = f"{original_boiler_name} Edited"
+                boiler_name_input.fill(updated_boiler_name)
+                page.locator(
+                    '.section-card[data-object-type="Boiler:HotWater"]'
+                ).get_by_role("button", name="Save changes").click()
+                expect(boiler_name_input).to_have_value(updated_boiler_name)
+                expect(boiler_button).to_contain_text(updated_boiler_name)
+                expect_diagram_name(updated_boiler_name)
+                self.assertEqual(
+                    session_object_name(boiler.handle()),
+                    updated_boiler_name,
+                )
+                page.get_by_role("button", name="Undo").click()
+                expect(boiler_name_input).to_have_value(original_boiler_name)
+                expect(boiler_button).to_contain_text(original_boiler_name)
+                expect_diagram_name(original_boiler_name)
+                self.assertEqual(
+                    session_object_name(boiler.handle()),
+                    original_boiler_name,
+                )
+
                 fan_button.click()
 
-                component_schema = get_object_type("Fan:ConstantVolume")
-                name_field = next(
-                    field for field in component_schema["fields"]
-                    if field["name"] == "Name"
-                )
-                fan_card = page.locator(
+                fan_name_input = name_input("Fan:ConstantVolume")
+                expect(fan_name_input).to_have_value("UI HVAC diagram fan")
+                original_fan_name = fan_name_input.input_value()
+                updated_fan_name = f"{original_fan_name} Edited"
+                fan_name_input.fill(updated_fan_name)
+                page.locator(
                     '.section-card[data-object-type="Fan:ConstantVolume"]'
-                )
-                name_input = fan_card.locator(
-                    f'input[data-field-id="{name_field["id"]}"]'
-                )
-                original_name = name_input.input_value()
-                updated_name = f"{original_name} Edited"
-                name_input.fill(updated_name)
-                fan_card.get_by_role("button", name="Save changes").click()
+                ).get_by_role("button", name="Save changes").click()
+                expect(fan_name_input).to_have_value(updated_fan_name)
 
                 refreshed_fan = page.locator(
                     f'#hvac-component-list button[data-component-handle="{fan.handle()}"]'
                 )
-                expect(refreshed_fan).to_contain_text(updated_name)
+                expect(refreshed_fan).to_contain_text(updated_fan_name)
+                expect_diagram_name(updated_fan_name)
+                self.assertEqual(session_object_name(fan.handle()), updated_fan_name)
                 expect(page.locator("#undo")).to_be_enabled()
                 page.get_by_role("button", name="Undo").click()
-                expect(refreshed_fan).to_contain_text(original_name)
+                expect(fan_name_input).to_have_value(original_fan_name)
+                expect(refreshed_fan).to_contain_text(original_fan_name)
+                expect_diagram_name(original_fan_name)
+                self.assertEqual(session_object_name(fan.handle()), original_fan_name)
                 expect(
                     page.locator(
                         f'#hvac-component-list button[data-component-handle="{boiler.handle()}"]'
