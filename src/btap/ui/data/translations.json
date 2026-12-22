@@ -38,8 +38,8 @@
       "fr": "Rétablir"
     },
     "authoring.controls": {
-      "en": "Model and authoring controls",
-      "fr": "Commandes du modèle et de création"
+      "en": "Assistant and model operations",
+      "fr": "Assistant et opérations sur le modèle"
     },
     "model.open": {
       "en": "Open a model",
@@ -104,6 +104,46 @@
     "hvac.title": {
       "en": "Add a packaged HVAC system",
       "fr": "Ajouter un système CVCA monobloc"
+    },
+    "hvac.diagram_title": {
+      "en": "HVAC loop diagrams",
+      "fr": "Schémas des boucles CVCA"
+    },
+    "hvac.diagrams_loading": {
+      "en": "Loading HVAC diagrams…",
+      "fr": "Chargement des schémas CVCA…"
+    },
+    "hvac.diagrams_empty": {
+      "en": "No air loops, plant loops or zone equipment are present.",
+      "fr": "Aucune boucle d’air, boucle de centrale ou équipement de zone n’est présent."
+    },
+    "hvac.diagrams_summary": {
+      "en": "{loops} loops · {components} selectable components",
+      "fr": "{loops} boucles · {components} composants sélectionnables"
+    },
+    "hvac.diagrams_error": {
+      "en": "Unable to render HVAC diagrams: {error}",
+      "fr": "Impossible d’afficher les schémas CVCA : {error}"
+    },
+    "hvac.diagram_components": {
+      "en": "Select equipment to edit",
+      "fr": "Sélectionner un équipement à modifier"
+    },
+    "hvac.components_empty": {
+      "en": "No selectable HVAC components are present.",
+      "fr": "Aucun composant CVCA sélectionnable n’est présent."
+    },
+    "hvac.zone_equipment": {
+      "en": "Zone equipment",
+      "fr": "Équipement de zone"
+    },
+    "hvac.component_unsupported": {
+      "en": "This component type is not in the editable catalog.",
+      "fr": "Ce type de composant n’est pas dans le catalogue modifiable."
+    },
+    "hvac.open_component": {
+      "en": "Open {type}: {name} in Edit, on {scope}",
+      "fr": "Ouvrir {type} : {name} dans Modifier, sur {scope}"
     },
     "hvac.help": {
       "en": "Choose a clean BTAP catalogue system and one or more eligible zones. Replacement effects require explicit review; this action does not simulate the model.",
@@ -442,21 +482,44 @@
       "fr": "La session du modèle est conservée uniquement en mémoire. Téléchargez les modifications avant de fermer cette page."
     },
     "canvas.eyebrow": {
-      "en": "FORM CANVAS",
-      "fr": "ESPACE DU FORMULAIRE"
+      "en": "INSPECTOR",
+      "fr": "INSPECTEUR"
     },
     "canvas.title": {
-      "en": "Ask for an interface",
-      "fr": "Demander une interface"
+      "en": "Select an object",
+      "fr": "Sélectionnez un objet"
     },
     "canvas.empty_title": {
-      "en": "Your generated form will appear here.",
-      "fr": "Le formulaire généré apparaîtra ici."
+      "en": "Select an object to edit its properties.",
+      "fr": "Sélectionnez un objet pour modifier ses propriétés."
     },
     "canvas.empty_help": {
-      "en": "Load a model, then describe the OpenStudio objects and properties you need.",
-      "fr": "Chargez un modèle, puis décrivez les objets et propriétés OpenStudio dont vous avez besoin."
+      "en": "Choose a category and select an object in the workspace.",
+      "fr": "Choisissez une catégorie et sélectionnez un objet dans l’espace de travail."
     },
+    "workflow.title": {"en": "Model workflow", "fr": "Étapes de modélisation"},
+    "workflow.categories": {"en": "Object categories", "fr": "Catégories d’objets"},
+    "workflow.types": {"en": "Object types", "fr": "Types d’objets"},
+    "workflow.construction_sets": {"en": "Construction sets", "fr": "Jeux de constructions"},
+    "workflow.constructions": {"en": "Constructions", "fr": "Constructions"},
+    "workflow.materials": {"en": "Materials", "fr": "Matériaux"},
+    "workflow.object_name": {"en": "Object name", "fr": "Nom de l’objet"},
+    "workflow.site": {"en": "Site", "fr": "Site"},
+    "workflow.geometry": {"en": "Geometry", "fr": "Géométrie"},
+    "workflow.facility": {"en": "Facility", "fr": "Installation"},
+    "workflow.spaces": {"en": "Spaces", "fr": "Espaces"},
+    "workflow.outputs": {"en": "Output variables", "fr": "Variables de sortie"},
+    "workflow.settings": {"en": "Simulation settings", "fr": "Paramètres de simulation"},
+    "workflow.run": {"en": "Run simulation", "fr": "Exécuter la simulation"},
+    "workflow.results": {"en": "Results summary", "fr": "Sommaire des résultats"},
+    "workflow.hvac_diagrams_and_operations": {"en": "Diagrams & operations", "fr": "Schémas et opérations"},
+    "workflow.operations": {"en": "System operations", "fr": "Opérations sur les systèmes"},
+    "workflow.details": {"en": "Model details", "fr": "Détails du modèle"},
+    "workflow.my_model": {"en": "My Model", "fr": "Mon modèle"},
+    "workflow.library": {"en": "Library", "fr": "Bibliothèque"},
+    "workflow.edit": {"en": "Edit", "fr": "Modifier"},
+    "workflow.library_pending": {"en": "Component libraries are not connected in this preview.", "fr": "Les bibliothèques de composants ne sont pas connectées dans cet aperçu."},
+    "workflow.not_available": {"en": "This section is not available in the web preview.", "fr": "Cette section n’est pas disponible dans l’aperçu Web."},
     "chat.describe_operation": {
       "en": "Describe an operation",
       "fr": "Décrire une opération"
@@ -524,6 +587,86 @@
     "form.rules_priority": {
       "en": "Rules and priority",
       "fr": "Règles et priorité"
+    },
+    "form.schedule_context": {
+      "en": "Schedule properties and references",
+      "fr": "Propriétés et références du programme"
+    },
+    "form.schedule_default_day": {
+      "en": "Default day",
+      "fr": "Jour par défaut"
+    },
+    "form.schedule_type_limits": {
+      "en": "Type limits",
+      "fr": "Limites de type"
+    },
+    "form.not_assigned": {
+      "en": "Not assigned",
+      "fr": "Non attribué"
+    },
+    "form.schedule_no_shares": {
+      "en": "No consuming objects reference this schedule yet.",
+      "fr": "Aucun objet consommateur ne fait encore référence à ce programme."
+    },
+    "form.add_calendar_rule": {
+      "en": "Add calendar rule",
+      "fr": "Ajouter une règle de calendrier"
+    },
+    "form.schedule_rule_name": {
+      "en": "Rule name",
+      "fr": "Nom de la règle"
+    },
+    "form.schedule_start_month": {
+      "en": "Start month",
+      "fr": "Mois de début"
+    },
+    "form.schedule_start_day": {
+      "en": "Start day",
+      "fr": "Jour de début"
+    },
+    "form.schedule_end_month": {
+      "en": "End month",
+      "fr": "Mois de fin"
+    },
+    "form.schedule_end_day": {
+      "en": "End day",
+      "fr": "Jour de fin"
+    },
+    "form.schedule_weekdays": {
+      "en": "Applies on",
+      "fr": "S’applique le"
+    },
+    "form.schedule_choose_weekday": {
+      "en": "Select at least one weekday.",
+      "fr": "Sélectionnez au moins un jour de la semaine."
+    },
+    "form.weekday_sunday": {
+      "en": "Sunday",
+      "fr": "Dimanche"
+    },
+    "form.weekday_monday": {
+      "en": "Monday",
+      "fr": "Lundi"
+    },
+    "form.weekday_tuesday": {
+      "en": "Tuesday",
+      "fr": "Mardi"
+    },
+    "form.weekday_wednesday": {
+      "en": "Wednesday",
+      "fr": "Mercredi"
+    },
+    "form.weekday_thursday": {
+      "en": "Thursday",
+      "fr": "Jeudi"
+    },
+    "form.weekday_friday": {
+      "en": "Friday",
+      "fr": "Vendredi"
+    },
+    "form.weekday_saturday": {
+      "en": "Saturday",
+      "fr": "Samedi"
     },
     "form.loading_rules": {
       "en": "Loading schedule rules…",
@@ -685,6 +828,10 @@
       "en": "Priority {number}: {name}",
       "fr": "Priorité {number} : {name}"
     },
+    "form.edit_schedule_rule": {
+      "en": "Edit schedule rule {name}",
+      "fr": "Modifier la règle d’horaire {name}"
+    },
     "form.day_profile": {
       "en": "Day profile: {name}",
       "fr": "Profil quotidien : {name}"
@@ -836,6 +983,74 @@
     "chat.proposed_operation": {
       "en": "Proposed “{title}”. Nothing changed in the model.",
       "fr": "Proposition « {title} ». Le modèle n’a pas été modifié."
+    },
+    "browser.title": {
+      "en": "Model contents",
+      "fr": "Contenu du modèle"
+    },
+    "browser.load_first": {
+      "en": "Load a model to browse its objects.",
+      "fr": "Chargez un modèle pour parcourir ses objets."
+    },
+    "browser.choose_type": {
+      "en": "Choose an object type",
+      "fr": "Choisissez un type d’objet"
+    },
+    "browser.search": {
+      "en": "Filter objects",
+      "fr": "Filtrer les objets"
+    },
+    "browser.empty_group": {
+      "en": "No objects in this section.",
+      "fr": "Aucun objet dans cette section."
+    },
+    "browser.no_objects": {
+      "en": "No matching objects.",
+      "fr": "Aucun objet correspondant."
+    },
+    "browser.showing": {
+      "en": "Showing {shown} of {total}",
+      "fr": "{shown} sur {total} affichés"
+    },
+    "browser.properties": {
+      "en": "Properties",
+      "fr": "Propriétés"
+    },
+    "browser.tab.building": {
+      "en": "Site and building",
+      "fr": "Site et bâtiment"
+    },
+    "browser.tab.schedules": {
+      "en": "Schedules",
+      "fr": "Horaires"
+    },
+    "browser.tab.constructions": {
+      "en": "Constructions and materials",
+      "fr": "Constructions et matériaux"
+    },
+    "browser.tab.loads": {
+      "en": "Loads",
+      "fr": "Charges"
+    },
+    "browser.tab.space_types": {
+      "en": "Space types",
+      "fr": "Types d’espaces"
+    },
+    "browser.tab.spaces": {
+      "en": "Spaces and geometry",
+      "fr": "Espaces et géométrie"
+    },
+    "browser.tab.zones": {
+      "en": "Thermal zones",
+      "fr": "Zones thermiques"
+    },
+    "browser.tab.hvac": {
+      "en": "HVAC systems",
+      "fr": "Systèmes CVCA"
+    },
+    "tools.title": {
+      "en": "Assistant and tools",
+      "fr": "Assistant et outils"
     }
   },
   "catalog": {

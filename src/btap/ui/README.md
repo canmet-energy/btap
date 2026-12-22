@@ -9,8 +9,17 @@ run simulations.
 btap-ui
 ```
 
-Open `http://127.0.0.1:8765`, upload an OSM, and describe the form you need.
-The LLM integration is disabled until configured:
+Open `http://127.0.0.1:8765` and upload an OSM. Choose a workflow on the left,
+a category in the center, then an object to open it in **Edit** on the right.
+**My Model** lists the types already in the model. **Library** is not
+connected in this preview. Use **Download OSM** to save a copy of your edits.
+The Schedules workflow exposes ruleset priorities, recurring calendar rules,
+day profiles, type limits and consuming objects. **HVAC systems** opens on
+**Diagrams & operations**. Choose a component next to the diagrams to open
+its supported fields in **Edit**.
+
+The browser workspace does not include chat. The optional form-composition
+API is disabled until configured:
 
 ```bash
 export BTAP_UI_LLM_ENDPOINT="https://api.openai.com/v1/chat/completions"

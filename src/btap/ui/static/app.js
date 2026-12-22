@@ -19,6 +19,8 @@ const state = {
   catalog: null,
   relationshipCatalog: null,
   hvacAuthoring: false,
+  hvacDiagramsAvailable: false,
+  hvacDiagramRequest: 0,
   plantConnection: false,
   topology: null,
   deletionPreview: null,
@@ -34,9 +36,8 @@ const state = {
   compliancePreflightPassed: false,
   complianceJobId: null,
   compliancePollTimer: null,
-  operationProposal: null,
+  browseMode: false,
   spec: null,
-  specRevision: 0,
 };
 const byId = (id) => document.getElementById(id);
 let toastTimer;
@@ -86,7 +87,6 @@ function applyTranslations(bundle) {
   document.querySelectorAll("[data-i18n-aria-label]").forEach((element) => {
     element.setAttribute("aria-label", t(element.dataset.i18nAriaLabel));
   });
-  updateChatModeCopy();
   document.body.dataset.translationsReady = "true";
 }
 
@@ -96,6 +96,8 @@ async function setLocale(locale) {
   if (request !== localeRequest) return;
   applyTranslations(bundle);
   if (state.spec?.version === 2) state.spec.locale = state.locale;
+  renderBrowserTree();
+  if (browser.type) byId("object-pane-title").textContent = typeLabel(browser.type);
 }
 
 async function api(path, options = {}) {
@@ -122,6 +124,9 @@ async function api(path, options = {}) {
   ) {
     state.compliancePreflightPassed = false;
     updateComplianceButtons();
+    if (state.hvacDiagramsAvailable && browser.view === "hvac") {
+      void refreshHvacDiagrams();
+    }
   }
   return body;
 }
@@ -135,19 +140,12 @@ function toast(message) {
   toastTimer = setTimeout(() => node.classList.remove("show"), 3200);
 }
 
-function chatMessage(role, text) {
-  const node = document.createElement("div");
-  node.className = `chat-message ${role}`;
-  node.textContent = tText(text);
-  byId("chat").append(node);
-  node.scrollIntoView({ block: "nearest" });
-}
-
 async function loadCatalog() {
   [state.catalog, state.relationshipCatalog] = await Promise.all([
     api("/api/catalog"),
     api("/api/relationships"),
   ]);
+  renderBrowserTree();
 }
 
 async function uploadModel() {
@@ -169,6 +167,8 @@ async function uploadModel() {
   byId("download").disabled = false;
   byId("undo").disabled = true;
   byId("redo").disabled = true;
+  clearInspector();
+  await startBrowser().catch((error) => toast(error.message));
   if (previousSession && previousSession !== state.sessionId) {
     try {
       await api(`/api/models/${previousSession}`, { method: "DELETE" });
@@ -209,7 +209,8 @@ function clearComplianceResults() {
 async function loadComplianceAuthoring() {
   const status = await api("/api/compliance/status");
   state.complianceAvailable = status.available;
-  byId("compliance-card").hidden = !status.available || !state.sessionId;
+  byId("compliance-tab").hidden = !status.available || !state.sessionId;
+  byId("compliance-card").hidden = !status.available || !state.sessionId || browser.view !== "compliance";
   if (!status.available || !state.sessionId) return;
   const weather = await api(
     `/api/models/${state.sessionId}/compliance/weather/epw`,
@@ -260,47 +261,10 @@ function renderComplianceObjectLinks(container, objects) {
 async function openComplianceObject(object) {
   const schema = state.catalog?.objects[object.object_type];
   if (!schema) throw new Error(`No form catalog is available for ${object.object_type}.`);
-  const fields = (object.fields || [])
-    .map((name) => schema.fields.find((field) => field.name === name && field.editable))
-    .filter(Boolean)
-    .map((field) => field.id);
-  if (!fields.length) {
-    const nameField = schema.fields.find((field) => field.name === "Name" && field.editable);
-    if (nameField) fields.push(nameField.id);
-  }
-  if (!fields.length) throw new Error(`No editable fields are available for ${object.object_type}.`);
-
-  const spec = state.spec || {
-    version: 1,
-    title: "Compliance remediation",
-    sections: [],
-  };
-  const sections = spec.sections.map((section) => ({ ...section, fields: [...section.fields] }));
-  let sectionIndex = sections.findIndex((section) => section.object_type === object.object_type);
-  if (sectionIndex < 0) {
-    sectionIndex = sections.length;
-    sections.push({
-      title: `Fix ${schema.label}`,
-      object_type: object.object_type,
-      fields,
-    });
-  } else {
-    sections[sectionIndex].fields = [...new Set([...sections[sectionIndex].fields, ...fields])];
-  }
-  await renderSpec({ ...spec, sections }, true);
-  state.specRevision += 1;
-  const card = [...byId("form-canvas").querySelectorAll(".section-card")]
-    .find((item) => item.dataset.sectionIndex === String(sectionIndex));
-  if (!card) throw new Error(`Could not open the ${object.object_type} form.`);
-  const picker = card.querySelector(".object-picker");
-  if (![...picker.options].some((option) => option.value === object.handle)) {
-    picker.add(new Option(`${object.name} · ${object.object_type}`, object.handle));
-  }
-  await card.openObject(object.handle, false);
+  await openBrowserObject(object.object_type, object.handle, object.name);
   const field = schema.fields.find((item) => item.name === (object.fields || [])[0]);
-  const input = field && card.querySelector(`[data-field-id="${field.id}"]`);
+  const input = field && byId("form-canvas").querySelector(`[data-field-id="${field.id}"]`);
   if (input) input.focus();
-  card.scrollIntoView({ behavior: "smooth", block: "nearest" });
 }
 
 async function runCompliancePreflight() {
@@ -493,10 +457,20 @@ async function loadHvacAuthoring() {
   clearHvacPreview();
   clearPlantPreview();
   clearTopologyPreviews();
+  state.hvacDiagramsAvailable = false;
+  state.hvacDiagramRequest += 1;
+  byId("hvac-diagram-card").hidden = true;
+  byId("hvac-diagram-status").textContent = "";
+  byId("hvac-diagram-content").replaceChildren();
   const result = await api("/api/hvac/templates");
   state.hvacAuthoring = result.available && result.templates.length > 0;
+  state.hvacDiagramsAvailable = Boolean(result.diagrams_available);
   state.hvacTemplates = result.templates || [];
   state.plantConnection = result.connections_available;
+  renderBrowserTree();
+  if (state.hvacDiagramsAvailable && browser.view === "hvac") {
+    void refreshHvacDiagrams();
+  }
   byId("hvac-card").hidden = !state.hvacAuthoring;
   byId("plant-connection-card").hidden = !state.plantConnection;
   for (const id of [
@@ -517,6 +491,135 @@ async function loadHvacAuthoring() {
   if (state.plantConnection) {
     await refreshPlantConnectionOptions();
     await refreshHvacTopologyOptions();
+  }
+}
+
+function appendTrustedHvacSvg(container, source, iconDefs) {
+  const parser = new DOMParser();
+  const svgDocument = parser.parseFromString(source, "image/svg+xml");
+  const iconDocument = parser.parseFromString(iconDefs, "image/svg+xml");
+  const root = svgDocument.documentElement;
+  const definitions = iconDocument.querySelector("defs");
+  if (
+    root.localName !== "svg"
+    || svgDocument.querySelector("parsererror")
+    || !definitions
+    || iconDocument.querySelector("parsererror")
+  ) {
+    throw new Error("The HVAC diagram response contains invalid SVG.");
+  }
+  for (const element of [root, ...root.querySelectorAll("*")]) {
+    if (["script", "foreignObject"].includes(element.localName)) {
+      throw new Error("The HVAC diagram response contains an unsafe SVG element.");
+    }
+    for (const attribute of element.attributes) {
+      if (/^on/i.test(attribute.name) || attribute.value.includes("url(")) {
+        throw new Error("The HVAC diagram response contains an unsafe SVG attribute.");
+      }
+      if (
+        attribute.name === "href"
+        && !attribute.value.startsWith("#icon-")
+        && !(element.localName === "image" && attribute.value.startsWith("data:image/png;base64,"))
+      ) {
+        throw new Error("The HVAC diagram response contains an external SVG reference.");
+      }
+    }
+  }
+  root.prepend(svgDocument.importNode(definitions, true));
+  container.append(document.importNode(root, true));
+}
+
+function renderHvacDiagrams(result) {
+  const content = byId("hvac-diagram-content");
+  content.replaceChildren();
+  const status = byId("hvac-diagram-status");
+  status.textContent = result.empty
+    ? t("hvac.diagrams_empty")
+    : tf("hvac.diagrams_summary", {
+      loops: String(result.loops.length),
+      components: String(result.components.length),
+    });
+
+  for (const loop of result.loops) {
+    const section = document.createElement("section");
+    section.className = "hvac-loop-card";
+    const heading = document.createElement("h3");
+    heading.textContent = loop.label;
+    const viewport = document.createElement("div");
+    viewport.className = "hvac-loop-diagram";
+    appendTrustedHvacSvg(viewport, loop.svg, result.icon_defs);
+    section.append(heading, viewport);
+    content.append(section);
+  }
+  if (result.zone_equipment_svg) {
+    const section = document.createElement("section");
+    section.className = "hvac-loop-card";
+    const heading = document.createElement("h3");
+    heading.textContent = t("hvac.zone_equipment");
+    const viewport = document.createElement("div");
+    viewport.className = "hvac-loop-diagram";
+    appendTrustedHvacSvg(viewport, result.zone_equipment_svg, result.icon_defs);
+    section.append(heading, viewport);
+    content.append(section);
+  }
+
+  const componentSection = document.createElement("section");
+  componentSection.className = "hvac-diagram-components";
+  const componentHeading = document.createElement("h3");
+  componentHeading.textContent = t("hvac.diagram_components");
+  const componentList = document.createElement("ul");
+  componentList.id = "hvac-component-list";
+  for (const item of result.components) {
+    const row = document.createElement("li");
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = "hvac-component-link secondary";
+    button.dataset.componentHandle = item.handle;
+    button.dataset.objectType = item.type;
+    const memberships = [item.air_loop, item.plant_loop]
+      .filter(Boolean)
+      .map((loop) => loop.name);
+    const scope = memberships.length
+      ? memberships.join(" · ")
+      : t("hvac.zone_equipment");
+    button.textContent = `${item.type}: ${item.name} · ${scope}`;
+    button.setAttribute(
+      "aria-label",
+      tf("hvac.open_component", { type: item.type, name: item.name, scope }),
+    );
+    button.disabled = !state.catalog?.objects[item.type];
+    if (button.disabled) button.title = t("hvac.component_unsupported");
+    button.addEventListener("click", () => {
+      void openBrowserObject(item.type, item.handle, item.name, true);
+    });
+    row.append(button);
+    componentList.append(row);
+  }
+  if (!result.components.length) {
+    const empty = document.createElement("li");
+    empty.textContent = t("hvac.components_empty");
+    componentList.append(empty);
+  }
+  componentSection.append(componentHeading, componentList);
+  content.append(componentSection);
+}
+
+async function refreshHvacDiagrams() {
+  if (!state.hvacDiagramsAvailable || !state.sessionId) return;
+  const request = ++state.hvacDiagramRequest;
+  byId("hvac-diagram-card").hidden = false;
+  byId("hvac-diagram-status").textContent = t("hvac.diagrams_loading");
+  try {
+    const result = await api(`/api/models/${state.sessionId}/hvac/diagrams`);
+    if (request === state.hvacDiagramRequest) renderHvacDiagrams(result);
+  } catch (error) {
+    if (request === state.hvacDiagramRequest) {
+      byId("hvac-diagram-content").replaceChildren();
+      byId("hvac-diagram-status").textContent = tf("hvac.diagrams_error", {
+        error: error.message,
+      });
+    }
+    toast(error.message);
   }
 }
 
@@ -587,47 +690,6 @@ function updateHvacConfirmAvailability() {
   const removed = state.hvacPreview?.removed_objects || [];
   byId("hvac-confirm").disabled =
     !state.hvacPreview || (removed.length > 0 && !byId("hvac-reviewed").checked);
-}
-
-function showOperationProposal(proposal) {
-  state.operationProposal = proposal;
-  byId("operation-proposal-title").textContent = proposal.title;
-  byId("operation-proposal-reason").textContent = proposal.reason;
-  byId("operation-proposal-configure").hidden = proposal.operation === "unsupported";
-  byId("operation-proposal").hidden = false;
-  focusSummary("operation-proposal-title");
-}
-
-function dismissOperationProposal() {
-  state.operationProposal = null;
-  byId("operation-proposal").hidden = true;
-}
-
-function configureOperationProposal() {
-  const proposal = state.operationProposal;
-  if (!proposal || proposal.operation === "unsupported") return;
-  const panelIds = {
-    build_hvac_template: "hvac-card",
-    connect_plant_component: "plant-connection-card",
-    edit_air_zone: "air-zone-card",
-    edit_air_supply: "air-supply-card",
-    disconnect_plant_component: "plant-disconnect-card",
-    delete_hvac_component: "hvac-delete-card",
-    set_zone_priority: "zone-priority-card",
-  };
-  const panelId = panelIds[proposal.operation];
-  const panel = panelId ? byId(panelId) : null;
-  if (!panel || panel.hidden) {
-    toast(t("message.operation_disabled"));
-    return;
-  }
-  if (proposal.operation === "build_hvac_template") {
-    byId("hvac-template").value = proposal.template_id;
-    clearHvacPreview();
-    updateHvacControlZone();
-  }
-  panel.scrollIntoView({ behavior: "smooth", block: "start" });
-  toast(t("message.confirm_flow"));
 }
 
 function clearPlantPreview() {
@@ -1425,6 +1487,10 @@ function renderRelatedItems(container, relationship, items) {
           && candidate.dataset.objectType === item.type);
       const target = cards.find((candidate) => candidate.querySelector(".object-picker").value === item.handle)
         || cards[0];
+      if (!target && state.browseMode) {
+        await openBrowserObject(item.type, item.handle, item.name);
+        return;
+      }
       if (!target) {
         toast(tf("message.form_missing_object", { label: item.label }));
         return;
@@ -1457,11 +1523,325 @@ function renderComputedValues(container, values) {
   container.append(heading, list);
 }
 
-async function renderSpec(spec, preserveSelections = false) {
+// Model browser: OpenStudio Application-style sections, an object list, and an
+// inspector rendered through the same validated form renderer.
+const BROWSER_GROUPS = [
+  { id: "building", label: () => t("workflow.site"), matches: () => false },
+  { id: "schedules", label: () => t("browser.tab.schedules"), matches: (type) => type.startsWith("Schedule:") },
+  { id: "constructions", label: () => t("browser.tab.constructions"), matches: (type) => type.startsWith("Construction") || type.startsWith("Material") },
+  { id: "loads", label: () => t("browser.tab.loads"), matches: (type) => /^(Lights|ElectricEquipment|People)(:Definition)?$/.test(type) || type === "DesignSpecification:OutdoorAir" },
+  { id: "space_types", label: () => t("browser.tab.space_types"), matches: (type) => type === "SpaceType" },
+  { id: "geometry", label: () => t("workflow.geometry"), matches: (type) => ["Surface", "SubSurface"].includes(type) },
+  { id: "facility", label: () => t("workflow.facility"), matches: (type) => ["Building", "BuildingStory"].includes(type) },
+  { id: "spaces", label: () => t("workflow.spaces"), matches: (type) => type === "Space" },
+  { id: "zones", label: () => t("browser.tab.zones"), matches: (type) => ["ThermalZone", "Sizing:Zone", "ThermostatSetpoint:DualSetpoint"].includes(type) },
+  { id: "hvac", label: () => t("browser.tab.hvac"), matches: (type) => state.catalog?.objects[type]?.group === "OpenStudio HVAC" },
+  { id: "outputs", label: () => t("workflow.outputs"), matches: () => false },
+  { id: "settings", label: () => t("workflow.settings"), matches: () => false },
+  { id: "run", label: () => t("workflow.run"), matches: () => false },
+  { id: "results", label: () => t("workflow.results"), matches: () => false },
+];
+const browser = { counts: {}, group: "building", type: null, handle: null, nextOffset: null, request: 0, view: "objects" };
+let browserSearchTimer;
+
+function browserGroupFor(type) {
+  return BROWSER_GROUPS.find((group) => group.matches(type))?.id || "hvac";
+}
+
+function typeLabel(type) {
+  return tCatalog(state.catalog?.objects[type]?.label || type, "labels");
+}
+
+function renderBrowserTree() {
+  const tree = byId("browser-tree");
+  const subtabs = byId("browser-subtabs");
+  const subtypes = byId("browser-types");
+  const active = document.activeElement;
+  const focusKey = (tree.contains(active) || subtabs.contains(active) || subtypes.contains(active))
+    && active.dataset.navKey;
+  tree.replaceChildren();
+  subtabs.replaceChildren();
+  subtypes.replaceChildren();
+  subtypes.hidden = true;
+  const types = Object.keys(state.catalog?.objects || {});
+  for (const group of BROWSER_GROUPS) {
+    const categories = types.filter((type) => browserGroupFor(type) === group.id);
+    const selected = browser.group === group.id && browser.view !== "compliance";
+    const button = navigationButton(group.label(), group.id, selected, () => {
+      browser.group = group.id;
+      if (group.id === "hvac" && state.hvacDiagramsAvailable) {
+        showWorkspace("hvac");
+        return;
+      }
+      const preferred = categories.find((type) => browser.counts[type]) || categories[0];
+      void selectBrowserType(preferred || null);
+    });
+    button.className = "browser-group-toggle";
+    button.dataset.group = group.id;
+    tree.append(button);
+    if (selected) {
+      let activeTypes = categories;
+      let typeTabs = subtabs;
+      if (group.id === "hvac" && (state.hvacDiagramsAvailable || state.hvacAuthoring || state.plantConnection)) {
+        const label = t(state.hvacDiagramsAvailable ? "workflow.hvac_diagrams_and_operations" : "workflow.operations");
+        subtabs.append(navigationButton(label, "operations", browser.view === "hvac",
+          () => showWorkspace("hvac")));
+      }
+      if (group.id === "constructions") {
+        const families = [
+          ["sets", t("workflow.construction_sets"), []],
+          ["assemblies", t("workflow.constructions"), categories.filter((type) => type.startsWith("Construction"))],
+          ["materials", t("workflow.materials"), categories.filter((type) => type.startsWith("Material"))],
+        ];
+        activeTypes = [];
+        for (const [key, label, kinds] of families) {
+          const current = browser.type === null ? key === "sets" : kinds.includes(browser.type);
+          if (current) activeTypes = kinds;
+          subtabs.append(navigationButton(label, key, current, () => {
+            void selectBrowserType(kinds.find((type) => browser.counts[type]) || kinds[0] || null);
+          }));
+        }
+        typeTabs = subtypes;
+        subtypes.hidden = !activeTypes.length;
+      }
+      for (const type of activeTypes) {
+        const label = `${typeLabel(type)} (${browser.counts[type] || 0})`;
+        const tab = navigationButton(label, type, browser.view === "objects" && browser.type === type,
+          () => { void selectBrowserType(type); });
+        tab.className = "browser-type";
+        tab.dataset.objectType = type;
+        typeTabs.append(tab);
+      }
+    }
+  }
+  if (focusKey) [...tree.children, ...subtabs.children, ...subtypes.children]
+    .find((button) => button.dataset.navKey === focusKey)?.focus();
+}
+
+function navigationButton(label, key, current, action) {
+  const button = document.createElement("button");
+  button.type = "button";
+  button.textContent = label;
+  button.dataset.navKey = key;
+  button.setAttribute("aria-current", String(current));
+  button.addEventListener("click", action);
+  return button;
+}
+
+function showWorkspace(view) {
+  browser.view = view;
+  byId("object-pane").hidden = view === "compliance";
+  byId("tools").hidden = view === "objects";
+  byId("object-list-content").hidden = view !== "objects";
+  byId("hvac-tools").hidden = view !== "hvac";
+  byId("hvac-diagram-card").hidden = view !== "hvac" || !state.hvacDiagramsAvailable;
+  byId("compliance-card").hidden = view !== "compliance" || !state.complianceAvailable;
+  byId("compliance-tab").setAttribute("aria-current", String(view === "compliance"));
+  renderBrowserTree();
+  if (view === "hvac" && state.hvacDiagramsAvailable) {
+    void refreshHvacDiagrams();
+  }
+}
+
+function showDetails(panel) {
+  document.querySelectorAll("button[data-panel]").forEach((button) => {
+    const selected = button.dataset.panel === panel;
+    button.setAttribute("aria-current", String(selected));
+    byId(`details-${button.dataset.panel}`).hidden = !selected;
+  });
+}
+
+function resetBrowser() {
+  Object.assign(browser, { counts: {}, group: null, type: null, handle: null, nextOffset: null });
+  browser.request += 1;
+  byId("object-list").replaceChildren();
+  byId("object-list-status").textContent = "";
+  byId("object-list-more").hidden = true;
+  byId("object-list-search").value = "";
+  byId("object-list-search").disabled = true;
+  const title = byId("object-pane-title");
+  delete title.dataset.runtimeText;
+  title.textContent = t("browser.choose_type");
+}
+
+async function startBrowser() {
+  resetBrowser();
+  showDetails("model");
+  await refreshBrowserCounts();
+  const preferred = ["Space", "ThermalZone", "Building"].find((type) => browser.counts[type]);
+  const first = preferred || Object.keys(state.catalog.objects).find((type) => browser.counts[type]);
+  if (first) await selectBrowserType(first);
+  else await selectBrowserType(null);
+}
+
+async function refreshBrowserCounts() {
+  if (!state.sessionId) {
+    renderBrowserTree();
+    return;
+  }
+  const result = await api(`/api/models/${state.sessionId}/objects?limit=1`);
+  browser.counts = result.type_counts || {};
+  const contents = byId("details-model");
+  contents.replaceChildren();
+  for (const [type, count] of Object.entries(browser.counts)) {
+    contents.append(navigationButton(`${typeLabel(type)} (${count})`, type, false,
+      () => { void selectBrowserType(type); }));
+  }
+  renderBrowserTree();
+}
+
+async function refreshBrowser() {
+  if (!state.sessionId) return;
+  await refreshBrowserCounts();
+  if (browser.type) await loadObjectList(true);
+}
+
+function markCurrentObject() {
+  byId("object-list").querySelectorAll(".object-row").forEach((row) => {
+    row.setAttribute("aria-current", String(row.dataset.handle === browser.handle));
+  });
+}
+
+async function loadObjectList(reset = false) {
+  const type = browser.type;
+  if (!state.sessionId || !type) return;
+  const offset = reset ? 0 : browser.nextOffset;
+  if (offset === null) return;
+  const request = ++browser.request;
+  const query = new URLSearchParams({
+    type,
+    search: byId("object-list-search").value.trim(),
+    limit: "100",
+    offset: String(offset),
+  });
+  try {
+    const result = await api(`/api/models/${state.sessionId}/objects?${query.toString()}`);
+    if (request !== browser.request) return;
+    const list = byId("object-list");
+    if (reset) list.replaceChildren();
+    if (result.type_counts && JSON.stringify(result.type_counts) !== JSON.stringify(browser.counts)) {
+      browser.counts = result.type_counts;
+      renderBrowserTree();
+    }
+    for (const item of result.items) {
+      const row = document.createElement("tr");
+      const cell = document.createElement("td");
+      const button = document.createElement("button");
+      button.type = "button";
+      button.className = "object-row";
+      button.dataset.handle = item.handle;
+      button.textContent = item.name;
+      button.addEventListener("click", () => { void openBrowserObject(item.type, item.handle, item.name); });
+      cell.append(button);
+      row.append(cell);
+      list.append(row);
+    }
+    markCurrentObject();
+    browser.nextOffset = result.next_offset;
+    byId("object-list-more").hidden = result.next_offset === null;
+    byId("object-list-status").textContent = result.total
+      ? tf("browser.showing", { shown: String(list.children.length), total: String(result.total) })
+      : t("browser.no_objects");
+  } catch (error) {
+    if (request === browser.request) toast(error.message);
+  }
+}
+
+async function selectBrowserType(type, handle = null, name = "") {
+  browser.type = type;
+  if (type) browser.group = browserGroupFor(type);
+  browser.handle = handle;
+  browser.nextOffset = null;
+  browser.request += 1;
+  clearInspector();
+  byId("object-list").replaceChildren();
+  byId("object-list-more").hidden = true;
+  const search = byId("object-list-search");
+  search.value = "";
+  search.disabled = !state.sessionId || !type;
+  const title = byId("object-pane-title");
+  title.dataset.runtimeText = "true";
+  title.textContent = type ? typeLabel(type) : browser.group === "constructions"
+    ? t("workflow.construction_sets") : BROWSER_GROUPS.find((group) => group.id === browser.group).label();
+  byId("object-list-status").textContent = !state.sessionId ? t("browser.load_first")
+    : !type ? t("workflow.not_available") : "";
+  showWorkspace("objects");
+  const sessionId = state.sessionId;
+  await loadObjectList(true);
+  if (handle && browser.type === type && browser.handle === handle && state.sessionId === sessionId) {
+    await openBrowserObject(type, handle, name);
+  }
+}
+
+function inspectorSpec(type) {
+  const schema = state.catalog.objects[type];
+  const fields = schema.fields.filter((field) => field.editable).map((field) => field.id).slice(0, 60);
+  const relationships = (state.relationshipCatalog?.relationships || [])
+    .filter((item) => item.owner_type === type)
+    .map((item) => item.id)
+    .slice(0, 5);
+  const section = { title: t("browser.properties"), object_type: type, fields };
+  if (relationships.length) section.relationships = relationships;
+  return {
+    version: 2,
+    locale: state.locale,
+    title: typeLabel(type),
+    description: schema.description || "",
+    sections: [section],
+  };
+}
+
+async function openBrowserObject(type, handle, name = "", preserveWorkspace = false) {
+  if (!state.catalog?.objects[type]) return;
+  if (browser.type !== type && !preserveWorkspace) {
+    await selectBrowserType(type, handle, name);
+    return;
+  }
+  browser.handle = handle;
+  showDetails("edit");
+  markCurrentObject();
+  const label = name
+    || byId("object-list").querySelector(`.object-row[data-handle="${CSS.escape(handle)}"]`)?.textContent
+    || handle;
+  await renderSpec(inspectorSpec(type), false, { browse: true });
+  if (browser.handle !== handle || (browser.type !== type && !preserveWorkspace)) return;
+  const card = byId("form-canvas").querySelector(".section-card");
+  if (!card) return;
+  const picker = card.querySelector(".object-picker");
+  if (![...picker.options].some((option) => option.value === handle)) {
+    picker.add(new Option(label, handle));
+  }
+  byId("form-title").textContent = `${typeLabel(type)}: ${label}`;
+  await card.openObject(handle, false);
+}
+
+function clearInspector() {
+  if (!state.browseMode) return;
+  state.spec = null;
+  state.browseMode = false;
+  const canvas = byId("form-canvas");
+  canvas.classList.remove("browse-mode");
+  const empty = document.createElement("div");
+  empty.className = "empty-state";
+  const heading = document.createElement("strong");
+  heading.textContent = t("canvas.empty_title");
+  const help = document.createElement("span");
+  help.textContent = t("canvas.empty_help");
+  empty.append(heading, help);
+  canvas.replaceChildren(empty);
+  const title = byId("form-title");
+  delete title.dataset.runtimeText;
+  title.textContent = t("canvas.title");
+  byId("form-description").textContent = "";
+}
+
+async function renderSpec(spec, preserveSelections = false, options = {}) {
+  const browse = options.browse ?? Boolean(preserveSelections && spec === state.spec && state.browseMode);
+  state.browseMode = browse;
+  byId("form-canvas").classList.toggle("browse-mode", browse);
   state.spec = spec;
   byId("form-title").dataset.runtimeText = "true";
-  byId("chat-mode").querySelector('option[value="patch"]').disabled = false;
-  byId("form-title").textContent = spec.title;
+  if (!(browse && preserveSelections)) byId("form-title").textContent = spec.title;
   byId("form-description").textContent = spec.description || "";
   const canvas = byId("form-canvas");
   const previousSelections = new Map();
@@ -1577,7 +1957,7 @@ async function renderSpec(spec, preserveSelections = false) {
         }
       }
     };
-    if (state.sessionId) await loadObjectPage(true);
+    if (state.sessionId && !browse) await loadObjectPage(true);
     const previousSelection = previousSelections.get(String(sectionIndex));
     if (previousSelection) {
       if (![...objectPicker.options].some(
@@ -1609,9 +1989,17 @@ async function renderSpec(spec, preserveSelections = false) {
       card.append(container);
       relationshipLists.push({ relationship, container });
     }
+    let fieldGroup = null;
     for (const fieldId of section.fields) {
       const field = schema.fields.find((item) => item.id === fieldId);
       if (!field || !field.editable) continue;
+      if (browse && field.section && field.section !== fieldGroup) {
+        fieldGroup = field.section;
+        const groupHeading = document.createElement("h4");
+        groupHeading.className = "field-group";
+        groupHeading.textContent = tCatalog(field.section, "sections");
+        fields.append(groupHeading);
+      }
       const wrapper = document.createElement("div");
       wrapper.className = "field";
       const fieldLabel = document.createElement("label");
@@ -1706,6 +2094,11 @@ async function renderSpec(spec, preserveSelections = false) {
       const targetCard = [...canvas.querySelectorAll(".section-card")]
         .find((candidate) => candidate !== card && candidate.dataset.objectType === targetType);
       if (!targetCard) {
+        if (browse) {
+          // The inspector shows one object; follow the link only on request.
+          if (scroll) await openBrowserObject(targetType, targetHandle);
+          return;
+        }
         const label = state.catalog.objects[targetType]?.label || targetType;
         toast(tf("message.form_missing", { label }));
         return;
@@ -1866,6 +2259,7 @@ async function renderSpec(spec, preserveSelections = false) {
         }
         toast(t("message.changes_saved"));
         objectPicker.dispatchEvent(new Event("change"));
+        if (browse) void loadObjectList(true);
       } catch (error) {
         toast(tf("message.save_stopped", { error: error.message }));
       }
@@ -2022,18 +2416,159 @@ function renderScheduleRuleset(container, object) {
   const status = document.createElement("p");
   status.className = "schedule-rule-status";
   status.textContent = t("form.loading_rules");
+  const context = document.createElement("section");
+  context.className = "schedule-context";
+  context.setAttribute("aria-label", t("form.schedule_context"));
+  const createForm = document.createElement("form");
+  createForm.className = "schedule-rule-create";
+  const createHeading = document.createElement("h4");
+  createHeading.textContent = t("form.add_calendar_rule");
+  const nameLabel = document.createElement("label");
+  nameLabel.textContent = t("form.schedule_rule_name");
+  const nameInput = document.createElement("input");
+  nameInput.type = "text";
+  nameInput.required = true;
+  nameInput.maxLength = 2000;
+  nameLabel.append(nameInput);
+  const dateFields = document.createElement("div");
+  dateFields.className = "schedule-date-fields";
+  const dateInputs = {};
+  for (const [key, labelKey, min, max, initial] of [
+    ["start_month", "form.schedule_start_month", 1, 12, 1],
+    ["start_day", "form.schedule_start_day", 1, 31, 1],
+    ["end_month", "form.schedule_end_month", 1, 12, 12],
+    ["end_day", "form.schedule_end_day", 1, 31, 31],
+  ]) {
+    const label = document.createElement("label");
+    label.textContent = t(labelKey);
+    const input = document.createElement("input");
+    input.type = "number";
+    input.min = String(min);
+    input.max = String(max);
+    input.step = "1";
+    input.required = true;
+    input.value = String(initial);
+    dateInputs[key] = input;
+    label.append(input);
+    dateFields.append(label);
+  }
+  const weekdays = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
+  const dayLabels = weekdays.map((day) => {
+    const label = document.createElement("label");
+    label.className = "schedule-weekday";
+    const input = document.createElement("input");
+    input.type = "checkbox";
+    input.value = day;
+    input.checked = day !== "Sunday" && day !== "Saturday";
+    label.append(input, document.createTextNode(t(`form.weekday_${day.toLowerCase()}`)));
+    return { day, label, input };
+  });
+  const daysFieldset = document.createElement("fieldset");
+  daysFieldset.className = "schedule-weekdays";
+  const daysLegend = document.createElement("legend");
+  daysLegend.textContent = t("form.schedule_weekdays");
+  daysFieldset.append(daysLegend, ...dayLabels.map((item) => item.label));
+  const createButton = document.createElement("button");
+  createButton.type = "submit";
+  createButton.textContent = t("form.add_calendar_rule");
+  createForm.append(createHeading, nameLabel, dateFields, daysFieldset, createButton);
   const list = document.createElement("ol");
   list.className = "schedule-rule-list";
-  editor.append(heading, status, list);
+  editor.append(heading, context, status, createForm, list);
   container.append(editor);
+
+  createForm.addEventListener("submit", async (event) => {
+    event.preventDefault();
+    if (!createForm.reportValidity()) return;
+    const selectedDays = dayLabels
+      .filter((item) => item.input.checked)
+      .map((item) => item.day);
+    if (!selectedDays.length) {
+      toast(t("form.schedule_choose_weekday"));
+      return;
+    }
+    createButton.disabled = true;
+    try {
+      const changed = await api(`/api/models/${state.sessionId}/commands`, {
+        method: "POST",
+        body: JSON.stringify({
+          type: "add_schedule_rule",
+          ruleset_handle: object.handle,
+          name: nameInput.value,
+          start_month: Number(dateInputs.start_month.value),
+          start_day: Number(dateInputs.start_day.value),
+          end_month: Number(dateInputs.end_month.value),
+          end_day: Number(dateInputs.end_day.value),
+          weekdays: selectedDays,
+        }),
+      });
+      byId("undo").disabled = !changed.can_undo;
+      byId("redo").disabled = !changed.can_redo;
+      nameInput.value = "";
+      await refreshBrowser();
+      await loadRules();
+    } catch (error) {
+      toast(error.message);
+    } finally {
+      createButton.disabled = false;
+    }
+  });
 
   const loadRules = async () => {
     status.textContent = t("form.loading_rules");
     list.replaceChildren();
+    context.replaceChildren();
     try {
       const result = await api(
         `/api/models/${state.sessionId}/schedule-rules?ruleset_handle=${encodeURIComponent(object.handle)}`,
       );
+      const addReference = (labelKey, reference) => {
+        const label = document.createElement("span");
+        label.className = "schedule-context-label";
+        label.textContent = `${t(labelKey)}: `;
+        if (!reference) {
+          label.append(document.createTextNode(t("form.not_assigned")));
+          context.append(label);
+          return;
+        }
+        const button = document.createElement("button");
+        button.type = "button";
+        button.className = "schedule-reference secondary";
+        button.textContent = `${reference.type}: ${reference.name}`;
+        button.disabled = !state.catalog?.objects[reference.type];
+        button.addEventListener("click", () => {
+          void openBrowserObject(reference.type, reference.handle, reference.name);
+        });
+        label.append(button);
+        context.append(label);
+      };
+      addReference("form.schedule_default_day", result.default_day);
+      addReference("form.schedule_type_limits", result.type_limits);
+      const shared = document.createElement("div");
+      shared.className = "schedule-shared";
+      const sharedSummary = document.createElement("p");
+      sharedSummary.textContent = result.shared_by.length
+        ? tf("form.shared_by", { count: String(result.shared_by.length) })
+        : t("form.schedule_no_shares");
+      shared.append(sharedSummary);
+      if (result.shared_by.length) {
+        const sharedList = document.createElement("ul");
+        for (const item of result.shared_by) {
+          const row = document.createElement("li");
+          const button = document.createElement("button");
+          button.type = "button";
+          button.className = "schedule-reference secondary";
+          button.textContent = `${item.type}: ${item.name}`;
+          button.disabled = !state.catalog?.objects[item.type];
+          button.addEventListener("click", () => {
+            void openBrowserObject(item.type, item.handle, item.name);
+          });
+          row.append(button);
+          sharedList.append(row);
+        }
+        shared.append(sharedList);
+      }
+      context.append(shared);
       status.textContent = result.total
         ? `${result.total} rule${result.total === 1 ? "" : "s"}; lower numbers run first.`
         : "No schedule rules; the default day schedule applies.";
@@ -2045,10 +2580,16 @@ function renderScheduleRuleset(container, object) {
         row.className = "schedule-rule-row";
         const details = document.createElement("div");
         details.className = "schedule-rule-details";
-        const title = document.createElement("strong");
+        const title = document.createElement("button");
+        title.type = "button";
+        title.className = "schedule-rule-title secondary";
         title.textContent = tf("form.priority_rule", {
           number: String(rule.priority + 1),
           name: rule.name,
+        });
+        title.setAttribute("aria-label", tf("form.edit_schedule_rule", { name: rule.name }));
+        title.addEventListener("click", () => {
+          void openBrowserObject("Schedule:Rule", rule.handle, rule.name);
         });
         const schedule = document.createElement("span");
         schedule.textContent = tf("form.day_profile", { name: rule.day_schedule_name });
@@ -2393,6 +2934,15 @@ function renderScheduleDay(container, schema, object) {
 }
 
 byId("model-file").addEventListener("change", () => { byId("upload").disabled = !byId("model-file").files.length; });
+byId("compliance-tab").addEventListener("click", () => showWorkspace("compliance"));
+document.querySelectorAll("button[data-panel]").forEach((button) => {
+  button.addEventListener("click", () => showDetails(button.dataset.panel));
+});
+byId("object-list-search").addEventListener("input", () => {
+  clearTimeout(browserSearchTimer);
+  browserSearchTimer = setTimeout(() => { void loadObjectList(true); }, 200);
+});
+byId("object-list-more").addEventListener("click", () => { void loadObjectList(); });
 byId("unit-system").addEventListener("change", async () => {
   const previous = state.unitSystem;
   state.unitSystem = byId("unit-system").value;
@@ -2554,92 +3104,8 @@ for (const id of ["compliance-code", "compliance-storeys"]) {
 byId("compliance-preflight").addEventListener("click", runCompliancePreflight);
 byId("compliance-submit").addEventListener("click", submitComplianceRun);
 byId("compliance-cancel").addEventListener("click", cancelComplianceRun);
-byId("operation-proposal-configure").addEventListener(
-  "click",
-  configureOperationProposal,
-);
-byId("operation-proposal-dismiss").addEventListener(
-  "click",
-  dismissOperationProposal,
-);
-function updateChatModeCopy() {
-  const isOperation = byId("chat-mode").value === "operation";
-  const isPatch = byId("chat-mode").value === "patch";
-  byId("chat-heading").textContent = isOperation
-    ? t("chat.describe_operation")
-    : isPatch
-      ? t("chat.update_form")
-    : t("chat.describe_form");
-  byId("prompt-label").textContent = isOperation
-    ? t("chat.prompt_operation")
-    : isPatch
-      ? t("chat.prompt_patch")
-    : t("chat.prompt_form");
-  byId("chat-submit").textContent = isOperation
-    ? t("chat.propose")
-    : isPatch
-      ? t("chat.patch_button")
-    : t("chat.create");
-  byId("prompt").placeholder = isOperation
-    ? t("chat.placeholder_operation")
-    : isPatch
-      ? t("chat.placeholder_patch")
-    : t("chat.placeholder_form");
-}
-byId("chat-mode").addEventListener("change", updateChatModeCopy);
 byId("language").addEventListener("change", () => {
   setLocale(byId("language").value).catch((error) => toast(error.message));
-});
-byId("chat-form").addEventListener("submit", async (event) => {
-  event.preventDefault();
-  const message = byId("prompt").value.trim();
-  if (!message) return;
-  chatMessage("user", message);
-  byId("prompt").value = "";
-  try {
-    if (byId("chat-mode").value === "operation") {
-      const result = await api(
-        "/api/ui/propose",
-        { method: "POST", body: JSON.stringify({ message }) },
-      );
-      showOperationProposal(result.proposal);
-      chatMessage(
-        "assistant",
-        tf("chat.proposed_operation", { title: result.proposal.title }),
-      );
-    } else if (byId("chat-mode").value === "patch") {
-      if (!state.spec) throw new Error("Compose a form before asking to patch it.");
-      dismissOperationProposal();
-      const baseRevision = state.specRevision;
-      const result = await api("/api/ui/patch", {
-        method: "POST",
-        body: JSON.stringify({
-          message,
-          spec: state.spec,
-          revision: baseRevision,
-          locale: state.locale,
-        }),
-      });
-      if (state.specRevision !== baseRevision) {
-        chatMessage("assistant", t("chat.stale"));
-        return;
-      }
-      await renderSpec(result.spec, true);
-      state.specRevision = result.revision;
-      chatMessage("assistant", tf("chat.updated", { title: result.spec.title }));
-    } else {
-      dismissOperationProposal();
-      const result = await api(
-        "/api/ui/compose",
-        { method: "POST", body: JSON.stringify({ message, locale: state.locale }) },
-      );
-      await renderSpec(result.spec);
-      state.specRevision = 0;
-      chatMessage("assistant", tf("chat.created", { title: result.spec.title }));
-    }
-  } catch (error) {
-    chatMessage("assistant", error.message);
-  }
 });
 byId("download").addEventListener("click", async () => {
   try {
@@ -2663,6 +3129,7 @@ byId("undo").addEventListener("click", async () => {
     await refreshHvacZones();
     await refreshPlantConnectionOptions();
     await refreshHvacTopologyOptions();
+    await refreshBrowser();
     toast(t("message.undo"));
   } catch (error) { toast(error.message); }
 });
@@ -2678,6 +3145,7 @@ byId("redo").addEventListener("click", async () => {
     await refreshHvacZones();
     await refreshPlantConnectionOptions();
     await refreshHvacTopologyOptions();
+    await refreshBrowser();
     toast(t("message.redo"));
   } catch (error) { toast(error.message); }
 });
@@ -2701,6 +3169,7 @@ async function resumeSession() {
   byId("download").disabled = false;
   byId("undo").disabled = !result.can_undo;
   byId("redo").disabled = !result.can_redo;
+  await startBrowser().catch((error) => toast(error.message));
   await Promise.all([
     loadHvacAuthoring().catch((error) => toast(error.message)),
     loadComplianceAuthoring().catch((error) => toast(error.message)),

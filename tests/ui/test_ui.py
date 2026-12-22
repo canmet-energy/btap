@@ -734,6 +734,7 @@ class TestLocalApi(unittest.TestCase):
         self.assertTrue(result["status"].startswith("200"))
         self.assertIn(b"Model workspace", body)
         self.assertIn("Content-Security-Policy", result["headers"])
+        self.assertIn("img-src 'self' data:", result["headers"]["Content-Security-Policy"])
         result, body = self.request("GET", "/api/hvac/templates")
         self.assertTrue(result["status"].startswith("200"))
         self.assertEqual(
@@ -742,6 +743,7 @@ class TestLocalApi(unittest.TestCase):
                 "available": False,
                 "templates": [],
                 "connections_available": False,
+                "diagrams_available": False,
             },
         )
 
@@ -1018,6 +1020,111 @@ class TestOpenStudioModelCommands(unittest.TestCase):
         undone = sessions.list_schedule_rules(session.id, str(ruleset.handle()))
         self.assertEqual(undone["items"][-1]["name"], "UI rule A")
 
+    def test_schedule_rule_creation_validates_dates_and_resolves_priority(self):
+        import openstudio
+
+        model = openstudio.model.Model()
+        ruleset = openstudio.model.ScheduleRuleset(model)
+        ruleset.setName("UI calendar schedule")
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "calendar-rules.osm"
+            self.assertTrue(model.save(openstudio.path(str(path)), True))
+            sessions = ModelSessions()
+            session = sessions.create(path.read_bytes())
+
+        app = create_app(sessions)
+        endpoint = f"/api/models/{session.id}/commands"
+        ruleset_handle = str(ruleset.handle())
+
+        def add_rule(name, start, end, weekdays):
+            command = {
+                "type": "add_schedule_rule",
+                "ruleset_handle": ruleset_handle,
+                "name": name,
+                "start_month": start[0],
+                "start_day": start[1],
+                "end_month": end[0],
+                "end_day": end[1],
+                "weekdays": weekdays,
+            }
+            status, body = wsgi_request(app, "POST", endpoint, json.dumps(command).encode())
+            self.assertTrue(status["status"].startswith("200"), body)
+            return json.loads(body)
+
+        all_days = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"]
+        base = add_rule("Summer all days", (6, 1), (8, 31), all_days)
+        weekdays = add_rule(
+            "July weekdays", (7, 1), (7, 31),
+            ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday"],
+        )
+        winter = add_rule("Winter", (12, 1), (2, 28), all_days)
+        self.assertEqual(base["value"]["priority"], 0)
+        self.assertEqual(weekdays["value"]["priority"], 1)
+        self.assertEqual(winter["value"]["priority"], 2)
+
+        status, body = wsgi_request(
+            app, "POST", endpoint,
+            json.dumps({
+                "type": "add_schedule_rule",
+                "ruleset_handle": ruleset_handle,
+                "name": "Invalid date",
+                "start_month": 2,
+                "start_day": 30,
+                "end_month": 3,
+                "end_day": 1,
+                "weekdays": ["Monday"],
+            }).encode(),
+        )
+        self.assertTrue(status["status"].startswith("400"), body)
+        self.assertEqual(sessions.get(session.id).revision, 3)
+
+        status, body = wsgi_request(
+            app, "POST", endpoint,
+            json.dumps({
+                "type": "set_schedule_rule_priority",
+                "ruleset_handle": ruleset_handle,
+                "rule_handle": weekdays["value"]["handle"],
+                "priority": 0,
+            }).encode(),
+        )
+        self.assertTrue(status["status"].startswith("200"), body)
+
+        def active_indices(loaded_model):
+            schedule = next(
+                item for item in loaded_model.getScheduleRulesets()
+                if str(item.handle()) == ruleset_handle
+            )
+            start = openstudio.Date(openstudio.MonthOfYear(7), 1)
+            end = openstudio.Date(openstudio.MonthOfYear(7), 7)
+            return {"indices": list(schedule.getActiveRuleIndices(start, end))}
+
+        active = sessions.inspect_model(session.id, active_indices)["indices"]
+        self.assertEqual(active, [0, 0, 0, 1, 1, 0, 0])
+
+        status, body = wsgi_request(
+            app, "POST", f"/api/models/{session.id}/history",
+            json.dumps({"action": "undo"}).encode(),
+        )
+        self.assertTrue(status["status"].startswith("200"), body)
+        self.assertEqual(
+            sessions.inspect_model(session.id, active_indices)["indices"],
+            [0, 0, 0, 0, 0, 0, 0],
+        )
+        def active_winter(model, month, day):
+            schedule = next(
+                item for item in model.getScheduleRulesets()
+                if str(item.handle()) == ruleset_handle
+            )
+            date = openstudio.Date(openstudio.MonthOfYear(month), day)
+            return {"indices": list(schedule.getActiveRuleIndices(date, date))}
+
+        self.assertEqual(sessions.inspect_model(
+            session.id, lambda loaded: active_winter(loaded, 12, 31)
+        )["indices"], [2])
+        self.assertEqual(sessions.inspect_model(
+            session.id, lambda loaded: active_winter(loaded, 1, 1)
+        )["indices"], [2])
+
     def test_computed_geometry_and_zone_sizing_values_are_read_only(self):
         import openstudio
 
@@ -1033,6 +1140,11 @@ class TestOpenStudioModelCommands(unittest.TestCase):
             sessions = ModelSessions()
             session = sessions.create(path.read_bytes())
 
+        space_listing = sessions.list_objects(session.id, object_type="Space", search="no match")
+        self.assertEqual(space_listing["items"], [])
+        # Per-type counts drive the model browser and ignore the type/search filters.
+        self.assertEqual(space_listing["type_counts"]["Space"], 1)
+        self.assertEqual(space_listing["type_counts"]["ThermalZone"], 1)
         space_row = next(
             row for row in sessions.list_objects(session.id, object_type="Space")["items"]
             if row["name"] == "UI computed space"
@@ -2036,9 +2148,25 @@ class TestOpenStudioModelCommands(unittest.TestCase):
         self.assertTrue(templates_status["status"].startswith("200"))
         templates = json.loads(templates_body)
         self.assertTrue(templates["available"])
+        self.assertTrue(templates["diagrams_available"])
         self.assertGreater(len(templates["templates"]), 100)
         self.assertIn("psz-gas-perzone", [item["id"] for item in templates["templates"]])
         self.assertTrue(all(item["family"] and item["facets"] for item in templates["templates"]))
+        diagrams_status, diagrams_body = wsgi_request(
+            app, "GET", f"/api/models/{session.id}/hvac/diagrams"
+        )
+        self.assertTrue(diagrams_status["status"].startswith("200"), diagrams_body)
+        diagrams = json.loads(diagrams_body)
+        self.assertTrue(diagrams["empty"])
+        self.assertEqual(diagrams["loops"], [])
+        self.assertEqual(
+            {item["name"] for item in diagrams["components"]},
+            {"UI unserved zone", "UI zone without thermostat", "UI second unserved zone"},
+        )
+        self.assertTrue(all(
+            item["air_loop"] is None and item["plant_loop"] is None
+            for item in diagrams["components"]
+        ))
 
         eligibility_status, eligibility_body = wsgi_request(
             app, "GET", f"/api/models/{session.id}/hvac/zone-eligibility"
@@ -2744,6 +2872,45 @@ class TestOpenStudioModelCommands(unittest.TestCase):
             [6, 12, 24],
         )
 
+    def test_schedule_day_values_obey_parent_type_limits(self):
+        import openstudio
+
+        model = openstudio.model.Model()
+        ruleset = openstudio.model.ScheduleRuleset(model)
+        limits = openstudio.model.ScheduleTypeLimits(model)
+        self.assertTrue(limits.setLowerLimitValue(0))
+        self.assertTrue(limits.setUpperLimitValue(1))
+        self.assertTrue(ruleset.setScheduleTypeLimits(limits))
+        day = ruleset.defaultDaySchedule()
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "bounded-schedule.osm"
+            self.assertTrue(model.save(openstudio.path(str(path)), True))
+            sessions = ModelSessions()
+            session = sessions.create(path.read_bytes())
+        app = create_app(sessions)
+        endpoint = f"/api/models/{session.id}/commands"
+
+        def add_value(value):
+            return wsgi_request(
+                app,
+                "POST",
+                endpoint,
+                json.dumps({
+                    "type": "add_schedule_day_value",
+                    "handle": str(day.handle()),
+                    "hour": 18,
+                    "minute": 0,
+                    "value": value,
+                }).encode(),
+            )
+
+        invalid, body = add_value(1.1)
+        self.assertTrue(invalid["status"].startswith("400"), body)
+        self.assertEqual(sessions.get(session.id).revision, 0)
+        accepted, body = add_value(0.8)
+        self.assertTrue(accepted["status"].startswith("200"), body)
+        self.assertEqual(sessions.get(session.id).revision, 1)
+
     def test_object_list_api_supports_search_and_offsets(self):
         import openstudio
 
@@ -2945,6 +3112,28 @@ class TestHostedOperations(unittest.TestCase):
                 with patch.dict(os.environ, environment), redirect_stderr(StringIO()):
                     with self.assertRaises(SystemExit):
                         main(argv)
+
+    def test_idle_forwarding_connection_does_not_stall_the_preview(self):
+        from socket import create_connection
+        from urllib.request import urlopen
+
+        from btap.ui.server import _PreviewRequestHandler, make_server
+
+        with patch.object(_PreviewRequestHandler, "timeout", 0.2):
+            server = make_server(
+                "127.0.0.1", 0, create_app(ModelSessions()),
+                handler_class=_PreviewRequestHandler,
+            )
+            worker = threading.Thread(target=server.serve_forever, daemon=True)
+            worker.start()
+            try:
+                address = ("127.0.0.1", server.server_port)
+                with create_connection(address, timeout=2) as idle:
+                    with urlopen(f"http://127.0.0.1:{server.server_port}/health", timeout=2) as health:
+                        self.assertEqual(json.load(health), {"status": "ok"})
+                    self.assertEqual(idle.recv(1), b"")
+            finally:
+                stop_test_server(server, worker)
 
     def test_desktop_sidecar_reports_ready_requires_its_token_and_exits_with_parent(self):
         import subprocess

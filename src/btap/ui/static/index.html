@@ -33,18 +33,35 @@
         <button id="redo" class="secondary" disabled data-i18n="redo">Redo</button>
       </div>
     </header>
-    <main id="main-content" tabindex="-1">
-      <aside class="chat-panel" aria-label="Model and authoring controls" data-i18n-aria-label="authoring.controls">
-        <section class="card">
-          <h2 data-i18n="model.open">Open a model</h2>
-          <p data-i18n="model.upload_help">Upload an OSM to edit a temporary, in-memory session.</p>
+        <div class="file-toolbar">
           <label class="file-picker">
             <span data-i18n="model.choose">Choose an OpenStudio model (.osm)</span>
             <input id="model-file" type="file" accept=".osm">
           </label>
           <button id="upload" disabled data-i18n="model.load">Load model</button>
           <p id="model-state" class="status" data-i18n="model.none">No model loaded</p>
-        </section>
+        </div>
+    <main id="main-content" tabindex="-1">
+      <nav class="model-browser" aria-label="Model workflow" data-i18n-aria-label="workflow.title">
+        <div id="browser-tree" class="browser-tree"></div>
+        <button id="compliance-tab" class="browser-group-toggle" type="button" hidden data-i18n="compliance.title">NECB compliance</button>
+      </nav>
+      <div class="workspace">
+      <section class="object-pane" id="object-pane" aria-labelledby="object-pane-title">
+        <nav id="browser-subtabs" class="tab-strip" aria-label="Object categories" data-i18n-aria-label="workflow.categories"></nav>
+        <nav id="browser-types" class="tab-strip" aria-label="Object types" data-i18n-aria-label="workflow.types" hidden></nav>
+        <div id="object-list-content">
+        <h2 id="object-pane-title" class="pane-heading" data-i18n="browser.choose_type">Choose an object type</h2>
+        <input id="object-list-search" type="search" disabled placeholder="Filter objects" data-i18n-placeholder="browser.search" aria-label="Filter objects" data-i18n-aria-label="browser.search">
+        <p id="object-list-status" class="small" aria-live="polite"></p>
+        <table class="object-table" aria-labelledby="object-pane-title">
+          <thead><tr><th scope="col" data-i18n="workflow.object_name">Object name</th></tr></thead>
+          <tbody id="object-list"></tbody>
+        </table>
+        <button id="object-list-more" class="secondary" type="button" hidden data-i18n="form.load_more">Load more</button>
+        </div>
+      </section>
+      <div id="tools" class="model-tools" hidden>
         <section id="compliance-card" class="card" hidden>
           <h2 data-i18n="compliance.title">NECB compliance</h2>
           <p data-i18n="compliance.help">Preflight checks the input gates without sizing or simulation. A full determination is queued separately and may run EnergyPlus.</p>
@@ -76,6 +93,12 @@
             <div id="compliance-report"></div>
           </div>
           <div id="compliance-audit"></div>
+        </section>
+        <div id="hvac-tools" hidden>
+        <section id="hvac-diagram-card" class="card" hidden>
+          <h2 data-i18n="hvac.diagram_title">HVAC loop diagrams</h2>
+          <p id="hvac-diagram-status" class="status" aria-live="polite"></p>
+          <div id="hvac-diagram-content"></div>
         </section>
         <section id="hvac-card" class="card" hidden>
           <h2 data-i18n="hvac.title">Add a packaged HVAC system</h2>
@@ -261,45 +284,37 @@
             <button id="priority-confirm" type="button" disabled data-i18n="priority.confirm">Confirm priority</button>
           </div>
         </section>
-        <section class="card chat-card">
-          <h2 id="chat-heading" data-i18n="chat.describe_form">Describe a form</h2>
-          <p data-i18n="chat.help">The configured LLM receives your prompt and catalog metadata, never model contents. Operation proposals require your target selection, preview and confirmation.</p>
-          <div id="chat" class="chat-log" role="log" aria-label="Conversation" data-i18n-aria-label="chat.conversation" aria-live="polite"></div>
-          <section id="operation-proposal" class="operation-proposal" hidden aria-live="polite">
-            <h3 id="operation-proposal-title" tabindex="-1"></h3>
-            <p id="operation-proposal-reason"></p>
-            <button id="operation-proposal-configure" type="button" data-i18n="proposal.configure">Configure proposal</button>
-            <button id="operation-proposal-dismiss" class="secondary" type="button" data-i18n="dismiss">Dismiss</button>
-          </section>
-          <form id="chat-form">
-            <label for="chat-mode" data-i18n="chat.task">Assistant task</label>
-            <select id="chat-mode">
-              <option value="form" data-i18n="chat.compose">Compose an object form</option>
-              <option value="patch" disabled data-i18n="chat.patch">Patch the current form</option>
-              <option value="operation" data-i18n="chat.operation">Propose a model operation</option>
-            </select>
-            <label id="prompt-label" for="prompt" data-i18n="chat.prompt_form">What would you like to edit?</label>
-            <textarea id="prompt" rows="3" maxlength="4000" placeholder="Show thermal-zone sizing and thermostat fields" data-i18n-placeholder="chat.placeholder_form"></textarea>
-            <button id="chat-submit" type="submit" data-i18n="chat.create">Create form</button>
-          </form>
+        </div>
+      </div>
+      </div>
+      <aside class="inspector" aria-label="Model details" data-i18n-aria-label="workflow.details">
+        <nav class="tab-strip" aria-label="Details views" data-i18n-aria-label="workflow.details">
+          <button type="button" data-panel="model" aria-current="true" data-i18n="workflow.my_model">My Model</button>
+          <button type="button" data-panel="library" aria-current="false" data-i18n="workflow.library">Library</button>
+          <button type="button" data-panel="edit" aria-current="false" data-i18n="workflow.edit">Edit</button>
+        </nav>
+        <section id="details-model" class="detail-body">
+          <p class="small" data-i18n="browser.load_first">Load a model to browse its objects.</p>
         </section>
-        <p class="small" data-i18n="session.notice">The model session is in memory only. Download changes before closing this page.</p>
+        <section id="details-library" class="detail-body" hidden>
+          <p data-i18n="workflow.library_pending">Component libraries are not connected in this preview.</p>
+        </section>
+        <section id="details-edit" class="canvas" aria-labelledby="form-title" hidden>
+          <div class="canvas-heading">
+            <div>
+              <p class="eyebrow" data-i18n="canvas.eyebrow">INSPECTOR</p>
+              <h2 id="form-title" data-i18n="canvas.title">Select an object</h2>
+            </div>
+            <p id="form-description"></p>
+          </div>
+          <div id="form-canvas" class="form-canvas">
+            <div class="empty-state">
+              <strong data-i18n="canvas.empty_title">Select an object to edit its properties.</strong>
+              <span data-i18n="canvas.empty_help">Choose a category and select an object in the workspace.</span>
+            </div>
+          </div>
+        </section>
       </aside>
-      <section class="canvas" aria-labelledby="form-title">
-        <div class="canvas-heading">
-          <div>
-            <p class="eyebrow" data-i18n="canvas.eyebrow">FORM CANVAS</p>
-            <h2 id="form-title" data-i18n="canvas.title">Ask for an interface</h2>
-          </div>
-          <p id="form-description"></p>
-        </div>
-        <div id="form-canvas" class="form-canvas">
-          <div class="empty-state">
-            <strong data-i18n="canvas.empty_title">Your generated form will appear here.</strong>
-            <span data-i18n="canvas.empty_help">Load a model, then describe the OpenStudio objects and properties you need.</span>
-          </div>
-        </div>
-      </section>
     </main>
     <div id="toast" role="status" aria-live="polite"></div>
     <script src="/static/app.js" defer></script>

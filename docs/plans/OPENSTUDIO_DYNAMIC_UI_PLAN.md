@@ -583,13 +583,88 @@ assignments/controls, conditioning and geometry; Construction retains its
 layer-stack widget; Lights remains an assignment/operation view until
 `LightsDefinition` is added.
 
+### Desktop-style web workspace (2026-12-21)
+
+Pilot feedback found the chat-first page unusable: after loading a model the
+canvas stayed empty until the user asked for a form. Use the
+[interface guide](https://openstudiocoalition.org/reference/openstudio_application_interface/)
+and the pinned upstream `OSDocument.hpp` and `MainRightColumnController.cpp`
+as references for an independently authored web port of the workflow:
+
+- The left rail follows the desktop workflow order. The center has category
+  tabs and a filterable, paged object table. Constructions separates
+  construction sets, constructions and materials.
+- The right rail has **My Model**, **Library** and **Edit**. Selecting a row
+  opens its catalog-backed inspector. Reference links and loop relationships
+  navigate to the corresponding object. Library is explicitly unavailable;
+  no BCL connection, drag-and-drop or spreadsheet multi-edit is implied.
+- The browser does not show chat. The composition API remains available for
+  later integration. Existing HVAC operations live in the HVAC Systems
+  workspace; NECB compliance has its own entry when configured.
+
+For HVAC editor parity, start with `btap.modeling.model_hvac_diagrams` via the
+application-layer adapter. Put the loop diagram in the center and use stable
+object handles to open selected equipment in **Edit**. Reuse the existing
+preview-and-confirm commands for topology changes; keep the first diagram
+integration read-only until selection and refresh after edits work reliably.
+
+### Workflow parity milestones
+
+These are web authoring milestones, separate from the hosting and packaging
+milestones above. **W0 is complete; next are Schedules and HVAC Systems.** The
+table follows the desktop rail order, not implementation priority. Use the pinned
+upstream controller, view and interface guide for each section's interaction
+contract. Match the task flow, not Qt source, branded artwork or visual pixels.
+Chat stays out of the acceptance flow.
+
+| Milestone | What must work in the browser | Exit test |
+|---|---|---|
+| W0 — Workspace shell | Open an OSM, navigate workflow and category tabs, select an object, inspect and edit it, undo/redo, and download an OSM copy. Keep My Model, Library and Edit distinct. | Playwright completes that flow without a provider, using both the keyboard and pointer; reopen the downloaded OSM and verify the edit using the SDK. Check English/French labels and narrow layouts. |
+| W1 — Site | Edit supported site/location inputs and assign weather; distinguish attached files from a location name. | Open a fixture, change the location and replace weather, verify the round trip, and refuse a malformed weather file without changing the model or its valid weather assignment. |
+| W2 — Schedules | Give rulesets a dedicated editor: default day, calendar rules, weekday/date applicability, rule precedence, and a daily profile chart with a keyboard-editable time/value table. Show schedule type limits and where a schedule is shared. Reuse the current rule-priority and interval editors. | Create and edit a weekday rule with a date range; reorder overlapping rules and verify which day profile wins on representative dates. Add, move and remove intervals; reject duplicate times and out-of-range values. Undo/redo, reopen the OSM, and verify a linked load still uses the edited schedule. |
+| W3 — Constructions | Implement construction sets, constructions and materials as separate subtabs. Edit default-set assignments and ordered layer stacks. | Assign a set, reorder/replace a layer and inspect a referenced material. Verify order and assignments after reopen; refuse an incompatible layer and leave the original intact. |
+| W4 — Loads | Separate load definitions from instances; edit supported power/density modes, fractions, and schedule assignments. | Edit a shared lighting definition, verify both instances still reference it, then edit one instance's schedule without changing the other. Exercise invalid units and fractions. |
+| W5 — Space Types | Provide a comparison grid for space types and assigned loads, schedules and construction defaults. Add confirmed multi-edit only for explicitly supported fields. | Assign a load/default to selected rows, verify unselected rows are unchanged, and verify undo and reload. An incompatible selection must not partially apply a batch. |
+| W6 — Geometry | Show a model overview and selectable floor/surface geometry; distinguish computed geometry from supported edits. | Select geometry in the view and verify the matching SDK handle in Edit. Edit a supported property and verify that area/volume and adjacency are preserved; unsupported geometry edits are not offered. |
+| W7 — Facility | Edit building and story properties and show the hierarchy without exposing generated or internal objects as normal controls. | Rename a story and change a supported building property; confirm the story's spaces remain attached after save and reopen. |
+| W8 — Spaces | Provide Properties, Loads, Surfaces and Subsurfaces views for each space. Show inherited defaults separately from explicit assignments. | Navigate from a space to its zone, surface and load. Reassign a space type, verify effective defaults, and confirm the change does not alter other spaces. |
+| W9 — Thermal Zones | Provide a comparison grid for HVAC, heating/cooling sizing and thermostat assignments; open connected equipment in Edit. | Change a sizing field and thermostat schedule, verify references and sizing values on the selected zone, then undo and reopen. Leave unselected zones unchanged. |
+| W10 — HVAC Systems | Put the existing BTAP air/plant loop diagrams in the center. First make their components selectable by handle in Edit; then connect supported zone, supply and plant operations to the existing preview/confirm flow. | Select components on real air and plant loops, edit a supported property, and verify that the diagram and inspector refresh after edit and undo. Preview and cancel a topology change without mutation, then confirm one and verify SDK connections, audit entries and undo. |
+| W11 — Output Variables | Browse and configure supported output requests without silently duplicating requests. | Add a variable at a specified reporting frequency, refuse an invalid request, and verify the saved OSM contains one correctly configured request. |
+| W12 — Simulation Settings | Edit supported run-period and timestep settings with clear units and limits. | Round-trip a run period and timestep, refuse invalid settings, and verify the accepted values reach the simulation input in the engine lane. |
+| W13 — Run Simulation | Queue, monitor and cancel a run without blocking the browser. Keep native simulation separate from NECB compliance. | Playwright exercises queue, failure and cancellation with a stub; the `verify` lane proves one real local run with the engine slot. A failure must not look like a completed run. |
+| W14 — Results Summary | Show run status, diagnostics and the supported results for the selected run and model revision. | Open results from a known run, compare displayed units and totals with the saved engine outputs, and verify failed and stale runs do not appear current. |
+| W15 — NECB Compliance (BTAP) | Preserve weather setup, preflight fixes, queued runs and report/audit links inside the new shell. | The browser links a preflight finding to Edit and returns to rerun preflight; stubbed job tests and the existing real-engine verification lane cover completion and report links. |
+| W16 — Library and object actions (cross-cutting) | Add a browsable, approved component library and typed insertion targets. Add, duplicate, delete and purge only where dependency previews and undo are supported. Treat online BCL and native drag-and-drop as separate delivery choices. | Insert a known library component through a compatible target with pointer and keyboard; refuse an incompatible target. Preview a purge on a fixture with used and unused objects, confirm only unused objects disappear, and undo it. |
+
+Each milestone closes only after the actual browser entry point is exercised,
+the affected SDK/model state is checked (including save/reopen for edits), and
+the negative case is covered. Record the fixture and test names in the pilot
+checklist; verify keyboard focus and layout in the browser. Use stubbed jobs
+for routine UI CI and real EnergyPlus only in the engine lane. A visible
+placeholder is not completion. The desktop Ruby Scripts tab is
+out of scope under the product's Python/SDK boundary.
+
+**Status (2026-12-21):** W0's no-chat workspace shell, workflow navigation,
+catalog-backed object inspector, pointer/keyboard navigation, undo/redo,
+download/reopen, English/French labels and narrow viewport are covered by
+Playwright. The schedule editor creates recurring date-range rules (including
+year-wrapping ranges), exposes priority and referenced loads/type limits, and
+supports catalog-backed rule edits; model-level tests verify the winning rule
+on representative dates. W2 remains open for save/reopen with a linked load and
+full interval-edit validation. HVAC air/plant loop diagrams now expose
+handle-backed component selection; editing a component refreshes the diagram
+and undo restores it. W10 remains open for browser coverage of plant-loop
+selection and preview/cancel/confirm topology changes with audit and undo.
+
 ## Current implementation boundary
 
 The first implementation is a working vertical slice, not a production-hosted
 multi-user platform. Sessions are process-local, edits are applied one command
 at a time, and LLM use requires deployment-supplied endpoint/model/key
-configuration. The provider adapter and browser flow are exercised against a
-local OpenAI-compatible test endpoint and the AWS CLI `bedrock-cli` provider.
+configuration. The provider integration is separate from the current browser
+workflow; the composition API can use an OpenAI-compatible endpoint or the
+AWS CLI `bedrock-cli` provider.
 The CLI server caps serialized models at 50 MiB, total undo/redo snapshots at
 50 MiB per session, and remote binding at one session; it expires idle
 sessions with a background TTL reaper. External deployment still requires a

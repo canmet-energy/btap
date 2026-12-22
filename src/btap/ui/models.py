@@ -11,6 +11,7 @@ import threading
 import time
 import uuid
 from dataclasses import dataclass, field
+from datetime import date
 from pathlib import Path
 from typing import Any
 
@@ -352,14 +353,16 @@ class ModelSessions:
         limit = max(1, min(int(limit), 500))
         offset = max(0, int(offset))
         rows = []
+        type_counts: dict[str, int] = {}
         with self._lock:
             supported_types = get_catalog()["objects"]
             for obj in session.model.objects():
                 idd = obj.iddObject()
-                name = _object_name(obj, idd)
                 kind = idd.name().removeprefix("OS:")
                 if kind not in supported_types:
                     continue
+                type_counts[kind] = type_counts.get(kind, 0) + 1
+                name = _object_name(obj, idd)
                 if object_type and kind != object_type:
                     continue
                 label = name or f"{kind} ({str(obj.handle())[:8]})"
@@ -372,6 +375,7 @@ class ModelSessions:
             "total": len(rows),
             "offset": offset,
             "next_offset": offset + limit if offset + limit < len(rows) else None,
+            "type_counts": dict(sorted(type_counts.items())),
         }
 
     def read_object(
@@ -473,6 +477,24 @@ class ModelSessions:
             if not ruleset.is_initialized():
                 raise ValueError("OpenStudio could not access the Schedule:Ruleset")
             schedule_ruleset = ruleset.get()
+            ruleset_schema = get_object_type("Schedule:Ruleset")
+            model_objects = session.model.objects()
+            by_field_name = {item["name"]: item for item in ruleset_schema["fields"]}
+
+            def reference(field_name: str) -> dict[str, str] | None:
+                field = by_field_name.get(field_name)
+                if field is None:
+                    return None
+                target = _get_target(schedule_ruleset, field["index"])
+                if target is None:
+                    return None
+                idd = target.iddObject()
+                return {
+                    "handle": str(target.handle()),
+                    "type": idd.name().removeprefix("OS:"),
+                    "name": _object_name(target, idd) or str(target.handle()),
+                }
+
             rules = sorted(
                 schedule_ruleset.scheduleRules(),
                 key=lambda rule: (rule.ruleIndex(), str(rule.handle())),
@@ -481,7 +503,7 @@ class ModelSessions:
             items = []
             for rule in rules[:MAX_SCHEDULE_RULES]:
                 values = {
-                    field["id"]: _read_string(rule, field["index"])
+                    field["name"]: _read_string(rule, field["index"])
                     for field in rule_schema["fields"]
                 }
                 day_schedule = rule.daySchedule()
@@ -517,6 +539,13 @@ class ModelSessions:
                 "items": items,
                 "total": len(rules),
                 "truncated": len(rules) > MAX_SCHEDULE_RULES,
+                "default_day": reference("Default Day Schedule Name"),
+                "type_limits": reference("Schedule Type Limits Name"),
+                "shared_by": [
+                    item
+                    for item in _objects_referencing(model_objects, ruleset_handle)
+                    if item["type"] != "Schedule:Rule"
+                ],
             }
 
     def preview_model_mutation(self, session_id: str, mutation) -> dict[str, Any]:
@@ -612,6 +641,9 @@ class ModelSessions:
             elif operation == "set_schedule_rule_priority":
                 before = self._serialize(session.model)
                 result = _set_schedule_rule_priority(session.model, command)
+            elif operation == "add_schedule_rule":
+                before = self._serialize(session.model)
+                result = _add_schedule_rule(session.model, command)
             else:
                 raise ValueError(
                     "Unsupported command type; use set_field, add_object, remove_object, "
@@ -1023,6 +1055,45 @@ def _reference_usage_counts(model_objects) -> dict[str, int]:
     return {handle: len(sources) for handle, sources in references.items()}
 
 
+def _objects_referencing(model_objects, target_handle: str) -> list[dict[str, str]]:
+    result = []
+    seen = set()
+    for source in model_objects:
+        source_handle = str(source.handle())
+        idd = source.iddObject()
+        fields = idd.nonextensibleFields()
+        references_target = any(
+            idd_field.properties().objectLists
+            and (target := _get_target(source, index)) is not None
+            and str(target.handle()) == target_handle
+            for index, idd_field in enumerate(fields)
+        )
+        if not references_target:
+            group_fields = idd.extensibleGroup()
+            if group_fields:
+                base_count = len(fields)
+                group_count = max(0, (source.numFields() - base_count) // len(group_fields))
+                references_target = any(
+                    idd_field.properties().objectLists
+                    and (target := _get_target(
+                        source,
+                        base_count + group_index * len(group_fields) + relative_index,
+                    )) is not None
+                    and str(target.handle()) == target_handle
+                    for group_index in range(group_count)
+                    for relative_index, idd_field in enumerate(group_fields)
+                )
+        if references_target and source_handle not in seen:
+            seen.add(source_handle)
+            result.append({
+                "handle": source_handle,
+                "type": idd.name().removeprefix("OS:"),
+                "name": _object_name(source, idd) or source_handle,
+            })
+    result.sort(key=lambda item: (item["type"].casefold(), item["name"].casefold(), item["handle"]))
+    return result
+
+
 def _assign(
     model, obj, idd, schema, field_id, value, group_index=None, unit_system="SI"
 ) -> tuple[str, str | None]:
@@ -1125,6 +1196,93 @@ def _set_schedule_rule_priority(model, command: dict) -> dict:
             "priority": priority,
         },
         "value": priority,
+    }
+
+
+def _add_schedule_rule(model, command: dict) -> dict:
+    allowed = {
+        "type", "ruleset_handle", "name", "start_month", "start_day",
+        "end_month", "end_day", "weekdays",
+    }
+    _require_keys(command, allowed, allowed)
+    ruleset_object = _find_object(model, command["ruleset_handle"])
+    if ruleset_object.iddObject().name() != "OS:Schedule:Ruleset":
+        raise ValueError("ruleset_handle must identify a Schedule:Ruleset")
+    ruleset_optional = ruleset_object.to_ScheduleRuleset()
+    if not ruleset_optional.is_initialized():
+        raise ValueError("OpenStudio could not access the Schedule:Ruleset")
+    ruleset = ruleset_optional.get()
+    initial_rule_count = len(ruleset.scheduleRules())
+    name = command["name"]
+    if not isinstance(name, str) or not name.strip() or len(name) > 2000:
+        raise ValueError("Schedule rule name must be non-empty text of at most 2000 characters")
+
+    date_values = {}
+    for key in ("start_month", "start_day", "end_month", "end_day"):
+        value = command[key]
+        if isinstance(value, bool) or not isinstance(value, int):
+            raise ValueError(f"{key} must be an integer")
+        date_values[key] = value
+    try:
+        start = date(2000, date_values["start_month"], date_values["start_day"])
+        end = date(2000, date_values["end_month"], date_values["end_day"])
+    except ValueError as exc:
+        raise ValueError(f"Schedule rule date is invalid: {exc}") from exc
+
+    days = ("Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday")
+    weekdays = command["weekdays"]
+    if (
+        not isinstance(weekdays, list)
+        or not weekdays
+        or any(not isinstance(day, str) or day not in days for day in weekdays)
+        or len(weekdays) != len(set(weekdays))
+    ):
+        raise ValueError("weekdays must contain unique weekday names and at least one day")
+
+    import openstudio
+
+    rule = openstudio.model.ScheduleRule(ruleset)
+    schema = get_object_type("Schedule:Rule")
+    fields = {field["name"]: field for field in schema["fields"]}
+    values = {
+        "Name": name.strip(),
+        "Date Specification Type": "DateRange",
+        "Start Month": str(start.month),
+        "Start Day": str(start.day),
+        "End Month": str(end.month),
+        "End Day": str(end.day),
+        **{
+            f"Apply {day}": "Yes" if day in weekdays else "No"
+            for day in days
+        },
+    }
+    idd = rule.iddObject()
+    for field_name, value in values.items():
+        field = fields.get(field_name)
+        if field is None or not field.get("editable", True):
+            raise RuntimeError(f"Schedule:Rule catalog is missing editable {field_name}")
+        _assign(model, rule, idd, schema, field["id"], value)
+
+    if not any(str(existing.handle()) == str(rule.handle()) for existing in ruleset.scheduleRules()):
+        raise RuntimeError("OpenStudio did not attach the new rule to its ruleset")
+    if rule.ruleIndex() != initial_rule_count and not ruleset.setScheduleRuleIndex(
+        rule, initial_rule_count
+    ):
+        raise RuntimeError("OpenStudio could not place the new rule at the lowest priority")
+    return {
+        "target": f"Schedule:Rule:{name.strip()}",
+        "inputs": {
+            "ruleset_handle": str(ruleset.handle()),
+            "start_month": start.month,
+            "start_day": start.day,
+            "end_month": end.month,
+            "end_day": end.day,
+            "weekdays": [day for day in days if day in weekdays],
+        },
+        "value": {
+            "handle": str(rule.handle()),
+            "priority": initial_rule_count,
+        },
     }
 
 
@@ -1260,8 +1418,53 @@ def _schedule_day_time(hour_field: dict, minute_field: dict, hour: Any, minute: 
     return time
 
 
-def _schedule_day_value(value_field: dict, value: Any) -> float:
-    return float(_normalized_value(value_field, value))
+def _schedule_day_limits(model, day) -> tuple[float | None, float | None]:
+    def bounds(limits) -> tuple[float | None, float | None]:
+        lower_optional = limits.lowerLimitValue()
+        upper_optional = limits.upperLimitValue()
+        lower = lower_optional.get() if lower_optional.is_initialized() else None
+        upper = upper_optional.get() if upper_optional.is_initialized() else None
+        if any(value is not None and not math.isfinite(value) for value in (lower, upper)):
+            raise RuntimeError("Schedule type limits contain a non-finite value")
+        if lower is not None and upper is not None and lower > upper:
+            raise RuntimeError("Schedule type limits have an inverted range")
+        return lower, upper
+
+    limits_optional = day.scheduleTypeLimits()
+    if limits_optional.is_initialized():
+        return bounds(limits_optional.get())
+    else:
+        day_handle = str(day.handle())
+        parent_limits = []
+        for ruleset in model.getScheduleRulesets():
+            owns_day = str(ruleset.defaultDaySchedule().handle()) == day_handle
+            if not owns_day:
+                owns_day = any(
+                    str(rule.daySchedule().handle()) == day_handle
+                    for rule in ruleset.scheduleRules()
+                )
+            if owns_day:
+                candidate = ruleset.scheduleTypeLimits()
+                if candidate.is_initialized():
+                    parent_limits.append(candidate.get())
+        if not parent_limits:
+            return None, None
+        possible_bounds = {bounds(limit) for limit in parent_limits}
+        if len(possible_bounds) != 1:
+            raise ValueError("Schedule:Day is shared by incompatible schedule type limits")
+        return possible_bounds.pop()
+
+
+def _schedule_day_value(
+    value_field: dict, value: Any, bounds: tuple[float | None, float | None]
+) -> float:
+    result = float(_normalized_value(value_field, value))
+    lower, upper = bounds
+    if lower is not None and result < lower:
+        raise ValueError(f"Schedule value must be at least {lower:g}")
+    if upper is not None and result > upper:
+        raise ValueError(f"Schedule value must be at most {upper:g}")
+    return result
 
 
 def _schedule_day_group_index(command: dict, count: int) -> int:
@@ -1281,8 +1484,10 @@ def _add_schedule_day_value(model, command: dict) -> dict:
     time = _schedule_day_time(
         hour_field, minute_field, command["hour"], command["minute"]
     )
-    value = _schedule_day_value(value_field, command["value"])
     day = _schedule_day(model, command["handle"])
+    value = _schedule_day_value(
+        value_field, command["value"], _schedule_day_limits(model, day)
+    )
     if any(existing.totalMinutes() == time.totalMinutes() for existing in day.times()):
         raise ValueError("A Schedule:Day interval already exists at that time")
     if not day.addValue(time, value):
@@ -1313,7 +1518,9 @@ def _update_schedule_day_value(model, command: dict) -> dict:
     new_time = _schedule_day_time(
         hour_field, minute_field, command["hour"], command["minute"]
     )
-    new_value = _schedule_day_value(value_field, command["value"])
+    new_value = _schedule_day_value(
+        value_field, command["value"], _schedule_day_limits(model, day)
+    )
     new_minutes = new_time.totalMinutes()
     if any(
         other_index != index and existing.totalMinutes() == new_minutes

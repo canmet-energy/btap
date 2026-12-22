@@ -828,7 +828,7 @@ def create_app(
         headers.setdefault("X-Content-Type-Options", "nosniff")
         headers.setdefault(
             "Content-Security-Policy",
-            "default-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'none'; frame-ancestors 'none'",
+            "default-src 'self'; connect-src 'self'; img-src 'self' data:; object-src 'none'; base-uri 'none'; frame-ancestors 'none'",
         )
         return _respond(start_response, status, body, headers)
 
@@ -972,11 +972,13 @@ def _route(
                 "available": False,
                 "templates": [],
                 "connections_available": False,
+                "diagrams_available": False,
             })
         return 200, {"Content-Type": "application/json"}, _json({
             "available": True,
             "templates": hvac_authoring.templates(),
             "connections_available": True,
+            "diagrams_available": True,
         })
     if method == "GET" and path == "/api/compliance/status":
         return 200, {"Content-Type": "application/json"}, _json({
@@ -1082,6 +1084,16 @@ def _route(
             raise ValueError("A Schedule:Ruleset handle is required")
         return 200, {"Content-Type": "application/json"}, _json(
             sessions.list_schedule_rules(match.group(1), ruleset_handle)
+        )
+    match = re.fullmatch(r"/api/models/([0-9a-f-]+)/hvac/diagrams", path)
+    if method == "GET" and match:
+        if hvac_authoring is None:
+            raise ValueError("HVAC diagrams are not enabled")
+        return 200, {"Content-Type": "application/json"}, _json(
+            sessions.inspect_model(
+                match.group(1),
+                hvac_authoring.diagrams,
+            )
         )
     match = re.fullmatch(r"/api/models/([0-9a-f-]+)/relationships/([a-z0-9_-]+)", path)
     if method == "GET" and match:
@@ -1684,6 +1696,9 @@ def _openapi() -> dict:
             "/api/models/{session_id}/schedule-rules": {
                 "get": {"summary": "List rules and priorities in a Schedule:Ruleset"}
             },
+            "/api/models/{session_id}/hvac/diagrams": {
+                "get": {"summary": "Render model HVAC loop diagrams and list selectable components"}
+            },
             "/api/models/{session_id}/relationships/{relationship_id}": {
                 "get": {"summary": "Resolve a supported relationship for a model object"}
             },
@@ -1783,7 +1798,18 @@ def _openapi() -> dict:
     }
 
 
-class _QuietHandler(WSGIRequestHandler):
+class _PreviewRequestHandler(WSGIRequestHandler):
+    # An idle port-forward connection must not hold the serial server forever.
+    timeout = 5
+
+    def handle(self):
+        try:
+            super().handle()
+        except TimeoutError:
+            return
+
+
+class _QuietHandler(_PreviewRequestHandler):
     """Leave access logging to the application's structured log line."""
 
     def log_message(self, format, *args):  # noqa: A002 - stdlib signature
@@ -1877,7 +1903,7 @@ def main(
     handler = (
         _QuietHandler
         if os.environ.get("BTAP_UI_LOG_FORMAT") == "json"
-        else WSGIRequestHandler
+        else _PreviewRequestHandler
     )
     try:
         with make_server(

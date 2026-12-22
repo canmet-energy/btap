@@ -80,6 +80,14 @@ class HVACAuthoring:
             })
         return sorted(result, key=lambda row: (row["category"], row["name"].casefold()))
 
+    def diagrams(self, model) -> dict:
+        result = modeling.model_hvac_diagrams(model)
+        if result.get("error"):
+            raise RuntimeError(f"Unable to render HVAC diagrams: {result['error']}")
+        result["icon_defs"] = modeling.hvac_icon_defs()
+        result["components"] = self.topology_components(model)
+        return result
+
     def eligible_zones(self, model) -> list[dict]:
         return [
             {"handle": row["handle"], "name": row["name"]}

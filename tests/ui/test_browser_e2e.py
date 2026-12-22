@@ -6,7 +6,6 @@ import os
 import tempfile
 import threading
 import unittest
-from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from unittest.mock import patch
 from wsgiref.simple_server import make_server
@@ -26,34 +25,23 @@ _BROWSER_ENABLED = (
 )
 
 
-class _ProviderHandler(BaseHTTPRequestHandler):
-    def do_POST(self):
-        length = int(self.headers["Content-Length"])
-        payload = json.loads(self.rfile.read(length))
-        self.server.requests.append((self.headers.get("Authorization"), payload))
-        response_spec = (
-            self.server.responses.pop(0)
-            if getattr(self.server, "responses", None)
-            else self.server.spec
-        )
-        content = json.dumps(response_spec).encode("utf-8")
-        response = json.dumps({
-            "choices": [{"message": {"content": content.decode("utf-8")}}],
-        }).encode("utf-8")
-        self.send_response(200)
-        self.send_header("Content-Type", "application/json")
-        self.send_header("Content-Length", str(len(response)))
-        self.end_headers()
-        self.wfile.write(response)
-
-    def log_message(self, _format, *args):
-        return
-
-
 def _stop_server(server, thread):
     server.shutdown()
     thread.join(timeout=5)
     server.server_close()
+
+
+def _open_object(page, group, kind, name):
+    page.locator(f'.browser-group-toggle[data-group="{group}"]').click()
+    if group == "constructions":
+        page.get_by_role("button", name="Materials", exact=True).click()
+    page.locator(f'.browser-type[data-object-type="{kind}"]').click()
+    page.locator("#object-list").get_by_role("button", name=name, exact=True).click()
+
+
+def _open_hvac_operations(page):
+    page.locator('.browser-group-toggle[data-group="hvac"]').click()
+    page.get_by_role("button", name="Diagrams & operations").click()
 
 
 @unittest.skipUnless(
@@ -88,7 +76,8 @@ class TestBrowserAccessibility(unittest.TestCase):
             expect(page.locator("html")).to_have_attribute("lang", "fr")
             expect(page.locator("h1")).to_have_text("Espace de travail du modèle")
             expect(page.get_by_role("button", name="Télécharger OSM")).to_be_disabled()
-            expect(page.get_by_role("log", name="Conversation")).to_be_visible()
+            expect(page.get_by_role("button", name="Mon modèle")).to_be_visible()
+            expect(page.locator("#chat-form")).to_have_count(0)
             expect(page.get_by_label("Langue")).to_be_visible()
             browser.close()
 
@@ -194,6 +183,7 @@ class TestBrowserEndToEnd(unittest.TestCase):
                 page.goto(f"http://127.0.0.1:{web.server_port}")
                 page.locator("#model-file").set_input_files(str(model_path))
                 page.locator("#upload").click()
+                page.locator("#compliance-tab").click()
                 expect(page.locator("#compliance-card")).to_be_visible()
                 page.locator("#compliance-epw").set_input_files({
                     "name": "weather.epw",
@@ -220,126 +210,28 @@ class TestBrowserEndToEnd(unittest.TestCase):
                     "button", name="Open Building: Compliance building"
                 ).click()
                 expect(page.locator(".section-card")).to_be_visible()
-                expect(page.locator("#form-title")).to_have_text("Compliance remediation")
+                expect(page.locator("#form-title")).to_contain_text("Compliance building")
                 self.assertEqual(page_errors, [])
                 browser.close()
-
-    def test_chat_patches_form_and_refuses_unknown_field(self):
-        from playwright.sync_api import expect, sync_playwright
-
-        schema = get_object_type("ThermalZone")
-        multiplier = next(field for field in schema["fields"] if field["name"] == "Multiplier")
-        name = next(field for field in schema["fields"] if field["name"] == "Name")
-        provider = ThreadingHTTPServer(("127.0.0.1", 0), _ProviderHandler)
-        provider.spec = {}
-        provider.responses = [
-            {
-                "version": 1,
-                "title": "Zone form",
-                "sections": [{
-                    "title": "Thermal zone",
-                    "object_type": "ThermalZone",
-                    "fields": [multiplier["id"]],
-                }],
-            },
-            {
-                "version": 1,
-                "base_revision": 0,
-                "operations": [{
-                    "op": "add_fields",
-                    "section_index": 0,
-                    "field_ids": [name["id"]],
-                }],
-            },
-            {
-                "version": 1,
-                "base_revision": 1,
-                "operations": [{
-                    "op": "add_fields",
-                    "section_index": 0,
-                    "field_ids": ["NOT_A_FIELD"],
-                }],
-            },
-        ]
-        provider.requests = []
-        provider_thread = threading.Thread(target=provider.serve_forever, daemon=True)
-        provider_thread.start()
-        self.addCleanup(_stop_server, provider, provider_thread)
-        environ = patch.dict(os.environ, {
-            "BTAP_UI_API_TOKEN": "",
-            "BTAP_UI_LLM_ENDPOINT": f"http://127.0.0.1:{provider.server_port}/v1/chat/completions",
-            "BTAP_UI_LLM_API_KEY": "test-provider-key",
-            "BTAP_UI_LLM_MODEL": "test-model",
-        })
-        environ.start()
-        self.addCleanup(environ.stop)
-
-        web = make_server("127.0.0.1", 0, create_app(ModelSessions()))
-        web_thread = threading.Thread(target=web.serve_forever, daemon=True)
-        web_thread.start()
-        self.addCleanup(_stop_server, web, web_thread)
-
-        with sync_playwright() as playwright:
-            browser = playwright.chromium.launch()
-            page = browser.new_page()
-            page.goto(f"http://127.0.0.1:{web.server_port}")
-            page.locator("#prompt").fill("Show the zone multiplier.")
-            page.get_by_role("button", name="Create form").click()
-            expect(page.locator("#form-title")).to_have_text("Zone form")
-            expect(page.locator("#chat-mode").locator('option[value="patch"]')).to_be_enabled()
-
-            page.locator("#chat-mode").select_option("patch")
-            page.locator("#prompt").fill("Add the zone name.")
-            page.get_by_role("button", name="Patch form").click()
-            expect(page.get_by_label("Name")).to_be_visible()
-            expect(page.locator("#chat")).to_contain_text("Updated the form")
-
-            page.locator("#prompt").fill("Add an unknown field.")
-            page.get_by_role("button", name="Patch form").click()
-            expect(page.locator("#chat")).to_contain_text("unknown field")
-            expect(page.get_by_label("Multiplier")).to_be_visible()
-            expect(page.get_by_label("Name")).to_be_visible()
-            self.assertEqual(len(provider.requests), 3)
-            request_payload = provider.requests[1][1]
-            self.assertEqual(
-                request_payload["messages"][1]["content"],
-                "Add the zone name.",
-            )
-            self.assertIn("base_revision is 0", request_payload["messages"][0]["content"])
-            browser.close()
 
     def test_schedule_ruleset_priority_editor_and_undo(self):
         import openstudio
         from playwright.sync_api import expect, sync_playwright
 
-        schema = get_object_type("Schedule:Ruleset")
-        name_field = next(field for field in schema["fields"] if field["name"] == "Name")
-        provider = ThreadingHTTPServer(("127.0.0.1", 0), _ProviderHandler)
-        provider.spec = {
-            "version": 1,
-            "title": "Weekly schedule",
-            "sections": [{
-                "title": "Schedule",
-                "object_type": "Schedule:Ruleset",
-                "fields": [name_field["id"]],
-            }],
-        }
-        provider.requests = []
-        provider_thread = threading.Thread(target=provider.serve_forever, daemon=True)
-        provider_thread.start()
-        self.addCleanup(_stop_server, provider, provider_thread)
-        environ = patch.dict(os.environ, {
-            "BTAP_UI_API_TOKEN": "",
-            "BTAP_UI_LLM_ENDPOINT": f"http://127.0.0.1:{provider.server_port}/v1/chat/completions",
-            "BTAP_UI_LLM_API_KEY": "test-provider-key",
-            "BTAP_UI_LLM_MODEL": "test-model",
-        })
-        environ.start()
-        self.addCleanup(environ.stop)
-
         model = openstudio.model.Model()
         ruleset = openstudio.model.ScheduleRuleset(model)
         ruleset.setName("UI ruleset")
+        limits = openstudio.model.ScheduleTypeLimits(model)
+        limits.setName("UI fractional limits")
+        self.assertTrue(limits.setNumericType("Continuous"))
+        self.assertTrue(limits.setUnitType("Dimensionless"))
+        self.assertTrue(limits.setLowerLimitValue(0))
+        self.assertTrue(limits.setUpperLimitValue(1))
+        self.assertTrue(ruleset.setScheduleTypeLimits(limits))
+        definition = openstudio.model.LightsDefinition(model)
+        lights = openstudio.model.Lights(definition)
+        lights.setName("UI shared lighting")
+        self.assertTrue(lights.setSchedule(ruleset))
         for name in ("UI rule A", "UI rule B", "UI rule C"):
             rule = openstudio.model.ScheduleRule(ruleset)
             rule.setName(name)
@@ -360,11 +252,22 @@ class TestBrowserEndToEnd(unittest.TestCase):
                 page.locator("#model-file").set_input_files(str(model_path))
                 page.locator("#upload").click()
                 expect(page.locator("#model-state")).to_contain_text("Loaded ruleset.osm")
-                page.locator("#prompt").fill("Show schedule rule priorities.")
-                page.get_by_role("button", name="Create form").click()
-                page.locator(".object-picker").select_option(label="UI ruleset")
+                _open_object(page, "schedules", "Schedule:Ruleset", "UI ruleset")
                 rows = page.locator(".schedule-rule-row")
                 expect(rows).to_have_count(3)
+                expect(page.locator(".schedule-context")).to_contain_text("Default day")
+                expect(page.locator(".schedule-context")).to_contain_text(
+                    "Type limits"
+                )
+                expect(page.locator(".schedule-context")).to_contain_text(
+                    "UI fractional limits"
+                )
+                expect(page.locator(".schedule-context")).to_contain_text(
+                    "Shared by 1 model objects"
+                )
+                expect(page.locator(".schedule-context")).to_contain_text(
+                    "UI shared lighting"
+                )
 
                 page.get_by_role("button", name="Move up UI rule A").click()
                 expect(rows.nth(1)).to_contain_text("Priority 2: UI rule A")
@@ -373,6 +276,44 @@ class TestBrowserEndToEnd(unittest.TestCase):
                 expect(page.locator("#undo")).to_be_enabled()
                 page.get_by_role("button", name="Undo").click()
                 expect(rows.nth(1)).to_contain_text("UI rule A")
+
+                page.get_by_role("button", name="Edit schedule rule UI rule A").click()
+                rule_card = page.locator('.section-card[data-object-type="Schedule:Rule"]')
+                sunday = rule_card.locator('select[data-field-id="A5"]')
+                original_sunday = sunday.input_value()
+                sunday.select_option("No" if original_sunday == "Yes" else "Yes")
+                rule_card.get_by_role("button", name="Save changes").click()
+                expect(sunday).to_have_value("No" if original_sunday == "Yes" else "Yes")
+                page.get_by_role("button", name="Undo").click()
+                expect(sunday).to_have_value(original_sunday)
+
+                page.locator(
+                    '.browser-type[data-object-type="Schedule:Ruleset"]'
+                ).click()
+                page.locator("#object-list").get_by_role(
+                    "button", name="UI ruleset", exact=True
+                ).click()
+                page.get_by_role("textbox", name="Rule name").fill("UI added weekdays")
+                page.get_by_label("Start month").fill("12")
+                page.get_by_label("Start day").fill("1")
+                page.get_by_label("End month").fill("2")
+                page.get_by_label("End day").fill("28")
+                page.get_by_role("button", name="Add calendar rule", exact=True).click()
+                expect(rows).to_have_count(4)
+                expect(rows.last).to_contain_text("Priority 4: UI added weekdays")
+                page.get_by_role(
+                    "button", name="Edit schedule rule UI added weekdays"
+                ).click()
+                added_rule = page.locator(
+                    '.section-card[data-object-type="Schedule:Rule"]'
+                )
+                expect(added_rule.locator('input[data-field-id="N2"]')).to_have_value("12")
+                expect(added_rule.locator('input[data-field-id="N3"]')).to_have_value("1")
+                expect(added_rule.locator('input[data-field-id="N4"]')).to_have_value("2")
+                expect(added_rule.locator('input[data-field-id="N5"]')).to_have_value("28")
+                expect(added_rule.locator('select[data-field-id="A12"]')).to_have_value(
+                    "DateRange"
+                )
                 self.assertEqual(page_errors, [])
                 browser.close()
 
@@ -384,29 +325,6 @@ class TestBrowserEndToEnd(unittest.TestCase):
         thickness = next(
             field for field in schema["fields"] if field["name"] == "Thickness"
         )
-        provider = ThreadingHTTPServer(("127.0.0.1", 0), _ProviderHandler)
-        provider.spec = {
-            "version": 1,
-            "title": "Material thickness",
-            "sections": [{
-                "title": "Material",
-                "object_type": "Material",
-                "fields": [thickness["id"]],
-            }],
-        }
-        provider.requests = []
-        provider_thread = threading.Thread(target=provider.serve_forever, daemon=True)
-        provider_thread.start()
-        self.addCleanup(_stop_server, provider, provider_thread)
-        environ = patch.dict(os.environ, {
-            "BTAP_UI_API_TOKEN": "",
-            "BTAP_UI_LLM_ENDPOINT": f"http://127.0.0.1:{provider.server_port}/v1/chat/completions",
-            "BTAP_UI_LLM_API_KEY": "test-provider-key",
-            "BTAP_UI_LLM_MODEL": "test-model",
-        })
-        environ.start()
-        self.addCleanup(environ.stop)
-
         model = openstudio.model.Model()
         material = openstudio.model.StandardOpaqueMaterial(model)
         material.setName("UI unit material")
@@ -428,23 +346,99 @@ class TestBrowserEndToEnd(unittest.TestCase):
                 page.locator("#model-file").set_input_files(str(model_path))
                 page.locator("#upload").click()
                 expect(page.locator("#model-state")).to_contain_text("Loaded units.osm")
-                page.locator("#prompt").fill("Show material thickness.")
-                page.get_by_role("button", name="Create form").click()
-                page.locator(".object-picker").select_option(label="UI unit material")
+                _open_object(page, "constructions", "Material", "UI unit material")
 
                 card = page.locator('.section-card[data-object-type="Material"]')
                 value = card.locator(f'input[data-field-id="{thickness["id"]}"]')
                 expect(value).to_have_value("0.1")
-                expect(card.locator(".unit")).to_have_text("m")
+                expect(value.locator("xpath=../span[@class='unit']")).to_have_text("m")
                 page.locator("#unit-system").select_option("IP")
                 expect(value).to_have_value("3.93700787401575")
-                expect(card.locator(".unit")).to_have_text("in")
+                expect(value.locator("xpath=../span[@class='unit']")).to_have_text("in")
 
                 value.fill("12")
                 card.get_by_role("button", name="Save changes").click()
                 expect(value).to_have_value("12")
                 page.locator("#unit-system").select_option("SI")
                 expect(value).to_have_value("0.3048")
+                self.assertEqual(page_errors, [])
+                browser.close()
+
+    def test_browse_model_and_follow_link_without_chat(self):
+        import openstudio
+        from playwright.sync_api import expect, sync_playwright
+
+        model = openstudio.model.Model()
+        space = openstudio.model.Space(model)
+        space.setName("UI browse space")
+        zone = openstudio.model.ThermalZone(model)
+        zone.setName("UI browse zone")
+        self.assertTrue(space.setThermalZone(zone))
+        fields = {field["name"]: field["id"] for field in get_object_type("Space")["fields"]}
+        with tempfile.TemporaryDirectory() as temp_dir:
+            model_path = Path(temp_dir) / "browse.osm"
+            self.assertTrue(model.save(openstudio.path(str(model_path)), True))
+            web = make_server("127.0.0.1", 0, create_app(ModelSessions()))
+            web_thread = threading.Thread(target=web.serve_forever, daemon=True)
+            web_thread.start()
+            self.addCleanup(_stop_server, web, web_thread)
+
+            page_errors = []
+            with sync_playwright() as playwright:
+                browser = playwright.chromium.launch()
+                page = browser.new_page()
+                page.on("pageerror", lambda error: page_errors.append(str(error)))
+                page.goto(f"http://127.0.0.1:{web.server_port}")
+                page.locator("#model-file").set_input_files(str(model_path))
+                page.locator("#upload").click()
+
+                spaces = page.locator('.browser-group-toggle[data-group="spaces"]')
+                expect(spaces).to_have_attribute("aria-current", "true")
+                zones = page.locator('.browser-group-toggle[data-group="zones"]')
+                zones.focus()
+                page.keyboard.press("Enter")
+                expect(zones).to_have_attribute("aria-current", "true")
+                spaces.focus()
+                page.keyboard.press("Enter")
+                expect(spaces).to_have_attribute("aria-current", "true")
+                expect(page.locator("#details-model")).to_be_visible()
+                page.get_by_role("button", name="Library", exact=True).click()
+                expect(page.locator("#details-library")).to_contain_text("not connected")
+                expect(
+                    page.locator('.browser-type[data-object-type="Space"]')
+                ).to_have_attribute("aria-current", "true")
+                page.locator(".object-row", has_text="UI browse space").click()
+
+                card = page.locator('.section-card[data-object-type="Space"]')
+                expect(page.locator("#details-edit")).to_be_visible()
+                expect(page.locator("#form-title")).to_have_text("Space: UI browse space")
+                expect(card.locator(".object-picker")).to_be_hidden()
+                expect(card.locator(".field-group").first).to_be_visible()
+                name = card.locator(f'[data-field-id="{fields["Name"]}"]')
+                expect(name).to_have_value("UI browse space")
+                name.fill("UI renamed space")
+                card.get_by_role("button", name="Save changes").click()
+                expect(page.locator(".object-row", has_text="UI renamed space")).to_be_visible()
+
+                zone_link = card.locator(
+                    ".input-row", has=page.locator(f'[data-field-id="{fields["Thermal Zone Name"]}"]')
+                ).locator(".link-action")
+                zone_link.click()
+                expect(page.locator("#form-title")).to_contain_text("UI browse zone")
+                expect(
+                    page.locator('.browser-group-toggle[data-group="zones"]')
+                ).to_have_attribute("aria-current", "true")
+                expect(
+                    page.locator(".object-row", has_text="UI browse zone")
+                ).to_have_attribute("aria-current", "true")
+
+                page.locator("#undo").click()
+                page.locator('.browser-group-toggle[data-group="spaces"]').click()
+                expect(page.locator(".object-row", has_text="UI browse space")).to_be_visible()
+                page.set_viewport_size({"width": 390, "height": 844})
+                self.assertTrue(
+                    page.evaluate("document.documentElement.scrollWidth <= window.innerWidth")
+                )
                 self.assertEqual(page_errors, [])
                 browser.close()
 
@@ -557,6 +551,7 @@ class TestBrowserEndToEnd(unittest.TestCase):
                 page.goto(f"http://127.0.0.1:{web.server_port}")
                 page.locator("#model-file").set_input_files(str(model_path))
                 page.locator("#upload").click()
+                _open_hvac_operations(page)
                 expect(page.locator("#air-zone-card")).to_be_visible()
                 page.locator("#air-zone-target").select_option(
                     value=str(zone.handle())
@@ -658,6 +653,7 @@ class TestBrowserEndToEnd(unittest.TestCase):
                 page.goto(f"http://127.0.0.1:{web.server_port}")
                 page.locator("#model-file").set_input_files(str(model_path))
                 page.locator("#upload").click()
+                _open_hvac_operations(page)
                 expect(page.locator("#plant-connection-card")).to_be_visible()
                 page.locator("#plant-loop").select_option(
                     label="UI shared-coil plant loop"
@@ -730,6 +726,7 @@ class TestBrowserEndToEnd(unittest.TestCase):
                 expect(page.locator("#model-state")).to_contain_text(
                     "Loaded plant-connection.osm"
                 )
+                _open_hvac_operations(page)
                 expect(page.locator("#plant-connection-card")).to_be_visible()
                 page.locator("#plant-loop").select_option(label="UI connection plant loop")
                 page.locator("#plant-side").select_option("Supply")
@@ -797,6 +794,14 @@ class TestBrowserEndToEnd(unittest.TestCase):
                 page.locator("#model-file").set_input_files(str(model_path))
                 page.locator("#upload").click()
                 expect(page.locator("#model-state")).to_contain_text("Loaded hvac.osm")
+                expect(page.locator("#toast")).to_contain_text("Model loaded")
+                page.get_by_role("button", name="HVAC systems", exact=True).click()
+                expect(page.get_by_role("button", name="Diagrams & operations")).to_have_attribute(
+                    "aria-current", "true"
+                )
+                expect(page.locator("#hvac-diagram-status")).to_contain_text(
+                    "No air loops, plant loops or zone equipment"
+                )
                 expect(page.locator("#hvac-card")).to_be_visible()
                 page.locator("#hvac-template").select_option("psz-gas-perzone")
                 page.locator("#hvac-zone").select_option(
@@ -825,6 +830,40 @@ class TestBrowserEndToEnd(unittest.TestCase):
                 expect(page.locator("#hvac-zone")).to_contain_text("UI HVAC target zone")
                 page.get_by_role("button", name="Redo").click()
                 expect(page.locator("#hvac-zone")).to_be_disabled()
+                expect(page.locator("#hvac-diagram-card")).to_be_visible()
+                expect(page.locator(".hvac-loop-card")).not_to_have_count(0)
+                component = page.locator(
+                    '#hvac-component-list button[data-object-type="Fan:ConstantVolume"]'
+                ).filter(has_text="psz-gas-perzone").first
+                expect(component).to_be_enabled()
+                component_handle = component.get_attribute("data-component-handle")
+                component_type = component.get_attribute("data-object-type")
+                component_schema = get_object_type(component_type)
+                name_field = next(
+                    field for field in component_schema["fields"]
+                    if field["name"] == "Name"
+                )
+                component.click()
+                expect(page.locator("#form-canvas .section-card")).to_be_visible()
+                self.assertEqual(
+                    page.locator("#hvac-diagram-card").is_visible(),
+                    True,
+                )
+                edited_card = page.locator(
+                    f'.section-card[data-object-type="{component_type}"]'
+                )
+                name_input = edited_card.locator(
+                    f'input[data-field-id="{name_field["id"]}"]'
+                )
+                original_name = name_input.input_value()
+                name_input.fill(f"{original_name} Edited")
+                edited_card.get_by_role("button", name="Save changes").click()
+                updated_component = page.locator(
+                    f'#hvac-component-list button[data-component-handle="{component_handle}"]'
+                )
+                expect(updated_component).to_contain_text(f"{original_name} Edited")
+                page.get_by_role("button", name="Undo").click()
+                expect(updated_component).to_contain_text(original_name)
                 self.assertEqual(page_errors, [])
                 browser.close()
 
@@ -851,39 +890,12 @@ class TestBrowserEndToEnd(unittest.TestCase):
         ]
         self.assertEqual(set(expected), {"UI supply list fan", "UI supply list coil"})
 
-        supply_section = {
-            "title": "Supply equipment",
-            "object_type": "AirLoopHVAC",
-            "fields": [],
-            "relationships": ["air_loop_supply_components"],
-        }
         fan_pressure = next(
             field
             for field in get_object_type("Fan:VariableVolume")["fields"]
             if field["name"] == "Pressure Rise"
         )
-        spec = {
-            "version": 1,
-            "title": "Air-loop supply equipment",
-            "sections": [
-                supply_section,
-                {"title": "Fan pressure", "object_type": "Fan:VariableVolume", "fields": [fan_pressure["id"]]},
-            ],
-        }
-
-        provider = ThreadingHTTPServer(("127.0.0.1", 0), _ProviderHandler)
-        provider.spec = spec
-        provider.requests = []
-        provider_thread = threading.Thread(target=provider.serve_forever, daemon=True)
-        provider_thread.start()
-        self.addCleanup(_stop_server, provider, provider_thread)
-
-        with patch.dict(os.environ, {
-            "BTAP_UI_API_TOKEN": "",
-            "BTAP_UI_LLM_ENDPOINT": f"http://127.0.0.1:{provider.server_port}/v1/chat/completions",
-            "BTAP_UI_LLM_API_KEY": "test-provider-key",
-            "BTAP_UI_LLM_MODEL": "test-model",
-        }):
+        with patch.dict(os.environ, {"BTAP_UI_API_TOKEN": ""}):
             web = make_server("127.0.0.1", 0, create_app(ModelSessions()))
             web_thread = threading.Thread(target=web.serve_forever, daemon=True)
             web_thread.start()
@@ -902,16 +914,10 @@ class TestBrowserEndToEnd(unittest.TestCase):
                 page.locator("#model-file").set_input_files(str(model_path))
                 page.locator("#upload").click()
                 expect(page.locator("#model-state")).to_contain_text("Loaded supply.osm")
-                page.locator("#prompt").fill(
-                    "List this air loop's connected supply-side equipment and show its fan pressure rise."
-                )
-                page.get_by_role("button", name="Create form").click()
-                expect(page.locator(".section-card")).to_have_count(2)
-
+                _open_object(page, "hvac", "AirLoopHVAC", "UI supply list loop")
                 loop_card = page.locator('.section-card[data-object-type="AirLoopHVAC"]')
                 fan_card = page.locator('.section-card[data-object-type="Fan:VariableVolume"]')
-                loop_card.locator(".object-picker").select_option(label="UI supply list loop")
-                rows = loop_card.locator(".related-items li")
+                rows = loop_card.locator('[data-relationship-id="air_loop_supply_components"] li')
                 expect(rows).to_have_count(len(expected))
                 rendered_order = rows.locator("button").all_text_contents()
                 self.assertEqual(rendered_order, expected)
@@ -925,13 +931,10 @@ class TestBrowserEndToEnd(unittest.TestCase):
                 fan_card.get_by_role("button", name="Save changes").click()
                 expect(page.locator("#toast")).to_contain_text("Changes saved")
                 page.get_by_role("button", name="Undo").click()
-                expect(page.locator(".related-items li")).to_have_count(len(expected))
                 expect(pressure).to_have_value(original_pressure)
                 page.get_by_role("button", name="Redo").click()
-                expect(page.locator(".related-items li")).to_have_count(len(expected))
                 expect(pressure).to_have_value("1200")
                 self.assertEqual(page_errors, [])
-                self.assertNotIn("UI supply list fan", json.dumps(provider.requests))
                 browser.close()
 
     def test_follow_linked_schedule_and_refresh_after_history(self):
@@ -943,37 +946,6 @@ class TestBrowserEndToEnd(unittest.TestCase):
             for field in get_object_type("AirLoopHVAC")["fields"]
             if field["name"] == "Availability Schedule"
         )
-        value_field = next(
-            field
-            for field in get_object_type("Schedule:Constant")["fields"]
-            if field["name"] == "Value"
-        )
-        spec = {
-            "version": 1,
-            "title": "Air-loop availability",
-            "description": "Review the air loop and its linked schedule.",
-            "sections": [
-                {"title": "Operation", "object_type": "AirLoopHVAC", "fields": [availability["id"]]},
-                {"title": "Schedule value", "object_type": "Schedule:Constant", "fields": [value_field["id"]]},
-            ],
-        }
-
-        provider = ThreadingHTTPServer(("127.0.0.1", 0), _ProviderHandler)
-        provider.spec = spec
-        provider.requests = []
-        provider_thread = threading.Thread(target=provider.serve_forever, daemon=True)
-        provider_thread.start()
-        self.addCleanup(_stop_server, provider, provider_thread)
-
-        environ = patch.dict(os.environ, {
-            "BTAP_UI_API_TOKEN": "",
-            "BTAP_UI_LLM_ENDPOINT": f"http://127.0.0.1:{provider.server_port}/v1/chat/completions",
-            "BTAP_UI_LLM_API_KEY": "test-provider-key",
-            "BTAP_UI_LLM_MODEL": "test-model",
-        })
-        environ.start()
-        self.addCleanup(environ.stop)
-
         web = make_server("127.0.0.1", 0, create_app(ModelSessions()))
         web_thread = threading.Thread(target=web.serve_forever, daemon=True)
         web_thread.start()
@@ -1008,71 +980,35 @@ class TestBrowserEndToEnd(unittest.TestCase):
             page.locator("#model-file").set_input_files(str(model_path))
             page.locator("#upload").click()
             expect(page.locator("#model-state")).to_contain_text("Loaded linked.osm")
-            page.locator("#prompt").fill("Show each air loop's availability schedule and its value.")
-            page.get_by_role("button", name="Create form").click()
-            expect(page.locator(".section-card")).to_have_count(2)
-
+            _open_object(page, "hvac", "AirLoopHVAC", "UI first air loop")
             air_loop_card = page.locator('.section-card[data-object-type="AirLoopHVAC"]')
             schedule_card = page.locator('.section-card[data-object-type="Schedule:Constant"]')
-            expect(air_loop_card.locator("h3")).to_have_text("Air loop — Availability")
-            air_loop_card.locator(".object-picker").select_option(label="UI first air loop")
-            expect(schedule_card.locator(".object-picker")).to_have_value(str(shared.handle()))
+            link = air_loop_card.get_by_role("button", name="Open linked Constant schedule")
+            link.click()
             expect(schedule_card.locator(".object-usage")).to_have_text(
                 "Shared by 2 model objects. Editing here changes all of them."
             )
-            air_loop_card.get_by_role("button", name="Open linked Constant schedule").click()
 
+            _open_object(page, "hvac", "AirLoopHVAC", "UI first air loop")
             reference = air_loop_card.locator(f'[data-field-id="{availability["id"]}"]')
             reference.select_option(label="Schedule:Constant: UI other availability")
-            expect(schedule_card.locator(".object-picker")).to_have_value(str(other.handle()))
-            expect(schedule_card.locator(".object-usage")).to_be_hidden()
             air_loop_card.get_by_role("button", name="Save changes").click()
             expect(page.locator("#toast")).to_contain_text("Changes saved")
-
             page.get_by_role("button", name="Undo").click()
-            expect(schedule_card.locator(".object-picker")).to_have_value(str(shared.handle()))
-            expect(schedule_card.locator(".object-usage")).to_be_visible()
+            expect(reference).to_have_value(str(shared.handle()))
             page.get_by_role("button", name="Redo").click()
-            expect(schedule_card.locator(".object-picker")).to_have_value(str(other.handle()))
-
+            expect(reference).to_have_value(str(other.handle()))
+            link.click()
+            expect(schedule_card.locator(".object-usage")).to_be_hidden()
             self.assertEqual(page_errors, [])
-            self.assertEqual(len(provider.requests), 1)
-            self.assertNotIn("UI shared availability", json.dumps(provider.requests[0]))
             browser.close()
 
-    def test_chat_model_edit_undo_redo_and_download(self):
+    def test_model_edit_undo_redo_and_download(self):
         import openstudio
         from playwright.sync_api import expect, sync_playwright
 
         zone_schema = get_object_type("ThermalZone")
         multiplier = next(field for field in zone_schema["fields"] if field["name"] == "Multiplier")
-        spec = {
-            "version": 1,
-            "title": "Thermal zone controls",
-            "description": "Review a zone multiplier.",
-            "sections": [{
-                "title": "Zone sizing",
-                "object_type": "ThermalZone",
-                "fields": [multiplier["id"]],
-            }],
-        }
-
-        provider = ThreadingHTTPServer(("127.0.0.1", 0), _ProviderHandler)
-        provider.spec = spec
-        provider.requests = []
-        provider_thread = threading.Thread(target=provider.serve_forever, daemon=True)
-        provider_thread.start()
-        self.addCleanup(_stop_server, provider, provider_thread)
-
-        environ = patch.dict(os.environ, {
-            "BTAP_UI_API_TOKEN": "",
-            "BTAP_UI_LLM_ENDPOINT": f"http://127.0.0.1:{provider.server_port}/v1/chat/completions",
-            "BTAP_UI_LLM_API_KEY": "test-provider-key",
-            "BTAP_UI_LLM_MODEL": "test-model",
-        })
-        environ.start()
-        self.addCleanup(environ.stop)
-
         web = make_server("127.0.0.1", 0, create_app(ModelSessions()))
         web_thread = threading.Thread(target=web.serve_forever, daemon=True)
         web_thread.start()
@@ -1097,11 +1033,7 @@ class TestBrowserEndToEnd(unittest.TestCase):
             page.locator("#upload").click()
             expect(page.locator("#model-state")).to_contain_text("Loaded model.osm")
 
-            page.locator("#prompt").fill("Show me a thermal zone multiplier.")
-            page.get_by_role("button", name="Create form").click()
-            expect(page.locator("#form-title")).to_have_text("Thermal zone controls")
-            object_picker = page.locator(".section-heading select")
-            object_picker.select_option(label=marker)
+            _open_object(page, "zones", "ThermalZone", marker)
             field = page.locator(f'input[data-field-id="{multiplier["id"]}"]')
             expect(field).to_be_enabled()
             field.fill("2")
@@ -1110,10 +1042,8 @@ class TestBrowserEndToEnd(unittest.TestCase):
             expect(field).to_have_value("2")
 
             page.get_by_role("button", name="Undo").click()
-            object_picker.select_option(label=marker)
             expect(field).to_have_value("1")
             page.get_by_role("button", name="Redo").click()
-            object_picker.select_option(label=marker)
             expect(field).to_have_value("2")
 
             with page.expect_download() as download_info:
@@ -1122,103 +1052,16 @@ class TestBrowserEndToEnd(unittest.TestCase):
             downloaded = Path(temp_dir.name) / download.suggested_filename
             download.save_as(downloaded)
             model_bytes = downloaded.read_bytes()
+            page.locator("#model-file").set_input_files(str(downloaded))
+            page.locator("#upload").click()
+            _open_object(page, "zones", "ThermalZone", marker)
+            expect(page.locator(f'input[data-field-id="{multiplier["id"]}"]')).to_have_value("2")
             browser.close()
 
         self.assertIn(marker.encode(), model_bytes)
-        self.assertEqual(len(provider.requests), 1)
-        authorization, payload = provider.requests[0]
-        self.assertEqual(authorization, "Bearer test-provider-key")
-        self.assertEqual(payload["model"], "test-model")
-        self.assertNotIn(marker, json.dumps(payload))
         self.assertEqual(page_errors, [])
 
-    def test_chat_operation_proposal_configure_and_dismiss_without_changes(self):
-        import openstudio
-        from playwright.sync_api import expect, sync_playwright
-
-        from btap.ui_hvac import HVACAuthoring
-
-        proposal = {
-            "version": 1,
-            "operation": "build_hvac_template",
-            "title": "Add packaged HVAC",
-            "reason": "The request asks for a clean single-zone system.",
-            "template_id": "psz-gas-perzone",
-        }
-        provider = ThreadingHTTPServer(("127.0.0.1", 0), _ProviderHandler)
-        provider.spec = proposal
-        provider.requests = []
-        provider_thread = threading.Thread(target=provider.serve_forever, daemon=True)
-        provider_thread.start()
-        self.addCleanup(_stop_server, provider, provider_thread)
-        environ = patch.dict(os.environ, {
-            "BTAP_UI_API_TOKEN": "",
-            "BTAP_UI_LLM_ENDPOINT": f"http://127.0.0.1:{provider.server_port}/v1/chat/completions",
-            "BTAP_UI_LLM_API_KEY": "test-provider-key",
-            "BTAP_UI_LLM_MODEL": "test-model",
-        })
-        environ.start()
-        self.addCleanup(environ.stop)
-
-        model = openstudio.model.Model()
-        zone = openstudio.model.ThermalZone(model)
-        marker = "BTAP_UI_E2E_PRIVATE_MODEL_MARKER"
-        zone.setName(marker)
-        zone.setThermostatSetpointDualSetpoint(
-            openstudio.model.ThermostatSetpointDualSetpoint(model)
-        )
-        with tempfile.TemporaryDirectory() as temp_dir:
-            model_path = Path(temp_dir) / "proposal.osm"
-            self.assertTrue(model.save(openstudio.path(str(model_path)), True))
-            sessions = ModelSessions()
-            uploaded_sessions = []
-            create_session = sessions.create
-
-            def capture_session(*args, **kwargs):
-                session = create_session(*args, **kwargs)
-                uploaded_sessions.append(session)
-                return session
-
-            sessions.create = capture_session
-            web = make_server(
-                "127.0.0.1",
-                0,
-                create_app(sessions, hvac_authoring=HVACAuthoring()),
-            )
-            web_thread = threading.Thread(target=web.serve_forever, daemon=True)
-            web_thread.start()
-            self.addCleanup(_stop_server, web, web_thread)
-
-            page_errors = []
-            with sync_playwright() as playwright:
-                browser = playwright.chromium.launch()
-                page = browser.new_page()
-                page.on("pageerror", lambda error: page_errors.append(str(error)))
-                page.goto(f"http://127.0.0.1:{web.server_port}")
-                page.locator("#model-file").set_input_files(str(model_path))
-                page.locator("#upload").click()
-                expect(page.locator("#model-state")).to_contain_text("Loaded proposal.osm")
-                page.locator("#chat-mode").select_option("operation")
-                page.locator("#prompt").fill("Add a packaged HVAC system.")
-                page.get_by_role("button", name="Propose operation").click()
-                expect(page.locator("#operation-proposal-title")).to_have_text(
-                    "Add packaged HVAC"
-                )
-                page.get_by_role("button", name="Configure proposal").click()
-                expect(page.locator("#hvac-card")).to_be_visible()
-                expect(page.locator("#hvac-template")).to_have_value("psz-gas-perzone")
-                expect(page.locator("#undo")).to_be_disabled()
-                self.assertEqual(uploaded_sessions[0].revision, 0)
-                page.get_by_role("button", name="Dismiss").click()
-                expect(page.locator("#operation-proposal")).to_be_hidden()
-                self.assertEqual(uploaded_sessions[0].revision, 0)
-                browser.close()
-
-        self.assertEqual(len(provider.requests), 1)
-        self.assertNotIn(marker, json.dumps(provider.requests[0]))
-        self.assertEqual(page_errors, [])
-
-    def test_object_picker_search_and_load_more_for_large_model(self):
+    def test_object_table_search_and_load_more_for_large_model(self):
         import openstudio
         from playwright.sync_api import expect, sync_playwright
 
@@ -1226,30 +1069,6 @@ class TestBrowserEndToEnd(unittest.TestCase):
         multiplier = next(
             field for field in zone_schema["fields"] if field["name"] == "Multiplier"
         )
-        provider = ThreadingHTTPServer(("127.0.0.1", 0), _ProviderHandler)
-        provider.spec = {
-            "version": 1,
-            "title": "Zone multiplier",
-            "description": "Review a zone multiplier.",
-            "sections": [{
-                "title": "Zone",
-                "object_type": "ThermalZone",
-                "fields": [multiplier["id"]],
-            }],
-        }
-        provider.requests = []
-        provider_thread = threading.Thread(target=provider.serve_forever, daemon=True)
-        provider_thread.start()
-        self.addCleanup(_stop_server, provider, provider_thread)
-        environ = patch.dict(os.environ, {
-            "BTAP_UI_API_TOKEN": "",
-            "BTAP_UI_LLM_ENDPOINT": f"http://127.0.0.1:{provider.server_port}/v1/chat/completions",
-            "BTAP_UI_LLM_API_KEY": "test-provider-key",
-            "BTAP_UI_LLM_MODEL": "test-model",
-        })
-        environ.start()
-        self.addCleanup(environ.stop)
-
         model = openstudio.model.Model()
         for index in range(101):
             zone = openstudio.model.ThermalZone(model)
@@ -1271,58 +1090,25 @@ class TestBrowserEndToEnd(unittest.TestCase):
                 page.locator("#model-file").set_input_files(str(model_path))
                 page.locator("#upload").click()
                 expect(page.locator("#model-state")).to_contain_text("Loaded large-model.osm")
-                page.locator("#prompt").fill("Show the multiplier for a thermal zone.")
-                page.get_by_role("button", name="Create form").click()
-
-                picker = page.locator(".object-picker")
-                expect(picker.locator("option")).to_have_count(101)
-                page.get_by_role("button", name="Load more (1 remaining)").click()
-                expect(picker.locator("option")).to_have_count(102)
-                picker.select_option(label="Paging zone 100")
-                expect(
-                    page.locator(f'input[data-field-id="{multiplier["id"]}"]')
-                ).to_be_enabled()
-
-                page.locator(".object-search").fill("Paging zone 050")
-                expect(
-                    picker.locator("option", has_text="Paging zone 050")
-                ).to_have_count(1)
-                picker.select_option(label="Paging zone 050")
-                expect(
-                    page.locator(f'input[data-field-id="{multiplier["id"]}"]')
-                ).to_be_enabled()
+                page.locator('.browser-group-toggle[data-group="zones"]').click()
+                page.locator('.browser-type[data-object-type="ThermalZone"]').click()
+                rows = page.locator(".object-row")
+                expect(rows).to_have_count(100)
+                page.locator("#object-list-more").click()
+                expect(rows).to_have_count(101)
+                rows.get_by_text("Paging zone 100", exact=True).click()
+                field = page.locator(f'input[data-field-id="{multiplier["id"]}"]')
+                expect(field).to_be_enabled()
+                page.locator("#object-list-search").fill("Paging zone 050")
+                expect(rows).to_have_count(1)
+                rows.get_by_text("Paging zone 050", exact=True).click()
+                expect(field).to_be_enabled()
                 self.assertEqual(page_errors, [])
                 browser.close()
 
     def test_schedule_day_profile_edit_add_remove_and_undo(self):
         import openstudio
         from playwright.sync_api import expect, sync_playwright
-
-        schema = get_object_type("Schedule:Day")
-        name_field = next(field for field in schema["fields"] if field["name"] == "Name")
-        provider = ThreadingHTTPServer(("127.0.0.1", 0), _ProviderHandler)
-        provider.spec = {
-            "version": 1,
-            "title": "Daily schedule",
-            "description": "Review the daily profile.",
-            "sections": [{
-                "title": "Daily profile",
-                "object_type": "Schedule:Day",
-                "fields": [name_field["id"]],
-            }],
-        }
-        provider.requests = []
-        provider_thread = threading.Thread(target=provider.serve_forever, daemon=True)
-        provider_thread.start()
-        self.addCleanup(_stop_server, provider, provider_thread)
-        environ = patch.dict(os.environ, {
-            "BTAP_UI_API_TOKEN": "",
-            "BTAP_UI_LLM_ENDPOINT": f"http://127.0.0.1:{provider.server_port}/v1/chat/completions",
-            "BTAP_UI_LLM_API_KEY": "test-provider-key",
-            "BTAP_UI_LLM_MODEL": "test-model",
-        })
-        environ.start()
-        self.addCleanup(environ.stop)
 
         model = openstudio.model.Model()
         day = openstudio.model.ScheduleDay(model)
@@ -1346,9 +1132,7 @@ class TestBrowserEndToEnd(unittest.TestCase):
                 page.locator("#model-file").set_input_files(str(model_path))
                 page.locator("#upload").click()
                 expect(page.locator("#model-state")).to_contain_text("Loaded schedule.osm")
-                page.locator("#prompt").fill("Show the daily schedule profile.")
-                page.get_by_role("button", name="Create form").click()
-                page.locator(".object-picker").select_option(label="UI daily profile")
+                _open_object(page, "schedules", "Schedule:Day", "UI daily profile")
                 expect(page.locator(".daily-profile-chart")).to_be_visible()
                 rows = page.locator(".schedule-profile-table tbody tr")
                 expect(rows).to_have_count(4)
