@@ -609,6 +609,34 @@
     "outputs.added": {"en": "Output request added.", "fr": "Requête de sortie ajoutée."},
     "outputs.configured": {"en": "Configured output requests", "fr": "Requêtes de sortie configurées"},
     "workflow.settings": {"en": "Simulation settings", "fr": "Paramètres de simulation"},
+    "simulation_settings.title": {"en": "Run period and timestep", "fr": "Période d’exécution et pas de temps"},
+    "simulation_settings.help": {
+      "en": "Set the inclusive run-period dates by month and day, plus the zone timestep. Run-period years are taken from the weather file.",
+      "fr": "Définissez les dates inclusives de la période d’exécution par mois et jour, ainsi que le pas de temps de zone. Les années proviennent du fichier météo."
+    },
+    "simulation_settings.start_month": {"en": "Start month (1–12)", "fr": "Mois de début (1–12)"},
+    "simulation_settings.start_day": {"en": "Start day (1–31)", "fr": "Jour de début (1–31)"},
+    "simulation_settings.end_month": {"en": "End month (1–12)", "fr": "Mois de fin (1–12)"},
+    "simulation_settings.end_day": {"en": "End day (1–31)", "fr": "Jour de fin (1–31)"},
+    "simulation_settings.timesteps": {"en": "Timesteps per hour", "fr": "Pas de temps par heure"},
+    "simulation_settings.timestep_help": {
+      "en": "EnergyPlus accepts divisors of 60 from 1 through 60; 6 is the suggested default.",
+      "fr": "EnergyPlus accepte les diviseurs de 60 de 1 à 60; la valeur suggérée par défaut est 6."
+    },
+    "simulation_settings.timestep_option": {
+      "en": "{count} timesteps/hour · {minutes} min/step",
+      "fr": "{count} pas/heure · {minutes} min/pas"
+    },
+    "simulation_settings.date_help": {
+      "en": "Dates must be valid calendar dates, and the end date must not precede the start. February 29 is supported.",
+      "fr": "Les dates doivent être valides et la date de fin ne peut précéder celle de début. Le 29 février est accepté."
+    },
+    "simulation_settings.save": {"en": "Save settings", "fr": "Enregistrer les paramètres"},
+    "simulation_settings.saved": {"en": "Simulation settings saved.", "fr": "Paramètres de simulation enregistrés."},
+    "simulation_settings.load_model": {"en": "Load a model before editing its simulation settings.", "fr": "Chargez un modèle avant de modifier ses paramètres de simulation."},
+    "simulation_settings.invalid_date": {"en": "Enter valid month and day values for both dates.", "fr": "Saisissez des valeurs de mois et de jour valides pour les deux dates."},
+    "simulation_settings.invalid_range": {"en": "The run-period end date must be on or after its start date.", "fr": "La date de fin doit être égale ou postérieure à la date de début."},
+    "simulation_settings.invalid_timestep": {"en": "Choose a timestep value that evenly divides 60.", "fr": "Choisissez une valeur de pas de temps qui divise 60 sans reste."},
     "workflow.run": {"en": "Run simulation", "fr": "Exécuter la simulation"},
     "workflow.results": {"en": "Results summary", "fr": "Sommaire des résultats"},
     "workflow.hvac_diagrams_and_operations": {"en": "Diagrams & operations", "fr": "Schémas et opérations"},

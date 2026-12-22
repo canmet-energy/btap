@@ -12,6 +12,7 @@ import {
 } from "./facility-workflow.js";
 import { createThermalZonesWorkflow } from "./thermal-zones-workflow.js";
 import { createOutputsWorkflow } from "./outputs-workflow.js";
+import { createSimulationSettingsWorkflow } from "./simulation-settings-workflow.js";
 
 // A desktop shell passes its per-launch token in the URL fragment, which is
 // never sent to the server; keep it for this tab and remove it from the URL.
@@ -79,6 +80,9 @@ const thermalZonesWorkflow = createThermalZonesWorkflow({
   state, byId, api, t, tf, toast, openBrowserObject,
 });
 const outputsWorkflow = createOutputsWorkflow({ state, byId, api, t, tf, toast });
+const simulationSettingsWorkflow = createSimulationSettingsWorkflow({
+  state, byId, api, t, tf, toast,
+});
 
 
 function t(key) {
@@ -133,6 +137,7 @@ async function setLocale(locale) {
   const bundle = await api(`/api/ui/translations?locale=${encodeURIComponent(locale)}`);
   if (request !== localeRequest) return;
   applyTranslations(bundle);
+  simulationSettingsWorkflow.refreshLabels();
   if (state.spec?.version === 2) state.spec.locale = state.locale;
   renderBrowserTree();
   siteWorkflow.translate();
@@ -1516,6 +1521,11 @@ function renderBrowserTree() {
         void outputsWorkflow.refresh();
         return;
       }
+      if (group.id === "settings") {
+        showWorkspace("simulation-settings");
+        void simulationSettingsWorkflow.open();
+        return;
+      }
       if (group.id === "hvac" && state.hvacDiagramsAvailable) {
         showWorkspace("hvac");
         return;
@@ -1527,6 +1537,18 @@ function renderBrowserTree() {
     button.dataset.group = group.id;
     tree.append(button);
     if (selected) {
+      if (group.id === "settings") {
+        subtabs.append(navigationButton(
+          t("simulation_settings.title"),
+          "simulation-settings",
+          browser.view === "simulation-settings",
+          () => {
+            showWorkspace("simulation-settings");
+            void simulationSettingsWorkflow.open();
+          },
+        ));
+        continue;
+      }
       let activeTypes = categories;
       let typeTabs = subtabs;
       if (group.id === "facility") {
@@ -1598,7 +1620,7 @@ function navigationButton(label, key, current, action) {
 function showWorkspace(view) {
   browser.view = view;
   byId("object-pane").hidden = [
-    "compliance", "site", "facility", "thermal-zones",
+    "compliance", "site", "facility", "thermal-zones", "simulation-settings",
   ].includes(view);
   byId("tools").hidden = view === "objects" || view === "space-types";
   byId("object-list-content").hidden = !["objects", "space-types"].includes(view);
@@ -1612,6 +1634,7 @@ function showWorkspace(view) {
   byId("site-card").hidden = view !== "site";
   byId("facility-tools").hidden = view !== "facility";
   byId("thermal-zones-card").hidden = view !== "thermal-zones";
+  byId("simulation-settings-card").hidden = view !== "simulation-settings";
   byId("hvac-tools").hidden = view !== "hvac";
   byId("hvac-diagram-card").hidden = view !== "hvac" || !state.hvacDiagramsAvailable;
   byId("compliance-card").hidden = view !== "compliance" || !state.complianceAvailable;

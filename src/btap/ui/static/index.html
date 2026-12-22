@@ -197,6 +197,60 @@
             </table>
           </div>
         </section>
+        <section id="simulation-settings-card" class="card" hidden>
+          <h2 data-i18n="simulation_settings.title">Run period and timestep</h2>
+          <p data-i18n="simulation_settings.help">
+            Set the inclusive run-period dates by month and day, plus the zone timestep.
+            Run-period years are taken from the weather file.
+          </p>
+          <form id="simulation-settings-form">
+            <div class="fields">
+              <div class="field">
+                <label for="simulation-start-month" data-i18n="simulation_settings.start_month">
+                  Start month (1–12)
+                </label>
+                <input id="simulation-start-month" type="number" min="1" max="12" step="1" required>
+              </div>
+              <div class="field">
+                <label for="simulation-start-day" data-i18n="simulation_settings.start_day">
+                  Start day (1–31)
+                </label>
+                <input id="simulation-start-day" type="number" min="1" max="31" step="1" required>
+              </div>
+              <div class="field">
+                <label for="simulation-end-month" data-i18n="simulation_settings.end_month">
+                  End month (1–12)
+                </label>
+                <input id="simulation-end-month" type="number" min="1" max="12" step="1" required>
+              </div>
+              <div class="field">
+                <label for="simulation-end-day" data-i18n="simulation_settings.end_day">
+                  End day (1–31)
+                </label>
+                <input id="simulation-end-day" type="number" min="1" max="31" step="1" required>
+              </div>
+              <div class="field">
+                <label for="simulation-timesteps" data-i18n="simulation_settings.timesteps">
+                  Timesteps per hour
+                </label>
+                <select id="simulation-timesteps" required></select>
+                <small data-i18n="simulation_settings.timestep_help">
+                  EnergyPlus accepts divisors of 60 from 1 through 60; 6 is the suggested default.
+                </small>
+              </div>
+            </div>
+            <p class="small" data-i18n="simulation_settings.date_help">
+              Dates must be valid calendar dates, and the end date must not precede the start.
+              February 29 is supported.
+            </p>
+            <div class="button-row">
+              <button id="simulation-settings-save" type="submit" data-i18n="simulation_settings.save">
+                Save settings
+              </button>
+              <p id="simulation-settings-status" class="status" role="status" aria-live="polite"></p>
+            </div>
+          </form>
+        </section>
         <div id="hvac-tools" hidden>
         <section id="hvac-diagram-card" class="card" hidden>
           <h2 data-i18n="hvac.diagram_title">HVAC loop diagrams</h2>

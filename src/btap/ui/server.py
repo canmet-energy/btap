@@ -31,7 +31,12 @@ from btap.ui.catalog import (
     get_ui_translations,
     search_object_types,
 )
-from btap.ui.models import MAX_MODEL_BYTES, ModelSessions
+from btap.ui.models import (
+    MAX_MODEL_BYTES,
+    ModelSessions,
+    simulation_settings,
+    update_simulation_settings,
+)
 from btap.ui.proposals import (
     get_operation_proposal_schema,
     validate_operation_proposal,
@@ -895,6 +900,7 @@ def _route(
         "site-workflow.js",
         "space-types-workflow.js",
         "thermal-zones-workflow.js",
+        "simulation-settings-workflow.js",
         "styles.css",
     }:
         return 200, {
@@ -1116,6 +1122,21 @@ def _route(
                 limit=int(limit), offset=int(offset),
             )
         )
+    match = re.fullmatch(r"/api/models/([0-9a-f-]+)/simulation-settings", path)
+    if method == "GET" and match:
+        return 200, {"Content-Type": "application/json"}, _json(
+            sessions.inspect_model(match.group(1), simulation_settings)
+        )
+    if method == "PUT" and match:
+        settings = _read_json(environ)
+        result = sessions.apply_model_mutation(
+            match.group(1),
+            operation="update_simulation_settings",
+            target="Simulation run period and timestep",
+            inputs=settings,
+            mutation=lambda model: update_simulation_settings(model, settings),
+        )
+        return 200, {"Content-Type": "application/json"}, _json(result)
     match = re.fullmatch(r"/api/models/([0-9a-f-]+)/objects/([^/]+)", path)
     if method == "GET" and match:
         query = parse_qs(environ.get("QUERY_STRING", ""))
@@ -1757,6 +1778,10 @@ def _openapi() -> dict:
             },
             "/api/models/{session_id}/facility": {
                 "get": {"summary": "Read the building, stories and story-space relationships"}
+            },
+            "/api/models/{session_id}/simulation-settings": {
+                "get": {"summary": "Read supported run-period and timestep settings"},
+                "put": {"summary": "Update supported run-period and timestep settings"},
             },
             "/api/models/{session_id}/schedule-rules": {
                 "get": {"summary": "List rules and priorities in a Schedule:Ruleset"}

@@ -23,6 +23,7 @@ MAX_HISTORY_BYTES = MAX_MODEL_BYTES
 MAX_HISTORY_ITEMS = 3
 MAX_SCHEDULE_RULES = 500
 STATE_FORMAT_VERSION = 1
+TIMESTEPS_PER_HOUR = (1, 2, 3, 4, 5, 6, 10, 12, 15, 20, 30, 60)
 _M3_PER_FT3 = 0.028316846592
 _M3_PER_GALLON = 0.003785411784
 _PA_PER_IN_H2O = 249.08891
@@ -1468,6 +1469,126 @@ def _set_field(model, command: dict) -> dict:
         },
         "value": value,
     }
+
+
+def simulation_settings(model) -> dict[str, Any]:
+    """Return supported run-period dates and the zone timestep."""
+    run_period = model.runPeriod()
+    if run_period.is_initialized():
+        run_period = run_period.get()
+        start_month = run_period.getBeginMonth()
+        start_day = run_period.getBeginDayOfMonth()
+        end_month = run_period.getEndMonth()
+        end_day = run_period.getEndDayOfMonth()
+    else:
+        start_month, start_day, end_month, end_day = 1, 1, 12, 31
+
+    timestep = model.timestep()
+    timesteps_per_hour = (
+        timestep.get().numberOfTimestepsPerHour()
+        if timestep.is_initialized()
+        else 6
+    )
+    return {
+        "start_month": start_month,
+        "start_day": start_day,
+        "end_month": end_month,
+        "end_day": end_day,
+        "timesteps_per_hour": timesteps_per_hour,
+    }
+
+
+def _simulation_settings_date(month: Any, day: Any, label: str) -> date:
+    if (
+        isinstance(month, bool)
+        or not isinstance(month, int)
+        or isinstance(day, bool)
+        or not isinstance(day, int)
+    ):
+        raise ValueError(f"{label} month and day must be integers")
+    try:
+        return date(2000, month, day)
+    except ValueError as exc:
+        raise ValueError(f"{label} must be a valid calendar date") from exc
+
+
+def _validated_simulation_settings(settings: Any) -> dict[str, int]:
+    keys = {
+        "start_month",
+        "start_day",
+        "end_month",
+        "end_day",
+        "timesteps_per_hour",
+    }
+    if not isinstance(settings, dict) or set(settings) != keys:
+        raise ValueError("Simulation settings require start/end month/day and timesteps_per_hour")
+    start = _simulation_settings_date(
+        settings["start_month"], settings["start_day"], "Run-period start"
+    )
+    end = _simulation_settings_date(
+        settings["end_month"], settings["end_day"], "Run-period end"
+    )
+    if end < start:
+        raise ValueError("Run-period end must be on or after its start")
+    timesteps_per_hour = settings["timesteps_per_hour"]
+    if (
+        isinstance(timesteps_per_hour, bool)
+        or not isinstance(timesteps_per_hour, int)
+        or timesteps_per_hour not in TIMESTEPS_PER_HOUR
+    ):
+        raise ValueError(
+            "Timesteps per hour must be one of "
+            + ", ".join(str(value) for value in TIMESTEPS_PER_HOUR)
+        )
+    return {
+        "start_month": start.month,
+        "start_day": start.day,
+        "end_month": end.month,
+        "end_day": end.day,
+        "timesteps_per_hour": timesteps_per_hour,
+    }
+
+
+def _unique_simulation_object(model, kind: str, getter_name: str):
+    optional = getattr(model, getter_name)()
+    if optional.is_initialized():
+        return optional.get()
+
+    import openstudio
+
+    idd_optional = openstudio.IddFactory.instance().getObject(f"OS:{kind}")
+    if not idd_optional.is_initialized():
+        raise RuntimeError(f"OpenStudio SDK no longer has OS:{kind}")
+    added = model.addObject(openstudio.IdfObject(idd_optional.get()))
+    if not added.is_initialized():
+        raise ValueError(f"OpenStudio could not add OS:{kind}")
+    optional = getattr(model, getter_name)()
+    if not optional.is_initialized():
+        raise ValueError(f"OpenStudio could not access OS:{kind}")
+    return optional.get()
+
+
+def update_simulation_settings(model, settings: Any) -> dict[str, Any]:
+    """Validate and apply supported simulation settings to an OpenStudio model."""
+    values = _validated_simulation_settings(settings)
+    run_period = _unique_simulation_object(model, "RunPeriod", "runPeriod")
+    timestep = _unique_simulation_object(model, "Timestep", "timestep")
+
+    setters = (
+        (run_period.setBeginMonth, values["start_month"], "run-period start month"),
+        (run_period.setBeginDayOfMonth, values["start_day"], "run-period start day"),
+        (run_period.setEndMonth, values["end_month"], "run-period end month"),
+        (run_period.setEndDayOfMonth, values["end_day"], "run-period end day"),
+        (
+            timestep.setNumberOfTimestepsPerHour,
+            values["timesteps_per_hour"],
+            "timesteps per hour",
+        ),
+    )
+    for setter, value, label in setters:
+        if not setter(value):
+            raise ValueError(f"OpenStudio rejected the {label}")
+    return {"settings": values, "value": values}
 
 
 def _set_schedule_rule_priority(model, command: dict) -> dict:
