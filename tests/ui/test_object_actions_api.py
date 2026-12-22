@@ -6,6 +6,7 @@ import uuid
 from io import BytesIO
 from urllib.parse import urlsplit
 
+from btap.ui.catalog import get_object_type
 from btap.ui.models import ModelSession, ModelSessions
 from btap.ui.server import create_app
 from tests.support import needs_sdk
@@ -71,6 +72,7 @@ class TestSafeObjectActionsAPI(unittest.TestCase):
         status, library = self._api("GET", "/api/ui/library")
         self.assertEqual(status, 200)
         self.assertEqual(library["schema_version"], 1)
+        self.assertEqual(library["actions"]["duplicate_types"], ["Material"])
         self.assertEqual(library["actions"]["purge_object_types"], ["Material"])
         entry = library["items"][0]
         self.assertEqual(entry["type"], "Material")
@@ -179,6 +181,7 @@ class TestSafeObjectActionsAPI(unittest.TestCase):
     def test_purge_preview_removes_only_unused_material_and_undo_restores(self):
         status, actions = self._api("GET", "/api/ui/object-actions")
         self.assertEqual(status, 200)
+        self.assertEqual(actions["duplicate_types"], ["Material"])
         self.assertEqual(actions["purge_object_types"], ["Material"])
         endpoint = f"/api/models/{self.session.id}/objects/actions"
         request = {"action": "purge", "object_types": ["Material"]}
@@ -211,6 +214,166 @@ class TestSafeObjectActionsAPI(unittest.TestCase):
             {"action": "undo"},
         )
         self.assertEqual(status, 200)
+        self.assertEqual(len(self.sessions.list_objects(
+            self.session.id, object_type="Material"
+        )["items"]), 2)
+
+    def test_material_duplicate_previews_copies_confirms_and_undoes(self):
+        endpoint = f"/api/models/{self.session.id}/objects/actions"
+        request = {"action": "duplicate", "handles": [self.handles["used"]]}
+        status, preview = self._api("POST", f"{endpoint}/preview", request)
+        self.assertEqual(status, 200)
+        self.assertEqual(preview["revision"], 0)
+        self.assertEqual(
+            [{key: item[key] for key in ("type", "name")} for item in preview["created"]],
+            [{"type": "Material", "name": "Used material (copy)"}],
+        )
+        self.assertEqual(len(self.sessions.list_objects(
+            self.session.id, object_type="Material"
+        )["items"]), 2)
+
+        expected_created = [
+            {"type": "Material", "name": "Used material (copy)"},
+        ]
+        status, first = self._api(
+            "POST",
+            endpoint,
+            {
+                **request,
+                "expected_revision": preview["revision"],
+                "expected_created": expected_created,
+            },
+        )
+        self.assertEqual(status, 200)
+        self.assertEqual(first["revision"], 1)
+        self.assertTrue(first["can_undo"])
+        duplicate_handle = first["created"][0]["handle"]
+        source = self.sessions.read_object(self.session.id, self.handles["used"])
+        duplicate = self.sessions.read_object(self.session.id, duplicate_handle)
+        self.assertEqual(duplicate["type"], "Material")
+        fields = get_object_type("Material")["fields"]
+        name_id = next(item["id"] for item in fields if item["name"] == "Name")
+        identity_ids = {
+            item["id"]
+            for item in fields
+            if item["name"] in {"Handle", "Name"}
+        }
+        self.assertEqual(duplicate["values"][name_id], "Used material (copy)")
+        self.assertEqual(
+            {
+                key: value for key, value in duplicate["values"].items()
+                if key not in identity_ids
+            },
+            {
+                key: value for key, value in source["values"].items()
+                if key not in identity_ids
+            },
+        )
+        construction = self.sessions.read_object(
+            self.session.id, self.handles["construction"]
+        )
+        self.assertEqual(
+            construction["extensible_group_links"][0]["A4"]["handle"],
+            self.handles["used"],
+        )
+
+        status, second_preview = self._api("POST", f"{endpoint}/preview", request)
+        self.assertEqual(status, 200)
+        expected_second = [
+            {"type": "Material", "name": "Used material (copy 2)"},
+        ]
+        self.assertEqual(
+            [{key: item[key] for key in ("type", "name")} for item in second_preview["created"]],
+            expected_second,
+        )
+        status, second = self._api(
+            "POST",
+            endpoint,
+            {
+                **request,
+                "expected_revision": second_preview["revision"],
+                "expected_created": expected_second,
+            },
+        )
+        self.assertEqual(status, 200)
+        self.assertEqual(len(self.sessions.list_objects(
+            self.session.id, object_type="Material"
+        )["items"]), 4)
+        self._api(
+            "POST",
+            f"/api/models/{self.session.id}/history",
+            {"action": "undo"},
+        )
+        self.assertEqual(len(self.sessions.list_objects(
+            self.session.id, object_type="Material"
+        )["items"]), 3)
+        self._api(
+            "POST",
+            f"/api/models/{self.session.id}/history",
+            {"action": "undo"},
+        )
+        self.assertEqual(len(self.sessions.list_objects(
+            self.session.id, object_type="Material"
+        )["items"]), 2)
+
+    def test_duplicate_refuses_unsupported_or_changed_preview(self):
+        endpoint = f"/api/models/{self.session.id}/objects/actions"
+        status, response = self._api(
+            "POST",
+            f"{endpoint}/preview",
+            {"action": "duplicate", "handles": [self.handles["construction"]]},
+        )
+        self.assertEqual(status, 400)
+        self.assertIn("only for Material", response["error"])
+        status, response = self._api(
+            "POST",
+            f"{endpoint}/preview",
+            {
+                "action": "duplicate",
+                "handles": [self.handles["used"], self.handles["unused"]],
+            },
+        )
+        self.assertEqual(status, 400)
+        self.assertIn("exactly one handle", response["error"])
+
+        request = {"action": "duplicate", "handles": [self.handles["used"]]}
+        status, preview = self._api("POST", f"{endpoint}/preview", request)
+        self.assertEqual(status, 200)
+        status, response = self._api(
+            "POST",
+            endpoint,
+            {
+                **request,
+                "expected_revision": preview["revision"],
+                "expected_created": [{"type": "Material", "name": "Wrong name"}],
+            },
+        )
+        self.assertEqual(status, 400)
+        self.assertIn("do not match", response["error"])
+
+        self._api(
+            "POST",
+            f"/api/models/{self.session.id}/commands",
+            {
+                "type": "set_field",
+                "handle": self.handles["construction"],
+                "field_id": "A2",
+                "value": "Changed construction",
+            },
+        )
+        status, response = self._api(
+            "POST",
+            endpoint,
+            {
+                **request,
+                "expected_revision": preview["revision"],
+                "expected_created": [
+                    {"type": "Material", "name": "Used material (copy)"},
+                ],
+            },
+        )
+        self.assertEqual(status, 400)
+        self.assertIn("changed after", response["error"])
         self.assertEqual(len(self.sessions.list_objects(
             self.session.id, object_type="Material"
         )["items"]), 2)

@@ -86,6 +86,7 @@ class TestBrowserLibrary(unittest.TestCase):
                         return {
                           items: [entry],
                           actions: {
+                            duplicate_types: ["Material"],
                             delete_types: ["Material"],
                             purge_object_types: ["Material"],
                           },
@@ -94,6 +95,7 @@ class TestBrowserLibrary(unittest.TestCase):
                       if (path === "/api/ui/object-actions") {
                         return {
                           schema_version: 1,
+                          duplicate_types: ["Material"],
                           delete_types: ["Material"],
                           purge_types: ["Material"],
                         };
@@ -133,6 +135,17 @@ class TestBrowserLibrary(unittest.TestCase):
                         return { revision: 8, can_undo: true, can_redo: false };
                       }
                       if (path.endsWith("/objects/actions/preview")) {
+                        if (body.action === "duplicate") {
+                          return {
+                            action: body.action,
+                            revision: 8,
+                            created: [{
+                              handle: "preview-material-copy",
+                              type: "Material",
+                              name: "Old layer (copy)",
+                            }],
+                          };
+                        }
                         const removed = body.action === "delete"
                           ? materials.filter((item) => body.handles.includes(item.handle))
                           : window.emptyPurgePreview ? [] : [materials[1]];
@@ -208,6 +221,47 @@ class TestBrowserLibrary(unittest.TestCase):
                 "Library change undone."
             )
 
+            page.locator("#library-operation").select_option("duplicate")
+            page.locator("#library-object-type").select_option("Material")
+            expect(page.locator("#library-object-list .library-object-select")).to_have_count(2)
+            expect(page.locator("#library-action-preview")).to_be_disabled()
+            page.locator("#library-object-list .library-object-select").first.check()
+            page.locator("#library-object-list .library-object-select").nth(1).check()
+            expect(page.locator("#library-action-preview")).to_be_disabled()
+            page.locator("#library-object-list .library-object-select").nth(1).uncheck()
+            expect(page.locator("#library-action-preview")).to_be_enabled()
+            page.locator("#library-action-preview").click()
+            expect(page.locator("#library-preview-summary")).to_have_text(
+                "Duplicate selected material: 1 object."
+            )
+            expect(page.locator("#library-preview-changes")).to_contain_text(
+                "The original Material remains unchanged."
+            )
+            self.assertFalse(page.evaluate(
+                """() => window.libraryCalls.some((call) =>
+                  call.path.endsWith("/objects/actions")
+                )"""
+            ))
+            page.locator("#library-confirm").click()
+            duplicate_call = page.evaluate(
+                """() => window.libraryCalls.find((call) =>
+                  call.path.endsWith("/objects/actions")
+                )"""
+            )
+            self.assertEqual(
+                duplicate_call["body"],
+                {
+                    "action": "duplicate",
+                    "handles": ["material-1"],
+                    "expected_revision": 8,
+                    "expected_created": [
+                        {"type": "Material", "name": "Old layer (copy)"},
+                    ],
+                },
+            )
+            expect(page.locator("#library-status")).to_have_text("Material duplicated.")
+            page.locator("#library-undo").click()
+
             page.locator("#library-operation").select_option("delete")
             page.locator("#library-object-type").select_option("Material")
             expect(page.locator("#library-object-list .library-object-select")).to_have_count(2)
@@ -219,6 +273,7 @@ class TestBrowserLibrary(unittest.TestCase):
             delete_preview = page.evaluate(
                 """() => window.libraryCalls.find((call) =>
                   call.path.endsWith("/objects/actions/preview")
+                  && call.body.action === "delete"
                 )"""
             )
             self.assertEqual(
@@ -228,13 +283,15 @@ class TestBrowserLibrary(unittest.TestCase):
             self.assertFalse(page.evaluate(
                 """() => window.libraryCalls.some((call) =>
                   call.path.endsWith("/objects/actions")
+                  && call.body.action === "delete"
                 )"""
             ))
             page.locator("#library-confirm").click()
             delete_call = page.evaluate(
-                """() => window.libraryCalls.find((call) =>
+                """() => window.libraryCalls.filter((call) =>
                   call.path.endsWith("/objects/actions")
-                )"""
+                  && call.body.action === "delete"
+                ).at(-1)"""
             )
             self.assertEqual(delete_call["body"]["expected_revision"], 8)
             self.assertEqual(delete_call["body"]["expected_removed_handles"], ["material-1"])
@@ -276,7 +333,7 @@ class TestBrowserLibrary(unittest.TestCase):
             expect(page.locator("#library-confirm")).to_be_disabled()
             self.assertEqual(
                 page.evaluate("window.libraryRefreshes"),
-                5,
+                7,
             )
             self.assertTrue(page.evaluate(
                 """() => window.libraryCalls.every((call) =>

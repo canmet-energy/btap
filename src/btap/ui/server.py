@@ -1260,7 +1260,7 @@ def _route(
         action = payload["action"]
         allowed = (
             {"action", "handles"}
-            if action == "delete"
+            if action in {"duplicate", "delete"}
             else {"action", "object_types"}
             if action == "purge"
             else {"action"}
@@ -1281,7 +1281,14 @@ def _route(
         if not isinstance(payload, dict) or "action" not in payload:
             raise ValueError("Object action requires action")
         allowed = (
-            {"action", "handles", "expected_revision", "expected_removed_handles"}
+            {
+                "action", "handles", "expected_revision", "expected_created",
+            }
+            if payload["action"] == "duplicate"
+            else {
+                "action", "handles", "expected_revision",
+                "expected_removed_handles",
+            }
             if payload["action"] == "delete"
             else {
                 "action", "object_types", "expected_revision",
@@ -1299,6 +1306,7 @@ def _route(
             object_types=payload.get("object_types"),
             expected_revision=payload.get("expected_revision"),
             expected_removed_handles=payload.get("expected_removed_handles"),
+            expected_created=payload.get("expected_created"),
         )
         return 200, {"Content-Type": "application/json"}, _json(result)
     match = re.fullmatch(r"/api/models/([0-9a-f-]+)/simulation-settings", path)
@@ -2184,10 +2192,10 @@ def _openapi() -> dict:
                 "post": {"summary": "Insert a curated Material layer as one undoable change"}
             },
             "/api/models/{session_id}/objects/actions/preview": {
-                "post": {"summary": "Preview exact unreferenced-Material deletion or purge effects"}
+                "post": {"summary": "Preview single-Material duplication or exact deletion/purge effects"}
             },
             "/api/models/{session_id}/objects/actions": {
-                "post": {"summary": "Confirm a matching unreferenced-Material delete or purge preview"}
+                "post": {"summary": "Confirm a matching Material duplication, delete or purge preview"}
             },
             "/api/models/{session_id}/space-types": {
                 "get": {"summary": "Compare SpaceType loads and default assignments"}

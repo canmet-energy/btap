@@ -3,6 +3,7 @@
 const LIBRARY_PATH = "/api/ui/library";
 const ACTIONS_PATH = "/api/ui/object-actions";
 const ACTION_LABELS = {
+  duplicate: "Duplicate selected material",
   delete: "Delete selected materials",
   purge: "Purge unused materials",
 };
@@ -30,7 +31,11 @@ export function createLibraryWorkflow({
   }
 
   let entries = [];
-  let objectActions = { delete_types: [], purge_object_types: [] };
+  let objectActions = {
+    duplicate_types: [],
+    delete_types: [],
+    purge_object_types: [],
+  };
   let selectedEntry = null;
   let insertionTargets = [];
   let actionObjects = [];
@@ -224,7 +229,9 @@ export function createLibraryWorkflow({
   function renderObjectTypes() {
     const allowed = selectedOperation() === "purge"
       ? objectActions.purge_object_types
-      : objectActions.delete_types;
+      : selectedOperation() === "duplicate"
+        ? objectActions.duplicate_types
+        : objectActions.delete_types;
     typeSelect.replaceChildren(new Option("Choose a material type", ""));
     for (const type of allowed) typeSelect.append(new Option(type, type));
     typeSelect.disabled = !state.sessionId || allowed.length === 0;
@@ -260,7 +267,9 @@ export function createLibraryWorkflow({
     const operation = selectedOperation();
     const typeAllowed = operation === "purge"
       ? objectActions.purge_object_types.includes(selectedType())
-      : objectActions.delete_types.includes(selectedType());
+      : operation === "duplicate"
+        ? objectActions.duplicate_types.includes(selectedType())
+        : objectActions.delete_types.includes(selectedType());
     const selectedTarget = targetSelect.selectedOptions[0];
     const insertEnabled = Boolean(
       state.sessionId
@@ -280,6 +289,7 @@ export function createLibraryWorkflow({
       && (
         operation === "purge"
         || (operation === "delete" && selectedObjectHandles().length > 0)
+        || (operation === "duplicate" && selectedObjectHandles().length === 1)
       ),
     );
     insertButton.disabled = !insertEnabled;
@@ -321,25 +331,31 @@ export function createLibraryWorkflow({
     }
   }
 
-  async function loadActionObjects() {
+  async function loadActionObjects({ preserveStatus = false } = {}) {
     const type = selectedType();
     objectList.replaceChildren();
     actionObjects = [];
-    if (!state.sessionId || selectedOperation() !== "delete" || !type
-      || !objectActions.delete_types.includes(type)) {
+    const operation = selectedOperation();
+    const allowedTypes = operation === "duplicate"
+      ? objectActions.duplicate_types
+      : objectActions.delete_types;
+    if (!state.sessionId || !["duplicate", "delete"].includes(operation) || !type
+      || !allowedTypes.includes(type)) {
       updatePreviewAvailability();
       return;
     }
     try {
       const query = new URLSearchParams({ type, limit: "500" });
       const result = await api(`/api/models/${state.sessionId}/objects?${query}`);
-      if (selectedType() !== type || selectedOperation() !== "delete") return;
+      if (selectedType() !== type || selectedOperation() !== operation) return;
       renderModelObjects((result.items || []).filter((item) => (
         item.type === type
         && typeof item.handle === "string"
         && typeof item.name === "string"
       )));
-      status.textContent = `${actionObjects.length} ${type} object${actionObjects.length === 1 ? "" : "s"} available for review.`;
+      if (!preserveStatus) {
+        status.textContent = `${actionObjects.length} ${type} object${actionObjects.length === 1 ? "" : "s"} available for review.`;
+      }
     } catch (error) {
       status.textContent = error.message;
     }
@@ -356,6 +372,25 @@ export function createLibraryWorkflow({
   }
 
   function renderObjectPreview(result, payload) {
+    if (payload.action === "duplicate") {
+      const items = result.created || [];
+      previewChanges.replaceChildren();
+      for (const item of items) {
+        previewChanges.append(element("li", {}, `Create ${describeObject(item)}`));
+      }
+      if (items.length) {
+        previewChanges.append(element("li", {}, "The original Material remains unchanged."));
+      }
+      confirmButton.disabled = items.length !== 1;
+      pending = items.length === 1 ? {
+        kind: "objects",
+        payload,
+        revision: result.revision,
+        created: items.map(({ type, name }) => ({ type, name })),
+      } : null;
+      return;
+    }
+
     const items = result.removed || [];
     previewSummary.textContent = `${items.length} object${items.length === 1 ? "" : "s"} will be removed.`;
     previewChanges.replaceChildren();
@@ -427,11 +462,16 @@ export function createLibraryWorkflow({
   async function previewObjectAction() {
     const action = selectedOperation();
     const type = selectedType();
-    if (!state.sessionId || !["delete", "purge"].includes(action)) return;
-    const payload = action === "delete"
+    if (!state.sessionId || !["duplicate", "delete", "purge"].includes(action)) return;
+    const payload = ["duplicate", "delete"].includes(action)
       ? { action, handles: selectedObjectHandles() }
       : { action, object_types: [type] };
     if (action === "delete" && !payload.handles.length) return;
+    if (action === "duplicate" && payload.handles.length !== 1) return;
+    if (
+      action === "duplicate"
+      && !objectActions.duplicate_types.includes(type)
+    ) return;
     if (action === "purge" && !objectActions.purge_object_types.includes(type)) return;
     previewButton.disabled = true;
     status.textContent = "Preparing a non-mutating action preview…";
@@ -440,15 +480,27 @@ export function createLibraryWorkflow({
         `/api/models/${state.sessionId}/objects/actions/preview`,
         { method: "POST", body: JSON.stringify(payload) },
       );
-      if (result.action !== action || !Array.isArray(result.removed)
-        || !Array.isArray(result.removed_handles)
-        || result.removed_handles.length !== result.removed.length
-        || result.removed_handles.some((handle) => typeof handle !== "string")) {
+      const completeDuplicate = action === "duplicate"
+        && Array.isArray(result.created)
+        && result.created.length === 1
+        && result.created.every((item) => (
+          item
+          && typeof item.type === "string"
+          && typeof item.name === "string"
+        ));
+      const completeRemoval = action !== "duplicate"
+        && Array.isArray(result.removed)
+        && Array.isArray(result.removed_handles)
+        && result.removed_handles.length === result.removed.length
+        && result.removed_handles.every((handle) => typeof handle === "string");
+      if (result.action !== action || (!completeDuplicate && !completeRemoval)) {
         throw new Error("The object-action preview response is incomplete.");
       }
       clearPreview();
       renderObjectPreview(result, payload);
-      previewSummary.textContent = `${ACTION_LABELS[action]}: ${result.removed.length} object${result.removed.length === 1 ? "" : "s"}.`;
+      const count = action === "duplicate" ? result.created.length : result.removed.length;
+      previewSummary.textContent =
+        `${ACTION_LABELS[action]}: ${count} object${count === 1 ? "" : "s"}.`;
       previewPanel.hidden = false;
       previewSummary.focus();
       status.textContent = "Preview ready. The model has not been changed.";
@@ -477,7 +529,9 @@ export function createLibraryWorkflow({
         payload = {
           ...operation.payload,
           expected_revision: operation.revision,
-          expected_removed_handles: operation.removedHandles,
+          ...(operation.payload.action === "duplicate"
+            ? { expected_created: operation.created }
+            : { expected_removed_handles: operation.removedHandles }),
         };
       }
       const result = await api(path, {
@@ -489,10 +543,15 @@ export function createLibraryWorkflow({
       updateGlobalHistory(result);
       status.textContent = operation.kind === "insert"
         ? "Component inserted."
-        : "Object action confirmed.";
+        : operation.payload.action === "duplicate"
+          ? "Material duplicated."
+          : "Object action confirmed.";
       await refreshBrowser();
-      if (operation.kind === "objects" && selectedOperation() === "delete") {
-        await loadActionObjects();
+      if (
+        operation.kind === "objects"
+        && ["duplicate", "delete"].includes(selectedOperation())
+      ) {
+        await loadActionObjects({ preserveStatus: true });
       }
     } catch (error) {
       confirmButton.disabled = false;
@@ -518,7 +577,9 @@ export function createLibraryWorkflow({
       updateGlobalHistory(result);
       status.textContent = "Library change undone.";
       await refreshBrowser();
-      if (selectedOperation() === "delete") await loadActionObjects();
+      if (["duplicate", "delete"].includes(selectedOperation())) {
+        await loadActionObjects({ preserveStatus: true });
+      }
     } catch (error) {
       undoButton.disabled = false;
       status.textContent = error.message;
@@ -549,15 +610,18 @@ export function createLibraryWorkflow({
         ))
       ));
       objectActions = {
+        duplicate_types: actions.duplicate_types || library.actions?.duplicate_types || [],
         delete_types: actions.delete_types || library.actions?.delete_types || [],
         purge_object_types: actions.purge_types || library.actions?.purge_object_types || [],
       };
       renderEntries();
       operationSelect.replaceChildren(new Option("Choose an action", ""));
-      for (const action of ["delete", "purge"]) {
+      for (const action of ["duplicate", "delete", "purge"]) {
         const supported = action === "delete"
           ? objectActions.delete_types.length > 0
-          : objectActions.purge_object_types.length > 0;
+          : action === "duplicate"
+            ? objectActions.duplicate_types.length > 0
+            : objectActions.purge_object_types.length > 0;
         if (supported) operationSelect.append(new Option(ACTION_LABELS[action], action));
       }
       operationSelect.disabled = !state.sessionId || operationSelect.options.length < 2;

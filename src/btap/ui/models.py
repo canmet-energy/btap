@@ -56,6 +56,7 @@ _LIBRARY_MATERIAL_VALUES = {
     "N7": 0.7,
 }
 _SAFE_OBJECT_ACTION_TYPES = {"Material"}
+_SAFE_OBJECT_DUPLICATE_TYPES = {"Material"}
 
 
 def library_catalog() -> dict[str, Any]:
@@ -75,6 +76,7 @@ def library_catalog() -> dict[str, Any]:
             }
         ],
         "actions": {
+            "duplicate_types": ["Material"],
             "delete_types": ["Material"],
             "purge_object_types": ["Material"],
         },
@@ -85,9 +87,11 @@ def object_action_catalog() -> dict[str, Any]:
     """Return the deliberately small set of reversible object actions."""
     return {
         "schema_version": 1,
+        "duplicate_types": sorted(_SAFE_OBJECT_DUPLICATE_TYPES),
         "delete_types": sorted(_SAFE_OBJECT_ACTION_TYPES),
         "purge_object_types": sorted(_SAFE_OBJECT_ACTION_TYPES),
         "rules": {
+            "duplicate": "Only Material objects can be duplicated; the original is unchanged.",
             "delete": "Only unreferenced Material objects can be deleted.",
             "purge": "Only unreferenced Material objects can be purged.",
         },
@@ -500,22 +504,35 @@ class ModelSessions:
         *,
         action: str,
         expected_revision: int,
-        expected_removed_handles: list[str],
+        expected_removed_handles: list[str] | None = None,
         handles: list[str] | None = None,
         object_types: list[str] | None = None,
+        expected_created: list[dict[str, str]] | None = None,
     ) -> dict[str, Any]:
         with self._lock:
             session = self.get(session_id)
+            if action == "duplicate":
+                if expected_created is None or expected_removed_handles is not None:
+                    raise ValueError("Duplicate confirmation requires expected_created")
+                if not isinstance(expected_created, list) or not all(
+                    isinstance(item, dict)
+                    and set(item) == {"type", "name"}
+                    and all(isinstance(value, str) for value in item.values())
+                    for item in expected_created
+                ):
+                    raise ValueError("expected_created must contain type and name records")
+            elif expected_created is not None:
+                raise ValueError("expected_created is supported only for duplicate")
+            elif not isinstance(expected_removed_handles, list) or not all(
+                isinstance(handle, str) for handle in expected_removed_handles
+            ):
+                raise ValueError("expected_removed_handles must be an array of handles")
             if (
                 isinstance(expected_revision, bool)
                 or not isinstance(expected_revision, int)
                 or expected_revision < 0
             ):
                 raise ValueError("expected_revision must be a non-negative integer")
-            if not isinstance(expected_removed_handles, list) or not all(
-                isinstance(handle, str) for handle in expected_removed_handles
-            ):
-                raise ValueError("expected_removed_handles must be an array of handles")
             if expected_revision != session.revision:
                 raise ValueError("The model changed after the object-action preview")
             preview = _preview_safe_object_action(
@@ -524,29 +541,41 @@ class ModelSessions:
                 handles=handles,
                 object_types=object_types,
             )
-            if expected_removed_handles != preview["removed_handles"]:
-                raise ValueError("Confirmed removals do not match the current preview")
-            if not preview["removed_handles"]:
-                raise ValueError("The object action would not remove any objects")
+            if action == "duplicate":
+                actual_created = [
+                    {"type": item["type"], "name": item["name"]}
+                    for item in preview["created"]
+                ]
+                if expected_created != actual_created:
+                    raise ValueError("Confirmed duplicates do not match the current preview")
+            else:
+                if expected_removed_handles != preview["removed_handles"]:
+                    raise ValueError("Confirmed removals do not match the current preview")
+                if not preview["removed_handles"]:
+                    raise ValueError("The object action would not remove any objects")
+            affected = preview.get("created") or preview["removed"]
+            inputs = {
+                "action": action,
+                "handles": handles or [],
+                "object_types": object_types or [],
+                "expected_revision": expected_revision,
+            }
+            if action == "duplicate":
+                inputs["expected_created"] = expected_created
+            else:
+                inputs["expected_removed_handles"] = expected_removed_handles
             return self.apply_model_mutation(
                 session_id,
                 operation=f"{action}_objects",
-                target=", ".join(
-                    sorted({item["type"] for item in preview["removed"]})
-                ),
-                inputs={
-                    "action": action,
-                    "handles": handles or [],
-                    "object_types": object_types or [],
-                    "expected_revision": expected_revision,
-                    "expected_removed_handles": expected_removed_handles,
-                },
+                target=", ".join(sorted({item["type"] for item in affected})),
+                inputs=inputs,
                 mutation=lambda model: _apply_safe_object_action(
                     model,
                     action=action,
                     handles=handles,
                     object_types=object_types,
                     expected_removed_handles=expected_removed_handles,
+                    expected_created=expected_created,
                 ),
             )
 
@@ -2400,6 +2429,46 @@ def _model_object_signatures(model) -> dict[str, tuple[str, ...]]:
     }
 
 
+def _duplicate_material(model, source) -> dict[str, str]:
+    if source.iddObject().name().removeprefix("OS:") not in _SAFE_OBJECT_DUPLICATE_TYPES:
+        raise ValueError("Duplicate is supported only for Material objects")
+    source_descriptor = _object_descriptor(source)
+    existing_names = {
+        (_object_name(obj, obj.iddObject()) or "").casefold()
+        for obj in model.objects()
+        if obj.iddObject().name().removeprefix("OS:") == "Material"
+    }
+    base_name = f"{source_descriptor['name']} (copy)"
+    name = base_name
+    suffix = 2
+    while name.casefold() in existing_names:
+        name = f"{source_descriptor['name']} (copy {suffix})"
+        suffix += 1
+
+    before_handles = {str(obj.handle()) for obj in model.objects()}
+    before_signatures = _model_object_signatures(model)
+    source_optional = source.to_ModelObject()
+    if not source_optional.is_initialized():
+        raise ValueError("OpenStudio could not access the Material as a ModelObject")
+    duplicate = source_optional.get().clone(model)
+    if duplicate.iddObject().name() != source.iddObject().name():
+        raise ValueError("OpenStudio duplicated the Material as a different object type")
+    actual_name = duplicate.setName(name)
+    if not actual_name.is_initialized() or actual_name.get() != name:
+        raise ValueError("OpenStudio could not assign a unique duplicate name")
+    after_handles = {str(obj.handle()) for obj in model.objects()}
+    created_handles = sorted(after_handles - before_handles)
+    if len(created_handles) != 1 or created_handles[0] != str(duplicate.handle()):
+        raise ValueError("OpenStudio duplication created unexpected model objects")
+    after_signatures = _model_object_signatures(model)
+    if any(
+        before_signatures[handle] != after_signatures[handle]
+        for handle in before_handles
+    ):
+        raise ValueError("Duplicating a Material changed existing model objects")
+    return _object_descriptor(duplicate)
+
+
 def _preview_safe_object_action(
     model,
     *,
@@ -2407,8 +2476,8 @@ def _preview_safe_object_action(
     handles: list[str] | None,
     object_types: list[str] | None,
 ) -> dict[str, Any]:
-    if action not in {"delete", "purge"}:
-        raise ValueError("Object action must be delete or purge")
+    if action not in {"duplicate", "delete", "purge"}:
+        raise ValueError("Object action must be duplicate, delete or purge")
     handles = [] if handles is None else handles
     object_types = [] if object_types is None else object_types
     if not isinstance(handles, list) or not all(isinstance(item, str) for item in handles):
@@ -2417,6 +2486,12 @@ def _preview_safe_object_action(
         isinstance(item, str) for item in object_types
     ):
         raise ValueError("object_types must be an array of object types")
+    if action == "duplicate":
+        if len(handles) != 1 or object_types:
+            raise ValueError("Duplicate requires exactly one handle and no object_types")
+        source = _find_object(model, handles[0])
+        descriptor = _duplicate_material(model, source)
+        return {"action": action, "created": [descriptor]}
     if action == "delete":
         if not handles or len(handles) > 100 or object_types:
             raise ValueError("Delete requires 1–100 handles and no object_types")
@@ -2495,7 +2570,8 @@ def _apply_safe_object_action(
     action: str,
     handles: list[str] | None,
     object_types: list[str] | None,
-    expected_removed_handles: list[str],
+    expected_removed_handles: list[str] | None,
+    expected_created: list[dict[str, str]] | None,
 ) -> dict[str, Any]:
     result = _preview_safe_object_action(
         model,
@@ -2503,6 +2579,18 @@ def _apply_safe_object_action(
         handles=handles,
         object_types=object_types,
     )
+    if action == "duplicate":
+        actual_created = [
+            {"type": item["type"], "name": item["name"]}
+            for item in result["created"]
+        ]
+        if actual_created != expected_created:
+            raise ValueError("OpenStudio duplicates do not match the confirmed preview")
+        return {
+            **result,
+            "target": ", ".join(sorted({item["type"] for item in result["created"]})),
+            "value": {"created": result["created"]},
+        }
     if result["removed_handles"] != expected_removed_handles:
         raise ValueError("OpenStudio removals do not match the confirmed preview")
     return {
