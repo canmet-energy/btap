@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import importlib.util
+import json
 import threading
 import unittest
 from pathlib import Path
@@ -21,6 +22,139 @@ def _stop_server(server, thread):
     server.server_close()
 
 
+def _reference(kind, handle, name):
+    return {"handle": handle, "type": kind, "name": name}
+
+
+def _space_workspace(handle, name, space_type):
+    space = _reference("Space", handle, name)
+    type_ref = space_type
+    office_construction = _reference(
+        "DefaultConstructionSet", "office-construction", "Office construction defaults"
+    )
+    space_construction = _reference(
+        "DefaultConstructionSet", "space-construction", "Space construction override"
+    )
+    office_schedule = _reference(
+        "DefaultScheduleSet", "office-schedule", "Office schedule defaults"
+    )
+    light_schedule = _reference(
+        "Schedule:Ruleset", "office-light-schedule", "Office lighting schedule"
+    )
+    lights_definition = _reference(
+        "LightsDefinition", "lights-definition", "Office lighting definition"
+    )
+    wall_ref = _reference("Surface", "surface-south", "South Wall")
+    wall = {
+        "handle": "surface-south",
+        "type": "Surface",
+        "name": "South Wall",
+        "values": {
+            "A3": "Wall",
+            "A6": "Outdoors",
+            "A8": "SunExposed",
+            "A9": "WindExposed",
+            "N1": "0.5",
+        },
+        "references": {"A4": space_construction, "A5": space},
+        "construction": space_construction,
+        "surface_type": "Wall",
+        "outside_boundary_condition": "Outdoors",
+        "subsurfaces": [{
+            "handle": "window-south",
+            "type": "SubSurface",
+            "name": "South Window",
+            "values": {"A3": "FixedWindow", "N2": "1"},
+            "references": {"A4": space_construction, "A5": wall_ref},
+            "construction": space_construction,
+            "surface_type": "FixedWindow",
+        }],
+    }
+    return {
+        "handle": handle,
+        "name": name,
+        "space_type": space_type,
+        "thermal_zone": _reference("ThermalZone", "zone-office", "Office zone"),
+        "space_type_options": [
+            _reference("SpaceType", "space-type-office", "Office Space Type"),
+            _reference("SpaceType", "space-type-classroom", "Classroom Space Type"),
+        ],
+        "defaults": {
+            "explicit": {
+                "construction_set": space_construction,
+                "schedule_set": None,
+                "design_specification_outdoor_air": None,
+            },
+            "inherited": {
+                "construction_set": [{
+                    "source": "space_type",
+                    "assignment": office_construction,
+                }],
+                "schedule_set": [{
+                    "source": "space_type",
+                    "assignment": office_schedule,
+                }],
+                "design_specification_outdoor_air": [],
+            },
+            "effective": {
+                "construction_set": {
+                    "source": "space",
+                    "assignment": space_construction,
+                },
+                "schedule_set": {
+                    "source": "space_type",
+                    "assignment": office_schedule,
+                },
+                "design_specification_outdoor_air": None,
+            },
+        },
+        "loads": [
+            {
+                "handle": "lights-space",
+                "type": "Lights",
+                "name": "Space lighting",
+                "values": {
+                    "A3": lights_definition["handle"],
+                    "A4": handle,
+                    "A5": light_schedule["handle"],
+                    "N1": "1",
+                    "N2": "1",
+                    "A6": "General",
+                },
+                "references": {
+                    "A3": lights_definition,
+                    "A4": space,
+                    "A5": light_schedule,
+                },
+                "assigned_to": space,
+            },
+            {
+                "handle": "lights-space-type",
+                "type": "Lights",
+                "name": "SpaceType lighting",
+                "values": {
+                    "A3": lights_definition["handle"],
+                    "A4": type_ref["handle"],
+                    "A5": light_schedule["handle"],
+                    "N1": "1",
+                    "N2": "1",
+                    "A6": "General",
+                },
+                "references": {
+                    "A3": lights_definition,
+                    "A4": type_ref,
+                    "A5": light_schedule,
+                },
+                "assigned_to": type_ref,
+            },
+        ],
+        "surfaces": [wall],
+        "revision": 0,
+        "can_undo": False,
+        "can_redo": False,
+    }
+
+
 @unittest.skipUnless(
     _E2E_ENABLED,
     "Install Playwright, Chromium and the OpenStudio SDK to run Spaces browser tests.",
@@ -28,6 +162,60 @@ def _stop_server(server, thread):
 class TestBrowserSpaces(unittest.TestCase):
     def test_properties_loads_surfaces_subsurfaces_navigation_and_editing(self):
         from playwright.sync_api import expect, sync_playwright
+
+        office_type = _reference("SpaceType", "space-type-office", "Office Space Type")
+        meeting_type = _reference(
+            "SpaceType", "space-type-classroom", "Classroom Space Type"
+        )
+        responses = {
+            "space-office": _space_workspace("space-office", "UI Office", office_type),
+            "space-meeting": _space_workspace(
+                "space-meeting", "UI Meeting", meeting_type
+            ),
+        }
+        api_requests = []
+
+        def route_space_api(route):
+            request = route.request
+            payload = (
+                json.loads(request.post_data)
+                if request.method == "POST" and request.post_data
+                else None
+            )
+            api_requests.append({
+                "method": request.method,
+                "url": request.url,
+                "payload": payload,
+            })
+            if request.method == "GET":
+                handle = request.url.rsplit("/", 1)[-1]
+                route.fulfill(
+                    status=200,
+                    content_type="application/json",
+                    body=json.dumps(responses[handle]),
+                )
+                return
+            updated = {
+                **responses["space-office"],
+                "space_type": (
+                    next(
+                        option for option in responses["space-office"]["space_type_options"]
+                        if option["handle"] == payload["space_type_handle"]
+                    )
+                    if payload["space_type_handle"] is not None
+                    else None
+                ),
+                "revision": 1,
+                "can_undo": True,
+                "can_redo": False,
+                "action": "set_space_type applied",
+            }
+            responses["space-office"] = updated
+            route.fulfill(
+                status=200,
+                content_type="application/json",
+                body=json.dumps(updated),
+            )
 
         web = make_server("127.0.0.1", 0, create_app(ModelSessions()))
         thread = threading.Thread(target=web.serve_forever, daemon=True)
@@ -37,7 +225,6 @@ class TestBrowserSpaces(unittest.TestCase):
         markup = """
           <section id="spaces-workflow" aria-label="Spaces">
             <p id="spaces-status" aria-live="polite"></p>
-            <ul id="spaces-list"></ul>
             <h2 id="spaces-selected-name"></h2>
             <nav id="spaces-view-tabs">
               <button type="button" data-spaces-view="properties">Properties</button>
@@ -49,6 +236,7 @@ class TestBrowserSpaces(unittest.TestCase):
             <section id="spaces-loads"></section>
             <section id="spaces-surfaces"></section>
             <section id="spaces-subsurfaces"></section>
+            <div id="toast" role="status" aria-live="polite"></div>
           </section>
         """
 
@@ -73,6 +261,10 @@ class TestBrowserSpaces(unittest.TestCase):
                     body=module_source,
                 ),
             )
+            page.route(
+                "**/api/models/browser-session/spaces/**",
+                route_space_api,
+            )
             page.goto(f"http://127.0.0.1:{web.server_port}")
             page.locator("body").evaluate(
                 "(body, html) => body.insertAdjacentHTML('beforeend', html)",
@@ -83,147 +275,106 @@ class TestBrowserSpaces(unittest.TestCase):
                   const { createSpacesWorkflow } = await import(
                     "/static/spaces-workflow.js"
                   );
-                  const spaces = [{
-                    handle: "space-office",
-                    name: "UI Office",
-                    properties: [
-                      {
-                        field_id: "floor_area",
-                        name: "Floor Area",
-                        value: 80,
-                        assignment: "explicit",
-                        editable: true,
-                        input_type: "number",
-                      },
-                      {
-                        field_id: "lighting_level",
-                        name: "Lighting Level",
-                        value: 5,
-                        assignment: "inherited",
-                        source: {
-                          type: "SpaceType",
-                          handle: "space-type-office",
-                          name: "Office Space Type",
-                        },
-                        editable: true,
-                        input_type: "number",
-                      },
-                    ],
-                    loads: [{
-                      type: "Lights",
-                      handle: "lights-office",
-                      name: "Office Lighting",
-                      assignment: "inherited",
-                      source: {
-                        type: "SpaceType",
-                        handle: "space-type-office",
-                        name: "Office Space Type",
-                      },
-                      references: [{
-                        type: "Schedule:Ruleset",
-                        handle: "schedule-office",
-                        name: "Office Schedule",
-                        label: "Schedule",
-                      }],
-                    }],
-                    surfaces: [{
-                      type: "Surface",
-                      handle: "surface-south",
-                      name: "South Wall",
-                    }],
-                    subsurfaces: [{
-                      type: "SubSurface",
-                      handle: "window-south",
-                      name: "South Window",
-                    }],
-                  }, {
-                    handle: "space-meeting",
-                    name: "UI Meeting",
-                    properties: [{
-                      field_id: "floor_area",
-                      name: "Floor Area",
-                      value: 110,
-                      assignment: "explicit",
-                      editable: true,
-                      input_type: "number",
-                    }],
-                    loads: [],
-                    surfaces: [],
-                    subsurfaces: [],
-                  }];
-                  window.__spacesSaved = [];
+                  const api = async (path, options = {}) => {
+                    const response = await fetch(path, {
+                      ...options,
+                      headers: { "Content-Type": "application/json" },
+                    });
+                    const payload = await response.json();
+                    if (!response.ok) throw new Error(payload.error || response.statusText);
+                    return payload;
+                  };
                   window.__spacesOpened = [];
                   window.__historyChanges = [];
                   window.__spacesWorkflow = createSpacesWorkflow({
                     state: { sessionId: "browser-session" },
                     byId: (id) => document.getElementById(id),
-                    loadSpaces: async () => ({ items: spaces }),
-                    saveSpaceProperty: async (_sessionId, payload) => {
-                      window.__spacesSaved.push(payload);
-                      const property = spaces[0].properties.find(
-                        (item) => item.field_id === payload.field_id,
-                      );
-                      property.value = payload.value;
-                      property.assignment = payload.value === null
-                        ? "inherited"
-                        : "explicit";
-                      if (property.assignment === "explicit") property.source = null;
-                      return { can_undo: true, can_redo: false };
-                    },
+                    api,
                     openBrowserObject: async (type, handle, name) => {
                       window.__spacesOpened.push({ type, handle, name });
                     },
                     historyChanged: (result) => window.__historyChanges.push(result),
                     toast: (message) => { window.__lastToast = message; },
                   });
-                  await window.__spacesWorkflow.load();
+                  await window.__spacesWorkflow.open("space-office");
                 }"""
             )
 
-            expect(page.locator("#spaces-status")).to_have_text("2 spaces")
+            expect(page.locator("#spaces-status")).to_have_text("Space loaded")
             expect(page.locator("#spaces-selected-name")).to_have_text("UI Office")
-            expect(page.locator("#spaces-properties .spaces-property-row")).to_have_count(2)
-            expect(page.locator(
-                '#spaces-properties tr[data-field-id="floor_area"]'
-            )).to_have_attribute("data-assignment", "explicit")
-            expect(page.locator(
-                '#spaces-properties tr[data-field-id="lighting_level"]'
-            )).to_have_attribute("data-assignment", "inherited")
-            expect(
-                page.locator("#spaces-properties").get_by_text("Inherited default")
-            ).to_be_visible()
-            page.get_by_role("button", name="UI Meeting").click()
-            expect(page.locator("#spaces-selected-name")).to_have_text("UI Meeting")
-            expect(page.locator(".spaces-property-value")).to_have_text("110")
-            page.get_by_role("button", name="UI Office").click()
-            expect(page.locator("#spaces-selected-name")).to_have_text("UI Office")
+            expect(page.locator("#spaces-space-type")).to_have_value("space-type-office")
+            construction = page.locator(
+                '#spaces-defaults tr[data-default-field="construction_set"]'
+            )
+            expect(construction.locator("[data-assignment=explicit]")).to_be_visible()
+            expect(construction.locator("[data-assignment=inherited]")).to_be_visible()
+            expect(construction).to_contain_text("Space construction override")
+            expect(construction).to_contain_text("Office construction defaults")
 
             page.get_by_role("button", name="Edit space properties").click()
             self.assertEqual(
-                page.evaluate("window.__spacesOpened.at(-1).handle"),
-                "space-office",
+                page.evaluate("window.__spacesOpened.at(-1)"),
+                {"type": "Space", "handle": "space-office", "name": "UI Office"},
             )
 
-            page.get_by_role(
-                "button", name="Open SpaceType: Office Space Type"
-            ).click()
+            page.locator("#spaces-space-type").select_option("space-type-classroom")
+            page.get_by_role("button", name="Save SpaceType").click()
+            expect(page.locator("#spaces-status")).to_have_text(
+                "SpaceType assignment saved"
+            )
+            expect(page.locator("#spaces-space-type")).to_have_value(
+                "space-type-classroom"
+            )
             self.assertEqual(
-                page.evaluate("window.__spacesOpened.at(-1)"),
+                api_requests[-1],
                 {
-                    "type": "SpaceType",
-                    "handle": "space-type-office",
-                    "name": "Office Space Type",
+                    "method": "POST",
+                    "url": (
+                        f"http://127.0.0.1:{web.server_port}"
+                        "/api/models/browser-session/spaces/space-office/space-type"
+                    ),
+                    "payload": {"space_type_handle": "space-type-classroom"},
                 },
             )
+            self.assertEqual(
+                page.evaluate("window.__historyChanges"),
+                [{
+                    "handle": "space-office",
+                    "name": "UI Office",
+                    "space_type": meeting_type,
+                    "thermal_zone": _reference("ThermalZone", "zone-office", "Office zone"),
+                    "space_type_options": [
+                        office_type,
+                        meeting_type,
+                    ],
+                    "defaults": responses["space-office"]["defaults"],
+                    "loads": responses["space-office"]["loads"],
+                    "surfaces": responses["space-office"]["surfaces"],
+                    "revision": 1,
+                    "can_undo": True,
+                    "can_redo": False,
+                    "action": "set_space_type applied",
+                }],
+            )
+            page.evaluate("window.__spacesWorkflow.open('space-meeting')")
+            expect(page.locator("#spaces-selected-name")).to_have_text("UI Meeting")
+            page.evaluate("window.__spacesWorkflow.open('space-office')")
+            expect(page.locator("#spaces-selected-name")).to_have_text("UI Office")
 
             page.locator('[data-spaces-view="loads"]').click()
             expect(page.locator("#spaces-loads")).to_be_visible()
-            expect(page.locator("#spaces-loads")).to_contain_text("Office Lighting")
-            expect(page.locator("#spaces-loads")).to_contain_text("Inherited default")
-            page.get_by_role("button", name="Open Lights: Office Lighting").click()
+            expect(page.locator("#spaces-loads")).to_contain_text("Space lighting")
+            expect(page.locator("#spaces-loads")).to_contain_text("SpaceType lighting")
+            expect(
+                page.locator("#spaces-loads [data-assignment=explicit]")
+            ).to_be_visible()
+            expect(
+                page.locator("#spaces-loads [data-assignment=inherited]")
+            ).to_be_visible()
+            page.get_by_role("button", name="Open Lights: SpaceType lighting").click()
             self.assertEqual(
                 page.evaluate("window.__spacesOpened.at(-1).handle"),
-                "lights-office",
+                "lights-space-type",
             )
 
             page.locator('[data-spaces-view="surfaces"]').click()
@@ -241,28 +392,18 @@ class TestBrowserSpaces(unittest.TestCase):
                 page.evaluate("window.__spacesOpened.at(-1).handle"),
                 "window-south",
             )
-
-            page.locator('[data-spaces-view="properties"]').click()
-            page.get_by_role("button", name="Edit Lighting Level").click()
-            page.locator(".spaces-property-input").fill("7")
-            page.get_by_role("button", name="Save").click()
-            expect(page.locator(
-                '#spaces-properties tr[data-field-id="lighting_level"]'
-            )).to_have_attribute("data-assignment", "explicit")
-            expect(page.locator(
-                '#spaces-properties tr[data-field-id="lighting_level"] .spaces-property-value'
-            )).to_have_text("7")
             self.assertEqual(
-                page.evaluate("window.__spacesSaved"),
-                [{
-                    "space_handle": "space-office",
-                    "field_id": "lighting_level",
-                    "value": 7,
-                }],
-            )
-            self.assertEqual(
-                page.evaluate("window.__historyChanges"),
-                [{"can_undo": True, "can_redo": False}],
+                [request["url"] for request in api_requests],
+                [
+                    f"http://127.0.0.1:{web.server_port}"
+                    "/api/models/browser-session/spaces/space-office",
+                    f"http://127.0.0.1:{web.server_port}"
+                    "/api/models/browser-session/spaces/space-office/space-type",
+                    f"http://127.0.0.1:{web.server_port}"
+                    "/api/models/browser-session/spaces/space-meeting",
+                    f"http://127.0.0.1:{web.server_port}"
+                    "/api/models/browser-session/spaces/space-office",
+                ],
             )
             self.assertEqual(page_errors, [])
             browser.close()

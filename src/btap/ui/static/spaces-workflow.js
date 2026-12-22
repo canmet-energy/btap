@@ -1,19 +1,29 @@
 "use strict";
 
 const VIEWS = ["properties", "loads", "surfaces", "subsurfaces"];
+const DEFAULT_FIELDS = {
+  construction_set: "Construction set",
+  schedule_set: "Schedule set",
+  design_specification_outdoor_air: "Design specification outdoor air",
+};
+const SOURCE_TYPES = {
+  space: "Space",
+  space_type: "SpaceType",
+  building: "Building",
+  thermal_zone: "ThermalZone",
+};
 
 export function createSpacesWorkflow({
   state,
   byId,
-  loadSpaces,
-  saveSpaceProperty,
+  api,
   openBrowserObject,
   historyChanged = () => {},
   t = (key) => key,
   toast = () => {},
 }) {
-  let spaces = [];
-  let selectedHandle = "";
+  let workspace = null;
+  let spaceHandle = "";
   let activeView = "properties";
   let request = 0;
 
@@ -22,9 +32,9 @@ export function createSpacesWorkflow({
     return translated && translated !== `spaces.${key}` ? translated : fallback;
   };
 
-  function linkedObject(reference, label = "") {
-    if (!reference || typeof reference !== "object" || !reference.handle) {
-      return document.createTextNode(label || String(reference ?? ""));
+  function openObject(reference, label = "") {
+    if (!reference || !reference.handle) {
+      return document.createTextNode(label || text("not_assigned", "Not assigned"));
     }
     const button = document.createElement("button");
     button.type = "button";
@@ -49,33 +59,23 @@ export function createSpacesWorkflow({
     return button;
   }
 
-  function appendValue(container, value) {
-    if (value && typeof value === "object" && value.handle) {
-      container.append(linkedObject(value));
+  function appendReference(container, reference) {
+    if (reference) {
+      container.append(openObject(reference));
     } else {
-      container.textContent = value === null || value === undefined || value === ""
-        ? text("not_assigned", "Not assigned")
-        : String(value);
+      container.textContent = text("not_assigned", "Not assigned");
     }
   }
 
-  function assignmentLabel(assignment) {
-    if (assignment === "inherited") return text("inherited", "Inherited default");
-    if (assignment === "explicit") return text("explicit", "Explicit assignment");
-    if (assignment === "unset") return text("unset", "Not assigned");
-    return "";
-  }
-
-  function assignmentBadge(assignment) {
+  function assignmentBadge(source) {
     const badge = document.createElement("span");
+    const explicit = source === "space";
     badge.className = "spaces-assignment";
-    badge.dataset.assignment = assignment || "none";
-    badge.textContent = assignmentLabel(assignment);
+    badge.dataset.assignment = explicit ? "explicit" : "inherited";
+    badge.textContent = explicit
+      ? text("explicit", "Explicit assignment")
+      : text("inherited", "Inherited default");
     return badge;
-  }
-
-  function selectedSpace() {
-    return spaces.find((space) => space.handle === selectedHandle) || null;
   }
 
   function setView(view) {
@@ -93,51 +93,36 @@ export function createSpacesWorkflow({
     }
   }
 
-  function renderSpaceList() {
-    const list = byId("spaces-list");
-    list.replaceChildren();
-    for (const space of spaces) {
-      const item = document.createElement("li");
-      const button = document.createElement("button");
-      button.type = "button";
-      button.className = "spaces-list-item";
-      button.dataset.spaceHandle = space.handle;
-      button.textContent = space.name || space.handle;
-      button.setAttribute("aria-current", String(space.handle === selectedHandle));
-      button.addEventListener("click", () => selectSpace(space.handle));
-      item.append(button);
-      list.append(item);
+  function renderSpaceType() {
+    const select = byId("spaces-space-type");
+    const save = byId("spaces-save-space-type");
+    select.replaceChildren(new Option(
+      text("no_space_type", "No SpaceType assignment"),
+      "",
+    ));
+    for (const option of workspace.space_type_options || []) {
+      select.append(new Option(
+        option.name,
+        option.handle,
+      ));
     }
+    select.value = workspace.space_type?.handle || "";
+    save.disabled = true;
+    select.disabled = !state.sessionId;
   }
 
-  function renderProperties(space) {
-    const panel = byId("spaces-properties");
-    panel.replaceChildren();
-    if (!space) return;
-
-    const editSpace = document.createElement("button");
-    editSpace.type = "button";
-    editSpace.className = "spaces-edit-object";
-    editSpace.textContent = text("edit_space", "Edit space properties");
-    editSpace.addEventListener("click", () => {
-      if (openBrowserObject) {
-        void Promise.resolve(
-          openBrowserObject("Space", space.handle, space.name || ""),
-        ).catch((error) => toast(error.message));
-      }
-    });
-    panel.append(editSpace);
-
+  function renderDefaults() {
+    const container = byId("spaces-defaults");
+    container.replaceChildren();
     const table = document.createElement("table");
-    table.className = "spaces-property-table";
+    table.className = "spaces-defaults-table";
     const head = document.createElement("thead");
     const header = document.createElement("tr");
     for (const label of [
-      text("property", "Property"),
-      text("value", "Effective value"),
-      text("assignment", "Assignment"),
-      text("source", "Source"),
-      text("actions", "Actions"),
+      text("default_field", "Default"),
+      text("explicit", "Explicit assignment"),
+      text("inherited", "Inherited defaults"),
+      text("effective", "Effective default"),
     ]) {
       const cell = document.createElement("th");
       cell.scope = "col";
@@ -146,279 +131,292 @@ export function createSpacesWorkflow({
     }
     head.append(header);
     const body = document.createElement("tbody");
-    for (const property of space.properties || []) {
+    for (const [key, label] of Object.entries(DEFAULT_FIELDS)) {
       const row = document.createElement("tr");
-      row.className = "spaces-property-row";
-      row.dataset.fieldId = property.field_id;
-      row.dataset.assignment = property.assignment || "unset";
-
+      row.dataset.defaultField = key;
       const nameCell = document.createElement("th");
       nameCell.scope = "row";
-      nameCell.textContent = property.name || property.field_id;
-      const valueCell = document.createElement("td");
-      valueCell.className = "spaces-property-value";
-      appendValue(valueCell, property.value);
-      const assignmentCell = document.createElement("td");
-      assignmentCell.append(assignmentBadge(property.assignment));
-      const sourceCell = document.createElement("td");
-      if (property.source) {
-        sourceCell.append(linkedObject(
-          property.source,
-          property.source.name || property.source.type || "",
-        ));
+      nameCell.textContent = text(key, label);
+
+      const explicitCell = document.createElement("td");
+      const explicit = workspace.defaults?.explicit?.[key];
+      appendReference(explicitCell, explicit);
+
+      const inheritedCell = document.createElement("td");
+      const inherited = workspace.defaults?.inherited?.[key] || [];
+      if (!inherited.length) {
+        inheritedCell.textContent = text("none", "None");
       } else {
-        sourceCell.textContent = text("no_source", "—");
+        for (const item of inherited) {
+          const entry = document.createElement("div");
+          const sourceType = SOURCE_TYPES[item.source] || item.source;
+          entry.append(
+            assignmentBadge(item.source),
+            document.createTextNode(` ${sourceType}: `),
+            openObject(item.assignment),
+          );
+          inheritedCell.append(entry);
+        }
       }
-      const actionsCell = document.createElement("td");
-      if (property.editable) {
-        const edit = document.createElement("button");
-        edit.type = "button";
-        edit.className = "spaces-property-edit";
-        edit.textContent = text("edit", "Edit");
-        edit.setAttribute(
-          "aria-label",
-          text("edit_property", "Edit {property}")
-            .replace("{property}", property.name || property.field_id),
+
+      const effectiveCell = document.createElement("td");
+      const effective = workspace.defaults?.effective?.[key];
+      if (effective) {
+        const source = effective.source;
+        const sourceLabel = SOURCE_TYPES[source] || source;
+        effectiveCell.append(
+          assignmentBadge(source),
+          document.createElement("br"),
+          document.createTextNode(`${sourceLabel}: `),
+          openObject(effective.assignment),
         );
-        edit.addEventListener("click", () => renderPropertyEditor(row, space, property));
-        actionsCell.append(edit);
+      } else {
+        effectiveCell.textContent = text("none", "None");
       }
-      row.append(nameCell, valueCell, assignmentCell, sourceCell, actionsCell);
+      row.append(nameCell, explicitCell, inheritedCell, effectiveCell);
       body.append(row);
     }
     table.append(head, body);
-    panel.append(table);
+    container.append(table);
   }
 
-  function editorValue(property) {
-    const value = property.value;
-    return value && typeof value === "object" ? value.handle : value;
-  }
-
-  function renderPropertyEditor(row, space, property) {
-    const actions = row.cells[4];
-    actions.replaceChildren();
-    const form = document.createElement("form");
-    form.className = "spaces-property-editor";
-    const inputId = `spaces-editor-${property.field_id}`;
-    const label = document.createElement("label");
-    label.htmlFor = inputId;
-    label.textContent = property.name || property.field_id;
-    const inputType = property.input_type || "text";
-    let input;
-    if (inputType === "select") {
-      input = document.createElement("select");
-      input.append(new Option(text("choose_value", "Choose a value"), ""));
-      for (const option of property.options || []) {
-        const value = option.value && typeof option.value === "object"
-          ? option.value.handle
-          : option.value;
-        input.append(new Option(
-          option.label || option.name || String(value),
-          String(value ?? ""),
-        ));
-      }
-      const selectedValue = editorValue(property);
-      if (selectedValue !== null && selectedValue !== undefined
-        && ![...input.options].some((option) => option.value === String(selectedValue))) {
-        input.append(new Option(
-          property.value?.name || String(selectedValue),
-          String(selectedValue),
-        ));
-      }
-      input.value = selectedValue === null || selectedValue === undefined
-        ? ""
-        : String(selectedValue);
-    } else {
-      input = document.createElement("input");
-      input.type = ["number", "checkbox"].includes(inputType) ? inputType : "text";
-      if (input.type === "checkbox") {
-        input.checked = Boolean(property.value);
-      } else {
-        input.value = property.value === null || property.value === undefined
-          ? ""
-          : String(property.value);
-        if (input.type === "number") {
-          input.required = true;
-          if (property.step !== undefined) input.step = String(property.step);
-          if (property.min !== undefined) input.min = String(property.min);
-          if (property.max !== undefined) input.max = String(property.max);
-        }
-      }
-    }
-    input.id = inputId;
-    input.className = "spaces-property-input";
-    input.setAttribute("aria-label", property.name || property.field_id);
-
-    const save = document.createElement("button");
-    save.type = "submit";
-    save.className = "spaces-save-property";
-    save.textContent = text("save", "Save");
-    save.disabled = true;
-    const cancel = document.createElement("button");
-    cancel.type = "button";
-    cancel.className = "spaces-cancel-property secondary";
-    cancel.textContent = text("cancel", "Cancel");
-    const isInherited = property.assignment === "inherited";
-    const initialValue = input.type === "checkbox" ? input.checked : input.value;
-    const isDirty = () => {
-      const value = input.type === "checkbox" ? input.checked : input.value;
-      return value !== initialValue;
-    };
-    const updateSave = () => { save.disabled = !isDirty(); };
-    input.addEventListener("input", updateSave);
-    input.addEventListener("change", updateSave);
-
-    if (property.assignment === "explicit" && property.source) {
-      const inherit = document.createElement("button");
-      inherit.type = "button";
-      inherit.className = "spaces-inherit-property secondary";
-      inherit.textContent = text("use_default", "Use inherited default");
-      inherit.addEventListener("click", () => {
-        void persistProperty(space, property, null);
-      });
-      form.append(inherit);
-    } else if (isInherited && property.input_type === "select") {
-      input.append(new Option(text("use_default", "Use inherited default"), "__inherit__"));
-    }
-
-    cancel.addEventListener("click", () => renderProperties(selectedSpace()));
-    form.addEventListener("submit", (event) => {
-      event.preventDefault();
-      if (!input.reportValidity()) return;
-      let value;
-      if (input.type === "checkbox") {
-        value = input.checked;
-      } else if (input.type === "number") {
-        value = Number(input.value);
-        if (!Number.isFinite(value)) return;
-      } else if (input.value === "__inherit__") {
-        value = null;
-      } else {
-        value = input.value;
-      }
-      void persistProperty(space, property, value);
-    });
-    form.append(label, input, save, cancel);
-    actions.append(form);
-    input.focus();
-  }
-
-  async function persistProperty(space, property, value) {
-    const sessionId = state.sessionId;
-    const saveButton = byId("spaces-properties").querySelector(".spaces-save-property");
-    if (saveButton) saveButton.disabled = true;
-    try {
-      const result = await saveSpaceProperty(sessionId, {
-        space_handle: space.handle,
-        field_id: property.field_id,
-        value,
-      });
-      historyChanged(result);
-      await load();
-      toast(text("saved", "Space property saved"));
-    } catch (error) {
-      if (saveButton) saveButton.disabled = false;
-      toast(error.message);
-      byId("spaces-status").textContent = error.message;
-    }
-  }
-
-  function renderCollection(targetId, items, fallbackType) {
-    const panel = byId(targetId);
+  function renderProperties() {
+    const panel = byId("spaces-properties");
     panel.replaceChildren();
-    const records = Array.isArray(items) ? items : [];
-    if (!records.length) {
-      panel.textContent = text("empty", "No items");
+    if (!workspace) return;
+
+    const editSpace = document.createElement("button");
+    editSpace.type = "button";
+    editSpace.className = "spaces-edit-object";
+    editSpace.textContent = text("edit_space", "Edit space properties");
+    editSpace.addEventListener("click", () => {
+      void Promise.resolve(
+        openBrowserObject?.("Space", workspace.handle, workspace.name || ""),
+      ).catch((error) => toast(error.message));
+    });
+    panel.append(editSpace);
+
+    const typeForm = document.createElement("form");
+    typeForm.className = "spaces-space-type-form";
+    const typeLabel = document.createElement("label");
+    typeLabel.htmlFor = "spaces-space-type";
+    typeLabel.textContent = text("space_type", "SpaceType");
+    const typeSelect = document.createElement("select");
+    typeSelect.id = "spaces-space-type";
+    typeSelect.setAttribute("aria-label", typeLabel.textContent);
+    const saveType = document.createElement("button");
+    saveType.type = "submit";
+    saveType.id = "spaces-save-space-type";
+    saveType.textContent = text("save_space_type", "Save SpaceType");
+    typeForm.append(typeLabel, typeSelect, saveType);
+    panel.append(typeForm);
+
+    const zone = document.createElement("p");
+    zone.className = "spaces-thermal-zone";
+    zone.append(
+      document.createTextNode(`${text("thermal_zone", "Thermal zone")}: `),
+      openObject(workspace.thermal_zone),
+    );
+    panel.append(zone);
+
+    const defaultsHeading = document.createElement("h3");
+    defaultsHeading.textContent = text("defaults", "Space defaults");
+    panel.append(defaultsHeading);
+    const defaults = document.createElement("div");
+    defaults.id = "spaces-defaults";
+    panel.append(defaults);
+    renderSpaceType();
+    renderDefaults();
+
+    typeSelect.addEventListener("change", () => {
+      saveType.disabled = typeSelect.value === (workspace.space_type?.handle || "");
+    });
+    typeForm.addEventListener("submit", (event) => {
+      event.preventDefault();
+      void saveSpaceType(typeSelect.value || null);
+    });
+  }
+
+  function renderReferences(container, references) {
+    for (const reference of Object.values(references || {})) {
+      const line = document.createElement("div");
+      line.className = "spaces-related-reference";
+      line.append(openObject(reference));
+      container.append(line);
+    }
+  }
+
+  function renderLoads() {
+    const panel = byId("spaces-loads");
+    panel.replaceChildren();
+    const loads = workspace?.loads || [];
+    if (!loads.length) {
+      panel.textContent = text("no_loads", "No loads assigned to this space or its SpaceType");
       return;
     }
     const list = document.createElement("ul");
     list.className = "spaces-object-list";
-    for (const record of records) {
-      const entry = document.createElement("li");
-      entry.className = "spaces-object-row";
-      const type = record.type || fallbackType;
-      entry.append(linkedObject(
-        { ...record, type },
-        `${type ? `${type}: ` : ""}${record.name || record.handle}`,
+    for (const load of loads) {
+      const item = document.createElement("li");
+      item.className = "spaces-object-row";
+      item.append(openObject(
+        load,
+        `${load.type}: ${load.name}`,
       ));
-      if (record.assignment) entry.append(assignmentBadge(record.assignment));
-      if (record.source) {
-        const source = document.createElement("span");
-        source.className = "spaces-assignment-source";
-        source.append(
-          document.createTextNode(`${text("from", "from")} `),
-          linkedObject(
-            record.source,
-            `${record.source.type || ""}${record.source.type ? ": " : ""}${record.source.name || record.source.handle}`,
-          ),
-        );
-        entry.append(source);
-      }
-      for (const reference of record.references || []) {
-        const related = document.createElement("span");
-        related.className = "spaces-related-reference";
-        related.append(
-          document.createTextNode(`${reference.label || text("reference", "Reference")}: `),
-          linkedObject(reference),
-        );
-        entry.append(related);
-      }
-      list.append(entry);
+      item.append(assignmentBadge(
+        load.assigned_to?.type === "Space" ? "space" : "space_type",
+      ));
+      const assignedTo = document.createElement("span");
+      assignedTo.className = "spaces-assignment-source";
+      assignedTo.append(
+        document.createTextNode(`${text("assigned_to", "Assigned to")}: `),
+        openObject(load.assigned_to),
+      );
+      item.append(assignedTo);
+      renderReferences(item, load.references);
+      list.append(item);
     }
     panel.append(list);
   }
 
-  function renderSelected() {
-    const space = selectedSpace();
-    byId("spaces-selected-name").textContent = space
-      ? space.name || space.handle
-      : text("choose_space", "Choose a space");
-    renderProperties(space);
-    renderCollection("spaces-loads", space?.loads, "Load");
-    renderCollection("spaces-surfaces", space?.surfaces, "Surface");
-    renderCollection("spaces-subsurfaces", space?.subsurfaces, "SubSurface");
+  function renderSurfaces() {
+    const panel = byId("spaces-surfaces");
+    panel.replaceChildren();
+    const surfaces = workspace?.surfaces || [];
+    if (!surfaces.length) {
+      panel.textContent = text("no_surfaces", "No surfaces in this space");
+      return;
+    }
+    const list = document.createElement("ul");
+    list.className = "spaces-object-list";
+    for (const surface of surfaces) {
+      const item = document.createElement("li");
+      item.className = "spaces-object-row";
+      item.append(openObject(surface, surface.name || surface.handle));
+      if (surface.surface_type) {
+        item.append(document.createTextNode(` · ${surface.surface_type}`));
+      }
+      if (surface.outside_boundary_condition) {
+        item.append(document.createTextNode(` · ${surface.outside_boundary_condition}`));
+      }
+      const construction = document.createElement("span");
+      construction.className = "spaces-construction";
+      construction.append(
+        document.createTextNode(`${text("construction", "Construction")}: `),
+        openObject(surface.construction),
+      );
+      item.append(construction);
+      const subsurfaces = surface.subsurfaces || [];
+      if (subsurfaces.length) {
+        const children = document.createElement("ul");
+        children.className = "spaces-nested-subsurfaces";
+        for (const subsurface of subsurfaces) {
+          const child = document.createElement("li");
+          child.append(openObject(
+            subsurface,
+            `${subsurface.name || subsurface.handle} · ${subsurface.surface_type || ""}`,
+          ));
+          children.append(child);
+        }
+        item.append(children);
+      }
+      list.append(item);
+    }
+    panel.append(list);
+  }
+
+  function renderSubsurfaces() {
+    const panel = byId("spaces-subsurfaces");
+    panel.replaceChildren();
+    const surfaces = workspace?.surfaces || [];
+    const subsurfaces = surfaces.flatMap((surface) => (
+      (surface.subsurfaces || []).map((item) => ({ ...item, parent: surface }))
+    ));
+    if (!subsurfaces.length) {
+      panel.textContent = text("no_subsurfaces", "No subsurfaces in this space");
+      return;
+    }
+    const list = document.createElement("ul");
+    list.className = "spaces-object-list";
+    for (const subsurface of subsurfaces) {
+      const item = document.createElement("li");
+      item.className = "spaces-object-row";
+      item.append(openObject(
+        subsurface,
+        `${subsurface.name || subsurface.handle} · ${subsurface.surface_type || ""}`,
+      ));
+      const parent = document.createElement("span");
+      parent.className = "spaces-parent-surface";
+      parent.append(
+        document.createTextNode(`${text("parent_surface", "Surface")}: `),
+        openObject(subsurface.parent),
+      );
+      item.append(parent);
+      const construction = document.createElement("span");
+      construction.className = "spaces-construction";
+      construction.append(
+        document.createTextNode(`${text("construction", "Construction")}: `),
+        openObject(subsurface.construction),
+      );
+      item.append(construction);
+      list.append(item);
+    }
+    panel.append(list);
+  }
+
+  function renderWorkspace() {
+    byId("spaces-selected-name").textContent = workspace?.name || "";
+    renderProperties();
+    renderLoads();
+    renderSurfaces();
+    renderSubsurfaces();
     setView(activeView);
   }
 
-  function selectSpace(handle) {
-    if (!spaces.some((space) => space.handle === handle)) return;
-    selectedHandle = handle;
-    renderSpaceList();
-    renderSelected();
-  }
-
-  async function load() {
+  async function open(handle) {
+    if (!handle || !state.sessionId) return;
+    spaceHandle = handle;
     const currentRequest = ++request;
     const sessionId = state.sessionId;
-    if (!sessionId) {
-      spaces = [];
-      selectedHandle = "";
-      renderSpaceList();
-      renderSelected();
-      byId("spaces-status").textContent = text("load_model", "Load a model to browse spaces");
-      return;
-    }
-    byId("spaces-status").textContent = text("loading", "Loading spaces…");
+    byId("spaces-status").textContent = text("loading", "Loading space…");
     try {
-      const result = await loadSpaces(sessionId);
+      const result = await api(
+        `/api/models/${encodeURIComponent(sessionId)}/spaces/${encodeURIComponent(handle)}`,
+      );
       if (currentRequest !== request || sessionId !== state.sessionId) return;
-      spaces = Array.isArray(result) ? result : result.items;
-      if (!Array.isArray(spaces)) throw new TypeError("Spaces response must contain an items array");
-      if (!spaces.some((space) => space.handle === selectedHandle)) {
-        selectedHandle = spaces[0]?.handle || "";
-      }
-      renderSpaceList();
-      renderSelected();
-      byId("spaces-status").textContent = spaces.length
-        ? text("loaded_count", "{count} spaces").replace("{count}", String(spaces.length))
-        : text("no_spaces", "No spaces in this model");
+      workspace = result;
+      renderWorkspace();
+      byId("spaces-status").textContent = text("loaded", "Space loaded");
     } catch (error) {
       if (currentRequest !== request) return;
-      spaces = [];
-      selectedHandle = "";
-      renderSpaceList();
-      renderSelected();
+      workspace = null;
+      renderWorkspace();
+      byId("spaces-status").textContent = error.message;
+      toast(error.message);
+    }
+  }
+
+  async function saveSpaceType(spaceTypeHandle) {
+    if (!workspace || !spaceHandle || !state.sessionId) return;
+    const sessionId = state.sessionId;
+    const save = byId("spaces-save-space-type");
+    save.disabled = true;
+    try {
+      const result = await api(
+        `/api/models/${encodeURIComponent(sessionId)}/spaces/${encodeURIComponent(spaceHandle)}/space-type`,
+        {
+          method: "POST",
+          body: JSON.stringify({ space_type_handle: spaceTypeHandle }),
+        },
+      );
+      if (sessionId !== state.sessionId || spaceHandle !== workspace.handle) return;
+      workspace = result;
+      historyChanged(result);
+      renderWorkspace();
+      byId("spaces-status").textContent = text("saved", "SpaceType assignment saved");
+      toast(text("saved", "SpaceType assignment saved"));
+    } catch (error) {
+      save.disabled = false;
       byId("spaces-status").textContent = error.message;
       toast(error.message);
     }
@@ -441,5 +439,5 @@ export function createSpacesWorkflow({
   });
   for (const view of VIEWS) byId(`spaces-${view}`).setAttribute("role", "tabpanel");
 
-  return { load, refresh: load, selectSpace };
+  return { open, refresh: () => open(spaceHandle), selectView: setView };
 }
