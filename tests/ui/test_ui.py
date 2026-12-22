@@ -283,6 +283,7 @@ class TestCatalogAndSpec(unittest.TestCase):
                 "schedules.js",
                 "construction-editor.js",
                 "loads.js",
+                "thermal-zones-workflow.js",
             )
         )
         html_keys = set(re.findall(r'data-i18n(?:-[\w-]+)?="([^"]+)"', index))

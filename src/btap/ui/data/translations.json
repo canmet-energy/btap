@@ -1226,6 +1226,82 @@
       "en": "Thermal zones",
       "fr": "Zones thermiques"
     },
+    "thermal_zones.compare": {
+      "en": "Comparison grid",
+      "fr": "Grille comparative"
+    },
+    "thermal_zones.title": {
+      "en": "Thermal zone comparison",
+      "fr": "Comparaison des zones thermiques"
+    },
+    "thermal_zones.help": {
+      "en": "Compare each zone’s HVAC assignment, heating and cooling sizing, and thermostat. Select an assigned object to edit it.",
+      "fr": "Comparez l’affectation CVCA, le dimensionnement du chauffage et du refroidissement et le thermostat de chaque zone. Sélectionnez un objet affecté pour le modifier."
+    },
+    "thermal_zones.loading": {
+      "en": "Loading thermal zones…",
+      "fr": "Chargement des zones thermiques…"
+    },
+    "thermal_zones.count": {
+      "en": "{count} thermal zones",
+      "fr": "{count} zones thermiques"
+    },
+    "thermal_zones.empty": {
+      "en": "No thermal zones in this model.",
+      "fr": "Aucune zone thermique dans ce modèle."
+    },
+    "thermal_zones.zone": {
+      "en": "Thermal zone",
+      "fr": "Zone thermique"
+    },
+    "thermal_zones.air_loop": {
+      "en": "Air loop",
+      "fr": "Boucle d’air"
+    },
+    "thermal_zones.equipment": {
+      "en": "Zone equipment",
+      "fr": "Équipement de zone"
+    },
+    "thermal_zones.heating_sizing": {
+      "en": "Heating sizing",
+      "fr": "Dimensionnement du chauffage"
+    },
+    "thermal_zones.cooling_sizing": {
+      "en": "Cooling sizing",
+      "fr": "Dimensionnement du refroidissement"
+    },
+    "thermal_zones.thermostat": {
+      "en": "Thermostat",
+      "fr": "Thermostat"
+    },
+    "thermal_zones.not_assigned": {
+      "en": "Not assigned",
+      "fr": "Non affecté"
+    },
+    "thermal_zones.sizing_value": {
+      "en": "{value} °C · {method}",
+      "fr": "{value} °C · {method}"
+    },
+    "thermal_zones.open_sizing": {
+      "en": "Edit Sizing:Zone",
+      "fr": "Modifier Sizing:Zone"
+    },
+    "thermal_zones.edit_sizing_for": {
+      "en": "Edit heating and cooling sizing for {name}",
+      "fr": "Modifier le dimensionnement du chauffage et du refroidissement de {name}"
+    },
+    "thermal_zones.edit_zone": {
+      "en": "Edit thermal zone {name}",
+      "fr": "Modifier la zone thermique {name}"
+    },
+    "thermal_zones.open_equipment": {
+      "en": "Edit connected equipment {name}",
+      "fr": "Modifier l’équipement connecté {name}"
+    },
+    "thermal_zones.edit_thermostat_for": {
+      "en": "Edit thermostat for {name}",
+      "fr": "Modifier le thermostat de {name}"
+    },
     "browser.tab.hvac": {
       "en": "HVAC systems",
       "fr": "Systèmes CVCA"

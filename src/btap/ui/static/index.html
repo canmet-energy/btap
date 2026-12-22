@@ -162,6 +162,26 @@
           </div>
         </section>
         <div id="facility-tools" hidden></div>
+        <section id="thermal-zones-card" class="card" hidden aria-labelledby="thermal-zones-title">
+          <h2 id="thermal-zones-title" data-i18n="thermal_zones.title">Thermal zone comparison</h2>
+          <p data-i18n="thermal_zones.help">Compare each zone’s HVAC assignment, heating and cooling sizing, and thermostat. Select an assigned object to edit it.</p>
+          <p id="thermal-zones-status" class="status" aria-live="polite"></p>
+          <div class="thermal-zones-table-wrap">
+            <table id="thermal-zones-table" class="thermal-zones-table" aria-labelledby="thermal-zones-title">
+              <thead>
+                <tr>
+                  <th scope="col" data-i18n="thermal_zones.zone">Thermal zone</th>
+                  <th scope="col" data-i18n="thermal_zones.air_loop">Air loop</th>
+                  <th scope="col" data-i18n="thermal_zones.equipment">Zone equipment</th>
+                  <th scope="col" data-i18n="thermal_zones.heating_sizing">Heating sizing</th>
+                  <th scope="col" data-i18n="thermal_zones.cooling_sizing">Cooling sizing</th>
+                  <th scope="col" data-i18n="thermal_zones.thermostat">Thermostat</th>
+                </tr>
+              </thead>
+              <tbody></tbody>
+            </table>
+          </div>
+        </section>
         <div id="hvac-tools" hidden>
         <section id="hvac-diagram-card" class="card" hidden>
           <h2 data-i18n="hvac.diagram_title">HVAC loop diagrams</h2>

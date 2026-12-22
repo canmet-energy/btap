@@ -893,6 +893,7 @@ def _route(
         "schedules.js",
         "site-workflow.js",
         "space-types-workflow.js",
+        "thermal-zones-workflow.js",
         "styles.css",
     }:
         return 200, {
@@ -1780,7 +1781,7 @@ def _openapi() -> dict:
                 "get": {"summary": "List air loops for explicit zone and supply edits"}
             },
             "/api/models/{session_id}/hvac/zones/all": {
-                "get": {"summary": "List zones and their current air-loop assignment"}
+                "get": {"summary": "List zone HVAC, sizing and thermostat assignments"}
             },
             "/api/models/{session_id}/hvac/air-terminals": {
                 "get": {"summary": "List detached air terminals available for zone branches"}

@@ -23,6 +23,10 @@ assigned loads and their schedules with its default schedule, construction and
 outdoor-air assignments. Select rows to review and confirm a shared default
 construction, schedule or outdoor-air assignment; the change is atomic and
 undoable. Other SpaceType fields are edited individually in **Edit**.
+With the HVAC authoring integration enabled,
+**Thermal zones** opens a comparison grid for air-loop and zone-equipment
+assignments, heating and cooling sizing, and thermostat assignments; choose
+any linked object to edit it.
 
 The browser workspace does not include chat. The optional form-composition
 API is disabled until configured:
@@ -167,6 +171,8 @@ it for the tab and removes it from the address bar.
 
 For browser automation, install the `ui-test` extra and
 Chromium, then run `BTAP_UI_E2E=1 pytest -q tests/ui/test_browser_e2e.py`.
+Thermal-zone editing is covered by
+`BTAP_UI_E2E=1 pytest -q tests/ui/test_browser_thermal_zones.py`.
 The 50-prompt evaluation is `PYTHONPATH=src python3
 scripts/evaluate_ui_prompts.py`; it calls the configured provider and can incur
 usage charges. Validate the corpus offline with `--validate-only`.

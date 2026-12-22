@@ -262,12 +262,32 @@ class HVACAuthoring:
         result = []
         for zone in model.getThermalZones():
             loop = zone.airLoopHVAC()
+            sizing_zone = zone.sizingZone()
+            thermostat = zone.thermostatSetpointDualSetpoint()
             result.append({
                 "handle": str(zone.handle()),
                 "name": zone.nameString(),
                 "air_loop": (
                     {"handle": str(loop.get().handle()), "name": loop.get().nameString()}
                     if loop.is_initialized()
+                    else None
+                ),
+                "equipment": [
+                    self._describe(item)
+                    for item in zone.equipment()
+                ],
+                "sizing_zone": self._describe(sizing_zone),
+                "heating_sizing": {
+                    "input_method": sizing_zone.zoneHeatingDesignSupplyAirTemperatureInputMethod(),
+                    "supply_air_temperature": sizing_zone.zoneHeatingDesignSupplyAirTemperature(),
+                },
+                "cooling_sizing": {
+                    "input_method": sizing_zone.zoneCoolingDesignSupplyAirTemperatureInputMethod(),
+                    "supply_air_temperature": sizing_zone.zoneCoolingDesignSupplyAirTemperature(),
+                },
+                "thermostat": (
+                    self._describe(thermostat.get())
+                    if thermostat.is_initialized()
                     else None
                 ),
             })

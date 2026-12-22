@@ -10,6 +10,7 @@ import {
   createFacilityWorkflow,
   facilityPropertyFieldIds,
 } from "./facility-workflow.js";
+import { createThermalZonesWorkflow } from "./thermal-zones-workflow.js";
 
 // A desktop shell passes its per-launch token in the URL fragment, which is
 // never sent to the server; keep it for this tab and remove it from the URL.
@@ -73,6 +74,9 @@ const spaceTypesWorkflow = createSpaceTypesWorkflow({
 const facilityWorkflow = createFacilityWorkflow({
   state, byId, api, t, tf, typeLabel, openBrowserObject,
 });
+const thermalZonesWorkflow = createThermalZonesWorkflow({
+  state, byId, api, t, tf, toast, openBrowserObject,
+});
 
 
 function t(key) {
@@ -131,6 +135,7 @@ async function setLocale(locale) {
   renderBrowserTree();
   siteWorkflow.translate();
   if (browser.type) byId("object-pane-title").textContent = typeLabel(browser.type);
+  if (browser.view === "thermal-zones") await thermalZonesWorkflow.refresh();
 }
 
 async function api(path, options = {}) {
@@ -1498,6 +1503,11 @@ function renderBrowserTree() {
         showWorkspace("facility");
         return;
       }
+      if (group.id === "zones" && state.hvacAuthoring) {
+        browser.type = null;
+        showWorkspace("thermal-zones");
+        return;
+      }
       if (group.id === "hvac" && state.hvacDiagramsAvailable) {
         showWorkspace("hvac");
         return;
@@ -1517,6 +1527,18 @@ function renderBrowserTree() {
           "facility-hierarchy",
           browser.view === "facility",
           () => showWorkspace("facility"),
+        ));
+      }
+      if (group.id === "zones" && state.hvacAuthoring) {
+        subtabs.append(navigationButton(
+          t("thermal_zones.compare"),
+          "zone-comparison",
+          browser.view === "thermal-zones",
+          () => {
+            browser.group = "zones";
+            browser.type = null;
+            showWorkspace("thermal-zones");
+          },
         ));
       }
       if (group.id === "hvac" && (state.hvacDiagramsAvailable || state.hvacAuthoring || state.plantConnection)) {
@@ -1567,7 +1589,9 @@ function navigationButton(label, key, current, action) {
 
 function showWorkspace(view) {
   browser.view = view;
-  byId("object-pane").hidden = ["compliance", "site", "facility"].includes(view);
+  byId("object-pane").hidden = [
+    "compliance", "site", "facility", "thermal-zones",
+  ].includes(view);
   byId("tools").hidden = view === "objects" || view === "space-types";
   byId("object-list-content").hidden = !["objects", "space-types"].includes(view);
   const isSpaceTypes = view === "space-types";
@@ -1579,12 +1603,14 @@ function showWorkspace(view) {
   byId("space-types-workflow").hidden = !isSpaceTypes;
   byId("site-card").hidden = view !== "site";
   byId("facility-tools").hidden = view !== "facility";
+  byId("thermal-zones-card").hidden = view !== "thermal-zones";
   byId("hvac-tools").hidden = view !== "hvac";
   byId("hvac-diagram-card").hidden = view !== "hvac" || !state.hvacDiagramsAvailable;
   byId("compliance-card").hidden = view !== "compliance" || !state.complianceAvailable;
   byId("compliance-tab").setAttribute("aria-current", String(view === "compliance"));
   renderBrowserTree();
   if (view === "facility") void facilityWorkflow.refresh();
+  if (view === "thermal-zones") void thermalZonesWorkflow.refresh();
   if (view === "hvac" && state.hvacDiagramsAvailable) {
     void refreshHvacDiagrams();
   }
@@ -2481,6 +2507,7 @@ byId("undo").addEventListener("click", async () => {
     await refreshHvacTopologyOptions();
     await refreshBrowser();
     if (browser.view === "space-types") await spaceTypesWorkflow.refresh();
+    if (browser.view === "thermal-zones") await thermalZonesWorkflow.refresh();
     toast(t("message.undo"));
   } catch (error) { toast(error.message); }
 });
@@ -2498,6 +2525,7 @@ byId("redo").addEventListener("click", async () => {
     await refreshHvacTopologyOptions();
     await refreshBrowser();
     if (browser.view === "space-types") await spaceTypesWorkflow.refresh();
+    if (browser.view === "thermal-zones") await thermalZonesWorkflow.refresh();
     toast(t("message.redo"));
   } catch (error) { toast(error.message); }
 });

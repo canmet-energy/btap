@@ -66,6 +66,14 @@ main { display: grid; grid-template-columns: 170px minmax(0, 1fr) clamp(300px, 3
 .object-table th, .object-table td { border-bottom: 1px solid var(--line); padding: 3px 6px; text-align: left; }
 .object-table th { background: var(--wash); font-size: .85rem; }
 .object-row { overflow-wrap: anywhere; }
+.thermal-zones-table-wrap { overflow-x: auto; }
+.thermal-zones-table { width: 100%; border-collapse: collapse; }
+.thermal-zones-table th, .thermal-zones-table td { min-width: 130px; padding: 8px; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; }
+.thermal-zones-table th { background: var(--wash); font-size: .82rem; }
+.thermal-zones-table td { font-size: .82rem; }
+.thermal-zone-reference { max-width: 220px; margin: 2px 0; padding: 5px 8px; overflow-wrap: anywhere; font-size: .78rem; text-align: left; }
+.thermal-zone-equipment { display: grid; gap: 3px; margin: 0; padding: 0; list-style: none; }
+.thermal-zone-sizing-value { display: block; margin-bottom: 4px; color: var(--muted); font-variant-numeric: tabular-nums; }
 #object-list-search { margin-bottom: 6px; }
 #object-list-status { margin: 0 0 6px; }
 .space-types-workflow { min-width: 0; }
