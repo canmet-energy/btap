@@ -1230,6 +1230,22 @@ class TestNecbSelector(unittest.TestCase):
         self.assertRegex(''.join(a.articles), r'8\.4\.4\.13')
         self.assertRegex(catalog.resolve(a.catalog_name)['legacy_name'], r'ASHP')
 
+    # D-127 (#413, Reading A): a redirected System 6 block is one packaged heat
+    # pump per thermal block; Table -B Note (3) grouping does not carry over.
+    def test_heat_pump_redirect_of_a_system_6_block_audits_one_unit_per_block(self):
+        audit = AuditLog()
+        a = select([group(heat_pump=True)], {'Z1': 'Office - enclosed'}, storeys=3,
+                   audit=audit)[0]
+        self.assertEqual('hp', a.reference_system)
+        entry = next(e for e in audit.entries if e.get('ruling') == 'D-127')
+        self.assertEqual({'table_a_system': 6}, entry['inputs'])
+        self.assertEqual('8.4.4.13.(2)(a); 8.4.4.13.(2)(f); Table 8.4.4.7.-B Note (3)',
+                         entry['article'])
+        low = AuditLog()
+        select([group(heat_pump=True)], {'Z1': 'Office - enclosed'}, storeys=2, audit=low)
+        self.assertFalse(any(e.get('ruling') == 'D-127' for e in low.entries),
+                         'a System 3 block has no grouping to decline')
+
     # Table 8.4.4.13: "System 2 -> See Table 8.4.4.7.-B" (HP override does not apply)
     def test_heat_pump_does_not_override_system_2(self):
         a = select([group(heat_pump=True, cooling_kw=30.0)], {'Z1': 'Museum archives'})[0]
