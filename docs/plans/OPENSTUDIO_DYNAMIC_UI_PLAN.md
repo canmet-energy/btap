@@ -645,17 +645,17 @@ for routine UI CI and real EnergyPlus only in the engine lane. A visible
 placeholder is not completion. The desktop Ruby Scripts tab is
 out of scope under the product's Python/SDK boundary.
 
-**Status (2026-12-21):** W0's no-chat workspace shell, workflow navigation,
+**Status (2026-12-22):** W0's no-chat workspace shell, workflow navigation,
 catalog-backed object inspector, pointer/keyboard navigation, undo/redo,
 download/reopen, English/French labels and narrow viewport are covered by
-Playwright. The schedule editor creates recurring date-range rules (including
-year-wrapping ranges), exposes priority and referenced loads/type limits, and
-supports catalog-backed rule edits; model-level tests verify the winning rule
-on representative dates. W2 remains open for save/reopen with a linked load and
-full interval-edit validation. HVAC air/plant loop diagrams now expose
-handle-backed component selection; editing a component refreshes the diagram
-and undo restores it. W10 remains open for browser coverage of plant-loop
-selection and preview/cancel/confirm topology changes with audit and undo.
+Playwright. The first parallel wave adds browser acceptance coverage:
+
+| Milestone | Fixture and tests (under `tests/ui/`) |
+|---|---|
+| W2 Schedules | `test_browser_schedules.py`: a daily profile exercises interval edits, invalid values/times and undo; a lighting load keeps its schedule across download/reopen. Model-level tests cover overlapping and year-wrapping rules. |
+| W3 Constructions | `test_browser_constructions.py`: default construction sets and layered assemblies exercise assignment, save/reopen, linked-material inspection, and refusal without partial mutation. |
+| W4 Loads | `test_browser_loads.py`: two lights share a definition while keeping independent schedules; the browser exercises calculation modes, units, fractions, undo and save/reopen. |
+| W10 HVAC | `test_browser_hvac.py`: SDK air and plant loops exercise component editing and diagram refresh/undo; a plant connection exercises preview, cancel, confirm, audit and undo. |
 
 ## Current implementation boundary
 

@@ -303,4 +303,3 @@ class TestBrowserConstructions(unittest.TestCase):
                 )
                 self.assertEqual(sessions.get(uploaded[0].id).revision, 0)
                 browser.close()
-

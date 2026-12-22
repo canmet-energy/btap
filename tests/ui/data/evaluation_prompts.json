@@ -71,8 +71,13 @@
   },
   {
     "id": "space_type_defaults",
-    "prompt": "Create a space-type form for its default construction and schedule sets.",
-    "expected": [{"object_type": "SpaceType", "fields": ["Default Construction Set Name", "Default Schedule Set Name"]}]
+    "prompt": "Show a space type's default construction and schedule sets. In separate sections, show the construction set's exterior surface and exterior subsurface assignments, the default wall construction, and the default fixed-window construction.",
+    "expected": [
+      {"object_type": "SpaceType", "fields": ["Default Construction Set Name", "Default Schedule Set Name"]},
+      {"object_type": "DefaultConstructionSet", "fields": ["Default Exterior Surface Constructions Name", "Default Exterior SubSurface Constructions Name"]},
+      {"object_type": "DefaultSurfaceConstructions", "fields": ["Wall Construction Name"]},
+      {"object_type": "DefaultSubSurfaceConstructions", "fields": ["Fixed Window Construction Name"]}
+    ]
   },
   {
     "id": "space_type_classification",
