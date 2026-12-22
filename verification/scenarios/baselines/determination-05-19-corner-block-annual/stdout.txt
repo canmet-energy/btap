@@ -2,8 +2,6 @@
 [openstudio.model.YearDescription] <1> 'UseWeatherFile' is selected in YearDescription, but there are no weather file set for the model.
 [openstudio.energyplus.ForwardTranslator] <0> OS_ProgramControl is not currently translated
 [openstudio.energyplus.ForwardTranslator] <0> OS_ProgramControl is not currently translated
-[openstudio.model.ChillerElectricEIR] <0> Cannot set condenserType to 'WaterCooled', chiller 'Chiller Electric EIR 1' is not connected to a secondaryPlantLoop
-[openstudio.model.ChillerElectricEIR] <0> Cannot set condenserType to 'WaterCooled', chiller 'Chiller Electric EIR 2' is not connected to a secondaryPlantLoop
 [openstudio.energyplus.ForwardTranslator] <0> Object of type 'OS:ThermalZone' and named 'Thermal Zone 1' has DaylightingControl Objects assigned. The interior walls between Spaces will be merged. Make sure these are correctly Matched!
 [openstudio.energyplus.ForwardTranslator] <0> OS_ProgramControl is not currently translated
 [openstudio.energyplus.ForwardTranslator] <0> Object of type 'OS:ThermalZone' and named 'Thermal Zone 1' has DaylightingControl Objects assigned. The interior walls between Spaces will be merged. Make sure these are correctly Matched!
@@ -19,9 +17,9 @@
 ------------------------------------------------------------------
                    site kWh      kWh/m2/yr      area m2
 Proposed            196,058          245.1        800.0
-Reference           314,089          392.6        800.0
-Margin              118,031   37.6% under target   Tier 2
-Unmet hours  heating 0.0 / 37.5 h    cooling 0.0 / 0.0 h
+Reference           272,475          340.6        800.0
+Margin               76,417   28.0% under target   Tier 2
+Unmet hours  heating 0.0 / 0.0 h    cooling 0.0 / 0.0 h
 ------------------------------------------------------------------
 
   *** NOT A CODE-COMPLIANT DETERMINATION ***

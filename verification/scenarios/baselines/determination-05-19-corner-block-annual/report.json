@@ -48,24 +48,24 @@
  },
  "reference": {
   "clean_run": true,
-  "total_site_kwh": 314088.9,
-  "electricity_kwh": 112844.4,
-  "natural_gas_kwh": 201244.4,
+  "total_site_kwh": 272475.0,
+  "electricity_kwh": 117013.9,
+  "natural_gas_kwh": 155461.1,
   "district_heating_kwh": 0.0,
   "district_cooling_kwh": 0.0,
   "end_uses_kwh": {
-   "heating": 186969.4,
-   "cooling": 17500.0,
-   "fans": 44777.8,
-   "pumps": 15936.1,
-   "interior_lighting": 10522.2,
+   "heating": 141177.8,
+   "cooling": 7936.1,
+   "fans": 64450.0,
+   "pumps": 10194.4,
+   "interior_lighting": 10527.8,
    "interior_equipment": 22311.1,
-   "water_systems": 14275.0
+   "water_systems": 14283.3
   },
   "floor_area_m2": 800.0,
-  "eui_kwh_per_m2": 392.6,
+  "eui_kwh_per_m2": 340.6,
   "unmet_occupied_hours": {
-   "heating": 37.5,
+   "heating": 0.0,
    "cooling": 0.0
   },
   "zone_unmet_occupied_hours": {
@@ -82,7 +82,7 @@
     "cooling": 0.0
    },
    "THERMAL ZONE 5": {
-    "heating": 37.5,
+    "heating": 0.0,
     "cooling": 0.0
    }
   }
@@ -124,13 +124,13 @@
      "cooling": 0.0
     },
     "reference": {
-     "heating": 37.5,
+     "heating": 0.0,
      "cooling": 0.0
     }
    }
   }
  ],
- "percent_of_target": 62.4,
+ "percent_of_target": 72.0,
  "tier": 2,
  "annual": true,
  "ahj_applied": [
@@ -195,7 +195,7 @@
     "article": "NECB 2020 Table 5.2.12.1.-N; 8.4.5.2.",
     "target": "Primary Boiler",
     "detail": "boiler efficiency applied",
-    "entry_index": 244
+    "entry_index": 252
    },
    {
     "id": "AHJ-7",
@@ -204,7 +204,7 @@
     "article": "Table 8.4.5.5.-C",
     "target": "Primary Chiller WaterCooled Scroll",
     "detail": "published water-cooled chiller EIR_FT coefficients are NOT used literally \u2014 corrected coefficients applied as an alternative solution",
-    "entry_index": 246
+    "entry_index": 254
    },
    {
     "id": "AHJ-7",
@@ -213,7 +213,7 @@
     "article": "Table 8.4.5.5.-C",
     "target": "Secondary Chiller WaterCooled Scroll",
     "detail": "published water-cooled chiller EIR_FT coefficients are NOT used literally \u2014 corrected coefficients applied as an alternative solution",
-    "entry_index": 248
+    "entry_index": 256
    },
    {
     "id": "AHJ-22",
@@ -222,7 +222,7 @@
     "article": "8.4.5.6.(1)",
     "target": "Cooling Tower Single Speed 1",
     "detail": "prescribed cooling-tower capacity equations are NOT installed \u2014 the engine Merkel effectiveness-NTU model is retained as an alternative solution",
-    "entry_index": 251
+    "entry_index": 259
    }
   ]
  },

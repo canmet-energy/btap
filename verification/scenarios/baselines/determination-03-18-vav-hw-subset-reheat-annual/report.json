@@ -52,42 +52,42 @@
  },
  "reference": {
   "clean_run": true,
-  "total_site_kwh": 158469.4,
-  "electricity_kwh": 64616.7,
-  "natural_gas_kwh": 93855.6,
+  "total_site_kwh": 161841.7,
+  "electricity_kwh": 77422.2,
+  "natural_gas_kwh": 84419.4,
   "district_heating_kwh": 0.0,
   "district_cooling_kwh": 0.0,
   "end_uses_kwh": {
-   "heating": 79575.0,
-   "cooling": 4794.4,
-   "fans": 26708.3,
-   "pumps": 50.0,
-   "interior_lighting": 9402.8,
+   "heating": 70138.9,
+   "cooling": 5072.2,
+   "fans": 39233.3,
+   "pumps": 47.2,
+   "interior_lighting": 9411.1,
    "interior_equipment": 22311.1,
-   "water_systems": 14277.8
+   "water_systems": 14280.6
   },
   "floor_area_m2": 800.0,
-  "eui_kwh_per_m2": 198.1,
+  "eui_kwh_per_m2": 202.3,
   "unmet_occupied_hours": {
    "heating": 0.0,
-   "cooling": 10.25
+   "cooling": 13.75
   },
   "zone_unmet_occupied_hours": {
    "THERMAL ZONE 1": {
     "heating": 0.0,
-    "cooling": 0.5
+    "cooling": 0.75
    },
    "THERMAL ZONE 2": {
     "heating": 0.0,
-    "cooling": 4.75
+    "cooling": 7.25
    },
    "THERMAL ZONE 3": {
     "heating": 0.0,
-    "cooling": 0.25
+    "cooling": 0.75
    },
    "THERMAL ZONE 4": {
     "heating": 0.0,
-    "cooling": 2.25
+    "cooling": 2.5
    },
    "THERMAL ZONE 5": {
     "heating": 0.0,
@@ -132,12 +132,12 @@
     },
     "reference": {
      "heating": 0.0,
-     "cooling": 10.25
+     "cooling": 13.75
     }
    }
   }
  ],
- "percent_of_target": 107.9,
+ "percent_of_target": 105.7,
  "tier": null,
  "annual": true,
  "ahj_applied": [
@@ -194,7 +194,7 @@
     "article": "NECB 2020 Table 5.2.12.1.-N; 8.4.5.2.",
     "target": "Primary Boiler",
     "detail": "boiler efficiency applied",
-    "entry_index": 238
+    "entry_index": 243
    },
    {
     "id": "AHJ-14",
@@ -203,7 +203,7 @@
     "article": "NECB 2020 Table 5.2.12.1.-O; 8.4.5.3.",
     "target": "CoilHeatingGasMultiStage_gas",
     "detail": "staged gas heating efficiency applied to every stage",
-    "entry_index": 260
+    "entry_index": 269
    },
    {
     "id": "AHJ-14",
@@ -212,7 +212,7 @@
     "article": "NECB 2020 Table 5.2.12.1.-O; 8.4.5.3.",
     "target": "CoilHeatingGasMultiStage_gas 1",
     "detail": "staged gas heating efficiency applied to every stage",
-    "entry_index": 261
+    "entry_index": 270
    },
    {
     "id": "AHJ-14",
@@ -221,7 +221,7 @@
     "article": "NECB 2020 Table 5.2.12.1.-O; 8.4.5.3.",
     "target": "CoilHeatingGasMultiStage_gas 2",
     "detail": "staged gas heating efficiency applied to every stage",
-    "entry_index": 262
+    "entry_index": 271
    },
    {
     "id": "AHJ-14",
@@ -230,7 +230,7 @@
     "article": "NECB 2020 Table 5.2.12.1.-O; 8.4.5.3.",
     "target": "CoilHeatingGasMultiStage_gas 3",
     "detail": "staged gas heating efficiency applied to every stage",
-    "entry_index": 263
+    "entry_index": 272
    },
    {
     "id": "AHJ-14",
@@ -239,7 +239,7 @@
     "article": "NECB 2020 Table 5.2.12.1.-O; 8.4.5.3.",
     "target": "CoilHeatingGasMultiStage_gas 4",
     "detail": "staged gas heating efficiency applied to every stage",
-    "entry_index": 264
+    "entry_index": 273
    },
    {
     "id": "AHJ-16",
@@ -248,7 +248,7 @@
     "article": "8.4.4.14.(1)-(3)",
     "target": "Hot Water Loop",
     "detail": "Hot Water Loop: 8.4.4.14.(1)-(3) NOT applied \u2014 the one overlapping proposed hot_water loop shares 3 of this reference loop's 5 thermal blocks and serves 3 in all \u2014 a partial overlap is not a correspondence. The pump keeps the modelling default, which is not a Code value; 5.2.6.3 still caps it",
-    "entry_index": 265
+    "entry_index": 274
    }
   ]
  },

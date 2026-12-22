@@ -7,34 +7,34 @@
  "proposed": {
   "mechanical_cooling": true,
   "clean_run": true,
-  "total_site_kwh": 128008.3,
-  "electricity_kwh": 79305.6,
-  "natural_gas_kwh": 48702.8,
+  "total_site_kwh": 128630.6,
+  "electricity_kwh": 80002.8,
+  "natural_gas_kwh": 48627.8,
   "district_heating_kwh": 0.0,
   "district_cooling_kwh": 0.0,
   "end_uses_kwh": {
-   "heating": 59358.3,
-   "cooling": 6916.7,
-   "fans": 7525.0,
-   "pumps": 1019.4,
+   "heating": 58736.1,
+   "cooling": 7047.2,
+   "fans": 8644.4,
+   "pumps": 1016.7,
    "interior_lighting": 16775.0,
    "interior_equipment": 22311.1,
    "water_systems": 14102.8
   },
   "floor_area_m2": 800.0,
-  "eui_kwh_per_m2": 160.0,
+  "eui_kwh_per_m2": 160.8,
   "unmet_occupied_hours": {
    "heating": 0.0,
-   "cooling": 160.75
+   "cooling": 12.0
   },
   "zone_unmet_occupied_hours": {
    "THERMAL ZONE 1": {
     "heating": 0.0,
-    "cooling": 123.5
+    "cooling": 12.0
    },
    "THERMAL ZONE 2": {
     "heating": 0.0,
-    "cooling": 17.25
+    "cooling": 0.0
    },
    "THERMAL ZONE 3": {
     "heating": 0.0,
@@ -42,7 +42,7 @@
    },
    "THERMAL ZONE 4": {
     "heating": 0.0,
-    "cooling": 30.5
+    "cooling": 0.0
    },
    "THERMAL ZONE 5": {
     "heating": 0.0,
@@ -52,46 +52,46 @@
  },
  "reference": {
   "clean_run": true,
-  "total_site_kwh": 196191.7,
-  "electricity_kwh": 74986.1,
-  "natural_gas_kwh": 121205.6,
+  "total_site_kwh": 199100.0,
+  "electricity_kwh": 79019.4,
+  "natural_gas_kwh": 120080.6,
   "district_heating_kwh": 0.0,
   "district_cooling_kwh": 0.0,
   "end_uses_kwh": {
-   "heating": 107475.0,
-   "cooling": 5297.2,
-   "fans": 34977.8,
-   "pumps": 1266.7,
-   "interior_lighting": 9402.8,
+   "heating": 106316.7,
+   "cooling": 5380.6,
+   "fans": 38941.7,
+   "pumps": 1275.0,
+   "interior_lighting": 9411.1,
    "interior_equipment": 22311.1,
-   "water_systems": 14113.9
+   "water_systems": 14119.4
   },
   "floor_area_m2": 800.0,
-  "eui_kwh_per_m2": 245.2,
+  "eui_kwh_per_m2": 248.9,
   "unmet_occupied_hours": {
    "heating": 0.0,
-   "cooling": 563.75
+   "cooling": 21.5
   },
   "zone_unmet_occupied_hours": {
    "THERMAL ZONE 1": {
     "heating": 0.0,
-    "cooling": 199.75
+    "cooling": 0.75
    },
    "THERMAL ZONE 2": {
     "heating": 0.0,
-    "cooling": 275.5
+    "cooling": 5.75
    },
    "THERMAL ZONE 3": {
     "heating": 0.0,
-    "cooling": 2.0
+    "cooling": 1.5
    },
    "THERMAL ZONE 4": {
     "heating": 0.0,
-    "cooling": 185.0
+    "cooling": 3.25
    },
    "THERMAL ZONE 5": {
     "heating": 0.0,
-    "cooling": 17.5
+    "cooling": 11.25
    }
   }
  },
@@ -111,8 +111,87 @@
    "Thermal Zone 5"
   ]
  },
- "capacity_iterations": [],
- "percent_of_target": 65.2,
+ "capacity_iterations": [
+  {
+   "iteration": 1,
+   "bumped": {
+    "proposed": {
+     "mode": "zonal",
+     "zones": {
+      "THERMAL ZONE 1": {
+       "cooling_sizing_factor": 1.25
+      },
+      "THERMAL ZONE 2": {
+       "cooling_sizing_factor": 1.25
+      },
+      "THERMAL ZONE 4": {
+       "cooling_sizing_factor": 1.25
+      }
+     },
+     "cooling_sizing_factor": 1.25
+    }
+   },
+   "unmet_after": {
+    "proposed": {
+     "heating": 0.0,
+     "cooling": 15.0
+    },
+    "reference": {
+     "heating": 0.0,
+     "cooling": 21.5
+    }
+   }
+  },
+  {
+   "iteration": 2,
+   "bumped": {
+    "proposed": {
+     "mode": "zonal",
+     "zones": {
+      "THERMAL ZONE 1": {
+       "cooling_sizing_factor": 1.259
+      }
+     },
+     "cooling_sizing_factor": 1.259
+    }
+   },
+   "unmet_after": {
+    "proposed": {
+     "heating": 0.0,
+     "cooling": 13.0
+    },
+    "reference": {
+     "heating": 0.0,
+     "cooling": 21.5
+    }
+   }
+  },
+  {
+   "iteration": 3,
+   "bumped": {
+    "proposed": {
+     "mode": "zonal",
+     "zones": {
+      "THERMAL ZONE 1": {
+       "cooling_sizing_factor": 1.267
+      }
+     },
+     "cooling_sizing_factor": 1.267
+    }
+   },
+   "unmet_after": {
+    "proposed": {
+     "heating": 0.0,
+     "cooling": 12.0
+    },
+    "reference": {
+     "heating": 0.0,
+     "cooling": 21.5
+    }
+   }
+  }
+ ],
+ "percent_of_target": 64.6,
  "tier": 2,
  "annual": true,
  "ahj_applied": [
@@ -250,7 +329,7 @@
     "article": "NECB 2020 Table 5.2.12.1.-N; 8.4.5.2.",
     "target": "Primary Boiler",
     "detail": "boiler efficiency applied",
-    "entry_index": 256
+    "entry_index": 261
    },
    {
     "id": "AHJ-14",
@@ -259,7 +338,7 @@
     "article": "NECB 2020 Table 5.2.12.1.-O; 8.4.5.3.",
     "target": "Coil Heating Gas 1",
     "detail": "gas heating coil efficiency applied",
-    "entry_index": 284
+    "entry_index": 293
    },
    {
     "id": "AHJ-14",
@@ -268,7 +347,7 @@
     "article": "NECB 2020 Table 5.2.12.1.-O; 8.4.5.3.",
     "target": "Coil Heating Gas 2",
     "detail": "gas heating coil efficiency applied",
-    "entry_index": 285
+    "entry_index": 294
    },
    {
     "id": "AHJ-14",
@@ -277,7 +356,7 @@
     "article": "NECB 2020 Table 5.2.12.1.-O; 8.4.5.3.",
     "target": "Coil Heating Gas 3",
     "detail": "gas heating coil efficiency applied",
-    "entry_index": 286
+    "entry_index": 295
    },
    {
     "id": "AHJ-14",
@@ -286,7 +365,7 @@
     "article": "NECB 2020 Table 5.2.12.1.-O; 8.4.5.3.",
     "target": "Coil Heating Gas 4",
     "detail": "gas heating coil efficiency applied",
-    "entry_index": 287
+    "entry_index": 296
    },
    {
     "id": "AHJ-14",
@@ -295,7 +374,7 @@
     "article": "NECB 2020 Table 5.2.12.1.-O; 8.4.5.3.",
     "target": "Coil Heating Gas 5",
     "detail": "gas heating coil efficiency applied",
-    "entry_index": 288
+    "entry_index": 297
    }
   ]
  },

@@ -8,13 +8,16 @@
 [openstudio.model.HeatExchangerAirToAirSensibleAndLatent] <0> As of 3.8.0, bool openstudio::model::HeatExchangerAirToAirSensibleAndLatent::setSensibleEffectivenessat75CoolingAirFlow(double) is deprecated. Use sensibleEffectivenessofCoolingAirFlowCurve instead.
 [openstudio.model.HeatExchangerAirToAirSensibleAndLatent] <0> As of 3.8.0, bool openstudio::model::HeatExchangerAirToAirSensibleAndLatent::setLatentEffectivenessat75CoolingAirFlow(double) is deprecated. Use latentEffectivenessofCoolingAirFlowCurve instead.
 [openstudio.energyplus.ForwardTranslator] <0> OS_ProgramControl is not currently translated
+[openstudio.energyplus.ForwardTranslator] <0> OS_ProgramControl is not currently translated
+[openstudio.energyplus.ForwardTranslator] <0> OS_ProgramControl is not currently translated
+[openstudio.energyplus.ForwardTranslator] <0> OS_ProgramControl is not currently translated
 
 ------------------------------------------------------------------
                    site kWh      kWh/m2/yr      area m2
-Proposed            128,008          160.0        800.0
-Reference           196,192          245.2        800.0
-Margin               68,183   34.8% under target   Tier 2
-Unmet hours  heating 0.0 / 0.0 h    cooling 160.8 / 563.8 h
+Proposed            128,631          160.8        800.0
+Reference           199,100          248.9        800.0
+Margin               70,469   35.4% under target   Tier 2
+Unmet hours  heating 0.0 / 0.0 h    cooling 12.0 / 21.5 h
 ------------------------------------------------------------------
 
   *** NOT A CODE-COMPLIANT DETERMINATION ***
