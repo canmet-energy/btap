@@ -384,6 +384,39 @@ class ModelSessions:
         with self._lock:
             return _space_type_comparison(session.model)
 
+    def read_space(self, session_id: str, handle: str) -> dict[str, Any]:
+        """Return one Space's assignments, inherited defaults and contents."""
+        with self._lock:
+            session = self.get(session_id)
+            result = _space_workspace(session.model, handle)
+            return {
+                **result,
+                "revision": session.revision,
+                "can_undo": bool(session.undo_stack),
+                "can_redo": bool(session.redo_stack),
+            }
+
+    def assign_space_type(
+        self, session_id: str, space_handle: str, space_type_handle: str | None
+    ) -> dict[str, Any]:
+        """Assign a SpaceType to one Space as a validated, undoable change."""
+        result = self.apply_model_mutation(
+            session_id,
+            operation="set_space_type",
+            target="Space SpaceType assignment",
+            inputs={
+                "space_handle": space_handle,
+                "space_type_handle": space_type_handle,
+            },
+            mutation=lambda model: _set_space_type(
+                model, space_handle, space_type_handle
+            ),
+        )
+        return {
+            **self.read_space(session_id, space_handle),
+            "action": result["action"],
+        }
+
     def apply_space_type_assignment(
         self,
         session_id: str,
@@ -1293,6 +1326,281 @@ def _space_type_comparison(model) -> dict[str, Any]:
             }
             for field in assignment_fields.values()
         ],
+    }
+
+
+_SPACE_DEFAULT_FIELDS = {
+    "construction_set": "Default Construction Set Name",
+    "schedule_set": "Default Schedule Set Name",
+    "design_specification_outdoor_air": "Design Specification Outdoor Air Object Name",
+}
+
+
+def _space_workspace(model, space_handle: str) -> dict[str, Any]:
+    space = _find_object(model, space_handle)
+    if space.iddObject().name() != "OS:Space":
+        raise ValueError("handle must identify a Space")
+
+    model_objects = list(model.objects())
+    building = next(
+        (
+            obj for obj in model_objects
+            if obj.iddObject().name() == "OS:Building"
+        ),
+        None,
+    )
+    space_schema = get_object_type("Space")
+    space_type = _target_for_field(space, space_schema, "Space Type Name")
+    thermal_zone = _target_for_field(space, space_schema, "Thermal Zone Name")
+
+    tiers = {
+        "construction_set": [
+            ("space", space, "Space"),
+            ("space_type", space_type, "SpaceType"),
+            ("building", building, "Building"),
+        ],
+        "schedule_set": [
+            ("space", space, "Space"),
+            ("space_type", space_type, "SpaceType"),
+            ("building", building, "Building"),
+        ],
+        "design_specification_outdoor_air": [
+            ("space", space, "Space"),
+            ("space_type", space_type, "SpaceType"),
+            ("thermal_zone", thermal_zone, "ThermalZone"),
+        ],
+    }
+    defaults = {"explicit": {}, "inherited": {}, "effective": {}}
+    for key, field_name in _SPACE_DEFAULT_FIELDS.items():
+        assignments = []
+        for source, owner, object_type in tiers[key]:
+            if owner is None:
+                continue
+            target = _target_for_field(
+                owner, get_object_type(object_type), field_name
+            )
+            if target is None:
+                continue
+            item = {"source": source, "assignment": _object_reference(target)}
+            assignments.append(item)
+            if source == "space":
+                defaults["explicit"][key] = item["assignment"]
+            else:
+                defaults["inherited"].setdefault(key, []).append(item)
+        defaults["explicit"].setdefault(key, None)
+        defaults["inherited"].setdefault(key, [])
+        defaults["effective"][key] = assignments[0] if assignments else None
+
+    space_id = str(space.handle())
+    space_type_id = str(space_type.handle()) if space_type is not None else None
+    loads = []
+    surfaces = []
+    surfaces_by_handle = {}
+    subsurfaces_by_parent = {}
+    for obj in model_objects:
+        kind = obj.iddObject().name().removeprefix("OS:")
+        if kind == "Surface":
+            schema = get_object_type(kind)
+            owner = _target_for_field(obj, schema, "Space Name")
+            if owner is None or str(owner.handle()) != space_id:
+                continue
+            handle = str(obj.handle())
+            item = _space_surface_summary(obj, schema)
+            item["subsurfaces"] = []
+            surfaces.append(item)
+            surfaces_by_handle[handle] = item
+        elif kind == "SubSurface":
+            schema = get_object_type(kind)
+            parent = _target_for_field(obj, schema, "Surface Name")
+            if parent is not None:
+                subsurfaces_by_parent.setdefault(str(parent.handle()), []).append(
+                    (obj, schema)
+                )
+        else:
+            schema = _supported_load_schema(kind)
+            if schema is None:
+                continue
+            owner = _target_for_field(obj, schema, "Space or SpaceType Name")
+            if owner is None:
+                continue
+            owner_handle = str(owner.handle())
+            if owner_handle not in {space_id, space_type_id}:
+                continue
+            owner_type = owner.iddObject().name().removeprefix("OS:")
+            loads.append({
+                **_space_object_summary(obj, schema),
+                "assigned_to": {
+                    "type": owner_type,
+                    "handle": owner_handle,
+                    "name": _object_name(owner, owner.iddObject())
+                    or f"{owner_type} ({owner_handle[:8]})",
+                },
+            })
+
+    for parent_handle, children in subsurfaces_by_parent.items():
+        surface = surfaces_by_handle.get(parent_handle)
+        if surface is not None:
+            surface["subsurfaces"] = [
+                _space_surface_summary(obj, schema, subsurface=True)
+                for obj, schema in children
+            ]
+            surface["subsurfaces"].sort(
+                key=lambda item: (
+                    (item["name"] or "").casefold(),
+                    item["handle"],
+                )
+            )
+
+    loads.sort(
+        key=lambda item: (
+            item["type"].casefold(),
+            item["name"].casefold(),
+            item["handle"],
+        )
+    )
+    surfaces.sort(
+        key=lambda item: (
+            (item["name"] or "").casefold(),
+            item["handle"],
+        )
+    )
+    space_type_options = [
+        _object_reference(obj)
+        for obj in model_objects
+        if obj.iddObject().name() == "OS:SpaceType"
+    ]
+    space_type_options.sort(
+        key=lambda item: (item["name"].casefold(), item["handle"])
+    )
+    return {
+        "handle": space_id,
+        "name": _object_name(space, space.iddObject())
+        or f"Space ({space_id[:8]})",
+        "space_type": _object_reference(space_type),
+        "thermal_zone": _object_reference(thermal_zone),
+        "space_type_options": space_type_options,
+        "defaults": defaults,
+        "loads": loads,
+        "surfaces": surfaces,
+    }
+
+
+def _target_for_field(obj, schema: dict, field_name: str):
+    field = next(
+        (
+            item for item in schema["fields"]
+            if item["name"] == field_name and item["type"] == "objectlist"
+        ),
+        None,
+    )
+    return _get_target(obj, field["index"]) if field is not None else None
+
+
+def _object_reference(obj) -> dict[str, str] | None:
+    if obj is None:
+        return None
+    idd = obj.iddObject()
+    kind = idd.name().removeprefix("OS:")
+    handle = str(obj.handle())
+    return {
+        "handle": handle,
+        "type": kind,
+        "name": _object_name(obj, idd) or f"{kind} ({handle[:8]})",
+    }
+
+
+def _supported_load_schema(kind: str) -> dict[str, Any] | None:
+    if kind not in get_catalog()["objects"]:
+        return None
+    schema = get_object_type(kind)
+    if not any(
+        field["name"] == "Space or SpaceType Name"
+        and field["type"] == "objectlist"
+        for field in schema["fields"]
+    ):
+        return None
+    return schema
+
+
+def _space_object_summary(obj, schema: dict) -> dict[str, Any]:
+    idd = obj.iddObject()
+    handle = str(obj.handle())
+    values = {}
+    references = {}
+    for field_item in schema["fields"]:
+        values[field_item["id"]] = _read_string(obj, field_item["index"])
+        if field_item["type"] == "objectlist":
+            reference = _object_reference(
+                _get_target(obj, field_item["index"])
+            )
+            if reference is not None:
+                references[field_item["id"]] = reference
+    return {
+        "handle": handle,
+        "type": idd.name().removeprefix("OS:"),
+        "name": _object_name(obj, idd) or f"Object ({handle[:8]})",
+        "values": values,
+        "references": references,
+    }
+
+
+def _space_surface_summary(
+    obj, schema: dict, *, subsurface: bool = False
+) -> dict[str, Any]:
+    type_field = "Sub Surface Type" if subsurface else "Surface Type"
+    construction = _target_for_field(obj, schema, "Construction Name")
+    summary = _space_object_summary(obj, schema)
+    summary["construction"] = _object_reference(construction)
+    summary["surface_type"] = _field_string(obj, schema, type_field)
+    if not subsurface:
+        summary["outside_boundary_condition"] = _field_string(
+            obj, schema, "Outside Boundary Condition"
+        )
+    return summary
+
+
+def _field_string(obj, schema: dict, field_name: str) -> str | None:
+    field = next(
+        (item for item in schema["fields"] if item["name"] == field_name),
+        None,
+    )
+    return _read_string(obj, field["index"]) if field is not None else None
+
+
+def _set_space_type(
+    model, space_handle: str, space_type_handle: str | None
+) -> dict[str, Any]:
+    if space_type_handle is not None and (
+        not isinstance(space_type_handle, str) or not space_type_handle
+    ):
+        raise ValueError("space_type_handle must be a SpaceType handle or null")
+    space = _find_object(model, space_handle)
+    if space.iddObject().name() != "OS:Space":
+        raise ValueError("space_handle must identify a Space")
+    if space_type_handle is not None:
+        space_type = _find_object(model, space_type_handle)
+        if space_type.iddObject().name() != "OS:SpaceType":
+            raise ValueError("space_type_handle must identify a SpaceType")
+    schema = get_object_type("Space")
+    field = next(
+        item for item in schema["fields"] if item["name"] == "Space Type Name"
+    )
+    _, value = _assign(
+        model,
+        space,
+        space.iddObject(),
+        schema,
+        field["id"],
+        space_type_handle,
+    )
+    return {
+        "action": "set_space_type applied",
+        "target": "Space SpaceType assignment",
+        "inputs": {
+            "space_handle": space_handle,
+            "field_id": field["id"],
+        },
+        "value": value,
     }
 
 

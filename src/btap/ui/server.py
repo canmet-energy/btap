@@ -1109,6 +1109,23 @@ def _route(
             payload["value"],
         )
         return 200, {"Content-Type": "application/json"}, _json(result)
+    match = re.fullmatch(r"/api/models/([0-9a-f-]+)/spaces/([^/]+)", path)
+    if method == "GET" and match:
+        return 200, {"Content-Type": "application/json"}, _json(
+            sessions.read_space(match.group(1), match.group(2))
+        )
+    match = re.fullmatch(
+        r"/api/models/([0-9a-f-]+)/spaces/([^/]+)/space-type", path
+    )
+    if method == "POST" and match:
+        payload = _read_json(environ)
+        if not isinstance(payload, dict) or set(payload) != {"space_type_handle"}:
+            raise ValueError("SpaceType reassignment requires space_type_handle")
+        return 200, {"Content-Type": "application/json"}, _json(
+            sessions.assign_space_type(
+                match.group(1), match.group(2), payload["space_type_handle"]
+            )
+        )
     match = re.fullmatch(r"/api/models/([0-9a-f-]+)/objects", path)
     if method == "GET" and match:
         query = parse_qs(environ.get("QUERY_STRING", ""))
@@ -1775,6 +1792,16 @@ def _openapi() -> dict:
             },
             "/api/models/{session_id}/space-types/assignments": {
                 "post": {"summary": "Apply one confirmed SpaceType assignment to selected rows"}
+            },
+            "/api/models/{session_id}/spaces/{space_handle}": {
+                "get": {
+                    "summary": "Read a Space's zone, SpaceType, effective defaults, loads and surfaces"
+                }
+            },
+            "/api/models/{session_id}/spaces/{space_handle}/space-type": {
+                "post": {
+                    "summary": "Assign or clear a SpaceType on one Space as an undoable change"
+                }
             },
             "/api/models/{session_id}/facility": {
                 "get": {"summary": "Read the building, stories and story-space relationships"}
