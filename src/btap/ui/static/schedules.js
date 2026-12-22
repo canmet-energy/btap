@@ -355,6 +355,23 @@ export function createScheduleWorkflow({
         control.disabled = busy || control.dataset.disabledByMinimum === "true";
       });
     };
+    const scheduleTime = (hour, minute) => {
+      if (String(hour).trim() === "" || String(minute).trim() === "") return null;
+      const hours = Number(hour);
+      const minutes = Number(minute);
+      if (
+        !Number.isInteger(hours)
+        || !Number.isInteger(minutes)
+        || (hourField.minimum !== null && hours < hourField.minimum)
+        || (hourField.maximum !== null && hours > hourField.maximum)
+        || (minuteField.minimum !== null && minutes < minuteField.minimum)
+        || (minuteField.maximum !== null && minutes > minuteField.maximum)
+      ) {
+        return null;
+      }
+      const total = hours * 60 + minutes;
+      return total >= 0 && total <= 1440 ? total : null;
+    };
     const setGroupField = async (groupIndex, field, input, previous) => {
       if (!input.value) {
         input.value = previous;
@@ -363,14 +380,14 @@ export function createScheduleWorkflow({
       }
       const nextGroups = groups.map((group) => ({ ...group }));
       nextGroups[groupIndex][field.id] = input.value;
-      const newTime = Number(nextGroups[groupIndex][hourField.id]) * 60
-        + Number(nextGroups[groupIndex][minuteField.id]);
+      const newTime = scheduleTime(
+        nextGroups[groupIndex][hourField.id],
+        nextGroups[groupIndex][minuteField.id],
+      );
       if (
-        !Number.isFinite(newTime)
-        || newTime < 0
-        || newTime > 1440
+        newTime === null
         || nextGroups.some((group, index) => index !== groupIndex
-          && Number(group[hourField.id]) * 60 + Number(group[minuteField.id]) === newTime)
+          && scheduleTime(group[hourField.id], group[minuteField.id]) === newTime)
       ) {
         input.value = previous;
         toast(t("message.unique_interval"));
@@ -490,12 +507,14 @@ export function createScheduleWorkflow({
         toast(t("message.enter_interval"));
         return;
       }
-      const time = Number(newValues[hourField.id].value) * 60
-        + Number(newValues[minuteField.id].value);
-      const duplicateTime = groups.some((group) =>
-        Number(group[hourField.id]) * 60 + Number(group[minuteField.id]) === time
+      const time = scheduleTime(
+        newValues[hourField.id].value,
+        newValues[minuteField.id].value,
       );
-      if (!Number.isFinite(time) || time < 0 || time > 1440 || duplicateTime) {
+      const duplicateTime = groups.some((group) =>
+        scheduleTime(group[hourField.id], group[minuteField.id]) === time
+      );
+      if (time === null || duplicateTime) {
         toast(t("message.unique_new_interval"));
         return;
       }
