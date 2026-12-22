@@ -6,6 +6,10 @@ import { createConstructionWorkflow } from "./construction-editor.js";
 import { createLoadWorkflow } from "./loads.js";
 import { createSiteWorkflow } from "./site-workflow.js";
 import { createSpaceTypesWorkflow } from "./space-types-workflow.js";
+import {
+  createFacilityWorkflow,
+  facilityPropertyFieldIds,
+} from "./facility-workflow.js";
 
 // A desktop shell passes its per-launch token in the URL fragment, which is
 // never sent to the server; keep it for this tab and remove it from the URL.
@@ -65,6 +69,9 @@ const siteWorkflow = createSiteWorkflow({
 });
 const spaceTypesWorkflow = createSpaceTypesWorkflow({
   state, byId, api, t, tf, toast, openBrowserObject, refreshBrowser,
+});
+const facilityWorkflow = createFacilityWorkflow({
+  state, byId, api, t, tf, typeLabel, openBrowserObject,
 });
 
 
@@ -1442,6 +1449,7 @@ const BROWSER_GROUPS = [
   { id: "run", label: () => t("workflow.run"), matches: () => false },
   { id: "results", label: () => t("workflow.results"), matches: () => false },
 ];
+const GENERATED_OBJECT_TYPES = new Set(["Sizing:Zone", "Sizing:System", "Sizing:Plant"]);
 const browser = { counts: {}, group: "building", type: null, handle: null, nextOffset: null, request: 0, view: "objects" };
 let browserSearchTimer;
 
@@ -1464,7 +1472,9 @@ function renderBrowserTree() {
   subtabs.replaceChildren();
   subtypes.replaceChildren();
   subtypes.hidden = true;
-  const types = Object.keys(state.catalog?.objects || {});
+  const types = Object.keys(state.catalog?.objects || {}).filter(
+    (type) => !GENERATED_OBJECT_TYPES.has(type),
+  );
   for (const group of BROWSER_GROUPS) {
     const categories = types.filter((type) => browserGroupFor(type) === group.id);
     const selected = browser.group === group.id && browser.view !== "compliance";
@@ -1484,6 +1494,10 @@ function renderBrowserTree() {
         void spaceTypesWorkflow.open();
         return;
       }
+      if (group.id === "facility") {
+        showWorkspace("facility");
+        return;
+      }
       if (group.id === "hvac" && state.hvacDiagramsAvailable) {
         showWorkspace("hvac");
         return;
@@ -1497,6 +1511,14 @@ function renderBrowserTree() {
     if (selected) {
       let activeTypes = categories;
       let typeTabs = subtabs;
+      if (group.id === "facility") {
+        subtabs.append(navigationButton(
+          t("facility.hierarchy"),
+          "facility-hierarchy",
+          browser.view === "facility",
+          () => showWorkspace("facility"),
+        ));
+      }
       if (group.id === "hvac" && (state.hvacDiagramsAvailable || state.hvacAuthoring || state.plantConnection)) {
         const label = t(state.hvacDiagramsAvailable ? "workflow.hvac_diagrams_and_operations" : "workflow.operations");
         subtabs.append(navigationButton(label, "operations", browser.view === "hvac",
@@ -1545,7 +1567,7 @@ function navigationButton(label, key, current, action) {
 
 function showWorkspace(view) {
   browser.view = view;
-  byId("object-pane").hidden = view === "compliance" || view === "site";
+  byId("object-pane").hidden = ["compliance", "site", "facility"].includes(view);
   byId("tools").hidden = view === "objects" || view === "space-types";
   byId("object-list-content").hidden = !["objects", "space-types"].includes(view);
   const isSpaceTypes = view === "space-types";
@@ -1556,11 +1578,13 @@ function showWorkspace(view) {
   byId("object-list-more").hidden = isSpaceTypes || browser.nextOffset === null;
   byId("space-types-workflow").hidden = !isSpaceTypes;
   byId("site-card").hidden = view !== "site";
+  byId("facility-tools").hidden = view !== "facility";
   byId("hvac-tools").hidden = view !== "hvac";
   byId("hvac-diagram-card").hidden = view !== "hvac" || !state.hvacDiagramsAvailable;
   byId("compliance-card").hidden = view !== "compliance" || !state.complianceAvailable;
   byId("compliance-tab").setAttribute("aria-current", String(view === "compliance"));
   renderBrowserTree();
+  if (view === "facility") void facilityWorkflow.refresh();
   if (view === "hvac" && state.hvacDiagramsAvailable) {
     void refreshHvacDiagrams();
   }
@@ -1607,6 +1631,7 @@ async function refreshBrowserCounts() {
   const contents = byId("details-model");
   contents.replaceChildren();
   for (const [type, count] of Object.entries(browser.counts)) {
+    if (GENERATED_OBJECT_TYPES.has(type)) continue;
     contents.append(navigationButton(`${typeLabel(type)} (${count})`, type, false,
       () => { void selectBrowserType(type); }));
   }
@@ -1706,11 +1731,17 @@ async function selectBrowserType(type, handle = null, name = "") {
 function inspectorSpec(type) {
   const schema = state.catalog.objects[type];
   const fields = schema.fields.filter((field) => field.editable).map((field) => field.id).slice(0, 60);
+  const facilityFields = facilityPropertyFieldIds(type, schema);
+  const selectedFields = facilityFields || fields;
   const relationships = (state.relationshipCatalog?.relationships || [])
     .filter((item) => item.owner_type === type)
     .map((item) => item.id)
     .slice(0, 5);
-  const section = { title: t("browser.properties"), object_type: type, fields };
+  const section = {
+    title: t("browser.properties"),
+    object_type: type,
+    fields: selectedFields,
+  };
   if (relationships.length) section.relationships = relationships;
   return {
     version: 2,
@@ -2190,7 +2221,10 @@ async function renderSpec(spec, preserveSelections = false, options = {}) {
         }
         toast(t("message.changes_saved"));
         objectPicker.dispatchEvent(new Event("change"));
-        if (browse) void loadObjectList(true);
+        if (browse) {
+          void loadObjectList(true);
+          if (browser.group === "facility") await facilityWorkflow.refresh();
+        }
       } catch (error) {
         toast(tf("message.save_stopped", { error: error.message }));
       }

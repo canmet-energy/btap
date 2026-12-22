@@ -13,6 +13,8 @@ Open `http://127.0.0.1:8765` and upload an OSM. Choose a workflow on the left,
 a category in the center, then an object to open it in **Edit** on the right.
 **My Model** lists the types already in the model. **Library** is not
 connected in this preview. Use **Download OSM** to save a copy of your edits.
+The **Facility** workflow shows the building, stories and their assigned
+spaces; building and story properties open in the supported-field inspector.
 The Schedules workflow exposes ruleset priorities, recurring calendar rules,
 day profiles, type limits and consuming objects. **HVAC systems** opens on
 **Diagrams & operations**. Choose a component next to the diagrams to open

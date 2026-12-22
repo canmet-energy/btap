@@ -88,6 +88,13 @@ main { display: grid; grid-template-columns: 170px minmax(0, 1fr) clamp(300px, 3
 .space-type-open { padding: 3px 4px; color: var(--accent-dark); background: transparent; text-align: left; }
 .space-type-open:hover { background: #e6edf1; }
 .space-type-grid div + div { margin-top: 5px; padding-top: 5px; border-top: 1px solid var(--line); }
+.facility-heading { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+.facility-heading h2, .facility-heading h3 { margin: 0; }
+.facility-edit { flex: 0 0 auto; }
+.facility-object-name { margin: 8px 0 0 !important; color: var(--ink) !important; font-weight: 650; }
+.facility-story h4 { margin: 14px 0 4px; font-size: .9rem; }
+.facility-spaces { margin: 0; padding-left: 22px; color: var(--muted); }
+.facility-empty { margin: 8px 0 0 !important; color: var(--muted); }
 .form-canvas.browse-mode .object-picker, .form-canvas.browse-mode .object-picker-controls { display: none; }
 .field-group { grid-column: 1 / -1; margin: 6px 0 0; padding-top: 10px; border-top: 1px solid var(--line); color: var(--muted); font-size: .78rem; letter-spacing: .06em; text-transform: uppercase; }
 .field-group:first-child { margin-top: 0; padding-top: 0; border-top: 0; }

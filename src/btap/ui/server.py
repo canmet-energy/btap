@@ -887,6 +887,7 @@ def _route(
     if method == "GET" and static_asset in {
         "app.js",
         "construction-editor.js",
+        "facility-workflow.js",
         "hvac-diagrams.js",
         "loads.js",
         "schedules.js",
@@ -1041,6 +1042,12 @@ def _route(
         if compliance_authoring is not None:
             compliance_authoring.remove_session(match.group(1))
         return 200, {"Content-Type": "application/json"}, _json({"deleted": True})
+
+    match = re.fullmatch(r"/api/models/([0-9a-f-]+)/facility", path)
+    if method == "GET" and match:
+        return 200, {"Content-Type": "application/json"}, _json(
+            sessions.read_facility(match.group(1))
+        )
 
     match = re.fullmatch(
         r"/api/models/([0-9a-f-]+)/compliance/preflight", path
@@ -1740,6 +1747,9 @@ def _openapi() -> dict:
             },
             "/api/models/{session_id}/space-types/assignments": {
                 "post": {"summary": "Apply one confirmed SpaceType assignment to selected rows"}
+            },
+            "/api/models/{session_id}/facility": {
+                "get": {"summary": "Read the building, stories and story-space relationships"}
             },
             "/api/models/{session_id}/schedule-rules": {
                 "get": {"summary": "List rules and priorities in a Schedule:Ruleset"}

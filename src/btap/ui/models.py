@@ -400,6 +400,61 @@ class ModelSessions:
             ),
         )
 
+    def read_facility(self, session_id: str) -> dict[str, Any]:
+        """Return the building, stories and spaces linked to each story."""
+        session = self.get(session_id)
+        with self._lock:
+            model_objects = session.model.objects()
+            building = None
+            stories = {}
+            for obj in model_objects:
+                idd = obj.iddObject()
+                kind = idd.name().removeprefix("OS:")
+                handle = str(obj.handle())
+                name = _object_name(obj, idd) or f"{kind} ({handle[:8]})"
+                if kind == "Building":
+                    building = {"handle": handle, "name": name}
+                elif kind == "BuildingStory":
+                    stories[handle] = {
+                        "handle": handle,
+                        "name": name,
+                        "spaces": [],
+                    }
+
+            story_field = next(
+                field
+                for field in get_object_type("Space")["fields"]
+                if field["name"] == "Building Story Name"
+            )
+            unassigned_spaces = []
+            for obj in model_objects:
+                idd = obj.iddObject()
+                if idd.name() != "OS:Space":
+                    continue
+                handle = str(obj.handle())
+                name = _object_name(obj, idd) or f"Space ({handle[:8]})"
+                story = _get_target(obj, story_field["index"])
+                story_handle = str(story.handle()) if story is not None else None
+                item = {"handle": handle, "name": name}
+                if story_handle in stories:
+                    stories[story_handle]["spaces"].append(item)
+                else:
+                    unassigned_spaces.append(item)
+
+            for story in stories.values():
+                story["spaces"].sort(key=lambda item: (item["name"].casefold(), item["handle"]))
+            unassigned_spaces.sort(
+                key=lambda item: (item["name"].casefold(), item["handle"])
+            )
+            return {
+                "building": building,
+                "stories": sorted(
+                    stories.values(),
+                    key=lambda item: (item["name"].casefold(), item["handle"]),
+                ),
+                "unassigned_spaces": unassigned_spaces,
+            }
+
     def read_object(
         self, session_id: str, handle: str, *, unit_system: str = "SI"
     ) -> dict[str, Any]:
