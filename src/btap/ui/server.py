@@ -164,6 +164,7 @@ class _RequestRateLimiter:
     ) -> None:
         self._limits = {"general": 120, "upload": 6, "compose": 20}
         self._limits["compliance"] = 4
+        self._limits["simulation"] = 2
         if limits:
             self._limits.update(limits)
         if (
@@ -738,6 +739,7 @@ def create_app(
     rate_limiter: _RequestRateLimiter | None = None,
     hvac_authoring=None,
     compliance_authoring=None,
+    simulation_authoring=None,
 ):
     """Create the stdlib WSGI application used by the CLI and embedders.
 
@@ -777,6 +779,8 @@ def create_app(
                         path.endswith("/compliance/preflight")
                         or path.endswith("/compliance/jobs")
                     )
+                    else "simulation"
+                    if method == "POST" and path == "/api/simulations"
                     else None
                 )
                 if not rate_limiter.allow(client, "general") or (
@@ -791,7 +795,7 @@ def create_app(
                         sessions.require_owner(session_path.group(1), principal)
                     status, headers, body = _route(
                         method, path, environ, sessions, hvac_authoring,
-                        compliance_authoring, principal,
+                        compliance_authoring, principal, simulation_authoring,
                     )
             elif method == "GET" and path == "/metrics":
                 if os.environ.get("BTAP_UI_API_TOKEN"):
@@ -804,7 +808,7 @@ def create_app(
             else:
                 status, headers, body = _route(
                     method, path, environ, sessions, hvac_authoring,
-                    compliance_authoring,
+                    compliance_authoring, simulation_authoring=simulation_authoring,
                 )
         except Unauthorized as exc:
             status, headers, body = 401, {"Content-Type": "application/json"}, _json({"error": str(exc)})
@@ -885,6 +889,7 @@ def _route(
     hvac_authoring=None,
     compliance_authoring=None,
     principal: str | None = None,
+    simulation_authoring=None,
 ):
     if method == "GET" and path in {"/", "/index.html"}:
         return 200, {"Content-Type": "text/html; charset=utf-8"}, _asset("index.html")
@@ -901,6 +906,7 @@ def _route(
         "space-types-workflow.js",
         "thermal-zones-workflow.js",
         "simulation-settings-workflow.js",
+        "simulation-workflow.js",
         "styles.css",
     }:
         return 200, {
@@ -985,6 +991,36 @@ def _route(
             "revision": session.revision,
             "objects": sessions.list_objects(session.id),
         })
+    if path == "/api/simulations":
+        if simulation_authoring is None:
+            return 503, {"Content-Type": "application/json"}, _json({
+                "error": "Native simulation is not enabled"
+            })
+        if method == "POST":
+            payload = _read_json(environ)
+            model_id = payload.get("model_id") if isinstance(payload, dict) else None
+            if not isinstance(model_id, str) or not model_id:
+                raise ValueError("Simulation request requires model_id")
+            return 202, {"Content-Type": "application/json"}, _json(
+                simulation_authoring.submit(model_id, payload, principal)
+            )
+    simulation_match = re.fullmatch(
+        r"/api/simulations/([0-9a-f-]+)(?:/(cancel))?", path
+    )
+    if simulation_match:
+        if simulation_authoring is None:
+            return 503, {"Content-Type": "application/json"}, _json({
+                "error": "Native simulation is not enabled"
+            })
+        job_id, action = simulation_match.groups()
+        if method == "GET" and action is None:
+            return 200, {"Content-Type": "application/json"}, _json(
+                simulation_authoring.get_job(job_id, principal)
+            )
+        if method == "POST" and action == "cancel":
+            return 200, {"Content-Type": "application/json"}, _json(
+                simulation_authoring.cancel(job_id, principal)
+            )
     if method == "GET" and path == "/api/hvac/templates":
         if hvac_authoring is None:
             return 200, {"Content-Type": "application/json"}, _json({
@@ -1049,6 +1085,8 @@ def _route(
         sessions.delete(match.group(1))
         if compliance_authoring is not None:
             compliance_authoring.remove_session(match.group(1))
+        if simulation_authoring is not None:
+            simulation_authoring.remove_session(match.group(1))
         return 200, {"Content-Type": "application/json"}, _json({"deleted": True})
 
     match = re.fullmatch(r"/api/models/([0-9a-f-]+)/facility", path)
@@ -1763,6 +1801,67 @@ def _openapi() -> dict:
             "/api/catalog": {"get": {"summary": "Get the generated IDD object catalog"}},
             "/api/relationships": {"get": {"summary": "Get supported model relationship definitions"}},
             "/api/models": {"post": {"summary": "Upload an OSM and create a model session"}},
+            "/api/simulations": {
+                "post": {
+                    "summary": "Queue a native EnergyPlus simulation for a model session",
+                    "requestBody": {
+                        "required": True,
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "required": ["model_id"],
+                                    "properties": {
+                                        "model_id": {"type": "string"},
+                                        "settings": {
+                                            "type": "object",
+                                            "description": (
+                                                "Optional run settings: start_month, start_day, "
+                                                "end_month, end_day and timesteps_per_hour."
+                                            ),
+                                        },
+                                    },
+                                }
+                            }
+                        },
+                    },
+                    "responses": {
+                        "202": {
+                            "description": "Queued simulation",
+                            "content": {
+                                "application/json": {
+                                    "schema": {
+                                        "type": "object",
+                                        "required": ["job_id", "status", "progress"],
+                                        "properties": {
+                                            "job_id": {"type": "string"},
+                                            "status": {
+                                                "enum": [
+                                                    "queued", "running", "cancelling",
+                                                    "succeeded", "failed", "cancelled",
+                                                ]
+                                            },
+                                            "progress": {
+                                                "type": "integer",
+                                                "minimum": 0,
+                                                "maximum": 100,
+                                            },
+                                            "message": {"type": "string"},
+                                            "error": {"type": "string"},
+                                        },
+                                    }
+                                }
+                            },
+                        }
+                    },
+                }
+            },
+            "/api/simulations/{job_id}": {
+                "get": {"summary": "Read the native simulation status and results"}
+            },
+            "/api/simulations/{job_id}/cancel": {
+                "post": {"summary": "Cancel a queued or running native simulation"}
+            },
             "/api/models/{session_id}": {
                 "get": {"summary": "Resume a model session: revision, objects and history state"},
                 "delete": {"summary": "Delete a model session and its stored state"}
@@ -1956,6 +2055,8 @@ def main(
     hvac_authoring=None,
     compliance_authoring=None,
     compliance_factory=None,
+    simulation_authoring=None,
+    simulation_factory=None,
 ) -> int:
     import argparse
 
@@ -2019,6 +2120,10 @@ def main(
         raise ValueError("Provide either compliance_authoring or compliance_factory")
     if compliance_factory is not None:
         compliance_authoring = compliance_factory(sessions)
+    if simulation_authoring is not None and simulation_factory is not None:
+        raise ValueError("Provide either simulation_authoring or simulation_factory")
+    if simulation_factory is not None:
+        simulation_authoring = simulation_factory(sessions)
     sessions.start_reaper()
     handler = (
         _QuietHandler
@@ -2033,6 +2138,7 @@ def main(
                 sessions,
                 hvac_authoring=hvac_authoring,
                 compliance_authoring=compliance_authoring,
+                simulation_authoring=simulation_authoring,
             ),
             handler_class=handler,
         ) as server:
@@ -2052,6 +2158,8 @@ def main(
         sessions.stop_reaper()
         if hasattr(compliance_authoring, "shutdown"):
             compliance_authoring.shutdown()
+        if hasattr(simulation_authoring, "shutdown"):
+            simulation_authoring.shutdown()
     return 0
 
 

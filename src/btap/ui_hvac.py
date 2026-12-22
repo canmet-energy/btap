@@ -1160,9 +1160,11 @@ class HVACAuthoring:
 def main(argv=None) -> int:
     from btap.ui.server import main as run_server
     from btap.ui_compliance import ComplianceJobs
+    from btap.ui_simulation import SimulationJobs
 
     return run_server(
         argv,
         hvac_authoring=HVACAuthoring(),
         compliance_factory=ComplianceJobs,
+        simulation_factory=SimulationJobs,
     )
