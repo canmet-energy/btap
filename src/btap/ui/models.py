@@ -44,6 +44,54 @@ _UNIT_CONVERSION_FACTORS = {
     ("m3", "gal"): 1 / _M3_PER_GALLON,
     ("m3/s", "gal/min"): 60 / _M3_PER_GALLON,
 }
+_LIBRARY_ENTRY_ID = "ui.generic-mineral-wool.v1"
+_LIBRARY_MATERIAL_VALUES = {
+    "A3": "MediumRough",
+    "N1": 0.1,
+    "N2": 0.04,
+    "N3": 40,
+    "N4": 840,
+    "N5": 0.9,
+    "N6": 0.7,
+    "N7": 0.7,
+}
+_SAFE_OBJECT_ACTION_TYPES = {"Material"}
+
+
+def library_catalog() -> dict[str, Any]:
+    """Return the locally curated, typed components available for insertion."""
+    return {
+        "schema_version": 1,
+        "items": [
+            {
+                "id": _LIBRARY_ENTRY_ID,
+                "type": "Material",
+                "name": "Generic mineral wool",
+                "description": (
+                    "Example layer properties for review and editing; not a "
+                    "product specification or compliance determination."
+                ),
+                "targets": [{"type": "Construction", "action": "append_layer"}],
+            }
+        ],
+        "actions": {
+            "delete_types": ["Material"],
+            "purge_object_types": ["Material"],
+        },
+    }
+
+
+def object_action_catalog() -> dict[str, Any]:
+    """Return the deliberately small set of reversible object actions."""
+    return {
+        "schema_version": 1,
+        "delete_types": sorted(_SAFE_OBJECT_ACTION_TYPES),
+        "purge_object_types": sorted(_SAFE_OBJECT_ACTION_TYPES),
+        "rules": {
+            "delete": "Only unreferenced Material objects can be deleted.",
+            "purge": "Only unreferenced Material objects can be purged.",
+        },
+    }
 
 
 @dataclass
@@ -378,6 +426,129 @@ class ModelSessions:
             "next_offset": offset + limit if offset + limit < len(rows) else None,
             "type_counts": dict(sorted(type_counts.items())),
         }
+
+    def preview_library_insertion(
+        self, session_id: str, entry_id: str, target_handle: str
+    ) -> dict[str, Any]:
+        with self._lock:
+            session = self.get(session_id)
+            preview_model = self._load(self._serialize(session.model))
+            result = _insert_library_component(
+                preview_model,
+                entry_id=entry_id,
+                target_handle=target_handle,
+                include_handle=False,
+            )
+            result["revision"] = session.revision
+            return result
+
+    def insert_library_component(
+        self,
+        session_id: str,
+        entry_id: str,
+        target_handle: str,
+        *,
+        expected_revision: int,
+    ) -> dict[str, Any]:
+        with self._lock:
+            session = self.get(session_id)
+            if (
+                isinstance(expected_revision, bool)
+                or not isinstance(expected_revision, int)
+                or expected_revision < 0
+            ):
+                raise ValueError("expected_revision must be a non-negative integer")
+            if expected_revision != session.revision:
+                raise ValueError("The model changed after the library insertion preview")
+            return self.apply_model_mutation(
+                session_id,
+                operation="insert_library_component",
+                target=f"Construction {target_handle}",
+                inputs={
+                    "entry_id": entry_id,
+                    "target_handle": target_handle,
+                    "expected_revision": expected_revision,
+                },
+                mutation=lambda model: _insert_library_component(
+                    model, entry_id=entry_id, target_handle=target_handle
+                ),
+            )
+
+    def preview_object_action(
+        self,
+        session_id: str,
+        *,
+        action: str,
+        handles: list[str] | None = None,
+        object_types: list[str] | None = None,
+    ) -> dict[str, Any]:
+        with self._lock:
+            session = self.get(session_id)
+            preview_model = self._load(self._serialize(session.model))
+            result = _preview_safe_object_action(
+                preview_model,
+                action=action,
+                handles=handles,
+                object_types=object_types,
+            )
+            result["revision"] = session.revision
+            return result
+
+    def apply_object_action(
+        self,
+        session_id: str,
+        *,
+        action: str,
+        expected_revision: int,
+        expected_removed_handles: list[str],
+        handles: list[str] | None = None,
+        object_types: list[str] | None = None,
+    ) -> dict[str, Any]:
+        with self._lock:
+            session = self.get(session_id)
+            if (
+                isinstance(expected_revision, bool)
+                or not isinstance(expected_revision, int)
+                or expected_revision < 0
+            ):
+                raise ValueError("expected_revision must be a non-negative integer")
+            if not isinstance(expected_removed_handles, list) or not all(
+                isinstance(handle, str) for handle in expected_removed_handles
+            ):
+                raise ValueError("expected_removed_handles must be an array of handles")
+            if expected_revision != session.revision:
+                raise ValueError("The model changed after the object-action preview")
+            preview = _preview_safe_object_action(
+                self._load(self._serialize(session.model)),
+                action=action,
+                handles=handles,
+                object_types=object_types,
+            )
+            if expected_removed_handles != preview["removed_handles"]:
+                raise ValueError("Confirmed removals do not match the current preview")
+            if not preview["removed_handles"]:
+                raise ValueError("The object action would not remove any objects")
+            return self.apply_model_mutation(
+                session_id,
+                operation=f"{action}_objects",
+                target=", ".join(
+                    sorted({item["type"] for item in preview["removed"]})
+                ),
+                inputs={
+                    "action": action,
+                    "handles": handles or [],
+                    "object_types": object_types or [],
+                    "expected_revision": expected_revision,
+                    "expected_removed_handles": expected_removed_handles,
+                },
+                mutation=lambda model: _apply_safe_object_action(
+                    model,
+                    action=action,
+                    handles=handles,
+                    object_types=object_types,
+                    expected_removed_handles=expected_removed_handles,
+                ),
+            )
 
     def space_type_comparison(self, session_id: str) -> dict[str, Any]:
         session = self.get(session_id)
@@ -813,9 +984,6 @@ class ModelSessions:
             elif operation == "add_object":
                 before = self._serialize(session.model)
                 result = _add_object(session.model, command)
-            elif operation == "remove_object":
-                before = self._serialize(session.model)
-                result = _remove_object(session.model, command)
             elif operation == "add_extensible_group":
                 before = self._serialize(session.model)
                 result = _add_extensible_group(session.model, command)
@@ -853,7 +1021,7 @@ class ModelSessions:
                     raise
             else:
                 raise ValueError(
-                    "Unsupported command type; use set_field, add_object, remove_object, "
+                    "Unsupported command type; use set_field, add_object, "
                     "add_extensible_group, remove_extensible_group, a schedule command, "
                     "or add_output_variable"
                 )
@@ -2117,15 +2285,235 @@ def _add_object(model, command: dict) -> dict:
     }
 
 
-def _remove_object(model, command: dict) -> dict:
-    _require_keys(command, {"type", "handle"}, {"type", "handle"})
-    obj = _find_object(model, command.get("handle"))
+def _insert_library_component(
+    model, *, entry_id: str, target_handle: str, include_handle: bool = True
+) -> dict[str, Any]:
+    if entry_id != _LIBRARY_ENTRY_ID:
+        raise ValueError("Unknown or unsupported library entry")
+    before_signatures = _model_object_signatures(model)
+    target = _find_object(model, target_handle)
+    if target.iddObject().name() != "OS:Construction":
+        raise ValueError("This library entry can only be appended to a Construction")
+
+    layer_handles = _construction_layer_handles(target)
+    if not layer_handles:
+        raise ValueError("The target Construction has no valid material layers")
+    name = _unique_object_name(model, "Material", "UI Library - Generic mineral wool")
+    values = {"A2": name, **_LIBRARY_MATERIAL_VALUES}
+    added = _add_object(
+        model,
+        {"type": "add_object", "object_type": "Material", "values": values},
+    )
+    material_handle = added["value"]
+    _set_construction_layers(
+        model,
+        {
+            "type": "set_construction_layers",
+            "handle": target_handle,
+            "layer_handles": [*layer_handles, material_handle],
+        },
+    )
+    updated_layers = _construction_layer_handles(target)
+    if updated_layers != [*layer_handles, material_handle]:
+        raise RuntimeError("OpenStudio did not preserve the requested construction layer order")
+    after_signatures = _model_object_signatures(model)
+    if set(after_signatures) - set(before_signatures) != {material_handle}:
+        raise ValueError("Library insertion created unexpected model objects")
+    if any(
+        before_signatures[handle] != after_signatures[handle]
+        for handle in before_signatures
+        if handle != target_handle
+    ):
+        raise ValueError("Library insertion changed an unrelated model object")
+    target_fixed_fields = len(target.iddObject().nonextensibleFields())
+    if (
+        before_signatures[target_handle][:target_fixed_fields]
+        != after_signatures[target_handle][:target_fixed_fields]
+    ):
+        raise ValueError("Library insertion changed unrelated Construction fields")
+
+    insertion = {"type": "Material", "name": name, "values": values}
+    if include_handle:
+        insertion["handle"] = material_handle
+    target_descriptor = _object_descriptor(target)
+    return {
+        "entry_id": entry_id,
+        "target": target_descriptor,
+        "insertion": insertion,
+        "effects": {
+            "created": [{"type": "Material", "name": name}],
+            "updated": [target_descriptor],
+        },
+    }
+
+
+def _construction_layer_handles(construction) -> list[str]:
+    idd = construction.iddObject()
+    schema = get_object_type("Construction")
+    base_count = len(idd.nonextensibleFields())
+    group_fields = idd.extensibleGroup()
+    if len(group_fields) != 1 or not schema["extensible_group"]:
+        raise ValueError("OpenStudio returned an unsupported Construction layer schema")
+    group_count = max(0, (construction.numFields() - base_count) // len(group_fields))
+    result = []
+    for group_index in range(group_count):
+        target = _get_target(construction, base_count + group_index * len(group_fields))
+        if target is None:
+            raise ValueError("The target Construction contains an unresolved layer")
+        if "MaterialNames" not in target.iddObject().references():
+            raise ValueError("The target Construction contains an incompatible layer")
+        result.append(str(target.handle()))
+    return result
+
+
+def _unique_object_name(model, object_type: str, base_name: str) -> str:
+    names = {
+        _object_name(obj, obj.iddObject())
+        for obj in model.objects()
+        if obj.iddObject().name().removeprefix("OS:") == object_type
+    }
+    if base_name not in names:
+        return base_name
+    suffix = 2
+    while f"{base_name} ({suffix})" in names:
+        suffix += 1
+    return f"{base_name} ({suffix})"
+
+
+def _object_descriptor(obj) -> dict[str, str]:
     idd = obj.iddObject()
-    kind = idd.name().removeprefix("OS:")
-    target = f"{kind}:{_object_name(obj, idd) or str(obj.handle())}"
-    if not model.removeObject(obj.handle()):
-        raise ValueError(f"OpenStudio could not remove {target}")
-    return {"target": target, "inputs": {"handle": command["handle"]}, "value": "removed"}
+    handle = str(obj.handle())
+    object_type = idd.name().removeprefix("OS:")
+    return {
+        "handle": handle,
+        "type": object_type,
+        "name": _object_name(obj, idd) or f"{object_type} ({handle[:8]})",
+    }
+
+
+def _model_object_signatures(model) -> dict[str, tuple[str, ...]]:
+    return {
+        str(obj.handle()): tuple(
+            _read_string(obj, index) or "" for index in range(obj.numFields())
+        )
+        for obj in model.objects()
+    }
+
+
+def _preview_safe_object_action(
+    model,
+    *,
+    action: str,
+    handles: list[str] | None,
+    object_types: list[str] | None,
+) -> dict[str, Any]:
+    if action not in {"delete", "purge"}:
+        raise ValueError("Object action must be delete or purge")
+    handles = [] if handles is None else handles
+    object_types = [] if object_types is None else object_types
+    if not isinstance(handles, list) or not all(isinstance(item, str) for item in handles):
+        raise ValueError("handles must be an array of object handles")
+    if not isinstance(object_types, list) or not all(
+        isinstance(item, str) for item in object_types
+    ):
+        raise ValueError("object_types must be an array of object types")
+    if action == "delete":
+        if not handles or len(handles) > 100 or object_types:
+            raise ValueError("Delete requires 1–100 handles and no object_types")
+        if len(set(handles)) != len(handles):
+            raise ValueError("Delete handles must be unique")
+        candidates = [_find_object(model, handle) for handle in handles]
+        if any(
+            obj.iddObject().name().removeprefix("OS:") not in _SAFE_OBJECT_ACTION_TYPES
+            for obj in candidates
+        ):
+            raise ValueError("Delete is supported only for Material objects")
+    else:
+        if handles or not object_types:
+            raise ValueError("Purge requires object_types and no handles")
+        if len(set(object_types)) != len(object_types):
+            raise ValueError("Purge object_types must be unique")
+        unsupported = set(object_types) - _SAFE_OBJECT_ACTION_TYPES
+        if unsupported:
+            raise ValueError(
+                "Purge is unsupported for object types: "
+                + ", ".join(sorted(unsupported))
+            )
+        candidates = [
+            obj
+            for obj in model.objects()
+            if obj.iddObject().name().removeprefix("OS:") in object_types
+        ]
+
+    model_objects = model.objects()
+    referenced = {
+        str(obj.handle())
+        for obj in candidates
+        if _objects_referencing(model_objects, str(obj.handle()))
+    }
+    if action == "delete" and referenced:
+        raise ValueError("A selected Material is in use and cannot be deleted")
+    candidates = [
+        obj for obj in candidates if str(obj.handle()) not in referenced
+    ]
+    candidates.sort(key=lambda obj: str(obj.handle()))
+    removed = [_object_descriptor(obj) for obj in candidates]
+    removed_handles = [item["handle"] for item in removed]
+    if action == "purge" and not removed_handles:
+        # A zero-effect preview is useful to the browser, but cannot be confirmed.
+        return {
+            "action": action,
+            "removed": [],
+            "removed_handles": [],
+        }
+
+    before_handles = {str(obj.handle()) for obj in model_objects}
+    before_signatures = _model_object_signatures(model)
+    for obj in candidates:
+        if not model.removeObject(obj.handle()):
+            raise ValueError(f"OpenStudio could not remove {obj.iddObject().name()}")
+    after_handles = {str(obj.handle()) for obj in model.objects()}
+    actually_removed = sorted(before_handles - after_handles)
+    if actually_removed != removed_handles:
+        raise ValueError("OpenStudio would remove additional or unexpected objects")
+    after_signatures = _model_object_signatures(model)
+    if any(
+        before_signatures[handle] != after_signatures[handle]
+        for handle in after_handles
+    ):
+        raise ValueError("Object removal would change other model objects")
+    return {
+        "action": action,
+        "removed": removed,
+        "removed_handles": removed_handles,
+    }
+
+
+def _apply_safe_object_action(
+    model,
+    *,
+    action: str,
+    handles: list[str] | None,
+    object_types: list[str] | None,
+    expected_removed_handles: list[str],
+) -> dict[str, Any]:
+    result = _preview_safe_object_action(
+        model,
+        action=action,
+        handles=handles,
+        object_types=object_types,
+    )
+    if result["removed_handles"] != expected_removed_handles:
+        raise ValueError("OpenStudio removals do not match the confirmed preview")
+    return {
+        **result,
+        "target": ", ".join(sorted({item["type"] for item in result["removed"]})),
+        "inputs": {
+            "action": action,
+            "expected_removed_handles": expected_removed_handles,
+        },
+        "value": {"removed_handles": expected_removed_handles},
+    }
 
 
 def _add_extensible_group(model, command: dict) -> dict:

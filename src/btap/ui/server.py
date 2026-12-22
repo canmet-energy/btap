@@ -34,6 +34,8 @@ from btap.ui.catalog import (
 from btap.ui.models import (
     MAX_MODEL_BYTES,
     ModelSessions,
+    library_catalog,
+    object_action_catalog,
     simulation_settings,
     update_simulation_settings,
 )
@@ -933,6 +935,12 @@ def _route(
         return 200, {"Content-Type": "application/json"}, _json(
             get_ui_translations(locale)
         )
+    if method == "GET" and path == "/api/ui/library":
+        return 200, {"Content-Type": "application/json"}, _json(library_catalog())
+    if method == "GET" and path == "/api/ui/object-actions":
+        return 200, {"Content-Type": "application/json"}, _json(
+            object_action_catalog()
+        )
     if method == "GET" and path == "/api/ui/operation-proposal-schema":
         return 200, {"Content-Type": "application/schema+json"}, _json(
             get_operation_proposal_schema()
@@ -1177,6 +1185,87 @@ def _route(
                 limit=int(limit), offset=int(offset),
             )
         )
+    match = re.fullmatch(
+        r"/api/models/([0-9a-f-]+)/library/insert/preview", path
+    )
+    if method == "POST" and match:
+        payload = _read_json(environ)
+        if not isinstance(payload, dict) or set(payload) != {
+            "entry_id", "target_handle"
+        }:
+            raise ValueError("Library insertion preview requires entry_id and target_handle")
+        return 200, {"Content-Type": "application/json"}, _json(
+            sessions.preview_library_insertion(
+                match.group(1), payload["entry_id"], payload["target_handle"]
+            )
+        )
+    match = re.fullmatch(r"/api/models/([0-9a-f-]+)/library/insert", path)
+    if method == "POST" and match:
+        payload = _read_json(environ)
+        if not isinstance(payload, dict) or set(payload) != {
+            "entry_id", "target_handle", "expected_revision"
+        }:
+            raise ValueError(
+                "Library insertion requires entry_id, target_handle and expected_revision"
+            )
+        result = sessions.insert_library_component(
+            match.group(1),
+            payload["entry_id"],
+            payload["target_handle"],
+            expected_revision=payload["expected_revision"],
+        )
+        return 200, {"Content-Type": "application/json"}, _json(result)
+    match = re.fullmatch(
+        r"/api/models/([0-9a-f-]+)/objects/actions/preview", path
+    )
+    if method == "POST" and match:
+        payload = _read_json(environ)
+        if not isinstance(payload, dict) or "action" not in payload:
+            raise ValueError("Object-action preview requires action")
+        action = payload["action"]
+        allowed = (
+            {"action", "handles"}
+            if action == "delete"
+            else {"action", "object_types"}
+            if action == "purge"
+            else {"action"}
+        )
+        if set(payload) != allowed:
+            raise ValueError("Object-action preview contains unsupported fields")
+        return 200, {"Content-Type": "application/json"}, _json(
+            sessions.preview_object_action(
+                match.group(1),
+                action=action,
+                handles=payload.get("handles"),
+                object_types=payload.get("object_types"),
+            )
+        )
+    match = re.fullmatch(r"/api/models/([0-9a-f-]+)/objects/actions", path)
+    if method == "POST" and match:
+        payload = _read_json(environ)
+        if not isinstance(payload, dict) or "action" not in payload:
+            raise ValueError("Object action requires action")
+        allowed = (
+            {"action", "handles", "expected_revision", "expected_removed_handles"}
+            if payload["action"] == "delete"
+            else {
+                "action", "object_types", "expected_revision",
+                "expected_removed_handles",
+            }
+            if payload["action"] == "purge"
+            else {"action"}
+        )
+        if set(payload) != allowed:
+            raise ValueError("Object action contains unsupported fields")
+        result = sessions.apply_object_action(
+            match.group(1),
+            action=payload["action"],
+            handles=payload.get("handles"),
+            object_types=payload.get("object_types"),
+            expected_revision=payload.get("expected_revision"),
+            expected_removed_handles=payload.get("expected_removed_handles"),
+        )
+        return 200, {"Content-Type": "application/json"}, _json(result)
     match = re.fullmatch(r"/api/models/([0-9a-f-]+)/simulation-settings", path)
     if method == "GET" and match:
         return 200, {"Content-Type": "application/json"}, _json(
@@ -1800,6 +1889,8 @@ def _openapi() -> dict:
         "paths": {
             "/api/catalog": {"get": {"summary": "Get the generated IDD object catalog"}},
             "/api/relationships": {"get": {"summary": "Get supported model relationship definitions"}},
+            "/api/ui/library": {"get": {"summary": "List locally approved typed library entries and safe object-action types"}},
+            "/api/ui/object-actions": {"get": {"summary": "List supported reversible object actions"}},
             "/api/models": {"post": {"summary": "Upload an OSM and create a model session"}},
             "/api/simulations": {
                 "post": {
@@ -1886,6 +1977,18 @@ def _openapi() -> dict:
                 "delete": {"summary": "Cancel a queued or running compliance job"}
             },
             "/api/models/{session_id}/objects": {"get": {"summary": "List model objects"}},
+            "/api/models/{session_id}/library/insert/preview": {
+                "post": {"summary": "Preview appending a curated Material layer to a Construction"}
+            },
+            "/api/models/{session_id}/library/insert": {
+                "post": {"summary": "Insert a curated Material layer as one undoable change"}
+            },
+            "/api/models/{session_id}/objects/actions/preview": {
+                "post": {"summary": "Preview exact unreferenced-Material deletion or purge effects"}
+            },
+            "/api/models/{session_id}/objects/actions": {
+                "post": {"summary": "Confirm a matching unreferenced-Material delete or purge preview"}
+            },
             "/api/models/{session_id}/space-types": {
                 "get": {"summary": "Compare SpaceType loads and default assignments"}
             },
