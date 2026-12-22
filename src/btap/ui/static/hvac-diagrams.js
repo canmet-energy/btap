@@ -94,10 +94,14 @@ export function createHvacDiagramWorkflow({
         "aria-label",
         tf("hvac.open_component", { type: item.type, name: item.name, scope }),
       );
-      button.disabled = !state.catalog?.objects[item.type];
+      const supported = Boolean(state.catalog?.objects[item.type]);
+      button.disabled = !supported;
       if (button.disabled) button.title = t("hvac.component_unsupported");
       button.addEventListener("click", () => {
-        void openBrowserObject(item.type, item.handle, item.name, true);
+        if (!supported) return;
+        void Promise.resolve()
+          .then(() => openBrowserObject(item.type, item.handle, item.name, true))
+          .catch((error) => toast(error.message));
       });
       row.append(button);
       componentList.append(row);
