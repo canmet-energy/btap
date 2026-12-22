@@ -652,13 +652,14 @@ out of scope under the product's Python/SDK boundary.
 catalog-backed object inspector, pointer/keyboard navigation, undo/redo,
 download/reopen, English/French labels and narrow viewport are covered by
 Playwright. The workflow slices are integrated on `ui-windows-sidecar-pilot`,
-including W6 geometry browsing and the W13 real-engine acceptance test.
+including W6 geometry browsing and the W13 real-engine acceptance test. W2
+interval add/move/remove and linked-load save/reopen acceptance is complete.
 The acceptance coverage includes:
 
 | Milestone | Fixture and tests (under `tests/ui/`) |
 |---|---|
 | W1 Site | `test_browser_site.py`: update location properties and attach weather files, including invalid-file refusal. |
-| W2 Schedules | `test_browser_schedules.py`: a daily profile exercises interval edits, invalid values/times and undo; a lighting load keeps its schedule across download/reopen. Model-level tests cover overlapping and year-wrapping rules. |
+| W2 Schedules | `test_schedule_intervals_add_move_remove_validation_and_undo` and `test_download_and_reopen_preserves_schedule_reference_on_load` in `test_browser_schedules.py`: browser add/move/remove, duplicate/out-of-range time refusal, undo, downloaded OSM reopen, and linked Lights schedule preservation. Model-level tests cover overlapping and year-wrapping rules. |
 | W3 Constructions | `test_browser_constructions.py`: default construction sets and layered assemblies exercise assignment, save/reopen, linked-material inspection, and refusal without partial mutation. |
 | W4 Loads | `test_browser_loads.py`: two lights share a definition while keeping independent schedules; the browser exercises calculation modes, units, fractions, undo and save/reopen. |
 | W5 Space Types | `test_browser_space_types.py`: compare assigned loads/defaults, confirm a multi-row assignment and verify undo and unaffected rows. |
