@@ -883,12 +883,18 @@ def _route(
 ):
     if method == "GET" and path in {"/", "/index.html"}:
         return 200, {"Content-Type": "text/html; charset=utf-8"}, _asset("index.html")
-    if method == "GET" and path in {"/static/app.js", "/static/styles.css"}:
+    static_asset = path.removeprefix("/static/")
+    if method == "GET" and static_asset in {
+        "app.js",
+        "hvac-diagrams.js",
+        "schedules.js",
+        "styles.css",
+    }:
         return 200, {
             "Content-Type": "text/javascript; charset=utf-8"
-            if path.endswith(".js")
+            if static_asset.endswith(".js")
             else "text/css; charset=utf-8"
-        }, _asset(path.rsplit("/", 1)[-1])
+        }, _asset(static_asset)
     if method == "GET" and path == "/health":
         return 200, {"Content-Type": "application/json"}, _json({"status": "ok"})
     if method == "GET" and path == "/openapi.json":
