@@ -124,6 +124,12 @@
    "uses": 2,
    "authority": "D-122 (phylroy, #336)",
    "reason": "Both editions' operating-schedule coverage names the explicit schedule assignment that preserves the effective proposed schedule on newly created reference Lights."
+  },
+  {
+   "ref": "src/btap/codes/necb/hvac/reference.py#_apply_system6_supply_air_controls",
+   "uses": 2,
+   "authority": "D-128 (phylroy, #413)",
+   "reason": "Both editions' supply-air coverage names the reference System 6 implementation of supply-temperature reset and zone outdoor-air minimums."
   }
  ]
 }

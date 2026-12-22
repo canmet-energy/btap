@@ -113,7 +113,9 @@ def test_manifest_inventory_and_every_code_ref_resolves():
     # pointers and two explicit operating-schedule pointers; schedule
     # synthesis/wiring pointers shrink by four as proposed schedules are
     # preserved instead.
-    assert len(refs) == 343
+    #
+    # #413 / D-128 adds the System 6 supply-air controls pointer in both editions.
+    assert len(refs) == 345
     assert all(not re.match(r"^btap-[^/]+/lib/", ref) for ref in refs)
 
     for manifest, articles in manifests:
