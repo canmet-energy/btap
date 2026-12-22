@@ -648,14 +648,23 @@ out of scope under the product's Python/SDK boundary.
 **Status (2026-12-22):** W0's no-chat workspace shell, workflow navigation,
 catalog-backed object inspector, pointer/keyboard navigation, undo/redo,
 download/reopen, English/French labels and narrow viewport are covered by
-Playwright. The first parallel wave adds browser acceptance coverage:
+Playwright. Two additional worktree waves are integrated on
+`ui-windows-sidecar-pilot`. The complete browser suite passes (113 passed,
+1 skipped, 41 subtests), alongside the public API, import-boundary and Ruff
+checks. The browser acceptance coverage includes:
 
 | Milestone | Fixture and tests (under `tests/ui/`) |
 |---|---|
+| W1 Site | `test_browser_site.py`: update location properties and attach weather files, including invalid-file refusal. |
 | W2 Schedules | `test_browser_schedules.py`: a daily profile exercises interval edits, invalid values/times and undo; a lighting load keeps its schedule across download/reopen. Model-level tests cover overlapping and year-wrapping rules. |
 | W3 Constructions | `test_browser_constructions.py`: default construction sets and layered assemblies exercise assignment, save/reopen, linked-material inspection, and refusal without partial mutation. |
 | W4 Loads | `test_browser_loads.py`: two lights share a definition while keeping independent schedules; the browser exercises calculation modes, units, fractions, undo and save/reopen. |
+| W5 Space Types | `test_browser_space_types.py`: compare assigned loads/defaults, confirm a multi-row assignment and verify undo and unaffected rows. |
+| W7 Facility | `test_browser_facility.py`: inspect building/story hierarchy and edit supported properties without losing space relationships. |
+| W9 Thermal Zones | `test_browser_thermal_zones.py`: compare HVAC/sizing/thermostat assignments, edit linked objects, and verify undo and unaffected zones. |
 | W10 HVAC | `test_browser_hvac.py`: SDK air and plant loops exercise component editing and diagram refresh/undo; a plant connection exercises preview, cancel, confirm, audit and undo. |
+| W11 Outputs | `test_browser_outputs.py`: add output-variable requests, reject invalid/duplicate inputs and verify saved model state. |
+| W12 Simulation Settings | `test_browser_simulation_settings.py`: round-trip run-period/timestep settings, reject invalid values and verify downloaded OSM contents. |
 
 ## Current implementation boundary
 

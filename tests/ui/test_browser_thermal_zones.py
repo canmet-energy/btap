@@ -164,7 +164,6 @@ class TestBrowserThermalZones(unittest.TestCase):
                 sessions.get(session_id).model, "UI thermal untouched zone"
             )
             target_zone_handle = str(target_zone.handle())
-            other_zone_handle = str(other_zone.handle())
             target_sizing_handle = str(target_zone.sizingZone().handle())
             other_sizing_handle = str(other_zone.sizingZone().handle())
             target_thermostat = target_zone.thermostatSetpointDualSetpoint()

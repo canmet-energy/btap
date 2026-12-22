@@ -1619,9 +1619,7 @@ function navigationButton(label, key, current, action) {
 
 function showWorkspace(view) {
   browser.view = view;
-  byId("object-pane").hidden = [
-    "compliance", "site", "facility", "thermal-zones", "simulation-settings",
-  ].includes(view);
+  byId("object-pane").hidden = ["compliance", "site"].includes(view);
   byId("tools").hidden = view === "objects" || view === "space-types";
   byId("object-list-content").hidden = !["objects", "space-types"].includes(view);
   const isSpaceTypes = view === "space-types";

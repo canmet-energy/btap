@@ -179,8 +179,9 @@ class TestBrowserSimulationSettings(unittest.TestCase):
 
     def test_downloaded_osm_contains_saved_settings(self):
         import openstudio
-        from btap._sdk import load_model
         from playwright.sync_api import expect, sync_playwright
+
+        from btap._sdk import load_model
 
         workspace = _workspace(self)
         model_path = workspace / "download-settings.osm"
