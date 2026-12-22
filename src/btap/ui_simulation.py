@@ -2,12 +2,14 @@
 
 from __future__ import annotations
 
+import json
 import tempfile
 import threading
 import time
 import uuid
 from concurrent.futures import Future, ThreadPoolExecutor
 from dataclasses import dataclass, field
+from datetime import datetime, timezone
 from pathlib import Path
 
 from btap.simulation import run as run_simulation
@@ -15,6 +17,7 @@ from btap.ui.models import _validated_simulation_settings, update_simulation_set
 
 MAX_ACTIVE_SIMULATIONS = 2
 MAX_RETAINED_SIMULATIONS = 16
+MAX_SIMULATION_RESULT_BYTES = 1024 * 1024
 _ACTIVE_STATUSES = {"queued", "running", "cancelling"}
 _TERMINAL_STATUSES = {"succeeded", "failed", "cancelled"}
 
@@ -32,8 +35,19 @@ class _SimulationJob:
     message: str | None = "Simulation queued."
     error: str | None = None
     created_at: float = field(default_factory=time.time)
+    clean: bool | None = None
+    energy: dict | None = None
+    unmet_hours: dict | None = None
     cancel_requested: bool = False
     future: Future | None = None
+
+
+class SimulationResultsUnavailable(ValueError):
+    """A retained job has no results for its current lifecycle state."""
+
+    def __init__(self, status: str):
+        self.job_status = status
+        super().__init__(f"Simulation results are unavailable while job status is {status}")
 
 
 class SimulationJobs:
@@ -89,6 +103,35 @@ class SimulationJobs:
         with self._lock:
             job = self._authorized_job(job_id, owner)
             return self._public_job(job)
+
+    def list_session(self, session_id: str, owner: str | None) -> list[dict]:
+        self.sessions.require_owner(session_id, owner)
+        with self._lock:
+            jobs = sorted(
+                (
+                    job for job in self._jobs.values()
+                    if job.session_id == session_id and job.owner == owner
+                ),
+                key=lambda job: job.created_at,
+                reverse=True,
+            )
+            return [self._public_job(job, include_metadata=True) for job in jobs]
+
+    def get_results(self, job_id: str, owner: str | None) -> dict:
+        with self._lock:
+            job = self._authorized_job(job_id, owner)
+            if job.status != "succeeded":
+                raise SimulationResultsUnavailable(job.status)
+            current_revision = self.sessions.get(job.session_id).revision
+            return {
+                "job_id": job.id,
+                "source_revision": job.source_revision,
+                "current_revision": current_revision,
+                "stale": job.source_revision != current_revision,
+                "clean": job.clean,
+                "energy": job.energy,
+                "unmet_hours": job.unmet_hours,
+            }
 
     def cancel(self, job_id: str, owner: str | None) -> dict:
         with self._lock:
@@ -167,6 +210,9 @@ class SimulationJobs:
                 )
                 if result.clean is not True:
                     raise RuntimeError("EnergyPlus did not complete a clean simulation")
+                energy, unmet_hours = self._bounded_results(
+                    result.energy, result.unmet_hours
+                )
             with self._lock:
                 if job.cancel_requested:
                     self._finish_cancelled(job)
@@ -175,6 +221,9 @@ class SimulationJobs:
                     job.progress = 100
                     job.message = "Simulation completed."
                     job.snapshot = b""
+                    job.clean = result.clean
+                    job.energy = energy
+                    job.unmet_hours = unmet_hours
         except Exception as exc:
             with self._lock:
                 if job.cancel_requested:
@@ -185,6 +234,27 @@ class SimulationJobs:
                     job.message = "Simulation failed."
                     job.error = f"{type(exc).__name__}: {exc}"[:4000]
                     job.snapshot = b""
+                    job.clean = None
+                    job.energy = None
+                    job.unmet_hours = None
+
+    @staticmethod
+    def _bounded_results(energy, unmet_hours) -> tuple[dict | None, dict | None]:
+        if (energy is not None and not isinstance(energy, dict)) or (
+            unmet_hours is not None and not isinstance(unmet_hours, dict)
+        ):
+            raise ValueError("Simulation results must be objects or null")
+        try:
+            results = {"energy": energy, "unmet_hours": unmet_hours}
+            encoded = json.dumps(
+                results, allow_nan=False, separators=(",", ":"), ensure_ascii=True
+            ).encode("ascii")
+        except (TypeError, ValueError, UnicodeError) as exc:
+            raise ValueError("Simulation results are not finite JSON data") from exc
+        if len(encoded) > MAX_SIMULATION_RESULT_BYTES:
+            raise ValueError("Simulation results exceed the API size limit")
+        decoded = json.loads(encoded)
+        return decoded["energy"], decoded["unmet_hours"]
 
     def _prune_jobs(self) -> None:
         while len(self._jobs) >= MAX_RETAINED_SIMULATIONS:
@@ -195,6 +265,10 @@ class SimulationJobs:
             if not terminal:
                 raise ValueError("Simulation job history is full")
             oldest = min(terminal, key=lambda job: job.created_at)
+            oldest.snapshot = b""
+            oldest.clean = None
+            oldest.energy = None
+            oldest.unmet_hours = None
             del self._jobs[oldest.id]
 
     @staticmethod
@@ -203,9 +277,12 @@ class SimulationJobs:
         job.progress = min(job.progress, 99)
         job.message = "Simulation cancelled."
         job.snapshot = b""
+        job.clean = None
+        job.energy = None
+        job.unmet_hours = None
 
     @staticmethod
-    def _public_job(job: _SimulationJob) -> dict:
+    def _public_job(job: _SimulationJob, *, include_metadata: bool = False) -> dict:
         result = {
             "job_id": job.id,
             "status": job.status,
@@ -215,4 +292,11 @@ class SimulationJobs:
             result["message"] = job.message
         if job.error is not None:
             result["error"] = job.error
+        if include_metadata:
+            result.update({
+                "source_revision": job.source_revision,
+                "created_at": datetime.fromtimestamp(
+                    job.created_at, timezone.utc
+                ).isoformat(),
+            })
         return result

@@ -1003,6 +1003,19 @@ def _route(
             "revision": session.revision,
             "objects": sessions.list_objects(session.id),
         })
+    model_simulations_match = re.fullmatch(
+        r"/api/models/([0-9a-f-]+)/simulations", path
+    )
+    if method == "GET" and model_simulations_match:
+        if simulation_authoring is None:
+            return 503, {"Content-Type": "application/json"}, _json({
+                "error": "Native simulation is not enabled"
+            })
+        return 200, {"Content-Type": "application/json"}, _json({
+            "items": simulation_authoring.list_session(
+                model_simulations_match.group(1), principal
+            )
+        })
     if path == "/api/simulations":
         if simulation_authoring is None:
             return 503, {"Content-Type": "application/json"}, _json({
@@ -1017,7 +1030,7 @@ def _route(
                 simulation_authoring.submit(model_id, payload, principal)
             )
     simulation_match = re.fullmatch(
-        r"/api/simulations/([0-9a-f-]+)(?:/(cancel))?", path
+        r"/api/simulations/([0-9a-f-]+)(?:/(cancel|results))?", path
     )
     if simulation_match:
         if simulation_authoring is None:
@@ -1025,6 +1038,18 @@ def _route(
                 "error": "Native simulation is not enabled"
             })
         job_id, action = simulation_match.groups()
+        if method == "GET" and action == "results":
+            try:
+                result = simulation_authoring.get_results(job_id, principal)
+            except ValueError as exc:
+                job_status = getattr(exc, "job_status", None)
+                if job_status is None:
+                    raise
+                return 409, {"Content-Type": "application/json"}, _json({
+                    "error": str(exc),
+                    "status": job_status,
+                })
+            return 200, {"Content-Type": "application/json"}, _json(result)
         if method == "GET" and action is None:
             return 200, {"Content-Type": "application/json"}, _json(
                 simulation_authoring.get_job(job_id, principal)
@@ -1879,6 +1904,7 @@ def _respond(start_response, status: int, body, headers=None):
         202: "Accepted",
         400: "Bad Request",
         401: "Unauthorized",
+        409: "Conflict",
         429: "Too Many Requests",
         404: "Not Found",
         503: "Service Unavailable",
@@ -2012,7 +2038,116 @@ def _openapi() -> dict:
                 }
             },
             "/api/simulations/{job_id}": {
-                "get": {"summary": "Read the native simulation status and results"}
+                "get": {"summary": "Read the native simulation job status"}
+            },
+            "/api/models/{session_id}/simulations": {
+                "get": {
+                    "summary": "List retained simulations for a model session",
+                    "parameters": [{
+                        "name": "session_id",
+                        "in": "path",
+                        "required": True,
+                        "schema": {"type": "string"},
+                    }],
+                    "responses": {
+                        "200": {
+                            "description": "Retained jobs, newest first",
+                            "content": {
+                                "application/json": {
+                                    "schema": {
+                                        "type": "object",
+                                        "required": ["items"],
+                                        "properties": {
+                                            "items": {
+                                                "type": "array",
+                                                "items": {
+                                                    "type": "object",
+                                                    "required": [
+                                                        "job_id", "status", "progress",
+                                                        "message", "source_revision",
+                                                        "created_at",
+                                                    ],
+                                                    "properties": {
+                                                        "job_id": {"type": "string"},
+                                                        "status": {"type": "string"},
+                                                        "progress": {"type": "integer"},
+                                                        "message": {"type": "string"},
+                                                        "error": {"type": "string"},
+                                                        "source_revision": {
+                                                            "type": "integer",
+                                                        },
+                                                        "created_at": {
+                                                            "type": "string",
+                                                            "format": "date-time",
+                                                        },
+                                                    },
+                                                },
+                                            },
+                                        },
+                                    },
+                                },
+                            },
+                        },
+                        "400": {"description": "Unknown or unauthorized model session"},
+                    },
+                },
+            },
+            "/api/simulations/{job_id}/results": {
+                "get": {
+                    "summary": "Read output from a completed, successful simulation",
+                    "parameters": [{
+                        "name": "job_id",
+                        "in": "path",
+                        "required": True,
+                        "schema": {"type": "string"},
+                    }],
+                    "responses": {
+                        "200": {
+                            "description": "Simulation output and source revision state",
+                            "content": {
+                                "application/json": {
+                                    "schema": {
+                                        "type": "object",
+                                        "required": [
+                                            "job_id", "source_revision",
+                                            "current_revision", "stale", "clean",
+                                            "energy", "unmet_hours",
+                                        ],
+                                        "properties": {
+                                            "job_id": {"type": "string"},
+                                            "source_revision": {"type": "integer"},
+                                            "current_revision": {"type": "integer"},
+                                            "stale": {"type": "boolean"},
+                                            "clean": {"type": "boolean"},
+                                            "energy": {
+                                                "type": ["object", "null"],
+                                            },
+                                            "unmet_hours": {
+                                                "type": ["object", "null"],
+                                            },
+                                        },
+                                    },
+                                },
+                            },
+                        },
+                        "400": {"description": "Unknown or unauthorized simulation job"},
+                        "409": {
+                            "description": "Results unavailable for the current job status",
+                            "content": {
+                                "application/json": {
+                                    "schema": {
+                                        "type": "object",
+                                        "required": ["error", "status"],
+                                        "properties": {
+                                            "error": {"type": "string"},
+                                            "status": {"type": "string"},
+                                        },
+                                    },
+                                },
+                            },
+                        },
+                    },
+                },
             },
             "/api/simulations/{job_id}/cancel": {
                 "post": {"summary": "Cancel a queued or running native simulation"}
