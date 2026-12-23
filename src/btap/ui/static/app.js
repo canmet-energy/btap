@@ -90,6 +90,9 @@ const modelTree = createModelTree({
 const modelViewer = createModelViewer({
   state, root: byId("model-viewer"), api, t, tf,
   onPick: (path) => modelTree.reveal(path),
+  // Facility is a viewer and selector; set editable: true to turn on moving
+  // spaces (kept for a future geometry editor).
+  editable: false,
   onMove: async ({ handle, name, delta }) => {
     const result = await api(`/api/models/${state.sessionId}/commands`, {
       method: "POST",

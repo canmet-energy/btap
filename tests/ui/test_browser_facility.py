@@ -276,18 +276,17 @@ class TestBrowserFacility(unittest.TestCase):
             self.assertEqual(page_errors, [])
             browser.close()
 
-    def test_3d_section_box_and_moving_a_space_by_typing_and_dragging(self):
+    def test_3d_section_box_clips_picking_and_the_view_does_not_edit(self):
         import openstudio
         from playwright.sync_api import expect, sync_playwright
 
-        server, handles = _viewer_server(self, openstudio)
-        west = handles["UI west room"]
+        server, _handles = _viewer_server(self, openstudio)
 
         with sync_playwright() as playwright:
             browser = playwright.chromium.launch(
                 args=["--use-angle=swiftshader", "--enable-unsafe-swiftshader"]
             )
-            page = browser.new_page(viewport={"width": 1600, "height": 1200})
+            page = browser.new_page(viewport={"width": 1600, "height": 1000})
             page_errors = []
             page.on("pageerror", lambda error: page_errors.append(str(error)))
             page.goto(f"http://127.0.0.1:{server.server_port}")
@@ -299,23 +298,11 @@ class TestBrowserFacility(unittest.TestCase):
             tree = page.get_by_role("tree", name="Building tree")
             west_item = tree.get_by_role("treeitem", name="UI west room", exact=True)
 
-            def west_min_x():
-                return page.evaluate("""async (handle) => {
-                    const id = sessionStorage.getItem("btapUiSession");
-                    const geometry = await (await fetch(`/api/models/${id}/geometry`)).json();
-                    const space = geometry.stories.flatMap((story) => story.spaces)
-                        .find((candidate) => candidate.handle === handle);
-                    return Math.min(...space.surfaces.flatMap(
-                        (surface) => surface.vertices.map((vertex) => vertex[0])));
-                }""", west)
-
-            # Nothing selected: moving is unavailable and says why.
-            move_x = viewer.get_by_label("Move X")
-            expect(move_x).to_be_disabled()
-            expect(viewer.locator(".model-viewer-move-hint")).to_be_visible()
-
             page.get_by_role("button", name="Show spaces").click()
             west_item.locator(":scope > .model-tree-row").click()
+            # Facility views and selects; it offers no geometry editing.
+            expect(viewer.locator(".model-viewer-move")).to_have_count(0)
+            expect(viewer.get_by_role("button", name="Drag in 3D")).to_have_count(0)
             viewer.get_by_role("button", name="Top view").click()
 
             # The section box fits the selection; the east room is clipped away,
@@ -332,37 +319,12 @@ class TestBrowserFacility(unittest.TestCase):
             expect(west_item).to_have_attribute("aria-selected", "true")
             viewer.get_by_label("Section box").uncheck()
             expect(viewer).to_have_attribute("data-clip-planes", "0")
-
-            # Typed move: one undoable command.
-            self.assertAlmostEqual(west_min_x(), 0)
-            move_x.fill("-2")
-            viewer.get_by_role("button", name="Move", exact=True).click()
-            expect(page.locator("#undo")).to_be_enabled()
-            expect(move_x).to_have_value("")
-            self.assertAlmostEqual(west_min_x(), -2)
-            expect(west_item).to_have_attribute("aria-selected", "true")
-            page.locator("#undo").click()
-            expect(page.locator("#undo")).to_be_disabled()
-            self.assertAlmostEqual(west_min_x(), 0)
-
-            # Dragging the gizmo's centre in Top view moves in plan, snapped
-            # to the default 0.5 m.
-            viewer.get_by_role("button", name="Drag in 3D").click()
-            expect(viewer.get_by_role("button", name="Drag in 3D")).to_have_attribute(
-                "aria-pressed", "true"
-            )
-            expect(viewer).not_to_have_attribute("data-gizmo", "")
-            x, y = (int(value) for value in viewer.get_attribute("data-gizmo").split(","))
-            page.mouse.move(x, y)
-            page.mouse.move(x + 1, y)
-            page.mouse.down()
-            page.mouse.move(x - 60, y, steps=6)
-            page.mouse.up()
-            expect(page.locator("#undo")).to_be_enabled()
-            moved = west_min_x()
-            self.assertLess(moved, -0.4)
-            self.assertAlmostEqual(moved / 0.5, round(moved / 0.5))
-            expect(west_item).to_have_attribute("aria-selected", "true")
+            box = canvas.bounding_box()  # hiding the sliders moved the canvas up
+            page.mouse.click(box["x"] + box["width"] * 0.58, box["y"] + box["height"] / 2)
+            # Unclipped, the room above the east room is what the top view hits.
+            expect(
+                tree.get_by_role("treeitem", name="UI upper room", exact=True)
+            ).to_have_attribute("aria-selected", "true")
             self.assertEqual(page_errors, [])
             browser.close()
 

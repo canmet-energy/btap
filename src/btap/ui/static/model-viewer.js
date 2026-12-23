@@ -4,8 +4,10 @@
 // tree: a click selects a story, space or surface and reveals it in the tree;
 // selecting in the tree highlights the matching geometry here. three.js is
 // vendored and imported lazily, the first time the view opens. A section box
-// clips the view, and a selected Space can be moved by dragging a gizmo or by
-// typed distances; a move is one validated, undoable model command.
+// clips the view. With ``editable`` (off by default: Facility is a viewer and
+// selector), a selected Space can also be moved by dragging a gizmo or by
+// typed distances; a move is one validated, undoable model command. That mode
+// is kept as the starting point for a later geometry editor.
 
 const THREE_DIR = "./vendor/three-0.188.0";
 const BVH_MODULE = "./vendor/three-mesh-bvh-0.10.1/index.module.js";
@@ -66,7 +68,9 @@ function newellNormal(points) {
   return length > 1e-12 ? [x / length, y / length, z / length] : null;
 }
 
-export function createModelViewer({ state, root, api, t, tf, onPick, onMove }) {
+export function createModelViewer({
+  state, root, api, t, tf, onPick, onMove, editable = false,
+}) {
   let THREE;
   let OrbitControls;
   let TransformControls;
@@ -196,7 +200,7 @@ export function createModelViewer({ state, root, api, t, tf, onPick, onMove }) {
       button("viewer.fit", () => frame("selection")),
     );
     const section = sectionControls();
-    const move = moveControls();
+    const move = editable ? moveControls() : null;
     const stage = document.createElement("div");
     stage.className = "model-viewer-stage";
     stage.tabIndex = 0;
@@ -209,7 +213,7 @@ export function createModelViewer({ state, root, api, t, tf, onPick, onMove }) {
     const message = document.createElement("p");
     message.className = "status model-viewer-status";
     message.setAttribute("aria-live", "polite");
-    root.append(heading, help, toolbar, section, move, message, stage);
+    root.append(...[heading, help, toolbar, section, move, message, stage].filter(Boolean));
     renderUnits();
   }
 
@@ -759,7 +763,7 @@ export function createModelViewer({ state, root, api, t, tf, onPick, onMove }) {
   // outline rides on it, and the model changes only when the drag ends.
   function attachGizmo() {
     if (!three) return;
-    const space = moveOn && !moving ? selectedSpace() : null;
+    const space = editable && moveOn && !moving ? selectedSpace() : null;
     if (!space) {
       if (transform) {
         transform.detach();
@@ -838,6 +842,7 @@ export function createModelViewer({ state, root, api, t, tf, onPick, onMove }) {
   }
 
   async function commitMove(delta) {
+    if (!editable) return false;
     const space = selectedSpace();
     if (!space || moving) return false;
     moving = true;

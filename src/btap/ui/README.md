@@ -27,12 +27,12 @@ windows: drag to orbit, scroll to zoom, right-drag to pan. Clicking the model
 selects the story, space or surface (per **Click selects**) in the tree and in
 **Edit**; selecting in the tree highlights it in 3D. **Hide stories above**
 cuts the view just below the top of the selected item's story; **Section box**
-clips to an adjustable box (**Box to selection** fits it). With a space
-selected, **Move space** moves it by typed distances or, with **Drag in 3D**,
-by dragging the gizmo (snapped to the chosen step). A move is one undoable
-`translate_space` command in the Building frame; if the space had surfaces
-matched to neighbours, the app and the audit log warn that they no longer
-line up. The viewer uses three.js 0.188.0 and three-mesh-bvh 0.10.1 (both
+clips to an adjustable box (**Box to selection** fits it). Facility views
+and selects; it does not edit geometry. The viewer's move mode (`editable`
+in `model-viewer.js`, off here) and the undoable `translate_space` command
+(Building frame; warns when matched surfaces stop lining up) are kept for a
+future geometry editor; the command is also available through
+`apply_model_command`. The viewer uses three.js 0.188.0 and three-mesh-bvh 0.10.1 (both
 MIT), vendored under `static/vendor/` because the page's content policy loads
 nothing from other sites; each directory's README records the source and
 hashes.
