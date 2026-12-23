@@ -90,6 +90,18 @@ const modelTree = createModelTree({
 const modelViewer = createModelViewer({
   state, root: byId("model-viewer"), api, t, tf,
   onPick: (path) => modelTree.reveal(path),
+  onMove: async ({ handle, name, delta }) => {
+    const result = await api(`/api/models/${state.sessionId}/commands`, {
+      method: "POST",
+      body: JSON.stringify({ type: "translate_space", handle, delta }),
+    });
+    byId("undo").disabled = !result.can_undo;
+    byId("redo").disabled = !result.can_redo;
+    await Promise.all([modelTree.refresh(), modelViewer.refresh()]);
+    if (browser.handle === handle) await openBrowserObject("Space", handle, name, true);
+    const matched = result.value.matched_surfaces;
+    toast(matched ? tf("viewer.moved_matched", { name, count: matched }) : tf("viewer.moved", { name }));
+  },
 });
 const geometryWorkflow = createGeometryWorkflow({
   state, root: byId("geometry-workflow"), api, t, tf, openBrowserObject,

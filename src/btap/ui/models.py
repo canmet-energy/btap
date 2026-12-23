@@ -1226,11 +1226,18 @@ class ModelSessions:
                 except Exception:
                     session.model = self._load(before)
                     raise
+            elif operation == "translate_space":
+                before = self._serialize(session.model)
+                try:
+                    result = _translate_space(session.model, command)
+                except Exception:
+                    session.model = self._load(before)
+                    raise
             else:
                 raise ValueError(
                     "Unsupported command type; use set_field, add_object, "
                     "add_extensible_group, remove_extensible_group, a schedule command, "
-                    "or add_output_variable"
+                    "add_output_variable or translate_space"
                 )
             try:
                 if self._serialized_size(session.model) > self._max_model_bytes:
@@ -1246,6 +1253,14 @@ class ModelSessions:
                 inputs=result.get("inputs", {}),
                 value=result.get("value"),
             )
+            if operation == "translate_space" and result["value"]["matched_surfaces"]:
+                session.audit.warn(
+                    "ui",
+                    "MOVED SPACE NO LONGER MEETS ITS MATCHED NEIGHBOURS",
+                    target=result["target"],
+                    inputs={"revision": session.revision},
+                    value=result["value"]["matched_surfaces"],
+                )
             result["revision"] = session.revision
             result["can_undo"] = bool(session.undo_stack)
             result["can_redo"] = bool(session.redo_stack)
@@ -2167,6 +2182,52 @@ def _set_field(model, command: dict) -> dict:
             "units": command.get("units", "SI"),
         },
         "value": value,
+    }
+
+
+MAX_SPACE_TRANSLATION_M = 1000.0
+
+
+def _translate_space(model, command: dict) -> dict:
+    """Move a Space by a Building-frame delta in metres, as dragged in the 3D view."""
+    import openstudio
+
+    _require_keys(command, {"type", "handle", "delta"}, {"type", "handle", "delta"})
+    space = model.getSpace(_find_object(model, command.get("handle")).handle())
+    if not space.is_initialized():
+        raise ValueError("translate_space needs a Space handle")
+    space = space.get()
+    delta = command.get("delta")
+    if (
+        not isinstance(delta, list)
+        or len(delta) != 3
+        or not all(
+            isinstance(value, (int, float)) and not isinstance(value, bool) and math.isfinite(value)
+            for value in delta
+        )
+    ):
+        raise ValueError("delta must be three finite numbers in metres")
+    if not any(delta):
+        raise ValueError("delta must move the space")
+    if max(abs(value) for value in delta) > MAX_SPACE_TRANSLATION_M:
+        raise ValueError(f"delta may not exceed {MAX_SPACE_TRANSLATION_M:g} m on any axis")
+    # Space origins and the /geometry coordinates the view draws share the
+    # Building frame (buildingTransformation excludes the north axis), so the
+    # drag is pre-multiplied unchanged. setTransformation, not the origin
+    # setters: on a rotated Space those leave the cached transformation stale.
+    moved = openstudio.Transformation.translation(
+        openstudio.Vector3d(*(float(value) for value in delta))
+    ) * space.transformation()
+    if not space.setTransformation(moved):
+        raise ValueError("OpenStudio rejected the moved Space transformation")
+    origin = [space.xOrigin(), space.yOrigin(), space.zOrigin()]
+    matched = sum(
+        1 for surface in space.surfaces() if surface.outsideBoundaryCondition() == "Surface"
+    )
+    return {
+        "target": f"Space:{space.nameString()}",
+        "inputs": {"delta_m": [float(value) for value in delta]},
+        "value": {"origin_m": origin, "matched_surfaces": matched},
     }
 
 

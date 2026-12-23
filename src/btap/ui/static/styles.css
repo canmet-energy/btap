@@ -332,4 +332,15 @@ textarea { resize: vertical; }
 .model-viewer-stage canvas { display: block; width: 100%; height: 100%; touch-action: none; }
 .model-viewer-hover { position: absolute; pointer-events: none; padding: 2px 6px; border-radius: 4px; background: rgba(20, 30, 40, .85); color: #fff; font-size: .8rem; white-space: nowrap; }
 .model-viewer-hover[hidden] { display: none; }
+.model-viewer-section, .model-viewer-move { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 8px 0; }
+.model-viewer-section-ranges { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px 16px; flex-basis: 100%; }
+.model-viewer-section-ranges[hidden] { display: none; }
+.model-viewer-field { display: inline-flex; align-items: center; gap: 6px; font-size: .9rem; }
+.model-viewer-section-ranges .model-viewer-field input { flex: 1; min-width: 0; }
+.model-viewer-move { border: 1px solid var(--line); border-radius: 6px; padding: 6px 10px; }
+.model-viewer-move legend { font-size: .9rem; padding: 0 4px; }
+.model-viewer-delta { width: 6em; }
+.model-viewer-move-toggle[aria-pressed="true"] { background: var(--accent); color: #fff; }
+.model-viewer-move-hint { flex-basis: 100%; margin: 0; }
+.model-viewer-move-hint[hidden] { display: none; }
 @media (max-width: 1100px) { .facility-layout { grid-template-columns: 1fr; } .model-viewer-stage { height: 420px; } }

@@ -3,11 +3,19 @@
 // Interactive 3D view of the model's Space geometry, linked to the Building
 // tree: a click selects a story, space or surface and reveals it in the tree;
 // selecting in the tree highlights the matching geometry here. three.js is
-// vendored and imported lazily, the first time the view opens.
+// vendored and imported lazily, the first time the view opens. A section box
+// clips the view, and a selected Space can be moved by dragging a gizmo or by
+// typed distances; a move is one validated, undoable model command.
 
 const THREE_DIR = "./vendor/three-0.188.0";
+const BVH_MODULE = "./vendor/three-mesh-bvh-0.10.1/index.module.js";
 const UNASSIGNED = "unassigned-spaces";
 const OPENING_OFFSET_M = 0.02;
+const SECTION_MARGIN_M = 0.5;
+const FOOT_M = 0.3048;
+// Snap steps in display units; index 0 is "off".
+const SNAP_STEPS = { SI: [0, 0.1, 0.5, 1], IP: [0, 0.5, 1, 2] };
+const AXES = ["x", "y", "z"];
 
 const COLORS = {
   wall: 0xccb98a,
@@ -21,6 +29,7 @@ const COLORS = {
   door: 0x7a5230,
   edge: 0x40464d,
   highlightEdge: 0xff7a00,
+  sectionBox: 0x1f6feb,
 };
 
 function surfaceColor(surface) {
@@ -57,9 +66,12 @@ function newellNormal(points) {
   return length > 1e-12 ? [x / length, y / length, z / length] : null;
 }
 
-export function createModelViewer({ state, root, api, t, tf, onPick }) {
+export function createModelViewer({ state, root, api, t, tf, onPick, onMove }) {
   let THREE;
   let OrbitControls;
+  let TransformControls;
+  let MeshBVH;
+  let acceleratedRaycast;
   let three;
   let request = 0;
   let mountedSession;
@@ -73,16 +85,38 @@ export function createModelViewer({ state, root, api, t, tf, onPick }) {
   let offset = [0, 0, 0];
   let renderQueued = false;
   let hoverQueued = null;
+  let sectionOn = false;
+  let sectionBox = null; // Building-frame {min, max}, so it survives a re-centred refresh
+  let boxHelper;
+  let moveOn = false;
+  let moving = false;
+  let snapIndex = 2;
+  let transform;
+  let proxy;
+  let preview;
+  let dragStart;
 
   async function loadLibrary() {
     if (THREE) return;
-    const [core, controls] = await Promise.all([
+    const [core, orbit, gizmo, bvh] = await Promise.all([
       import(`${THREE_DIR}/three.module.js`),
       import(`${THREE_DIR}/OrbitControls.js`),
+      import(`${THREE_DIR}/TransformControls.js`),
+      import(BVH_MODULE),
     ]);
     THREE = core;
-    OrbitControls = controls.OrbitControls;
+    OrbitControls = orbit.OrbitControls;
+    TransformControls = gizmo.TransformControls;
+    MeshBVH = bvh.MeshBVH;
+    acceleratedRaycast = bvh.acceleratedRaycast;
   }
+
+  const imperial = () => state.unitSystem === "IP";
+  const unitLabel = () => (imperial() ? "ft" : "m");
+  const toDisplay = (metres) => (imperial() ? metres / FOOT_M : metres);
+  const toMetres = (value) => (imperial() ? value * FOOT_M : value);
+  const snapMetres = () => toMetres(SNAP_STEPS[imperial() ? "IP" : "SI"][snapIndex]);
+  const formatLength = (metres) => `${toDisplay(metres).toFixed(2)} ${unitLabel()}`;
 
   function webglAvailable() {
     try {
@@ -114,6 +148,7 @@ export function createModelViewer({ state, root, api, t, tf, onPick }) {
         node.textContent = t(node.dataset.labelKey);
       }
       root.querySelector(".model-viewer-stage").setAttribute("aria-label", t("viewer.canvas_label"));
+      renderUnits();
       return;
     }
     const heading = document.createElement("h2");
@@ -147,7 +182,7 @@ export function createModelViewer({ state, root, api, t, tf, onPick }) {
     cut.checked = cutAbove;
     cut.addEventListener("change", () => {
       cutAbove = cut.checked;
-      applyCut();
+      applyClipping();
     });
     const cutText = document.createElement("span");
     cutText.dataset.labelKey = "viewer.cut_above";
@@ -160,6 +195,8 @@ export function createModelViewer({ state, root, api, t, tf, onPick }) {
       button("viewer.top", () => frame("top")),
       button("viewer.fit", () => frame("selection")),
     );
+    const section = sectionControls();
+    const move = moveControls();
     const stage = document.createElement("div");
     stage.className = "model-viewer-stage";
     stage.tabIndex = 0;
@@ -172,7 +209,133 @@ export function createModelViewer({ state, root, api, t, tf, onPick }) {
     const message = document.createElement("p");
     message.className = "status model-viewer-status";
     message.setAttribute("aria-live", "polite");
-    root.append(heading, help, toolbar, message, stage);
+    root.append(heading, help, toolbar, section, move, message, stage);
+    renderUnits();
+  }
+
+  function labelled(key, control, className = "model-viewer-field") {
+    const label = document.createElement("label");
+    label.className = className;
+    const text = document.createElement("span");
+    text.dataset.labelKey = key;
+    text.textContent = t(key);
+    label.append(text, control);
+    return label;
+  }
+
+  function sectionControls() {
+    const section = document.createElement("div");
+    section.className = "model-viewer-section";
+    const toggle = document.createElement("input");
+    toggle.type = "checkbox";
+    toggle.className = "model-viewer-section-toggle";
+    const ranges = document.createElement("div");
+    ranges.className = "model-viewer-section-ranges";
+    ranges.hidden = true;
+    toggle.addEventListener("change", () => {
+      sectionOn = toggle.checked;
+      ranges.hidden = !sectionOn;
+      if (sectionOn && !sectionBox) sectionBox = selectionBox();
+      syncRanges();
+      applyClipping();
+    });
+    const toggleLabel = labelled("viewer.section_box", toggle, "check-label model-viewer-cut");
+    toggleLabel.prepend(toggle);
+    const fit = button("viewer.section_fit", () => {
+      sectionBox = selectionBox();
+      if (!sectionOn) toggle.click();
+      syncRanges();
+      applyClipping();
+    });
+    for (const axis of AXES) {
+      for (const end of ["min", "max"]) {
+        const range = document.createElement("input");
+        range.type = "range";
+        range.step = "0.05";
+        range.dataset.axis = axis;
+        range.dataset.end = end;
+        range.addEventListener("input", () => {
+          if (!sectionBox) return;
+          const i = AXES.indexOf(axis);
+          const value = Number(range.value);
+          sectionBox[end][i] = end === "min"
+            ? Math.min(value, sectionBox.max[i] - 0.1)
+            : Math.max(value, sectionBox.min[i] + 0.1);
+          syncRanges();
+          applyClipping();
+        });
+        ranges.append(labelled(`viewer.section_${axis}_${end}`, range));
+      }
+    }
+    section.append(toggleLabel, fit, ranges);
+    return section;
+  }
+
+  function moveControls() {
+    const fieldset = document.createElement("fieldset");
+    fieldset.className = "model-viewer-move";
+    const legend = document.createElement("legend");
+    legend.dataset.labelKey = "viewer.move_title";
+    legend.textContent = t("viewer.move_title");
+    const drag = button("viewer.move_drag", () => {
+      moveOn = !moveOn;
+      attachGizmo();
+      updateMoveControls();
+    }, "secondary model-viewer-move-toggle");
+    drag.setAttribute("aria-pressed", "false");
+    drag.dataset.needsSpace = "";
+    const snap = document.createElement("select");
+    snap.className = "model-viewer-snap";
+    snap.addEventListener("change", () => {
+      snapIndex = Number(snap.value);
+      if (transform) transform.translationSnap = snapMetres() || null;
+    });
+    const inputs = AXES.map((axis) => {
+      const input = document.createElement("input");
+      input.type = "number";
+      input.step = "any";
+      input.inputMode = "decimal";
+      input.className = "model-viewer-delta";
+      input.dataset.axis = axis;
+      input.dataset.needsSpace = "";
+      const label = labelled(`viewer.move_d${axis}`, input);
+      const unit = document.createElement("span");
+      unit.className = "model-viewer-unit";
+      label.append(unit);
+      return label;
+    });
+    const apply = button("viewer.move_apply", async () => {
+      const values = [...fieldset.querySelectorAll(".model-viewer-delta")]
+        .map((input) => (input.value.trim() === "" ? 0 : Number(input.value)));
+      if (!values.every(Number.isFinite) || values.every((value) => value === 0)) {
+        status(t("viewer.move_invalid"));
+        return;
+      }
+      if (await commitMove(values.map(toMetres))) {
+        for (const input of fieldset.querySelectorAll(".model-viewer-delta")) input.value = "";
+      }
+    });
+    apply.dataset.needsSpace = "";
+    const hint = document.createElement("p");
+    hint.className = "small model-viewer-move-hint";
+    hint.dataset.labelKey = "viewer.move_hint";
+    hint.textContent = t("viewer.move_hint");
+    fieldset.append(legend, drag, labelled("viewer.snap", snap), ...inputs, apply, hint);
+    return fieldset;
+  }
+
+  // Unit-dependent text: the move inputs' unit and the snap step labels.
+  function renderUnits() {
+    for (const unit of root.querySelectorAll(".model-viewer-unit")) unit.textContent = unitLabel();
+    const snap = root.querySelector(".model-viewer-snap");
+    if (snap) {
+      snap.replaceChildren(...SNAP_STEPS[imperial() ? "IP" : "SI"].map((step, index) => new Option(
+        index ? `${step} ${unitLabel()}` : t("viewer.snap_off"), String(index),
+      )));
+      snap.value = String(snapIndex);
+    }
+    syncRanges();
+    updateMoveControls();
   }
 
   function disposeScene() {
@@ -180,7 +343,14 @@ export function createModelViewer({ state, root, api, t, tf, onPick }) {
     for (const layer of layers) {
       layer.mesh.geometry.dispose();
       for (const material of layer.materials) material.dispose();
+      layer.pick.geometry.boundsTree = null;
+      layer.pick.geometry.dispose();
+      layer.pick.material.dispose();
     }
+    boxHelper?.geometry.dispose();
+    boxHelper?.material.dispose();
+    boxHelper = undefined;
+    disposePreview();
     three.edges?.geometry.dispose();
     three.edges?.material.dispose();
     highlightEdges?.geometry.dispose();
@@ -195,7 +365,17 @@ export function createModelViewer({ state, root, api, t, tf, onPick }) {
     request += 1;
     mountedSession = undefined;
     highlighted = null;
+    sectionBox = null;
+    sectionOn = false;
+    moveOn = false;
+    moving = false;
     disposeScene();
+    if (transform) {
+      transform.detach();
+      transform.dispose();
+      transform = undefined;
+      proxy = undefined;
+    }
     if (three) {
       three.resizeObserver.disconnect();
       three.controls.dispose();
@@ -211,7 +391,17 @@ export function createModelViewer({ state, root, api, t, tf, onPick }) {
     renderQueued = true;
     requestAnimationFrame(() => {
       renderQueued = false;
-      if (three) three.renderer.render(three.scene, three.camera);
+      if (!three) return;
+      three.renderer.render(three.scene, three.camera);
+      // Where the gizmo is on screen, for tests that drag it.
+      if (transform?.object) {
+        const point = transform.object.position.clone().project(three.camera);
+        const rect = three.renderer.domElement.getBoundingClientRect();
+        root.dataset.gizmo = `${Math.round(rect.left + (point.x + 1) / 2 * rect.width)},${
+          Math.round(rect.top + (1 - point.y) / 2 * rect.height)}`;
+      } else {
+        root.dataset.gizmo = "";
+      }
     });
   }
 
@@ -219,6 +409,7 @@ export function createModelViewer({ state, root, api, t, tf, onPick }) {
     if (three) return;
     const stage = root.querySelector(".model-viewer-stage");
     const renderer = new THREE.WebGLRenderer({ antialias: true });
+    renderer.localClippingEnabled = true;
     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
     renderer.setClearColor(0xf4f7f9);
     stage.prepend(renderer.domElement);
@@ -328,6 +519,7 @@ export function createModelViewer({ state, root, api, t, tf, onPick }) {
       }
     }
     records = records.filter((record) => record.triangles?.length);
+    records.forEach((record, index) => { record.index = index; });
 
     for (const source of [surfaceLayer, openingLayer]) {
       if (!source.triangles.length) continue;
@@ -344,7 +536,25 @@ export function createModelViewer({ state, root, api, t, tf, onPick }) {
       ];
       const mesh = new THREE.Mesh(geometry, materials);
       mesh.renderOrder = translucent ? 2 : 1;
-      const layer = { mesh, materials, records: source.triangles, owners: new Int32Array(0) };
+      // Picking uses its own never-reordered geometry (highlighting rewrites the
+      // display index) with a BVH, which reorders this index as it builds;
+      // each vertex therefore carries its owning record instead.
+      const owner = new Int32Array(source.positions.length / 3);
+      const pickIndex = [];
+      for (const record of source.triangles) {
+        for (const triangle of record.triangles) {
+          pickIndex.push(...triangle);
+          for (const vertex of triangle) owner[vertex] = record.index;
+        }
+      }
+      const pickGeometry = new THREE.BufferGeometry();
+      pickGeometry.setAttribute("position", geometry.getAttribute("position"));
+      pickGeometry.setIndex(pickIndex);
+      pickGeometry.boundsTree = new MeshBVH(pickGeometry);
+      const pick = new THREE.Mesh(pickGeometry, new THREE.MeshBasicMaterial({ side: THREE.DoubleSide }));
+      pick.raycast = acceleratedRaycast;
+      pick.updateMatrixWorld(true);
+      const layer = { mesh, materials, records: source.triangles, pick, owner };
       layers.push(layer);
       three.scene.add(mesh);
     }
@@ -383,12 +593,10 @@ export function createModelViewer({ state, root, api, t, tf, onPick }) {
         ? [...layer.records.filter((r) => selected.has(r)), ...layer.records.filter((r) => !selected.has(r))]
         : layer.records;
       const index = [];
-      const owners = [];
       let selectedCount = 0;
       for (const record of ordered) {
         for (const triangle of record.triangles) {
           index.push(...triangle);
-          owners.push(record.index);
           if (selected.has(record)) selectedCount += 1;
         }
       }
@@ -401,7 +609,6 @@ export function createModelViewer({ state, root, api, t, tf, onPick }) {
       } else {
         geometry.addGroup(0, index.length, 0);
       }
-      layer.owners = Int32Array.from(owners);
     }
     if (highlightEdges) {
       three.scene.remove(highlightEdges);
@@ -422,26 +629,231 @@ export function createModelViewer({ state, root, api, t, tf, onPick }) {
     root.dataset.highlight = highlighted && selected.size
       ? `${highlighted.type || highlighted.kind}:${highlighted.id}` : "";
     root.dataset.highlightCount = String(selected.size);
-    applyCut();
+    applyClipping();
+    attachGizmo();
+    updateMoveControls();
   }
 
-  // Section cut: hide everything above the top of the selected item's story,
-  // so interior spaces on that story can be seen.
-  function applyCut() {
-    if (!three) return;
-    const selected = records.filter((record) => matches(record, highlighted));
-    const stories = new Set(selected.map((record) => record.story));
-    let top = -Infinity;
-    for (const record of records) {
-      if (!stories.has(record.story)) continue;
-      for (let i = 2; i < record.edges.length; i += 3) top = Math.max(top, record.edges[i]);
+  // Clipping is per material, so the section-box outline and the move gizmo
+  // are never cut. Two sources: "Hide stories above" (a plan cut just below
+  // the top of the selected item's story, which also drops the next story's
+  // coplanar floor) and the section box.
+  function clippingPlanes() {
+    const planes = [];
+    root.dataset.cut = "";
+    if (cutAbove) {
+      const selected = records.filter((record) => matches(record, highlighted));
+      const stories = new Set(selected.map((record) => record.story));
+      let top = -Infinity;
+      for (const record of records) {
+        if (!stories.has(record.story)) continue;
+        for (let i = 2; i < record.edges.length; i += 3) top = Math.max(top, record.edges[i]);
+      }
+      if (Number.isFinite(top)) {
+        planes.push(new THREE.Plane(new THREE.Vector3(0, 0, -1), top - 0.01));
+        root.dataset.cut = String(top);
+      }
     }
-    three.renderer.clippingPlanes = cutAbove && Number.isFinite(top)
-      // Just below the story's top: a plan cut that also drops the next story's coplanar floor.
-      ? [new THREE.Plane(new THREE.Vector3(0, 0, -1), top - 0.01)]
-      : [];
-    root.dataset.cut = three.renderer.clippingPlanes.length ? String(top) : "";
+    if (sectionOn && sectionBox) {
+      AXES.forEach((axis, i) => {
+        const normal = [0, 0, 0];
+        normal[i] = 1;
+        planes.push(new THREE.Plane(new THREE.Vector3(...normal), -(sectionBox.min[i] - offset[i])));
+        normal[i] = -1;
+        planes.push(new THREE.Plane(new THREE.Vector3(...normal), sectionBox.max[i] - offset[i]));
+      });
+    }
+    return planes;
+  }
+
+  function applyClipping() {
+    if (!three) return;
+    const planes = clippingPlanes();
+    const materials = [
+      ...layers.flatMap((layer) => layer.materials),
+      three.edges?.material,
+      highlightEdges?.material,
+    ].filter(Boolean);
+    for (const material of materials) material.clippingPlanes = planes;
+    three.clipping = planes;
+    if (boxHelper) {
+      three.scene.remove(boxHelper);
+      boxHelper.geometry.dispose();
+      boxHelper.material.dispose();
+      boxHelper = undefined;
+    }
+    if (sectionOn && sectionBox) {
+      boxHelper = new THREE.Box3Helper(new THREE.Box3(
+        new THREE.Vector3(...sectionBox.min.map((value, i) => value - offset[i])),
+        new THREE.Vector3(...sectionBox.max.map((value, i) => value - offset[i])),
+      ), COLORS.sectionBox);
+      three.scene.add(boxHelper);
+    }
+    root.dataset.clipPlanes = String(planes.length);
+    root.dataset.sectionBox = sectionOn && sectionBox
+      ? [...sectionBox.min, ...sectionBox.max].map((value) => value.toFixed(2)).join(",") : "";
     render();
+  }
+
+  // Building-frame bounds of the selection (or the whole model), with margin.
+  function selectionBox() {
+    const selected = records.filter((record) => matches(record, highlighted));
+    const source = selected.length ? selected : records;
+    const min = [Infinity, Infinity, Infinity];
+    const max = [-Infinity, -Infinity, -Infinity];
+    for (const record of source) {
+      for (let i = 0; i < record.edges.length; i += 1) {
+        const axis = i % 3;
+        min[axis] = Math.min(min[axis], record.edges[i] + offset[axis]);
+        max[axis] = Math.max(max[axis], record.edges[i] + offset[axis]);
+      }
+    }
+    if (!Number.isFinite(min[0])) return null;
+    return {
+      min: min.map((value) => value - SECTION_MARGIN_M),
+      max: max.map((value) => value + SECTION_MARGIN_M),
+    };
+  }
+
+  function syncRanges() {
+    if (!bounds) return;
+    for (const range of root.querySelectorAll(".model-viewer-section-ranges input")) {
+      const i = AXES.indexOf(range.dataset.axis);
+      const low = bounds.min.getComponent(i) + offset[i] - 2 * SECTION_MARGIN_M;
+      const high = bounds.max.getComponent(i) + offset[i] + 2 * SECTION_MARGIN_M;
+      range.min = String(low);
+      range.max = String(high);
+      const value = sectionBox
+        ? sectionBox[range.dataset.end][i]
+        : range.dataset.end === "min" ? low : high;
+      range.value = String(value);
+      range.setAttribute("aria-valuetext", formatLength(value));
+    }
+  }
+
+  function selectedSpace() {
+    if (highlighted?.type !== "Space") return null;
+    return records.some((record) => record.space === highlighted.handle) ? highlighted : null;
+  }
+
+  function updateMoveControls() {
+    const space = selectedSpace();
+    for (const control of root.querySelectorAll(".model-viewer-move [data-needs-space]")) {
+      control.disabled = !space || moving;
+    }
+    root.querySelector(".model-viewer-move-toggle")?.setAttribute("aria-pressed", String(moveOn));
+    const hint = root.querySelector(".model-viewer-move-hint");
+    if (hint) hint.hidden = Boolean(space);
+    root.dataset.moveMode = moveOn && space ? "on" : "";
+  }
+
+  function disposePreview() {
+    if (!preview) return;
+    preview.parent?.remove(preview);
+    preview.geometry.dispose();
+    preview.material.dispose();
+    preview = undefined;
+  }
+
+  // The gizmo drags an empty proxy at the selected Space's centre; a preview
+  // outline rides on it, and the model changes only when the drag ends.
+  function attachGizmo() {
+    if (!three) return;
+    const space = moveOn && !moving ? selectedSpace() : null;
+    if (!space) {
+      if (transform) {
+        transform.detach();
+        transform.getHelper().visible = false;
+      }
+      render();
+      return;
+    }
+    if (!transform) {
+      proxy = new THREE.Object3D();
+      transform = new TransformControls(three.camera, three.renderer.domElement);
+      transform.addEventListener("change", render);
+      transform.addEventListener("dragging-changed", (event) => {
+        three.controls.enabled = !event.value;
+        if (event.value) beginDrag();
+        else void endDrag();
+      });
+      transform.addEventListener("objectChange", () => {
+        if (!dragStart) return;
+        const delta = proxy.position.clone().sub(dragStart);
+        status(tf("viewer.move_delta", {
+          x: toDisplay(delta.x).toFixed(2),
+          y: toDisplay(delta.y).toFixed(2),
+          z: toDisplay(delta.z).toFixed(2),
+          unit: unitLabel(),
+        }));
+      });
+    }
+    const helper = transform.getHelper();
+    if (!helper.parent) three.scene.add(helper);
+    if (!proxy.parent) three.scene.add(proxy);
+    const box = new THREE.Box3();
+    for (const record of records) {
+      if (record.space !== space.handle) continue;
+      for (let i = 0; i < record.edges.length; i += 3) {
+        box.expandByPoint(new THREE.Vector3(record.edges[i], record.edges[i + 1], record.edges[i + 2]));
+      }
+    }
+    proxy.position.copy(box.getCenter(new THREE.Vector3()));
+    proxy.updateMatrixWorld(true);
+    transform.translationSnap = snapMetres() || null;
+    transform.attach(proxy);
+    helper.visible = true;
+    render();
+  }
+
+  function beginDrag() {
+    const space = selectedSpace();
+    if (!space) return;
+    dragStart = proxy.position.clone();
+    const positions = records
+      .filter((record) => record.space === space.handle)
+      .flatMap((record) => record.edges)
+      .map((value, i) => value - dragStart.getComponent(i % 3));
+    const geometry = new THREE.BufferGeometry();
+    geometry.setAttribute("position", new THREE.Float32BufferAttribute(positions, 3));
+    preview = new THREE.LineSegments(
+      geometry, new THREE.LineBasicMaterial({ color: COLORS.highlightEdge, depthTest: false }),
+    );
+    preview.renderOrder = 4;
+    proxy.add(preview);
+  }
+
+  async function endDrag() {
+    if (!dragStart) return;
+    const delta = proxy.position.clone().sub(dragStart);
+    dragStart = undefined;
+    disposePreview();
+    status("");
+    const metres = [delta.x, delta.y, delta.z].map((value) => Math.round(value * 1000) / 1000);
+    if (metres.every((value) => value === 0)) {
+      attachGizmo();
+      return;
+    }
+    await commitMove(metres);
+  }
+
+  async function commitMove(delta) {
+    const space = selectedSpace();
+    if (!space || moving) return false;
+    moving = true;
+    updateMoveControls();
+    attachGizmo();
+    try {
+      await onMove?.({ handle: space.handle, name: space.name, delta });
+      return true;
+    } catch (error) {
+      status(error.message);
+      return false;
+    } finally {
+      moving = false;
+      updateMoveControls();
+      attachGizmo();
+    }
   }
 
   function frame(mode) {
@@ -483,14 +895,17 @@ export function createModelViewer({ state, root, api, t, tf, onPick }) {
       ((event.clientX - rect.left) / rect.width) * 2 - 1,
       -((event.clientY - rect.top) / rect.height) * 2 + 1,
     );
+    // The camera's world matrix is otherwise refreshed only when a frame
+    // renders, so a click right after a view change would cast from the old view.
+    three.camera.updateMatrixWorld();
     const raycaster = new THREE.Raycaster();
     raycaster.setFromCamera(pointer, three.camera);
-    const planes = three.renderer.clippingPlanes;
-    const hit = raycaster.intersectObjects(layers.map((layer) => layer.mesh), false)
+    const planes = three.clipping || [];
+    const hit = raycaster.intersectObjects(layers.map((layer) => layer.pick), false)
       .find((candidate) => planes.every((plane) => plane.distanceToPoint(candidate.point) >= 0));
-    if (!hit || hit.faceIndex === undefined) return null;
-    const layer = layers.find((candidate) => candidate.mesh === hit.object);
-    return records[layer.owners[hit.faceIndex]] || null;
+    if (!hit?.face) return null;
+    const layer = layers.find((candidate) => candidate.pick === hit.object);
+    return records[layer.owner[hit.face.a]] || null;
   }
 
   function pathFor(record) {
@@ -511,7 +926,8 @@ export function createModelViewer({ state, root, api, t, tf, onPick }) {
     let down = null;
     const hover = root.querySelector(".model-viewer-hover");
     canvas.addEventListener("pointerdown", (event) => {
-      down = event.button === 0 ? [event.clientX, event.clientY] : null;
+      // A press on the move gizmo is a drag, never a pick.
+      down = event.button === 0 && !transform?.axis ? [event.clientX, event.clientY] : null;
     });
     canvas.addEventListener("pointerup", (event) => {
       if (!down || Math.hypot(event.clientX - down[0], event.clientY - down[1]) > 4) return;
@@ -520,7 +936,7 @@ export function createModelViewer({ state, root, api, t, tf, onPick }) {
       if (record) void onPick?.(pathFor(record));
     });
     canvas.addEventListener("pointermove", (event) => {
-      if (event.buttons) {
+      if (event.buttons || transform?.dragging) {
         hover.hidden = true;
         return;
       }
@@ -562,8 +978,8 @@ export function createModelViewer({ state, root, api, t, tf, onPick }) {
       const firstMount = !three || mountedSession !== sessionId;
       mountRenderer();
       buildScene(geometry.stories);
-      records.forEach((record, index) => { record.index = index; });
       mountedSession = sessionId;
+      syncRanges();
       status(records.length ? "" : t("viewer.empty"));
       applyHighlight();
       if (firstMount) frame("iso");

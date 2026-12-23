@@ -606,7 +606,10 @@ def _tools() -> list[dict]:
         },
         {
             "name": "apply_model_command",
-            "description": "Apply an IDD-validated object or extensible-group command.",
+            "description": (
+                "Apply an IDD-validated object or extensible-group command, or "
+                "translate_space ({handle, delta: [dx, dy, dz] metres in the Building frame})."
+            ),
             "inputSchema": {
                 "type": "object",
                 "properties": {
@@ -2082,6 +2085,8 @@ _VENDOR_ASSETS = frozenset({
     "vendor/three-0.188.0/three.core.js",
     "vendor/three-0.188.0/three.module.js",
     "vendor/three-0.188.0/OrbitControls.js",
+    "vendor/three-0.188.0/TransformControls.js",
+    "vendor/three-mesh-bvh-0.10.1/index.module.js",
 })
 
 

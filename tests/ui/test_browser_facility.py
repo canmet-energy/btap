@@ -33,6 +33,42 @@ def _stop_server(server, thread):
     server.server_close()
 
 
+def _viewer_server(test_case, openstudio):
+    """Serve two side-by-side 4 m rooms on a ground story and one above the east room."""
+    def room(model, name, x0, z0, story):
+        floor_print = openstudio.Point3dVector([
+            openstudio.Point3d(x0, 0, z0),
+            openstudio.Point3d(x0, 4, z0),
+            openstudio.Point3d(x0 + 4, 4, z0),
+            openstudio.Point3d(x0 + 4, 0, z0),
+        ])
+        space = openstudio.model.Space.fromFloorPrint(floor_print, 3.0, model).get()
+        space.setName(name)
+        space.setBuildingStory(story)
+        return str(space.handle())
+
+    model = openstudio.model.Model()
+    model.getBuilding().setName("UI viewer building")
+    ground = openstudio.model.BuildingStory(model)
+    ground.setName("UI ground story")
+    ground.setNominalZCoordinate(0)
+    upper = openstudio.model.BuildingStory(model)
+    upper.setName("UI upper story")
+    upper.setNominalZCoordinate(3)
+    handles = {
+        "UI west room": room(model, "UI west room", 0, 0, ground),
+        "UI east room": room(model, "UI east room", 4, 0, ground),
+        "UI upper room": room(model, "UI upper room", 4, 3, upper),
+    }
+    model_path = _workspace(test_case) / "viewer.osm"
+    test_case.assertTrue(model.save(openstudio.path(str(model_path)), True))
+    server = make_server("127.0.0.1", 0, create_app(ModelSessions(), startup_model=model_path))
+    thread = threading.Thread(target=server.serve_forever, daemon=True)
+    thread.start()
+    test_case.addCleanup(_stop_server, server, thread)
+    return server, handles
+
+
 def _facility_model(openstudio):
     model = openstudio.model.Model()
     building = model.getBuilding()
@@ -187,37 +223,8 @@ class TestBrowserFacility(unittest.TestCase):
         import openstudio
         from playwright.sync_api import expect, sync_playwright
 
-        def room(model, name, x0, z0, story):
-            floor_print = openstudio.Point3dVector([
-                openstudio.Point3d(x0, 0, z0),
-                openstudio.Point3d(x0, 4, z0),
-                openstudio.Point3d(x0 + 4, 4, z0),
-                openstudio.Point3d(x0 + 4, 0, z0),
-            ])
-            space = openstudio.model.Space.fromFloorPrint(floor_print, 3.0, model).get()
-            space.setName(name)
-            space.setBuildingStory(story)
-            return str(space.handle())
-
-        model = openstudio.model.Model()
-        model.getBuilding().setName("UI viewer building")
-        ground = openstudio.model.BuildingStory(model)
-        ground.setName("UI ground story")
-        ground.setNominalZCoordinate(0)
-        upper = openstudio.model.BuildingStory(model)
-        upper.setName("UI upper story")
-        upper.setNominalZCoordinate(3)
-        west = room(model, "UI west room", 0, 0, ground)
-        room(model, "UI east room", 4, 0, ground)
-        upper_room = room(model, "UI upper room", 4, 3, upper)
-        model_path = _workspace(self) / "viewer.osm"
-        self.assertTrue(model.save(openstudio.path(str(model_path)), True))
-        server = make_server(
-            "127.0.0.1", 0, create_app(ModelSessions(), startup_model=model_path)
-        )
-        thread = threading.Thread(target=server.serve_forever, daemon=True)
-        thread.start()
-        self.addCleanup(_stop_server, server, thread)
+        server, handles = _viewer_server(self, openstudio)
+        west, upper_room = handles["UI west room"], handles["UI upper room"]
 
         with sync_playwright() as playwright:
             browser = playwright.chromium.launch(
@@ -266,6 +273,96 @@ class TestBrowserFacility(unittest.TestCase):
             click_canvas(0.42)
             expect(item("UI ground story")).to_have_attribute("aria-selected", "true")
             expect(page.locator("#form-title")).to_contain_text("UI ground story")
+            self.assertEqual(page_errors, [])
+            browser.close()
+
+    def test_3d_section_box_and_moving_a_space_by_typing_and_dragging(self):
+        import openstudio
+        from playwright.sync_api import expect, sync_playwright
+
+        server, handles = _viewer_server(self, openstudio)
+        west = handles["UI west room"]
+
+        with sync_playwright() as playwright:
+            browser = playwright.chromium.launch(
+                args=["--use-angle=swiftshader", "--enable-unsafe-swiftshader"]
+            )
+            page = browser.new_page(viewport={"width": 1600, "height": 1200})
+            page_errors = []
+            page.on("pageerror", lambda error: page_errors.append(str(error)))
+            page.goto(f"http://127.0.0.1:{server.server_port}")
+            expect(page.locator("#model-state")).to_contain_text("Loaded viewer.osm")
+            page.locator('.browser-group-toggle[data-group="facility"]').click()
+            viewer = page.locator("#model-viewer")
+            expect(viewer).to_have_attribute("data-state", "ready", timeout=30000)
+            canvas = viewer.locator("canvas")
+            tree = page.get_by_role("tree", name="Building tree")
+            west_item = tree.get_by_role("treeitem", name="UI west room", exact=True)
+
+            def west_min_x():
+                return page.evaluate("""async (handle) => {
+                    const id = sessionStorage.getItem("btapUiSession");
+                    const geometry = await (await fetch(`/api/models/${id}/geometry`)).json();
+                    const space = geometry.stories.flatMap((story) => story.spaces)
+                        .find((candidate) => candidate.handle === handle);
+                    return Math.min(...space.surfaces.flatMap(
+                        (surface) => surface.vertices.map((vertex) => vertex[0])));
+                }""", west)
+
+            # Nothing selected: moving is unavailable and says why.
+            move_x = viewer.get_by_label("Move X")
+            expect(move_x).to_be_disabled()
+            expect(viewer.locator(".model-viewer-move-hint")).to_be_visible()
+
+            page.get_by_role("button", name="Show spaces").click()
+            west_item.locator(":scope > .model-tree-row").click()
+            viewer.get_by_role("button", name="Top view").click()
+
+            # The section box fits the selection; the east room is clipped away,
+            # so clicking where it is drawn does not pick it.
+            viewer.get_by_role("button", name="Box to selection").click()
+            expect(viewer.get_by_label("Section box")).to_be_checked()
+            expect(viewer).to_have_attribute("data-clip-planes", "6")
+            expect(viewer).to_have_attribute(
+                "data-section-box", "-0.50,-0.50,-0.50,4.50,4.50,3.50"
+            )
+            box = canvas.bounding_box()
+            page.mouse.click(box["x"] + box["width"] * 0.58, box["y"] + box["height"] / 2)
+            page.wait_for_timeout(300)
+            expect(west_item).to_have_attribute("aria-selected", "true")
+            viewer.get_by_label("Section box").uncheck()
+            expect(viewer).to_have_attribute("data-clip-planes", "0")
+
+            # Typed move: one undoable command.
+            self.assertAlmostEqual(west_min_x(), 0)
+            move_x.fill("-2")
+            viewer.get_by_role("button", name="Move", exact=True).click()
+            expect(page.locator("#undo")).to_be_enabled()
+            expect(move_x).to_have_value("")
+            self.assertAlmostEqual(west_min_x(), -2)
+            expect(west_item).to_have_attribute("aria-selected", "true")
+            page.locator("#undo").click()
+            expect(page.locator("#undo")).to_be_disabled()
+            self.assertAlmostEqual(west_min_x(), 0)
+
+            # Dragging the gizmo's centre in Top view moves in plan, snapped
+            # to the default 0.5 m.
+            viewer.get_by_role("button", name="Drag in 3D").click()
+            expect(viewer.get_by_role("button", name="Drag in 3D")).to_have_attribute(
+                "aria-pressed", "true"
+            )
+            expect(viewer).not_to_have_attribute("data-gizmo", "")
+            x, y = (int(value) for value in viewer.get_attribute("data-gizmo").split(","))
+            page.mouse.move(x, y)
+            page.mouse.move(x + 1, y)
+            page.mouse.down()
+            page.mouse.move(x - 60, y, steps=6)
+            page.mouse.up()
+            expect(page.locator("#undo")).to_be_enabled()
+            moved = west_min_x()
+            self.assertLess(moved, -0.4)
+            self.assertAlmostEqual(moved / 0.5, round(moved / 0.5))
+            expect(west_item).to_have_attribute("aria-selected", "true")
             self.assertEqual(page_errors, [])
             browser.close()
 

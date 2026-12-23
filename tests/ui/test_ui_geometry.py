@@ -179,6 +179,78 @@ class TestGeometryAPI(unittest.TestCase):
             (10, 21, 7.25), (10, 22, 7.25), (10, 22, 6.25), (10, 21, 6.25),
         ])
 
+    def command(self, command):
+        return self.request(
+            "POST", f"{self.model_url}/commands", json.dumps(command).encode()
+        )
+
+    def space_geometry(self, name):
+        return next(
+            space for story in self.get(self.geometry_url)["stories"]
+            for space in story["spaces"] if space["name"] == name
+        )
+
+    def test_translate_space_moves_drawn_geometry_by_the_delta_and_undoes(self):
+        # Keyed by handle: undo reloads the model, which iterates surfaces in
+        # a different order.
+        def points(space):
+            return {
+                polygon["handle"]: polygon["vertices"] for surface in space["surfaces"]
+                for polygon in (surface, *surface["subsurfaces"])
+            }
+
+        before = points(self.space_geometry("Upper room"))
+        lower_before = points(self.space_geometry("Lower room"))
+        status, result = self.command({
+            "type": "translate_space", "handle": self.handles["upper_space"],
+            "delta": [2, -1.5, 0.25],
+        })
+        self.assertEqual(status, 200, result)
+        self.assertEqual(result["target"], "Space:Upper room")
+        # The Upper room's floor is matched to the Lower room's ceiling.
+        self.assertEqual(result["value"]["matched_surfaces"], 1)
+        self.assertTrue(result["can_undo"])
+        # The building is rotated (north axis 37), yet the drawn geometry moves
+        # by exactly the delta: both share the Building frame.
+        moved = points(self.space_geometry("Upper room"))
+        self.assertEqual(moved.keys(), before.keys())
+        for handle, vertices in moved.items():
+            for vertex, original in zip(vertices, before[handle], strict=True):
+                for value, start, step in zip(vertex, original, (2, -1.5, 0.25), strict=True):
+                    self.assertAlmostEqual(value, start + step)
+        self.assertEqual(points(self.space_geometry("Lower room")), lower_before)
+        audit = self.get(f"{self.model_url}/audit")
+        self.assertTrue(any(
+            entry["level"] == "warning" and entry["target"] == "Space:Upper room"
+            for entry in audit
+        ))
+
+        status, result = self.request(
+            "POST", f"{self.model_url}/history", json.dumps({"action": "undo"}).encode()
+        )
+        self.assertEqual(status, 200, result)
+        self.assertEqual(points(self.space_geometry("Upper room")), before)
+
+    def test_translate_space_refuses_non_space_and_invalid_deltas(self):
+        space = self.handles["detached"]
+        for command in (
+            {"type": "translate_space", "handle": self.handles["wall"], "delta": [1, 0, 0]},
+            {"type": "translate_space", "handle": space, "delta": [0, 0, 0]},
+            {"type": "translate_space", "handle": space, "delta": [1, 0]},
+            {"type": "translate_space", "handle": space, "delta": [1, True, 0]},
+            {"type": "translate_space", "handle": space, "delta": [1, 0, "2"]},
+            {"type": "translate_space", "handle": space, "delta": [1001, 0, 0]},
+            {"type": "translate_space", "handle": space, "delta": [1, 0, 0], "extra": 1},
+        ):
+            with self.subTest(command=command):
+                status, result = self.command(command)
+                self.assertEqual(status, 400, result)
+        status, result = self.command(
+            {"type": "translate_space", "handle": space, "delta": [1, 0, 0]}
+        )
+        self.assertEqual(status, 200, result)
+        self.assertEqual(result["value"]["matched_surfaces"], 0)
+
     def test_geometry_ownership_matches_unknown_session(self):
         self.get(self.geometry_url)
         foreign = self.request("GET", self.geometry_url, principal="other@example.com")

@@ -1,0 +1,375 @@
+
+OS:Version,
+  {e1fd0d58-d8a1-432e-bfb7-1294618d821f}, !- Handle
+  3.11.0;                                 !- Version Identifier
+
+OS:Building,
+  {beed73e2-06cc-4701-8fcd-38e51212b4f5}, !- Handle
+  UI viewer building,                     !- Name
+  ,                                       !- Building Sector Type
+  ,                                       !- North Axis {deg}
+  ,                                       !- Nominal Floor to Floor Height {m}
+  ,                                       !- Space Type Name
+  ,                                       !- Default Construction Set Name
+  ;                                       !- Default Schedule Set Name
+
+OS:BuildingStory,
+  {87943039-383d-4112-b544-e8b516c10075}, !- Handle
+  UI ground story,                        !- Name
+  0,                                      !- Nominal Z Coordinate {m}
+  ,                                       !- Nominal Floor to Floor Height {m}
+  ,                                       !- Default Construction Set Name
+  ,                                       !- Default Schedule Set Name
+  ;                                       !- Group Rendering Name
+
+OS:BuildingStory,
+  {7cbc60a4-6024-41c0-b9a8-f6edc94c5bef}, !- Handle
+  UI upper story,                         !- Name
+  3,                                      !- Nominal Z Coordinate {m}
+  ,                                       !- Nominal Floor to Floor Height {m}
+  ,                                       !- Default Construction Set Name
+  ,                                       !- Default Schedule Set Name
+  ;                                       !- Group Rendering Name
+
+OS:Space,
+  {0268f9e9-4dc4-47a2-b2ef-4f938f7be8a8}, !- Handle
+  UI west room,                           !- Name
+  ,                                       !- Space Type Name
+  ,                                       !- Default Construction Set Name
+  ,                                       !- Default Schedule Set Name
+  ,                                       !- Direction of Relative North {deg}
+  ,                                       !- X Origin {m}
+  ,                                       !- Y Origin {m}
+  ,                                       !- Z Origin {m}
+  {87943039-383d-4112-b544-e8b516c10075}; !- Building Story Name
+
+OS:Surface,
+  {0bdceee5-4b4b-4c9d-99fb-c7125b59cf82}, !- Handle
+  Surface 1,                              !- Name
+  Floor,                                  !- Surface Type
+  ,                                       !- Construction Name
+  {0268f9e9-4dc4-47a2-b2ef-4f938f7be8a8}, !- Space Name
+  Ground,                                 !- Outside Boundary Condition
+  ,                                       !- Outside Boundary Condition Object
+  NoSun,                                  !- Sun Exposure
+  NoWind,                                 !- Wind Exposure
+  ,                                       !- View Factor to Ground
+  ,                                       !- Number of Vertices
+  0, 0, 0,                                !- X,Y,Z Vertex 1 {m}
+  0, 4, 0,                                !- X,Y,Z Vertex 2 {m}
+  4, 4, 0,                                !- X,Y,Z Vertex 3 {m}
+  4, 0, 0;                                !- X,Y,Z Vertex 4 {m}
+
+OS:Surface,
+  {55bbbb26-d89f-4716-82fd-a7f98a8c4568}, !- Handle
+  Surface 2,                              !- Name
+  Wall,                                   !- Surface Type
+  ,                                       !- Construction Name
+  {0268f9e9-4dc4-47a2-b2ef-4f938f7be8a8}, !- Space Name
+  Outdoors,                               !- Outside Boundary Condition
+  ,                                       !- Outside Boundary Condition Object
+  SunExposed,                             !- Sun Exposure
+  WindExposed,                            !- Wind Exposure
+  ,                                       !- View Factor to Ground
+  ,                                       !- Number of Vertices
+  0, 0, 3,                                !- X,Y,Z Vertex 1 {m}
+  0, 4, 3,                                !- X,Y,Z Vertex 2 {m}
+  0, 4, 0,                                !- X,Y,Z Vertex 3 {m}
+  0, 0, 0;                                !- X,Y,Z Vertex 4 {m}
+
+OS:Surface,
+  {b09dc061-9daa-4df3-92ac-544b0719e025}, !- Handle
+  Surface 3,                              !- Name
+  Wall,                                   !- Surface Type
+  ,                                       !- Construction Name
+  {0268f9e9-4dc4-47a2-b2ef-4f938f7be8a8}, !- Space Name
+  Outdoors,                               !- Outside Boundary Condition
+  ,                                       !- Outside Boundary Condition Object
+  SunExposed,                             !- Sun Exposure
+  WindExposed,                            !- Wind Exposure
+  ,                                       !- View Factor to Ground
+  ,                                       !- Number of Vertices
+  0, 4, 3,                                !- X,Y,Z Vertex 1 {m}
+  4, 4, 3,                                !- X,Y,Z Vertex 2 {m}
+  4, 4, 0,                                !- X,Y,Z Vertex 3 {m}
+  0, 4, 0;                                !- X,Y,Z Vertex 4 {m}
+
+OS:Surface,
+  {77963e24-bfa0-4a34-8b14-22b064b864c8}, !- Handle
+  Surface 4,                              !- Name
+  Wall,                                   !- Surface Type
+  ,                                       !- Construction Name
+  {0268f9e9-4dc4-47a2-b2ef-4f938f7be8a8}, !- Space Name
+  Outdoors,                               !- Outside Boundary Condition
+  ,                                       !- Outside Boundary Condition Object
+  SunExposed,                             !- Sun Exposure
+  WindExposed,                            !- Wind Exposure
+  ,                                       !- View Factor to Ground
+  ,                                       !- Number of Vertices
+  4, 4, 3,                                !- X,Y,Z Vertex 1 {m}
+  4, 0, 3,                                !- X,Y,Z Vertex 2 {m}
+  4, 0, 0,                                !- X,Y,Z Vertex 3 {m}
+  4, 4, 0;                                !- X,Y,Z Vertex 4 {m}
+
+OS:Surface,
+  {c968924e-929b-4960-8f39-7d1a920a8128}, !- Handle
+  Surface 5,                              !- Name
+  Wall,                                   !- Surface Type
+  ,                                       !- Construction Name
+  {0268f9e9-4dc4-47a2-b2ef-4f938f7be8a8}, !- Space Name
+  Outdoors,                               !- Outside Boundary Condition
+  ,                                       !- Outside Boundary Condition Object
+  SunExposed,                             !- Sun Exposure
+  WindExposed,                            !- Wind Exposure
+  ,                                       !- View Factor to Ground
+  ,                                       !- Number of Vertices
+  4, 0, 3,                                !- X,Y,Z Vertex 1 {m}
+  0, 0, 3,                                !- X,Y,Z Vertex 2 {m}
+  0, 0, 0,                                !- X,Y,Z Vertex 3 {m}
+  4, 0, 0;                                !- X,Y,Z Vertex 4 {m}
+
+OS:Surface,
+  {f551688f-72da-4bd8-88c7-217760125df4}, !- Handle
+  Surface 6,                              !- Name
+  RoofCeiling,                            !- Surface Type
+  ,                                       !- Construction Name
+  {0268f9e9-4dc4-47a2-b2ef-4f938f7be8a8}, !- Space Name
+  Outdoors,                               !- Outside Boundary Condition
+  ,                                       !- Outside Boundary Condition Object
+  SunExposed,                             !- Sun Exposure
+  WindExposed,                            !- Wind Exposure
+  ,                                       !- View Factor to Ground
+  ,                                       !- Number of Vertices
+  4, 0, 3,                                !- X,Y,Z Vertex 1 {m}
+  4, 4, 3,                                !- X,Y,Z Vertex 2 {m}
+  0, 4, 3,                                !- X,Y,Z Vertex 3 {m}
+  0, 0, 3;                                !- X,Y,Z Vertex 4 {m}
+
+OS:Space,
+  {0763926e-5ec5-4af2-998b-2ec2b1ec220d}, !- Handle
+  UI east room,                           !- Name
+  ,                                       !- Space Type Name
+  ,                                       !- Default Construction Set Name
+  ,                                       !- Default Schedule Set Name
+  ,                                       !- Direction of Relative North {deg}
+  ,                                       !- X Origin {m}
+  ,                                       !- Y Origin {m}
+  ,                                       !- Z Origin {m}
+  {87943039-383d-4112-b544-e8b516c10075}; !- Building Story Name
+
+OS:Surface,
+  {a7030a53-e7da-4345-8bdf-a79bff98f7d5}, !- Handle
+  Surface 7,                              !- Name
+  Floor,                                  !- Surface Type
+  ,                                       !- Construction Name
+  {0763926e-5ec5-4af2-998b-2ec2b1ec220d}, !- Space Name
+  Ground,                                 !- Outside Boundary Condition
+  ,                                       !- Outside Boundary Condition Object
+  NoSun,                                  !- Sun Exposure
+  NoWind,                                 !- Wind Exposure
+  ,                                       !- View Factor to Ground
+  ,                                       !- Number of Vertices
+  4, 0, 0,                                !- X,Y,Z Vertex 1 {m}
+  4, 4, 0,                                !- X,Y,Z Vertex 2 {m}
+  8, 4, 0,                                !- X,Y,Z Vertex 3 {m}
+  8, 0, 0;                                !- X,Y,Z Vertex 4 {m}
+
+OS:Surface,
+  {31b71e8a-3707-4a82-a900-ad6225efdaca}, !- Handle
+  Surface 8,                              !- Name
+  Wall,                                   !- Surface Type
+  ,                                       !- Construction Name
+  {0763926e-5ec5-4af2-998b-2ec2b1ec220d}, !- Space Name
+  Outdoors,                               !- Outside Boundary Condition
+  ,                                       !- Outside Boundary Condition Object
+  SunExposed,                             !- Sun Exposure
+  WindExposed,                            !- Wind Exposure
+  ,                                       !- View Factor to Ground
+  ,                                       !- Number of Vertices
+  4, 0, 3,                                !- X,Y,Z Vertex 1 {m}
+  4, 4, 3,                                !- X,Y,Z Vertex 2 {m}
+  4, 4, 0,                                !- X,Y,Z Vertex 3 {m}
+  4, 0, 0;                                !- X,Y,Z Vertex 4 {m}
+
+OS:Surface,
+  {26c5ee75-fd4e-40f5-87f5-169a68f5cf55}, !- Handle
+  Surface 9,                              !- Name
+  Wall,                                   !- Surface Type
+  ,                                       !- Construction Name
+  {0763926e-5ec5-4af2-998b-2ec2b1ec220d}, !- Space Name
+  Outdoors,                               !- Outside Boundary Condition
+  ,                                       !- Outside Boundary Condition Object
+  SunExposed,                             !- Sun Exposure
+  WindExposed,                            !- Wind Exposure
+  ,                                       !- View Factor to Ground
+  ,                                       !- Number of Vertices
+  4, 4, 3,                                !- X,Y,Z Vertex 1 {m}
+  8, 4, 3,                                !- X,Y,Z Vertex 2 {m}
+  8, 4, 0,                                !- X,Y,Z Vertex 3 {m}
+  4, 4, 0;                                !- X,Y,Z Vertex 4 {m}
+
+OS:Surface,
+  {cbf46aaa-91e8-41c3-99d7-39fc42340399}, !- Handle
+  Surface 10,                             !- Name
+  Wall,                                   !- Surface Type
+  ,                                       !- Construction Name
+  {0763926e-5ec5-4af2-998b-2ec2b1ec220d}, !- Space Name
+  Outdoors,                               !- Outside Boundary Condition
+  ,                                       !- Outside Boundary Condition Object
+  SunExposed,                             !- Sun Exposure
+  WindExposed,                            !- Wind Exposure
+  ,                                       !- View Factor to Ground
+  ,                                       !- Number of Vertices
+  8, 4, 3,                                !- X,Y,Z Vertex 1 {m}
+  8, 0, 3,                                !- X,Y,Z Vertex 2 {m}
+  8, 0, 0,                                !- X,Y,Z Vertex 3 {m}
+  8, 4, 0;                                !- X,Y,Z Vertex 4 {m}
+
+OS:Surface,
+  {aa98e55a-6bc3-44c7-919c-14d8996ab4a1}, !- Handle
+  Surface 11,                             !- Name
+  Wall,                                   !- Surface Type
+  ,                                       !- Construction Name
+  {0763926e-5ec5-4af2-998b-2ec2b1ec220d}, !- Space Name
+  Outdoors,                               !- Outside Boundary Condition
+  ,                                       !- Outside Boundary Condition Object
+  SunExposed,                             !- Sun Exposure
+  WindExposed,                            !- Wind Exposure
+  ,                                       !- View Factor to Ground
+  ,                                       !- Number of Vertices
+  8, 0, 3,                                !- X,Y,Z Vertex 1 {m}
+  4, 0, 3,                                !- X,Y,Z Vertex 2 {m}
+  4, 0, 0,                                !- X,Y,Z Vertex 3 {m}
+  8, 0, 0;                                !- X,Y,Z Vertex 4 {m}
+
+OS:Surface,
+  {1720b8a6-8505-47af-8a0a-4aa83007a42e}, !- Handle
+  Surface 12,                             !- Name
+  RoofCeiling,                            !- Surface Type
+  ,                                       !- Construction Name
+  {0763926e-5ec5-4af2-998b-2ec2b1ec220d}, !- Space Name
+  Outdoors,                               !- Outside Boundary Condition
+  ,                                       !- Outside Boundary Condition Object
+  SunExposed,                             !- Sun Exposure
+  WindExposed,                            !- Wind Exposure
+  ,                                       !- View Factor to Ground
+  ,                                       !- Number of Vertices
+  8, 0, 3,                                !- X,Y,Z Vertex 1 {m}
+  8, 4, 3,                                !- X,Y,Z Vertex 2 {m}
+  4, 4, 3,                                !- X,Y,Z Vertex 3 {m}
+  4, 0, 3;                                !- X,Y,Z Vertex 4 {m}
+
+OS:Space,
+  {2fe6b7ff-844c-4998-9160-6a71ee0d38f7}, !- Handle
+  UI upper room,                          !- Name
+  ,                                       !- Space Type Name
+  ,                                       !- Default Construction Set Name
+  ,                                       !- Default Schedule Set Name
+  ,                                       !- Direction of Relative North {deg}
+  ,                                       !- X Origin {m}
+  ,                                       !- Y Origin {m}
+  ,                                       !- Z Origin {m}
+  {7cbc60a4-6024-41c0-b9a8-f6edc94c5bef}; !- Building Story Name
+
+OS:Surface,
+  {91251bf4-8672-42ae-9b54-2286fb43d611}, !- Handle
+  Surface 13,                             !- Name
+  Floor,                                  !- Surface Type
+  ,                                       !- Construction Name
+  {2fe6b7ff-844c-4998-9160-6a71ee0d38f7}, !- Space Name
+  Ground,                                 !- Outside Boundary Condition
+  ,                                       !- Outside Boundary Condition Object
+  NoSun,                                  !- Sun Exposure
+  NoWind,                                 !- Wind Exposure
+  ,                                       !- View Factor to Ground
+  ,                                       !- Number of Vertices
+  4, 0, 3,                                !- X,Y,Z Vertex 1 {m}
+  4, 4, 3,                                !- X,Y,Z Vertex 2 {m}
+  8, 4, 3,                                !- X,Y,Z Vertex 3 {m}
+  8, 0, 3;                                !- X,Y,Z Vertex 4 {m}
+
+OS:Surface,
+  {bcd999e5-8e7c-4715-9995-5a5eaadff824}, !- Handle
+  Surface 14,                             !- Name
+  Wall,                                   !- Surface Type
+  ,                                       !- Construction Name
+  {2fe6b7ff-844c-4998-9160-6a71ee0d38f7}, !- Space Name
+  Outdoors,                               !- Outside Boundary Condition
+  ,                                       !- Outside Boundary Condition Object
+  SunExposed,                             !- Sun Exposure
+  WindExposed,                            !- Wind Exposure
+  ,                                       !- View Factor to Ground
+  ,                                       !- Number of Vertices
+  4, 0, 6,                                !- X,Y,Z Vertex 1 {m}
+  4, 4, 6,                                !- X,Y,Z Vertex 2 {m}
+  4, 4, 3,                                !- X,Y,Z Vertex 3 {m}
+  4, 0, 3;                                !- X,Y,Z Vertex 4 {m}
+
+OS:Surface,
+  {47b6a5b8-7354-4327-a7b6-0b7ad71169c1}, !- Handle
+  Surface 15,                             !- Name
+  Wall,                                   !- Surface Type
+  ,                                       !- Construction Name
+  {2fe6b7ff-844c-4998-9160-6a71ee0d38f7}, !- Space Name
+  Outdoors,                               !- Outside Boundary Condition
+  ,                                       !- Outside Boundary Condition Object
+  SunExposed,                             !- Sun Exposure
+  WindExposed,                            !- Wind Exposure
+  ,                                       !- View Factor to Ground
+  ,                                       !- Number of Vertices
+  4, 4, 6,                                !- X,Y,Z Vertex 1 {m}
+  8, 4, 6,                                !- X,Y,Z Vertex 2 {m}
+  8, 4, 3,                                !- X,Y,Z Vertex 3 {m}
+  4, 4, 3;                                !- X,Y,Z Vertex 4 {m}
+
+OS:Surface,
+  {509ac742-8c89-4519-a3d9-97f0dcb477e3}, !- Handle
+  Surface 16,                             !- Name
+  Wall,                                   !- Surface Type
+  ,                                       !- Construction Name
+  {2fe6b7ff-844c-4998-9160-6a71ee0d38f7}, !- Space Name
+  Outdoors,                               !- Outside Boundary Condition
+  ,                                       !- Outside Boundary Condition Object
+  SunExposed,                             !- Sun Exposure
+  WindExposed,                            !- Wind Exposure
+  ,                                       !- View Factor to Ground
+  ,                                       !- Number of Vertices
+  8, 4, 6,                                !- X,Y,Z Vertex 1 {m}
+  8, 0, 6,                                !- X,Y,Z Vertex 2 {m}
+  8, 0, 3,                                !- X,Y,Z Vertex 3 {m}
+  8, 4, 3;                                !- X,Y,Z Vertex 4 {m}
+
+OS:Surface,
+  {6e84ba77-ea12-4985-b61e-7251c56b6922}, !- Handle
+  Surface 17,                             !- Name
+  Wall,                                   !- Surface Type
+  ,                                       !- Construction Name
+  {2fe6b7ff-844c-4998-9160-6a71ee0d38f7}, !- Space Name
+  Outdoors,                               !- Outside Boundary Condition
+  ,                                       !- Outside Boundary Condition Object
+  SunExposed,                             !- Sun Exposure
+  WindExposed,                            !- Wind Exposure
+  ,                                       !- View Factor to Ground
+  ,                                       !- Number of Vertices
+  8, 0, 6,                                !- X,Y,Z Vertex 1 {m}
+  4, 0, 6,                                !- X,Y,Z Vertex 2 {m}
+  4, 0, 3,                                !- X,Y,Z Vertex 3 {m}
+  8, 0, 3;                                !- X,Y,Z Vertex 4 {m}
+
+OS:Surface,
+  {69db0652-bb61-478a-9e13-8da4d7e81935}, !- Handle
+  Surface 18,                             !- Name
+  RoofCeiling,                            !- Surface Type
+  ,                                       !- Construction Name
+  {2fe6b7ff-844c-4998-9160-6a71ee0d38f7}, !- Space Name
+  Outdoors,                               !- Outside Boundary Condition
+  ,                                       !- Outside Boundary Condition Object
+  SunExposed,                             !- Sun Exposure
+  WindExposed,                            !- Wind Exposure
+  ,                                       !- View Factor to Ground
+  ,                                       !- Number of Vertices
+  8, 0, 6,                                !- X,Y,Z Vertex 1 {m}
+  8, 4, 6,                                !- X,Y,Z Vertex 2 {m}
+  4, 4, 6,                                !- X,Y,Z Vertex 3 {m}
+  4, 0, 6;                                !- X,Y,Z Vertex 4 {m}
+
