@@ -117,3 +117,6 @@ models/
 
 # Sol/Claude review drop box — working correspondence, not the record
 .reviews/
+
+# Scratch models written by browser tests (removed on cleanup)
+tests/ui/.facility-browser-*/
