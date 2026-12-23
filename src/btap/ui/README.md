@@ -62,7 +62,14 @@ cell labelled with its type. Outdoor-air equipment (an HRV, a preheat coil, a
 relief fan) is drawn before the outdoor-air box as **OA:** or **Relief:**,
 plenums appear in their zone's cell, and the splitter and mixer junctions open
 the loop's real splitter and mixer objects. Lossless adiabatic pipes, ducts
-and setpoint managers are not drawn. **Space types** compares each SpaceType’s
+and setpoint managers are not drawn. Beside the diagrams the HVAC group has
+two lists: **Performance curves**, and **Other HVAC**, which holds only what the
+diagrams do not draw (setpoint managers, controllers, sizing objects, any
+component on no loop) plus the junctions and pipes. Nodes and connections are
+plumbing and are not listed. Without the HVAC integration there are no
+diagrams, so Other HVAC lists every HVAC type in the model. Each HVAC type
+shows the icon the diagrams draw: the OpenStudio Application's where it has
+one, otherwise BTAP line art (`scripts/build_hvac_icons.py`). **Space types** compares each SpaceType’s
 assigned loads and their schedules with its default schedule, construction and
 outdoor-air assignments. Select rows to review and confirm a shared default
 construction, schedule or outdoor-air assignment; the change is atomic and

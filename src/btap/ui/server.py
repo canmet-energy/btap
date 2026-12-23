@@ -1140,6 +1140,14 @@ def _route(
             "connections_available": True,
             "diagrams_available": True,
         })
+    if method == "GET" and path == "/api/hvac/icons":
+        # Keyed by catalog type: the same icons the HVAC diagrams draw.
+        headers = {"Content-Type": "application/json", "Cache-Control": "max-age=3600"}
+        body = _json({"icons": _hvac_icons(hvac_authoring)})
+        if "gzip" in environ.get("HTTP_ACCEPT_ENCODING", ""):
+            headers["Content-Encoding"] = "gzip"
+            body = gzip.compress(body, compresslevel=6, mtime=0)
+        return 200, headers, body
     if method == "GET" and path == "/api/compliance/status":
         return 200, {"Content-Type": "application/json"}, _json({
             "available": compliance_authoring is not None,
@@ -2160,6 +2168,18 @@ def _prompt_object_types(message: str, extra_types=()) -> dict:
 
 
 @functools.cache
+def _hvac_icons(hvac_authoring) -> dict[str, str]:
+    if hvac_authoring is None:
+        return {}
+    icons = hvac_authoring.type_icons()
+    by_type = {}
+    for name, entry in get_catalog()["objects"].items():
+        icon = icons.get(re.sub(r"[^A-Za-z0-9]", "_", entry["idd_name"]))
+        if icon:
+            by_type[name] = icon
+    return by_type
+
+
 def _gzipped_catalog() -> bytes:
     return gzip.compress(_json(get_catalog()), compresslevel=6, mtime=0)
 
@@ -2517,6 +2537,7 @@ def _openapi() -> dict:
                 "get": {"summary": "Resolve a supported relationship for a model object"}
             },
             "/api/hvac/templates": {"get": {"summary": "List supported HVAC authoring templates"}},
+            "/api/hvac/icons": {"get": {"summary": "Get the icon of every HVAC object type"}},
             "/api/models/{session_id}/hvac/zones": {
                 "get": {"summary": "List thermal zones eligible for a non-replacing HVAC build"}
             },

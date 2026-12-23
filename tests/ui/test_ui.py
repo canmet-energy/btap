@@ -3910,3 +3910,55 @@ class TestHostedSessions(unittest.TestCase):
 
             sessions.delete(session.id)
             self.assertEqual(list(Path(directory).iterdir()), [])
+
+
+@needs_sdk
+class TestHvacIconsAndDrawnCounts(unittest.TestCase):
+    def test_every_hvac_type_has_the_icon_the_diagrams_draw(self):
+        import gzip
+
+        from btap.ui_hvac import HVACAuthoring
+
+        app = create_app(ModelSessions(), hvac_authoring=HVACAuthoring())
+        result, body = wsgi_request(
+            app, "GET", "/api/hvac/icons", headers={"HTTP_ACCEPT_ENCODING": "gzip"}
+        )
+        self.assertEqual(result["headers"]["Content-Encoding"], "gzip")
+        icons = json.loads(gzip.decompress(body))["icons"]
+        hvac_types = {
+            name for name, entry in get_catalog()["objects"].items()
+            if entry["group"] == "OpenStudio HVAC"
+        }
+        self.assertEqual(hvac_types - set(icons), set(), "run scripts/build_hvac_icons.py")
+        self.assertTrue(icons["AirLoopHVAC:ZoneMixer"].startswith("data:image/png;base64,"))
+        self.assertTrue(icons["SetpointManager:Scheduled"].startswith("data:image/svg+xml;base64,"))
+
+        _, body = wsgi_request(create_app(ModelSessions()), "GET", "/api/hvac/icons")
+        self.assertEqual(json.loads(body), {"icons": {}})
+
+    def test_object_listing_counts_what_the_hvac_diagrams_draw(self):
+        import openstudio
+
+        model = openstudio.model.Model()
+        air_loop = openstudio.model.AirLoopHVAC(model)
+        fan = openstudio.model.FanConstantVolume(model, model.alwaysOnDiscreteSchedule())
+        self.assertTrue(fan.addToNode(air_loop.supplyOutletNode()))
+        openstudio.model.FanConstantVolume(model, model.alwaysOnDiscreteSchedule())
+        zone = openstudio.model.ThermalZone(model)
+        coil = openstudio.model.CoilHeatingWaterBaseboard(model)
+        baseboard = openstudio.model.ZoneHVACBaseboardConvectiveWater(
+            model, model.alwaysOnDiscreteSchedule(), coil
+        )
+        self.assertTrue(baseboard.addToThermalZone(zone))
+        manager = openstudio.model.SetpointManagerMixedAir(model)
+        self.assertTrue(manager.addToNode(air_loop.supplyOutletNode()))
+
+        sessions = ModelSessions()
+        session = sessions.create(str(model).encode("utf-8"))
+        result = sessions.list_objects(session.id, limit=1)
+        drawn, counts = result["hvac_drawn_counts"], result["type_counts"]
+        self.assertEqual((counts["Fan:ConstantVolume"], drawn["Fan:ConstantVolume"]), (2, 1))
+        self.assertEqual(drawn["AirLoopHVAC"], 1)
+        self.assertEqual(drawn["ZoneHVAC:Baseboard:Convective:Water"], 1)
+        self.assertEqual(drawn["Coil:Heating:Water:Baseboard"], 1, "a baseboard's own coil")
+        self.assertNotIn("SetpointManager:MixedAir", drawn)

@@ -141,10 +141,11 @@ def _file_digest(root, relative):
 
 
 #: Modules under `modeling/hvac` that build nothing: the catalogue page
-#: generator and this verifier itself. Restyling the page, or changing how
+#: generator, its icons and this verifier itself. Restyling the page, or changing how
 #: verification is read, must not void the sizing evidence for every pair
 #: (catalogue tree change, 2026-11-30). Anything a BUILD imports stays in.
 PRESENTATION_ONLY = frozenset({'modeling/hvac/catalog_report.py',
+                               'modeling/hvac/catalog_icons.py',
                                'modeling/hvac/sizing_verified.py'})
 
 

@@ -45,6 +45,7 @@ __all__ = [
     "catalog_html",
     "model_hvac_diagrams",
     "hvac_icon_defs",
+    "hvac_type_icons",
 ]
 
 SHAPES = ("rectangle", "aspect_ratio", "courtyard", "h", "l", "t", "u")
@@ -772,6 +773,13 @@ def hvac_icon_defs():
     """The hidden master <svg><defs> embedding every component icon ONCE."""
     from btap.modeling.hvac import catalog_report
     return catalog_report.icon_defs()
+
+
+def hvac_type_icons():
+    """``{IDD valueName: data-URI}``: the icon of every HVAC object type, the
+    same picture the diagrams draw (``OS_Coil_Heating_Gas`` -> a PNG URI)."""
+    from btap.modeling.hvac.catalog_icons import ICON_DATA, ICON_FOR_IDD
+    return {idd: ICON_DATA[stem]["data"] for idd, stem in ICON_FOR_IDD.items()}
 
 
 # --- Facade plumbing (ports of the Ruby module helpers) --------------------

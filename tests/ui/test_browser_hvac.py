@@ -517,6 +517,61 @@ class TestBrowserHvac(unittest.TestCase):
                 created = sessions.read_object(uploaded[0].id, picker.input_value())
                 self.assertEqual(created["type"], "Schedule:Constant")
 
+    def test_other_hvac_lists_what_the_diagrams_do_not_draw_with_icons(self):
+        import openstudio
+        from playwright.sync_api import expect, sync_playwright
+
+        from btap.ui_hvac import HVACAuthoring
+
+        model = openstudio.model.Model()
+        air_loop = openstudio.model.AirLoopHVAC(model)
+        fan = openstudio.model.FanConstantVolume(model, model.alwaysOnDiscreteSchedule())
+        self.assertTrue(fan.addToNode(air_loop.supplyOutletNode()))
+        plant_loop = openstudio.model.PlantLoop(model)
+        pipe = openstudio.model.PipeAdiabatic(model)
+        self.assertTrue(plant_loop.addSupplyBranchForComponent(pipe))
+        openstudio.model.CoilHeatingElectric(model).setName("Orphan coil")
+
+        with tempfile.TemporaryDirectory() as temp_dir:
+            model_path = Path(temp_dir) / "other-hvac.osm"
+            self.assertTrue(model.save(openstudio.path(str(model_path)), True))
+            sessions = ModelSessions()
+            web = make_server(
+                "127.0.0.1", 0, create_app(sessions, hvac_authoring=HVACAuthoring())
+            )
+            web_thread = threading.Thread(target=web.serve_forever, daemon=True)
+            web_thread.start()
+            self.addCleanup(_stop_server, web, web_thread)
+
+            with sync_playwright() as playwright:
+                browser = playwright.chromium.launch()
+                page = browser.new_page()
+                page_errors = []
+                page.on("pageerror", lambda error: page_errors.append(str(error)))
+                page.goto(f"http://127.0.0.1:{web.server_port}")
+                page.locator("#model-file").set_input_files(str(model_path))
+                page.locator("#upload").click()
+                _open_hvac_operations(page)
+                page.locator('#browser-subtabs button[data-nav-key="hvac-other"]').click()
+
+                types = page.locator("#browser-types .browser-type")
+                expect(types.first).to_be_visible()
+                listed = types.evaluate_all("tabs => tabs.map(tab => tab.dataset.objectType)")
+                # The diagram draws the fan, loops and nodes; a coil on no loop,
+                # pipes and junctions are listed.
+                for kind in ("Coil:Heating:Electric", "Pipe:Adiabatic", "Connector:Mixer",
+                             "AirLoopHVAC:ZoneSplitter"):
+                    self.assertIn(kind, listed)
+                for kind in ("Fan:ConstantVolume", "AirLoopHVAC", "PlantLoop", "Node",
+                             "Connection"):
+                    self.assertNotIn(kind, listed)
+                pipe_tab = page.locator('#browser-types [data-object-type="Pipe:Adiabatic"]')
+                expect(pipe_tab.locator("img.type-icon")).to_have_count(1)
+                pipe_tab.click()
+                expect(page.locator("#object-list .object-row img.type-icon").first).to_be_visible()
+                browser.close()
+            self.assertEqual(page_errors, [])
+
     def test_select_air_and_plant_components_edit_property_refresh_and_undo(self):
         import openstudio
         from playwright.sync_api import expect, sync_playwright
@@ -579,12 +634,10 @@ class TestBrowserHvac(unittest.TestCase):
                 expect(page.locator(".hvac-loop-card")).to_have_count(2)
 
                 subtabs = page.locator("#browser-subtabs")
-                expect(subtabs.locator('button[data-nav-key="hvac-air_loops"]')).to_have_text(
-                    "Air loops (1)"
-                )
-                expect(subtabs.locator('button[data-nav-key="hvac-plant_loops"]')).to_have_text(
-                    "Plant loops (1)"
-                )
+                # Loops and their equipment are reached through the diagrams.
+                expect(subtabs.locator('button[data-nav-key^="hvac-"]')).to_have_count(2)
+                expect(subtabs.locator('button[data-nav-key="hvac-curves"]')).to_be_visible()
+                expect(subtabs.locator('button[data-nav-key="hvac-other"]')).to_be_visible()
                 expect(subtabs.locator(".browser-type")).to_have_count(0)
                 expect(subtabs).not_to_contain_text("DefaultSurfaceConstructions")
                 expect(page.locator("#browser-types")).to_be_hidden()

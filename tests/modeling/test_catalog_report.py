@@ -307,9 +307,10 @@ class TestCatalogReport(unittest.TestCase):
         # component cells via <use>. Each data-URI must appear exactly once (embed
         # once, reference many), so the count of data-URIs equals the count of
         # <symbol>/<image> definitions and is far below the number of <use> refs.
-        data_uris = html.count('data:image/png;base64,')
-        self.assertGreaterEqual(data_uris, 20,
-                                f'expected >= 20 embedded PNG icons, got {data_uris}')
+        # PNGs are the application's icons; SVGs are BTAP's for the rest.
+        data_uris = html.count('data:image/png;base64,') + html.count('data:image/svg+xml;base64,')
+        self.assertGreaterEqual(html.count('data:image/png;base64,'), 20,
+                                'expected >= 20 embedded OpenStudio Application icons')
         symbols = len(re.findall(r'<symbol id="icon-', html))
         images = html.count('<image ')
         self.assertEqual(data_uris, symbols,

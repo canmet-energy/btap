@@ -270,9 +270,11 @@ function toast(message) {
 }
 
 async function loadCatalog() {
-  [state.catalog, state.relationshipCatalog] = await Promise.all([
+  [state.catalog, state.relationshipCatalog, state.hvacIcons] = await Promise.all([
     readWithRetry("/api/catalog"),
     readWithRetry("/api/relationships"),
+    // Icons are decoration: a page without them still works.
+    readWithRetry("/api/hvac/icons").then((result) => result.icons, () => ({})),
   ]);
   renderBrowserTree();
 }
@@ -1597,18 +1599,13 @@ const BROWSER_GROUPS = [
 ];
 const LOAD_IDD_GROUPS = new Set(["OpenStudio Space Loads", "OpenStudio Space Load Definitions"]);
 const GENERATED_OBJECT_TYPES = new Set(["Sizing:Zone", "Sizing:System", "Sizing:Plant"]);
-const HVAC_FAMILIES = [
-  ["air_loops", (type) => type === "AirLoopHVAC"],
-  ["outdoor_air", (type) => /^(AirLoopHVAC:OutdoorAirSystem|Controller:|HeatExchanger:AirToAir|EvaporativeCooler:)/.test(type)],
-  ["air_terminals", (type) => type.startsWith("AirTerminal:")],
-  ["plant_loops", (type) => type === "PlantLoop"],
-  ["zone_equipment", (type) => type.startsWith("ZoneHVAC:")],
-  ["plant_equipment", (type) => /^(Boiler|Chiller|Pump|CoolingTower|EvaporativeFluidCooler|District|HeatPump|GroundHeatExchanger|AirConditioner):?/.test(type)],
-  ["coils", (type) => type.startsWith("Coil:")],
-  ["fans", (type) => type.startsWith("Fan:")],
-  ["setpoint_managers", (type) => type.startsWith("SetpointManager:")],
-  ["curves", (type) => type.startsWith("Curve:")],
-];
+// The HVAC diagrams are the way into loops and the equipment on them, so the
+// HVAC group lists only what they do not draw (the server counts what they
+// draw), plus its curves. Junctions and pipes are listed too, though drawn;
+// nodes and the connections between them are plumbing and are not.
+const HVAC_PLUMBING = /^(Node|Connection|PortList)$/;
+const HVAC_CURVES = /^(Curve|Table):/;
+const HVAC_ALWAYS_LISTED = /(Mixer|Splitter|Plenum)$|^Pipe:/;
 
 // "More objects" subtabs: one per IDD group, labelled without the SDK prefix.
 function iddGroupFamilies(categories) {
@@ -1630,16 +1627,28 @@ function isConstructionSetType(type) {
 }
 
 function hvacFamilies(categories) {
-  const families = HVAC_FAMILIES.map(([key, matches]) => [
-    key, t(`browser.hvac_family.${key}`), categories.filter(matches),
-  ]);
-  // The SDK has ~200 other HVAC types; list only those this model contains.
+  // Without the diagrams, nothing else reaches loops and their equipment.
+  const drawn = state.hvacDiagramsAvailable ? browser.drawnCounts : {};
   const other = categories.filter((type) => browser.counts[type]
-    && !HVAC_FAMILIES.some(([, matches]) => matches(type)));
-  if (other.length) families.push(["other", t("browser.hvac_family.other"), other]);
-  return families.filter(([, , kinds]) => kinds.length);
+    && !HVAC_PLUMBING.test(type) && !HVAC_CURVES.test(type)
+    && (HVAC_ALWAYS_LISTED.test(type) || (drawn[type] || 0) < browser.counts[type]));
+  return [
+    ["curves", t("browser.hvac_family.curves"), categories.filter((type) => HVAC_CURVES.test(type))],
+    ["other", t("browser.hvac_family.other"), other],
+  ].filter(([, , kinds]) => kinds.length);
 }
-const browser = { counts: {}, group: "building", type: null, handle: null, objectType: null, name: "", nextOffset: null, request: 0, view: "objects" };
+
+// The icon the HVAC diagrams draw for this type, if it has one.
+function typeIcon(type) {
+  const source = state.hvacIcons?.[type];
+  if (!source) return null;
+  const icon = document.createElement("img");
+  icon.className = "type-icon";
+  icon.src = source;
+  icon.alt = "";
+  return icon;
+}
+const browser = { counts: {}, drawnCounts: {}, group: "building", type: null, handle: null, objectType: null, name: "", nextOffset: null, request: 0, view: "objects" };
 
 // Back/forward navigation. Each browser history entry carries the app
 // location it shows, so the Back button, the browser's own back and forward
@@ -1871,7 +1880,10 @@ function renderBrowserTree() {
         showWorkspace("hvac");
         return;
       }
-      const preferred = categories.find((type) => browser.counts[type]) || categories[0];
+      const families = group.id === "hvac" ? hvacFamilies(categories) : [];
+      const listed = group.id === "hvac"
+        ? (families.find(([key]) => key === "other") || families[0])?.[2] || [] : categories;
+      const preferred = listed.find((type) => browser.counts[type]) || listed[0];
       void selectBrowserType(preferred || null);
     });
     button.className = "browser-group-toggle";
@@ -1976,6 +1988,8 @@ function renderBrowserTree() {
           () => { void selectBrowserType(type); });
         tab.className = "browser-type";
         tab.dataset.objectType = type;
+        const icon = typeIcon(type);
+        if (icon) tab.prepend(icon);
         typeTabs.append(tab);
       }
     }
@@ -2140,6 +2154,7 @@ async function refreshBrowserCounts() {
   }
   const result = await api(`/api/models/${state.sessionId}/objects?limit=1`);
   browser.counts = result.type_counts || {};
+  browser.drawnCounts = result.hvac_drawn_counts || {};
   renderBrowserTree();
 }
 
@@ -2172,8 +2187,10 @@ async function loadObjectList(reset = false) {
     if (request !== browser.request) return;
     const list = byId("object-list");
     if (reset) list.replaceChildren();
-    if (result.type_counts && JSON.stringify(result.type_counts) !== JSON.stringify(browser.counts)) {
+    if (result.type_counts && (JSON.stringify(result.type_counts) !== JSON.stringify(browser.counts)
+      || JSON.stringify(result.hvac_drawn_counts) !== JSON.stringify(browser.drawnCounts))) {
       browser.counts = result.type_counts;
+      browser.drawnCounts = result.hvac_drawn_counts || {};
       renderBrowserTree();
     }
     for (const item of result.items) {
@@ -2184,6 +2201,8 @@ async function loadObjectList(reset = false) {
       button.className = "object-row";
       button.dataset.handle = item.handle;
       button.textContent = item.name;
+      const icon = typeIcon(item.type);
+      if (icon) button.prepend(icon);
       button.addEventListener("click", () => { void openBrowserObject(item.type, item.handle, item.name); });
       cell.append(button);
       row.append(cell);

@@ -38,6 +38,7 @@ PUBLIC: dict[str, list[str]] = {
         "seed_constructions", "render", "floor_plans", "systems", "plants", "system_taxonomy", "build_system",
         "elect_control_zones", "size_borefield", "replace_system", "remove_hvac_from_zones", "plant_is_hvac_candidate",
         "characterize", "catalog_html", "model_hvac_diagrams", "hvac_icon_defs",
+        "hvac_type_icons",
     ],
     "btap.costing": ["envelope", "hvac", "lighting", "shw"],
     "btap.codes": ["performance_compliance", "resolve", "code_ids", "editions",

@@ -65,6 +65,8 @@ main { display: grid; grid-template-columns: 170px minmax(0, 1fr) 0px; min-heigh
 .object-table th, .object-table td { border-bottom: 1px solid var(--line); padding: 3px 6px; text-align: left; }
 .object-table th { background: var(--wash); font-size: .85rem; }
 .object-row { overflow-wrap: anywhere; }
+.browser-type:has(.type-icon), .object-row:has(.type-icon) { justify-content: flex-start; align-items: center; }
+.type-icon { flex: none; width: 24px; height: 24px; object-fit: contain; }
 .thermal-zones-table-wrap { overflow-x: auto; }
 .thermal-zones-table { width: 100%; border-collapse: collapse; }
 .thermal-zones-table th, .thermal-zones-table td { min-width: 130px; padding: 8px; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; }

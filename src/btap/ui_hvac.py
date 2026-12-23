@@ -104,6 +104,10 @@ class HVACAuthoring:
         result["components"] = self.topology_components(model)
         return result
 
+    def type_icons(self) -> dict[str, str]:
+        """``{IDD valueName: data-URI}`` for every HVAC object type."""
+        return modeling.hvac_type_icons()
+
     def eligible_zones(self, model) -> list[dict]:
         return [
             {"handle": row["handle"], "name": row["name"]}

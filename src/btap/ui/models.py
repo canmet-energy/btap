@@ -232,6 +232,40 @@ class ModelSession:
     replaced: str | None = None
 
 
+def _hvac_drawn_objects(model) -> list:
+    """The objects the HVAC diagrams draw, or open from a drawn cell: every
+    loop and its components, outdoor-air stream equipment, zone equipment,
+    and the HVAC components nested in those (a baseboard's coil). A node's
+    children are its setpoint managers, which the diagrams do not draw."""
+    drawn: dict[str, Any] = {}
+
+    def add(obj) -> None:
+        handle = str(obj.handle())
+        if handle in drawn:
+            return
+        drawn[handle] = obj
+        if obj.to_Node().is_initialized():
+            return
+        parent = obj.to_ParentObject()
+        if parent.is_initialized():
+            for child in parent.get().children():
+                if child.to_HVACComponent().is_initialized():
+                    add(child)
+
+    for loop in [*model.getAirLoopHVACs(), *model.getPlantLoops()]:
+        drawn[str(loop.handle())] = loop
+        for component in loop.components():
+            add(component)
+    for system in model.getAirLoopHVACOutdoorAirSystems():
+        add(system)
+        for component in [*system.oaComponents(), *system.reliefComponents()]:
+            add(component)
+    for zone in model.getThermalZones():
+        for equipment in zone.equipment():
+            add(equipment)
+    return list(drawn.values())
+
+
 class ModelSessions:
     """Thread-safe session store; models are never read from user-supplied paths.
 
@@ -567,6 +601,10 @@ class ModelSessions:
                 if search and search not in label.casefold() and search not in kind.casefold():
                     continue
                 rows.append({"handle": str(obj.handle()), "type": kind, "name": label})
+            drawn_counts: dict[str, int] = {}
+            for obj in _hvac_drawn_objects(session.model):
+                kind = obj.iddObject().name().removeprefix("OS:")
+                drawn_counts[kind] = drawn_counts.get(kind, 0) + 1
         rows.sort(key=lambda row: (row["type"].casefold(), row["name"].casefold(), row["handle"]))
         return {
             "items": rows[offset:offset + limit],
@@ -574,6 +612,9 @@ class ModelSessions:
             "offset": offset,
             "next_offset": offset + limit if offset + limit < len(rows) else None,
             "type_counts": dict(sorted(type_counts.items())),
+            # Objects the HVAC diagrams draw, by type: the browser lists a
+            # type under "Other HVAC" only when some of its objects are not.
+            "hvac_drawn_counts": dict(sorted(drawn_counts.items())),
         }
 
     def preview_library_insertion(

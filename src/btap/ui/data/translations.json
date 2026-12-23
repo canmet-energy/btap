@@ -1900,42 +1900,6 @@
       "fr": "Systèmes CVCA"
     },
     "browser.tab.more": {"en": "More objects", "fr": "Autres objets"},
-    "browser.hvac_family.air_loops": {
-      "en": "Air loops",
-      "fr": "Boucles d’air"
-    },
-    "browser.hvac_family.outdoor_air": {
-      "en": "Outdoor air",
-      "fr": "Air extérieur"
-    },
-    "browser.hvac_family.air_terminals": {
-      "en": "Air terminals",
-      "fr": "Unités terminales d’air"
-    },
-    "browser.hvac_family.plant_loops": {
-      "en": "Plant loops",
-      "fr": "Boucles d’installation"
-    },
-    "browser.hvac_family.zone_equipment": {
-      "en": "Zone equipment",
-      "fr": "Équipement de zone"
-    },
-    "browser.hvac_family.plant_equipment": {
-      "en": "Plant equipment",
-      "fr": "Équipement d’installation"
-    },
-    "browser.hvac_family.coils": {
-      "en": "Coils",
-      "fr": "Serpentins"
-    },
-    "browser.hvac_family.fans": {
-      "en": "Fans",
-      "fr": "Ventilateurs"
-    },
-    "browser.hvac_family.setpoint_managers": {
-      "en": "Setpoint managers",
-      "fr": "Gestionnaires de consigne"
-    },
     "browser.hvac_family.curves": {
       "en": "Performance curves",
       "fr": "Courbes de performance"

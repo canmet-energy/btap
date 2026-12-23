@@ -1143,8 +1143,9 @@ def r(value):
 
 
 # ------------------------------------------------------------- OS icons
-# Real OpenStudio Application component icons (BSD-3-Clause), extracted into
-# ICON_DATA/ICON_FOR_IDD by scripts/build_icons.rb. Each icon's base64 PNG is
+# Real OpenStudio Application component icons (BSD-3-Clause), plus BTAP line
+# art for the HVAC types the application never drew, extracted into
+# ICON_DATA/ICON_FOR_IDD by scripts/build_hvac_icons.py. Each icon's data-URI is
 # embedded EXACTLY ONCE in a hidden master <svg><defs> as a <symbol>; every
 # component cell references it by id via <use href="#icon-…">, so ~1000 cells
 # add ~40 tiny <use> tags, not ~40 fat data-URIs. See THIRD_PARTY_NOTICES.md.
