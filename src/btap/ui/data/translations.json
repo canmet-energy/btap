@@ -798,7 +798,7 @@
     "tree.zone": {"en": "Thermal zone: {name}", "fr": "Zone thermique : {name}"},
     "tree.no_zone": {"en": "No thermal zone", "fr": "Aucune zone thermique"},
     "viewer.title": {"en": "3D view", "fr": "Vue 3D"},
-    "viewer.help": {"en": "Drag to orbit, scroll to zoom, right-drag to pan. Click to select; the Building tree and the properties pop-up follow.", "fr": "Faites glisser pour tourner, utilisez la molette pour zoomer, clic droit glissé pour déplacer. Cliquez pour sélectionner; l’arborescence et la fenêtre des propriétés suivent."},
+    "viewer.help": {"en": "Drag to orbit, scroll to zoom, right-drag to pan. Click to select; the Building tree and the properties panel follow.", "fr": "Faites glisser pour tourner, utilisez la molette pour zoomer, clic droit glissé pour déplacer. Cliquez pour sélectionner; l’arborescence et le panneau des propriétés suivent."},
     "viewer.select_level": {"en": "Click selects", "fr": "Un clic sélectionne"},
     "viewer.level_story": {"en": "Story", "fr": "Étage"},
     "viewer.level_space": {"en": "Space", "fr": "Espace"},

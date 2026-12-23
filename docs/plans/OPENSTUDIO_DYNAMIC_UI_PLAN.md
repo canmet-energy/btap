@@ -595,8 +595,9 @@ as references for an independently authored web port of the workflow:
   tabs and a filterable, paged object table. Constructions separates
   construction sets, constructions and materials.
 - The right rail had **My Model**, **Library** and **Edit**; it was later
-  replaced by pop-ups like the HVAC diagram's (#415): selecting a row opens
-  its catalog-backed inspector in a non-modal properties pop-up, and Library
+  replaced (#415) by one properties panel that slides in on the right and
+  narrows the center. Selecting a row, a tree item, a 3D surface or an HVAC
+  diagram component opens its catalog-backed inspector there, and Library
   moved to a header **Object actions** dialog. Reference links and loop relationships
   navigate to the corresponding object. Library exposes curated, approved
   local components; it does not imply an online BCL connection or spreadsheet

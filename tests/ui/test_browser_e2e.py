@@ -665,7 +665,7 @@ class TestBrowserEndToEnd(unittest.TestCase):
                 page.get_by_role("button", name="Edit space properties").click()
 
                 card = page.locator('.section-card[data-object-type="Space"]')
-                expect(page.locator("#inspector-dialog")).to_be_visible()
+                expect(page.locator("#inspector-panel")).to_be_visible()
                 expect(page.locator("#form-title")).to_have_text("Space: UI browse space")
                 expect(card.locator(".object-picker")).to_be_hidden()
                 expect(card.locator(".field-group").first).to_be_visible()
@@ -675,13 +675,34 @@ class TestBrowserEndToEnd(unittest.TestCase):
                 card.get_by_role("button", name="Save changes").click()
                 expect(page.locator(".object-row", has_text="UI renamed space")).to_be_visible()
 
-                # The properties pop-up floats beside the list: Escape closes
-                # it and focus returns to the control that opened it.
+                # The properties panel slides in on the right and narrows the
+                # centre; Escape closes it and focus returns to its opener.
+                def workspace_width():
+                    return page.locator(".workspace").evaluate(
+                        "node => node.getBoundingClientRect().width"
+                    )
+
+                # Reduced motion makes the slide instant, so widths are final.
+                page.emulate_media(reduced_motion="reduce")
                 page.keyboard.press("Escape")
-                expect(page.locator("#inspector-dialog")).to_be_hidden()
-                expect(page.get_by_role("button", name="Edit space properties")).to_be_focused()
                 page.get_by_role("button", name="Edit space properties").click()
-                expect(page.locator("#inspector-dialog")).to_be_visible()
+                expect(page.locator("#inspector-panel")).to_be_visible()
+                narrowed = workspace_width()
+                page.keyboard.press("Escape")
+                expect(page.locator("#inspector-panel")).to_be_hidden()
+                expect(page.get_by_role("button", name="Edit space properties")).to_be_focused()
+                page.wait_for_function(
+                    "width => document.querySelector('.workspace')"
+                    ".getBoundingClientRect().width > width + 200",
+                    arg=narrowed,
+                )
+                page.get_by_role("button", name="Edit space properties").click()
+                expect(page.locator("#inspector-panel")).to_be_visible()
+                page.wait_for_function(
+                    "width => document.querySelector('.workspace')"
+                    ".getBoundingClientRect().width <= width + 1",
+                    arg=narrowed,
+                )
 
                 zone_link = card.locator(
                     ".input-row", has=page.locator(f'[data-field-id="{fields["Thermal Zone Name"]}"]')
@@ -1364,7 +1385,7 @@ class TestBrowserEndToEnd(unittest.TestCase):
                 field = page.locator(f'input[data-field-id="{multiplier["id"]}"]')
                 expect(field).to_be_enabled()
                 page.keyboard.press("Escape")
-                expect(page.locator("#inspector-dialog")).to_be_hidden()
+                expect(page.locator("#inspector-panel")).to_be_hidden()
                 page.locator("#object-list-search").fill("Paging zone 050")
                 expect(rows).to_have_count(1)
                 rows.get_by_text("Paging zone 050", exact=True).click()

@@ -273,7 +273,6 @@ class TestBrowserFacility(unittest.TestCase):
             viewer.get_by_label("Hide stories above").check()
             expect(viewer).not_to_have_attribute("data-cut", "")
             item("UI west room").locator(":scope > .model-tree-row").click()
-            # The properties pop-up floats over the view; close it to pick.
             page.keyboard.press("Escape")
             click_canvas(0.58)
             expect(item("UI east room")).to_have_attribute("aria-selected", "true")

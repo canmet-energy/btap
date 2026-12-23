@@ -841,7 +841,7 @@ async function confirmPlantConnection() {
     byId("undo").disabled = !result.can_undo;
     byId("redo").disabled = !result.can_redo;
     clearPlantPreview();
-    if (state.spec) await renderSpec(state.spec, true);
+    await refreshInspector();
     await refreshPlantConnectionOptions();
     await refreshHvacTopologyOptions();
     toast(tf("message.connected", {
@@ -1164,7 +1164,7 @@ async function confirmAirZoneEdit() {
     });
     byId("undo").disabled = !result.can_undo;
     byId("redo").disabled = !result.can_redo;
-    if (state.spec) await renderSpec(state.spec, true);
+    await refreshInspector();
     clearTopologyPreviews();
     await refreshHvacTopologyOptions();
     toast(result.action === "disconnect"
@@ -1228,7 +1228,7 @@ async function confirmAirSupplyEdit() {
     });
     byId("undo").disabled = !result.can_undo;
     byId("redo").disabled = !result.can_redo;
-    if (state.spec) await renderSpec(state.spec, true);
+    await refreshInspector();
     clearTopologyPreviews();
     await refreshHvacTopologyOptions();
     const successMessage = {
@@ -1286,7 +1286,7 @@ async function confirmPlantDisconnection() {
     );
     byId("undo").disabled = !result.can_undo;
     byId("redo").disabled = !result.can_redo;
-    if (state.spec) await renderSpec(state.spec, true);
+    await refreshInspector();
     clearTopologyPreviews();
     await refreshHvacTopologyOptions();
     toast(t("message.plant_disconnected"));
@@ -1330,7 +1330,7 @@ async function confirmComponentDeletion() {
     );
     byId("undo").disabled = !result.can_undo;
     byId("redo").disabled = !result.can_redo;
-    if (state.spec) await renderSpec(state.spec, true);
+    await refreshInspector();
     clearTopologyPreviews();
     await refreshHvacTopologyOptions();
     toast(tf("message.deleted_objects", { count: String(result.removed_count) }));
@@ -1376,7 +1376,7 @@ async function confirmZonePriority() {
     );
     byId("undo").disabled = !result.can_undo;
     byId("redo").disabled = !result.can_redo;
-    if (state.spec) await renderSpec(state.spec, true);
+    await refreshInspector();
     clearTopologyPreviews();
     await refreshHvacTopologyOptions();
     toast(t("message.priority_updated"));
@@ -1471,7 +1471,7 @@ async function confirmHvacBuild() {
     byId("undo").disabled = !result.can_undo;
     byId("redo").disabled = !result.can_redo;
     clearHvacPreview();
-    if (state.spec) await renderSpec(state.spec, true);
+    await refreshInspector();
     await refreshHvacZones();
     await refreshPlantConnectionOptions();
     await refreshHvacTopologyOptions();
@@ -1634,7 +1634,7 @@ let navDepth = history.state?.btapDepth || 0;
 const navLabels = [];
 
 function currentLocation() {
-  const panel = byId("inspector-dialog").open ? "edit"
+  const panel = inspectorOpen() ? "edit"
     : byId("library-dialog").open ? "library" : "model";
   return {
     sessionId: state.sessionId,
@@ -1735,6 +1735,12 @@ async function restoreLocation(location) {
     await inspect();
   } else if (view === "compliance") {
     showWorkspace("compliance");
+  } else if (view === "hvac" && state.hvacDiagramsAvailable) {
+    browser.group = "hvac";
+    clearInspector();
+    showWorkspace("hvac");
+    renderBrowserTree();
+    if (handle) await openHvacProperties({ type: objectType, name, handle }, null);
   } else {
     // A workflow page: reopen it the way its navigation button does.
     browser.group = group;
@@ -1951,7 +1957,7 @@ function navigationButton(label, key, current, action) {
   button.textContent = label;
   button.dataset.navKey = key;
   button.setAttribute("aria-current", String(current));
-  // Moving to another part of the model closes the previous object's pop-up.
+  // Moving to another part of the model closes the previous object's panel.
   button.addEventListener("click", (event) => {
     clearInspector();
     action(event);
@@ -2002,35 +2008,68 @@ function showWorkspace(view) {
   }
 }
 
-// Object properties ("edit") and object actions ("library") open as pop-up
-// dialogs, like the HVAC diagram's; "model" means neither is open.
+// "edit" is the object properties side panel, "library" the Object actions
+// dialog; "model" means neither is open.
 const dialogTriggers = new Map();
 
-// The properties pop-up is non-modal so the tree, list, 3D view and Undo stay
-// usable and a new selection updates it; focus stays where the user was.
-function openDialog(id) {
-  const dialog = byId(id);
-  if (dialog.open) return;
+function activeTrigger() {
   const active = document.activeElement;
-  const trigger = active && active !== document.body && !active.closest("dialog") ? active : null;
-  if (trigger) dialogTriggers.set(id, trigger);
-  if (id === "inspector-dialog") {
-    dialog.show();
-    trigger?.focus({ preventScroll: true });
-  } else {
-    dialog.showModal();
+  return active && active !== document.body && !active.closest("dialog, #inspector-panel")
+    ? active : null;
+}
+
+// Object properties slide in from the right as a side panel that narrows the
+// centre, so the tree, list, 3D view, diagrams and Undo stay usable and a new
+// selection updates it in place. Focus stays where the user was.
+let inspectorHideTimer = null;
+
+function inspectorOpen() {
+  return byId("main-content").classList.contains("inspector-open");
+}
+
+function openInspector() {
+  if (inspectorOpen()) return;
+  const trigger = activeTrigger();
+  if (trigger) dialogTriggers.set("inspector", trigger);
+  clearTimeout(inspectorHideTimer);
+  const panel = byId("inspector-panel");
+  panel.hidden = false;
+  void panel.offsetWidth; // Start the slide from the closed width.
+  byId("main-content").classList.add("inspector-open");
+}
+
+function closeInspector({ restoreFocus = true } = {}) {
+  if (!inspectorOpen()) return;
+  const panel = byId("inspector-panel");
+  const hadFocus = panel.contains(document.activeElement);
+  byId("main-content").classList.remove("inspector-open");
+  const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  inspectorHideTimer = setTimeout(() => {
+    if (!inspectorOpen()) panel.hidden = true;
+  }, reduced ? 0 : 220);
+  const trigger = dialogTriggers.get("inspector");
+  dialogTriggers.delete("inspector");
+  if (restoreFocus) {
+    const target = trigger?.isConnected ? trigger : document.querySelector(
+      `[data-hvac-properties-handle="${CSS.escape(browser.handle || "")}"]`,
+    );
+    if (target) target.focus({ preventScroll: true });
+    else if (hadFocus) byId("main-content").focus({ preventScroll: true });
   }
+  locationChanged();
 }
 
 function showDetails(panel) {
-  for (const [name, id] of [["edit", "inspector-dialog"], ["library", "library-dialog"]]) {
-    const dialog = byId(id);
-    if (name === panel) {
-      openDialog(id);
-    } else if (dialog.open) {
-      dialogTriggers.delete(id);
-      dialog.close();
-    }
+  if (panel === "edit") openInspector();
+  else closeInspector({ restoreFocus: false });
+  const library = byId("library-dialog");
+  if (panel === "library" && !library.open) {
+    const trigger = activeTrigger();
+    if (trigger) dialogTriggers.set("library-dialog", trigger);
+    library.showModal();
+  } else if (panel !== "library" && library.open) {
+    dialogTriggers.delete("library-dialog");
+    library.close();
   }
   if (panel === "library") void libraryWorkflow.open();
   locationChanged();
@@ -2225,7 +2264,8 @@ async function openBrowserObject(type, handle, name = "", preserveWorkspace = fa
   browser.name = label;
   showDetails("edit");
   markCurrentObject();
-  await renderSpec(inspectorSpec(type), false, { browse: true });
+  inspectorRefresh = null;
+  await renderSpec(inspectorSpec(type), false, { browse: true, title: byId("form-title") });
   if (browser.handle !== handle || (browser.type !== type && !preserveWorkspace)) return;
   const card = byId("form-canvas").querySelector(".section-card");
   if (!card) return;
@@ -2258,8 +2298,36 @@ function makePropertyDialog(label) {
   };
 }
 
+// A diagram component opens in the same properties panel as any other object.
+// From inside a modal dialog (the reference picker) the panel would sit behind
+// that dialog's backdrop, so there it opens as a modal pop-up instead.
 async function openHvacProperties({ type, name, handle }, trigger, onName) {
   if (!state.sessionId || !state.catalog?.objects[type]) return;
+  if (!trigger?.closest?.("dialog")) {
+    if (trigger) dialogTriggers.set("inspector", trigger);
+    Object.assign(browser, { handle, objectType: type, name });
+    state.spec = null;
+    state.browseMode = false;
+    const title = byId("form-title");
+    title.dataset.runtimeText = "true";
+    title.textContent = `${typeLabel(type)}: ${name}`;
+    byId("form-description").textContent = state.catalog.objects[type].description || "";
+    showDetails("edit");
+    const spec = inspectorSpec(type);
+    delete spec.sections[0].relationships;
+    const render = () => renderSpec(spec, false, {
+      canvas: byId("form-canvas"),
+      title,
+      object: { handle, name: browser.name },
+      onName: (label) => {
+        if (browser.handle === handle) browser.name = label;
+        onName?.(label);
+      },
+    });
+    inspectorRefresh = { handle, render };
+    await render();
+    return;
+  }
   const panel = makePropertyDialog(`${typeLabel(type)}: ${name}`);
   const { dialog } = panel;
   dialog.addEventListener("close", () => {
@@ -2518,9 +2586,21 @@ async function openReferenceDialog(field, input, trigger) {
   }
 }
 
+// A diagram component's panel is not a browse spec, so Undo and Redo
+// re-render it through this instead.
+let inspectorRefresh = null;
+
+async function refreshInspector() {
+  if (state.spec) {
+    await renderSpec(state.spec, true);
+  } else if (inspectorRefresh && inspectorOpen() && browser.handle === inspectorRefresh.handle) {
+    await inspectorRefresh.render();
+  }
+}
+
 function clearInspector() {
-  const dialog = byId("inspector-dialog");
-  if (dialog.open) dialog.close();
+  inspectorRefresh = null;
+  closeInspector({ restoreFocus: false });
   if (!state.browseMode) return;
   state.spec = null;
   state.browseMode = false;
@@ -3602,52 +3682,22 @@ byId("model-file").addEventListener("change", updateUploadAvailability);
 byId("compliance-tab").addEventListener("click", () => showWorkspace("compliance"));
 byId("open-library").addEventListener("click", () => showDetails("library"));
 byId("library-close").addEventListener("click", () => byId("library-dialog").close());
-byId("inspector-close").addEventListener("click", () => byId("inspector-dialog").close());
-// A non-modal dialog does not close on Escape by itself; a modal one above it
-// (a reference picker, Object actions) handles its own Escape first.
+byId("inspector-close").addEventListener("click", () => closeInspector());
+// Escape closes the panel unless a modal dialog (a reference picker, Object
+// actions) is open; that dialog handles its own Escape first.
 document.addEventListener("keydown", (event) => {
-  const dialog = byId("inspector-dialog");
-  if (event.key !== "Escape" || event.defaultPrevented || !dialog.open) return;
+  if (event.key !== "Escape" || event.defaultPrevented || !inspectorOpen()) return;
   if (document.querySelector("dialog[open]:modal")) return;
   event.preventDefault();
-  dialog.close();
+  closeInspector();
 });
-makeDraggable(byId("inspector-dialog"));
 
-// The properties pop-up floats over the workspace, so its heading moves it
-// aside when it covers what the user wants to see.
-function makeDraggable(dialog) {
-  const handle = dialog.querySelector(".section-heading");
-  handle.classList.add("drag-handle");
-  handle.addEventListener("pointerdown", (event) => {
-    if (event.button !== 0 || event.target.closest("button, a, input, select")) return;
-    const box = dialog.getBoundingClientRect();
-    const dx = event.clientX - box.left;
-    const dy = event.clientY - box.top;
-    handle.setPointerCapture(event.pointerId);
-    const move = (moveEvent) => {
-      const left = Math.min(Math.max(0, moveEvent.clientX - dx), window.innerWidth - 80);
-      const top = Math.min(Math.max(0, moveEvent.clientY - dy), window.innerHeight - 40);
-      Object.assign(dialog.style, { left: `${left}px`, top: `${top}px`, right: "auto" });
-    };
-    const stop = () => {
-      handle.removeEventListener("pointermove", move);
-      handle.removeEventListener("pointerup", stop);
-      handle.removeEventListener("pointercancel", stop);
-    };
-    handle.addEventListener("pointermove", move);
-    handle.addEventListener("pointerup", stop);
-    handle.addEventListener("pointercancel", stop);
-  });
-}
-for (const id of ["inspector-dialog", "library-dialog"]) {
-  byId(id).addEventListener("close", () => {
-    const trigger = dialogTriggers.get(id);
-    dialogTriggers.delete(id);
-    if (trigger?.isConnected) trigger.focus({ preventScroll: true });
-    locationChanged();
-  });
-}
+byId("library-dialog").addEventListener("close", () => {
+  const trigger = dialogTriggers.get("library-dialog");
+  dialogTriggers.delete("library-dialog");
+  if (trigger?.isConnected) trigger.focus({ preventScroll: true });
+  locationChanged();
+});
 byId("object-list-search").addEventListener("input", () => {
   clearTimeout(browserSearchTimer);
   browserSearchTimer = setTimeout(() => { void loadObjectList(true); }, 200);
@@ -3657,7 +3707,7 @@ byId("unit-system").addEventListener("change", async () => {
   const previous = state.unitSystem;
   state.unitSystem = byId("unit-system").value;
   try {
-    if (state.spec) await renderSpec(state.spec, true);
+    await refreshInspector();
     if (browser.view === "building-tree") await Promise.all([modelTree.refresh(), modelViewer.refresh()]);
   } catch (error) {
     state.unitSystem = previous;
@@ -3833,7 +3883,7 @@ byId("undo").addEventListener("click", async () => {
     const result = await api(`/api/models/${state.sessionId}/history`, { method: "POST", body: JSON.stringify({ action: "undo" }) });
     byId("undo").disabled = !result.can_undo;
     byId("redo").disabled = !result.can_redo;
-    if (state.spec) await renderSpec(state.spec, true);
+    await refreshInspector();
     clearHvacPreview();
     clearPlantPreview();
     clearTopologyPreviews();
@@ -3856,7 +3906,7 @@ byId("redo").addEventListener("click", async () => {
     const result = await api(`/api/models/${state.sessionId}/history`, { method: "POST", body: JSON.stringify({ action: "redo" }) });
     byId("undo").disabled = !result.can_undo;
     byId("redo").disabled = !result.can_redo;
-    if (state.spec) await renderSpec(state.spec, true);
+    await refreshInspector();
     clearHvacPreview();
     clearPlantPreview();
     clearTopologyPreviews();

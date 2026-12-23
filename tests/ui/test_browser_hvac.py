@@ -106,7 +106,7 @@ class TestBrowserHvac(unittest.TestCase):
                 diagram.get_by_role(
                     "button", name="View or edit thermal zone: UI currently served zone"
                 ).click()
-                dialog = page.locator("dialog[open]").last
+                dialog = page.locator("#inspector-panel")
                 expect(dialog).to_contain_text("UI currently served zone")
                 expect(dialog.locator(".section-card")).to_have_count(1)
                 dialog.get_by_role("button", name="Close").click()
@@ -372,12 +372,14 @@ class TestBrowserHvac(unittest.TestCase):
                 expect(page.locator("#toast")).to_have_text("Model loaded into a temporary server-side session.")
                 _open_hvac_operations(page)
                 page.locator(f'.hvac-loop-diagram g[data-component-handle="{coil.handle()}"]').click()
+                # Component properties open in the side panel; the reference
+                # picker and its own property view are modal dialogs.
                 dialogs = page.locator("dialog[open]")
-                parent = dialogs.first
+                parent = page.locator("#inspector-panel")
                 parent.get_by_label("Name", exact=True).fill("DX coil with updated PLF")
                 field_label = "Part Load Fraction Correlation Curve Name"
                 parent.get_by_label(field_label, exact=True).click()
-                reference = dialogs.nth(1)
+                reference = dialogs.nth(0)
                 picker = reference.get_by_role("combobox", name=field_label)
                 original = picker.input_value()
                 self.assertTrue(original)
@@ -385,7 +387,7 @@ class TestBrowserHvac(unittest.TestCase):
                 expect(reference.get_by_role("status")).to_contain_text("in use")
 
                 reference.get_by_role("button", name="View or edit properties").click()
-                child = dialogs.nth(2)
+                child = dialogs.nth(1)
                 coefficient = child.get_by_label("Coefficient1 Constant", exact=True)
                 expect(coefficient).to_be_enabled()
                 coefficient.fill("0.81")
@@ -426,7 +428,7 @@ class TestBrowserHvac(unittest.TestCase):
 
                 self.assertEqual(coil_reference(), original)
                 parent.get_by_role("button", name="Save changes").click()
-                expect(parent.get_by_role("status")).to_contain_text("saved")
+                expect(page.locator("#toast")).to_contain_text("saved")
                 trigger = parent.get_by_label(field_label, exact=True)
                 expect(trigger).to_have_text("New PLF curve")
                 expect(trigger).to_have_attribute("title", re.compile(r"^Curve:Quadratic: New PLF curve\."))
@@ -467,8 +469,8 @@ class TestBrowserHvac(unittest.TestCase):
                 page.locator(f'.hvac-loop-diagram g[data-component-handle="{fan.handle()}"]').click()
                 dialogs = page.locator("dialog[open]")
                 field_label = "Availability Schedule Name"
-                dialogs.first.get_by_label(field_label, exact=True).click()
-                reference = dialogs.nth(1)
+                page.locator("#inspector-panel").get_by_label(field_label, exact=True).click()
+                reference = dialogs.nth(0)
                 picker = reference.get_by_role("combobox", name=field_label)
                 self.assertEqual(picker.input_value(), str(ruleset.handle()))
 
@@ -601,7 +603,7 @@ class TestBrowserHvac(unittest.TestCase):
                 expect_diagram_name("UI HVAC diagram fan")
                 expect_diagram_name("UI HVAC diagram boiler")
 
-                dialog = page.locator("dialog[open]:not(#inspector-dialog)")
+                dialog = page.locator("#inspector-panel")
                 air_loop_button = page.get_by_role(
                     "button", name="View or edit AirLoopHVAC: UI HVAC diagram air loop"
                 )
@@ -688,11 +690,13 @@ class TestBrowserHvac(unittest.TestCase):
                 expect(refreshed_fan).to_contain_text(updated_fan_name)
                 expect_diagram_name(updated_fan_name)
                 self.assertEqual(session_object_name(fan.handle()), updated_fan_name)
+                # The side panel stays usable beside Undo and refreshes with it.
+                expect(page.locator("#undo")).to_be_enabled()
+                page.get_by_role("button", name="Undo").click()
+                expect(fan_name_input).to_have_value(original_fan_name)
                 page.keyboard.press("Escape")
                 expect(dialog).to_be_hidden()
                 expect(fan_cell).to_be_focused()
-                expect(page.locator("#undo")).to_be_enabled()
-                page.get_by_role("button", name="Undo").click()
                 expect(refreshed_fan).to_contain_text(original_fan_name)
                 expect_diagram_name(original_fan_name)
                 self.assertEqual(session_object_name(fan.handle()), original_fan_name)

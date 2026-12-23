@@ -15,10 +15,11 @@ upload step. A refresh keeps the current session and its edits; a new tab or
 a server restart re-reads the file from disk. The option is loopback-only.
 
 Open `http://127.0.0.1:8765` and upload an OSM. Choose a workflow on the left,
-a category in the center, then an object to open its properties in a pop-up.
-The pop-up floats over the workspace without blocking it: selecting another
-object updates it, **Undo** stays usable, its heading drags it aside, and
-**Close** or Escape returns focus to where you were. **Object actions** in the
+a category in the center, then an object to open its properties panel. The
+panel slides in on the right and narrows the center rather than covering it:
+selecting another object (including an HVAC diagram component) updates it,
+**Undo** and **Redo** refresh it, and **Close** or Escape returns focus to
+where you were. **Object actions** in the
 header opens the built-in component library and the duplicate, delete, purge
 and consolidate actions in a dialog. Use **Download OSM** to save a copy of
 your edits.
@@ -28,11 +29,11 @@ newly selected object. Typing, saving and refreshes add no steps.
 The **Facility** workflow opens the **Building tree**: the building, its
 stories (by elevation), spaces, surfaces and sub-surfaces, with spaces that
 have no story in their own folder. Select an item to open its supported
-fields in the properties pop-up; **Show spaces** expands every story, and arrow keys move
+fields in the properties panel; **Show spaces** expands every story, and arrow keys move
 through the tree. Beside it, the **3D view** draws the model's surfaces and
 windows: drag to orbit, scroll to zoom, right-drag to pan. Clicking the model
 selects the story, space or surface (per **Click selects**) in the tree and in
-the properties pop-up; selecting in the tree highlights it in 3D. **Hide stories above**
+the properties panel; selecting in the tree highlights it in 3D. **Hide stories above**
 cuts the view just below the top of the selected item's story; **Ground, axes
 and 6 ft figure** shows a green ground plane at z = 0, the X/Y/Z axes at
 the model origin and a 6 ft stick figure for scale; **Section box**
@@ -45,7 +46,7 @@ future geometry editor; the command is also available through
 MIT), vendored under `static/vendor/` because the page's content policy loads
 nothing from other sites; each directory's README records the source and
 hashes.
-In the properties pop-up, a Surface or SubSurface without a construction of its own shows
+In the properties panel, a Surface or SubSurface without a construction of its own shows
 **Default:** and the construction OpenStudio will apply, linking where it
 comes from: the default construction set on its space, space type, story,
 building or the building's space type (searched in that order), or a matched
@@ -55,11 +56,11 @@ from the geometry and shown read-only.
 The Schedules workflow exposes ruleset priorities, recurring calendar rules,
 day profiles, type limits and consuming objects. **HVAC systems** opens on
 **Diagrams & operations**. Choose a component next to the diagrams to open
-its supported fields in the properties pop-up. **Space types** compares each SpaceType’s
+its supported fields in the properties panel. **Space types** compares each SpaceType’s
 assigned loads and their schedules with its default schedule, construction and
 outdoor-air assignments. Select rows to review and confirm a shared default
 construction, schedule or outdoor-air assignment; the change is atomic and
-undoable. Other SpaceType fields are edited individually in the properties pop-up.
+undoable. Other SpaceType fields are edited individually in the properties panel.
 With the HVAC authoring integration enabled,
 **Thermal zones** opens a comparison grid for air-loop and zone-equipment
 assignments, heating and cooling sizing, and thermostat assignments; choose
