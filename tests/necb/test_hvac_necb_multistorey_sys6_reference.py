@@ -101,6 +101,40 @@ class TestNecbMultistoreySys6Reference(unittest.TestCase):
                     result.model.getAirLoopHVACs(), 6,
                     {'fans': {'system_6': spec}}, AuditLog())
 
+    # D-128 (#413): 8.4.x.18.(4)(a) resets the 13 degC supply per 5.2.8.9.(1)
+    # (warmest zone, BTAP ceiling 22 degC), and every VAV terminal holds its
+    # zone's outdoor air at part load.
+    def test_system_6_resets_supply_air_and_terminals_control_for_outdoor_air(self):
+        for code, subsection in (('necb2020', '8.4.4'), ('necb2025', '8.4.5')):
+            with self.subTest(code=code):
+                model = self.multistorey_proposed_model()
+                audit = AuditLog()
+                result = hvac.reference_hvac(model, code=code, audit=audit)
+                built = result.model
+
+                terminals = built.getAirTerminalSingleDuctVAVReheats()
+                self.assertTrue(terminals, 'System 6 builds reheat terminals')
+                self.assertTrue(all(t.controlForOutdoorAir() for t in terminals))
+
+                managers = built.getSetpointManagerWarmests()
+                self.assertEqual(len(built.getAirLoopHVACs()), len(managers),
+                                 'one warmest reset per System 6 loop')
+                for manager in managers:
+                    self.assertEqual('MaximumTemperature', manager.strategy())
+                    self.assertAlmostEqual(13.0, manager.minimumSetpointTemperature())
+                    self.assertAlmostEqual(22.0, manager.maximumSetpointTemperature())
+                    node = manager.setpointNode().get()
+                    temperature = [m for m in node.setpointManagers()
+                                   if m.controlVariable() == 'Temperature']
+                    self.assertEqual([manager.nameString()],
+                                     [m.nameString() for m in temperature],
+                                     'the constant 13 degC manager is replaced, not doubled')
+
+                cited = [e for e in audit.entries if e.get('ruling') == 'D-128']
+                self.assertEqual(2 * len(managers), len(cited))
+                self.assertTrue(all(e['article'] == f'{subsection}.18.(4)(a); 5.2.8.9.(1)'
+                                    for e in cited))
+
 
 if __name__ == '__main__':
     unittest.main()

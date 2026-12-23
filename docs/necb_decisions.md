@@ -174,6 +174,9 @@ audit are drained and archived — see `docs/README.md`.
 - **D-123** — Account for thermal bridges on the performance path _(runtime)_
 - **D-124** — Auto-accept unambiguous ancillary suggestions as assumptions _(runtime)_
 - **D-125** — Use a strict floor-area majority for mixed-block HVAC selection _(runtime)_
+- **D-127** — A heat-pump redirected System 6 block keeps one packaged heat pump per thermal block _(runtime)_
+- **D-128** — System 6 resets its supply air from 13 °C up to 22 °C, and every VAV terminal holds its zone's outdoor air _(runtime)_
+- **D-129** — Staged reference units keep full design airflow at every stage; only capacity is staged _(runtime)_
 
 <!-- TOC END -->
 
@@ -10811,3 +10814,153 @@ It never breaks a tie by name, input order or an invented tolerance.
 
 - **Who/when:** issue #406, at phylroy's direction, 2026-12-18; this is an
   interim tool policy referred to the AHJ, not a NECB-prescribed rule.
+
+<a id="d-127"></a>
+
+## D-127 — Heat-pump redirect of a System 6 block: one unit per thermal block (#413, Reading A)
+
+**Question.** Issue #413's Barracks model has 72 thermal blocks that the
+heat-pump rule (8.4.4.13 / 8.4.5.13; D-37) redirects. Several of them are
+System 6 blocks in Table 8.4.x.7.-A. For an unredirected System 6 block,
+Table 8.4.x.7.-B Note (3) lets one multizone system serve blocks of the
+same type, and the selector merges them (D-101). For a redirected block,
+the question is whether one heat pump serves each block or whether Note (3)
+grouping carries over.
+
+**Ruling (phylroy, #413, 2026-10, Reading A).** One packaged heat pump
+serves each thermal block. Reading the text:
+
+- the heat-pump table's row for Systems 1 and 3 to 6 is a "packaged unitary
+  rooftop heat pump, constant volume", which is a single-zone description;
+- 8.4.x.13.(2)(f) sizes auxiliary heating on the peak load "of the thermal
+  block";
+- Note (3) is marked on the System 6 row of Table -B only. The redirect
+  replaces that row, so the note does not travel with it.
+
+Reading B, one heat pump per System 6 group, was considered and declined.
+It would need a multizone constant-volume heat pump, which the heat-pump
+table does not describe.
+
+**Implementation.** No outputs change. The merge pass in
+`btap/codes/necb/hvac/reference.py` already kept every `hp` assignment
+separate, but it cited only the single-zone Table -B rows, with no
+heat-pump basis. The heat-pump redirect now writes a `selection` decision
+citing this ruling for every block whose Table -A system was 6, so the AHJ
+report's rulings appendix shows it. The merge-pass comment cites it too.
+This is an adopted BTAP interpretation, not an AHJ referral, so a run that
+cites it is not conditional.
+
+<a id="d-128"></a>
+
+## D-128 — System 6 supply-air reset (13–22 °C) and outdoor-air-controlled terminals (#413)
+
+**Code.** 8.4.4.18.(4)(a) and 8.4.5.18.(4)(a) give System 6 a "default
+supply air temperature of 13°C, with the supply air temperature reset in
+accordance with Article 5.2.8.9." 5.2.8.9.(1) requires a reheat system to
+reset cool supply air "to the highest temperature that will satisfy the
+temperature-control zone requiring the coolest air". The citations below
+are named in prose because 5.2.8.9 is not yet in the bounded provision
+index.
+
+**Problem (#413).** The reference held 13 °C all year. Each VAV terminal
+had a fixed 30% minimum. When a densely ventilated zone needed no cooling,
+its terminal throttled to 30% of design flow. That flow was below the
+zone's outdoor-air requirement, so in January the system delivered about a
+third of the required zone outdoor air. The ERV's supply and exhaust then
+diverged by up to 2:1. Two earlier trial fixes that raised the minimum
+alone produced 164–246 unmet heating hours over two January weeks: 13 °C
+air at the higher flow overwhelmed the reheat.
+
+**Ruling (phylroy, #413, 2026-10).** Two changes:
+
+1. On a System 6 loop with reheat terminals, replace the constant 13 °C
+   setpoint with a warmest-zone reset (`SetpointManager:Warmest`, maximum
+   temperature strategy). The floor is 13 °C. The ceiling is 22 °C,
+   because 5.2.8.9 names none. In the reference, Table -B gives zone
+   heating to baseboards, so the central air is a cooling and ventilation
+   supply and is not raised above the occupied heating setpoint. The
+   ceiling is `fans.system_6.supply_air_temp_reset_max_c` in each
+   edition's `reference_rules.json`. A System 6 loop without reheat
+   terminals keeps the constant 13 °C, and the reference records that
+   with an info entry.
+2. Every System 6 VAV terminal, with or without reheat, controls for
+   outdoor air (`Control For Outdoor Air = Yes`). Its minimum then rises
+   to the zone's current outdoor-air flow when that exceeds the fixed
+   fraction, so no zone receives less than its ventilation requirement at
+   part load.
+
+A dynamic outdoor-air control was chosen over a static minimum. In the
+January trial both produced equivalent results, and the dynamic control
+follows the ventilation schedule.
+
+The result also meets the shape of the 5.2.8.9.(4) exemption: every zone's
+flow is reduced to the greater of 30% of design and its ventilation
+requirement. The reset is applied anyway because 8.4.x.18.(4)(a) prescribes
+it.
+
+**Context.** D-20 tried a 13–43 °C warmest reset on MURB energy grounds and
+reverted it. That was an energy comparison, not a reading of the Code. A
+43 °C ceiling, also used by the pinned openstudio-standards gem's pre-1980
+variant, makes the central air a heating supply, which Table -B gives to the
+baseboards. 22 °C does not.
+
+**Evidence (#413 Barracks, NECB 2020, January 1–7, EnergyPlus 25.2).**
+
+| Variant | Unmet heating / cooling (h) | VAV outdoor-air deficit |
+|---|---|---|
+| Baseline (constant 13 °C, fixed 30% minimum) | 3.25 / 0 | 67.7% |
+| Higher terminal minimum only (two trials) | 164–246 / 0 | — |
+| D-128 reset and terminal outdoor-air control | 0 / 0 | 2.8% |
+
+With D-128, the ERV supply/exhaust imbalance warnings and the ERV
+flow-range warnings fell to zero. The run reported 14 maximum-iteration
+warnings, against none in the baseline.
+
+The full numbers are in the #413 comments. This is an adopted BTAP
+interpretation, not an AHJ referral.
+
+<a id="d-129"></a>
+
+## D-129 — Full design airflow at every stage of a staged reference unit (#413)
+
+**Code.** Table 8.4.x.7.-B describes Systems 1 to 5 as "Constant-volume".
+The heat-pump row is a "packaged unitary rooftop heat pump, constant
+volume". 8.4.x.9.(7) and 8.4.x.10.(8) stage heating and cooling capacity
+in equal increments. The text stages capacity and describes the fan as
+constant-volume. It does not ask for a multi-speed fan.
+
+**Problem (#413).** D-46 realised equal increments through the unitary
+container's per-stage airflow ratios k/N, and floored the lowest ratio at
+the minimum outdoor-air fraction. When the floor governed, the lowest
+stage's supply flow equalled the outdoor-air flow exactly. EnergyPlus's
+`AirLoopHVAC:UnitarySystem` then disagreed with the demand side by the
+design flow minus the outdoor-air flow and oscillated to the iteration
+limit. In the #413 Barracks July run (four days), this produced 335 of the
+SimHVAC maximum-iteration warnings, and the run took 93 s. An earlier
+trial that patched only the 0.5 ratios missed the floored ones, which is
+why it showed no improvement.
+
+**Ruling (phylroy, #413, 2026-10).** Every heating and cooling stage of a
+staged reference unit runs at full design supply airflow. Stages divide
+capacity only. `efficiency._apply_stage_flow_ratios` sets every ratio to
+1. When the unit has two or more stages, it writes a decision entry citing
+D-46 and this ruling. The outdoor-air floor is no longer needed, because
+full flow always carries the outdoor air. Its info entry is removed.
+
+**Evidence (same July run, ratios set to 1).**
+
+- Maximum-iteration warnings fell from 335 to 0.
+- Wall time fell from 93 s to 25 s.
+- Unmet hours: heating 1.0 h (unchanged), cooling 5.25 h (was 5.75 h).
+- Severe count unchanged.
+
+EnergyPlus still autosizes coil speed capacities at k/N, so the equal
+capacity increments of D-46 and the D-62 economizer stage floor are
+preserved. The cost is about one "air volume flow rate per watt out of
+range" warning per coil and speed-1 stage per cooling design day during
+warmup. At speed 1 the full design flow is large relative to the small
+staged capacity, which is a disclosure and not an error.
+
+This supersedes the airflow realisation in D-46 and the remark in D-62
+that staged flows are floored at the outdoor-air fraction. It is an
+adopted BTAP interpretation, not an AHJ referral.

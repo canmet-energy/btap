@@ -5099,6 +5099,123 @@
           ]
         }
       ]
+    },
+    {
+      "id": "D-127",
+      "title": "A heat-pump redirected System 6 block keeps one packaged heat pump per thermal block",
+      "kind": "runtime",
+      "editions": [
+        "necb2020",
+        "necb2025"
+      ],
+      "summary": "When the heat-pump rule redirects a thermal block that Table 8.4.x.7.-A assigns to System 6, the reference builds one packaged constant-volume rooftop heat pump for that thermal block. The multizone grouping in Table 8.4.x.7.-B Note (3) is marked on the System 6 row of Table -B and is not carried into the heat-pump table, whose row describes a packaged unitary constant-volume unit and whose auxiliary heating is sized on the peak load of the thermal block. This documents and audits the behaviour the selector already had; the reference model does not change.",
+      "requirements": [
+        {
+          "id": "heat_pump_redirect_multiplicity",
+          "label": "Number of reference heat pumps for a redirected System 6 thermal block",
+          "decided": "A heat-pump redirected System 6 thermal block receives one packaged constant-volume heat pump of its own; System 6's multizone grouping does not apply to the redirect.",
+          "sources": [
+            {
+              "code": "necb",
+              "edition": "2020",
+              "role": "governing",
+              "references": [
+                "Table 8.4.4.7.-B Note (3)",
+                "8.4.4.13.(2)(a)",
+                "8.4.4.13.(2)(f)"
+              ]
+            },
+            {
+              "code": "necb",
+              "edition": "2025",
+              "role": "governing",
+              "references": [
+                "Table 8.4.5.7.-B Note (3)",
+                "8.4.5.13.(2)(a)",
+                "8.4.5.13.(2)(f)"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "D-128",
+      "title": "System 6 resets its supply air from 13 °C up to 22 °C, and every VAV terminal holds its zone's outdoor air",
+      "kind": "runtime",
+      "editions": [
+        "necb2020",
+        "necb2025"
+      ],
+      "summary": "The reference System 6 previously supplied a constant 13 °C with a fixed 30% terminal minimum. In zones with high ventilation, that minimum delivered less than the zone's required outdoor air at part load, and the heat-recovery ventilator ran unbalanced. NECB requires the 13 °C default supply-air temperature to be reset in accordance with Article 5.2.8.9, which raises cool supply air on reheat systems to the highest temperature that satisfies the zone needing the coolest air. On a reheat loop the reference now applies a warmest-zone reset with a 13 °C floor and a 22 °C ceiling, which BTAP adopts because 5.2.8.9 names none. Every System 6 VAV terminal now raises its minimum to its zone's current outdoor-air requirement. In #413's Barracks January run, unmet hours were zero and the VAV outdoor-air deficit fell from about two thirds to under three percent.",
+      "requirements": [
+        {
+          "id": "system6_supply_air_reset",
+          "label": "System 6 supply-air temperature reset and terminal outdoor-air minimum",
+          "decided": "A System 6 reheat loop resets supply air from 13 °C to at most 22 °C to satisfy its warmest zone, and each VAV terminal never delivers less than its zone's outdoor-air requirement.",
+          "sources": [
+            {
+              "code": "necb",
+              "edition": "2020",
+              "role": "governing",
+              "references": [
+                "Table 8.4.4.7.-B",
+                "8.4.4.18.(4)(a)"
+              ]
+            },
+            {
+              "code": "necb",
+              "edition": "2025",
+              "role": "governing",
+              "references": [
+                "Table 8.4.5.7.-B",
+                "8.4.5.18.(4)(a)"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "D-129",
+      "title": "Staged reference units keep full design airflow at every stage; only capacity is staged",
+      "kind": "runtime",
+      "editions": [
+        "necb2020",
+        "necb2025"
+      ],
+      "summary": "Table 8.4.x.7.-B describes Systems 1 to 5 as constant-volume and the heat-pump table describes its unit as constant volume, while 8.4.x.9.(7) and 8.4.x.10.(8) stage capacity in equal increments. The reference's multi-stage unitary units previously reduced supply airflow in proportion to the stage, with the lowest stage floored at the outdoor-air fraction. At that floor the lowest-stage flow equalled the outdoor-air flow, and EnergyPlus's air loop oscillated between supply and demand flows. This produced about three hundred maximum-iteration warnings in a four-day #413 Barracks run. Every heating and cooling stage now runs at full design supply airflow, and only capacity is staged. In the same run the warnings fell to zero, wall time fell from ninety-three to twenty-five seconds, and unmet hours did not rise. This supersedes the airflow-ratio realisation and the outdoor-air floor in D-46; D-46's equal capacity increments stand.",
+      "requirements": [
+        {
+          "id": "staged_unit_constant_volume",
+          "label": "Supply airflow of a staged constant-volume reference unit",
+          "decided": "A staged reference unit for Systems 1 to 5 or the heat-pump redirect keeps full design supply airflow at every heating and cooling stage; stages divide capacity only.",
+          "sources": [
+            {
+              "code": "necb",
+              "edition": "2020",
+              "role": "governing",
+              "references": [
+                "Table 8.4.4.7.-B",
+                "8.4.4.9.(7)",
+                "8.4.4.10.(8)",
+                "8.4.4.13.(2)(a)"
+              ]
+            },
+            {
+              "code": "necb",
+              "edition": "2025",
+              "role": "governing",
+              "references": [
+                "Table 8.4.5.7.-B",
+                "8.4.5.9.(7)",
+                "8.4.5.10.(8)",
+                "8.4.5.13.(2)(a)"
+              ]
+            }
+          ]
+        }
+      ]
     }
   ]
 }

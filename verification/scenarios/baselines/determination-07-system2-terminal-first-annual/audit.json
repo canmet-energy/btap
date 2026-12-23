@@ -2325,7 +2325,7 @@
  },
  {
   "step": "coverage",
-  "action": "Cooling with Outside Air (economizers) \u2014 implemented: air economizers (Table -12 -> 5.2.2.8) applied to reference systems 1/3/4/6 + HP with mechanical cooling: DifferentialEnthalpy control, up to 100% OA. DX staging clauses 5.2.2.8.(4)-(5) enforced since D-62: economizer systems' staged cooling gets a stage-count FLOOR so the lowest stage is <= 25% of capacity at >= 70 kW and <= 50% at > 25 kW (economizer_dx_staging rules; sentence (6)'s OA-reduction permission is not exercised - stage flows are floored at the minimum-OA fraction per D-46). Systems 2/5 get the 5.2.2.9 WATER-side economizer since D-56: a HeatExchangerFluidToFluid between the condenser and chilled-water loops, UA and both design flows autosized at sizing factor 1.0 (sized for the loop's full design cooling load), CoolingSetpointModulated onto the loop design exit temperature, plus the condenser setpoint reset to the outdoor wet-bulb + tower approach without which the tower stays at 29 C and the economizer is inert. The 5.2.2.9 capability is INTEGRATED and measured: 100% of the chilled-water load in every hour at outdoor wet-bulb 7 C or lower, partial share above the band; sentence (1) binds because the reference rejects heat evaporatively, (2) declared inapplicable; air-cooled/purchased chilled water warns (no evaporatively-cooled fluid).",
+  "action": "Cooling with Outside Air (economizers) \u2014 implemented: air economizers (Table -12 -> 5.2.2.8) applied to reference systems 1/3/4/6 + HP with mechanical cooling: DifferentialEnthalpy control, up to 100% OA. DX staging clauses 5.2.2.8.(4)-(5) enforced since D-62: economizer systems' staged cooling gets a stage-count FLOOR so the lowest stage is <= 25% of capacity at >= 70 kW and <= 50% at > 25 kW (economizer_dx_staging rules; sentence (6)'s OA-reduction permission is not exercised - every stage runs at full design supply airflow per D-129). Systems 2/5 get the 5.2.2.9 WATER-side economizer since D-56: a HeatExchangerFluidToFluid between the condenser and chilled-water loops, UA and both design flows autosized at sizing factor 1.0 (sized for the loop's full design cooling load), CoolingSetpointModulated onto the loop design exit temperature, plus the condenser setpoint reset to the outdoor wet-bulb + tower approach without which the tower stays at 29 C and the economizer is inert. The 5.2.2.9 capability is INTEGRATED and measured: 100% of the chilled-water load in every hour at outdoor wet-bulb 7 C or lower, partial share above the band; sentence (1) binds because the reference rejects heat evaporatively, (2) declared inapplicable; air-cooled/purchased chilled water warns (no evaporatively-cooled fluid).",
   "inputs": {
    "status": "implemented",
    "decisions_citing": 2,
@@ -2499,12 +2499,13 @@
  },
  {
   "step": "coverage",
-  "action": "Supply Air Systems (airflow rates, fan specs) \u2014 implemented: system 6 fan specs applied: supply 1000 Pa at 55% + return 250 Pa at 30%, 13 C SAT via the catalog sizing block",
+  "action": "Supply Air Systems (airflow rates, fan specs) \u2014 implemented: system 6 fan specs applied: supply 1000 Pa at 55% + return 250 Pa at 30%, 13 C default SAT with a 13-22 C warmest reset per 5.2.8.9.(1) on reheat systems, VAV terminals controlling for each zone's outdoor air (D-128)",
   "inputs": {
    "status": "implemented",
    "decisions_citing": 2,
    "code": [
-    "src/btap/codes/necb/hvac/reference.py#_apply_fan_rules"
+    "src/btap/codes/necb/hvac/reference.py#_apply_fan_rules",
+    "src/btap/codes/necb/hvac/reference.py#_apply_system6_supply_air_controls"
    ]
   },
   "article": "8.4.4.18.(4)",

@@ -450,11 +450,22 @@ DETERMINATION_SCENARIOS = [
     # 114.0 -> 107.9 after D-123 applies the default thermal-bridge set to the
     # reference envelope; reference cooling unmet hours move 10.5 -> 10.25.
     #
-    # 10.25 -> 10.0 after #417 raised the SHW tank setpoint to the fixture
+    # 107.9 -> 105.7 after D-129 (#413) keeps the reference's staged PSZ
+    # units at full design airflow on every stage: low-stage fan energy
+    # rises, the target grows and proposed/target falls, the predicted
+    # direction. Reference cooling unmet hours move 10.25 -> 13.75; heating
+    # stays 0.0.
+    #
+    # #417 alone moved 10.25 -> 10.0 after it raised the SHW tank setpoint to the fixture
     # target plus its deadband. That plant has no heat path into any zone (tank
     # ambient is a 22 C schedule; water-use equipment carries no zone gain), so
     # this one-timestep shift at the cooling threshold is numerical, not a
     # change in any zone load.
+    #
+    # 105.7 -> 105.6 with D-129 and #417 combined: both buildings carry the
+    # same SHW plant, so the added tank energy grows proposed and target
+    # alike and the ratio dips. Combined reference cooling unmet hours stay
+    # at D-129's 13.75; the #417-only 10.0 does not survive the merge.
     {"id": "determination-03-18-vav-hw-subset-reheat-annual",
      "lane": "parity", "kind": "cli", "replaces": [],
      "argv": ["<CORPUS>/18-vav-hw-subset-reheat.osm",
@@ -476,7 +487,7 @@ DETERMINATION_SCENARIOS = [
          {"op": "json_equals", "file": "report.json",
           "path": "reference.unmet_occupied_hours.heating", "value": 0.0},
          {"op": "json_equals", "file": "report.json",
-           "path": "reference.unmet_occupied_hours.cooling", "value": 10.0},
+           "path": "reference.unmet_occupied_hours.cooling", "value": 13.75},
          {"op": "json_equals", "file": "report.json",
            "path": "proposed.unmet_occupied_hours.cooling", "value": 1.25},
          # Per block, because an aggregate can hide four drifting blocks.
@@ -488,7 +499,7 @@ DETERMINATION_SCENARIOS = [
           "value": 0.0},
          # And the verdict is about the PROPOSED building.
          {"op": "json_equals", "file": "report.json",
-          "path": "percent_of_target", "value": 107.9},
+          "path": "percent_of_target", "value": 105.6},
          {"op": "json_equals", "file": "report.json", "path": "compliant",
           "value": False},
      ]},
@@ -1131,6 +1142,12 @@ EDITION_SCENARIOS = [
     # D-123 accounts for thermal bridges on both sides under NECB 2025; the
     # proposed losses move the GHG ratio to 98.0% and level F. Tier 1 and the
     # compliant determination remain unchanged.
+    # D-129 (#413) keeps the reference's System 3 rooftop units at full
+    # design airflow on every stage: reference fans 13.0 -> 20.9 MWh, and
+    # that fan heat displaces reference gas heating 72.5 -> 64.0 MWh. On the
+    # Ontario grid the reference's GHG falls 18.7 -> 17.6 t, so the proposed
+    # is 104.3% of the GHG target and earns no GHG level. Energy tier 1 and
+    # the compliant determination are unchanged (95.6 -> 96.1% of target).
     {"id": f"determination-01-baseboard-gas-{NECB2025_EDITION}",
      "lane": "parity", "kind": "api", "replaces": [],
      "api_call": {"code": NECB2025_EDITION, "simulate": "annual",
@@ -1157,9 +1174,9 @@ EDITION_SCENARIOS = [
           "value": 1},
          {"op": "json_exists", "file": "report.json", "path": "ghg"},
          {"op": "json_equals", "file": "report.json", "path": "ghg.level",
-          "value": "F"},
+          "value": None},
          {"op": "json_equals", "file": "report.json",
-          "path": "ghg.percent_of_ghg_target", "value": 98.0},
+          "path": "ghg.percent_of_ghg_target", "value": 104.3},
          {"op": "audit_entry", "step": "compliance", "level": "decision",
           "action": "proposed does not exceed the building energy target",
           "article": "8.4.1.2.(2)", "count": 1},

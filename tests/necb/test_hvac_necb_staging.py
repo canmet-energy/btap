@@ -218,6 +218,33 @@ class TestNecbStaging(unittest.TestCase):
         efficiency.apply_staging(model, self.rules(), 'necb2020', AuditLog())
         self.assertEqual(2, len(coil.stages()), 'no economizer: ceil(100/66) = 2, no floor')
 
+    # D-129: Systems 1-5 and the heat pump are constant-volume, so staging
+    # divides capacity only. A k/N low stage floored at the outdoor-air
+    # fraction delivered exactly the outdoor-air flow and the air loop
+    # oscillated to the HVAC iteration limit (#413).
+    def test_staging_keeps_full_design_airflow_at_every_stage(self):
+        model, _ = self.build(GAS_PSZ)
+        unitary = model.getAirLoopHVACUnitarySystems()[0]
+        coil = coils.multispeed(unitary.coolingCoil())
+        for i, s in enumerate(coil.stages()):
+            s.setGrossRatedTotalCoolingCapacity(100_000.0 * (i + 1) / len(coil.stages()))
+
+        audit = AuditLog()
+        efficiency.apply_staging(model, self.rules(), 'necb2020', audit)
+
+        fields = unitary.designSpecificationMultispeedObject().get().supplyAirflowRatioFields()
+        self.assertGreaterEqual(len(fields), 2)
+        for field in fields:
+            for ratio in (field.coolingRatio(), field.heatingRatio()):
+                self.assertAlmostEqual(1.0, ratio.get(), delta=1e-9)
+        entry = next((e for e in audit.entries
+                      if 'full design supply airflow' in e['action']), None)
+        self.assertIsNotNone(entry, 'the constant-volume staging is audited')
+        self.assertIn('D-129', entry['ruling'])
+        self.assertIn('Table 8.4.4.7.-B', entry['article'])
+        self.assertFalse(any('FLOORED' in e['action'] for e in audit.entries),
+                         'no outdoor-air floor remains once every stage is full flow')
+
     @needs_engine
     def test_staged_capacities_size_to_equal_increments_and_efficiencies_bin_on_the_total(self):
         model, _ = self.build(GAS_PSZ, weather=True)

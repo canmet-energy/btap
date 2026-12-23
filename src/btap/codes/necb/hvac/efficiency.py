@@ -201,26 +201,32 @@ def _apply_staging(model, rules, ruleset, audit, sizing_follows=False):
 
 
 def _apply_stage_flow_ratios(unitary, prefix, audit):
-    """Stage supply-airflow ratios, floored at the unit's minimum-outdoor-air
-    fraction. A staged unit's low speed reduces supply flow with capacity
-    (the E+ multispeed coil requires flow to track per-stage capacity), but
-    it must not stage down below the ventilation air the system is there to
-    deliver — the same protection the legacy multi-speed implementation
-    applies by pinning low-speed flow to the minimum OA rate."""
-    air_loop = unitary.airLoopHVAC()
-    oaf = _coils.outdoor_air_fraction(air_loop.get() if air_loop.is_initialized() else None)
+    """Full design supply airflow at EVERY stage (D-129).
+
+    Table 8.4.x.7.-B gives Systems 1 to 5 "Constant-volume" fan control and
+    Table 8.4.x.13 describes the reference heat pump as "constant volume", so
+    staging a unit's capacity (8.4.x.9.(7), 8.4.x.10.(8)) does not stage its
+    fan. Stage capacities stay equal autosized increments: E+ sizes each
+    stage's capacity and rated airflow as k/N of the top stage whatever the
+    container's ratios say.
+
+    The former k/N ratios, floored at the minimum-outdoor-air fraction, made a
+    low stage deliver EXACTLY the outdoor-air flow. The outdoor-air system
+    then disagreed with the zone side on mass flow and the air loop
+    oscillated to the HVAC iteration limit (#413: 335 maximum-iteration
+    warnings in four July days on one reference, 0 at full flow)."""
     stages = max(_coils.stage_count(unitary.heatingCoil()),
                  _coils.stage_count(unitary.coolingCoil()))
-    _coils.set_stage_flow_ratios(unitary, min_ratio=oaf)
-    if not (stages > 1 and oaf > 1.0 / stages):
+    written = _coils.set_stage_flow_ratios(unitary, min_ratio=1.0)
+    if written is None or stages < 2:
         return
 
-    audit.info('efficiency', 'staged supply airflow FLOORED at the minimum outdoor-air fraction — the lower '
-                             'stage(s) would otherwise deliver less air than the ventilation requirement',
-               target=unitary.nameString(),
-               inputs={'outdoor_air_fraction': ruby_round(oaf, 3), 'stages': stages,
-                       'unfloored_stage_1_ratio': ruby_round(1.0 / stages, 3)},
-               article=f'{prefix}.10.(8); {prefix}.9.(7)', ruling='D-46')
+    audit.decision('efficiency', 'staged unit keeps full design supply airflow at every stage '
+                                 '(constant-volume fan control); only capacity is staged',
+                   target=unitary.nameString(),
+                   inputs={'stages': stages, 'stage_airflow_ratio': 1.0},
+                   article=f'Table {prefix}.7.-B; {prefix}.13.(2)(a); {prefix}.10.(8); {prefix}.9.(7)',
+                   ruling='D-46 D-129')
 
 
 def _stage_multispeed_coil(optional_coil, rule, article, label, audit, totals=None,

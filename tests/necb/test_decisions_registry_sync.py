@@ -72,7 +72,7 @@ MIGRATED_IDS = (
 NATIVE_STRUCTURED_IDS = (
     "D-104", "D-105", "D-106", "D-107", "D-108", "D-110", "D-111", "D-114", "D-115",
     "D-116", "D-117", "D-118", "D-119", "D-120", "D-121", "D-122", "D-123",
-    "D-124", "D-125",
+    "D-124", "D-125", "D-127", "D-128", "D-129",
 )
 STRUCTURED_IDS = MIGRATED_IDS + NATIVE_STRUCTURED_IDS
 #: Phase D decisions moved from `unverified` to the structured form; the other
@@ -179,6 +179,9 @@ STRUCTURED_RUNTIME_SHA256 = {
     "D-123": "ca95da7c75212ed1054b69d8c93795da023f380082767fed65d3f3a702ea59fa",
     "D-124": "d59b2f14dae4d0de016abb184feb9f5b63cd6914dcf9fd500934d4027b353832",
     "D-125": "5b4578c818653f77c2b8bd7cc1c5b418ae6add88ffeacdd5e638e465ed5ec6ed",
+    "D-127": "7e1a3c351edc7d85a67cafd6670aa3cb17e4fb791140cf46869b2699377188a4",
+    "D-128": "877965d9a8604d25f18e9528d394e589dea2fe5f331f99c631b83456e41c596e",
+    "D-129": "567e3c35be207cbcb274bc4e58ee5e32a691191573dd4bb21d8dfa964dcdd063",
 }
 #: Each structured decision's requirement keys in AUTHORED order, as the
 #: sources record them. Phase C's 23 had them in legacy front matter; Phase
@@ -388,6 +391,9 @@ STRUCTURED_KEYS = {
     "D-123": ("effective_transmittance_by_edition",),
     "D-124": ("ancillary_assumption_policy",),
     "D-125": ("mixed_block_floor_area_majority",),
+    "D-127": ("heat_pump_redirect_multiplicity",),
+    "D-128": ("system6_supply_air_reset",),
+    "D-129": ("staged_unit_constant_volume",),
 }
 #: Each structured requirement as the sources record it: its label, then its
 #: NECB 2020 and NECB 2025 citations in authored order. A requirement the
@@ -428,6 +434,21 @@ STRUCTURED_REQUIREMENTS = {
         "Interim area-majority rule for a mixed thermal block",
         ("8.4.4.1.(4)", "8.4.4.7.(1)", "Table 8.4.4.7.-A"),
         ("8.4.5.1.(4)", "8.4.5.7.(1)", "Table 8.4.5.7.-A"),
+    ),
+    "heat_pump_redirect_multiplicity": (
+        "Number of reference heat pumps for a redirected System 6 thermal block",
+        ("Table 8.4.4.7.-B Note (3)", "8.4.4.13.(2)(a)", "8.4.4.13.(2)(f)"),
+        ("Table 8.4.5.7.-B Note (3)", "8.4.5.13.(2)(a)", "8.4.5.13.(2)(f)"),
+    ),
+    "system6_supply_air_reset": (
+        "System 6 supply-air temperature reset and terminal outdoor-air minimum",
+        ("Table 8.4.4.7.-B", "8.4.4.18.(4)(a)"),
+        ("Table 8.4.5.7.-B", "8.4.5.18.(4)(a)"),
+    ),
+    "staged_unit_constant_volume": (
+        "Supply airflow of a staged constant-volume reference unit",
+        ("Table 8.4.4.7.-B", "8.4.4.9.(7)", "8.4.4.10.(8)", "8.4.4.13.(2)(a)"),
+        ("Table 8.4.5.7.-B", "8.4.5.9.(7)", "8.4.5.10.(8)", "8.4.5.13.(2)(a)"),
     ),
     "condensing_proposal_moves_no_reference": (
         "Reference heating for a proposed condensing gas boiler",
@@ -1839,11 +1860,12 @@ class TestTheCommittedProvisionView(unittest.TestCase):
     #: D-122 (reference lighting schedule and control factors) adds two
     #: requirements, each governing both editions.
     #: D-123 (effective thermal transmittance and the proposed model) adds one
-    #: requirement; D-125 adds one governing both editions.
-    STRUCTURED, ESTABLISHED, HELD, INCLUDED, OMITTED = 84, 0, 3, 87, 38
-    SOURCE_ROWS = 278
-    GOVERNING_ROWS = 277
-    REQUIREMENTS = 147
+    #: requirement; D-125 adds one governing both editions. D-127, D-128
+    #: and D-129 (#413 reference HVAC rulings) add one each, governing both.
+    STRUCTURED, ESTABLISHED, HELD, INCLUDED, OMITTED = 87, 0, 3, 90, 38
+    SOURCE_ROWS = 284
+    GOVERNING_ROWS = 283
+    REQUIREMENTS = 150
 
     @classmethod
     def setUpClass(cls):

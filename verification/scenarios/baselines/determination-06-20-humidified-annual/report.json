@@ -52,42 +52,42 @@
  },
  "reference": {
   "clean_run": true,
-  "total_site_kwh": 162047.2,
-  "electricity_kwh": 68000.0,
-  "natural_gas_kwh": 94047.2,
+  "total_site_kwh": 165411.1,
+  "electricity_kwh": 80747.2,
+  "natural_gas_kwh": 84661.1,
   "district_heating_kwh": 0.0,
   "district_cooling_kwh": 0.0,
   "end_uses_kwh": {
-   "heating": 79416.7,
-   "cooling": 4797.2,
-   "fans": 26711.1,
-   "pumps": 61.1,
+   "heating": 70030.6,
+   "cooling": 5075.0,
+   "fans": 39233.3,
+   "pumps": 52.8,
    "interior_lighting": 9411.1,
    "interior_equipment": 22311.1,
-   "water_systems": 14630.6
+   "water_systems": 14633.3
   },
   "floor_area_m2": 800.0,
-  "eui_kwh_per_m2": 202.6,
+  "eui_kwh_per_m2": 206.8,
   "unmet_occupied_hours": {
    "heating": 0.0,
-   "cooling": 10.25
+   "cooling": 13.75
   },
   "zone_unmet_occupied_hours": {
    "THERMAL ZONE 1": {
     "heating": 0.0,
-    "cooling": 0.25
+    "cooling": 0.75
    },
    "THERMAL ZONE 2": {
     "heating": 0.0,
-    "cooling": 4.75
+    "cooling": 7.25
    },
    "THERMAL ZONE 3": {
     "heating": 0.0,
-    "cooling": 0.5
+    "cooling": 0.75
    },
    "THERMAL ZONE 4": {
     "heating": 0.0,
-    "cooling": 2.25
+    "cooling": 2.5
    },
    "THERMAL ZONE 5": {
     "heating": 0.0,
@@ -132,12 +132,12 @@
     },
     "reference": {
      "heating": 0.0,
-     "cooling": 10.25
+     "cooling": 13.75
     }
    }
   }
  ],
- "percent_of_target": 123.7,
+ "percent_of_target": 121.2,
  "tier": null,
  "annual": true,
  "ahj_applied": [
@@ -275,7 +275,7 @@
     "article": "NECB 2020 Table 5.2.12.1.-N; 8.4.5.2.",
     "target": "Primary Boiler",
     "detail": "boiler efficiency applied",
-    "entry_index": 243
+    "entry_index": 248
    },
    {
     "id": "AHJ-14",
@@ -284,7 +284,7 @@
     "article": "NECB 2020 Table 5.2.12.1.-O; 8.4.5.3.",
     "target": "CoilHeatingGasMultiStage_gas",
     "detail": "staged gas heating efficiency applied to every stage",
-    "entry_index": 265
+    "entry_index": 274
    },
    {
     "id": "AHJ-14",
@@ -293,7 +293,7 @@
     "article": "NECB 2020 Table 5.2.12.1.-O; 8.4.5.3.",
     "target": "CoilHeatingGasMultiStage_gas 1",
     "detail": "staged gas heating efficiency applied to every stage",
-    "entry_index": 266
+    "entry_index": 275
    },
    {
     "id": "AHJ-14",
@@ -302,7 +302,7 @@
     "article": "NECB 2020 Table 5.2.12.1.-O; 8.4.5.3.",
     "target": "CoilHeatingGasMultiStage_gas 2",
     "detail": "staged gas heating efficiency applied to every stage",
-    "entry_index": 267
+    "entry_index": 276
    },
    {
     "id": "AHJ-14",
@@ -311,7 +311,7 @@
     "article": "NECB 2020 Table 5.2.12.1.-O; 8.4.5.3.",
     "target": "CoilHeatingGasMultiStage_gas 3",
     "detail": "staged gas heating efficiency applied to every stage",
-    "entry_index": 268
+    "entry_index": 277
    },
    {
     "id": "AHJ-14",
@@ -320,7 +320,7 @@
     "article": "NECB 2020 Table 5.2.12.1.-O; 8.4.5.3.",
     "target": "CoilHeatingGasMultiStage_gas 4",
     "detail": "staged gas heating efficiency applied to every stage",
-    "entry_index": 269
+    "entry_index": 278
    }
   ]
  },

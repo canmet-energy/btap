@@ -2381,6 +2381,21 @@ def _finalize(assignment, group, definitions, selection, facts, audit,
                                'heat_pump_source_unclassified':
                                    group.get('heat_pump_source_unclassified')},
                        value='hp', article=hp_rule['article'], ruling='D-37')
+        if assignment.reference_system == 6:
+            # D-127: Table 8.4.x.13 is self-contained (its own notes, one
+            # "constant volume" packaged-unitary row for Systems 1 and 3 to 6)
+            # and (2)(f) sizes auxiliary heat on "the thermal block"; Table -B
+            # Note (3)'s multizone grouping is marked on System 6's Table -B
+            # row and does not travel with the redirect.
+            audit.decision('selection',
+                           'heat-pump redirect of a System 6 block: one packaged heat pump '
+                           'serves this thermal block; the Table -B Note (3) multizone '
+                           'grouping does not carry into the heat-pump table',
+                           target=','.join(group['zones']),
+                           inputs={'table_a_system': 6},
+                           article=(f"{hp_article}.(2)(a); {hp_article}.(2)(f); "
+                                    f"Table {hp_article.rsplit('.', 1)[0]}.7.-B Note (3)"),
+                           ruling='D-127')
         assignment.reference_system = 'hp'
         assignment.articles.append(hp_rule['article'])
     elif _is_heat_pump(group) and not _heat_pump_redirects(group):
@@ -2962,10 +2977,11 @@ def _reference_hvac(model, ruleset, building=None, audit=None, proposed_annual=N
     # 12-storey LargeOffice got 3 storey-groups x (4 facades + internal)
     # = 17 systems instead of ~6, multiplying fans and dodging the
     # per-loop 5.2.10.1/5.2.2.7 flow thresholds. Merge same-catalog
-    # assignments for Systems 1, 2, 5 and 6; Systems 3 and 4 and the
-    # heat-pump redirects — the rows Table 8.4.x.7.-B labels "Single-zone" —
-    # keep one unit per thermal block. System 1 joined this list under
-    # Note (2) at D-101; it is not a single-zone family.
+    # assignments for Systems 1, 2, 5 and 6; Systems 3 and 4 — the rows
+    # Table 8.4.x.7.-B labels "Single-zone" — and the heat-pump redirects,
+    # including System 6 blocks (D-127), keep one unit per thermal block.
+    # System 1 joined this list under Note (2) at D-101; it is not a
+    # single-zone family.
     merged = []
     for a in assignments:
         # SYSTEM 1 MERGES TOO. Only Systems 3 and 4 are labelled
@@ -3301,6 +3317,8 @@ def _reference_hvac(model, ruleset, building=None, audit=None, proposed_annual=N
                        value=assignment.catalog_name,
                        article='; '.join(_uniq([a for a in assignment.articles if a is not None])))
         _apply_fan_rules(result.air_loops, assignment.reference_system, rules_data, audit)
+        _apply_system6_supply_air_controls(result.air_loops, assignment.reference_system,
+                                           rules_data, _subsection(ruleset), audit)
         _apply_zone_fan_rules(zones, assignment.reference_system, rules_data, audit)
         if assignment.reference_system == 'hp':
             _apply_heat_pump_limits(result.air_loops, rules_data, audit)
@@ -4897,6 +4915,75 @@ def _apply_fan_rules(air_loops, reference_system, rules_data, audit):
                            target=fan.nameString(),
                            value=f'{pa} Pa @ {ruby_round(eff * 100)}% combined fan-motor efficiency',
                            article=spec['article'])
+
+
+def _apply_system6_supply_air_controls(air_loops, reference_system, rules_data,
+                                       subsection, audit):
+    """8.4.x.18.(4)(a): System 6 supplies 13 degC "with the supply air
+    temperature reset in accordance with Article 5.2.8.9." (D-128).
+
+    5.2.8.9.(1) resets the cool supply of a REHEAT system "to the highest
+    temperature that will satisfy the temperature-control zone requiring the
+    coolest air": a SetpointManagerWarmest from the design 13 degC up to the
+    ceiling the rules carry (22 degC; 5.2.8.9 names none, so the ceiling is a
+    BTAP ruling, D-128). A loop whose terminals do not reheat (a System 6
+    without heating) is outside 5.2.8.9.(1) and keeps the constant 13 degC.
+
+    Every VAV terminal also controls for outdoor air: its minimum rises from
+    the constant fraction to the zone's current outdoor-air requirement whenever
+    that is higher. A constant 13 degC deck with a fixed 30% minimum left the
+    zones below their required outdoor air at part load and drove the
+    System 6 energy recovery to a 2:1 supply/exhaust imbalance (#413)."""
+    if reference_system != 6:
+        return
+    spec = rules_data['fans']['system_6']
+    low = spec['supply_air_temp_c']
+    high = spec['supply_air_temp_reset_max_c']
+    for air_loop in _array(air_loops):
+        terminals, reheat = [], []
+        for component in sorted_by_name(air_loop.demandComponents()):
+            with_coil = component.to_AirTerminalSingleDuctVAVReheat()
+            if with_coil.is_initialized():
+                terminals.append(with_coil.get())
+                reheat.append(with_coil.get())
+                continue
+            without_coil = component.to_AirTerminalSingleDuctVAVNoReheat()
+            if without_coil.is_initialized():
+                terminals.append(without_coil.get())
+        for terminal in terminals:
+            terminal.setControlForOutdoorAir(True)
+        if terminals:
+            audit.decision('rules', 'System 6 VAV terminals control for outdoor air: each zone\'s '
+                                    'minimum flow rises to its current outdoor-air requirement when that '
+                                    'exceeds the constant minimum fraction',
+                           target=air_loop.nameString(),
+                           inputs={'terminals': len(terminals)},
+                           article=f'{subsection}.18.(4)(a); 5.2.8.9.(1)',
+                           ruling='D-128')
+        if not reheat:
+            audit.info('rules', 'System 6 without reheat terminals keeps the constant '
+                                f'{ruby_round(low, 1)} degC supply air: 5.2.8.9.(1) resets the '
+                                'cool supply of systems that reheat',
+                       target=air_loop.nameString(),
+                       article=f'{subsection}.18.(4)(a); 5.2.8.9.(1)', ruling='D-128')
+            continue
+        outlet = air_loop.supplyOutletNode()
+        for manager in list(outlet.setpointManagers()):
+            if manager.controlVariable() == 'Temperature':
+                manager.remove()
+        warmest = openstudio.model.SetpointManagerWarmest(air_loop.model())
+        warmest.setName(f'{air_loop.nameString()} SAT Warmest Reset')
+        warmest.setControlVariable('Temperature')
+        warmest.setStrategy('MaximumTemperature')
+        warmest.setMinimumSetpointTemperature(low)
+        warmest.setMaximumSetpointTemperature(high)
+        warmest.addToNode(outlet)
+        audit.decision('rules', 'System 6 supply air reset to the warmest temperature that satisfies '
+                                'the zone requiring the coolest air',
+                       target=air_loop.nameString(),
+                       inputs={'minimum_c': low, 'maximum_c': high, 'reheat_terminals': len(reheat)},
+                       value=f'{ruby_round(low, 1)}-{ruby_round(high, 1)} degC warmest reset',
+                       article=f'{subsection}.18.(4)(a); 5.2.8.9.(1)', ruling='D-128')
 
 
 def _set_fan_total_efficiency(fan, efficiency):
