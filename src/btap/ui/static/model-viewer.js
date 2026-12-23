@@ -457,8 +457,8 @@ export function createModelViewer({
       return;
     }
     offset = min.map((value, i) => (value + max[i]) / 2);
-    const surfaceLayer = { positions: [], colors: [], triangles: [], opacity: 1 };
-    const openingLayer = { positions: [], colors: [], triangles: [], opacity: 0.6 };
+    const surfaceLayer = { positions: [], colors: [], normals: [], triangles: [], opacity: 1 };
+    const openingLayer = { positions: [], colors: [], normals: [], triangles: [], opacity: 0.6 };
     const edgePositions = [];
     const color = new THREE.Color();
 
@@ -480,6 +480,7 @@ export function createModelViewer({
       for (const point of points) {
         layer.positions.push(...point);
         layer.colors.push(color.r, color.g, color.b);
+        layer.normals.push(...normal);
       }
       record.triangles = faces.map(([a, b, c]) => [base + a, base + b, base + c]);
       record.edges = [];
@@ -530,7 +531,10 @@ export function createModelViewer({
       const geometry = new THREE.BufferGeometry();
       geometry.setAttribute("position", new THREE.Float32BufferAttribute(source.positions, 3));
       geometry.setAttribute("color", new THREE.Float32BufferAttribute(source.colors, 3));
-      geometry.computeVertexNormals();
+      // Each polygon's own (Newell) normal. computeVertexNormals would read
+      // this unindexed corner list as consecutive triangles, leaving zero
+      // normals, and so black or darkened corners, on most surfaces.
+      geometry.setAttribute("normal", new THREE.Float32BufferAttribute(source.normals, 3));
       const translucent = source.opacity < 1;
       const common = { vertexColors: true, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: 1, polygonOffsetUnits: 1 };
       const materials = [
