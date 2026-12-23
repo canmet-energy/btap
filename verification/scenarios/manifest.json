@@ -2,7 +2,7 @@
  "version": 2,
  "spec_sha256": "f7d5cb76db9e77c526024a6545047ba19f6517332372b39242c64682168be76c",
  "provenance": {
-  "commit": "49ffbbff5e3ea28f16a28ca4900611d6c7b418d6",
+  "commit": "7d2c3338ed5a8777e03227664732660a24642b1a",
   "dirty": false,
   "openstudio_cli": "3.11.0+241b8abb4d",
   "producer": {
@@ -10,9 +10,9 @@
    "energyplus": "25.2.0-cf7368216c",
    "python_driver": "3.12.3",
    "python_worker": "3.12.3",
-   "platform": "Linux-6.18.33.2-microsoft-standard-WSL2-x86_64-with-glibc2.39",
+   "platform": "Linux-7.0.0-1021-aws-x86_64-with-glibc2.39",
    "container_digest": null,
-   "python_worker_executable": "/workspaces/openstudio-necb-gems/.venv/bin/python",
+   "python_worker_executable": "/workspaces/btap/.venv/bin/python",
    "openstudio_driver": "3.11.0+241b8abb4d",
    "energyplus_driver": "25.2.0-cf7368216c"
   },
@@ -81,8 +81,8 @@
    "last_cross_language_run_url": "https://github.com/canmet-energy/btap/actions/runs/33544573991",
    "seal_transition_reason": "Ruby product retired by D-84 after the final Ruby/Leg A attestation",
    "baseline_sha256": {
-    "audit.json": "914e14407d296468541e05ba1650889e45ab9d6d6b91572746f8f63845436218",
-    "audit.txt": "c4a231927887c65a2c4c2ec4d0aa659a1fd8cacb036a84e6315fe31b4cf52f6c",
+    "audit.json": "a744893bb463a316165a813587776b13b2cc96e20a6f15e68679ee484ff174f7",
+    "audit.txt": "08db2c2275551f65e8cbf1674f4892b4be7e6a3d6c94044207c7fd9b87c340b7",
     "report.json": "0bc8367cedd8693ec1ddc7b868a1f9d35a848e05e79db33d47142136d807a99f",
     "stderr.txt": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
     "stdout.txt": "545b976268e7b28e1fdb8afb813cb9a367633539ba1b04134b7442c2152cff07"
@@ -93,15 +93,15 @@
      "energyplus": "25.2.0-cf7368216c",
      "python_driver": "3.12.3",
      "python_worker": "3.12.3",
-     "platform": "Linux-6.18.33.2-microsoft-standard-WSL2-x86_64-with-glibc2.39",
+     "platform": "Linux-7.0.0-1021-aws-x86_64-with-glibc2.39",
      "container_digest": null,
-     "python_worker_executable": "/workspaces/openstudio-necb-gems/.venv/bin/python",
+     "python_worker_executable": "/workspaces/btap/.venv/bin/python",
      "openstudio_driver": "3.11.0+241b8abb4d",
      "energyplus_driver": "25.2.0-cf7368216c"
     },
     "openstudio_cli": "3.11.0+241b8abb4d",
     "source": {
-     "commit": "49ffbbff5e3ea28f16a28ca4900611d6c7b418d6",
+     "commit": "7d2c3338ed5a8777e03227664732660a24642b1a",
      "dirty": false
     },
     "backend": "remote",
@@ -147,8 +147,8 @@
    "last_cross_language_run_url": "https://github.com/canmet-energy/btap/actions/runs/33544573991",
    "seal_transition_reason": "Ruby product retired by D-84 after the final Ruby/Leg A attestation",
    "baseline_sha256": {
-    "audit.json": "51a21f1056d52cb5af2ff877b7aff64096075038d3cbbe560e9d3c87ceb72353",
-    "audit.txt": "d5df64bd022df794e51126e0061e2c3900bcd60435b742859a4cd6daf078f66a",
+    "audit.json": "5dfecd9c377e39c895b73c79b19ed16ac25a33289cbb713c9f4f65836c375c25",
+    "audit.txt": "29c635214ca6d3a2203851a07441758d819f48c029045a12922726911f227108",
     "report.json": "cec4d6a9e88515ac638933b02a1327334af6c55cbc63f7331b616934309c7f58",
     "stderr.txt": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
     "stdout.txt": "8d49a959b5e3b24bff5eb366f116d310fa5dc2db37632299b250dd257bba4431"
@@ -159,15 +159,15 @@
      "energyplus": "25.2.0-cf7368216c",
      "python_driver": "3.12.3",
      "python_worker": "3.12.3",
-     "platform": "Linux-6.18.33.2-microsoft-standard-WSL2-x86_64-with-glibc2.39",
+     "platform": "Linux-7.0.0-1021-aws-x86_64-with-glibc2.39",
      "container_digest": null,
-     "python_worker_executable": "/workspaces/openstudio-necb-gems/.venv/bin/python",
+     "python_worker_executable": "/workspaces/btap/.venv/bin/python",
      "openstudio_driver": "3.11.0+241b8abb4d",
      "energyplus_driver": "25.2.0-cf7368216c"
     },
     "openstudio_cli": "3.11.0+241b8abb4d",
     "source": {
-     "commit": "49ffbbff5e3ea28f16a28ca4900611d6c7b418d6",
+     "commit": "7d2c3338ed5a8777e03227664732660a24642b1a",
      "dirty": false
     },
     "backend": "remote",
@@ -213,8 +213,8 @@
    "last_cross_language_run_url": "https://github.com/canmet-energy/btap/actions/runs/33544573991",
    "seal_transition_reason": "Ruby product retired by D-84 after the final Ruby/Leg A attestation",
    "baseline_sha256": {
-    "audit.json": "3acd64d2ef5f0cadc07d4670be33e90267adcf0a48612b9dd82b0f0e47e77974",
-    "audit.txt": "36fe5bb469a368fc787bd0bd4647615f4e3fd5fc09b7ce6543a427284d67984d",
+    "audit.json": "25eaaf333b9db7c3ca5e8f5e53121586f0b300902d673cc3a09d213580ae765e",
+    "audit.txt": "005c62c26ca1b11a3808245d25a1b256a6a43fc0a2b29fe00c276a9567c8edae",
     "report.json": "f763bc5f3dd036ea821454bd5536be877c58a9fda7e7d84c206e0a4eaee7c4e4",
     "stderr.txt": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
     "stdout.txt": "216d4502d95ab566cdea05b9454c36a5037bc13423a33cd977aec12f036b480f"
@@ -225,15 +225,15 @@
      "energyplus": "25.2.0-cf7368216c",
      "python_driver": "3.12.3",
      "python_worker": "3.12.3",
-     "platform": "Linux-6.18.33.2-microsoft-standard-WSL2-x86_64-with-glibc2.39",
+     "platform": "Linux-7.0.0-1021-aws-x86_64-with-glibc2.39",
      "container_digest": null,
-     "python_worker_executable": "/workspaces/openstudio-necb-gems/.venv/bin/python",
+     "python_worker_executable": "/workspaces/btap/.venv/bin/python",
      "openstudio_driver": "3.11.0+241b8abb4d",
      "energyplus_driver": "25.2.0-cf7368216c"
     },
     "openstudio_cli": "3.11.0+241b8abb4d",
     "source": {
-     "commit": "49ffbbff5e3ea28f16a28ca4900611d6c7b418d6",
+     "commit": "7d2c3338ed5a8777e03227664732660a24642b1a",
      "dirty": false
     },
     "backend": "remote",
@@ -279,8 +279,8 @@
    "last_cross_language_run_url": "https://github.com/canmet-energy/btap/actions/runs/33544573991",
    "seal_transition_reason": "Ruby product retired by D-84 after the final Ruby/Leg A attestation",
    "baseline_sha256": {
-    "audit.json": "9a829441ad78b13083e61193a6e86d111df451d546bffcda307c8b81db03dfc6",
-    "audit.txt": "42088a41f17919e145838501c3ee025019de9645f4fb6e4725281c76d6379617",
+    "audit.json": "efcd99d8972a8623c8cea882594b46978497a68ac7bf2a45070d46aafbe5e6fb",
+    "audit.txt": "614b0fb1850798e3fb059f5fadcc837ffb188a07727a6020d3fd3bd86e9aa086",
     "report.json": "259f9cadadb74841b6935e1438590f8c7836291938ddff5b9ab750f5fdf810ca",
     "stderr.txt": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
     "stdout.txt": "ac7e923f76d4c903471a6587c3699704098afadf5abadad6d2ea3a02575710fd"
@@ -291,15 +291,15 @@
      "energyplus": "25.2.0-cf7368216c",
      "python_driver": "3.12.3",
      "python_worker": "3.12.3",
-     "platform": "Linux-6.18.33.2-microsoft-standard-WSL2-x86_64-with-glibc2.39",
+     "platform": "Linux-7.0.0-1021-aws-x86_64-with-glibc2.39",
      "container_digest": null,
-     "python_worker_executable": "/workspaces/openstudio-necb-gems/.venv/bin/python",
+     "python_worker_executable": "/workspaces/btap/.venv/bin/python",
      "openstudio_driver": "3.11.0+241b8abb4d",
      "energyplus_driver": "25.2.0-cf7368216c"
     },
     "openstudio_cli": "3.11.0+241b8abb4d",
     "source": {
-     "commit": "49ffbbff5e3ea28f16a28ca4900611d6c7b418d6",
+     "commit": "7d2c3338ed5a8777e03227664732660a24642b1a",
      "dirty": false
     },
     "backend": "remote",
@@ -345,8 +345,8 @@
    "last_cross_language_run_url": "https://github.com/canmet-energy/btap/actions/runs/33544573991",
    "seal_transition_reason": "Ruby product retired by D-84 after the final Ruby/Leg A attestation",
    "baseline_sha256": {
-    "audit.json": "b7df19c464376e1cdea31df08e06e29aaf15f2984f352db9193569772c1c31f7",
-    "audit.txt": "30ae4a61faceec78e718cd1f4232d0f1547224cb481d396df55995332c7bfea6",
+    "audit.json": "6231470949620dfc4a2b1dc93ac114bb061878eb22e49bb5fc71401126d2fd02",
+    "audit.txt": "ea3bc8d66830e778123d0edd7f82ae46c8eb6d6656084efabf635abfc48f3101",
     "report.json": "b0886253a79450a4c4c702233733cfa17f71c3b80d7eac804b2efbb2bd410fc0",
     "stderr.txt": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
     "stdout.txt": "7449eec1241e3ce155ba0da8b2d2e9ba397c1ab7378349ce6cba14cadcbef7bf"
@@ -357,15 +357,15 @@
      "energyplus": "25.2.0-cf7368216c",
      "python_driver": "3.12.3",
      "python_worker": "3.12.3",
-     "platform": "Linux-6.18.33.2-microsoft-standard-WSL2-x86_64-with-glibc2.39",
+     "platform": "Linux-7.0.0-1021-aws-x86_64-with-glibc2.39",
      "container_digest": null,
-     "python_worker_executable": "/workspaces/openstudio-necb-gems/.venv/bin/python",
+     "python_worker_executable": "/workspaces/btap/.venv/bin/python",
      "openstudio_driver": "3.11.0+241b8abb4d",
      "energyplus_driver": "25.2.0-cf7368216c"
     },
     "openstudio_cli": "3.11.0+241b8abb4d",
     "source": {
-     "commit": "49ffbbff5e3ea28f16a28ca4900611d6c7b418d6",
+     "commit": "7d2c3338ed5a8777e03227664732660a24642b1a",
      "dirty": false
     },
     "backend": "remote",
@@ -411,8 +411,8 @@
    "last_cross_language_run_url": "https://github.com/canmet-energy/btap/actions/runs/33544573991",
    "seal_transition_reason": "Ruby product retired by D-84 after the final Ruby/Leg A attestation",
    "baseline_sha256": {
-    "audit.json": "95c8ca3185de6585eae8f87c972abb534abee71a5247f4766086e557dfa42c8e",
-    "audit.txt": "a94890dce8fba59bfc4cc1871b0bd8798fbc6bec9f00aaee06511c2a8bf1fd61",
+    "audit.json": "26f9749713b969ba7f6f46c073842dd0b8127ef966c69c72e4da494d8dbeeb43",
+    "audit.txt": "3dc089b8831c52e1fa288a92bedaa7c4197488b72e256d1e6b940b0a2d98a752",
     "report.json": "0bc8367cedd8693ec1ddc7b868a1f9d35a848e05e79db33d47142136d807a99f",
     "stderr.txt": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
     "stdout.txt": "545b976268e7b28e1fdb8afb813cb9a367633539ba1b04134b7442c2152cff07"
@@ -423,15 +423,15 @@
      "energyplus": "25.2.0-cf7368216c",
      "python_driver": "3.12.3",
      "python_worker": "3.12.3",
-     "platform": "Linux-6.18.33.2-microsoft-standard-WSL2-x86_64-with-glibc2.39",
+     "platform": "Linux-7.0.0-1021-aws-x86_64-with-glibc2.39",
      "container_digest": null,
-     "python_worker_executable": "/workspaces/openstudio-necb-gems/.venv/bin/python",
+     "python_worker_executable": "/workspaces/btap/.venv/bin/python",
      "openstudio_driver": "3.11.0+241b8abb4d",
      "energyplus_driver": "25.2.0-cf7368216c"
     },
     "openstudio_cli": "3.11.0+241b8abb4d",
     "source": {
-     "commit": "49ffbbff5e3ea28f16a28ca4900611d6c7b418d6",
+     "commit": "7d2c3338ed5a8777e03227664732660a24642b1a",
      "dirty": false
     },
     "backend": "remote",
@@ -477,8 +477,8 @@
    "last_cross_language_run_url": "https://github.com/canmet-energy/btap/actions/runs/33544573991",
    "seal_transition_reason": "Ruby product retired by D-84 after the final Ruby/Leg A attestation",
    "baseline_sha256": {
-    "audit.json": "3fa8193add3a630b2d813d24d126cd7fb3c1a8abb79d70eea67c7ad3421e6e1f",
-    "audit.txt": "b71ef258e1a1dd72c50c6eed07904852e00009197b3e72c5686df6f41fd431f0",
+    "audit.json": "79159560e6e25b41cfea718915f727fb5dd3c7bce42abe940d983f26eb2c6da7",
+    "audit.txt": "24e74fd76392f01326a09def49ebbcc42f3b23f70aa4c7f4d8241efd57b531f0",
     "report.json": "0bc8367cedd8693ec1ddc7b868a1f9d35a848e05e79db33d47142136d807a99f",
     "stderr.txt": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
     "stdout.txt": "545b976268e7b28e1fdb8afb813cb9a367633539ba1b04134b7442c2152cff07"
@@ -489,15 +489,15 @@
      "energyplus": "25.2.0-cf7368216c",
      "python_driver": "3.12.3",
      "python_worker": "3.12.3",
-     "platform": "Linux-6.18.33.2-microsoft-standard-WSL2-x86_64-with-glibc2.39",
+     "platform": "Linux-7.0.0-1021-aws-x86_64-with-glibc2.39",
      "container_digest": null,
-     "python_worker_executable": "/workspaces/openstudio-necb-gems/.venv/bin/python",
+     "python_worker_executable": "/workspaces/btap/.venv/bin/python",
      "openstudio_driver": "3.11.0+241b8abb4d",
      "energyplus_driver": "25.2.0-cf7368216c"
     },
     "openstudio_cli": "3.11.0+241b8abb4d",
     "source": {
-     "commit": "49ffbbff5e3ea28f16a28ca4900611d6c7b418d6",
+     "commit": "7d2c3338ed5a8777e03227664732660a24642b1a",
      "dirty": false
     },
     "backend": "remote",
@@ -543,8 +543,8 @@
    "last_cross_language_run_url": "https://github.com/canmet-energy/btap/actions/runs/33544573991",
    "seal_transition_reason": "Ruby product retired by D-84 after the final Ruby/Leg A attestation",
    "baseline_sha256": {
-    "audit.json": "ed9f464297c5a397a9c795722a7ea0802110f615c8266840cf1cf0407840b9cb",
-    "audit.txt": "091279e6c6677f3ec7c07c9c96a7542b6ec19bea6f62533848de190f329970c7",
+    "audit.json": "3daf2b926064925b55987471106c5fef67375518762400029ddb238e47fbc363",
+    "audit.txt": "2acfb9aa81841ebf4f4a79163759494acfd4ff048d73bee9bf468014d662fec6",
     "report.json": "ced29e3bbf6b0e83d93f0d7d1e02ba705aebc1c3f546d989fa3f6e5d73a8722b",
     "stderr.txt": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
     "stdout.txt": "22a71293b3ace9495bbdcf8e332a66dbbf3d50010550a26920a67e1752dbb64d"
@@ -555,15 +555,15 @@
      "energyplus": "25.2.0-cf7368216c",
      "python_driver": "3.12.3",
      "python_worker": "3.12.3",
-     "platform": "Linux-6.18.33.2-microsoft-standard-WSL2-x86_64-with-glibc2.39",
+     "platform": "Linux-7.0.0-1021-aws-x86_64-with-glibc2.39",
      "container_digest": null,
-     "python_worker_executable": "/workspaces/openstudio-necb-gems/.venv/bin/python",
+     "python_worker_executable": "/workspaces/btap/.venv/bin/python",
      "openstudio_driver": "3.11.0+241b8abb4d",
      "energyplus_driver": "25.2.0-cf7368216c"
     },
     "openstudio_cli": "3.11.0+241b8abb4d",
     "source": {
-     "commit": "49ffbbff5e3ea28f16a28ca4900611d6c7b418d6",
+     "commit": "7d2c3338ed5a8777e03227664732660a24642b1a",
      "dirty": false
     },
     "backend": "remote",
@@ -609,8 +609,8 @@
    "last_cross_language_run_url": "https://github.com/canmet-energy/btap/actions/runs/33544573991",
    "seal_transition_reason": "Ruby product retired by D-84 after the final Ruby/Leg A attestation",
    "baseline_sha256": {
-    "audit.json": "35ada8672afc38cdede49a51feb091de7b1418f95419199ffe5283266b60d474",
-    "audit.txt": "36b777cc72408b9f2ca0bab27c7fda28c26eca39d9b55436a675fe72f6ec71dc",
+    "audit.json": "6dda43b31a3429c5a7d4c1690bad6fa80a8bffa1010d75fc70f77ad1775449ef",
+    "audit.txt": "7078634e8a3bf20af2984076dbb49bf2a9b6d959f867d9e91fb3a342b35c8d57",
     "report.json": "7eb031c3ced13e793ae0775f4e9ce2ceb0dc5ed79551c1bc22cd1a3c2f37a04f",
     "stderr.txt": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
     "stdout.txt": "49f6840729f3923a056497c39d725236375af93d862aec5a1a515a42ba8d3da2"
@@ -621,15 +621,15 @@
      "energyplus": "25.2.0-cf7368216c",
      "python_driver": "3.12.3",
      "python_worker": "3.12.3",
-     "platform": "Linux-6.18.33.2-microsoft-standard-WSL2-x86_64-with-glibc2.39",
+     "platform": "Linux-7.0.0-1021-aws-x86_64-with-glibc2.39",
      "container_digest": null,
-     "python_worker_executable": "/workspaces/openstudio-necb-gems/.venv/bin/python",
+     "python_worker_executable": "/workspaces/btap/.venv/bin/python",
      "openstudio_driver": "3.11.0+241b8abb4d",
      "energyplus_driver": "25.2.0-cf7368216c"
     },
     "openstudio_cli": "3.11.0+241b8abb4d",
     "source": {
-     "commit": "49ffbbff5e3ea28f16a28ca4900611d6c7b418d6",
+     "commit": "7d2c3338ed5a8777e03227664732660a24642b1a",
      "dirty": false
     },
     "backend": "remote",
@@ -675,8 +675,8 @@
    "last_cross_language_run_url": "https://github.com/canmet-energy/btap/actions/runs/33544573991",
    "seal_transition_reason": "Ruby product retired by D-84 after the final Ruby/Leg A attestation",
    "baseline_sha256": {
-    "audit.json": "a6a1fbc1a18ab0ba5f6436cecbb50f4e7f1c32948a37e5de15b4adb7be957dc6",
-    "audit.txt": "8bda2ac7610e44ef4a774f0eed7a33617f82d851ef6062ca283ac5c689f12db9",
+    "audit.json": "d7399510c53781444b4a469f37dbcfdd8d5141c78b69c276ed8fa911d084a2f1",
+    "audit.txt": "ec8255a36996efb94d443dead9fbafeb3374d25d9b3bf71dd2365fb51f5001a0",
     "report.json": "dc3566d577cfdc1f8938f8aec245c98e5dde01d727930b941b8209e5ecea13eb",
     "stderr.txt": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
     "stdout.txt": "47134c556c59eb1660b958ab765ef4428a857128f5d7a02334e6677a675c85dd"
@@ -687,15 +687,15 @@
      "energyplus": "25.2.0-cf7368216c",
      "python_driver": "3.12.3",
      "python_worker": "3.12.3",
-     "platform": "Linux-6.18.33.2-microsoft-standard-WSL2-x86_64-with-glibc2.39",
+     "platform": "Linux-7.0.0-1021-aws-x86_64-with-glibc2.39",
      "container_digest": null,
-     "python_worker_executable": "/workspaces/openstudio-necb-gems/.venv/bin/python",
+     "python_worker_executable": "/workspaces/btap/.venv/bin/python",
      "openstudio_driver": "3.11.0+241b8abb4d",
      "energyplus_driver": "25.2.0-cf7368216c"
     },
     "openstudio_cli": "3.11.0+241b8abb4d",
     "source": {
-     "commit": "49ffbbff5e3ea28f16a28ca4900611d6c7b418d6",
+     "commit": "7d2c3338ed5a8777e03227664732660a24642b1a",
      "dirty": false
     },
     "backend": "remote",
@@ -741,8 +741,8 @@
    "last_cross_language_run_url": "https://github.com/canmet-energy/btap/actions/runs/33544573991",
    "seal_transition_reason": "Ruby product retired by D-84 after the final Ruby/Leg A attestation",
    "baseline_sha256": {
-    "audit.json": "a9ff4f3ca9e2c212465cdba8360cec232fb84ee6a0be2c9ca942907c3cb8dcc3",
-    "audit.txt": "3edf1fc87e36ff5f9d4373722105983eb188598c657eb8a1fae269102f58ee6c",
+    "audit.json": "61034a956e9ec2efcd06debbee48a1df94d76b49672edfa7f85d43535bcc7d50",
+    "audit.txt": "a4bb0a8540fc1a019be8dbb1c2748950945aba83ab2fee88bf1dd44f083ed665",
     "report.json": "a9050684c9535b80f367f4efd51c910051a21b56d1e5d8598642d7eb780d84ce",
     "stderr.txt": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
     "stdout.txt": "eca167dfc1f919cac24d10c6759829bd3b09e4e8258bf9a59d5d5b76d210b38c"
@@ -753,15 +753,15 @@
      "energyplus": "25.2.0-cf7368216c",
      "python_driver": "3.12.3",
      "python_worker": "3.12.3",
-     "platform": "Linux-6.18.33.2-microsoft-standard-WSL2-x86_64-with-glibc2.39",
+     "platform": "Linux-7.0.0-1021-aws-x86_64-with-glibc2.39",
      "container_digest": null,
-     "python_worker_executable": "/workspaces/openstudio-necb-gems/.venv/bin/python",
+     "python_worker_executable": "/workspaces/btap/.venv/bin/python",
      "openstudio_driver": "3.11.0+241b8abb4d",
      "energyplus_driver": "25.2.0-cf7368216c"
     },
     "openstudio_cli": "3.11.0+241b8abb4d",
     "source": {
-     "commit": "49ffbbff5e3ea28f16a28ca4900611d6c7b418d6",
+     "commit": "7d2c3338ed5a8777e03227664732660a24642b1a",
      "dirty": false
     },
     "backend": "remote",
@@ -807,8 +807,8 @@
    "last_cross_language_run_url": "https://github.com/canmet-energy/btap/actions/runs/33544573991",
    "seal_transition_reason": "Ruby product retired by D-84 after the final Ruby/Leg A attestation",
    "baseline_sha256": {
-    "audit.json": "935dcf6360bec4f54aa6d73b2545a5ff0aa2fe0ac643e1b614d3064bd46377ec",
-    "audit.txt": "bec2174b3ae54dde97bd4f1bbe4198f437deb5b3da89af641ac7c4f2eb241d9d",
+    "audit.json": "a0cf5de12363ed1463c08b5f977ff18130f6a080bef08efe4705338fb994247b",
+    "audit.txt": "9eada938a9acec844b6ad6dc7ecde3b2ea09af963d5f7c86ec99f323e721ece6",
     "report.json": "a9050684c9535b80f367f4efd51c910051a21b56d1e5d8598642d7eb780d84ce",
     "stderr.txt": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
     "stdout.txt": "eca167dfc1f919cac24d10c6759829bd3b09e4e8258bf9a59d5d5b76d210b38c"
@@ -819,15 +819,15 @@
      "energyplus": "25.2.0-cf7368216c",
      "python_driver": "3.12.3",
      "python_worker": "3.12.3",
-     "platform": "Linux-6.18.33.2-microsoft-standard-WSL2-x86_64-with-glibc2.39",
+     "platform": "Linux-7.0.0-1021-aws-x86_64-with-glibc2.39",
      "container_digest": null,
-     "python_worker_executable": "/workspaces/openstudio-necb-gems/.venv/bin/python",
+     "python_worker_executable": "/workspaces/btap/.venv/bin/python",
      "openstudio_driver": "3.11.0+241b8abb4d",
      "energyplus_driver": "25.2.0-cf7368216c"
     },
     "openstudio_cli": "3.11.0+241b8abb4d",
     "source": {
-     "commit": "49ffbbff5e3ea28f16a28ca4900611d6c7b418d6",
+     "commit": "7d2c3338ed5a8777e03227664732660a24642b1a",
      "dirty": false
     },
     "backend": "remote",
@@ -873,8 +873,8 @@
    "last_cross_language_run_url": "https://github.com/canmet-energy/btap/actions/runs/33544573991",
    "seal_transition_reason": "Ruby product retired by D-84 after the final Ruby/Leg A attestation",
    "baseline_sha256": {
-    "audit.json": "69023bd878a265c71d57f4c7646d0721426467d5b25b91b3d8ad155648a6983d",
-    "audit.txt": "f71dcbeba66915c0d1fb8b7f4dbf5194ff33d67373c75f880996a2fa61ed6d75",
+    "audit.json": "76513c007697a591b4f7b9696828f5b0db08b703727143244be7e4bb50c71417",
+    "audit.txt": "6b533b8d9ba59250b9b85417153ab0274c5e956e4878c4821ea3ca0e09eea600",
     "report.json": "259f9cadadb74841b6935e1438590f8c7836291938ddff5b9ab750f5fdf810ca",
     "stderr.txt": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
     "stdout.txt": "ac7e923f76d4c903471a6587c3699704098afadf5abadad6d2ea3a02575710fd"
@@ -885,15 +885,15 @@
      "energyplus": "25.2.0-cf7368216c",
      "python_driver": "3.12.3",
      "python_worker": "3.12.3",
-     "platform": "Linux-6.18.33.2-microsoft-standard-WSL2-x86_64-with-glibc2.39",
+     "platform": "Linux-7.0.0-1021-aws-x86_64-with-glibc2.39",
      "container_digest": null,
-     "python_worker_executable": "/workspaces/openstudio-necb-gems/.venv/bin/python",
+     "python_worker_executable": "/workspaces/btap/.venv/bin/python",
      "openstudio_driver": "3.11.0+241b8abb4d",
      "energyplus_driver": "25.2.0-cf7368216c"
     },
     "openstudio_cli": "3.11.0+241b8abb4d",
     "source": {
-     "commit": "49ffbbff5e3ea28f16a28ca4900611d6c7b418d6",
+     "commit": "7d2c3338ed5a8777e03227664732660a24642b1a",
      "dirty": false
     },
     "backend": "remote",
@@ -939,8 +939,8 @@
    "last_cross_language_run_url": "https://github.com/canmet-energy/btap/actions/runs/33544573991",
    "seal_transition_reason": "Ruby product retired by D-84 after the final Ruby/Leg A attestation",
    "baseline_sha256": {
-    "audit.json": "de27c94a61278cb59f0189e6d886393419a9d30d502ca336f6a2e5073c8b01cc",
-    "audit.txt": "566c8cc0eed3fce703827f85a04bd4f8623cd96bbb310de8a96eba0f3464bf81",
+    "audit.json": "44262ce6352e2153fc62f91baae5c96b7591f3925b8416d09d30790b73721a0e",
+    "audit.txt": "bb72659e9eea63b9305b4d8bfd6d8c9e06f864d817672fa4a5e3852b7f536c7f",
     "report.json": "0bc8367cedd8693ec1ddc7b868a1f9d35a848e05e79db33d47142136d807a99f",
     "stderr.txt": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
     "stdout.txt": "545b976268e7b28e1fdb8afb813cb9a367633539ba1b04134b7442c2152cff07"
@@ -951,15 +951,15 @@
      "energyplus": "25.2.0-cf7368216c",
      "python_driver": "3.12.3",
      "python_worker": "3.12.3",
-     "platform": "Linux-6.18.33.2-microsoft-standard-WSL2-x86_64-with-glibc2.39",
+     "platform": "Linux-7.0.0-1021-aws-x86_64-with-glibc2.39",
      "container_digest": null,
-     "python_worker_executable": "/workspaces/openstudio-necb-gems/.venv/bin/python",
+     "python_worker_executable": "/workspaces/btap/.venv/bin/python",
      "openstudio_driver": "3.11.0+241b8abb4d",
      "energyplus_driver": "25.2.0-cf7368216c"
     },
     "openstudio_cli": "3.11.0+241b8abb4d",
     "source": {
-     "commit": "49ffbbff5e3ea28f16a28ca4900611d6c7b418d6",
+     "commit": "7d2c3338ed5a8777e03227664732660a24642b1a",
      "dirty": false
     },
     "backend": "remote",
@@ -1005,8 +1005,8 @@
    "last_cross_language_run_url": "https://github.com/canmet-energy/btap/actions/runs/33544573991",
    "seal_transition_reason": "Ruby product retired by D-84 after the final Ruby/Leg A attestation",
    "baseline_sha256": {
-    "audit.json": "c2ab8077f14e6b7c8f4388e15d3fe06d1d8ce4f3fc72a8dbe168f1c971bc37c4",
-    "audit.txt": "6d451948540513759161b67d380e5e653b3049302b75cbbabc343672b491f470",
+    "audit.json": "f520df587bd93ebce3417edacf7fb3fe2dc70a94dbcb73d70944b7e46f498eb0",
+    "audit.txt": "610646009628e342492db3490907db8c0d5c7c18a3f261034b606a801f09a45f",
     "report.json": "91e70ae68cae5089b34b4e79bf88b4147b970f3acfea361652f348d980327129",
     "stderr.txt": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
     "stdout.txt": "c019f231cf182549ea7cb68fa22dbcaf790238edb3f962d20832543e0f8af230"
@@ -1017,15 +1017,15 @@
      "energyplus": "25.2.0-cf7368216c",
      "python_driver": "3.12.3",
      "python_worker": "3.12.3",
-     "platform": "Linux-6.18.33.2-microsoft-standard-WSL2-x86_64-with-glibc2.39",
+     "platform": "Linux-7.0.0-1021-aws-x86_64-with-glibc2.39",
      "container_digest": null,
-     "python_worker_executable": "/workspaces/openstudio-necb-gems/.venv/bin/python",
+     "python_worker_executable": "/workspaces/btap/.venv/bin/python",
      "openstudio_driver": "3.11.0+241b8abb4d",
      "energyplus_driver": "25.2.0-cf7368216c"
     },
     "openstudio_cli": "3.11.0+241b8abb4d",
     "source": {
-     "commit": "49ffbbff5e3ea28f16a28ca4900611d6c7b418d6",
+     "commit": "7d2c3338ed5a8777e03227664732660a24642b1a",
      "dirty": false
     },
     "backend": "remote",
@@ -1071,8 +1071,8 @@
    "last_cross_language_run_url": "https://github.com/canmet-energy/btap/actions/runs/33544573991",
    "seal_transition_reason": "Ruby product retired by D-84 after the final Ruby/Leg A attestation",
    "baseline_sha256": {
-    "audit.json": "4175a530f547a0981607d3ab4681d3908c402a61b3b2ded2c7bc805418c51eba",
-    "audit.txt": "d4376f2efb8b272350c4eb9ee5c1df7aefdd5772009f6ef6f8e0f89d39dfa67c",
+    "audit.json": "9b9eab760be2964f3afbc8b87ac572bad7f29d061b3ec4f9ea8f0c9afd44b833",
+    "audit.txt": "191a5ac0f9b8279a910f62d96705162de1bce397dfaf8af24a2cec35fe32450a",
     "report.json": "12229993500d8cb63e125c268aa8215dd424fda46759df30e50ac98cd2d9604c",
     "stderr.txt": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
     "stdout.txt": "f61b9a388bff7241d25b838b37a0bef934b3cda27b08ccaeb08e89b143a9c14e"
@@ -1083,15 +1083,15 @@
      "energyplus": "25.2.0-cf7368216c",
      "python_driver": "3.12.3",
      "python_worker": "3.12.3",
-     "platform": "Linux-6.18.33.2-microsoft-standard-WSL2-x86_64-with-glibc2.39",
+     "platform": "Linux-7.0.0-1021-aws-x86_64-with-glibc2.39",
      "container_digest": null,
-     "python_worker_executable": "/workspaces/openstudio-necb-gems/.venv/bin/python",
+     "python_worker_executable": "/workspaces/btap/.venv/bin/python",
      "openstudio_driver": "3.11.0+241b8abb4d",
      "energyplus_driver": "25.2.0-cf7368216c"
     },
     "openstudio_cli": "3.11.0+241b8abb4d",
     "source": {
-     "commit": "49ffbbff5e3ea28f16a28ca4900611d6c7b418d6",
+     "commit": "7d2c3338ed5a8777e03227664732660a24642b1a",
      "dirty": false
     },
     "backend": "remote",
@@ -1132,8 +1132,8 @@
    },
    "seal": "python-only:first frozen at DF-17 \u2014 authored after the Ruby product retired; no cross-language attestation exists for this scenario",
    "baseline_sha256": {
-    "audit.json": "6f03d1f7fff7a11d1c5503f9d97de4e597e624e03d5de5d2b33776a1f8552e09",
-    "audit.txt": "5ff341322dbe2f40ca1799da92a27e9a14da8cf53653d978dfe8c25377581613",
+    "audit.json": "f7dd19c6f7c75ec20220acd64eb95c32d999ecbc3161ade81b2234edc6decf70",
+    "audit.txt": "6bbf2da5648ef8f6e5fedd69159c6e3ef1e125ab2fbd805b009edbf4b1ee47ec",
     "report.json": "58bcf3797399f3d127ddcb48c7ce376e6555bb65c6968e3923bd177571337113",
     "stderr.txt": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
     "stdout.txt": "37d78500b42c96a224f32e047f703ae83256b2623da22c0b8b499def1fd71d8f"
@@ -1144,15 +1144,15 @@
      "energyplus": "25.2.0-cf7368216c",
      "python_driver": "3.12.3",
      "python_worker": "3.12.3",
-     "platform": "Linux-6.18.33.2-microsoft-standard-WSL2-x86_64-with-glibc2.39",
+     "platform": "Linux-7.0.0-1021-aws-x86_64-with-glibc2.39",
      "container_digest": null,
-     "python_worker_executable": "/workspaces/openstudio-necb-gems/.venv/bin/python",
+     "python_worker_executable": "/workspaces/btap/.venv/bin/python",
      "openstudio_driver": "3.11.0+241b8abb4d",
      "energyplus_driver": "25.2.0-cf7368216c"
     },
     "openstudio_cli": "3.11.0+241b8abb4d",
     "source": {
-     "commit": "49ffbbff5e3ea28f16a28ca4900611d6c7b418d6",
+     "commit": "7d2c3338ed5a8777e03227664732660a24642b1a",
      "dirty": false
     },
     "backend": "remote",
@@ -1193,8 +1193,8 @@
    },
    "seal": "python-only:first frozen at DF-17 \u2014 authored after the Ruby product retired; no cross-language attestation exists for this scenario",
    "baseline_sha256": {
-    "audit.json": "505b6d4bc68b54806176569d674144626e435c86f0c672ac4c83f5c5b49cd5b3",
-    "audit.txt": "f80fa2f2689e071ac87b2bc04090f4a5fffe6c91f345830ed6fce2b7b608c307",
+    "audit.json": "be7de61e88a28c19c3f81b78ee6915892d3c7d733798f52cba7e1d6e063ece06",
+    "audit.txt": "21ef5e55423d77b01cb514b9cc3016e6cfcfd31fe1b476fbc7fdc75e6b884910",
     "report.json": "58bcf3797399f3d127ddcb48c7ce376e6555bb65c6968e3923bd177571337113",
     "stderr.txt": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
     "stdout.txt": "37d78500b42c96a224f32e047f703ae83256b2623da22c0b8b499def1fd71d8f"
@@ -1205,15 +1205,15 @@
      "energyplus": "25.2.0-cf7368216c",
      "python_driver": "3.12.3",
      "python_worker": "3.12.3",
-     "platform": "Linux-6.18.33.2-microsoft-standard-WSL2-x86_64-with-glibc2.39",
+     "platform": "Linux-7.0.0-1021-aws-x86_64-with-glibc2.39",
      "container_digest": null,
-     "python_worker_executable": "/workspaces/openstudio-necb-gems/.venv/bin/python",
+     "python_worker_executable": "/workspaces/btap/.venv/bin/python",
      "openstudio_driver": "3.11.0+241b8abb4d",
      "energyplus_driver": "25.2.0-cf7368216c"
     },
     "openstudio_cli": "3.11.0+241b8abb4d",
     "source": {
-     "commit": "49ffbbff5e3ea28f16a28ca4900611d6c7b418d6",
+     "commit": "7d2c3338ed5a8777e03227664732660a24642b1a",
      "dirty": false
     },
     "backend": "remote",
@@ -1254,8 +1254,8 @@
    },
    "seal": "python-only:first frozen as a guard-7 corpus addition \u2014 authored after the Ruby product retired; no cross-language attestation exists for this sample",
    "baseline_sha256": {
-    "audit.json": "9309f91b68d00a2c88e8cc58e7f95b6a461aa419fea166d3c8298b7ae22d4d3d",
-    "audit.txt": "70a09736fcddbb1190baf967f77fe883be1d29018ff8f47f291c01aa60bcd49a",
+    "audit.json": "d1f251b1657ab8f5e91e606c6ec133c155e1ce6760efd00742a301e6a42ff06e",
+    "audit.txt": "3bf5243e7ffa16006667c67bb112975d272e98ed0ee4bf3bdd4f17745fbf2f9c",
     "report.json": "965aa2c9ac6ed067357bc736924f4522bd1c1fe8525dfb6db64e1fc95bad93ab",
     "stderr.txt": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
     "stdout.txt": "7a0be8a272923efd06ed325c036306b001dfc41750730719f46c03ae4f45bbf2"
@@ -1266,15 +1266,15 @@
      "energyplus": "25.2.0-cf7368216c",
      "python_driver": "3.12.3",
      "python_worker": "3.12.3",
-     "platform": "Linux-6.18.33.2-microsoft-standard-WSL2-x86_64-with-glibc2.39",
+     "platform": "Linux-7.0.0-1021-aws-x86_64-with-glibc2.39",
      "container_digest": null,
-     "python_worker_executable": "/workspaces/openstudio-necb-gems/.venv/bin/python",
+     "python_worker_executable": "/workspaces/btap/.venv/bin/python",
      "openstudio_driver": "3.11.0+241b8abb4d",
      "energyplus_driver": "25.2.0-cf7368216c"
     },
     "openstudio_cli": "3.11.0+241b8abb4d",
     "source": {
-     "commit": "49ffbbff5e3ea28f16a28ca4900611d6c7b418d6",
+     "commit": "7d2c3338ed5a8777e03227664732660a24642b1a",
      "dirty": false
     },
     "backend": "remote",
@@ -1315,8 +1315,8 @@
    },
    "seal": "python-only:first frozen as a guard-7 corpus addition \u2014 authored after the Ruby product retired; no cross-language attestation exists for this sample",
    "baseline_sha256": {
-    "audit.json": "6c4eb7cf754f9e77175af38a69d5db2551dc9bf9a033118e25ba442b0d73a51c",
-    "audit.txt": "85dc8238a0b3e9142d8cb5ef5f94840a04ecb6475c31ede3c08a1158bb90bb2f",
+    "audit.json": "877a4cf7238885effca28f629fc25b8eb1335adb025192adecf49ceef3ed6ec6",
+    "audit.txt": "52a55468bbe382be6acf4b6f321ba41b3d7a2d249906b0772ed4c077655b1c36",
     "report.json": "a98cbc3cdbc673914334fd56c357d29b76920a0db896b2287b691dd28ed9a485",
     "stderr.txt": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
     "stdout.txt": "537ebadf4bb2a10d026ecd73fb3851b7ec8b4dafc0fbd5e13310e6e308c72120"
@@ -1327,15 +1327,15 @@
      "energyplus": "25.2.0-cf7368216c",
      "python_driver": "3.12.3",
      "python_worker": "3.12.3",
-     "platform": "Linux-6.18.33.2-microsoft-standard-WSL2-x86_64-with-glibc2.39",
+     "platform": "Linux-7.0.0-1021-aws-x86_64-with-glibc2.39",
      "container_digest": null,
-     "python_worker_executable": "/workspaces/openstudio-necb-gems/.venv/bin/python",
+     "python_worker_executable": "/workspaces/btap/.venv/bin/python",
      "openstudio_driver": "3.11.0+241b8abb4d",
      "energyplus_driver": "25.2.0-cf7368216c"
     },
     "openstudio_cli": "3.11.0+241b8abb4d",
     "source": {
-     "commit": "49ffbbff5e3ea28f16a28ca4900611d6c7b418d6",
+     "commit": "7d2c3338ed5a8777e03227664732660a24642b1a",
      "dirty": false
     },
     "backend": "remote",
@@ -1376,8 +1376,8 @@
    },
    "seal": "python-only:first frozen to cover the whole-foundation method branch \u2014 no sample carried a method other than simple Ground, so the corpus never selected the no-applier path and two silent-verdict defects shipped through it; authored after the Ruby product retired, so no cross-language attestation exists for this sample",
    "baseline_sha256": {
-    "audit.json": "01764d60c444be6a8745f694ec4d5ed5c88e40bd72adef9b1487465e49426ba2",
-    "audit.txt": "e83530a90864c23a65624a153b7509ca022835d76703106523f76ea7e2c55aa5",
+    "audit.json": "dcabe0dd011c10e7a068864395d663bdc9efe5d20763db0ee3f8ad2bd64a4d3a",
+    "audit.txt": "31e9396fd82cfd40154e25709a40e6c1cc5b3348a4562541c5ad649d1adc288f",
     "report.json": "784ce8e3ee8cecf6cf7802a3a696d64fa28fbfe2cddf8f74734b6c1baf463535",
     "stderr.txt": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
     "stdout.txt": "749763964dfddcb51d510266bb6671597d311e98b221b94ef7189e00feeeb5ea"
@@ -1388,15 +1388,15 @@
      "energyplus": "25.2.0-cf7368216c",
      "python_driver": "3.12.3",
      "python_worker": "3.12.3",
-     "platform": "Linux-6.18.33.2-microsoft-standard-WSL2-x86_64-with-glibc2.39",
+     "platform": "Linux-7.0.0-1021-aws-x86_64-with-glibc2.39",
      "container_digest": null,
-     "python_worker_executable": "/workspaces/openstudio-necb-gems/.venv/bin/python",
+     "python_worker_executable": "/workspaces/btap/.venv/bin/python",
      "openstudio_driver": "3.11.0+241b8abb4d",
      "energyplus_driver": "25.2.0-cf7368216c"
     },
     "openstudio_cli": "3.11.0+241b8abb4d",
     "source": {
-     "commit": "49ffbbff5e3ea28f16a28ca4900611d6c7b418d6",
+     "commit": "7d2c3338ed5a8777e03227664732660a24642b1a",
      "dirty": false
     },
     "backend": "remote",
@@ -1437,8 +1437,8 @@
    },
    "seal": "python-only:first frozen to cover the whole-foundation method branch \u2014 no sample carried a method other than simple Ground, so the corpus never selected the no-applier path and two silent-verdict defects shipped through it; authored after the Ruby product retired, so no cross-language attestation exists for this sample",
    "baseline_sha256": {
-    "audit.json": "c5f94b013e639f53d764779e8f43fc3d91a4b863a14d6baf6f9f41b3098a0c9c",
-    "audit.txt": "00389bc712444f45ccb3783e4aaf271ca744a0b3daa215e992fabbf2756d0996",
+    "audit.json": "0eb2a9ee86c9cd6f2b56e568ab67a98f4a76b9feef05582e3f9fa0568091bfec",
+    "audit.txt": "a6417d7b56e6381e73666a7f97b03e3e88db1fe07bc0f36d157ae8c419bd6133",
     "report.json": "2bb7731532de4d273ffc4641600f107a747c6065c9e0163cea3b20342fc5d875",
     "stderr.txt": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
     "stdout.txt": "5e16a2612651e361c802802685cf5f23c4f9cd5fe31c7904ae43a1d574d418df"
@@ -1449,15 +1449,15 @@
      "energyplus": "25.2.0-cf7368216c",
      "python_driver": "3.12.3",
      "python_worker": "3.12.3",
-     "platform": "Linux-6.18.33.2-microsoft-standard-WSL2-x86_64-with-glibc2.39",
+     "platform": "Linux-7.0.0-1021-aws-x86_64-with-glibc2.39",
      "container_digest": null,
-     "python_worker_executable": "/workspaces/openstudio-necb-gems/.venv/bin/python",
+     "python_worker_executable": "/workspaces/btap/.venv/bin/python",
      "openstudio_driver": "3.11.0+241b8abb4d",
      "energyplus_driver": "25.2.0-cf7368216c"
     },
     "openstudio_cli": "3.11.0+241b8abb4d",
     "source": {
-     "commit": "49ffbbff5e3ea28f16a28ca4900611d6c7b418d6",
+     "commit": "7d2c3338ed5a8777e03227664732660a24642b1a",
      "dirty": false
     },
     "backend": "remote",
@@ -1505,8 +1505,8 @@
    "last_cross_language_run_url": "https://github.com/canmet-energy/btap/actions/runs/33544573991",
    "seal_transition_reason": "Ruby product retired by D-84 after the final Ruby/Leg A attestation",
    "baseline_sha256": {
-    "audit.json": "f18c45474d65f748cdf774d3d1ad6764abace9bb3cf179d233e547439ccf7172",
-    "audit.txt": "f4f82d0be3f5c6d0c8f69be0884053a64c22d751db4420c29cdf9a5f9c73f9db",
+    "audit.json": "47280ac8bb80a844922259caddc401aa80644589c892f5c4ece836afbb8666d2",
+    "audit.txt": "8baf975c95d11160395ca0c8c40258c33be89b4ea3475a53706ed2401efc632c",
     "report.json": "cd2f6b336bacc0334adcee6ad0a067b56e71c51f844e5683826e3ca16107a6ff",
     "stderr.txt": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
     "stdout.txt": "b2bbec6007ac03fcff2c9b36ba049272ebf1f513ec91056a1256c362a89b8b56"
@@ -1517,15 +1517,15 @@
      "energyplus": "25.2.0-cf7368216c",
      "python_driver": "3.12.3",
      "python_worker": "3.12.3",
-     "platform": "Linux-6.18.33.2-microsoft-standard-WSL2-x86_64-with-glibc2.39",
+     "platform": "Linux-7.0.0-1021-aws-x86_64-with-glibc2.39",
      "container_digest": null,
-     "python_worker_executable": "/workspaces/openstudio-necb-gems/.venv/bin/python",
+     "python_worker_executable": "/workspaces/btap/.venv/bin/python",
      "openstudio_driver": "3.11.0+241b8abb4d",
      "energyplus_driver": "25.2.0-cf7368216c"
     },
     "openstudio_cli": "3.11.0+241b8abb4d",
     "source": {
-     "commit": "49ffbbff5e3ea28f16a28ca4900611d6c7b418d6",
+     "commit": "7d2c3338ed5a8777e03227664732660a24642b1a",
      "dirty": false
     },
     "backend": "remote",
@@ -1573,8 +1573,8 @@
    "last_cross_language_run_url": "https://github.com/canmet-energy/btap/actions/runs/33544573991",
    "seal_transition_reason": "Ruby product retired by D-84 after the final Ruby/Leg A attestation",
    "baseline_sha256": {
-    "audit.json": "1300409315d9d0309135582fd4e03e87224fbf1cd4f8a1b45a3c1b28b84223ee",
-    "audit.txt": "fcce49a932405247a1c01c5525ed3b40514faed7dccb3d829c1bf3900482139c",
+    "audit.json": "aabd2de3673425ed0637510e3e830fc0ff417faaa423c235db1b98e6a1e69098",
+    "audit.txt": "0399d5e7ed2906ddda3566eb111342d3729e3d45ea53f00569dbe31f755a00f9",
     "report.json": "99099a1d7749afaf33c0c6f34120fa33e973e2033b17d68763f59f155b4a4bc7",
     "stderr.txt": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
     "stdout.txt": "ee4daf70f2a5269fc45bb9358ebc79152d5671a9cfa4e12901d77c1e4f39a36e"
@@ -1585,25 +1585,25 @@
      "energyplus": "25.2.0-cf7368216c",
      "python_driver": "3.12.3",
      "python_worker": "3.12.3",
-     "platform": "Linux-6.18.33.2-microsoft-standard-WSL2-x86_64-with-glibc2.39",
+     "platform": "Linux-7.0.0-1021-aws-x86_64-with-glibc2.39",
      "container_digest": null,
-     "python_worker_executable": "/workspaces/openstudio-necb-gems/.venv/bin/python",
+     "python_worker_executable": "/workspaces/btap/.venv/bin/python",
      "openstudio_driver": "3.11.0+241b8abb4d",
      "energyplus_driver": "25.2.0-cf7368216c"
     },
     "openstudio_cli": "3.11.0+241b8abb4d",
     "source": {
-     "commit": "49ffbbff5e3ea28f16a28ca4900611d6c7b418d6",
+     "commit": "7d2c3338ed5a8777e03227664732660a24642b1a",
      "dirty": false
     },
     "backend": "remote",
     "remote_runs": [
      {
       "endpoint_host": "3ucoopudrb.execute-api.ca-central-1.amazonaws.com",
-      "job_id": "407d8f8e-5e92-4c5c-abc0-5782f46b26c6",
-      "phase_id": "6cfe23c0-b9aa-48b5-8b61-b553f3ee3c36",
+      "job_id": "1cf2451a-03de-458e-8053-bc0c3e4977dc",
+      "phase_id": "35c734c9-c650-4e3e-bacf-2559ad5c73cc",
       "attempt": 0,
-      "batch_job_id": "cdb8cfbe-a1d9-41e5-a8da-866840292b4c",
+      "batch_job_id": "877e1cc7-6dd0-4f78-899b-2a0d1feed73a",
       "energyplus": "25.2.0-cf7368216c",
       "container_digest": "sha256:2a6b8b42dab908459d9a4bf86fa264b759c2215e8ea289698122b1b25f794f67",
       "platform": "Linux-6.1.188-233.393.amzn2023.x86_64-x86_64-with-glibc2.41",
@@ -1611,10 +1611,10 @@
      },
      {
       "endpoint_host": "3ucoopudrb.execute-api.ca-central-1.amazonaws.com",
-      "job_id": "e829eeed-501c-4153-8165-91f328e8d2e9",
-      "phase_id": "79d763fd-55f5-4703-870e-3d47d370561f",
+      "job_id": "bf41e2c9-37e2-4a59-9fd1-9c766e13ef25",
+      "phase_id": "a71f4362-01c4-42d5-8a4e-89bafd80a643",
       "attempt": 0,
-      "batch_job_id": "a9182f77-d5cc-4f54-9f01-05b0a36f1dbd",
+      "batch_job_id": "f9811d05-c6c6-4088-9deb-342b70604724",
       "energyplus": "25.2.0-cf7368216c",
       "container_digest": "sha256:2a6b8b42dab908459d9a4bf86fa264b759c2215e8ea289698122b1b25f794f67",
       "platform": "Linux-6.1.188-233.393.amzn2023.x86_64-x86_64-with-glibc2.41",
@@ -1664,8 +1664,8 @@
    "last_cross_language_run_url": "https://github.com/canmet-energy/btap/actions/runs/33544573991",
    "seal_transition_reason": "Ruby product retired by D-84 after the final Ruby/Leg A attestation",
    "baseline_sha256": {
-    "audit.json": "12299411ce781066f2502115ea8e9d7f3756e7ed7e6aaf6a18ce31348368f4ce",
-    "audit.txt": "0152601159c2409d8dd876392355594b267b26f0c435e769e6633671921bccf4",
+    "audit.json": "13abf76375f8eac88e772f5ee4f4ee59902edbfcd186bc7aa02a2a7ea5253494",
+    "audit.txt": "65b59567a55ed78544589a234dcf6866eb355d4ec01d8d0a83dbcf56da1209a3",
     "report.json": "bce978a859e5214651ac5e8c17178ef69cac673b21544013c1ea52f84e153073",
     "stderr.txt": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
     "stdout.txt": "590838603b87a2cc0f96da2776287efbca1552f4b119861e322db046599575fd"
@@ -1676,25 +1676,25 @@
      "energyplus": "25.2.0-cf7368216c",
      "python_driver": "3.12.3",
      "python_worker": "3.12.3",
-     "platform": "Linux-6.18.33.2-microsoft-standard-WSL2-x86_64-with-glibc2.39",
+     "platform": "Linux-7.0.0-1021-aws-x86_64-with-glibc2.39",
      "container_digest": null,
-     "python_worker_executable": "/workspaces/openstudio-necb-gems/.venv/bin/python",
+     "python_worker_executable": "/workspaces/btap/.venv/bin/python",
      "openstudio_driver": "3.11.0+241b8abb4d",
      "energyplus_driver": "25.2.0-cf7368216c"
     },
     "openstudio_cli": "3.11.0+241b8abb4d",
     "source": {
-     "commit": "49ffbbff5e3ea28f16a28ca4900611d6c7b418d6",
+     "commit": "7d2c3338ed5a8777e03227664732660a24642b1a",
      "dirty": false
     },
     "backend": "remote",
     "remote_runs": [
      {
       "endpoint_host": "3ucoopudrb.execute-api.ca-central-1.amazonaws.com",
-      "job_id": "e7f67921-32d4-4068-ade6-1827d3a0064e",
-      "phase_id": "f67fac0f-e9f6-4ad7-bede-62a94675fd0f",
+      "job_id": "41f37260-24c6-4347-a7d3-e706ce887042",
+      "phase_id": "a8373773-c5d2-40e3-b5b8-ec37e8085bd4",
       "attempt": 0,
-      "batch_job_id": "74d14abf-de79-44c9-949c-f0449e1404fe",
+      "batch_job_id": "8535b63e-cf9f-4292-ad59-73361e63bf17",
       "energyplus": "25.2.0-cf7368216c",
       "container_digest": "sha256:2a6b8b42dab908459d9a4bf86fa264b759c2215e8ea289698122b1b25f794f67",
       "platform": "Linux-6.1.188-233.393.amzn2023.x86_64-x86_64-with-glibc2.41",
@@ -1702,10 +1702,10 @@
      },
      {
       "endpoint_host": "3ucoopudrb.execute-api.ca-central-1.amazonaws.com",
-      "job_id": "4ddb81db-c09f-4fde-b0aa-f8da4251d208",
-      "phase_id": "ff59c759-53fc-4210-8ceb-6d7e4b0fad4a",
+      "job_id": "805bbfdb-8a99-4ef6-a00b-ea53a76f9daa",
+      "phase_id": "b8ccca36-ffbb-435a-9407-9696d3aaca2d",
       "attempt": 0,
-      "batch_job_id": "68dbd454-75ba-4e2c-8c26-730d3e9340d4",
+      "batch_job_id": "3514d668-c0e9-402b-a5c0-3d4dc12e0fee",
       "energyplus": "25.2.0-cf7368216c",
       "container_digest": "sha256:2a6b8b42dab908459d9a4bf86fa264b759c2215e8ea289698122b1b25f794f67",
       "platform": "Linux-6.1.188-233.393.amzn2023.x86_64-x86_64-with-glibc2.41",
@@ -1755,8 +1755,8 @@
    "last_cross_language_run_url": "https://github.com/canmet-energy/btap/actions/runs/33544573991",
    "seal_transition_reason": "Ruby product retired by D-84 after the final Ruby/Leg A attestation",
    "baseline_sha256": {
-    "audit.json": "5d1bbb2e719be040552c59166d919c4db15a8fd1ada79ed042c3062052da5f9a",
-    "audit.txt": "8f345897ac49f30ed66e7afdea0d55380db4a1ad75ea1be35a8663a8d7a1a546",
+    "audit.json": "7ef13917c13c1c520283e61b095cd2affd70445b58b4d3bac155dd0c886ef446",
+    "audit.txt": "a8811d13cd4499730803386f62edd82fe30e00eb7bc0b7fb3b12d9f557092f43",
     "report.json": "c01a3b74230b1d4f08f3ea57107314a0bf5f18b73e405fba251bfb02e1d4fd50",
     "stderr.txt": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
     "stdout.txt": "55d4489dc944cb3bd8d01b13a76aec7e50dc51a927c8e2b100dd493b122d00d0"
@@ -1767,25 +1767,25 @@
      "energyplus": "25.2.0-cf7368216c",
      "python_driver": "3.12.3",
      "python_worker": "3.12.3",
-     "platform": "Linux-6.18.33.2-microsoft-standard-WSL2-x86_64-with-glibc2.39",
+     "platform": "Linux-7.0.0-1021-aws-x86_64-with-glibc2.39",
      "container_digest": null,
-     "python_worker_executable": "/workspaces/openstudio-necb-gems/.venv/bin/python",
+     "python_worker_executable": "/workspaces/btap/.venv/bin/python",
      "openstudio_driver": "3.11.0+241b8abb4d",
      "energyplus_driver": "25.2.0-cf7368216c"
     },
     "openstudio_cli": "3.11.0+241b8abb4d",
     "source": {
-     "commit": "49ffbbff5e3ea28f16a28ca4900611d6c7b418d6",
+     "commit": "7d2c3338ed5a8777e03227664732660a24642b1a",
      "dirty": false
     },
     "backend": "remote",
     "remote_runs": [
      {
       "endpoint_host": "3ucoopudrb.execute-api.ca-central-1.amazonaws.com",
-      "job_id": "ad94646a-fe4c-49cc-a4c4-f3de5d4cfd4c",
-      "phase_id": "5ff93417-3d00-4e30-bd1d-927741e13088",
+      "job_id": "e9b9bdac-b319-4a38-8c4d-a1597ebf252b",
+      "phase_id": "092b595c-9bed-4087-a29d-c5f93f5c7774",
       "attempt": 0,
-      "batch_job_id": "ab8ed516-e015-4841-821c-aec8bb46c03e",
+      "batch_job_id": "1b8e8389-9ab2-429f-86a4-b61684491478",
       "energyplus": "25.2.0-cf7368216c",
       "container_digest": "sha256:2a6b8b42dab908459d9a4bf86fa264b759c2215e8ea289698122b1b25f794f67",
       "platform": "Linux-6.1.188-233.393.amzn2023.x86_64-x86_64-with-glibc2.41",
@@ -1793,10 +1793,10 @@
      },
      {
       "endpoint_host": "3ucoopudrb.execute-api.ca-central-1.amazonaws.com",
-      "job_id": "f0113225-f5a8-4e64-b7b3-6277faa7a4b3",
-      "phase_id": "50c036aa-3fc7-4f3b-b979-4bfea68f9c0c",
+      "job_id": "5e518653-4557-4673-af84-e88acac81175",
+      "phase_id": "99fdea8d-bc0e-404d-8ccb-48bfc65ff70e",
       "attempt": 0,
-      "batch_job_id": "fd473ba9-9776-4006-9b43-75d20521d6f9",
+      "batch_job_id": "159f4f15-a421-4088-ad47-23371dfd1711",
       "energyplus": "25.2.0-cf7368216c",
       "container_digest": "sha256:2a6b8b42dab908459d9a4bf86fa264b759c2215e8ea289698122b1b25f794f67",
       "platform": "Linux-6.1.188-233.393.amzn2023.x86_64-x86_64-with-glibc2.41",
@@ -1861,11 +1861,11 @@
    "last_cross_language_run_url": "https://github.com/canmet-energy/btap/actions/runs/33544573991",
    "seal_transition_reason": "Ruby product retired by D-84 after the final Ruby/Leg A attestation",
    "baseline_sha256": {
-    "audit.json": "cd632e91c367320bd6074c2ed2227c91e737c7a61d250fec1a4fb58d62f6c899",
-    "audit.txt": "0b6992b94ca128439a9a5045980134e413e38398643fd6fa9b4bf2c348e1cbb6",
-    "report.json": "f182df5cbc6dfe78e6136b9a941b744759069fc336db5081e27c2948916e9e4a",
+    "audit.json": "e26b5184dbba7e9c559abb49f9fd447a59f49bb86d50077378dbaa038ba3e417",
+    "audit.txt": "22c80a49942447b5fab11e536236bffc5c1696d0dc0dcbd4d8d83ffec529dc5c",
+    "report.json": "f79b84e940f2d35cb641465f4cb356d37ff418f7ca05919cb4c557997e030dfe",
     "stderr.txt": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-    "stdout.txt": "0d244f8ecf7ced18367dbe52c8081d3541830a3adfaf66b5b4d65a845bd846b4"
+    "stdout.txt": "74a8e5d55bb3a79fb003622df685e88ad379bb7aaa234f6b7a3c43cd8661ff89"
    },
    "produced_by": {
     "producer": {
@@ -1873,25 +1873,25 @@
      "energyplus": "25.2.0-cf7368216c",
      "python_driver": "3.12.3",
      "python_worker": "3.12.3",
-     "platform": "Linux-6.18.33.2-microsoft-standard-WSL2-x86_64-with-glibc2.39",
+     "platform": "Linux-7.0.0-1021-aws-x86_64-with-glibc2.39",
      "container_digest": null,
-     "python_worker_executable": "/workspaces/openstudio-necb-gems/.venv/bin/python",
+     "python_worker_executable": "/workspaces/btap/.venv/bin/python",
      "openstudio_driver": "3.11.0+241b8abb4d",
      "energyplus_driver": "25.2.0-cf7368216c"
     },
     "openstudio_cli": "3.11.0+241b8abb4d",
     "source": {
-     "commit": "49ffbbff5e3ea28f16a28ca4900611d6c7b418d6",
+     "commit": "7d2c3338ed5a8777e03227664732660a24642b1a",
      "dirty": false
     },
     "backend": "remote",
     "remote_runs": [
      {
       "endpoint_host": "3ucoopudrb.execute-api.ca-central-1.amazonaws.com",
-      "job_id": "2f174fa8-3f7b-468a-af3d-71c766032ecc",
-      "phase_id": "3298fcff-d3cc-4a66-932d-9cf4fd15f875",
+      "job_id": "f663a2ab-2500-4a30-9b67-b6ffd690fa1b",
+      "phase_id": "279a1357-e5e7-49be-b322-5d242011b829",
       "attempt": 0,
-      "batch_job_id": "79c914de-03da-4717-92fb-178d8490bc6d",
+      "batch_job_id": "b57e2aa0-f8e3-4558-a189-aa127ac65e13",
       "energyplus": "25.2.0-cf7368216c",
       "container_digest": "sha256:2a6b8b42dab908459d9a4bf86fa264b759c2215e8ea289698122b1b25f794f67",
       "platform": "Linux-6.1.188-233.393.amzn2023.x86_64-x86_64-with-glibc2.41",
@@ -1899,10 +1899,10 @@
      },
      {
       "endpoint_host": "3ucoopudrb.execute-api.ca-central-1.amazonaws.com",
-      "job_id": "fd6edb2b-de17-48bd-bc23-2c3f1eb277dc",
-      "phase_id": "b1263090-026e-4142-b14e-1de07e619905",
+      "job_id": "1f19e0cb-fdc8-4046-a20a-eaeeb688d8f7",
+      "phase_id": "23832379-0b5b-4cef-bc79-0237e35978f6",
       "attempt": 0,
-      "batch_job_id": "c2e44863-427f-49e9-a02d-ae3a8a5e588d",
+      "batch_job_id": "9ea4076b-b10c-4165-912d-9dfe894519f0",
       "energyplus": "25.2.0-cf7368216c",
       "container_digest": "sha256:2a6b8b42dab908459d9a4bf86fa264b759c2215e8ea289698122b1b25f794f67",
       "platform": "Linux-6.1.188-233.393.amzn2023.x86_64-x86_64-with-glibc2.41",
@@ -1910,10 +1910,10 @@
      },
      {
       "endpoint_host": "3ucoopudrb.execute-api.ca-central-1.amazonaws.com",
-      "job_id": "dd198c9c-8d53-4777-8521-b617c8480487",
-      "phase_id": "656b578b-6720-4676-8c9b-af3e9576e1d7",
+      "job_id": "14041932-4f6a-4bd7-b3b5-665685f278fa",
+      "phase_id": "be2afa0b-5e96-4875-a488-8ca22364cd47",
       "attempt": 0,
-      "batch_job_id": "1a599317-760c-42e7-92b7-af61e07ba233",
+      "batch_job_id": "9d07e273-9e07-4f12-b3ab-cad93f2260ab",
       "energyplus": "25.2.0-cf7368216c",
       "container_digest": "sha256:2a6b8b42dab908459d9a4bf86fa264b759c2215e8ea289698122b1b25f794f67",
       "platform": "Linux-6.1.188-233.393.amzn2023.x86_64-x86_64-with-glibc2.41",
@@ -1921,10 +1921,10 @@
      },
      {
       "endpoint_host": "3ucoopudrb.execute-api.ca-central-1.amazonaws.com",
-      "job_id": "580ea9d0-40b8-4901-be2c-9e7f05462193",
-      "phase_id": "9ead924a-90cd-416e-9013-d7e01d07d2de",
+      "job_id": "a1c35963-8a1d-4d4c-bf14-71e7cf90b7d3",
+      "phase_id": "8bdff15d-3348-4153-bb7c-bda4bc912a3a",
       "attempt": 0,
-      "batch_job_id": "411d7b2d-ff7a-4d36-a7f5-0767408f173a",
+      "batch_job_id": "3413827d-69c8-4025-995f-06696a99736d",
       "energyplus": "25.2.0-cf7368216c",
       "container_digest": "sha256:2a6b8b42dab908459d9a4bf86fa264b759c2215e8ea289698122b1b25f794f67",
       "platform": "Linux-6.1.188-233.393.amzn2023.x86_64-x86_64-with-glibc2.41",
@@ -1989,11 +1989,11 @@
    "last_cross_language_run_url": "https://github.com/canmet-energy/btap/actions/runs/33544573991",
    "seal_transition_reason": "Ruby product retired by D-84 after the final Ruby/Leg A attestation",
    "baseline_sha256": {
-    "audit.json": "d474f2ab0e9bf62719cd9dcfa16ec64d86961db7f03eca4de714366eaf6e52c5",
-    "audit.txt": "a330312d5f48ef38f75d490d8d6fa56f6d2fc7df20c748389a7279914a14cb90",
-    "report.json": "5b9cd6f0638fac2c46ddf5bfdc7e624279493d219196e792f17637b09d669e37",
+    "audit.json": "e63b518cbf333939550c37fd524fa06f254caabe0662912c5c496801d1a61a75",
+    "audit.txt": "51e5bafc7cea36dae5fddb0ea0a7cf4e4c115d9317eb39ac0435fbe795d6a11e",
+    "report.json": "7ffd766943dc8bf6c5e726f0783ef97bb1153d023de4d7cc818bcd773f6e64a7",
     "stderr.txt": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-    "stdout.txt": "2b8a295c5203fe6e6573b56eeb70d4531998645db0a4eb6454ca97e12db90ffd"
+    "stdout.txt": "9ec68272e2fa1cdacd729f308ed0b6d511a68b879912dcbbcc827993f9ee0719"
    },
    "produced_by": {
     "producer": {
@@ -2001,25 +2001,25 @@
      "energyplus": "25.2.0-cf7368216c",
      "python_driver": "3.12.3",
      "python_worker": "3.12.3",
-     "platform": "Linux-6.18.33.2-microsoft-standard-WSL2-x86_64-with-glibc2.39",
+     "platform": "Linux-7.0.0-1021-aws-x86_64-with-glibc2.39",
      "container_digest": null,
-     "python_worker_executable": "/workspaces/openstudio-necb-gems/.venv/bin/python",
+     "python_worker_executable": "/workspaces/btap/.venv/bin/python",
      "openstudio_driver": "3.11.0+241b8abb4d",
      "energyplus_driver": "25.2.0-cf7368216c"
     },
     "openstudio_cli": "3.11.0+241b8abb4d",
     "source": {
-     "commit": "49ffbbff5e3ea28f16a28ca4900611d6c7b418d6",
+     "commit": "7d2c3338ed5a8777e03227664732660a24642b1a",
      "dirty": false
     },
     "backend": "remote",
     "remote_runs": [
      {
       "endpoint_host": "3ucoopudrb.execute-api.ca-central-1.amazonaws.com",
-      "job_id": "3ca666ee-7a65-417a-b638-c73257b6e0c2",
-      "phase_id": "6dffe340-37f5-450b-b38b-d335b52e1955",
+      "job_id": "7fc62c76-d985-4422-9803-654da4f75217",
+      "phase_id": "505fb017-7392-4eb2-95cd-18ecb2b0dd4b",
       "attempt": 0,
-      "batch_job_id": "48c7aff9-7001-4923-ac1e-fef8eb3ca60d",
+      "batch_job_id": "624d2807-ab6b-4c09-99cc-079ba8077129",
       "energyplus": "25.2.0-cf7368216c",
       "container_digest": "sha256:2a6b8b42dab908459d9a4bf86fa264b759c2215e8ea289698122b1b25f794f67",
       "platform": "Linux-6.1.188-233.393.amzn2023.x86_64-x86_64-with-glibc2.41",
@@ -2027,10 +2027,10 @@
      },
      {
       "endpoint_host": "3ucoopudrb.execute-api.ca-central-1.amazonaws.com",
-      "job_id": "b30a0175-f582-4967-97f8-19f8c98e8521",
-      "phase_id": "880a42ce-09fb-4f1d-9ff4-bda3325a1829",
+      "job_id": "d8356f11-dff3-4201-8a3a-e62a5c1cdea7",
+      "phase_id": "53b5ebe6-f7ba-4b87-b95b-e39fa2b505e7",
       "attempt": 0,
-      "batch_job_id": "5e29b402-65d8-4965-b3f5-1bae5085bcf6",
+      "batch_job_id": "f0f6047e-386b-43dd-80e7-edb1985967b8",
       "energyplus": "25.2.0-cf7368216c",
       "container_digest": "sha256:2a6b8b42dab908459d9a4bf86fa264b759c2215e8ea289698122b1b25f794f67",
       "platform": "Linux-6.1.188-233.393.amzn2023.x86_64-x86_64-with-glibc2.41",
@@ -2038,10 +2038,10 @@
      },
      {
       "endpoint_host": "3ucoopudrb.execute-api.ca-central-1.amazonaws.com",
-      "job_id": "5ebadc0f-de68-4019-8bf2-cbbd71060c75",
-      "phase_id": "7ea86b1b-5fe0-42fd-a476-8b92dbee338c",
+      "job_id": "86f08eca-f57a-4b1e-a78d-a0e67e6f9940",
+      "phase_id": "dae7d6e3-3338-448b-8aa3-ac529bcdf55a",
       "attempt": 0,
-      "batch_job_id": "4c94ec9b-e0c3-4132-8655-0b8a93cedb75",
+      "batch_job_id": "77fd2a93-3675-4945-af11-531e44fa7f6e",
       "energyplus": "25.2.0-cf7368216c",
       "container_digest": "sha256:2a6b8b42dab908459d9a4bf86fa264b759c2215e8ea289698122b1b25f794f67",
       "platform": "Linux-6.1.188-233.393.amzn2023.x86_64-x86_64-with-glibc2.41",
@@ -2049,10 +2049,10 @@
      },
      {
       "endpoint_host": "3ucoopudrb.execute-api.ca-central-1.amazonaws.com",
-      "job_id": "9c46faf7-46a6-4c84-a707-11a30bb338da",
-      "phase_id": "406fb7cd-8efd-463b-abd5-11a013717b15",
+      "job_id": "60008344-bae8-4e62-b0d9-cc56d1eedbb3",
+      "phase_id": "37744bd0-5bee-41cf-9af3-d5551c745232",
       "attempt": 0,
-      "batch_job_id": "b709f084-43b9-4bb3-b43c-28a86753a18d",
+      "batch_job_id": "30e4d961-85c5-44f8-9e0b-bd76047c896c",
       "energyplus": "25.2.0-cf7368216c",
       "container_digest": "sha256:2a6b8b42dab908459d9a4bf86fa264b759c2215e8ea289698122b1b25f794f67",
       "platform": "Linux-6.1.188-233.393.amzn2023.x86_64-x86_64-with-glibc2.41",
@@ -2097,8 +2097,8 @@
    },
    "seal": "python-only:first frozen at D-89 step 3 (R-O-a) \u2014 authored after the Ruby product retired; no cross-language attestation exists for this scenario",
    "baseline_sha256": {
-    "audit.json": "39f9a3ec5f1b26e820805e770e39b1e8577e192ae2242299e3a2f0fbbc9e6fca",
-    "audit.txt": "3faada65fb9094b6d7f6367242506a7b5145b83cba613a8b4302ab6623d5fb1f",
+    "audit.json": "d8a931c2276ab864159d19224cfb866bd4c89c9d36e08d0832165b4f9d3b20c3",
+    "audit.txt": "d27e524e6cc529220b40c230a6f90033ca9a87c6761f2786f4d2ee14a55e8533",
     "report.json": "98a27f064c8f484158193b2e1cd88e11e4ed0388b3871e70e28425ec187a6cfc",
     "stderr.txt": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
     "stdout.txt": "044c5200c6b59055b146aed056d20ad88b4bc217fbbf3efe7df6c4b3e4166661"
@@ -2109,25 +2109,25 @@
      "energyplus": "25.2.0-cf7368216c",
      "python_driver": "3.12.3",
      "python_worker": "3.12.3",
-     "platform": "Linux-6.18.33.2-microsoft-standard-WSL2-x86_64-with-glibc2.39",
+     "platform": "Linux-7.0.0-1021-aws-x86_64-with-glibc2.39",
      "container_digest": null,
-     "python_worker_executable": "/workspaces/openstudio-necb-gems/.venv/bin/python",
+     "python_worker_executable": "/workspaces/btap/.venv/bin/python",
      "openstudio_driver": "3.11.0+241b8abb4d",
      "energyplus_driver": "25.2.0-cf7368216c"
     },
     "openstudio_cli": "3.11.0+241b8abb4d",
     "source": {
-     "commit": "49ffbbff5e3ea28f16a28ca4900611d6c7b418d6",
+     "commit": "7d2c3338ed5a8777e03227664732660a24642b1a",
      "dirty": false
     },
     "backend": "remote",
     "remote_runs": [
      {
       "endpoint_host": "3ucoopudrb.execute-api.ca-central-1.amazonaws.com",
-      "job_id": "4716ef22-9276-4c23-ade0-76a891b0053f",
-      "phase_id": "2c380fe7-fca0-4a3a-bb61-3c5e20fefc61",
+      "job_id": "e2ac0a60-4d19-43d8-a791-ef724fe86e08",
+      "phase_id": "36cf2654-98f0-4ee4-9f64-e70689c1fa6d",
       "attempt": 0,
-      "batch_job_id": "3155e30a-f6f4-457e-8779-0e43290db136",
+      "batch_job_id": "6c5875d9-5332-4ceb-8b9e-7acc93da8839",
       "energyplus": "25.2.0-cf7368216c",
       "container_digest": "sha256:2a6b8b42dab908459d9a4bf86fa264b759c2215e8ea289698122b1b25f794f67",
       "platform": "Linux-6.1.188-233.393.amzn2023.x86_64-x86_64-with-glibc2.41",
@@ -2135,10 +2135,10 @@
      },
      {
       "endpoint_host": "3ucoopudrb.execute-api.ca-central-1.amazonaws.com",
-      "job_id": "c2a6809d-0c71-4d5f-aa94-cc8816b356bd",
-      "phase_id": "7a97203a-70b2-4acc-98af-e2840eb275ee",
+      "job_id": "c547861c-e020-412e-a605-0a22257cdc5d",
+      "phase_id": "fdf341ff-f34f-41e8-b6b8-49fa4ed30ae2",
       "attempt": 0,
-      "batch_job_id": "e8160198-3cfe-4941-869b-b562cdda5eb3",
+      "batch_job_id": "a500a910-2062-4271-9598-e76ce02cb306",
       "energyplus": "25.2.0-cf7368216c",
       "container_digest": "sha256:2a6b8b42dab908459d9a4bf86fa264b759c2215e8ea289698122b1b25f794f67",
       "platform": "Linux-6.1.188-233.393.amzn2023.x86_64-x86_64-with-glibc2.41",
@@ -2198,11 +2198,11 @@
     }
    ],
    "baseline_sha256": {
-    "audit.json": "f4d8c1d5d1c1ee03b9e60e6eabb9694dec8b378d4c5a65c7a367ab8b9c0410e4",
-    "audit.txt": "c29f518fdee278856ba14089691393b62a493533d3270e71327b7508d68260b6",
-    "report.json": "73d22f8e1726dabc399f77b1ec72d15010f9daea7e919d524a51f9d3b7ef1beb",
+    "audit.json": "99d5b46debd9627df9cc7d7e520139d9aaf332e4a2871adf04579666c5afd0f6",
+    "audit.txt": "26362db6a3ffacd00c5db6d6444c7c3427f222a2c809558dc8a75f3ff70b0cc2",
+    "report.json": "858c37b647fb2a9817b590a24d24de169be7105556f1f3a14ddefa81bda1f940",
     "stderr.txt": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-    "stdout.txt": "bbcc5dea55c59213b235e7b4c3d2636761eeb242953fc126ea4db9a949727f87"
+    "stdout.txt": "18fe5cdcc430fe29bc794337f1e5b08c7a6d68668c78746162afb41feded261a"
    },
    "produced_by": {
     "producer": {
@@ -2210,25 +2210,25 @@
      "energyplus": "25.2.0-cf7368216c",
      "python_driver": "3.12.3",
      "python_worker": "3.12.3",
-     "platform": "Linux-6.18.33.2-microsoft-standard-WSL2-x86_64-with-glibc2.39",
+     "platform": "Linux-7.0.0-1021-aws-x86_64-with-glibc2.39",
      "container_digest": null,
-     "python_worker_executable": "/workspaces/openstudio-necb-gems/.venv/bin/python",
+     "python_worker_executable": "/workspaces/btap/.venv/bin/python",
      "openstudio_driver": "3.11.0+241b8abb4d",
      "energyplus_driver": "25.2.0-cf7368216c"
     },
     "openstudio_cli": "3.11.0+241b8abb4d",
     "source": {
-     "commit": "49ffbbff5e3ea28f16a28ca4900611d6c7b418d6",
+     "commit": "7d2c3338ed5a8777e03227664732660a24642b1a",
      "dirty": false
     },
     "backend": "remote",
     "remote_runs": [
      {
       "endpoint_host": "3ucoopudrb.execute-api.ca-central-1.amazonaws.com",
-      "job_id": "292f5281-abab-400a-a737-67bbfa0eb692",
-      "phase_id": "df387a47-6589-4bf7-b0be-8c8be757b75d",
+      "job_id": "48618b08-dd70-4ee6-959e-8e08a9897a32",
+      "phase_id": "60af64e5-9114-446d-868d-b2e06b8a9f70",
       "attempt": 0,
-      "batch_job_id": "922f42e4-c0ec-4866-b300-02639547503e",
+      "batch_job_id": "817047e4-b984-4f84-8b8f-746de14dfe4e",
       "energyplus": "25.2.0-cf7368216c",
       "container_digest": "sha256:2a6b8b42dab908459d9a4bf86fa264b759c2215e8ea289698122b1b25f794f67",
       "platform": "Linux-6.1.188-233.393.amzn2023.x86_64-x86_64-with-glibc2.41",
@@ -2236,10 +2236,10 @@
      },
      {
       "endpoint_host": "3ucoopudrb.execute-api.ca-central-1.amazonaws.com",
-      "job_id": "253eb561-d9ed-47de-b03d-d58ede71a950",
-      "phase_id": "e53d1ba6-a27b-4b41-a91c-0d4e076510f5",
+      "job_id": "e251534c-ee8c-4b6f-9b7b-d046f8ee6279",
+      "phase_id": "36301dfe-498f-4a0e-900b-868f7b0690d4",
       "attempt": 0,
-      "batch_job_id": "c0e01b10-d6ac-4365-bf1a-3a693c1c9970",
+      "batch_job_id": "1b919d8b-269a-4c4b-9c73-adfbadfdab10",
       "energyplus": "25.2.0-cf7368216c",
       "container_digest": "sha256:2a6b8b42dab908459d9a4bf86fa264b759c2215e8ea289698122b1b25f794f67",
       "platform": "Linux-6.1.188-233.393.amzn2023.x86_64-x86_64-with-glibc2.41",
@@ -2247,10 +2247,10 @@
      },
      {
       "endpoint_host": "3ucoopudrb.execute-api.ca-central-1.amazonaws.com",
-      "job_id": "bf8cfce2-c914-4efa-901f-8f583ce68cdc",
-      "phase_id": "18f164ba-c6b0-4798-9ef3-7fb12ffff82b",
+      "job_id": "062c8d64-492f-4107-9b16-c5f0590c823b",
+      "phase_id": "43f032d8-c795-46de-8f37-247fd3a3edb9",
       "attempt": 0,
-      "batch_job_id": "6d5a06ac-953a-47db-a1d3-fa7b61ac620d",
+      "batch_job_id": "4a2c8a2b-bf88-466d-b04e-fb61a64f518f",
       "energyplus": "25.2.0-cf7368216c",
       "container_digest": "sha256:2a6b8b42dab908459d9a4bf86fa264b759c2215e8ea289698122b1b25f794f67",
       "platform": "Linux-6.1.188-233.393.amzn2023.x86_64-x86_64-with-glibc2.41",
@@ -2258,10 +2258,10 @@
      },
      {
       "endpoint_host": "3ucoopudrb.execute-api.ca-central-1.amazonaws.com",
-      "job_id": "f1b61294-8a79-4a6a-8e43-835a96051614",
-      "phase_id": "76bdd27f-027a-42c1-8b90-885cff868f9a",
+      "job_id": "ef438d19-90f4-4249-91da-aa523190916b",
+      "phase_id": "56b0c769-0a45-48c0-81e8-4f6e66344ed2",
       "attempt": 0,
-      "batch_job_id": "3223329e-0bc8-4356-b903-d170d65b4994",
+      "batch_job_id": "833eff81-044a-49c4-9af6-ad6643318e18",
       "energyplus": "25.2.0-cf7368216c",
       "container_digest": "sha256:2a6b8b42dab908459d9a4bf86fa264b759c2215e8ea289698122b1b25f794f67",
       "platform": "Linux-6.1.188-233.393.amzn2023.x86_64-x86_64-with-glibc2.41",
@@ -2306,8 +2306,8 @@
    },
    "seal": "python-only:first frozen at DF-17 \u2014 authored after the Ruby product retired; no cross-language attestation exists for this scenario",
    "baseline_sha256": {
-    "audit.json": "453220ff7ab1383916f3f5730264f41fd9bca1a4abd64e1ef012cf703fd56704",
-    "audit.txt": "dc64cb366b345520445829ec186af25850672794029670cd89a94d93a690c646",
+    "audit.json": "aad86700e92002cc3d3d1669a85944134a6a380321d9e92b1ca3ce03941b4892",
+    "audit.txt": "115885150b76129352cdb0901d19bc64b72424ee2ac17f5da9b2b444f518acf2",
     "report.json": "bb1e84f9f1bb625e1cf31abfec79ff578ac146ea75ccdd7f3cb530b83d6e4433",
     "stderr.txt": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
     "stdout.txt": "044c5200c6b59055b146aed056d20ad88b4bc217fbbf3efe7df6c4b3e4166661"
@@ -2318,25 +2318,25 @@
      "energyplus": "25.2.0-cf7368216c",
      "python_driver": "3.12.3",
      "python_worker": "3.12.3",
-     "platform": "Linux-6.18.33.2-microsoft-standard-WSL2-x86_64-with-glibc2.39",
+     "platform": "Linux-7.0.0-1021-aws-x86_64-with-glibc2.39",
      "container_digest": null,
-     "python_worker_executable": "/workspaces/openstudio-necb-gems/.venv/bin/python",
+     "python_worker_executable": "/workspaces/btap/.venv/bin/python",
      "openstudio_driver": "3.11.0+241b8abb4d",
      "energyplus_driver": "25.2.0-cf7368216c"
     },
     "openstudio_cli": "3.11.0+241b8abb4d",
     "source": {
-     "commit": "49ffbbff5e3ea28f16a28ca4900611d6c7b418d6",
+     "commit": "7d2c3338ed5a8777e03227664732660a24642b1a",
      "dirty": false
     },
     "backend": "remote",
     "remote_runs": [
      {
       "endpoint_host": "3ucoopudrb.execute-api.ca-central-1.amazonaws.com",
-      "job_id": "a1678fa8-1c63-4e7b-beb4-afee5ed689ba",
-      "phase_id": "7efaa5a5-c93c-4c87-a222-6c1930af7312",
+      "job_id": "a6bda08f-6212-4e66-a4ad-fe8b6d6a2a9e",
+      "phase_id": "181c5ab0-4183-4295-adad-c877eef3f06e",
       "attempt": 0,
-      "batch_job_id": "27960a63-c16b-40db-95ef-ccd2d1f95af8",
+      "batch_job_id": "6aff63a2-76c5-45be-a28d-2cc89b97c741",
       "energyplus": "25.2.0-cf7368216c",
       "container_digest": "sha256:2a6b8b42dab908459d9a4bf86fa264b759c2215e8ea289698122b1b25f794f67",
       "platform": "Linux-6.1.188-233.393.amzn2023.x86_64-x86_64-with-glibc2.41",
@@ -2344,10 +2344,10 @@
      },
      {
       "endpoint_host": "3ucoopudrb.execute-api.ca-central-1.amazonaws.com",
-      "job_id": "958891aa-5d63-4c3b-9228-06dcb004b8f8",
-      "phase_id": "c0687aba-52c6-4dbc-8350-62d32511f0b1",
+      "job_id": "3bf0343d-1520-41e1-ac2b-de3ecc2ceac5",
+      "phase_id": "42322a2c-c610-4a22-82b0-d19e37f1be09",
       "attempt": 0,
-      "batch_job_id": "d9bcc905-0a07-4f8e-ac72-aa3486a5eecc",
+      "batch_job_id": "e68a66cd-206d-4545-bce9-1ea2740ca091",
       "energyplus": "25.2.0-cf7368216c",
       "container_digest": "sha256:2a6b8b42dab908459d9a4bf86fa264b759c2215e8ea289698122b1b25f794f67",
       "platform": "Linux-6.1.188-233.393.amzn2023.x86_64-x86_64-with-glibc2.41",
@@ -2392,8 +2392,8 @@
    },
    "seal": "python-only:first frozen at DF-17 \u2014 authored after the Ruby product retired; no cross-language attestation exists for this scenario",
    "baseline_sha256": {
-    "audit.json": "8f33a6ea9b17e313c991878e5e7145ada7638617533bd8d2d29a145f2a487cbe",
-    "audit.txt": "c4dfc42be9116552bbab4532f32ea89cd2a74477a9f3252b6cd5f0be83602c54",
+    "audit.json": "c2a8d7934f3f99da2e92cbb3cba65039ab3f1974f9d954209e6406395824058c",
+    "audit.txt": "f89c17948965b3ee3c20b6166c6537161b4c34c2cceb24d7777407fec88352fe",
     "report.json": "d8d6bcd65b4cede3fd7b51478fac0ec65568a3d9326ee17179565c5a935b895e",
     "stderr.txt": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
     "stdout.txt": "463c68d37e9976e71706b49ecdc5d6b17e1c65d5e9606993290ae5f78ae0b808"
@@ -2404,25 +2404,25 @@
      "energyplus": "25.2.0-cf7368216c",
      "python_driver": "3.12.3",
      "python_worker": "3.12.3",
-     "platform": "Linux-6.18.33.2-microsoft-standard-WSL2-x86_64-with-glibc2.39",
+     "platform": "Linux-7.0.0-1021-aws-x86_64-with-glibc2.39",
      "container_digest": null,
-     "python_worker_executable": "/workspaces/openstudio-necb-gems/.venv/bin/python",
+     "python_worker_executable": "/workspaces/btap/.venv/bin/python",
      "openstudio_driver": "3.11.0+241b8abb4d",
      "energyplus_driver": "25.2.0-cf7368216c"
     },
     "openstudio_cli": "3.11.0+241b8abb4d",
     "source": {
-     "commit": "49ffbbff5e3ea28f16a28ca4900611d6c7b418d6",
+     "commit": "7d2c3338ed5a8777e03227664732660a24642b1a",
      "dirty": false
     },
     "backend": "remote",
     "remote_runs": [
      {
       "endpoint_host": "3ucoopudrb.execute-api.ca-central-1.amazonaws.com",
-      "job_id": "d9cd19eb-5d5d-4a13-8439-89fd718902ee",
-      "phase_id": "865bab20-db91-4fa0-9f71-4c2f90779a38",
+      "job_id": "62f0b8de-3206-4c28-9210-61003bf73144",
+      "phase_id": "6fc7ae0e-b3f7-43cd-99ef-d90240fd13e3",
       "attempt": 0,
-      "batch_job_id": "c820a4db-4f86-4472-8abc-bc82dcf7b853",
+      "batch_job_id": "482b3965-0d86-4a76-87f3-13242b5b1ad0",
       "energyplus": "25.2.0-cf7368216c",
       "container_digest": "sha256:2a6b8b42dab908459d9a4bf86fa264b759c2215e8ea289698122b1b25f794f67",
       "platform": "Linux-6.1.188-233.393.amzn2023.x86_64-x86_64-with-glibc2.41",
@@ -2430,10 +2430,10 @@
      },
      {
       "endpoint_host": "3ucoopudrb.execute-api.ca-central-1.amazonaws.com",
-      "job_id": "9831fe0b-abd9-4220-ae7f-d94d359874d9",
-      "phase_id": "1501da89-29ef-4e4a-a701-2d1e0ae4f02d",
+      "job_id": "c5dde003-ada2-46fc-86bc-a0040f4ad547",
+      "phase_id": "4ee3c1b9-d2b3-4b7e-95c3-ec997bfa6ef7",
       "attempt": 0,
-      "batch_job_id": "d1cc5220-f681-480e-8c18-cfa4cc074095",
+      "batch_job_id": "928fc6de-5f23-4564-a10d-aec3e9af24cf",
       "energyplus": "25.2.0-cf7368216c",
       "container_digest": "sha256:2a6b8b42dab908459d9a4bf86fa264b759c2215e8ea289698122b1b25f794f67",
       "platform": "Linux-6.1.188-233.393.amzn2023.x86_64-x86_64-with-glibc2.41",
@@ -2493,11 +2493,11 @@
     }
    ],
    "baseline_sha256": {
-    "audit.json": "1aa065c98b65ea7444cc17f394a5d2b4efdd7b56c146e1579360dcae7c1d3adc",
-    "audit.txt": "2845af7ed96db8643736a4829eed97b7eea34169c37a33952711a1d516551a70",
-    "report.json": "d0e4ddaa9ccb64538f6d8a28791bb65a5d9fb9c43599b9fa0bc07ed6c0078707",
+    "audit.json": "aeb2a3b6b94620f0b12d4f9591832d08c4841eebb2f45d1a219b60ab58dd4eeb",
+    "audit.txt": "578fb9a176f857544cfbba094a1cfcd8ec443205cc8f7e01d149bb24f3755e39",
+    "report.json": "4c343c8ada99ab87d9a2654887113a04df8e17c4ab5c72832b0fb4ba5a3798fd",
     "stderr.txt": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-    "stdout.txt": "b463c6049a1d8e6687b987a3bdb1c982f1408cf8c013d778771fe25ac8989f6f"
+    "stdout.txt": "0a99cba8ba310ed343d9b19df0c7ecb0e5315fd3f84065d40f754b7e807199d8"
    },
    "produced_by": {
     "producer": {
@@ -2505,25 +2505,25 @@
      "energyplus": "25.2.0-cf7368216c",
      "python_driver": "3.12.3",
      "python_worker": "3.12.3",
-     "platform": "Linux-6.18.33.2-microsoft-standard-WSL2-x86_64-with-glibc2.39",
+     "platform": "Linux-7.0.0-1021-aws-x86_64-with-glibc2.39",
      "container_digest": null,
-     "python_worker_executable": "/workspaces/openstudio-necb-gems/.venv/bin/python",
+     "python_worker_executable": "/workspaces/btap/.venv/bin/python",
      "openstudio_driver": "3.11.0+241b8abb4d",
      "energyplus_driver": "25.2.0-cf7368216c"
     },
     "openstudio_cli": "3.11.0+241b8abb4d",
     "source": {
-     "commit": "49ffbbff5e3ea28f16a28ca4900611d6c7b418d6",
+     "commit": "7d2c3338ed5a8777e03227664732660a24642b1a",
      "dirty": false
     },
     "backend": "remote",
     "remote_runs": [
      {
       "endpoint_host": "3ucoopudrb.execute-api.ca-central-1.amazonaws.com",
-      "job_id": "8997990c-a866-477a-a43c-c92c4f00cd52",
-      "phase_id": "954498ab-66a1-42ec-bdfa-de741aeaf701",
+      "job_id": "ff11524b-0bd4-482b-a10c-4f50b55a3603",
+      "phase_id": "e29e2f2e-dbfa-4bb8-9768-b4b30137cec0",
       "attempt": 0,
-      "batch_job_id": "7c1e5cc7-dd97-42a8-9c4f-f6ebdb8eaa8b",
+      "batch_job_id": "d10a1fb5-fb2a-4f7e-863f-c1d68a78c2b8",
       "energyplus": "25.2.0-cf7368216c",
       "container_digest": "sha256:2a6b8b42dab908459d9a4bf86fa264b759c2215e8ea289698122b1b25f794f67",
       "platform": "Linux-6.1.188-233.393.amzn2023.x86_64-x86_64-with-glibc2.41",
@@ -2531,10 +2531,10 @@
      },
      {
       "endpoint_host": "3ucoopudrb.execute-api.ca-central-1.amazonaws.com",
-      "job_id": "024761ae-ae92-45ce-b580-9353e3b224cf",
-      "phase_id": "36011bc9-f3b6-4eef-9db3-a5dea041290e",
+      "job_id": "4cf9723e-18b3-4fd0-bade-3ad61da536eb",
+      "phase_id": "c1d33d03-a228-4f76-b719-d55679f29f6e",
       "attempt": 0,
-      "batch_job_id": "0bedff38-766e-42bb-ad14-4eaf359a85a6",
+      "batch_job_id": "d80cb0b4-4ac5-4149-979e-4872c954a9d7",
       "energyplus": "25.2.0-cf7368216c",
       "container_digest": "sha256:2a6b8b42dab908459d9a4bf86fa264b759c2215e8ea289698122b1b25f794f67",
       "platform": "Linux-6.1.188-233.393.amzn2023.x86_64-x86_64-with-glibc2.41",
@@ -2542,10 +2542,10 @@
      },
      {
       "endpoint_host": "3ucoopudrb.execute-api.ca-central-1.amazonaws.com",
-      "job_id": "d8cf10e2-916f-403f-898b-abfc4eb68c14",
-      "phase_id": "58b439f6-37e1-4f91-a753-61e71bfdba3c",
+      "job_id": "1ff831e1-e0a7-403c-a62b-f637b7104fdc",
+      "phase_id": "e493413d-f591-44a8-adf8-6e9435bad0b7",
       "attempt": 0,
-      "batch_job_id": "1c630203-0a83-422a-8cec-9f87ed5c49e2",
+      "batch_job_id": "57ea5639-4a60-4fea-b897-69cb5414f0bf",
       "energyplus": "25.2.0-cf7368216c",
       "container_digest": "sha256:2a6b8b42dab908459d9a4bf86fa264b759c2215e8ea289698122b1b25f794f67",
       "platform": "Linux-6.1.188-233.393.amzn2023.x86_64-x86_64-with-glibc2.41",
@@ -2553,10 +2553,10 @@
      },
      {
       "endpoint_host": "3ucoopudrb.execute-api.ca-central-1.amazonaws.com",
-      "job_id": "3aa15fa2-82bc-4216-9c75-1ec3a6514c62",
-      "phase_id": "a415fc32-485a-4bcd-80aa-406042eb0b45",
+      "job_id": "9dd8f057-4f7f-4d7b-96f0-42344b8890ee",
+      "phase_id": "ea168819-43ad-409e-991a-323ebd314f98",
       "attempt": 0,
-      "batch_job_id": "8de3c0d4-b59d-44d9-84ed-a2cb21cca0e4",
+      "batch_job_id": "02a0bee1-5e2d-40bb-9118-6600023e0639",
       "energyplus": "25.2.0-cf7368216c",
       "container_digest": "sha256:2a6b8b42dab908459d9a4bf86fa264b759c2215e8ea289698122b1b25f794f67",
       "platform": "Linux-6.1.188-233.393.amzn2023.x86_64-x86_64-with-glibc2.41",
@@ -2616,11 +2616,11 @@
     }
    ],
    "baseline_sha256": {
-    "audit.json": "9f23c6179615f05499ae0c21d1cb03d5b9559f154aaffae371e65283699f6c72",
-    "audit.txt": "357e4c005016c23e54d72acb032874eeb970a55ab1b31ab6f5d33b2495c7757f",
-    "report.json": "269bdf3c0b043a9a63df2da45a116b9329306bef7bac869247c6bc0c2f0b86a4",
+    "audit.json": "ead057a98e0e52067775a261e849b56d6b1c7d3a386eec0ce0146050bf159e26",
+    "audit.txt": "69102ac76c630c4b01f994e34d71162250b3ff6d184a92679a972c3a2c528efc",
+    "report.json": "08aab730debe52a9fdea26f64f5f5696579ee93e52b0df322ce1b55b145cb9f6",
     "stderr.txt": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-    "stdout.txt": "07ddfa71126aa5979f6272b9d48b7f9d123cc5c96be9f00f71e6e62094478054"
+    "stdout.txt": "272d9a4f5fec846ac2d1e4a5378c7442d9575e61d1c72b8c05cea00cd09d22db"
    },
    "produced_by": {
     "producer": {
@@ -2628,25 +2628,25 @@
      "energyplus": "25.2.0-cf7368216c",
      "python_driver": "3.12.3",
      "python_worker": "3.12.3",
-     "platform": "Linux-6.18.33.2-microsoft-standard-WSL2-x86_64-with-glibc2.39",
+     "platform": "Linux-7.0.0-1021-aws-x86_64-with-glibc2.39",
      "container_digest": null,
-     "python_worker_executable": "/workspaces/openstudio-necb-gems/.venv/bin/python",
+     "python_worker_executable": "/workspaces/btap/.venv/bin/python",
      "openstudio_driver": "3.11.0+241b8abb4d",
      "energyplus_driver": "25.2.0-cf7368216c"
     },
     "openstudio_cli": "3.11.0+241b8abb4d",
     "source": {
-     "commit": "49ffbbff5e3ea28f16a28ca4900611d6c7b418d6",
+     "commit": "7d2c3338ed5a8777e03227664732660a24642b1a",
      "dirty": false
     },
     "backend": "remote",
     "remote_runs": [
      {
       "endpoint_host": "3ucoopudrb.execute-api.ca-central-1.amazonaws.com",
-      "job_id": "02ebbb08-5ac4-44fc-aa8b-8a229994b506",
-      "phase_id": "f0a45477-9686-47ba-bd8d-6719eebf797a",
+      "job_id": "a3ff40d5-6757-40d7-a038-c6b963be7490",
+      "phase_id": "b145158a-9c26-485d-88e2-d92ec9f524c2",
       "attempt": 0,
-      "batch_job_id": "0064a041-0650-4e48-b6bb-01e2b7864cbe",
+      "batch_job_id": "3be0c5a6-78fa-4596-94e5-d5c8a82dea40",
       "energyplus": "25.2.0-cf7368216c",
       "container_digest": "sha256:2a6b8b42dab908459d9a4bf86fa264b759c2215e8ea289698122b1b25f794f67",
       "platform": "Linux-6.1.188-233.393.amzn2023.x86_64-x86_64-with-glibc2.41",
@@ -2654,10 +2654,10 @@
      },
      {
       "endpoint_host": "3ucoopudrb.execute-api.ca-central-1.amazonaws.com",
-      "job_id": "cead4d6e-3283-4248-9c90-63a52086e9b8",
-      "phase_id": "92fda1f1-d887-4bcc-8dc5-afdde7ac8c39",
+      "job_id": "f1f37173-9303-4d97-af88-255019bd2418",
+      "phase_id": "11c99c36-11e3-4f6a-b4bf-9505f2878476",
       "attempt": 0,
-      "batch_job_id": "ffb5220f-aa6b-4920-bdad-84cc84490ccb",
+      "batch_job_id": "62c08b2d-d654-46c9-a2d8-4a7f502f784e",
       "energyplus": "25.2.0-cf7368216c",
       "container_digest": "sha256:2a6b8b42dab908459d9a4bf86fa264b759c2215e8ea289698122b1b25f794f67",
       "platform": "Linux-6.1.188-233.393.amzn2023.x86_64-x86_64-with-glibc2.41",
@@ -2665,10 +2665,10 @@
      },
      {
       "endpoint_host": "3ucoopudrb.execute-api.ca-central-1.amazonaws.com",
-      "job_id": "2f478464-83e1-498e-bb8d-9b614c847747",
-      "phase_id": "cfaf8feb-11e5-4b7a-bc67-a89fd89c7a04",
+      "job_id": "c2a537c9-3fdb-4caa-8fad-81119af1d3ba",
+      "phase_id": "e8bec448-1c45-4313-a026-219a8cb4f235",
       "attempt": 0,
-      "batch_job_id": "c2aecf93-9984-44c5-b770-1e09c4ea9f20",
+      "batch_job_id": "6b00af37-a397-4a21-bd73-a0fff823de7b",
       "energyplus": "25.2.0-cf7368216c",
       "container_digest": "sha256:2a6b8b42dab908459d9a4bf86fa264b759c2215e8ea289698122b1b25f794f67",
       "platform": "Linux-6.1.188-233.393.amzn2023.x86_64-x86_64-with-glibc2.41",
@@ -2676,10 +2676,10 @@
      },
      {
       "endpoint_host": "3ucoopudrb.execute-api.ca-central-1.amazonaws.com",
-      "job_id": "f1246fe5-5a00-4933-a52e-708fcb9f7feb",
-      "phase_id": "221d3711-5be2-4b56-b6be-db1c0a894c86",
+      "job_id": "8b9ba0a4-bf0a-43a3-971f-eaf866a294c3",
+      "phase_id": "8e27ba7a-bdd4-4b73-848d-2cb49e7d7536",
       "attempt": 0,
-      "batch_job_id": "f7863e41-ae98-4641-967d-c33b3901f3f0",
+      "batch_job_id": "002a61b2-c0d0-4687-a47c-9922e6944c00",
       "energyplus": "25.2.0-cf7368216c",
       "container_digest": "sha256:2a6b8b42dab908459d9a4bf86fa264b759c2215e8ea289698122b1b25f794f67",
       "platform": "Linux-6.1.188-233.393.amzn2023.x86_64-x86_64-with-glibc2.41",
@@ -2739,11 +2739,11 @@
     }
    ],
    "baseline_sha256": {
-    "audit.json": "e134c8f241dd3d9a0b57bd282b317f47eacd390c83c64d93a83f3567e49992b5",
-    "audit.txt": "08b5ff2bef1c106e455fefea87903935242b7b425b50b3b9fd6113659c2d1b87",
-    "report.json": "83e85fe49784e3314e7b469704610aa8a782bb5f240c79807babcd6467fba34b",
+    "audit.json": "a04b24455647dfb7e60fa308738454e8d4ad507caa6b976d9bd50b027f608d0b",
+    "audit.txt": "dd8c9802477d5f444b92fca02cfb9a1914d3011ffa812ebe7197fabe2c0f0c8b",
+    "report.json": "001913468d535050d40b8cdb4a660e1f0eb3723460fc85eb4caccd09bdf52ef1",
     "stderr.txt": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-    "stdout.txt": "86ead3b4036c9ba7ca0d953ebdae4782d1647ed201af2ee9e43751d3e1b8a869"
+    "stdout.txt": "207df2195e4be41a58df8417a84344a00cbd4d2ac5503d2a3dff27f089c85775"
    },
    "produced_by": {
     "producer": {
@@ -2751,25 +2751,25 @@
      "energyplus": "25.2.0-cf7368216c",
      "python_driver": "3.12.3",
      "python_worker": "3.12.3",
-     "platform": "Linux-6.18.33.2-microsoft-standard-WSL2-x86_64-with-glibc2.39",
+     "platform": "Linux-7.0.0-1021-aws-x86_64-with-glibc2.39",
      "container_digest": null,
-     "python_worker_executable": "/workspaces/openstudio-necb-gems/.venv/bin/python",
+     "python_worker_executable": "/workspaces/btap/.venv/bin/python",
      "openstudio_driver": "3.11.0+241b8abb4d",
      "energyplus_driver": "25.2.0-cf7368216c"
     },
     "openstudio_cli": "3.11.0+241b8abb4d",
     "source": {
-     "commit": "49ffbbff5e3ea28f16a28ca4900611d6c7b418d6",
+     "commit": "7d2c3338ed5a8777e03227664732660a24642b1a",
      "dirty": false
     },
     "backend": "remote",
     "remote_runs": [
      {
       "endpoint_host": "3ucoopudrb.execute-api.ca-central-1.amazonaws.com",
-      "job_id": "205d7a99-dcdc-4231-ae07-617f1804e270",
-      "phase_id": "1e24dd2f-a6b1-4ab3-9350-48e1773b63f1",
+      "job_id": "127ba1e8-e148-48b1-aeae-f41f273d8aeb",
+      "phase_id": "f5a12fb0-5451-4978-ac28-a20da64e8206",
       "attempt": 0,
-      "batch_job_id": "475d59aa-25e7-473c-a4f9-2abc0bd98c12",
+      "batch_job_id": "66874f8b-4119-4336-9888-626a1fbe78d3",
       "energyplus": "25.2.0-cf7368216c",
       "container_digest": "sha256:2a6b8b42dab908459d9a4bf86fa264b759c2215e8ea289698122b1b25f794f67",
       "platform": "Linux-6.1.188-233.393.amzn2023.x86_64-x86_64-with-glibc2.41",
@@ -2777,10 +2777,10 @@
      },
      {
       "endpoint_host": "3ucoopudrb.execute-api.ca-central-1.amazonaws.com",
-      "job_id": "270f8200-e590-4831-9483-63f66d7c400a",
-      "phase_id": "c01a9617-4f46-4974-8485-464bd13f664c",
+      "job_id": "b3fe950f-a486-4552-a1f6-ac32fa99b609",
+      "phase_id": "1f908067-c0da-4f03-96d9-005e90ca2040",
       "attempt": 0,
-      "batch_job_id": "62e6a4ca-3f1b-4be4-8a91-3c02cf82f7be",
+      "batch_job_id": "dc156bea-a145-424f-8e1c-a55fd82c5b3c",
       "energyplus": "25.2.0-cf7368216c",
       "container_digest": "sha256:2a6b8b42dab908459d9a4bf86fa264b759c2215e8ea289698122b1b25f794f67",
       "platform": "Linux-6.1.188-233.393.amzn2023.x86_64-x86_64-with-glibc2.41",
@@ -2788,10 +2788,10 @@
      },
      {
       "endpoint_host": "3ucoopudrb.execute-api.ca-central-1.amazonaws.com",
-      "job_id": "d970619a-d193-4974-9b39-645f862adaef",
-      "phase_id": "a302b555-1dd9-4ac8-a2cf-dd7fb7e2b830",
+      "job_id": "3ceabbf6-664b-437c-8f3c-c7ede93adaa7",
+      "phase_id": "2ebeb696-5822-40e3-841b-1ef38af40222",
       "attempt": 0,
-      "batch_job_id": "a9351984-f141-45fe-bec3-96af0ad50b26",
+      "batch_job_id": "9d281f78-1776-4aa9-9a7e-d2df0f11800c",
       "energyplus": "25.2.0-cf7368216c",
       "container_digest": "sha256:2a6b8b42dab908459d9a4bf86fa264b759c2215e8ea289698122b1b25f794f67",
       "platform": "Linux-6.1.188-233.393.amzn2023.x86_64-x86_64-with-glibc2.41",
@@ -2799,10 +2799,10 @@
      },
      {
       "endpoint_host": "3ucoopudrb.execute-api.ca-central-1.amazonaws.com",
-      "job_id": "9741b562-cc70-426c-a580-6fd26ca0ad15",
-      "phase_id": "7ce9dbbd-d6b1-4464-8d9b-873e9c2bf042",
+      "job_id": "877747aa-474c-47f4-959f-ea37ec00d564",
+      "phase_id": "be7ce215-ecda-4dcf-aa72-233d663a7501",
       "attempt": 0,
-      "batch_job_id": "ddbbbab0-a6fd-4530-b6bc-41b1200f7bf2",
+      "batch_job_id": "9f3802a5-8894-4fe3-ab3e-361d66d388ce",
       "energyplus": "25.2.0-cf7368216c",
       "container_digest": "sha256:2a6b8b42dab908459d9a4bf86fa264b759c2215e8ea289698122b1b25f794f67",
       "platform": "Linux-6.1.188-233.393.amzn2023.x86_64-x86_64-with-glibc2.41",
@@ -2847,8 +2847,8 @@
    },
    "seal": "python-only:first frozen to cover the whole-foundation method branch \u2014 no sample carried a method other than simple Ground, so the corpus never selected the no-applier path and two silent-verdict defects shipped through it; authored after the Ruby product retired, so no cross-language attestation exists for this sample",
    "baseline_sha256": {
-    "audit.json": "cad454ca144bcbfe1e3e20a52f3ad35c7bc914ae87c4f927c6e46b14a27df6b1",
-    "audit.txt": "000d7f47b8cd16b80f561d1e7a8925a5083f59ce5938ca48901f86d5021efd24",
+    "audit.json": "71372c88bc80451b126add42cca830500b93b60b76b9caf54f73c03a43eeea45",
+    "audit.txt": "72ead7d6cff3c998b9dab5c82d7d6f8b450a4c6e3064bab38d06e9c47d2a32d9",
     "report.json": "d3cc180837414f3ce6f7973e6c72c402e1e54b8926ec357c66ba95de3ef0b2d8",
     "stderr.txt": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
     "stdout.txt": "0b5ec403391183f5e34342863c819bae65bd4cd5ff4cd0b12bcb600e3d67956b"
@@ -2859,15 +2859,15 @@
      "energyplus": "25.2.0-cf7368216c",
      "python_driver": "3.12.3",
      "python_worker": "3.12.3",
-     "platform": "Linux-6.18.33.2-microsoft-standard-WSL2-x86_64-with-glibc2.39",
+     "platform": "Linux-7.0.0-1021-aws-x86_64-with-glibc2.39",
      "container_digest": null,
-     "python_worker_executable": "/workspaces/openstudio-necb-gems/.venv/bin/python",
+     "python_worker_executable": "/workspaces/btap/.venv/bin/python",
      "openstudio_driver": "3.11.0+241b8abb4d",
      "energyplus_driver": "25.2.0-cf7368216c"
     },
     "openstudio_cli": "3.11.0+241b8abb4d",
     "source": {
-     "commit": "49ffbbff5e3ea28f16a28ca4900611d6c7b418d6",
+     "commit": "7d2c3338ed5a8777e03227664732660a24642b1a",
      "dirty": false
     },
     "backend": "remote",
@@ -2907,8 +2907,8 @@
    "last_cross_language_run_url": "https://github.com/canmet-energy/btap/actions/runs/33544573991",
    "seal_transition_reason": "Ruby product retired by D-84 after the final Ruby/Leg A attestation",
    "baseline_sha256": {
-    "audit.json": "8dc10fb2986639f5ce9c52dd9276bc72097ed55d62eb364cc7daac46e07689a4",
-    "audit.txt": "4011238e35771877b7bc34d1f2b939a65a36b8ad12cb32ba5d6955a3b03426df",
+    "audit.json": "8fdebac147ba1d099abf89d63f66f953121cb0aede3f62b286dee0789179e653",
+    "audit.txt": "392954c98f364345a141e17f91b325a5195f94b48d00135090806ecdbdcf736f",
     "report.json": "e27209e6881187a3a0faae4d7e80d842206fca7a558675fd8d130fab8df3589a"
    },
    "produced_by": {
@@ -2917,15 +2917,15 @@
      "energyplus": "25.2.0-cf7368216c",
      "python_driver": "3.12.3",
      "python_worker": "3.12.3",
-     "platform": "Linux-6.18.33.2-microsoft-standard-WSL2-x86_64-with-glibc2.39",
+     "platform": "Linux-7.0.0-1021-aws-x86_64-with-glibc2.39",
      "container_digest": null,
-     "python_worker_executable": "/workspaces/openstudio-necb-gems/.venv/bin/python",
+     "python_worker_executable": "/workspaces/btap/.venv/bin/python",
      "openstudio_driver": "3.11.0+241b8abb4d",
      "energyplus_driver": "25.2.0-cf7368216c"
     },
     "openstudio_cli": "3.11.0+241b8abb4d",
     "source": {
-     "commit": "49ffbbff5e3ea28f16a28ca4900611d6c7b418d6",
+     "commit": "7d2c3338ed5a8777e03227664732660a24642b1a",
      "dirty": false
     },
     "backend": "remote",
@@ -2965,15 +2965,15 @@
      "energyplus": "25.2.0-cf7368216c",
      "python_driver": "3.12.3",
      "python_worker": "3.12.3",
-     "platform": "Linux-6.18.33.2-microsoft-standard-WSL2-x86_64-with-glibc2.39",
+     "platform": "Linux-7.0.0-1021-aws-x86_64-with-glibc2.39",
      "container_digest": null,
-     "python_worker_executable": "/workspaces/openstudio-necb-gems/.venv/bin/python",
+     "python_worker_executable": "/workspaces/btap/.venv/bin/python",
      "openstudio_driver": "3.11.0+241b8abb4d",
      "energyplus_driver": "25.2.0-cf7368216c"
     },
     "openstudio_cli": "3.11.0+241b8abb4d",
     "source": {
-     "commit": "49ffbbff5e3ea28f16a28ca4900611d6c7b418d6",
+     "commit": "7d2c3338ed5a8777e03227664732660a24642b1a",
      "dirty": false
     },
     "backend": "remote",
@@ -3013,15 +3013,15 @@
      "energyplus": "25.2.0-cf7368216c",
      "python_driver": "3.12.3",
      "python_worker": "3.12.3",
-     "platform": "Linux-6.18.33.2-microsoft-standard-WSL2-x86_64-with-glibc2.39",
+     "platform": "Linux-7.0.0-1021-aws-x86_64-with-glibc2.39",
      "container_digest": null,
-     "python_worker_executable": "/workspaces/openstudio-necb-gems/.venv/bin/python",
+     "python_worker_executable": "/workspaces/btap/.venv/bin/python",
      "openstudio_driver": "3.11.0+241b8abb4d",
      "energyplus_driver": "25.2.0-cf7368216c"
     },
     "openstudio_cli": "3.11.0+241b8abb4d",
     "source": {
-     "commit": "49ffbbff5e3ea28f16a28ca4900611d6c7b418d6",
+     "commit": "7d2c3338ed5a8777e03227664732660a24642b1a",
      "dirty": false
     },
     "backend": "remote",
@@ -3062,15 +3062,15 @@
      "energyplus": "25.2.0-cf7368216c",
      "python_driver": "3.12.3",
      "python_worker": "3.12.3",
-     "platform": "Linux-6.18.33.2-microsoft-standard-WSL2-x86_64-with-glibc2.39",
+     "platform": "Linux-7.0.0-1021-aws-x86_64-with-glibc2.39",
      "container_digest": null,
-     "python_worker_executable": "/workspaces/openstudio-necb-gems/.venv/bin/python",
+     "python_worker_executable": "/workspaces/btap/.venv/bin/python",
      "openstudio_driver": "3.11.0+241b8abb4d",
      "energyplus_driver": "25.2.0-cf7368216c"
     },
     "openstudio_cli": "3.11.0+241b8abb4d",
     "source": {
-     "commit": "49ffbbff5e3ea28f16a28ca4900611d6c7b418d6",
+     "commit": "7d2c3338ed5a8777e03227664732660a24642b1a",
      "dirty": false
     },
     "backend": "remote",
@@ -3112,15 +3112,15 @@
      "energyplus": "25.2.0-cf7368216c",
      "python_driver": "3.12.3",
      "python_worker": "3.12.3",
-     "platform": "Linux-6.18.33.2-microsoft-standard-WSL2-x86_64-with-glibc2.39",
+     "platform": "Linux-7.0.0-1021-aws-x86_64-with-glibc2.39",
      "container_digest": null,
-     "python_worker_executable": "/workspaces/openstudio-necb-gems/.venv/bin/python",
+     "python_worker_executable": "/workspaces/btap/.venv/bin/python",
      "openstudio_driver": "3.11.0+241b8abb4d",
      "energyplus_driver": "25.2.0-cf7368216c"
     },
     "openstudio_cli": "3.11.0+241b8abb4d",
     "source": {
-     "commit": "49ffbbff5e3ea28f16a28ca4900611d6c7b418d6",
+     "commit": "7d2c3338ed5a8777e03227664732660a24642b1a",
      "dirty": false
     },
     "backend": "remote",
@@ -3168,15 +3168,15 @@
      "energyplus": "25.2.0-cf7368216c",
      "python_driver": "3.12.3",
      "python_worker": "3.12.3",
-     "platform": "Linux-6.18.33.2-microsoft-standard-WSL2-x86_64-with-glibc2.39",
+     "platform": "Linux-7.0.0-1021-aws-x86_64-with-glibc2.39",
      "container_digest": null,
-     "python_worker_executable": "/workspaces/openstudio-necb-gems/.venv/bin/python",
+     "python_worker_executable": "/workspaces/btap/.venv/bin/python",
      "openstudio_driver": "3.11.0+241b8abb4d",
      "energyplus_driver": "25.2.0-cf7368216c"
     },
     "openstudio_cli": "3.11.0+241b8abb4d",
     "source": {
-     "commit": "49ffbbff5e3ea28f16a28ca4900611d6c7b418d6",
+     "commit": "7d2c3338ed5a8777e03227664732660a24642b1a",
      "dirty": false
     },
     "backend": "remote",
@@ -3226,15 +3226,15 @@
      "energyplus": "25.2.0-cf7368216c",
      "python_driver": "3.12.3",
      "python_worker": "3.12.3",
-     "platform": "Linux-6.18.33.2-microsoft-standard-WSL2-x86_64-with-glibc2.39",
+     "platform": "Linux-7.0.0-1021-aws-x86_64-with-glibc2.39",
      "container_digest": null,
-     "python_worker_executable": "/workspaces/openstudio-necb-gems/.venv/bin/python",
+     "python_worker_executable": "/workspaces/btap/.venv/bin/python",
      "openstudio_driver": "3.11.0+241b8abb4d",
      "energyplus_driver": "25.2.0-cf7368216c"
     },
     "openstudio_cli": "3.11.0+241b8abb4d",
     "source": {
-     "commit": "49ffbbff5e3ea28f16a28ca4900611d6c7b418d6",
+     "commit": "7d2c3338ed5a8777e03227664732660a24642b1a",
      "dirty": false
     },
     "backend": "remote",
@@ -3284,15 +3284,15 @@
      "energyplus": "25.2.0-cf7368216c",
      "python_driver": "3.12.3",
      "python_worker": "3.12.3",
-     "platform": "Linux-6.18.33.2-microsoft-standard-WSL2-x86_64-with-glibc2.39",
+     "platform": "Linux-7.0.0-1021-aws-x86_64-with-glibc2.39",
      "container_digest": null,
-     "python_worker_executable": "/workspaces/openstudio-necb-gems/.venv/bin/python",
+     "python_worker_executable": "/workspaces/btap/.venv/bin/python",
      "openstudio_driver": "3.11.0+241b8abb4d",
      "energyplus_driver": "25.2.0-cf7368216c"
     },
     "openstudio_cli": "3.11.0+241b8abb4d",
     "source": {
-     "commit": "49ffbbff5e3ea28f16a28ca4900611d6c7b418d6",
+     "commit": "7d2c3338ed5a8777e03227664732660a24642b1a",
      "dirty": false
     },
     "backend": "remote",
@@ -3370,15 +3370,15 @@
      "energyplus": "25.2.0-cf7368216c",
      "python_driver": "3.12.3",
      "python_worker": "3.12.3",
-     "platform": "Linux-6.18.33.2-microsoft-standard-WSL2-x86_64-with-glibc2.39",
+     "platform": "Linux-7.0.0-1021-aws-x86_64-with-glibc2.39",
      "container_digest": null,
-     "python_worker_executable": "/workspaces/openstudio-necb-gems/.venv/bin/python",
+     "python_worker_executable": "/workspaces/btap/.venv/bin/python",
      "openstudio_driver": "3.11.0+241b8abb4d",
      "energyplus_driver": "25.2.0-cf7368216c"
     },
     "openstudio_cli": "3.11.0+241b8abb4d",
     "source": {
-     "commit": "49ffbbff5e3ea28f16a28ca4900611d6c7b418d6",
+     "commit": "7d2c3338ed5a8777e03227664732660a24642b1a",
      "dirty": false
     },
     "backend": "remote",
@@ -3439,15 +3439,15 @@
      "energyplus": "25.2.0-cf7368216c",
      "python_driver": "3.12.3",
      "python_worker": "3.12.3",
-     "platform": "Linux-6.18.33.2-microsoft-standard-WSL2-x86_64-with-glibc2.39",
+     "platform": "Linux-7.0.0-1021-aws-x86_64-with-glibc2.39",
      "container_digest": null,
-     "python_worker_executable": "/workspaces/openstudio-necb-gems/.venv/bin/python",
+     "python_worker_executable": "/workspaces/btap/.venv/bin/python",
      "openstudio_driver": "3.11.0+241b8abb4d",
      "energyplus_driver": "25.2.0-cf7368216c"
     },
     "openstudio_cli": "3.11.0+241b8abb4d",
     "source": {
-     "commit": "49ffbbff5e3ea28f16a28ca4900611d6c7b418d6",
+     "commit": "7d2c3338ed5a8777e03227664732660a24642b1a",
      "dirty": false
     }
    }
@@ -3504,15 +3504,15 @@
      "energyplus": "25.2.0-cf7368216c",
      "python_driver": "3.12.3",
      "python_worker": "3.12.3",
-     "platform": "Linux-6.18.33.2-microsoft-standard-WSL2-x86_64-with-glibc2.39",
+     "platform": "Linux-7.0.0-1021-aws-x86_64-with-glibc2.39",
      "container_digest": null,
-     "python_worker_executable": "/workspaces/openstudio-necb-gems/.venv/bin/python",
+     "python_worker_executable": "/workspaces/btap/.venv/bin/python",
      "openstudio_driver": "3.11.0+241b8abb4d",
      "energyplus_driver": "25.2.0-cf7368216c"
     },
     "openstudio_cli": "3.11.0+241b8abb4d",
     "source": {
-     "commit": "49ffbbff5e3ea28f16a28ca4900611d6c7b418d6",
+     "commit": "7d2c3338ed5a8777e03227664732660a24642b1a",
      "dirty": false
     },
     "backend": "remote",
@@ -3542,15 +3542,15 @@
      "energyplus": "25.2.0-cf7368216c",
      "python_driver": "3.12.3",
      "python_worker": "3.12.3",
-     "platform": "Linux-6.18.33.2-microsoft-standard-WSL2-x86_64-with-glibc2.39",
+     "platform": "Linux-7.0.0-1021-aws-x86_64-with-glibc2.39",
      "container_digest": null,
-     "python_worker_executable": "/workspaces/openstudio-necb-gems/.venv/bin/python",
+     "python_worker_executable": "/workspaces/btap/.venv/bin/python",
      "openstudio_driver": "3.11.0+241b8abb4d",
      "energyplus_driver": "25.2.0-cf7368216c"
     },
     "openstudio_cli": "3.11.0+241b8abb4d",
     "source": {
-     "commit": "49ffbbff5e3ea28f16a28ca4900611d6c7b418d6",
+     "commit": "7d2c3338ed5a8777e03227664732660a24642b1a",
      "dirty": false
     },
     "backend": "remote",
@@ -3580,15 +3580,15 @@
      "energyplus": "25.2.0-cf7368216c",
      "python_driver": "3.12.3",
      "python_worker": "3.12.3",
-     "platform": "Linux-6.18.33.2-microsoft-standard-WSL2-x86_64-with-glibc2.39",
+     "platform": "Linux-7.0.0-1021-aws-x86_64-with-glibc2.39",
      "container_digest": null,
-     "python_worker_executable": "/workspaces/openstudio-necb-gems/.venv/bin/python",
+     "python_worker_executable": "/workspaces/btap/.venv/bin/python",
      "openstudio_driver": "3.11.0+241b8abb4d",
      "energyplus_driver": "25.2.0-cf7368216c"
     },
     "openstudio_cli": "3.11.0+241b8abb4d",
     "source": {
-     "commit": "49ffbbff5e3ea28f16a28ca4900611d6c7b418d6",
+     "commit": "7d2c3338ed5a8777e03227664732660a24642b1a",
      "dirty": false
     },
     "backend": "remote",
@@ -3685,7 +3685,7 @@
      "op": "json_equals",
      "file": "report.json",
      "path": "percent_of_target",
-     "value": 105.7
+     "value": 105.6
     },
     {
      "op": "json_equals",
@@ -3695,11 +3695,11 @@
     }
    ],
    "baseline_sha256": {
-    "audit.json": "a8e9cb93949d4489b1e240c277d0e0c70cbbd475d42b65e41467dbd246a29223",
-    "audit.txt": "3bcccde8655708f5a31c3ecd4cc294b06d944522a063fb2ff44a62aa65fb80f2",
-    "report.json": "04a2dca9e3d60be6f5dec57911980a3deedc30f6e31253ad320a96e41eade412",
+    "audit.json": "3376f42207e16a548af89998fc6a96357f422153905da6b86cac531d9f95b8cc",
+    "audit.txt": "c4612498770adbfe11e64e16ef6cef780afe4f01a0ece777c169c31b7b9e3de9",
+    "report.json": "7974c69376b9ba05c76172d34b6b66e629655e328578cb9d607eb4b76d202881",
     "stderr.txt": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-    "stdout.txt": "f3f0de82a476b001a6fb0ac95a5fc04513ffbf3ffe8f692c44f7966d78a99d9d"
+    "stdout.txt": "82077153e388641a034bd0aa8b8f70d160fdc2c1105d489c1d88fdbfa77000ec"
    },
    "produced_by": {
     "producer": {
@@ -3707,25 +3707,25 @@
      "energyplus": "25.2.0-cf7368216c",
      "python_driver": "3.12.3",
      "python_worker": "3.12.3",
-     "platform": "Linux-6.18.33.2-microsoft-standard-WSL2-x86_64-with-glibc2.39",
+     "platform": "Linux-7.0.0-1021-aws-x86_64-with-glibc2.39",
      "container_digest": null,
-     "python_worker_executable": "/workspaces/openstudio-necb-gems/.venv/bin/python",
+     "python_worker_executable": "/workspaces/btap/.venv/bin/python",
      "openstudio_driver": "3.11.0+241b8abb4d",
      "energyplus_driver": "25.2.0-cf7368216c"
     },
     "openstudio_cli": "3.11.0+241b8abb4d",
     "source": {
-     "commit": "49ffbbff5e3ea28f16a28ca4900611d6c7b418d6",
+     "commit": "7d2c3338ed5a8777e03227664732660a24642b1a",
      "dirty": false
     },
     "backend": "remote",
     "remote_runs": [
      {
       "endpoint_host": "3ucoopudrb.execute-api.ca-central-1.amazonaws.com",
-      "job_id": "72af2dba-d1b7-48d9-a2c6-b813d91b7a95",
-      "phase_id": "287e340a-d30e-4890-b85a-0b1bc2513061",
+      "job_id": "4ec64976-15d2-4950-a217-33e8f993d47f",
+      "phase_id": "353ba426-eb99-4b3c-8866-b7f938be59e7",
       "attempt": 0,
-      "batch_job_id": "ce7bcf0c-0560-4373-8be3-137c26104673",
+      "batch_job_id": "6c7f0848-c04b-4c12-9e17-5e2260bf13d2",
       "energyplus": "25.2.0-cf7368216c",
       "container_digest": "sha256:2a6b8b42dab908459d9a4bf86fa264b759c2215e8ea289698122b1b25f794f67",
       "platform": "Linux-6.1.188-233.393.amzn2023.x86_64-x86_64-with-glibc2.41",
@@ -3733,10 +3733,10 @@
      },
      {
       "endpoint_host": "3ucoopudrb.execute-api.ca-central-1.amazonaws.com",
-      "job_id": "225eaa9a-c20c-4abc-b69c-83b52052da4b",
-      "phase_id": "d1fc7277-af47-4096-a73e-e5854e241651",
+      "job_id": "de46c1eb-7390-4498-9458-07d8158a3ae7",
+      "phase_id": "3b1e8be5-960c-4ef2-8ac7-8f570738274a",
       "attempt": 0,
-      "batch_job_id": "6b3bb1e0-eb7e-4de3-a75f-0f1a49b02113",
+      "batch_job_id": "efc51741-2d86-4898-ab15-d8bc67d8cc4a",
       "energyplus": "25.2.0-cf7368216c",
       "container_digest": "sha256:2a6b8b42dab908459d9a4bf86fa264b759c2215e8ea289698122b1b25f794f67",
       "platform": "Linux-6.1.188-233.393.amzn2023.x86_64-x86_64-with-glibc2.41",
@@ -3744,10 +3744,10 @@
      },
      {
       "endpoint_host": "3ucoopudrb.execute-api.ca-central-1.amazonaws.com",
-      "job_id": "39a85cec-a821-46fe-9bfb-61e901c00016",
-      "phase_id": "f267f9ad-ae74-4673-abe1-0bcda69f0c1c",
+      "job_id": "7eb4067d-9f65-4414-9a5d-4b41ccaf30c0",
+      "phase_id": "ce7a71f4-28c9-41b2-8708-14f9ac3691eb",
       "attempt": 0,
-      "batch_job_id": "9115e1f5-637a-4fd6-9820-6b4318bc8d57",
+      "batch_job_id": "a9f73524-61ed-4698-b192-eb469cbb2c23",
       "energyplus": "25.2.0-cf7368216c",
       "container_digest": "sha256:2a6b8b42dab908459d9a4bf86fa264b759c2215e8ea289698122b1b25f794f67",
       "platform": "Linux-6.1.188-233.393.amzn2023.x86_64-x86_64-with-glibc2.41",
@@ -3755,10 +3755,10 @@
      },
      {
       "endpoint_host": "3ucoopudrb.execute-api.ca-central-1.amazonaws.com",
-      "job_id": "02b08919-e08d-4789-a77e-ce4f8bd53805",
-      "phase_id": "79995f71-3209-4d5a-a19d-09be4507d4b1",
+      "job_id": "0c984599-cb1f-45af-9e8f-19809717cdf0",
+      "phase_id": "0c36f488-9243-45b2-bd29-db7b1174889c",
       "attempt": 0,
-      "batch_job_id": "51c36cfa-2016-4c6a-b47c-65963839eb96",
+      "batch_job_id": "74b5532f-aeb3-4bab-b21d-33847b7a6b32",
       "energyplus": "25.2.0-cf7368216c",
       "container_digest": "sha256:2a6b8b42dab908459d9a4bf86fa264b759c2215e8ea289698122b1b25f794f67",
       "platform": "Linux-6.1.188-233.393.amzn2023.x86_64-x86_64-with-glibc2.41",
@@ -3766,10 +3766,10 @@
      },
      {
       "endpoint_host": "3ucoopudrb.execute-api.ca-central-1.amazonaws.com",
-      "job_id": "7ee7a7c8-7b57-46d1-a9eb-fb5ac564978b",
-      "phase_id": "ed232efa-fc8a-4d0b-b8e6-0ffa5da0c07e",
+      "job_id": "9e66958f-7ee9-4f17-81a6-9d160f0ab797",
+      "phase_id": "93891cff-ef69-4814-8e70-694de6b71715",
       "attempt": 0,
-      "batch_job_id": "e9b8c7bc-9a2a-48da-8084-9c7df66ab199",
+      "batch_job_id": "c8022a34-13b0-4fdc-a415-2a15fee0897d",
       "energyplus": "25.2.0-cf7368216c",
       "container_digest": "sha256:2a6b8b42dab908459d9a4bf86fa264b759c2215e8ea289698122b1b25f794f67",
       "platform": "Linux-6.1.188-233.393.amzn2023.x86_64-x86_64-with-glibc2.41",
@@ -3841,11 +3841,11 @@
     }
    ],
    "baseline_sha256": {
-    "audit.json": "5e2af89ca81c3aee9db78ec566e17192af73d495f08932b739aef23fd92c7c7a",
-    "audit.txt": "40785f250a832b4843b43ea595e6055f715341dce0059c9e675f4c938b88bf24",
-    "report.json": "0c2eb8b2d128ec3ab7f6a3ddd79668aff710fc5953562482a214a253b784cec0",
+    "audit.json": "3a63020737e4bb4d0c3707ed7a28ddef3b941d780029d89c60a10ccd10636afc",
+    "audit.txt": "b151b0fa0d4eb93042114434bd0b34e4ac881b97722b1f43dbc40524fb454e3c",
+    "report.json": "72b46dd2155a07f0c3f5b0010d44b7cf327dcb999b6cc88009cc1693c2e0bc88",
     "stderr.txt": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-    "stdout.txt": "70d3985dffb7407c23445529d07c76aa0926b838a38f654b82a716b178fc4fbe"
+    "stdout.txt": "8af3de6cea5fe8dcee1effdf4e5bd1d6ec470502b1efa1ad7b0103ba66434210"
    },
    "produced_by": {
     "producer": {
@@ -3853,25 +3853,25 @@
      "energyplus": "25.2.0-cf7368216c",
      "python_driver": "3.12.3",
      "python_worker": "3.12.3",
-     "platform": "Linux-6.18.33.2-microsoft-standard-WSL2-x86_64-with-glibc2.39",
+     "platform": "Linux-7.0.0-1021-aws-x86_64-with-glibc2.39",
      "container_digest": null,
-     "python_worker_executable": "/workspaces/openstudio-necb-gems/.venv/bin/python",
+     "python_worker_executable": "/workspaces/btap/.venv/bin/python",
      "openstudio_driver": "3.11.0+241b8abb4d",
      "energyplus_driver": "25.2.0-cf7368216c"
     },
     "openstudio_cli": "3.11.0+241b8abb4d",
     "source": {
-     "commit": "49ffbbff5e3ea28f16a28ca4900611d6c7b418d6",
+     "commit": "7d2c3338ed5a8777e03227664732660a24642b1a",
      "dirty": false
     },
     "backend": "remote",
     "remote_runs": [
      {
       "endpoint_host": "3ucoopudrb.execute-api.ca-central-1.amazonaws.com",
-      "job_id": "2d1ace35-794b-48e9-8def-9c6d9ebe4a54",
-      "phase_id": "51d50600-a0c7-4b34-8fd6-2726a3d91900",
+      "job_id": "9cd59f58-6c62-476b-b218-7e4b6ed81ba4",
+      "phase_id": "53aaef54-b361-48b6-978c-70e617fdcc26",
       "attempt": 0,
-      "batch_job_id": "269d743b-e2d7-40ad-8747-d244b090007c",
+      "batch_job_id": "84b3403f-305b-476c-b252-e73fbffd26d0",
       "energyplus": "25.2.0-cf7368216c",
       "container_digest": "sha256:2a6b8b42dab908459d9a4bf86fa264b759c2215e8ea289698122b1b25f794f67",
       "platform": "Linux-6.1.188-233.393.amzn2023.x86_64-x86_64-with-glibc2.41",
@@ -3879,10 +3879,10 @@
      },
      {
       "endpoint_host": "3ucoopudrb.execute-api.ca-central-1.amazonaws.com",
-      "job_id": "60059a31-c2fd-4627-8b18-b4e142898893",
-      "phase_id": "3a9c300f-23fc-4bfa-a44e-b3853fda1b82",
+      "job_id": "69db43bc-5855-4260-b4c9-960b7599e7b8",
+      "phase_id": "73d52d26-01b6-4cf1-b093-738c59e6f6b8",
       "attempt": 0,
-      "batch_job_id": "ce5761be-fe2c-42a0-a826-27009555564b",
+      "batch_job_id": "5825e924-b82c-487d-883b-351f54f60ed8",
       "energyplus": "25.2.0-cf7368216c",
       "container_digest": "sha256:2a6b8b42dab908459d9a4bf86fa264b759c2215e8ea289698122b1b25f794f67",
       "platform": "Linux-6.1.188-233.393.amzn2023.x86_64-x86_64-with-glibc2.41",
@@ -3890,10 +3890,10 @@
      },
      {
       "endpoint_host": "3ucoopudrb.execute-api.ca-central-1.amazonaws.com",
-      "job_id": "45cf6880-c53c-4ad8-a57b-dc451ea374c3",
-      "phase_id": "0b13b3f5-f947-40f3-ad1e-10e64b165978",
+      "job_id": "6c0dec91-066a-45b8-ae6c-b7c38e6515c0",
+      "phase_id": "0348e8b3-af47-4ff4-a97b-2761a6c322a6",
       "attempt": 0,
-      "batch_job_id": "d5f75ed7-6320-4edd-ae32-97298e96b409",
+      "batch_job_id": "2e174a6d-92a7-49bb-83f9-e77dffa91bce",
       "energyplus": "25.2.0-cf7368216c",
       "container_digest": "sha256:2a6b8b42dab908459d9a4bf86fa264b759c2215e8ea289698122b1b25f794f67",
       "platform": "Linux-6.1.188-233.393.amzn2023.x86_64-x86_64-with-glibc2.41",
@@ -3901,10 +3901,10 @@
      },
      {
       "endpoint_host": "3ucoopudrb.execute-api.ca-central-1.amazonaws.com",
-      "job_id": "bdb20b0f-f836-42f5-bf9b-7c0af6fbb934",
-      "phase_id": "4f2db9d0-bdea-4bbf-bf72-4654bd4d53a4",
+      "job_id": "deb47921-ceac-477a-bdfc-db9bc422dc17",
+      "phase_id": "2cadfa23-1b3b-4a89-afff-38f621b894f0",
       "attempt": 0,
-      "batch_job_id": "f1797a19-f4e5-4700-bf6c-1ed4c950e05c",
+      "batch_job_id": "d2108e5f-b3e4-49c8-a163-12a1a6566fff",
       "energyplus": "25.2.0-cf7368216c",
       "container_digest": "sha256:2a6b8b42dab908459d9a4bf86fa264b759c2215e8ea289698122b1b25f794f67",
       "platform": "Linux-6.1.188-233.393.amzn2023.x86_64-x86_64-with-glibc2.41",
@@ -3912,10 +3912,10 @@
      },
      {
       "endpoint_host": "3ucoopudrb.execute-api.ca-central-1.amazonaws.com",
-      "job_id": "899e59b5-b1d2-4daa-9ce2-86c867509f74",
-      "phase_id": "e1eab28b-8aaf-4678-bbac-85d75568d3c5",
+      "job_id": "3848e241-4669-445d-8b20-6bf79ef8544a",
+      "phase_id": "4c97012d-c0b2-4652-a362-add0e31df3d2",
       "attempt": 0,
-      "batch_job_id": "a53a0354-8a34-4bc7-b5b7-55478d08ee96",
+      "batch_job_id": "8c69d4d8-fcb3-4ba8-972a-aa76f6b979b0",
       "energyplus": "25.2.0-cf7368216c",
       "container_digest": "sha256:2a6b8b42dab908459d9a4bf86fa264b759c2215e8ea289698122b1b25f794f67",
       "platform": "Linux-6.1.188-233.393.amzn2023.x86_64-x86_64-with-glibc2.41",
@@ -3923,10 +3923,10 @@
      },
      {
       "endpoint_host": "3ucoopudrb.execute-api.ca-central-1.amazonaws.com",
-      "job_id": "85df4f27-5e2f-4b03-9424-e5ef55cb191c",
-      "phase_id": "82318159-b73f-4419-a5de-b7bfdae1124d",
+      "job_id": "52fa4a30-2357-4437-95c7-dbe01dbca3a9",
+      "phase_id": "62ba6100-a93a-461c-9942-3eb02df88eb8",
       "attempt": 0,
-      "batch_job_id": "daed0cf1-46b4-4a65-901d-56cd10702a7e",
+      "batch_job_id": "ba5f58a4-1b0d-4351-aeb1-d7f264026055",
       "energyplus": "25.2.0-cf7368216c",
       "container_digest": "sha256:2a6b8b42dab908459d9a4bf86fa264b759c2215e8ea289698122b1b25f794f67",
       "platform": "Linux-6.1.188-233.393.amzn2023.x86_64-x86_64-with-glibc2.41",
@@ -3934,10 +3934,10 @@
      },
      {
       "endpoint_host": "3ucoopudrb.execute-api.ca-central-1.amazonaws.com",
-      "job_id": "4ae4e726-a3fe-40e4-8323-b760703a0f50",
-      "phase_id": "3310151c-271c-49ed-9218-0b1c8bd4aa2d",
+      "job_id": "aa1735a0-c260-497b-9e3c-ae3eb5387b8f",
+      "phase_id": "bbc91dca-6654-4c53-8a92-9423b9638b2a",
       "attempt": 0,
-      "batch_job_id": "4fe2675a-be8d-4b43-a40c-4a4856207f32",
+      "batch_job_id": "cf10f1e8-8809-49f8-a84a-e3135be7225d",
       "energyplus": "25.2.0-cf7368216c",
       "container_digest": "sha256:2a6b8b42dab908459d9a4bf86fa264b759c2215e8ea289698122b1b25f794f67",
       "platform": "Linux-6.1.188-233.393.amzn2023.x86_64-x86_64-with-glibc2.41",
@@ -4012,11 +4012,11 @@
     }
    ],
    "baseline_sha256": {
-    "audit.json": "7d4e2fa4e05d471acefb486c22ca6d5ca2aeb44d3ad6c500d2a7b3be38e31dfc",
-    "audit.txt": "a6b2ef446c79b0ab4a0c0c7c02941cd725b32fab3bd4eac679b303375494ad96",
-    "report.json": "af498e1b4c8f9f489295f303376e254c30318c0d18c3297660bf047b8f54ff11",
+    "audit.json": "133e9f7d3e394ac3343df0840d2527c0077624a5243a8443c88e22a5a439054d",
+    "audit.txt": "00247704e51a79524c21adb3cb401b706ca7bbf3d2741ec95b5035c02c15cfe9",
+    "report.json": "15ae988e91c1f10b011e40ee3a5327b8147b349f3025316cf6265606c341aca4",
     "stderr.txt": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-    "stdout.txt": "5a9e6b72b83d26961311fba407926d4f6d28f50f809cdf98146c209590ac76be"
+    "stdout.txt": "d42fae3f65531439f7a35e26713b7ff37766f0b64cefa30d69285c79745fd4a8"
    },
    "produced_by": {
     "producer": {
@@ -4024,25 +4024,25 @@
      "energyplus": "25.2.0-cf7368216c",
      "python_driver": "3.12.3",
      "python_worker": "3.12.3",
-     "platform": "Linux-6.18.33.2-microsoft-standard-WSL2-x86_64-with-glibc2.39",
+     "platform": "Linux-7.0.0-1021-aws-x86_64-with-glibc2.39",
      "container_digest": null,
-     "python_worker_executable": "/workspaces/openstudio-necb-gems/.venv/bin/python",
+     "python_worker_executable": "/workspaces/btap/.venv/bin/python",
      "openstudio_driver": "3.11.0+241b8abb4d",
      "energyplus_driver": "25.2.0-cf7368216c"
     },
     "openstudio_cli": "3.11.0+241b8abb4d",
     "source": {
-     "commit": "49ffbbff5e3ea28f16a28ca4900611d6c7b418d6",
+     "commit": "7d2c3338ed5a8777e03227664732660a24642b1a",
      "dirty": false
     },
     "backend": "remote",
     "remote_runs": [
      {
       "endpoint_host": "3ucoopudrb.execute-api.ca-central-1.amazonaws.com",
-      "job_id": "4c62ad5b-85d6-47b6-83d8-4e266677965d",
-      "phase_id": "2a5956e5-d07c-4247-a3dd-29fb837659d9",
+      "job_id": "c9277c7f-1fe4-4d25-a4bd-07b5db6885cd",
+      "phase_id": "dc1a3fa7-be21-4d11-950e-2d76ec99b44e",
       "attempt": 0,
-      "batch_job_id": "f24bd5e3-a803-45c0-ae94-c88dd66422f2",
+      "batch_job_id": "9ee93d2f-5239-4588-a8e6-dcb105a12ed0",
       "energyplus": "25.2.0-cf7368216c",
       "container_digest": "sha256:2a6b8b42dab908459d9a4bf86fa264b759c2215e8ea289698122b1b25f794f67",
       "platform": "Linux-6.1.188-233.393.amzn2023.x86_64-x86_64-with-glibc2.41",
@@ -4050,10 +4050,10 @@
      },
      {
       "endpoint_host": "3ucoopudrb.execute-api.ca-central-1.amazonaws.com",
-      "job_id": "9f491d3f-6ef3-4eda-bf4c-92822020ed7a",
-      "phase_id": "3f2a3cfb-8f09-47a2-835c-430e62b0fef5",
+      "job_id": "08b9e46d-0f86-42b7-a3a3-84757313d6ae",
+      "phase_id": "22240b1b-8ed0-4983-bee1-b4798390699f",
       "attempt": 0,
-      "batch_job_id": "2e648007-57cb-4072-845b-bba6302c7e08",
+      "batch_job_id": "21d00293-fca3-4eef-b182-c5f0eaecf811",
       "energyplus": "25.2.0-cf7368216c",
       "container_digest": "sha256:2a6b8b42dab908459d9a4bf86fa264b759c2215e8ea289698122b1b25f794f67",
       "platform": "Linux-6.1.188-233.393.amzn2023.x86_64-x86_64-with-glibc2.41",
@@ -4061,10 +4061,10 @@
      },
      {
       "endpoint_host": "3ucoopudrb.execute-api.ca-central-1.amazonaws.com",
-      "job_id": "d73d71cd-453e-4902-9906-2e8a0f1db797",
-      "phase_id": "68255c9b-213c-4593-a775-3477f571bba8",
+      "job_id": "28e396ae-d386-4af6-89cd-061cb9491235",
+      "phase_id": "c032c6ff-4525-48ef-a2a7-47493d79c646",
       "attempt": 0,
-      "batch_job_id": "c1ee2347-fa54-445f-aabe-e6daae411aa5",
+      "batch_job_id": "91a85c7c-16c8-4123-9914-659e831f4be9",
       "energyplus": "25.2.0-cf7368216c",
       "container_digest": "sha256:2a6b8b42dab908459d9a4bf86fa264b759c2215e8ea289698122b1b25f794f67",
       "platform": "Linux-6.1.188-233.393.amzn2023.x86_64-x86_64-with-glibc2.41",
@@ -4072,10 +4072,10 @@
      },
      {
       "endpoint_host": "3ucoopudrb.execute-api.ca-central-1.amazonaws.com",
-      "job_id": "1e16b141-4339-4d04-be8e-b922aa4002ba",
-      "phase_id": "6f61172d-c94b-4178-be55-ffb5aad11265",
+      "job_id": "4848a1e7-19bf-411f-a458-aac26eca51ac",
+      "phase_id": "bb79dcdb-852b-40b8-bef2-c8af9670bb95",
       "attempt": 0,
-      "batch_job_id": "3361b0c4-e26a-492f-9dce-2c623c2d1dc0",
+      "batch_job_id": "bd042fc6-e27e-40b9-84c9-2b55efeed180",
       "energyplus": "25.2.0-cf7368216c",
       "container_digest": "sha256:2a6b8b42dab908459d9a4bf86fa264b759c2215e8ea289698122b1b25f794f67",
       "platform": "Linux-6.1.188-233.393.amzn2023.x86_64-x86_64-with-glibc2.41",
@@ -4083,10 +4083,10 @@
      },
      {
       "endpoint_host": "3ucoopudrb.execute-api.ca-central-1.amazonaws.com",
-      "job_id": "40a9ccad-e192-44a3-973b-f9c9449fca2b",
-      "phase_id": "043bc68f-90fe-4014-8738-ebfeba263a89",
+      "job_id": "76405354-1bff-4521-8589-0bad35eeebd8",
+      "phase_id": "c3156600-1a4c-4064-bf27-ce6f995268a9",
       "attempt": 0,
-      "batch_job_id": "65a398f2-8b8b-41ba-a999-89aa5f46c593",
+      "batch_job_id": "c8092540-4733-4708-85cf-75a4f356e38c",
       "energyplus": "25.2.0-cf7368216c",
       "container_digest": "sha256:2a6b8b42dab908459d9a4bf86fa264b759c2215e8ea289698122b1b25f794f67",
       "platform": "Linux-6.1.188-233.393.amzn2023.x86_64-x86_64-with-glibc2.41",
@@ -4094,10 +4094,10 @@
      },
      {
       "endpoint_host": "3ucoopudrb.execute-api.ca-central-1.amazonaws.com",
-      "job_id": "fad149fe-a5b8-4606-ad42-4a60a344e8cc",
-      "phase_id": "7a11bcb1-5de5-4885-b33d-b0ff5528c75d",
+      "job_id": "ccccf378-522e-4775-bbfb-ff37aa7e658c",
+      "phase_id": "34d61946-0e0b-47a8-a5ce-9782971f7ab4",
       "attempt": 0,
-      "batch_job_id": "c46b426f-4850-40bd-9e2f-bd0095cdde6d",
+      "batch_job_id": "c1e6e95e-5d87-4a53-9ded-cbef1d40139c",
       "energyplus": "25.2.0-cf7368216c",
       "container_digest": "sha256:2a6b8b42dab908459d9a4bf86fa264b759c2215e8ea289698122b1b25f794f67",
       "platform": "Linux-6.1.188-233.393.amzn2023.x86_64-x86_64-with-glibc2.41",
@@ -4182,11 +4182,11 @@
     }
    ],
    "baseline_sha256": {
-    "audit.json": "f29f5dbc5553c046bdf06041351edb9304cef57ee2644d8531ec3fa3fe030f5b",
-    "audit.txt": "1de13480fdd7d2875b17947d982bdf7e85e6d0a5c0619f1d8ad79ef61f83ece5",
-    "report.json": "a12f04abe442a414d2641eda1da1fcf627fccc2522d163b8ee8501a88e4fe45c",
+    "audit.json": "65ed85c3e9362e02650cdc1969c2cefab03c5231791c389cbe2b7f4c0616525d",
+    "audit.txt": "7bbafed5a2b864dbce97232862f28fdff21210fb99921096a39de3868e136fe4",
+    "report.json": "5405b85dbb009d457d93c1ea4cf263fa29359bc76339e9b1dbb5e8d83cac8258",
     "stderr.txt": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-    "stdout.txt": "fca2cce41f1069cea33712ea9e99830b56209f8330dfa512c9682a1675305676"
+    "stdout.txt": "c1a6d08354d4f804fc04c52f849210bb628e528b8365d0aa69f49da6ca5f051d"
    },
    "produced_by": {
     "producer": {
@@ -4194,25 +4194,25 @@
      "energyplus": "25.2.0-cf7368216c",
      "python_driver": "3.12.3",
      "python_worker": "3.12.3",
-     "platform": "Linux-6.18.33.2-microsoft-standard-WSL2-x86_64-with-glibc2.39",
+     "platform": "Linux-7.0.0-1021-aws-x86_64-with-glibc2.39",
      "container_digest": null,
-     "python_worker_executable": "/workspaces/openstudio-necb-gems/.venv/bin/python",
+     "python_worker_executable": "/workspaces/btap/.venv/bin/python",
      "openstudio_driver": "3.11.0+241b8abb4d",
      "energyplus_driver": "25.2.0-cf7368216c"
     },
     "openstudio_cli": "3.11.0+241b8abb4d",
     "source": {
-     "commit": "49ffbbff5e3ea28f16a28ca4900611d6c7b418d6",
+     "commit": "7d2c3338ed5a8777e03227664732660a24642b1a",
      "dirty": false
     },
     "backend": "remote",
     "remote_runs": [
      {
       "endpoint_host": "3ucoopudrb.execute-api.ca-central-1.amazonaws.com",
-      "job_id": "60b19965-189f-4851-ba1a-4935d8c22116",
-      "phase_id": "f645532d-c696-49ea-8f9f-56bfa66ffded",
+      "job_id": "074d6eeb-0d55-4c7c-a025-15b5ad9f1467",
+      "phase_id": "95864a14-bbd0-4c1d-b6bf-7cba59cf0114",
       "attempt": 0,
-      "batch_job_id": "e312e570-924b-42ec-a671-9f5f0023ba46",
+      "batch_job_id": "3e90ad8a-dc0f-4fc7-bc00-cc3daa2c767c",
       "energyplus": "25.2.0-cf7368216c",
       "container_digest": "sha256:2a6b8b42dab908459d9a4bf86fa264b759c2215e8ea289698122b1b25f794f67",
       "platform": "Linux-6.1.188-233.393.amzn2023.x86_64-x86_64-with-glibc2.41",
@@ -4220,10 +4220,10 @@
      },
      {
       "endpoint_host": "3ucoopudrb.execute-api.ca-central-1.amazonaws.com",
-      "job_id": "c135b4dc-8299-4410-85ae-d2515b5a5611",
-      "phase_id": "ed40be42-fe61-48a9-adc9-a130bd90cd21",
+      "job_id": "398da6a0-f7f7-4ed7-8635-a018acecc1d9",
+      "phase_id": "24fa63fd-c0c0-471c-a786-6645164aa18d",
       "attempt": 0,
-      "batch_job_id": "f05cb716-4405-4e96-b2a8-d5fbf0430973",
+      "batch_job_id": "a0cfd44c-8495-4757-9b99-fc5f9bb9364b",
       "energyplus": "25.2.0-cf7368216c",
       "container_digest": "sha256:2a6b8b42dab908459d9a4bf86fa264b759c2215e8ea289698122b1b25f794f67",
       "platform": "Linux-6.1.188-233.393.amzn2023.x86_64-x86_64-with-glibc2.41",
@@ -4231,10 +4231,10 @@
      },
      {
       "endpoint_host": "3ucoopudrb.execute-api.ca-central-1.amazonaws.com",
-      "job_id": "d7dcd497-7831-49e4-bfa1-918cd63f2e55",
-      "phase_id": "e299fc36-bf11-4376-803d-bb4acf4496cb",
+      "job_id": "ef5308c0-cd30-4761-b934-022fc03ef55d",
+      "phase_id": "b608b42f-f49d-40e4-a910-533bdffd58cd",
       "attempt": 0,
-      "batch_job_id": "4ca505a3-33ff-4cc1-8b91-168dc05dcc00",
+      "batch_job_id": "e86dedfb-a6a7-448f-aeda-dddb99c91bf2",
       "energyplus": "25.2.0-cf7368216c",
       "container_digest": "sha256:2a6b8b42dab908459d9a4bf86fa264b759c2215e8ea289698122b1b25f794f67",
       "platform": "Linux-6.1.188-233.393.amzn2023.x86_64-x86_64-with-glibc2.41",
@@ -4242,10 +4242,10 @@
      },
      {
       "endpoint_host": "3ucoopudrb.execute-api.ca-central-1.amazonaws.com",
-      "job_id": "07d8b4c9-cd40-4d20-8280-b9664a492ffd",
-      "phase_id": "452b75de-4b0d-48d1-b76e-1470b3591c2b",
+      "job_id": "42941216-3a38-4a95-ad03-974a48c4916d",
+      "phase_id": "b17c99dd-308f-4f6d-bdd1-f31e403cbe10",
       "attempt": 0,
-      "batch_job_id": "9acb8e0a-fd21-4f7b-912a-67c42d4f7ff7",
+      "batch_job_id": "40bb06f9-af62-4e5b-95fc-d8548975dc66",
       "energyplus": "25.2.0-cf7368216c",
       "container_digest": "sha256:2a6b8b42dab908459d9a4bf86fa264b759c2215e8ea289698122b1b25f794f67",
       "platform": "Linux-6.1.188-233.393.amzn2023.x86_64-x86_64-with-glibc2.41",
@@ -4253,10 +4253,10 @@
      },
      {
       "endpoint_host": "3ucoopudrb.execute-api.ca-central-1.amazonaws.com",
-      "job_id": "b9b1a92d-33bd-4a26-bb4d-4ec8f68f411a",
-      "phase_id": "43605cc0-597e-4565-87e1-58932dcddfe7",
+      "job_id": "f836968c-ceb1-4a06-8a53-c990ef6d69e4",
+      "phase_id": "9caf5925-1186-4357-a3df-3b18840484f2",
       "attempt": 0,
-      "batch_job_id": "616d0797-8857-405f-b7af-2d8885bc705d",
+      "batch_job_id": "af1bc44e-1588-489e-bb69-c8b93952db93",
       "energyplus": "25.2.0-cf7368216c",
       "container_digest": "sha256:2a6b8b42dab908459d9a4bf86fa264b759c2215e8ea289698122b1b25f794f67",
       "platform": "Linux-6.1.188-233.393.amzn2023.x86_64-x86_64-with-glibc2.41",
@@ -4363,9 +4363,9 @@
     }
    ],
    "baseline_sha256": {
-    "audit.json": "96fc4d06d6bd1572c2e3d246720b9596f862e5751f809cc313b93a9d314c3c93",
-    "audit.txt": "504ead0e22a94d9795ff1cc72776d82b13c95f8813d26d226c5a4d9909af784d",
-    "report.json": "d208291f2c8e799d9ac8ac814520f640e7d98b695540f1e6c3ce25f81b2e14c5"
+    "audit.json": "de6dbcd7048d9f786129d37e334ed679d9a1df8ca948403c7f5058339c6dfebf",
+    "audit.txt": "12d1456d9bff86e2719ae25f87b08aa4f95ced951bd62206e6a42e2bf3c495cf",
+    "report.json": "4155766dfd85fba5ebae886c9189a278204635a6b2959c5ff4b1f3d2866af1b6"
    },
    "produced_by": {
     "producer": {
@@ -4373,25 +4373,25 @@
      "energyplus": "25.2.0-cf7368216c",
      "python_driver": "3.12.3",
      "python_worker": "3.12.3",
-     "platform": "Linux-6.18.33.2-microsoft-standard-WSL2-x86_64-with-glibc2.39",
+     "platform": "Linux-7.0.0-1021-aws-x86_64-with-glibc2.39",
      "container_digest": null,
-     "python_worker_executable": "/workspaces/openstudio-necb-gems/.venv/bin/python",
+     "python_worker_executable": "/workspaces/btap/.venv/bin/python",
      "openstudio_driver": "3.11.0+241b8abb4d",
      "energyplus_driver": "25.2.0-cf7368216c"
     },
     "openstudio_cli": "3.11.0+241b8abb4d",
     "source": {
-     "commit": "49ffbbff5e3ea28f16a28ca4900611d6c7b418d6",
+     "commit": "7d2c3338ed5a8777e03227664732660a24642b1a",
      "dirty": false
     },
     "backend": "remote",
     "remote_runs": [
      {
       "endpoint_host": "3ucoopudrb.execute-api.ca-central-1.amazonaws.com",
-      "job_id": "cda8dc91-7149-4b78-9eac-e6bc1a71ea47",
-      "phase_id": "2dfd1300-9fdb-4d17-ae0c-b69397036460",
+      "job_id": "7798f3ff-0718-4d65-a4f0-df98c62fc9bb",
+      "phase_id": "514a9754-2fe1-4f17-b1fe-3118b51fbca1",
       "attempt": 0,
-      "batch_job_id": "95730cdf-b6cf-4cbb-ac32-c6aad111ef27",
+      "batch_job_id": "9d3d033b-7d7c-4bc4-ab75-9e3e8ac0d802",
       "energyplus": "25.2.0-cf7368216c",
       "container_digest": "sha256:2a6b8b42dab908459d9a4bf86fa264b759c2215e8ea289698122b1b25f794f67",
       "platform": "Linux-6.1.188-233.393.amzn2023.x86_64-x86_64-with-glibc2.41",
@@ -4399,10 +4399,10 @@
      },
      {
       "endpoint_host": "3ucoopudrb.execute-api.ca-central-1.amazonaws.com",
-      "job_id": "d92432a1-9a95-4520-98ab-afc36a96dd35",
-      "phase_id": "845c405c-f66f-4908-ad6f-c5ee49539fe4",
+      "job_id": "98b2e0e1-58b6-42c2-94aa-6d0b4cea07cd",
+      "phase_id": "e5d7f3f4-b071-44da-a6f3-c2c43f5b5684",
       "attempt": 0,
-      "batch_job_id": "e001bc06-19ae-4644-98d2-008623b65c08",
+      "batch_job_id": "cbcfe898-593d-448e-9c6f-8e675d9992be",
       "energyplus": "25.2.0-cf7368216c",
       "container_digest": "sha256:2a6b8b42dab908459d9a4bf86fa264b759c2215e8ea289698122b1b25f794f67",
       "platform": "Linux-6.1.188-233.393.amzn2023.x86_64-x86_64-with-glibc2.41",
@@ -4410,10 +4410,10 @@
      },
      {
       "endpoint_host": "3ucoopudrb.execute-api.ca-central-1.amazonaws.com",
-      "job_id": "ffc45fc4-77b9-4e35-ad5d-fcddaa67288c",
-      "phase_id": "21d16798-8608-4ef8-9d63-d6fe24296100",
+      "job_id": "cb065983-15c2-423c-b496-bae064e6528f",
+      "phase_id": "3e30795c-5c88-4062-a128-23bfb9978a0d",
       "attempt": 0,
-      "batch_job_id": "26b07d61-7aa4-48c4-b4c1-0ea695e31a4f",
+      "batch_job_id": "c5a49d69-c696-4db8-bb3c-120da5294075",
       "energyplus": "25.2.0-cf7368216c",
       "container_digest": "sha256:2a6b8b42dab908459d9a4bf86fa264b759c2215e8ea289698122b1b25f794f67",
       "platform": "Linux-6.1.188-233.393.amzn2023.x86_64-x86_64-with-glibc2.41",
@@ -4421,10 +4421,10 @@
      },
      {
       "endpoint_host": "3ucoopudrb.execute-api.ca-central-1.amazonaws.com",
-      "job_id": "afb6683b-2d68-4868-b2d3-506284563899",
-      "phase_id": "1e164883-1c85-4b4f-b063-1017dae5180f",
+      "job_id": "38c908ea-7374-45c9-be05-cb80247e608d",
+      "phase_id": "47d0aa03-0ac0-4be7-a343-fd50a9dc4ee4",
       "attempt": 0,
-      "batch_job_id": "4c45ef81-8139-4f1e-a05a-d96631f8dcd4",
+      "batch_job_id": "fd1ff0ca-3aca-49d4-a606-3a25bf90e258",
       "energyplus": "25.2.0-cf7368216c",
       "container_digest": "sha256:2a6b8b42dab908459d9a4bf86fa264b759c2215e8ea289698122b1b25f794f67",
       "platform": "Linux-6.1.188-233.393.amzn2023.x86_64-x86_64-with-glibc2.41",
@@ -4486,8 +4486,8 @@
     }
    ],
    "baseline_sha256": {
-    "audit.json": "ed5b62d2998bee1b59930b4dd3413335f6e50705c9b77dffa427a62426c3e40d",
-    "audit.txt": "ed86915578f2bfda740ddaddfae5d660c10ea9e742196f89550531a38261196d",
+    "audit.json": "f91ae9aabf72c61d4ce362ebc3462d84dc5b5e740c1bfcd81a62c3ee9a0be7d5",
+    "audit.txt": "5954c32f38edda6aac98df4708d9975a015937072665a2f748f11668edabc9b1",
     "report.json": "45db47675fd625cfd3029c144a7959f4a3095a49980c95befe230977cef1ee49",
     "stderr.txt": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
     "stdout.txt": "1b11c46e8d7dde09c7734ea8020211562c007aaf5920587b8fbd16dde4a73bdf"
@@ -4498,15 +4498,15 @@
      "energyplus": "25.2.0-cf7368216c",
      "python_driver": "3.12.3",
      "python_worker": "3.12.3",
-     "platform": "Linux-6.18.33.2-microsoft-standard-WSL2-x86_64-with-glibc2.39",
+     "platform": "Linux-7.0.0-1021-aws-x86_64-with-glibc2.39",
      "container_digest": null,
-     "python_worker_executable": "/workspaces/openstudio-necb-gems/.venv/bin/python",
+     "python_worker_executable": "/workspaces/btap/.venv/bin/python",
      "openstudio_driver": "3.11.0+241b8abb4d",
      "energyplus_driver": "25.2.0-cf7368216c"
     },
     "openstudio_cli": "3.11.0+241b8abb4d",
     "source": {
-     "commit": "49ffbbff5e3ea28f16a28ca4900611d6c7b418d6",
+     "commit": "7d2c3338ed5a8777e03227664732660a24642b1a",
      "dirty": false
     },
     "backend": "remote",
@@ -4565,8 +4565,8 @@
     }
    ],
    "baseline_sha256": {
-    "audit.json": "e38d69951ff75d834b33fecb75cc3aa76a2d73f492d1c8c7698e01b67887934d",
-    "audit.txt": "570f472e1d32e5d44b970e0e7db2ff05cd9a8e3a3a881fefbaa53ac3c1771a92",
+    "audit.json": "eb2033fea0912971f5a5a15466f9a9bc963954d19f97209481dc728af6e63984",
+    "audit.txt": "7968c9cdbd5fd54518beca5dc79e124bdb31feadea772f5de29eee0b4d53fc31",
     "report.json": "15f158623f4497f464926c554f571b31b5e045c9f29a7a22379a7456b6109359",
     "stderr.txt": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
     "stdout.txt": "d2af02b810b119c1f41fc60c9c7552f011bbfd66b668ebb8f449f39540e1dede"
@@ -4577,15 +4577,15 @@
      "energyplus": "25.2.0-cf7368216c",
      "python_driver": "3.12.3",
      "python_worker": "3.12.3",
-     "platform": "Linux-6.18.33.2-microsoft-standard-WSL2-x86_64-with-glibc2.39",
+     "platform": "Linux-7.0.0-1021-aws-x86_64-with-glibc2.39",
      "container_digest": null,
-     "python_worker_executable": "/workspaces/openstudio-necb-gems/.venv/bin/python",
+     "python_worker_executable": "/workspaces/btap/.venv/bin/python",
      "openstudio_driver": "3.11.0+241b8abb4d",
      "energyplus_driver": "25.2.0-cf7368216c"
     },
     "openstudio_cli": "3.11.0+241b8abb4d",
     "source": {
-     "commit": "49ffbbff5e3ea28f16a28ca4900611d6c7b418d6",
+     "commit": "7d2c3338ed5a8777e03227664732660a24642b1a",
      "dirty": false
     },
     "backend": "remote",
@@ -4728,9 +4728,9 @@
     }
    ],
    "baseline_sha256": {
-    "audit.json": "047f812e443a5d91b8c9c1feefa9b3008f87c12a016b4a8e071a1b83902fb4ba",
-    "audit.txt": "f3442935d64c6c441a5bb668891c7005c025e33eeb3fa76bb3b4d86b8d2b5d20",
-    "report.json": "0d87102a5513e4d1e2cd3e213e5740f325e93824763f11d433397c7b4948833f"
+    "audit.json": "6f972fbd84611267f313eb8552198411e32d011cfff29e397fab9fcf587f3caa",
+    "audit.txt": "5940a1b04721969e17a5ddf113860c9e5bffa3909ebb812f9483898d71bf940c",
+    "report.json": "42ae9ecccb731e22a5985243119725666bf2b6971ca51d3fa9111ff8fa462ce9"
    },
    "produced_by": {
     "producer": {
@@ -4738,25 +4738,25 @@
      "energyplus": "25.2.0-cf7368216c",
      "python_driver": "3.12.3",
      "python_worker": "3.12.3",
-     "platform": "Linux-6.18.33.2-microsoft-standard-WSL2-x86_64-with-glibc2.39",
+     "platform": "Linux-7.0.0-1021-aws-x86_64-with-glibc2.39",
      "container_digest": null,
-     "python_worker_executable": "/workspaces/openstudio-necb-gems/.venv/bin/python",
+     "python_worker_executable": "/workspaces/btap/.venv/bin/python",
      "openstudio_driver": "3.11.0+241b8abb4d",
      "energyplus_driver": "25.2.0-cf7368216c"
     },
     "openstudio_cli": "3.11.0+241b8abb4d",
     "source": {
-     "commit": "49ffbbff5e3ea28f16a28ca4900611d6c7b418d6",
+     "commit": "7d2c3338ed5a8777e03227664732660a24642b1a",
      "dirty": false
     },
     "backend": "remote",
     "remote_runs": [
      {
       "endpoint_host": "3ucoopudrb.execute-api.ca-central-1.amazonaws.com",
-      "job_id": "ab7aa941-67c7-46a5-ac3d-a0571c56c38b",
-      "phase_id": "6b6d2e51-641d-4846-9ff0-078ea51c6b59",
+      "job_id": "ab7af79c-70fc-4cc1-a3c3-8b4b677130b1",
+      "phase_id": "e09d41c4-776f-4676-8829-37ac9625354d",
       "attempt": 0,
-      "batch_job_id": "effbe7ef-d177-46f1-a94e-eb9596151333",
+      "batch_job_id": "d96cfa48-3338-483c-bb0d-3a171c75473d",
       "energyplus": "25.2.0-cf7368216c",
       "container_digest": "sha256:2a6b8b42dab908459d9a4bf86fa264b759c2215e8ea289698122b1b25f794f67",
       "platform": "Linux-6.1.188-233.393.amzn2023.x86_64-x86_64-with-glibc2.41",
@@ -4764,10 +4764,10 @@
      },
      {
       "endpoint_host": "3ucoopudrb.execute-api.ca-central-1.amazonaws.com",
-      "job_id": "9eb323aa-0717-4954-aeff-31c3d89869f4",
-      "phase_id": "ee1a35f9-b369-4c41-a94d-d17f24f51eb1",
+      "job_id": "49a6ffa6-871e-49cc-b7f4-5d919ac8aa3d",
+      "phase_id": "8d36ec56-f8c0-47a1-b1c5-6ec91265b7e8",
       "attempt": 0,
-      "batch_job_id": "a7d1df39-eb47-4883-a086-54e3f5b18cbd",
+      "batch_job_id": "a6f573aa-bd5f-4b1d-ba6b-f7b8fb69aee9",
       "energyplus": "25.2.0-cf7368216c",
       "container_digest": "sha256:2a6b8b42dab908459d9a4bf86fa264b759c2215e8ea289698122b1b25f794f67",
       "platform": "Linux-6.1.188-233.393.amzn2023.x86_64-x86_64-with-glibc2.41",
@@ -4775,10 +4775,10 @@
      },
      {
       "endpoint_host": "3ucoopudrb.execute-api.ca-central-1.amazonaws.com",
-      "job_id": "4f5f23ff-0433-49bf-916b-a97be51a16df",
-      "phase_id": "18983b35-47f3-445e-a642-ed70be24c4c1",
+      "job_id": "474ee173-18eb-492c-8472-7b8c0c77436b",
+      "phase_id": "0ac38301-a72b-45f1-a5d4-71586825a644",
       "attempt": 0,
-      "batch_job_id": "b77a8cf6-1491-4490-a5ab-d83e673d91d1",
+      "batch_job_id": "bdff3ebc-f4bf-4a3d-aed9-1292a3610123",
       "energyplus": "25.2.0-cf7368216c",
       "container_digest": "sha256:2a6b8b42dab908459d9a4bf86fa264b759c2215e8ea289698122b1b25f794f67",
       "platform": "Linux-6.1.188-233.393.amzn2023.x86_64-x86_64-with-glibc2.41",
@@ -4786,10 +4786,10 @@
      },
      {
       "endpoint_host": "3ucoopudrb.execute-api.ca-central-1.amazonaws.com",
-      "job_id": "e3332164-1ae8-4b6c-82ed-c08c941ee820",
-      "phase_id": "2caaecec-ac20-4d5c-9ae2-2c6decbb05e7",
+      "job_id": "d22c9488-7e50-425c-9560-04f9a22ed529",
+      "phase_id": "f0f1959a-26f7-4d4f-83a5-332eb6adbfa3",
       "attempt": 0,
-      "batch_job_id": "3f078be9-ec0c-4bde-8eab-9ad0e6ad9551",
+      "batch_job_id": "eaaac8d7-42f4-4937-a52b-864f2ed20f8a",
       "energyplus": "25.2.0-cf7368216c",
       "container_digest": "sha256:2a6b8b42dab908459d9a4bf86fa264b759c2215e8ea289698122b1b25f794f67",
       "platform": "Linux-6.1.188-233.393.amzn2023.x86_64-x86_64-with-glibc2.41",
@@ -4895,9 +4895,9 @@
     }
    ],
    "baseline_sha256": {
-    "audit.json": "8fdeace31faefbfac908107e8b1e5b8ef94de0040dbdf5e804f5013d608211e5",
-    "audit.txt": "5f4899b04430e27a539129ec0f2bc5f71569df3df905816b3bdf66e0519c5b3c",
-    "report.json": "d2197087854016fdbcac38d5350e20d41219888cb37ea51a3c76dfcf42def8ef"
+    "audit.json": "013affe8f0d3de1b52dac098b170912c28f668e400515507749038506b90c657",
+    "audit.txt": "139d07eeb3636fb1fc4cda5fce6c5ab0478cef7c490ff6c2ecb5dd448155dd65",
+    "report.json": "886238828b9500b7e8589ed89b407c396700db50b6ec2cbb3ddfcda178d4abc3"
    },
    "produced_by": {
     "producer": {
@@ -4905,25 +4905,25 @@
      "energyplus": "25.2.0-cf7368216c",
      "python_driver": "3.12.3",
      "python_worker": "3.12.3",
-     "platform": "Linux-6.18.33.2-microsoft-standard-WSL2-x86_64-with-glibc2.39",
+     "platform": "Linux-7.0.0-1021-aws-x86_64-with-glibc2.39",
      "container_digest": null,
-     "python_worker_executable": "/workspaces/openstudio-necb-gems/.venv/bin/python",
+     "python_worker_executable": "/workspaces/btap/.venv/bin/python",
      "openstudio_driver": "3.11.0+241b8abb4d",
      "energyplus_driver": "25.2.0-cf7368216c"
     },
     "openstudio_cli": "3.11.0+241b8abb4d",
     "source": {
-     "commit": "49ffbbff5e3ea28f16a28ca4900611d6c7b418d6",
+     "commit": "7d2c3338ed5a8777e03227664732660a24642b1a",
      "dirty": false
     },
     "backend": "remote",
     "remote_runs": [
      {
       "endpoint_host": "3ucoopudrb.execute-api.ca-central-1.amazonaws.com",
-      "job_id": "cd767f18-a15c-4390-8298-b6c76c0c7379",
-      "phase_id": "5c69ee6a-3280-4cee-9a18-f1c4cdd76673",
+      "job_id": "c3ad5e00-eb61-43c0-b7d8-efbaba3b3c11",
+      "phase_id": "60a4ee21-0ac9-4bb3-a887-0758eeb03c07",
       "attempt": 0,
-      "batch_job_id": "4472f3b8-1855-4a34-bcb4-f1ddbbb23cad",
+      "batch_job_id": "d15ad522-1ec8-4d5c-aaa4-51e00341486a",
       "energyplus": "25.2.0-cf7368216c",
       "container_digest": "sha256:2a6b8b42dab908459d9a4bf86fa264b759c2215e8ea289698122b1b25f794f67",
       "platform": "Linux-6.1.188-233.393.amzn2023.x86_64-x86_64-with-glibc2.41",
@@ -4985,8 +4985,8 @@
     }
    ],
    "baseline_sha256": {
-    "audit.json": "bd4dd087892325830094dbf2e4ffe345d56944d38bea237b109563c1f9ac940a",
-    "audit.txt": "d2a65ced4478846fa8c5817895f8dd614a739a420763ed6732e2f04524725a29",
+    "audit.json": "44e73c8becdbfda8397b0528990fd059b1b84e8845354cc217b47dbdb62b5f17",
+    "audit.txt": "7c6ca4fb8ebe58a04a54f4f8ff30d1401477a80c2b370ff56a0c3f4c042a2e4f",
     "report.json": "2adfa35333590da521f7224c1befbed5412ae6e6c81b41f586985873e4f540a2",
     "stderr.txt": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
     "stdout.txt": "a9436364d9985e60f810d4478553c258df4f7550964f7af7a0a9663ff3576b26"
@@ -4997,25 +4997,25 @@
      "energyplus": "25.2.0-cf7368216c",
      "python_driver": "3.12.3",
      "python_worker": "3.12.3",
-     "platform": "Linux-6.18.33.2-microsoft-standard-WSL2-x86_64-with-glibc2.39",
+     "platform": "Linux-7.0.0-1021-aws-x86_64-with-glibc2.39",
      "container_digest": null,
-     "python_worker_executable": "/workspaces/openstudio-necb-gems/.venv/bin/python",
+     "python_worker_executable": "/workspaces/btap/.venv/bin/python",
      "openstudio_driver": "3.11.0+241b8abb4d",
      "energyplus_driver": "25.2.0-cf7368216c"
     },
     "openstudio_cli": "3.11.0+241b8abb4d",
     "source": {
-     "commit": "49ffbbff5e3ea28f16a28ca4900611d6c7b418d6",
+     "commit": "7d2c3338ed5a8777e03227664732660a24642b1a",
      "dirty": false
     },
     "backend": "remote",
     "remote_runs": [
      {
       "endpoint_host": "3ucoopudrb.execute-api.ca-central-1.amazonaws.com",
-      "job_id": "709f6c89-2e43-4e78-b306-88572b1a3194",
-      "phase_id": "19ac0910-98a6-47b3-89ba-731965761170",
+      "job_id": "39e62eea-7fae-4181-a64b-209afcfdb525",
+      "phase_id": "c240fa6c-336a-4b7b-9d40-97f3e5a4aaf8",
       "attempt": 0,
-      "batch_job_id": "9276cda2-9941-4374-bcd6-81d3e60f0664",
+      "batch_job_id": "13a249eb-bff6-46de-8e9f-a2a5f0ebb6d6",
       "energyplus": "25.2.0-cf7368216c",
       "container_digest": "sha256:2a6b8b42dab908459d9a4bf86fa264b759c2215e8ea289698122b1b25f794f67",
       "platform": "Linux-6.1.188-233.393.amzn2023.x86_64-x86_64-with-glibc2.41",
@@ -5023,10 +5023,10 @@
      },
      {
       "endpoint_host": "3ucoopudrb.execute-api.ca-central-1.amazonaws.com",
-      "job_id": "a532b425-dd56-4b1c-8bb5-2baef7791096",
-      "phase_id": "794905a3-9506-44be-8005-7186451b39a8",
+      "job_id": "4070b21a-1bd5-4d64-a325-abde59b8d396",
+      "phase_id": "1bf83edb-61dd-460b-9be0-0eaaab0ca596",
       "attempt": 0,
-      "batch_job_id": "bdb212a7-efea-4a36-80ca-a9a6374fab96",
+      "batch_job_id": "d92ec0ca-f52f-45c9-a95e-2aeab92d8558",
       "energyplus": "25.2.0-cf7368216c",
       "container_digest": "sha256:2a6b8b42dab908459d9a4bf86fa264b759c2215e8ea289698122b1b25f794f67",
       "platform": "Linux-6.1.188-233.393.amzn2023.x86_64-x86_64-with-glibc2.41",
@@ -5125,8 +5125,8 @@
     }
    ],
    "baseline_sha256": {
-    "audit.json": "b77513f28043502a2e177eb72a5295465f95418e27d46b52fec221bd01eb7371",
-    "audit.txt": "8006d907d9b1d6aefb3dff723ba70983a744faa65e01120811757cc6976ac139",
+    "audit.json": "4bb751b170f01b5c28029ff8dd654106620981262e7e6ff98dbfb33391428a57",
+    "audit.txt": "e99a3205809f551f5ec58fd5282fe8235fb97a1c5ca6d2c0715b0ae4327a39d5",
     "report.json": "8849589070f6509223a766f7b847c26ebfea10cafb1e2b69eac808f081eddb51"
    },
    "produced_by": {
@@ -5135,25 +5135,25 @@
      "energyplus": "25.2.0-cf7368216c",
      "python_driver": "3.12.3",
      "python_worker": "3.12.3",
-     "platform": "Linux-6.18.33.2-microsoft-standard-WSL2-x86_64-with-glibc2.39",
+     "platform": "Linux-7.0.0-1021-aws-x86_64-with-glibc2.39",
      "container_digest": null,
-     "python_worker_executable": "/workspaces/openstudio-necb-gems/.venv/bin/python",
+     "python_worker_executable": "/workspaces/btap/.venv/bin/python",
      "openstudio_driver": "3.11.0+241b8abb4d",
      "energyplus_driver": "25.2.0-cf7368216c"
     },
     "openstudio_cli": "3.11.0+241b8abb4d",
     "source": {
-     "commit": "49ffbbff5e3ea28f16a28ca4900611d6c7b418d6",
+     "commit": "7d2c3338ed5a8777e03227664732660a24642b1a",
      "dirty": false
     },
     "backend": "remote",
     "remote_runs": [
      {
       "endpoint_host": "3ucoopudrb.execute-api.ca-central-1.amazonaws.com",
-      "job_id": "6db3a2ee-b60b-4db7-8142-ea6e5f98540e",
-      "phase_id": "712a5b4c-ac1d-43cb-b854-3663374e92f4",
+      "job_id": "1401dcfb-e96c-4e0b-b109-70980d257bf6",
+      "phase_id": "0ff77bb9-6975-47a5-a414-9d58f3ce1fae",
       "attempt": 0,
-      "batch_job_id": "a9c9979f-ea99-42b4-bac7-184a36f25707",
+      "batch_job_id": "38c7b0c2-d810-4747-8e5b-1499849adc96",
       "energyplus": "25.2.0-cf7368216c",
       "container_digest": "sha256:2a6b8b42dab908459d9a4bf86fa264b759c2215e8ea289698122b1b25f794f67",
       "platform": "Linux-6.1.188-233.393.amzn2023.x86_64-x86_64-with-glibc2.41",
@@ -5161,10 +5161,10 @@
      },
      {
       "endpoint_host": "3ucoopudrb.execute-api.ca-central-1.amazonaws.com",
-      "job_id": "0f576251-9b2c-4ceb-ad1f-644cf7c0fc52",
-      "phase_id": "a32c901b-85bd-4c65-b1b9-8b7da28e5507",
+      "job_id": "177ad0a9-9080-48be-93fd-92938ef6d24d",
+      "phase_id": "6c622494-cb05-4fd3-a6e7-b5cf83a8cf51",
       "attempt": 0,
-      "batch_job_id": "9df78757-f41d-4707-a1ac-c59c46a14dca",
+      "batch_job_id": "f1a7ff9b-33ad-4579-85ee-8f189a21a80e",
       "energyplus": "25.2.0-cf7368216c",
       "container_digest": "sha256:2a6b8b42dab908459d9a4bf86fa264b759c2215e8ea289698122b1b25f794f67",
       "platform": "Linux-6.1.188-233.393.amzn2023.x86_64-x86_64-with-glibc2.41",
@@ -5304,8 +5304,8 @@
     }
    ],
    "baseline_sha256": {
-    "audit.json": "c251edf7b09f90a87365f617f5dd10f4c4638a14aeafc846035da496ca450fa0",
-    "audit.txt": "d56a7b4ead164c6f3fd6b16629fab7ed9abbf5b08759e997e5b73a626b5ecd9f",
+    "audit.json": "2e4ddd66ccd80ab777f83a2e7dc330f8f94bba471a6ec1b99a7cc7836550a4d1",
+    "audit.txt": "1ab129004ab1dceac391205529d154c0514246138a52ea95689bbaf1692432d8",
     "report.json": "153d6fc9095039f8be7c0063ed98e6905c629da644bcec35c86ef17db9d33aef"
    },
    "produced_by": {
@@ -5314,25 +5314,25 @@
      "energyplus": "25.2.0-cf7368216c",
      "python_driver": "3.12.3",
      "python_worker": "3.12.3",
-     "platform": "Linux-6.18.33.2-microsoft-standard-WSL2-x86_64-with-glibc2.39",
+     "platform": "Linux-7.0.0-1021-aws-x86_64-with-glibc2.39",
      "container_digest": null,
-     "python_worker_executable": "/workspaces/openstudio-necb-gems/.venv/bin/python",
+     "python_worker_executable": "/workspaces/btap/.venv/bin/python",
      "openstudio_driver": "3.11.0+241b8abb4d",
      "energyplus_driver": "25.2.0-cf7368216c"
     },
     "openstudio_cli": "3.11.0+241b8abb4d",
     "source": {
-     "commit": "49ffbbff5e3ea28f16a28ca4900611d6c7b418d6",
+     "commit": "7d2c3338ed5a8777e03227664732660a24642b1a",
      "dirty": false
     },
     "backend": "remote",
     "remote_runs": [
      {
       "endpoint_host": "3ucoopudrb.execute-api.ca-central-1.amazonaws.com",
-      "job_id": "3a009b80-57ec-4e0c-8df1-6d158e2160b8",
-      "phase_id": "e42e089a-3cd0-4ffd-98ed-75e5d406a4ec",
+      "job_id": "fb9f4090-acef-4252-b3b9-91c588414c4b",
+      "phase_id": "f3848b87-552d-4339-9f45-56d99cc296db",
       "attempt": 0,
-      "batch_job_id": "f3ea12dd-c57d-45cf-ab0f-38ef44b5a208",
+      "batch_job_id": "a84fc1de-ef99-409d-8806-9ea0cd5bbe90",
       "energyplus": "25.2.0-cf7368216c",
       "container_digest": "sha256:2a6b8b42dab908459d9a4bf86fa264b759c2215e8ea289698122b1b25f794f67",
       "platform": "Linux-6.1.188-233.393.amzn2023.x86_64-x86_64-with-glibc2.41",
@@ -5340,10 +5340,10 @@
      },
      {
       "endpoint_host": "3ucoopudrb.execute-api.ca-central-1.amazonaws.com",
-      "job_id": "2a110661-00b9-4c0c-9c03-eb664cf46f14",
-      "phase_id": "4be049c2-b939-4583-9e67-83cb8471c0fb",
+      "job_id": "b0705cff-8675-4674-a1cc-3f4eaf7b0e0e",
+      "phase_id": "baf3ff2e-2cb5-44fa-9b3e-36cd6bd2d277",
       "attempt": 0,
-      "batch_job_id": "794a67b9-f6f3-46b4-bc25-763c5683fbf3",
+      "batch_job_id": "de814018-5cc1-4da7-a32f-35149e3307e7",
       "energyplus": "25.2.0-cf7368216c",
       "container_digest": "sha256:2a6b8b42dab908459d9a4bf86fa264b759c2215e8ea289698122b1b25f794f67",
       "platform": "Linux-6.1.188-233.393.amzn2023.x86_64-x86_64-with-glibc2.41",
@@ -5351,10 +5351,10 @@
      },
      {
       "endpoint_host": "3ucoopudrb.execute-api.ca-central-1.amazonaws.com",
-      "job_id": "84d572a3-cc8c-43a1-be2b-c7ef595d22a6",
-      "phase_id": "daec99ce-5b06-46cb-bf26-2f7463660f42",
+      "job_id": "d569eb7b-0e9d-4bc2-9632-b92509196794",
+      "phase_id": "fb08123e-64c7-42d2-a4b3-07cf38b8f205",
       "attempt": 0,
-      "batch_job_id": "b3ee2da0-e6a2-40ee-ad49-4a85095ee3ce",
+      "batch_job_id": "8595d70a-f6c8-4aa3-9960-548e8fe719b0",
       "energyplus": "25.2.0-cf7368216c",
       "container_digest": "sha256:2a6b8b42dab908459d9a4bf86fa264b759c2215e8ea289698122b1b25f794f67",
       "platform": "Linux-6.1.188-233.393.amzn2023.x86_64-x86_64-with-glibc2.41",
@@ -5362,10 +5362,10 @@
      },
      {
       "endpoint_host": "3ucoopudrb.execute-api.ca-central-1.amazonaws.com",
-      "job_id": "37d0e9b0-5a1c-42ba-a786-899bd3f4fbb1",
-      "phase_id": "d0798aef-7893-44a9-8549-564ad922ece8",
+      "job_id": "df8942b2-0705-432f-b84f-a4b33a306fcc",
+      "phase_id": "71f6144b-58d5-4357-a4f9-7df56b61d8b1",
       "attempt": 0,
-      "batch_job_id": "0be7ae7f-efb0-4639-ba82-c8b8b222a2d1",
+      "batch_job_id": "ebe8a8f3-4ea2-4e16-b6ca-dda394b1bd07",
       "energyplus": "25.2.0-cf7368216c",
       "container_digest": "sha256:2a6b8b42dab908459d9a4bf86fa264b759c2215e8ea289698122b1b25f794f67",
       "platform": "Linux-6.1.188-233.393.amzn2023.x86_64-x86_64-with-glibc2.41",
@@ -5373,10 +5373,10 @@
      },
      {
       "endpoint_host": "3ucoopudrb.execute-api.ca-central-1.amazonaws.com",
-      "job_id": "d70bba22-5a23-4918-a90c-2964e8737fd9",
-      "phase_id": "1d324ee0-4069-416e-916f-a34bb6ac0ca8",
+      "job_id": "8f8b98b1-a330-4891-983f-3ea1a1f0aca4",
+      "phase_id": "6f1ba181-57a4-49f6-9ec8-ac6abba9a1d6",
       "attempt": 0,
-      "batch_job_id": "03292818-1b4e-4476-a7c9-e7b06e0e9293",
+      "batch_job_id": "dabb528b-80b1-44ff-b2b8-5e8a9e1b7274",
       "energyplus": "25.2.0-cf7368216c",
       "container_digest": "sha256:2a6b8b42dab908459d9a4bf86fa264b759c2215e8ea289698122b1b25f794f67",
       "platform": "Linux-6.1.188-233.393.amzn2023.x86_64-x86_64-with-glibc2.41",
@@ -5384,10 +5384,10 @@
      },
      {
       "endpoint_host": "3ucoopudrb.execute-api.ca-central-1.amazonaws.com",
-      "job_id": "1f6d054d-e45a-4b66-b17d-3b8b1bbaf339",
-      "phase_id": "1d1e29b4-d35d-4c50-873a-3127b836a3db",
+      "job_id": "9d8c47e5-7b9e-478c-aab9-7e9eb46ce3de",
+      "phase_id": "d4abfc32-1fe2-47ab-bbd6-64471a7b04ee",
       "attempt": 0,
-      "batch_job_id": "fbe6c4c7-5710-40fe-9264-2dabef3b2d48",
+      "batch_job_id": "c193af0e-1c2e-4c3b-bec0-1721d8c6b7c7",
       "energyplus": "25.2.0-cf7368216c",
       "container_digest": "sha256:2a6b8b42dab908459d9a4bf86fa264b759c2215e8ea289698122b1b25f794f67",
       "platform": "Linux-6.1.188-233.393.amzn2023.x86_64-x86_64-with-glibc2.41",
@@ -5395,10 +5395,10 @@
      },
      {
       "endpoint_host": "3ucoopudrb.execute-api.ca-central-1.amazonaws.com",
-      "job_id": "6843b7ac-e654-4ea6-90ed-370f9b762c31",
-      "phase_id": "05a325e7-01e0-4843-adab-cf3405a9283a",
+      "job_id": "bdb2ef64-1553-49ed-9f7a-61120182a0a4",
+      "phase_id": "4704152e-b4d3-4190-9a9f-f24161d3f437",
       "attempt": 0,
-      "batch_job_id": "5449d1ba-7ee2-4013-8308-18768705c98e",
+      "batch_job_id": "8adc1fb9-9239-436f-b2fc-215ea944edaa",
       "energyplus": "25.2.0-cf7368216c",
       "container_digest": "sha256:2a6b8b42dab908459d9a4bf86fa264b759c2215e8ea289698122b1b25f794f67",
       "platform": "Linux-6.1.188-233.393.amzn2023.x86_64-x86_64-with-glibc2.41",
@@ -5406,10 +5406,10 @@
      },
      {
       "endpoint_host": "3ucoopudrb.execute-api.ca-central-1.amazonaws.com",
-      "job_id": "e8a17442-b166-41db-b0a7-fdedf103c152",
-      "phase_id": "befaef49-4711-485c-b37d-ea76682e023c",
+      "job_id": "7f59d3cf-0886-4f7c-86e6-ebfd019131ed",
+      "phase_id": "81d95f7c-c197-4fcc-8e5d-789b21ea4ad6",
       "attempt": 0,
-      "batch_job_id": "c278a1b7-79cf-4c8e-894e-5dcf1420899a",
+      "batch_job_id": "1cbd16d4-5154-44bf-854f-f94171329f4e",
       "energyplus": "25.2.0-cf7368216c",
       "container_digest": "sha256:2a6b8b42dab908459d9a4bf86fa264b759c2215e8ea289698122b1b25f794f67",
       "platform": "Linux-6.1.188-233.393.amzn2023.x86_64-x86_64-with-glibc2.41",
@@ -5417,10 +5417,10 @@
      },
      {
       "endpoint_host": "3ucoopudrb.execute-api.ca-central-1.amazonaws.com",
-      "job_id": "f82735df-19c4-4f92-98cc-eb88539f26f4",
-      "phase_id": "ee2ff386-fd14-45c0-9db5-987da580af55",
+      "job_id": "f0150b65-fa0e-4081-8396-3ebd7ea84740",
+      "phase_id": "a189dd7b-7b03-4abd-b443-ca729b2e1f0f",
       "attempt": 0,
-      "batch_job_id": "6e0b100a-8e5b-4743-8590-9fee8c8c5c6b",
+      "batch_job_id": "f301e574-b8b1-44c8-bbaf-e6fc8a8e37a7",
       "energyplus": "25.2.0-cf7368216c",
       "container_digest": "sha256:2a6b8b42dab908459d9a4bf86fa264b759c2215e8ea289698122b1b25f794f67",
       "platform": "Linux-6.1.188-233.393.amzn2023.x86_64-x86_64-with-glibc2.41",
@@ -5500,8 +5500,8 @@
     }
    ],
    "baseline_sha256": {
-    "audit.json": "0f57f9c9e99eabfc8c124efd5e9d5731212d59cf8806c9f4dc2bbae01bffe13f",
-    "audit.txt": "2f4c660c38cb332d7b8ca98cbfaecf30a21955f12624e15d8e0af3ea618e0b6f",
+    "audit.json": "3ce57aecbf0031684dfaec655f3003ce5c1d22c5188cf74459bfcb4f0bf20601",
+    "audit.txt": "5b42a8af74445506025a8c7e85a31b452d4078cd28beac84cdda36a236ed6a40",
     "report.json": "6909e460a749b1148814e47b4b5b817e7ea3840bbe0dc585951445d3f7a39f3d",
     "stderr.txt": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
     "stdout.txt": "00d3e5364fdf6c693e00e70e80689dc104fabd5641cf84426f2eb9ec3aeaf939"
@@ -5512,25 +5512,25 @@
      "energyplus": "25.2.0-cf7368216c",
      "python_driver": "3.12.3",
      "python_worker": "3.12.3",
-     "platform": "Linux-6.18.33.2-microsoft-standard-WSL2-x86_64-with-glibc2.39",
+     "platform": "Linux-7.0.0-1021-aws-x86_64-with-glibc2.39",
      "container_digest": null,
-     "python_worker_executable": "/workspaces/openstudio-necb-gems/.venv/bin/python",
+     "python_worker_executable": "/workspaces/btap/.venv/bin/python",
      "openstudio_driver": "3.11.0+241b8abb4d",
      "energyplus_driver": "25.2.0-cf7368216c"
     },
     "openstudio_cli": "3.11.0+241b8abb4d",
     "source": {
-     "commit": "49ffbbff5e3ea28f16a28ca4900611d6c7b418d6",
+     "commit": "7d2c3338ed5a8777e03227664732660a24642b1a",
      "dirty": false
     },
     "backend": "remote",
     "remote_runs": [
      {
       "endpoint_host": "3ucoopudrb.execute-api.ca-central-1.amazonaws.com",
-      "job_id": "1527686f-4d1a-4dfe-a7ad-8065cf089e9b",
-      "phase_id": "3b2d54cc-b8ec-47cb-b817-f36966796721",
+      "job_id": "fb372160-3d49-4277-a839-211887ee6002",
+      "phase_id": "8d2e3592-24f2-4d75-b3ea-f8993e685e00",
       "attempt": 0,
-      "batch_job_id": "b7faba29-e05a-40af-a062-fbb1ddd192e5",
+      "batch_job_id": "a261bbb8-3622-4f6d-a436-4302286e8446",
       "energyplus": "25.2.0-cf7368216c",
       "container_digest": "sha256:2a6b8b42dab908459d9a4bf86fa264b759c2215e8ea289698122b1b25f794f67",
       "platform": "Linux-6.1.188-233.393.amzn2023.x86_64-x86_64-with-glibc2.41",
@@ -5538,10 +5538,10 @@
      },
      {
       "endpoint_host": "3ucoopudrb.execute-api.ca-central-1.amazonaws.com",
-      "job_id": "172cf371-6744-412c-b0fd-5a048a0ea78f",
-      "phase_id": "42b9f714-f469-4bae-9a1b-87d3b5ee2f1e",
+      "job_id": "42837498-e290-4720-9f75-b76fe43eb698",
+      "phase_id": "6f07494f-d1f8-4d55-9cb7-ba2c2b6be97b",
       "attempt": 0,
-      "batch_job_id": "9a94dbad-606d-4b26-9d24-5fece0056cbf",
+      "batch_job_id": "55a6eab3-98d8-46a5-906f-421a0e282d89",
       "energyplus": "25.2.0-cf7368216c",
       "container_digest": "sha256:2a6b8b42dab908459d9a4bf86fa264b759c2215e8ea289698122b1b25f794f67",
       "platform": "Linux-6.1.188-233.393.amzn2023.x86_64-x86_64-with-glibc2.41",

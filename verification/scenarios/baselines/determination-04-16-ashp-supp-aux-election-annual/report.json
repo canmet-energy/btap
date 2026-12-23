@@ -7,9 +7,9 @@
  "proposed": {
   "mechanical_cooling": true,
   "clean_run": true,
-  "total_site_kwh": 128630.6,
+  "total_site_kwh": 128980.6,
   "electricity_kwh": 80002.8,
-  "natural_gas_kwh": 48627.8,
+  "natural_gas_kwh": 48975.0,
   "district_heating_kwh": 0.0,
   "district_cooling_kwh": 0.0,
   "end_uses_kwh": {
@@ -19,10 +19,10 @@
    "pumps": 1016.7,
    "interior_lighting": 16775.0,
    "interior_equipment": 22311.1,
-   "water_systems": 14102.8
+   "water_systems": 14452.8
   },
   "floor_area_m2": 800.0,
-  "eui_kwh_per_m2": 160.8,
+  "eui_kwh_per_m2": 161.2,
   "unmet_occupied_hours": {
    "heating": 0.0,
    "cooling": 12.0
@@ -52,9 +52,9 @@
  },
  "reference": {
   "clean_run": true,
-  "total_site_kwh": 199100.0,
+  "total_site_kwh": 199447.2,
   "electricity_kwh": 79019.4,
-  "natural_gas_kwh": 120080.6,
+  "natural_gas_kwh": 120427.8,
   "district_heating_kwh": 0.0,
   "district_cooling_kwh": 0.0,
   "end_uses_kwh": {
@@ -64,10 +64,10 @@
    "pumps": 1275.0,
    "interior_lighting": 9411.1,
    "interior_equipment": 22311.1,
-   "water_systems": 14119.4
+   "water_systems": 14463.9
   },
   "floor_area_m2": 800.0,
-  "eui_kwh_per_m2": 248.9,
+  "eui_kwh_per_m2": 249.3,
   "unmet_occupied_hours": {
    "heating": 0.0,
    "cooling": 21.5
@@ -191,7 +191,7 @@
    }
   }
  ],
- "percent_of_target": 64.6,
+ "percent_of_target": 64.7,
  "tier": 2,
  "annual": true,
  "ahj_applied": [

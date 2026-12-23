@@ -214,7 +214,7 @@
   "inputs": {
    "run_period": "full year",
    "clean_run": true,
-   "total_site_kwh": 118269,
+   "total_site_kwh": 118622,
    "unmet_heating_h": 47.75,
    "unmet_cooling_h": 2029.75
   },
@@ -3584,7 +3584,7 @@
  },
  {
   "step": "coverage",
-  "action": "Service water temperature controls \u2014 implemented: the storage tank is built with an automatic setpoint: a constant ScheduleRuleset at the sizing max temperature is installed as BOTH the loop SetpointManagerScheduled and the WaterHeaterMixed setpointTemperatureSchedule, with a 2 C deadband and Cycle control, so the tank is temperature-controlled and the setpoint is adjustable by editing one schedule",
+  "action": "Service water temperature controls \u2014 implemented: the storage tank is built with automatic, adjustable temperature control: a constant ScheduleRuleset is installed as the loop SetpointManagerScheduled and the WaterHeaterMixed setpointTemperatureSchedule, with a 2 C deadband and Cycle control. The setpoint is the highest fixture target plus that deadband, so the tank cuts in at the target and delivered water never falls below it (#417). A heat-pump water heater instead takes a compressor setpoint of the target plus its 5 C deadband, with the tank element below the compressor cut-in as backup. The loop design exit temperature stays at the fixture target",
   "inputs": {
    "status": "implemented",
    "decisions_citing": 0,
@@ -4250,7 +4250,7 @@
   "inputs": {
    "run_period": "full year",
    "clean_run": true,
-   "total_site_kwh": 139108,
+   "total_site_kwh": 139467,
    "unmet_heating_h": 0.0,
    "unmet_cooling_h": 1988.0
   },
@@ -4261,10 +4261,10 @@
   "step": "compliance",
   "action": "proposed does not exceed the building energy target",
   "inputs": {
-   "proposed_kwh": 118269.4,
-   "reference_building_energy_target_kwh": 139108.3
+   "proposed_kwh": 118622.2,
+   "reference_building_energy_target_kwh": 139466.7
   },
-  "value": "margin 20838.9 kWh (15.0%)",
+  "value": "margin 20844.5 kWh (14.9%)",
   "article": "8.4.1.2.(2)",
   "level": "decision"
  },
@@ -4272,8 +4272,8 @@
   "step": "compliance",
   "action": "energy performance Tier 1 achieved",
   "inputs": {
-   "percent_of_target": 85.0,
-   "improvement_percent": 15.0
+   "percent_of_target": 85.1,
+   "improvement_percent": 14.9
   },
   "article": "10.1.2.1. (Table verified identical 2020/2025)",
   "level": "decision"
