@@ -81,17 +81,21 @@ class TestBrowserFacility(unittest.TestCase):
             expect(page.locator("#model-state")).to_contain_text("Loaded facility.osm")
 
             page.locator('.browser-group-toggle[data-group="facility"]').click()
-            expect(page.locator("#facility-tools")).to_be_visible()
-            story_card = page.locator(".facility-story").filter(
-                has_text="UI original story"
-            )
-            expect(story_card.locator(".facility-space")).to_have_count(2)
-            expect(story_card).to_contain_text("UI lobby")
-            expect(story_card).to_contain_text("UI office")
+            tree = page.get_by_role("tree", name="Building tree")
 
-            page.get_by_role(
-                "button", name="Edit story: UI original story"
-            ).click()
+            def item(name):
+                return tree.get_by_role("treeitem", name=name, exact=True)
+
+            def story_spaces(name):
+                return item(name).locator(":scope > [role=group] > [role=treeitem]")
+
+            expect(page.locator("#browser-subtabs button")).to_have_count(0)
+            page.get_by_role("button", name="Show spaces").click()
+            expect(story_spaces("UI original story")).to_have_count(2)
+            expect(item("UI lobby")).to_be_visible()
+            expect(item("UI office")).to_be_visible()
+
+            item("UI original story").locator(":scope > .model-tree-row").click()
             story_name = next(
                 field for field in get_object_type("BuildingStory")["fields"]
                 if field["name"] == "Name"
@@ -104,11 +108,9 @@ class TestBrowserFacility(unittest.TestCase):
             page.locator(
                 '.section-card[data-object-type="BuildingStory"]'
             ).get_by_role("button", name="Save changes").click()
-            expect(page.locator("#facility-tools")).to_contain_text("UI renamed story")
+            expect(item("UI renamed story")).to_be_visible()
 
-            page.get_by_role(
-                "button", name="Edit building: UI hierarchy building"
-            ).click()
+            item("UI hierarchy building").locator(":scope > .model-tree-row").click()
             north_axis = next(
                 field for field in get_object_type("Building")["fields"]
                 if field["name"] == "North Axis"
@@ -134,15 +136,11 @@ class TestBrowserFacility(unittest.TestCase):
             )
 
             page.locator('.browser-group-toggle[data-group="facility"]').click()
-            reopened_story = page.locator(".facility-story").filter(
-                has_text="UI renamed story"
-            )
-            expect(reopened_story.locator(".facility-space")).to_have_count(2)
-            expect(reopened_story).to_contain_text("UI lobby")
-            expect(reopened_story).to_contain_text("UI office")
-            page.get_by_role(
-                "button", name="Edit building: UI hierarchy building"
-            ).click()
+            page.get_by_role("button", name="Show spaces").click()
+            expect(story_spaces("UI renamed story")).to_have_count(2)
+            expect(item("UI lobby")).to_be_visible()
+            expect(item("UI office")).to_be_visible()
+            item("UI hierarchy building").locator(":scope > .model-tree-row").click()
             reopened_north_axis = page.locator(
                 f'.section-card[data-object-type="Building"] '
                 f'[data-field-id="{north_axis["id"]}"]'
@@ -186,7 +184,6 @@ class TestBrowserFacility(unittest.TestCase):
             expect(page.locator("#model-state")).to_contain_text("Loaded tree.osm")
 
             page.locator('.browser-group-toggle[data-group="facility"]').click()
-            page.get_by_role("button", name="Building tree").click()
             tree = page.get_by_role("tree", name="Building tree")
             expect(tree).to_be_visible()
 

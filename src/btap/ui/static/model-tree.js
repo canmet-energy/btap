@@ -411,5 +411,10 @@ export function createModelTree({ state, byId, api, t, tf, typeLabel, openBrowse
     treeElement()?.replaceChildren();
   }
 
-  return { refresh, reset, showSpaces };
+  // Mark a node to select on the next refresh (for objects opened elsewhere).
+  function setSelected(nodeId) {
+    selectedId = nodeId || null;
+  }
+
+  return { refresh, reset, setSelected, showSpaces };
 }

@@ -134,10 +134,9 @@ class TestBrowserConstructions(unittest.TestCase):
                 )
 
                 page.locator('.browser-group-toggle[data-group="facility"]').click()
-                page.locator('.browser-type[data-object-type="Building"]').click()
-                page.locator("#object-list").get_by_role(
-                    "button", name="UI construction building", exact=True
-                ).click()
+                page.get_by_role("tree", name="Building tree").get_by_role(
+                    "treeitem", name="UI construction building", exact=True
+                ).locator(":scope > .model-tree-row").click()
                 building_field = next(
                     field for field in get_object_type("Building")["fields"]
                     if field["name"] == "Default Construction Set Name"
@@ -175,10 +174,9 @@ class TestBrowserConstructions(unittest.TestCase):
                     "Resumed model session"
                 )
                 page.locator('.browser-group-toggle[data-group="facility"]').click()
-                page.locator('.browser-type[data-object-type="Building"]').click()
-                page.locator("#object-list").get_by_role(
-                    "button", name="UI construction building", exact=True
-                ).click()
+                page.get_by_role("tree", name="Building tree").get_by_role(
+                    "treeitem", name="UI construction building", exact=True
+                ).locator(":scope > .model-tree-row").click()
                 reopened_assignment = page.locator(
                     f'.section-card[data-object-type="Building"] '
                     f'[data-field-id="{building_field["id"]}"]'

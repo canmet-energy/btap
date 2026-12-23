@@ -6,10 +6,7 @@ import { createConstructionWorkflow } from "./construction-editor.js";
 import { createLoadWorkflow } from "./loads.js";
 import { createSiteWorkflow } from "./site-workflow.js";
 import { createSpaceTypesWorkflow } from "./space-types-workflow.js";
-import {
-  createFacilityWorkflow,
-  facilityPropertyFieldIds,
-} from "./facility-workflow.js";
+import { facilityPropertyFieldIds } from "./facility-workflow.js";
 import { createGeometryWorkflow } from "./geometry-workflow.js";
 import { createModelTree } from "./model-tree.js";
 import { createThermalZonesWorkflow } from "./thermal-zones-workflow.js";
@@ -84,9 +81,6 @@ const siteWorkflow = createSiteWorkflow({
 });
 const spaceTypesWorkflow = createSpaceTypesWorkflow({
   state, byId, api, t, tf, toast, openBrowserObject, refreshBrowser,
-});
-const facilityWorkflow = createFacilityWorkflow({
-  state, byId, api, t, tf, typeLabel, openBrowserObject,
 });
 const modelTree = createModelTree({
   state, byId, api, t, tf, typeLabel, openBrowserObject,
@@ -1642,7 +1636,7 @@ function renderBrowserTree() {
         return;
       }
       if (group.id === "facility") {
-        showWorkspace("facility");
+        showWorkspace("building-tree");
         return;
       }
       if (group.id === "geometry") {
@@ -1697,6 +1691,8 @@ function renderBrowserTree() {
         ));
         continue;
       }
+      // The Building tree replaces Facility's object-type tabs.
+      if (group.id === "facility") continue;
       let activeTypes = categories;
       let typeTabs = subtabs;
       if (group.id === "geometry") {
@@ -1708,20 +1704,6 @@ function renderBrowserTree() {
             browser.type = null;
             showWorkspace("geometry");
           },
-        ));
-      }
-      if (group.id === "facility") {
-        subtabs.append(navigationButton(
-          t("facility.hierarchy"),
-          "facility-hierarchy",
-          browser.view === "facility",
-          () => showWorkspace("facility"),
-        ));
-        subtabs.append(navigationButton(
-          t("tree.title"),
-          "building-tree",
-          browser.view === "building-tree",
-          () => showWorkspace("building-tree"),
         ));
       }
       if (group.id === "zones" && state.hvacAuthoring) {
@@ -1814,7 +1796,6 @@ function showWorkspace(view) {
   byId("object-list-more").hidden = isSpaceTypes || browser.nextOffset === null;
   byId("space-types-workflow").hidden = !isSpaceTypes;
   byId("site-card").hidden = view !== "site";
-  byId("facility-tools").hidden = view !== "facility";
   byId("model-tree-card").hidden = view !== "building-tree";
   byId("geometry-workflow").hidden = view !== "geometry";
   byId("thermal-zones-card").hidden = view !== "thermal-zones";
@@ -1829,7 +1810,6 @@ function showWorkspace(view) {
   byId("compliance-tab").setAttribute("aria-current", String(view === "compliance"));
   renderBrowserTree();
   if (view === "results") void resultsWorkflow.refresh();
-  if (view === "facility") void facilityWorkflow.refresh();
   if (view === "building-tree") void modelTree.refresh();
   if (view === "geometry") void geometryWorkflow.refresh();
   if (view === "thermal-zones") void thermalZonesWorkflow.refresh();
@@ -1955,6 +1935,14 @@ async function selectBrowserType(type, handle = null, name = "") {
     showDetails("model");
     showWorkspace("space-types");
     await spaceTypesWorkflow.open();
+    return;
+  }
+  if (browser.group === "facility") {
+    clearInspector();
+    modelTree.setSelected(handle);
+    showDetails("model");
+    showWorkspace("building-tree");
+    if (handle) await openBrowserObject(type, handle, name, true);
     return;
   }
   browser.nextOffset = null;
@@ -2828,7 +2816,6 @@ async function renderSpec(spec, preserveSelections = false, options = {}) {
         }
         if (browse && !fixedObject) {
           void loadObjectList(true);
-          if (browser.group === "facility") await facilityWorkflow.refresh();
           if (browser.view === "building-tree") await modelTree.refresh();
           if (browser.view === "geometry") await geometryWorkflow.refresh();
         }
