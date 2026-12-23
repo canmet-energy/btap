@@ -177,6 +177,7 @@ audit are drained and archived — see `docs/README.md`.
 - **D-127** — A heat-pump redirected System 6 block keeps one packaged heat pump per thermal block _(runtime)_
 - **D-128** — System 6 resets its supply air from 13 °C up to 22 °C, and every VAV terminal holds its zone's outdoor air _(runtime)_
 - **D-129** — Staged reference units keep full design airflow at every stage; only capacity is staged _(runtime)_
+- **D-130** — A staged reference heat pump's loop supplemental heater never reheats air the unit has cooled _(runtime)_
 
 <!-- TOC END -->
 
@@ -10963,4 +10964,72 @@ staged capacity, which is a disclosure and not an error.
 
 This supersedes the airflow realisation in D-46 and the remark in D-62
 that staged flows are floored at the outdoor-air fraction. It is an
+adopted BTAP interpretation, not an AHJ referral.
+
+<a id="d-130"></a>
+
+## D-130 — The staged reference heat pump's supplemental heater only heats (#413)
+
+**Code.** 8.4.x.18.(3)(a) models HVAC Systems 1 to 5 with "a supply air
+temperature that is reset according to the thermal block's load". It names
+no floor. The "default supply air temperature of 13°C" is written for
+System 6 alone, in sentence (4)(a). The heat-pump redirect of 8.4.x.13
+builds a packaged single-zone unit, so sentence (3) governs it. NECB 2020
+and 2025 carry the same text (verified through the hbix codes service).
+
+**Problem (#413).** The staged reference heat pump (D-46, D-129) is an
+`AirLoopHVAC:UnitarySystem` under load control. Its supplemental heater sits
+on the air loop downstream of the unitary, because inside the unitary
+EnergyPlus sizes it to the heat-pump capacity, which measured 26–70% short.
+On the loop, the heater follows the outlet's
+`SetpointManager:SingleZone:Reheat`, whose minimum came from the legacy
+sizing block as 13 °C. When a zone needed more cooling than 13 °C air at
+design flow delivers, the unit cooled the air to 10–12 °C and the heater
+reheated it to 13 °C. In the worst #413 Barracks dormitory, the coil
+delivered 880–920 W against an 847 W rating, but only about 495 W reached
+the zone, and the gas heater ran in 67 of its 76.5 unmet June–September
+hours. Hard-sizing every cooling coil 30% larger changed nothing, which
+identifies the floor, not capacity, as the limit.
+
+The staged gas and electric PSZ units for Systems 3 and 4 carry no loop
+heater, so their load-controlled cooling was never capped this way.
+
+**Ruling (phylroy, #413, 2026-12).** On a reference air loop whose unitary
+is load-controlled and which carries a heating coil downstream of it,
+`reference._apply_supplemental_heat_setpoint`:
+
+- lowers the outlet single-zone reheat minimum to 5 °C
+  (`fans.systems_1_3_4_5.supplemental_heat_setpoint_min_c`), below any DX
+  leaving temperature, so the heater only heats when the unit cannot meet
+  a heating load;
+- adds a single-zone reheat setpoint manager on the unit's outlet node with
+  the previous 13 °C/43 °C limits and the same control zone;
+- gives the mixed-air node an explicit `SetpointManager:MixedAir` that
+  references that unit-outlet node. OpenStudio otherwise generates one that
+  references the loop outlet.
+
+It writes one decision entry per loop citing 8.4.x.18.(3)(a) and this
+ruling.
+
+**Why not lower the shared floor.** OpenStudio's default mixed-air setpoint
+manager copies the loop-outlet setpoint, so lowering the one floor also
+lowered the economizer's target. On the same Barracks reference, a 10 °C
+shared floor drew colder outdoor air and raised annual gas heating by
+13 GJ; at 7 °C, by 20 GJ. Heating unmet hours rose from 19.5 h to 24.5 h
+and 27.5 h.
+
+**Evidence (#413 Barracks ASHP reference, annual, NECB 2020, stock engine).**
+
+| Variant | Cooling unmet (h) | Heating unmet (h) | Gas heating (GJ) | Site (GJ) |
+|---|---:|---:|---:|---:|
+| 13 °C floor (before) | 606 | 19.5 | 1605.2 | 3158.9 |
+| 10 °C shared floor | 460.25 | 24.5 | 1618.5 | 3171.5 |
+| This ruling (5 °C heater floor, 13 °C economizer reference) | 449.5 | 22.5 | 1602.1 | 3155.6 |
+
+Warning counts, Severe counts (0) and wall time were unchanged. Most of the
+remaining cooling unmet hours belong to two 4.7 m² glazed corridor zones in
+the input model (canmet-energy/campus#66), not to this control.
+
+Design airflow and capacity still come from 8.4.x.18.(2)(b) and
+8.4.x.13.(2)(b): this ruling changes operation, not sizing. It is an
 adopted BTAP interpretation, not an AHJ referral.
