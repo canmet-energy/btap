@@ -74,6 +74,8 @@ COMPONENT_KINDS = [
     ('solar',        r'SolarCollector'),
     ('district',     r'DistrictHeating|DistrictCooling'),
     ('pump',         r'^OS_Pump|^OS_HeaderedPumps'),
+    ('pipe',         r'^OS_Pipe_'),
+    ('duct',         r'^OS_Duct$'),
 ]
 
 KIND_LABELS = {
@@ -81,7 +83,8 @@ KIND_LABELS = {
     'heating_coil': 'Heating coil', 'fan': 'Fan', 'boiler': 'Boiler',
     'water_heater': 'Water heater', 'chiller': 'Chiller', 'tower': 'Cooling tower',
     'pump': 'Pump', 'heat_pump': 'Heat pump', 'district': 'District energy',
-    'storage': 'Thermal storage', 'solar': 'Solar collector',
+    'storage': 'Thermal storage', 'solar': 'Solar collector', 'pipe': 'Pipe',
+    'duct': 'Duct',
     'zone': 'Thermal zone', 'other': 'Component',
     # Plant-demand load groups + air-loop zone-level rows.
     'baseboard': 'Baseboard (hydronic)', 'fan_coil': 'Fan-coil coil',
@@ -94,7 +97,8 @@ KIND_COLORS = {
     'oa': '#7fb3d5', 'hx': '#a569bd', 'cooling_coil': '#5dade2', 'heating_coil': '#e59866',
     'fan': '#82e0aa', 'boiler': '#e57373', 'water_heater': '#e59866', 'chiller': '#5dade2',
     'tower': '#76d7c4', 'pump': '#f7dc6f', 'heat_pump': '#48c9b0', 'district': '#bb8fce',
-    'storage': '#85c1e9', 'solar': '#f8c471',
+    'storage': '#85c1e9', 'solar': '#f8c471', 'pipe': '#d5d8dc',
+    'duct': '#d5d8dc',
     'zone': '#d6dbdf', 'other': '#d5d8dc',
     'baseboard': '#e59866', 'fan_coil': '#82e0aa', 'heat_pump_coil': '#76d7c4',
     'water_use': '#7fb3d5', 'terminal': '#aeb6bf',
@@ -334,9 +338,12 @@ def air_loops(model, editable=False):
     for loop in sorted_by_name(model.getAirLoopHVACs()):
         # Air loops have a single supply air-handler path (typically no supply
         # splitter) — every real component becomes a series cell in flow order.
+        supply = decompose_air_supply(loop)
         out.append({'kind': 'air', 'name': loop.nameString(),
-                    'supply': supply_columns(decompose_air_supply(loop)),
+                    'supply': supply_columns(supply),
                     'demand': air_demand(loop, editable=editable),
+                    'demand_series': air_demand_series(loop),
+                    'setpoints': unplaced_setpoints(loop, decomp_cells(supply)),
                     'nodes': loop_nodes(loop)})
     return out
 
@@ -345,9 +352,12 @@ def plant_loops(model):
     out = []
     for loop in sorted_by_name(model.getPlantLoops()):
         supply = decompose_supply_plant(loop)
+        demand = decompose_demand_plant(loop)
         out.append({'kind': plant_kind(supply), 'name': loop.nameString(),
                     'supply': supply_columns(supply),
-                    'demand': demand_branch_lists(decompose_demand_plant(loop)),
+                    'demand': demand_branch_lists(demand),
+                    'demand_series': demand_series(demand),
+                    'setpoints': unplaced_setpoints(loop, decomp_cells(supply)),
                     'nodes': loop_nodes(loop)})
     return out
 
@@ -562,8 +572,7 @@ def zone_hvac_equipment(zone, editable=False):
 
 def demand_cell(component):
     """Build one drawable DEMAND cell for a served component, or None for anything
-    not drawn (nodes, connectors, pipes, unclassified — so a bypass branch of
-    bare pipe yields no cell and its branch is dropped). On a DEMAND side a
+    not drawn (nodes, connectors, NOT_DRAWN). On a DEMAND side a
     chiller means its CONDENSER is the load (a condenser-water loop cooling the
     chillers) and a water-to-water heat pump means its SOURCE side — so these
     surface as loads, suffixed "(condenser)"/"(source)". Zone-contained coils
@@ -578,7 +587,7 @@ def demand_cell(component):
         name = component_name(component)
         spec = demand_spec(component, idd, name)
         if spec is None:
-            return classify_component(component)  # air-handler coils, HX, ... (None for pipes)
+            return classify_component(component)  # air-handler coils, HX, pipes ...
 
         tip = [f"{spec['label']} (served load)", f'Type: {clean_idd(idd)}']
         if name != '':
@@ -687,9 +696,8 @@ def component_name(component):
 def is_real(component):
     """`is_real`: mirrors GridItem.cpp `isNotSplitterMixerNodesPred` — a component
     is part of the drawn topology iff its iddObjectType is NOT a Node, Splitter,
-    Mixer, or Connector. (Pipes pass this test but yield no drawable CELL — the
-    cell builders return None for them — so a bare-pipe bypass branch is empty
-    and dropped.)"""
+    Mixer, or Connector. Pipes are drawn, so a plant loop's bypass is a branch
+    of its own, as in the OpenStudio Application."""
     try:
         return re.search(r'Node|Connector_Splitter|Connector_Mixer|ZoneSplitter|ZoneMixer',
                          component.iddObjectType().valueName()) is None
@@ -725,7 +733,7 @@ def decompose_side(splitter, mixer, whole, pre, post, branch_walk, cell_fn):
 
 def real_cells(components, cell_fn):
     """The drawable cells of an ordered component list (is_real components mapped
-    through the cell builder, dropping nodes/connectors/pipes/unclassified)."""
+    through the cell builder, dropping nodes, connectors and NOT_DRAWN)."""
     return [cell for cell in (cell_fn(c) for c in components if is_real(c))
             if cell is not None]
 
@@ -833,6 +841,30 @@ def supply_columns(decomp):
     return cols
 
 
+def demand_series(decomp):
+    """The demand side's series cells before its splitter and after its mixer
+    (a demand inlet or outlet pipe). With no parallel branches the whole side
+    is already the one branch, so there are none."""
+    if not decomp['branches']:
+        return {'pre': [], 'post': []}
+    return {'pre': decomp['pre'], 'post': decomp['post']}
+
+
+def air_demand_series(loop):
+    """An air loop's demand equipment before its zone splitter and after its
+    zone mixer (a duct). Guarded."""
+    try:
+        splitters = loop.zoneSplitters()
+        if len(splitters) != 1:
+            return {'pre': [], 'post': []}
+        return {'pre': real_cells(loop.demandComponents(loop.demandInletNode(), splitters[0]),
+                                  classify_component),
+                'post': real_cells(loop.demandComponents(loop.zoneMixer(), loop.demandOutletNode()),
+                                   classify_component)}
+    except Exception:
+        return {'pre': [], 'post': []}
+
+
 def demand_branch_lists(decomp):
     """Flatten a demand decomposition into a list of demand BRANCHES (each a series
     of cells) for the demand stack: the parallel branches when present, else the
@@ -843,10 +875,9 @@ def demand_branch_lists(decomp):
     return [] if not decomp['pre'] else [decomp['pre']]
 
 
-# Loop components that are deliberately NOT drawn: lossless placeholders
-# (a bypass branch of bare adiabatic pipe is dropped) and setpoint managers,
-# which sit on nodes rather than in the flow path.
-NOT_DRAWN = r'Pipe_Adiabatic|^OS_Duct$|SetpointManager'
+# Setpoint managers sit on nodes rather than in the flow path, so they are
+# never a cell: each is drawn as a badge on its node (setpoint_badges).
+NOT_DRAWN = r'SetpointManager'
 
 
 def classify_component(component):
@@ -867,7 +898,70 @@ def classify_component(component):
         name = ''
     return {'kind': kind, 'name': name, 'idd': idd, 'label': component_label(idd, name),
             'handle': str(component.handle()),
-            'tooltip': component_tooltip(component, kind, idd, name)}
+            'tooltip': component_tooltip(component, kind, idd, name),
+            'setpoints': node_setpoints(outlet_node(component))}
+
+
+# How each kind of component names the node it discharges into (air side for
+# a water coil, supply air for heat recovery, the mixed-air node for an
+# outdoor-air system).
+_OUTLET_GETTERS = (('to_StraightComponent', 'outletModelObject'),
+                   ('to_WaterToAirComponent', 'airOutletModelObject'),
+                   ('to_AirToAirComponent', 'primaryAirOutletModelObject'),
+                   ('to_AirLoopHVACOutdoorAirSystem', 'mixedAirModelObject'),
+                   ('to_WaterToWaterComponent', 'supplyOutletModelObject'))
+
+
+def outlet_node(component):
+    """The node a component discharges into, or None. Guarded."""
+    for cast, getter in _OUTLET_GETTERS:
+        try:
+            typed = getattr(component, cast)()
+            if not typed.is_initialized():
+                continue
+            outlet = getattr(typed.get(), getter)()
+            if outlet.is_initialized():
+                node = outlet.get().to_Node()
+                if node.is_initialized():
+                    return node.get()
+        except Exception:
+            continue
+    return None
+
+
+def node_setpoints(node):
+    """The setpoint managers on a node, described for a badge."""
+    if node is None:
+        return []
+    try:
+        managers = node.setpointManagers()
+    except Exception:
+        return []
+    return [{'handle': str(manager.handle()), 'name': component_name(manager),
+             'idd': manager.iddObjectType().valueName(), 'node': component_name(node)}
+            for manager in managers]
+
+
+def loop_setpoints(loop):
+    """Every setpoint manager on any node of the loop, in loop order."""
+    found = []
+    try:
+        components = loop.components()
+    except Exception:
+        return found
+    for component in components:
+        node = component.to_Node()
+        if node.is_initialized():
+            found.extend(node_setpoints(node.get()))
+    return found
+
+
+def unplaced_setpoints(loop, cells):
+    """The loop's setpoint managers not already badged on a drawn cell's
+    outlet (a mixer's outlet, a demand node), so they are drawn at the end of
+    the supply row rather than left out."""
+    placed = {sp['handle'] for cell in cells if cell for sp in cell.get('setpoints', ())}
+    return [sp for sp in loop_setpoints(loop) if sp['handle'] not in placed]
 
 
 def classify(idd_name):
@@ -1247,6 +1341,9 @@ def glyph(kind, cx, cy):
                 f'<path d="M{r(cx - 6)} {r(cy - 2)} V{r(cy - 6)} M{r(cx)} {r(cy - 2)} '
                 f'V{r(cy - 6)} M{r(cx + 6)} {r(cy - 2)} V{r(cy - 6)}" '
                 'stroke="#a04000" stroke-width="1.2"/>')
+    if kind in ('pipe', 'duct'):  # a short pipe or duct run
+        return (f'<rect x="{r(cx - 8)}" y="{r(cy - 3)}" width="16" height="6" rx="2" '
+                'fill="none" stroke="#566573" stroke-width="1.4"/>')
     if kind == 'water_use':  # tap / droplet
         return (f'<path d="M{r(cx)} {r(cy - 7)} C{r(cx + 6)} {r(cy)} {r(cx + 4)} {r(cy + 6)} '
                 f'{r(cx)} {r(cy + 6)} C{r(cx - 4)} {r(cy + 6)} {r(cx - 6)} {r(cy)} '
@@ -1302,28 +1399,31 @@ def air_loop_diagram(loop, editable=False):
     supply = loop['supply'] if loop['supply'] else None
     return render_cascade('Air loop diagram', accent, supply,
                           air_demand_branches(loop['demand'], accent, editable=editable),
-                          nodes=loop.get('nodes'))
+                          nodes=loop.get('nodes'), series=loop.get('demand_series'),
+                          setpoints=loop.get('setpoints'))
 
 
 def plant_loop_diagram(loop):
     """PLANT loop cascade: SUPPLY row on top (pump -> boiler/chiller/tower/...,
-    setpoint tick at the outlet), DEMAND on the bottom as splitter -> PARALLEL
+    setpoint managers on their nodes), DEMAND on the bottom as splitter -> PARALLEL
     branch cells (one per served-load group, incl. zone-level baseboard /
     fan-coil coils) stacked vertically -> mixer."""
     accent = LOOP_COLORS.get(loop['kind'], '#555')
     supply = loop['supply'] if loop['supply'] else None
     label = f"{LOOP_LABELS.get(loop['kind'], 'Loop')} diagram"
     return render_cascade(label, accent, supply,
-                          plant_demand_branches(loop['demand'], accent), setpoint=True,
-                          nodes=loop.get('nodes'))
+                          plant_demand_branches(loop['demand'], accent),
+                          nodes=loop.get('nodes'), series=loop.get('demand_series'),
+                          setpoints=loop.get('setpoints'))
 
 
-def render_cascade(title, accent, supply, demand_specs, setpoint=False, nodes=None):
+def render_cascade(title, accent, supply, demand_specs, nodes=None, series=None,
+                   setpoints=None):
     """Assemble a full cascade: measure the supply row and the demand stack, place
     supply on TOP and demand on the BOTTOM (padded to a shared content width and
     centered), then draw the center band and the closing risers between them."""
     sup = measure_supply(supply)
-    dem = measure_demand(demand_specs)
+    dem = measure_demand(demand_specs, series)
     content_w = max(sup['w'], dem['w'])
 
     content_x0 = EDGE + EDGE_GAP
@@ -1342,7 +1442,7 @@ def render_cascade(title, accent, supply, demand_specs, setpoint=False, nodes=No
     demand_x0 = content_x0 + (content_w - dem['w']) / 2.0
 
     nodes = nodes or {}
-    s = draw_supply(sup, accent, supply_x0, supply_cy, setpoint=setpoint, nodes=nodes)
+    s = draw_supply(sup, accent, supply_x0, supply_cy, nodes=nodes, setpoints=setpoints)
     d = draw_demand(dem, accent, demand_x0, demand_top, nodes=nodes)
 
     out = [open_svg(svg_w, svg_h, title)]
@@ -1407,7 +1507,7 @@ def supply_col_dims(col):
             n * CELL_H + (n - 1) * CELL_VGAP]
 
 
-def draw_supply(sup, accent, x0, cy, setpoint=False, nodes=None):
+def draw_supply(sup, accent, x0, cy, nodes=None, setpoints=None):
     """Draw the supply row left->right in flow order. Series columns (one cell) are
     joined by horizontal pipes with flow arrows; a parallel column is drawn as
     its branch series stacked vertically between a splitter (left) and mixer
@@ -1427,6 +1527,7 @@ def draw_supply(sup, accent, x0, cy, setpoint=False, nodes=None):
                                                      nodes=nodes or {})
         else:
             parts.append(supply_cell(col_x, cy - CELL_H / 2.0, col['cells'][0], accent))
+            parts.append(cell_setpoints(col['cells'][0], col_x + CELL_W, cy, accent))
             left_pt = [col_x, cy]
             right_pt = [col_x + CELL_W, cy]
         if prev_right:
@@ -1448,8 +1549,8 @@ def draw_supply(sup, accent, x0, cy, setpoint=False, nodes=None):
                        stroke_width=1.4, stroke_dasharray='5 3', rx=7)
             + svg_text(left + 4, top - 4, label, font_size=10, font_weight=600, fill=accent)
             + '</g>')
-    if setpoint and outlet:
-        parts.append(setpoint_tick(outlet[0] + 9, cy, accent))
+    if setpoints and outlet:
+        parts.append(setpoint_badges(setpoints, outlet[0] + 11, cy, accent))
     return {'parts': parts, 'inlet': inlet, 'outlet': outlet}
 
 
@@ -1471,6 +1572,7 @@ def draw_supply_parallel(parts, col, accent, col_x, col_w, cy, nodes=None):
                 parts.append(svg_line(bx - CELL_HGAP, cyj, bx, cyj, accent, stroke_width=1.4))
                 parts.append(flow_arrow(bx - CELL_HGAP / 2.0, cyj, 'right', accent))
             parts.append(supply_cell(bx, cyj - CELL_H / 2.0, branch_cell, accent))
+            parts.append(cell_setpoints(branch_cell, bx + CELL_W, cyj, accent))
             bx += CELL_W + CELL_HGAP
         branch_right = col_x + len(cells) * CELL_W + (len(cells) - 1) * CELL_HGAP
         parts.append(svg_line(sx, cy, col_x, cyj, accent, stroke_width=1.2))
@@ -1530,13 +1632,18 @@ def cell(x, y, w, h, kind, line1, _line2, tooltip, accent, idd=None, handle=None
 
 # ---- demand stack (BOTTOM) ----
 
-def measure_demand(branch_specs):
+def measure_demand(branch_specs, series=None):
     """Measure the demand block: a shared content width (branches padded to match)
-    and the total stacked height. Width includes the splitter/mixer bus taps."""
+    and the total stacked height. Width includes the splitter/mixer bus taps and
+    any series cells before the splitter and after the mixer."""
+    series = series or {}
+    pre, post = series.get('pre') or [], series.get('post') or []
     content_w = max(b['content_w'] for b in branch_specs)
     stack_h = sum(b['content_h'] for b in branch_specs) + (len(branch_specs) - 1) * CELL_VGAP
-    return {'branches': branch_specs, 'content_w': content_w,
-            'w': 2 * NODE_R + 2 * BUS_TAP + content_w, 'h': stack_h}
+    series_w = (len(pre) + len(post)) * (CELL_W + CELL_HGAP)
+    return {'branches': branch_specs, 'content_w': content_w, 'pre': pre, 'post': post,
+            'w': 2 * NODE_R + 2 * BUS_TAP + content_w + series_w,
+            'h': max(stack_h, CELL_H if pre or post else 0)}
 
 
 def draw_demand(dem, accent, x0, top, nodes=None):
@@ -1544,10 +1651,18 @@ def draw_demand(dem, accent, x0, top, nodes=None):
     stacked vertically (each its own horizontal row rendered by its spec), and a
     mixer node + vertical bus on the RIGHT. Small tap dots where branches meet
     the buses. Returns the splitter/mixer points for the closing risers."""
-    split_x = x0 + NODE_R
+    dcy = top + dem['h'] / 2.0
+    parts = []
+    pre_x = x0
+    for series_cell in dem["pre"]:
+        parts.append(supply_cell(pre_x, dcy - CELL_H / 2.0, series_cell, accent))
+        parts.append(svg_line(pre_x + CELL_W, dcy, pre_x + CELL_W + CELL_HGAP, dcy, accent,
+                              stroke_width=2))
+        parts.append(flow_arrow(pre_x + CELL_W + CELL_HGAP / 2.0, dcy, 'right', accent))
+        pre_x += CELL_W + CELL_HGAP
+    split_x = pre_x + NODE_R
     content_x = split_x + BUS_TAP
     mixer_x = content_x + dem['content_w'] + BUS_TAP
-    dcy = top + dem['h'] / 2.0
 
     centers = []
     y = top
@@ -1555,7 +1670,6 @@ def draw_demand(dem, accent, x0, top, nodes=None):
         centers.append(y + b['content_h'] / 2.0)
         y += b['content_h'] + CELL_VGAP
 
-    parts = []
     parts.append(svg_line(split_x, centers[0], split_x, centers[-1], accent, stroke_width=2))
     parts.append(svg_line(mixer_x, centers[0], mixer_x, centers[-1], accent, stroke_width=2))
     for i, b in enumerate(dem['branches']):
@@ -1572,7 +1686,15 @@ def draw_demand(dem, accent, x0, top, nodes=None):
                           node=nodes.get('demand_splitter')))
     parts.append(node_dot(mixer_x, dcy, accent, 'Demand mixer (outlet)', css='demand-mixer',
                           node=nodes.get('demand_mixer')))
-    return {'parts': parts, 'splitter': [split_x, dcy], 'mixer': [mixer_x, dcy]}
+    post_x = mixer_x + CELL_HGAP
+    for series_cell in dem['post']:
+        parts.append(svg_line(post_x - CELL_HGAP, dcy, post_x, dcy, accent, stroke_width=2))
+        parts.append(flow_arrow(post_x - CELL_HGAP / 2.0, dcy, 'right', accent))
+        parts.append(supply_cell(post_x, dcy - CELL_H / 2.0, series_cell, accent))
+        post_x += CELL_W + CELL_HGAP
+    left = [x0, dcy] if dem['pre'] else [split_x, dcy]
+    right = [post_x - CELL_HGAP, dcy] if dem['post'] else [mixer_x, dcy]
+    return {'parts': parts, 'splitter': left, 'mixer': right}
 
 
 def air_demand_branches(zones, accent, editable=False):
@@ -1862,12 +1984,29 @@ def node_dot(x, y, accent, label, css=None, node=None):
             f'stroke="{accent}" stroke-width="1.8"/></g>')
 
 
-def setpoint_tick(x, y, accent):
-    """A setpoint-manager tick at a supply outlet node."""
-    return ('<g><title>Setpoint node (supply outlet)</title>'
-            f'<line x1="{r(x)}" y1="{r(y - 7)}" x2="{r(x)}" y2="{r(y + 7)}" '
-            f'stroke="{accent}" stroke-width="1.6"/>'
-            f'<circle cx="{r(x)}" cy="{r(y - 9)}" r="2.4" fill="{accent}"/></g>')
+def cell_setpoints(data, right_x, cy, accent):
+    """The badges of the setpoint managers on a cell's outlet node, drawn just
+    past the cell, where that node is on the line."""
+    return setpoint_badges((data or {}).get('setpoints') or [], right_x + 11, cy, accent)
+
+
+def setpoint_badges(setpoints, x, cy, accent):
+    """One small icon per setpoint manager on a node at (x, cy): the first
+    above the line, the second below, further ones beside them. Each carries
+    its handle so a host can open it."""
+    parts = []
+    for i, sp in enumerate(setpoints):
+        bx = x + (i // 2) * 20
+        by = cy - 15 if i % 2 == 0 else cy + 15
+        title = (f"Setpoint manager on {sp['node']}\nType: {clean_idd(sp['idd'])}"
+                 f"\nName: {sp['name']}")
+        icon = (icon_use(sp['idd'], bx - 7, by - 7, 14)
+                or f'<circle cx="{r(bx)}" cy="{r(by)}" r="3" fill="{accent}"/>')
+        parts.append(f'<g class="setpoint"{_component_handle_attr(sp["handle"])}>'
+                     f'<title>{esc(title)}</title>'
+                     f'<circle cx="{r(bx)}" cy="{r(by)}" r="9" fill="#fff" stroke="{accent}" '
+                     f'stroke-width="1.2"/>{icon}</g>')
+    return ''.join(parts)
 
 
 def flow_arrow(x, y, direction, color):

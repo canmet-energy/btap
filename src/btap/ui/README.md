@@ -61,11 +61,15 @@ SDK can place on a loop is drawn; a type without its own symbol is a generic
 cell labelled with its type. Outdoor-air equipment (an HRV, a preheat coil, a
 relief fan) is drawn before the outdoor-air box as **OA:** or **Relief:**,
 plenums appear in their zone's cell, and the splitter and mixer junctions open
-the loop's real splitter and mixer objects. Lossless adiabatic pipes, ducts
-and setpoint managers are not drawn. Beside the diagrams the HVAC group has
+the loop's real splitter and mixer objects. Pipes and ducts are drawn like any
+component, so a plant bypass is its own branch, and demand-side series
+components appear before the demand splitter and after the mixer. Each
+setpoint manager is a small icon on its node, just past the component whose
+outlet it controls (or at the end of the supply row when no drawn component
+feeds that node). Beside the diagrams the HVAC group has
 two lists: **Performance curves**, and **Other HVAC**, which holds only what the
-diagrams do not draw (setpoint managers, controllers, sizing objects, any
-component on no loop) plus the junctions and pipes. Nodes and connections are
+diagrams do not draw (controllers, sizing objects, any component on no loop)
+plus the junctions and pipes. Nodes and connections are
 plumbing and are not listed. Without the HVAC integration there are no
 diagrams, so Other HVAC lists every HVAC type in the model. Each HVAC type
 shows the icon the diagrams draw: the OpenStudio Application's where it has

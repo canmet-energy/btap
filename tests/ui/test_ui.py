@@ -3961,4 +3961,4 @@ class TestHvacIconsAndDrawnCounts(unittest.TestCase):
         self.assertEqual(drawn["AirLoopHVAC"], 1)
         self.assertEqual(drawn["ZoneHVAC:Baseboard:Convective:Water"], 1)
         self.assertEqual(drawn["Coil:Heating:Water:Baseboard"], 1, "a baseboard's own coil")
-        self.assertNotIn("SetpointManager:MixedAir", drawn)
+        self.assertEqual(drawn["SetpointManager:MixedAir"], 1, "drawn on its node")

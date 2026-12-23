@@ -260,6 +260,41 @@ class TestModelDiagrams(unittest.TestCase):
         for plenum in model.getAirLoopHVACReturnPlenums():
             self.assertNotIn(f'data-zone-equipment-remove="{plenum.handle()}"', svg)
 
+    def test_pipes_ducts_and_setpoint_managers_are_drawn(self):
+        import openstudio
+
+        model_ns = openstudio.model
+        model = model_ns.Model()
+        air_loop = model_ns.AirLoopHVAC(model)
+        duct = model_ns.Duct(model)
+        self.assertTrue(duct.addToNode(air_loop.supplyOutletNode()))
+        fan = model_ns.FanConstantVolume(model, model.alwaysOnDiscreteSchedule())
+        self.assertTrue(fan.addToNode(air_loop.supplyOutletNode()))
+        on_fan = model_ns.SetpointManagerMixedAir(model)
+        self.assertTrue(on_fan.addToNode(air_loop.supplyOutletNode()))
+
+        plant = model_ns.PlantLoop(model)
+        boiler = model_ns.BoilerHotWater(model)
+        bypass = model_ns.PipeAdiabatic(model)
+        self.assertTrue(plant.addSupplyBranchForComponent(boiler))
+        self.assertTrue(plant.addSupplyBranchForComponent(bypass))
+        coil = model_ns.CoilHeatingWater(model)
+        self.assertTrue(plant.addDemandBranchForComponent(coil))
+        self.assertTrue(plant.addDemandBranchForComponent(model_ns.CoilHeatingWater(model)))
+        demand_inlet = model_ns.PipeAdiabatic(model)
+        self.assertTrue(demand_inlet.addToNode(plant.demandInletNode()))
+        # On the supply mixer's outlet, which follows no drawn cell.
+        on_mixer = model_ns.SetpointManagerScheduled(
+            model, model_ns.ScheduleConstant(model))
+        self.assertTrue(on_mixer.addToNode(plant.supplyOutletNode()))
+
+        bundle = modeling.model_hvac_diagrams(model, editable=True)
+        svg = ''.join(loop['svg'] for loop in bundle['loops'])
+        for item in (duct, bypass, demand_inlet, on_fan, on_mixer):
+            with self.subTest(item=item.iddObjectType().valueName()):
+                self.assertIn(f'data-component-handle="{item.handle()}"', svg)
+        self.assertEqual(svg.count('class="setpoint"'), 2)
+
     def test_model_hvac_diagrams_never_raises_on_empty_model(self):
         import openstudio
 

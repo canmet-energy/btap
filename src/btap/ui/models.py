@@ -235,8 +235,8 @@ class ModelSession:
 def _hvac_drawn_objects(model) -> list:
     """The objects the HVAC diagrams draw, or open from a drawn cell: every
     loop and its components, outdoor-air stream equipment, zone equipment,
-    and the HVAC components nested in those (a baseboard's coil). A node's
-    children are its setpoint managers, which the diagrams do not draw."""
+    and the HVAC components nested in those (a baseboard's coil, a node's
+    setpoint managers)."""
     drawn: dict[str, Any] = {}
 
     def add(obj) -> None:
@@ -244,8 +244,6 @@ def _hvac_drawn_objects(model) -> list:
         if handle in drawn:
             return
         drawn[handle] = obj
-        if obj.to_Node().is_initialized():
-            return
         parent = obj.to_ParentObject()
         if parent.is_initialized():
             for child in parent.get().children():
