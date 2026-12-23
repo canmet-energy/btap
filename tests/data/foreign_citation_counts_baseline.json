@@ -192,6 +192,9 @@
     },
     "f\"{hp_article}.(2)(a); {hp_article}.(2)(f); \"\n                                    f\"Table {hp_article.rsplit('.', 1)[0]}.7.-B Note (3)\"": {
       "cited": 1
+    },
+    "f'{subsection}.18.(3)(a)'": {
+      "cited": 1
     }
   },
   "static": {
@@ -398,6 +401,7 @@
     "Re-baselined for #384 / D-38. The staged condenser resizing audit adds one citation to 5.2.6.3.(1), increasing its cited count from 3 to 4. No citation was removed.",
     "Re-baselined 2026-12-17 for #398 / D-124. The auto/strict ancillary policy adds a selected-rule warning through `policy_report[\"rule\"]` and one inferred-relationship citation through `note`; the dynamic citation total rises 140 -> 142. No prior citation is removed.",
     "Re-baselined 2026-12-18 for #406 / D-125. The strict-majority selection warning adds one call at `f\"{_selection_article_base(selection)}.(1)\"`, increasing its warning count from 1 to 2 and the dynamic total from 142 to 143. This is the new conditional target-selection disclosure; no prior citation is removed.",
-    "Re-baselined 2026-12-23 for #413 / D-127, D-128 and D-129. Foreign dynamic sites rise 143 -> 147 (the System 6 fan-article expression and the D-127 heat-pump Note (3) expression) and static foreign sites on 8.4.4.7.(1), 4.2.1.6.(1)(b) and 3.1.1.7.(1) rise. Nothing previously counted is removed."
+    "Re-baselined 2026-12-23 for #413 / D-127, D-128 and D-129. Foreign dynamic sites rise 143 -> 147 (the System 6 fan-article expression and the D-127 heat-pump Note (3) expression) and static foreign sites on 8.4.4.7.(1), 4.2.1.6.(1)(b) and 3.1.1.7.(1) rise. Nothing previously counted is removed.",
+    "Re-baselined 2026-12-23 for #413 / D-130. The staged heat pump's supplemental-heater setpoint decision cites `f'{subsection}.18.(3)(a)'`, adding one dynamic cited site (147 -> 148). Nothing previously counted is removed."
   ]
 }

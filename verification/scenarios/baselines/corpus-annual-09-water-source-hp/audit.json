@@ -2059,12 +2059,13 @@
  },
  {
   "step": "coverage",
-  "action": "Supply Air Systems (airflow rates, fan specs) \u2014 implemented: systems 1-5 fan specs applied: supply 640 Pa at 40% combined efficiency, no return-fan spec",
+  "action": "Supply Air Systems (airflow rates, fan specs) \u2014 implemented: systems 1-5 fan specs applied: supply 640 Pa at 40% combined efficiency, no return-fan spec; supply air reset to the block's load, with a staged heat pump's loop supplemental heater floored at 5 C so it never reheats air the unit has cooled while the economizer keeps its 13 C reference (D-130)",
   "inputs": {
    "status": "implemented",
    "decisions_citing": 5,
    "code": [
-    "src/btap/codes/necb/hvac/reference.py#_apply_fan_rules"
+    "src/btap/codes/necb/hvac/reference.py#_apply_fan_rules",
+    "src/btap/codes/necb/hvac/reference.py#_apply_supplemental_heat_setpoint"
    ]
   },
   "article": "8.4.4.18.(3)",

@@ -130,6 +130,12 @@
    "uses": 2,
    "authority": "D-128 (phylroy, #413)",
    "reason": "Both editions' supply-air coverage names the reference System 6 implementation of supply-temperature reset and zone outdoor-air minimums."
+  },
+  {
+   "ref": "src/btap/codes/necb/hvac/reference.py#_apply_supplemental_heat_setpoint",
+   "uses": 2,
+   "authority": "D-130 (phylroy, #413)",
+   "reason": "Both editions' Systems 1-5 supply-air coverage names the staged heat pump's supplemental-heater setpoint, which resets supply air to the block load."
   }
  ]
 }

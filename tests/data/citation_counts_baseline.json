@@ -89,7 +89,7 @@
       "warn": 3
     },
     "8.4.4.18": {
-      "cited": 3
+      "cited": 4
     }
   },
   "2025": {
@@ -183,7 +183,7 @@
       "warn": 2
     },
     "8.4.5.18": {
-      "cited": 3
+      "cited": 4
     }
   },
   "_provenance": [
@@ -221,6 +221,7 @@
     "Re-baselined 2026-12-09 for #324 / D-52. The proposed-Ideal-Loads refusal warns under 8.4.x.1.(5), because Ideal Loads does not establish real heating equipment or fuel. The shared path.py source adds three scanner-visible warning sites: 2020/8.4.5.1 and 2025/8.4.4.1 plus 8.4.5.1 (303 -> 306). The 2020 8.4.4 counterpart remains excluded by the existing umbrella/EUI rule. No previous citation is removed.",
     "Re-baselined 2026-12-14 for #375 / D-11. The post-sizing reference-pump decision for the metered-power floor adds one edition-derived 8.4.x.14.(4)-(5) citation site per edition, increasing 2020/8.4.4.14 and 2025/8.4.5.14 from five to six cited sites (306 -> 308). Scoping that treatment to hot-water loops restores a distinct decision site for the retained cooling and heat-rejection flow clamp, adding one more cited site per edition (308 -> 310); no previous citation is removed.",
     "Re-baselined 2026-12-17 for #398 / D-124. Strict ancillary-policy refusal adds an edition-specific warning citation for the governing reference-system selection rule, increasing the shared-source warning count for 8.4.5.7 by one in both edition inventories (310 -> 312). No prior citation is removed.",
-    "Re-baselined 2026-12-23 for #413 / D-127, D-128 and D-129. The reference HVAC rulings add Section 8.4 citation sites in both editions: one cited site on 8.4.x.7 (Table 8.4.x.7.-B Note (3), one packaged heat pump per thermal block), one cited site on 8.4.x.13, and three cited sites on 8.4.x.18 (System 6 outdoor-air minimum and full-airflow staging). 312 -> 322. No prior citation is removed."
+    "Re-baselined 2026-12-23 for #413 / D-127, D-128 and D-129. The reference HVAC rulings add Section 8.4 citation sites in both editions: one cited site on 8.4.x.7 (Table 8.4.x.7.-B Note (3), one packaged heat pump per thermal block), one cited site on 8.4.x.13, and three cited sites on 8.4.x.18 (System 6 outdoor-air minimum and full-airflow staging). 312 -> 322. No prior citation is removed.",
+    "Re-baselined 2026-12-23 for #413 / D-130. The staged heat pump's supplemental-heater setpoint decision adds one cited 8.4.x.18.(3)(a) site per edition (8.4.4.18 and 8.4.5.18 cited 3 -> 4; 322 -> 324). No prior citation is removed."
   ]
 }

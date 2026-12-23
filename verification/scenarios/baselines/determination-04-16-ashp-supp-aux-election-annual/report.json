@@ -52,25 +52,25 @@
  },
  "reference": {
   "clean_run": true,
-  "total_site_kwh": 199447.2,
-  "electricity_kwh": 79019.4,
-  "natural_gas_kwh": 120427.8,
+  "total_site_kwh": 198494.4,
+  "electricity_kwh": 79141.7,
+  "natural_gas_kwh": 119352.8,
   "district_heating_kwh": 0.0,
   "district_cooling_kwh": 0.0,
   "end_uses_kwh": {
-   "heating": 106316.7,
-   "cooling": 5380.6,
+   "heating": 105366.7,
+   "cooling": 5377.8,
    "fans": 38941.7,
-   "pumps": 1275.0,
+   "pumps": 1277.8,
    "interior_lighting": 9411.1,
    "interior_equipment": 22311.1,
    "water_systems": 14463.9
   },
   "floor_area_m2": 800.0,
-  "eui_kwh_per_m2": 249.3,
+  "eui_kwh_per_m2": 248.1,
   "unmet_occupied_hours": {
    "heating": 0.0,
-   "cooling": 21.5
+   "cooling": 20.75
   },
   "zone_unmet_occupied_hours": {
    "THERMAL ZONE 1": {
@@ -79,7 +79,7 @@
    },
    "THERMAL ZONE 2": {
     "heating": 0.0,
-    "cooling": 5.75
+    "cooling": 4.0
    },
    "THERMAL ZONE 3": {
     "heating": 0.0,
@@ -138,7 +138,7 @@
     },
     "reference": {
      "heating": 0.0,
-     "cooling": 21.5
+     "cooling": 20.75
     }
    }
   },
@@ -162,7 +162,7 @@
     },
     "reference": {
      "heating": 0.0,
-     "cooling": 21.5
+     "cooling": 20.75
     }
    }
   },
@@ -186,12 +186,12 @@
     },
     "reference": {
      "heating": 0.0,
-     "cooling": 21.5
+     "cooling": 20.75
     }
    }
   }
  ],
- "percent_of_target": 64.7,
+ "percent_of_target": 65.0,
  "tier": 2,
  "annual": true,
  "ahj_applied": [
@@ -329,7 +329,7 @@
     "article": "NECB 2020 Table 5.2.12.1.-N; 8.4.5.2.",
     "target": "Primary Boiler",
     "detail": "boiler efficiency applied",
-    "entry_index": 261
+    "entry_index": 266
    },
    {
     "id": "AHJ-14",
@@ -338,7 +338,7 @@
     "article": "NECB 2020 Table 5.2.12.1.-O; 8.4.5.3.",
     "target": "Coil Heating Gas 1",
     "detail": "gas heating coil efficiency applied",
-    "entry_index": 293
+    "entry_index": 298
    },
    {
     "id": "AHJ-14",
@@ -347,7 +347,7 @@
     "article": "NECB 2020 Table 5.2.12.1.-O; 8.4.5.3.",
     "target": "Coil Heating Gas 2",
     "detail": "gas heating coil efficiency applied",
-    "entry_index": 294
+    "entry_index": 299
    },
    {
     "id": "AHJ-14",
@@ -356,7 +356,7 @@
     "article": "NECB 2020 Table 5.2.12.1.-O; 8.4.5.3.",
     "target": "Coil Heating Gas 3",
     "detail": "gas heating coil efficiency applied",
-    "entry_index": 295
+    "entry_index": 300
    },
    {
     "id": "AHJ-14",
@@ -365,7 +365,7 @@
     "article": "NECB 2020 Table 5.2.12.1.-O; 8.4.5.3.",
     "target": "Coil Heating Gas 4",
     "detail": "gas heating coil efficiency applied",
-    "entry_index": 296
+    "entry_index": 301
    },
    {
     "id": "AHJ-14",
@@ -374,7 +374,7 @@
     "article": "NECB 2020 Table 5.2.12.1.-O; 8.4.5.3.",
     "target": "Coil Heating Gas 5",
     "detail": "gas heating coil efficiency applied",
-    "entry_index": 297
+    "entry_index": 302
    }
   ]
  },

@@ -211,6 +211,51 @@ class TestNecbReference(unittest.TestCase):
             self.assertAlmostEqual(
                 -10.0, c.minimumOutdoorDryBulbTemperatureforCompressorOperation(), delta=1e-6)
 
+    # D-130: the loop supplemental heater follows a 5 degC floor so it never
+    # reheats air the staged unit has cooled; the economizer keeps a 13 degC
+    # reference on the unit outlet. Checked through EnergyPlus translation,
+    # where OpenStudio would otherwise add its own mixed-air manager.
+    def test_heat_pump_supplemental_heater_only_heats(self):
+        model = self.proposed('PTHP')
+        result = hvac.reference_hvac(
+            model, building={'storeys': 1, 'zone_types': types(model, 'Office - enclosed')})
+        loops = result.model.getAirLoopHVACs()
+        self.assertTrue(len(loops))
+        expected = {}
+        for loop_ in loops:
+            outlet = [m.to_SetpointManagerSingleZoneReheat().get()
+                      for m in loop_.supplyOutletNode().setpointManagers()]
+            self.assertEqual([5.0], [m.minimumSupplyAirTemperature() for m in outlet])
+            components = list(loop_.supplyComponents())
+            unit = next(i for i, c in enumerate(components)
+                        if c.to_AirLoopHVACUnitarySystem().is_initialized())
+            unit_outlet = components[unit + 1].to_Node().get()
+            reference = [m.to_SetpointManagerSingleZoneReheat().get()
+                         for m in unit_outlet.setpointManagers()]
+            self.assertEqual([13.0], [m.minimumSupplyAirTemperature() for m in reference])
+            self.assertEqual(outlet[0].controlZone().get().nameString(),
+                             reference[0].controlZone().get().nameString())
+            expected[unit_outlet.nameString()] = loop_.nameString()
+
+        decisions = [e for e in result.audit.entries if e.get('ruling') == 'D-130']
+        self.assertEqual(sorted(expected.values()), sorted(e['target'] for e in decisions))
+        self.assertEqual({'8.4.4.18.(3)(a)'}, {e['article'] for e in decisions})
+
+        workspace = openstudio.energyplus.ForwardTranslator().translateModel(result.model)
+        mixed = workspace.getObjectsByType(openstudio.IddObjectType('SetpointManager:MixedAir'))
+        self.assertEqual(sorted(expected), sorted(o.getString(2).get() for o in mixed),
+                         'one mixed-air manager per loop, referencing the 13 degC unit outlet')
+
+    def test_staged_psz_without_loop_heater_keeps_its_setpoint(self):
+        model = self.proposed('Baseboard electric')
+        result = hvac.reference_hvac(
+            model, building={'storeys': 1, 'zone_types': types(model, 'Office - enclosed')})
+        self.assertEqual([3], sorted({a.reference_system for a in result.assignments}))
+        managers = result.model.getSetpointManagerSingleZoneReheats()
+        self.assertTrue(len(managers))
+        self.assertEqual({13.0}, {m.minimumSupplyAirTemperature() for m in managers})
+        self.assertFalse(any(e.get('ruling') == 'D-130' for e in result.audit.entries))
+
     # 8.4.4.8: oversizing = lesser of proposed and 30%/10% caps
     def test_oversizing_caps_and_audit_trail(self):
         model = self.proposed('Baseboard gas boiler')
