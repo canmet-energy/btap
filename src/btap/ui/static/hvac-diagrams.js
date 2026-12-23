@@ -210,7 +210,7 @@ export function createHvacDiagramWorkflow({
       ? t("hvac.diagrams_empty")
       : tf("hvac.diagrams_summary", {
         loops: String(result.loops.length),
-        components: String(result.components.length),
+        components: String(result.components.filter((item) => !item.structural).length),
       });
 
     for (const loop of result.loops) {
@@ -262,6 +262,7 @@ export function createHvacDiagramWorkflow({
     const componentList = document.createElement("ul");
     componentList.id = "hvac-component-list";
     for (const item of result.components) {
+      if (item.structural) continue;
       const row = document.createElement("li");
       const button = document.createElement("button");
       button.type = "button";

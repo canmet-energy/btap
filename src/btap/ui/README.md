@@ -55,8 +55,14 @@ EnergyPlus needs one. Gross and net area (area for a sub-surface) are computed
 from the geometry and shown read-only.
 The Schedules workflow exposes ruleset priorities, recurring calendar rules,
 day profiles, type limits and consuming objects. **HVAC systems** opens on
-**Diagrams & operations**. Choose a component next to the diagrams to open
-its supported fields in the properties panel. **Space types** compares each SpaceType’s
+**Diagrams & operations**. Choose a component in a diagram, or in the list
+beside it, to open its fields in the properties panel. Every component the
+SDK can place on a loop is drawn; a type without its own symbol is a generic
+cell labelled with its type. Outdoor-air equipment (an HRV, a preheat coil, a
+relief fan) is drawn before the outdoor-air box as **OA:** or **Relief:**,
+plenums appear in their zone's cell, and the splitter and mixer junctions open
+the loop's real splitter and mixer objects. Lossless adiabatic pipes, ducts
+and setpoint managers are not drawn. **Space types** compares each SpaceType’s
 assigned loads and their schedules with its default schedule, construction and
 outdoor-air assignments. Select rows to review and confirm a shared default
 construction, schedule or outdoor-air assignment; the change is atomic and

@@ -129,6 +129,137 @@ class TestModelDiagrams(unittest.TestCase):
         self.assertIn('data-add-zone-branch', empty, 'an empty loop offers only the add branch')
         self.assertNotIn('No terminal', empty)
 
+    def test_every_loop_component_the_sdk_can_attach_is_drawn(self):
+        # Sweeps every HVACComponent class the installed SDK constructs from a
+        # model alone, so a component added by a new OpenStudio version is
+        # drawn (as a generic cell at worst) rather than silently dropped.
+        import inspect
+        import re
+
+        import openstudio
+
+        from btap.modeling.hvac.catalog_report import NOT_DRAWN
+
+        model_ns = openstudio.model
+
+        def attach(component, model, zone):
+            air_loop = model_ns.AirLoopHVAC(model)
+            plant = model_ns.PlantLoop(model)
+            hvac = component.to_HVACComponent().get()
+            for attempt in (
+                lambda: component.addToNode(air_loop.supplyOutletNode()),
+                lambda: plant.addSupplyBranchForComponent(hvac),
+                lambda: plant.addDemandBranchForComponent(hvac),
+            ):
+                try:
+                    if attempt():
+                        return True
+                except Exception:
+                    continue
+            return False
+
+        checked, missing = 0, []
+        for name, cls in inspect.getmembers(model_ns, inspect.isclass):
+            if name.endswith('_Impl') or name.startswith('Optional'):
+                continue
+            try:
+                if not issubclass(cls, model_ns.HVACComponent) or cls is model_ns.HVACComponent:
+                    continue
+                if issubclass(cls, (model_ns.ZoneHVACComponent, model_ns.ThermalZone)):
+                    continue  # zone equipment is drawn per zone, not on a loop
+            except TypeError:
+                continue
+            model = model_ns.Model()
+            zone = model_ns.ThermalZone(model)
+            try:
+                component = cls(model)
+            except Exception:
+                continue  # needs constructor arguments
+            idd = component.iddObjectType().valueName()
+            if re.search(NOT_DRAWN + r'|Node|Connector|AirTerminal|Splitter|Mixer|Plenum', idd):
+                continue
+            if not attach(component, model, zone):
+                continue  # only lives inside a container, which is drawn
+            checked += 1
+            bundle = modeling.model_hvac_diagrams(model, editable=True)
+            svg = ''.join(loop['svg'] for loop in bundle['loops'])
+            if f'data-component-handle="{component.handle()}"' not in svg:
+                missing.append(name)
+        self.assertGreater(checked, 80)
+        self.assertEqual(missing, [])
+
+    def test_outdoor_air_stream_equipment_is_drawn_in_flow_order(self):
+        import re
+
+        import openstudio
+
+        model_ns = openstudio.model
+        model = model_ns.Model()
+        air_loop = model_ns.AirLoopHVAC(model)
+        oa_system = model_ns.AirLoopHVACOutdoorAirSystem(
+            model, model_ns.ControllerOutdoorAir(model))
+        oa_system.addToNode(air_loop.supplyOutletNode())
+        recovery = model_ns.HeatExchangerAirToAirSensibleAndLatent(model)
+        recovery.addToNode(oa_system.outboardOANode().get())
+        preheat = model_ns.CoilHeatingElectric(model)
+        preheat.addToNode(oa_system.outboardOANode().get())
+        relief_fan = model_ns.FanSystemModel(model)
+        relief_fan.addToNode(oa_system.outboardReliefNode().get())
+
+        svg = modeling.model_hvac_diagrams(model, editable=True)['loops'][0]['svg']
+        order = re.findall(r'data-component-handle="([^"]+)"', svg)
+        expected = [str(item.handle()) for item in (preheat, recovery, relief_fan, oa_system)]
+        self.assertEqual([handle for handle in order if handle in expected], expected)
+        self.assertIn('OA: Electric', svg)
+        self.assertIn('Relief: Fan', svg)
+
+    def test_unrecognised_unitary_container_is_drawn_with_its_type(self):
+        import openstudio
+
+        model_ns = openstudio.model
+        model = model_ns.Model()
+        air_loop = model_ns.AirLoopHVAC(model)
+        bypass = model_ns.AirLoopHVACUnitaryHeatCoolVAVChangeoverBypass(
+            model, model_ns.FanConstantVolume(model),
+            model_ns.CoilCoolingDXSingleSpeed(model), model_ns.CoilHeatingElectric(model))
+        self.assertTrue(bypass.addToNode(air_loop.supplyOutletNode()))
+        svg = modeling.model_hvac_diagrams(model, editable=True)['loops'][0]['svg']
+        self.assertIn(f'data-component-handle="{bypass.handle()}"', svg)
+        self.assertIn('Air loop HVAC unitary heat cool VAV changeover bypass', svg)
+
+    def test_plenums_and_loop_junctions_open_their_objects(self):
+        import openstudio
+
+        model_ns = openstudio.model
+        model = model_ns.Model()
+        air_loop = model_ns.AirLoopHVAC(model)
+        zones = []
+        for index in range(2):
+            zone = model_ns.ThermalZone(model)
+            zone.setName(f'Served {index}')
+            air_loop.addBranchForZone(zone, model_ns.AirTerminalSingleDuctConstantVolumeNoReheat(
+                model, model.alwaysOnDiscreteSchedule()))
+            zones.append(zone)
+        self.assertTrue(zones[0].setReturnPlenum(model_ns.ThermalZone(model)))
+        self.assertTrue(zones[1].setSupplyPlenum(model_ns.ThermalZone(model)))
+        plant = model_ns.PlantLoop(model)
+        for _ in range(2):
+            plant.addSupplyBranchForComponent(model_ns.BoilerHotWater(model))
+
+        bundle = modeling.model_hvac_diagrams(model, editable=True)
+        svg = ''.join(loop['svg'] for loop in bundle['loops'])
+        expected = [
+            air_loop.zoneSplitter(), air_loop.zoneMixer(),
+            model.getAirLoopHVACSupplyPlenums()[0], model.getAirLoopHVACReturnPlenums()[0],
+            plant.supplySplitter(), plant.supplyMixer(), plant.demandSplitter(), plant.demandMixer(),
+        ]
+        for item in expected:
+            with self.subTest(item=item.iddObjectType().valueName()):
+                self.assertIn(f'data-component-handle="{item.handle()}"', svg)
+        # A plenum is detached through its zone, not removed as zone equipment.
+        for plenum in model.getAirLoopHVACReturnPlenums():
+            self.assertNotIn(f'data-zone-equipment-remove="{plenum.handle()}"', svg)
+
     def test_model_hvac_diagrams_never_raises_on_empty_model(self):
         import openstudio
 

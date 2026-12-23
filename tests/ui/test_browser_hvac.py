@@ -66,6 +66,7 @@ class TestBrowserHvac(unittest.TestCase):
         unserved = openstudio.model.ThermalZone(model)
         unserved.setName("UI currently unserved zone")
         self.assertTrue(loop.addBranchForZone(served))
+        loop.zoneSplitter().setName("UI zone splitter")
         with tempfile.TemporaryDirectory() as temp_dir:
             path = Path(temp_dir) / "diagram-zone-branches.osm"
             self.assertTrue(model.save(openstudio.path(str(path)), True))
@@ -111,6 +112,20 @@ class TestBrowserHvac(unittest.TestCase):
                 expect(dialog.locator(".section-card")).to_have_count(1)
                 dialog.get_by_role("button", name="Close").click()
                 expect(dialog).to_be_hidden()
+
+                # The demand junction is the loop's real zone splitter; it opens
+                # from the diagram but stays out of the component list.
+                splitter = diagram.locator(
+                    f'g[data-component-handle="{loop.zoneSplitter().handle()}"]'
+                )
+                expect(splitter).to_have_attribute("role", "button")
+                splitter.click()
+                expect(page.locator("#form-title")).to_contain_text("UI zone splitter")
+                page.keyboard.press("Escape")
+                expect(dialog).to_be_hidden()
+                expect(page.locator(
+                    f'#hvac-component-list [data-component-handle="{loop.zoneSplitter().handle()}"]'
+                )).to_have_count(0)
 
                 diagram.get_by_role("button", name="Add a thermal zone to UI zone branch loop").click()
                 dialog = page.locator("dialog[open]").last

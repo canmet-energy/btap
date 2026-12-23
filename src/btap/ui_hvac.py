@@ -214,11 +214,7 @@ class HVACAuthoring:
             component = item.to_HVACComponent()
             idd = item.iddObject()
             object_type = idd.name().removeprefix("OS:")
-            if (
-                not component.is_initialized()
-                or item.to_Node().is_initialized()
-                or object_type in _STRUCTURAL_COMPONENT_TYPES
-            ):
+            if not component.is_initialized() or item.to_Node().is_initialized():
                 continue
             hvac = component.get()
             air_loop = hvac.airLoopHVAC()
@@ -226,6 +222,9 @@ class HVACAuthoring:
             result.append({
                 "handle": str(item.handle()),
                 "type": object_type,
+                # Splitters and mixers open from their junction in the diagram;
+                # the component list and drag-to-plant leave them out.
+                "structural": object_type in _STRUCTURAL_COMPONENT_TYPES,
                 "name": self._object_name(item, idd) or object_type,
                 "air_loop": (
                     {"handle": str(air_loop.get().handle()), "name": air_loop.get().nameString()}
