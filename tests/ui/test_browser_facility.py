@@ -392,6 +392,58 @@ class TestBrowserFacility(unittest.TestCase):
             self.assertEqual(page_errors, [])
             browser.close()
 
+    def test_back_returns_through_followed_links_and_workflow_changes(self):
+        import openstudio
+        from playwright.sync_api import expect, sync_playwright
+
+        server, _ = _viewer_server(self, openstudio)
+        with sync_playwright() as playwright:
+            browser = playwright.chromium.launch()
+            page = browser.new_page(viewport={"width": 1600, "height": 1100})
+            page_errors = []
+            page.on("pageerror", lambda error: page_errors.append(str(error)))
+            page.goto(f"http://127.0.0.1:{server.server_port}")
+            expect(page.locator("#model-state")).to_contain_text("Loaded viewer.osm")
+            back = page.get_by_role("button", name="← Back")
+            title = page.locator("#form-title")
+            current_group = page.locator(".browser-group-toggle[aria-current=true]")
+            expect(back).to_be_disabled()
+
+            page.locator('.browser-group-toggle[data-group="facility"]').click()
+            tree = page.get_by_role("tree", name="Building tree")
+            page.get_by_role("button", name="Show spaces").click()
+            tree.get_by_role("treeitem", name="UI west room", exact=True).locator(
+                ":scope > .model-tree-row"
+            ).click()
+            expect(title).to_have_text("Space: UI west room")
+            page.get_by_role("button", name="Open linked Building story").click()
+            expect(title).to_have_text("Building story: UI ground story")
+            expect(back).to_have_attribute("title", "Back to Space: UI west room (Alt+←)")
+            page.locator('.browser-group-toggle[data-group="building"]').click()
+            expect(current_group).to_have_text("Site")
+            # Typing and saving are not navigation: no entry is added.
+            page.locator("#site-name").fill("Back test site")
+
+            back.click()
+            expect(current_group).to_have_text("Facility")
+            expect(title).to_have_text("Building story: UI ground story")
+            back.click()
+            expect(title).to_have_text("Space: UI west room")
+            expect(tree.get_by_role("treeitem", name="UI west room", exact=True)).to_have_attribute(
+                "aria-selected", "true"
+            )
+            # The browser's own Forward and Back use the same entries.
+            page.go_forward()
+            expect(title).to_have_text("Building story: UI ground story")
+            page.go_back()
+            expect(title).to_have_text("Space: UI west room")
+            back.click()
+            back.click()
+            expect(current_group).not_to_have_text("Facility")
+            expect(back).to_be_disabled()
+            self.assertEqual(page_errors, [])
+            browser.close()
+
     def test_building_tree_navigates_selects_and_survives_edits(self):
         import openstudio
         from playwright.sync_api import expect, sync_playwright

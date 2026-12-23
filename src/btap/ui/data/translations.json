@@ -1219,6 +1219,8 @@
     "computed.gross_area": {"en": "Gross area", "fr": "Aire brute"},
     "computed.net_area": {"en": "Net area (excluding sub-surfaces)", "fr": "Aire nette (sans les sous-surfaces)"},
     "computed.area": {"en": "Area", "fr": "Aire"},
+    "nav.back": {"en": "← Back", "fr": "← Retour"},
+    "nav.back_to": {"en": "Back to {place} (Alt+←)", "fr": "Retour à {place} (Alt+←)"},
     "form.default_named": {"en": "Default: {name}", "fr": "Par défaut : {name}"},
     "form.default_none": {"en": "Default: none", "fr": "Par défaut : aucune"},
     "form.inherited_from": {"en": "Inherited from", "fr": "Hérité de"},

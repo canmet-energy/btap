@@ -18,6 +18,9 @@ Open `http://127.0.0.1:8765` and upload an OSM. Choose a workflow on the left,
 a category in the center, then an object to open it in **Edit** on the right.
 **My Model** lists the types already in the model. **Library** is not
 connected in this preview. Use **Download OSM** to save a copy of your edits.
+**← Back** (also the browser's Back and Forward, or Alt+←) returns to where
+you were before a click moved you: another workflow, a followed link or a
+newly selected object. Typing, saving and refreshes add no steps.
 The **Facility** workflow opens the **Building tree**: the building, its
 stories (by elevation), spaces, surfaces and sub-surfaces, with spaces that
 have no story in their own folder. Select an item to open its supported

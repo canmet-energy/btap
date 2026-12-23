@@ -1606,7 +1606,132 @@ function hvacFamilies(categories) {
   if (other.length) families.push(["other", t("browser.hvac_family.other"), other]);
   return families.filter(([, , kinds]) => kinds.length);
 }
-const browser = { counts: {}, group: "building", type: null, handle: null, nextOffset: null, request: 0, view: "objects" };
+const browser = { counts: {}, group: "building", type: null, handle: null, objectType: null, name: "", nextOffset: null, request: 0, view: "objects" };
+
+// Back/forward navigation. Each browser history entry carries the app
+// location it shows, so the Back button, the browser's own back and forward
+// buttons and Alt+Left all return to where the user was. Only a change that
+// follows a click is recorded: refreshes, saves and loads never add entries.
+const NAV_INTENT_MS = 15000;
+let navIntent = null;
+let navRestoring = false;
+let navDepth = history.state?.btapDepth || 0;
+const navLabels = [];
+
+function currentLocation() {
+  const panel = document.querySelector("button[data-panel][aria-current='true']")?.dataset.panel || "model";
+  return {
+    sessionId: state.sessionId,
+    view: browser.view,
+    group: browser.group,
+    type: browser.type,
+    handle: browser.handle,
+    objectType: browser.handle ? browser.objectType || browser.type : null,
+    name: browser.name,
+    panel,
+  };
+}
+
+function sameLocation(a, b) {
+  return ["sessionId", "view", "group", "type", "handle", "objectType", "panel"]
+    .every((key) => a?.[key] === b?.[key]);
+}
+
+function locationLabel(location) {
+  if (location.handle && location.objectType) {
+    return `${typeLabel(location.objectType)}: ${location.name || location.handle}`;
+  }
+  if (location.view === "compliance") return t("compliance.title");
+  return BROWSER_GROUPS.find((group) => group.id === location.group)?.label() || "";
+}
+
+function updateBackButton() {
+  const back = byId("nav-back");
+  back.disabled = navDepth < 1;
+  const previous = navLabels[navDepth - 1];
+  back.title = previous ? tf("nav.back_to", { place: previous }) : t("nav.back");
+}
+
+// Called wherever the visible location may have changed.
+function locationChanged() {
+  if (navRestoring || !state.sessionId) return;
+  const location = currentLocation();
+  let intent = navIntent && Date.now() - navIntent.time < NAV_INTENT_MS ? navIntent : null;
+  if (intent && intent.before.sessionId !== location.sessionId) {
+    // A different model: its locations are not the old one's.
+    navDepth = 0;
+    intent = null;
+  }
+  if (intent && !intent.pushed && !sameLocation(intent.before, location)) {
+    intent.pushed = true;
+    navDepth += 1;
+    history.pushState({ btapLocation: location, btapDepth: navDepth }, "");
+  } else {
+    history.replaceState({ btapLocation: location, btapDepth: navDepth }, "");
+  }
+  navLabels.length = navDepth + 1;
+  navLabels[navDepth] = locationLabel(location);
+  updateBackButton();
+}
+
+document.addEventListener("click", (event) => {
+  if (event.target.closest?.("#nav-back")) return;
+  navIntent = { before: currentLocation(), time: Date.now(), pushed: false };
+}, true);
+
+window.addEventListener("popstate", async (event) => {
+  const location = event.state?.btapLocation;
+  if (!location || location.sessionId !== state.sessionId) return;
+  navDepth = event.state.btapDepth || 0;
+  navIntent = null;
+  navRestoring = true;
+  try {
+    await restoreLocation(location);
+  } catch (error) {
+    toast(error.message);
+  } finally {
+    navRestoring = false;
+    navIntent = null;
+    updateBackButton();
+  }
+});
+
+async function restoreLocation(location) {
+  const { view, group, type, handle, objectType, name } = location;
+  const inspect = async () => {
+    if (handle) await openBrowserObject(objectType, handle, name, true);
+  };
+  if (view === "objects" && type) {
+    await selectBrowserType(type);
+    if (handle) await openBrowserObject(objectType, handle, name, objectType !== type);
+  } else if (view === "building-tree") {
+    Object.assign(browser, { group: "facility", type, handle, name });
+    clearInspector();
+    modelTree.setSelected(handle);
+    showDetails("model");
+    showWorkspace("building-tree");
+    if (handle) modelViewer.highlight({ id: handle, type: objectType, handle });
+    await inspect();
+  } else if (view === "spaces" && objectType === "Space") {
+    await openBrowserObject("Space", handle, name);
+  } else if (view === "space-types") {
+    await selectBrowserType("SpaceType");
+    await inspect();
+  } else if (view === "compliance") {
+    showWorkspace("compliance");
+  } else {
+    // A workflow page: reopen it the way its navigation button does.
+    browser.group = group;
+    document.querySelector(`.browser-group-toggle[data-group="${CSS.escape(group || "")}"]`)?.click();
+    await inspect();
+  }
+  if (location.panel !== "edit" || handle) showDetails(location.panel);
+}
+
+// Alt+Left is the browser's own Back, which restores through popstate too.
+byId("nav-back").addEventListener("click", () => {
+  if (navDepth > 0) history.back();
+});
 let browserSearchTimer;
 
 function browserGroupFor(type) {
@@ -1843,6 +1968,7 @@ function showWorkspace(view) {
   byId("results-workflow").hidden = view !== "results";
   byId("compliance-tab").setAttribute("aria-current", String(view === "compliance"));
   renderBrowserTree();
+  locationChanged();
   if (view === "results") void resultsWorkflow.refresh();
   if (view === "building-tree") {
     void modelTree.refresh();
@@ -1863,12 +1989,13 @@ function showDetails(panel) {
     byId(`details-${button.dataset.panel}`).hidden = !selected;
   });
   if (panel === "library") void libraryWorkflow.open();
+  locationChanged();
 }
 
 function resetBrowser() {
   modelTree.reset();
   modelViewer.clear();
-  Object.assign(browser, { counts: {}, group: null, type: null, handle: null, nextOffset: null });
+  Object.assign(browser, { counts: {}, group: null, type: null, handle: null, objectType: null, name: "", nextOffset: null });
   browser.request += 1;
   byId("object-list").replaceChildren();
   byId("object-list-status").textContent = "";
@@ -1968,6 +2095,8 @@ async function selectBrowserType(type, handle = null, name = "") {
   browser.type = type;
   if (type) browser.group = browserGroupFor(type);
   browser.handle = handle;
+  browser.objectType = handle ? type : null;
+  browser.name = name;
   if (type === "SpaceType") {
     clearInspector();
     showDetails("model");
@@ -2038,6 +2167,8 @@ async function openBrowserObject(type, handle, name = "", preserveWorkspace = fa
     browser.group = "spaces";
     browser.type = type;
     browser.handle = handle;
+    browser.objectType = type;
+    browser.name = name;
     showDetails("model");
     showWorkspace("spaces");
     await spacesWorkflow.open(handle);
@@ -2050,11 +2181,13 @@ async function openBrowserObject(type, handle, name = "", preserveWorkspace = fa
     return;
   }
   browser.handle = handle;
-  showDetails("edit");
-  markCurrentObject();
+  browser.objectType = type;
   const label = name
     || byId("object-list").querySelector(`.object-row[data-handle="${CSS.escape(handle)}"]`)?.textContent
     || handle;
+  browser.name = label;
+  showDetails("edit");
+  markCurrentObject();
   await renderSpec(inspectorSpec(type), false, { browse: true });
   if (browser.handle !== handle || (browser.type !== type && !preserveWorkspace)) return;
   const card = byId("form-canvas").querySelector(".section-card");
@@ -2658,14 +2791,14 @@ async function renderSpec(spec, preserveSelections = false, options = {}) {
         ? `Open linked ${state.catalog.objects[option.dataset.objectType]?.label || option.dataset.objectType}`
         : "No linked object";
     };
-    const openLinkedObject = async (targetHandle, targetType, scroll = true) => {
+    const openLinkedObject = async (targetHandle, targetType, scroll = true, targetName = "") => {
       if (fixedObject) return;
       const targetCard = [...canvas.querySelectorAll(".section-card")]
         .find((candidate) => candidate !== card && candidate.dataset.objectType === targetType);
       if (!targetCard) {
         if (browse) {
           // The inspector shows one object; follow the link only on request.
-          if (scroll) await openBrowserObject(targetType, targetHandle);
+          if (scroll) await openBrowserObject(targetType, targetHandle, targetName);
           return;
         }
         const label = state.catalog.objects[targetType]?.label || targetType;
@@ -2696,7 +2829,7 @@ async function renderSpec(spec, preserveSelections = false, options = {}) {
         node.className = "link-action inherited-link";
         node.textContent = `${typeLabel(target.type)}: ${target.name || target.handle}`;
         node.disabled = Boolean(fixedObject);
-        node.addEventListener("click", () => openLinkedObject(target.handle, target.type));
+        node.addEventListener("click", () => openLinkedObject(target.handle, target.type, true, target.name || ""));
         return node;
       };
       const source = info.source;
@@ -2728,7 +2861,7 @@ async function renderSpec(spec, preserveSelections = false, options = {}) {
         }
         const option = input.selectedOptions[0];
         if (input.value && option?.dataset.objectType) {
-          void openLinkedObject(input.value, option.dataset.objectType);
+          void openLinkedObject(input.value, option.dataset.objectType, true, option.dataset.objectName || "");
         }
       });
     }
