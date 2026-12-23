@@ -66,7 +66,10 @@ component, so a plant bypass is its own branch, and demand-side series
 components appear before the demand splitter and after the mixer. Each
 setpoint manager is a small icon on its node, just past the component whose
 outlet it controls (or at the end of the supply row when no drawn component
-feeds that node). Beside the diagrams the HVAC group has
+feeds that node). A demand side with more than one branch opens collapsed to
+a single summary branch ("37 zones — show all"); the +/− beside its splitter
+and mixer expands or collapses it, and an expanded loop stays expanded while
+you edit. Static reports always draw every branch. Beside the diagrams the HVAC group has
 two lists: **Performance curves**, and **Other HVAC**, which holds only what the
 diagrams do not draw (controllers, sizing objects, any component on no loop)
 plus the junctions and pipes. Nodes and connections are

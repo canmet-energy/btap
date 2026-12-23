@@ -137,9 +137,17 @@ class TestBrowserHvac(unittest.TestCase):
                 expect(dialog).to_be_hidden()
                 self.assertEqual(zone_loops()["UI currently unserved zone"], str(loop.handle()))
 
-                diagram.get_by_role(
+                # Two zones: the demand side opens collapsed, and expands on demand.
+                remove = diagram.get_by_role(
                     "button", name="Remove UI currently served zone from UI zone branch loop"
-                ).click()
+                )
+                expect(diagram.locator(".collapsed-branch")).to_contain_text("2 zones")
+                expect(remove).to_have_count(0)
+                diagram.locator(".collapsed-branch").click()
+                collapse = diagram.get_by_role("button", name="Collapse the demand branches")
+                expect(collapse).to_have_count(2)
+                expect(collapse.first).to_be_focused()
+                remove.click()
                 dialog = page.locator("dialog[open]").last
                 review = dialog.locator(".air-zone-batch-review")
                 expect(review).to_contain_text("Remove:")

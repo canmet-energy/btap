@@ -207,9 +207,17 @@ def model_diagrams(model, editable=False):
     try:
         zones = sorted_by_name(model.getThermalZones())
         topo = extract(model, zones, editable=editable)
-        loops = [{'kind': loop['kind'], 'label': loop_display_label(loop),
-                  'svg': loop_diagram_svg(loop, editable=editable)}
-                 for loop in topo['air_loops'] + topo['plant_loops']]
+        loops = []
+        for loop in topo['air_loops'] + topo['plant_loops']:
+            entry = {'kind': loop['kind'], 'label': loop_display_label(loop)}
+            # An interactive host opens a many-branch demand side collapsed and
+            # toggles between the two renderings; a static report draws it all.
+            if editable and len(loop['demand'] or ()) > 1:
+                entry['svg'] = loop_diagram_svg(loop, editable=True, collapsed=False)
+                entry['svg_collapsed'] = loop_diagram_svg(loop, editable=True, collapsed=True)
+            else:
+                entry['svg'] = loop_diagram_svg(loop, editable=editable)
+            loops.append(entry)
         zeq = topo['zone_equipment']
         # Editable output lists equipment-free zones so they can take a first
         # unit; they draw an add control but are not HVAC.
@@ -1382,28 +1390,37 @@ HP_LABEL_H = 16   # extra top room for a heat-pump bracket's label
 PAD_BOT   = 16    # bottom padding below the demand block
 
 
-def loop_diagram_svg(loop, editable=False):
+def loop_diagram_svg(loop, editable=False, collapsed=None):
     """Dispatch: air loops draw a zone branch on demand; plant loops draw the
-    served loads as parallel demand branches. Both share the vertical cascade."""
+    served loads as parallel demand branches. Both share the vertical cascade.
+    `collapsed` True draws the demand branches as one summary branch with an
+    expand toggle, False draws them all with a collapse toggle, and None (a
+    static report) draws them all with no toggle."""
     if loop['kind'] == 'air':
-        return air_loop_diagram(loop, editable=editable)
-    return plant_loop_diagram(loop)
+        return air_loop_diagram(loop, editable=editable, collapsed=collapsed)
+    return plant_loop_diagram(loop, collapsed=collapsed)
 
 
-def air_loop_diagram(loop, editable=False):
+def air_loop_diagram(loop, editable=False, collapsed=None):
     """AIR loop cascade: SUPPLY row on top (OA + coils/fan/hx), then ONE demand
     branch PER served zone (splitter -> stacked zone branches -> mixer); each
     zone branch = [air terminal cell] -> [zone cell listing the zone's ZoneHVAC*
     equipment]. Single-zone systems show 1 branch, multi-zone show 2."""
     accent = LOOP_COLORS.get('air', '#555')
     supply = loop['supply'] if loop['supply'] else None
-    return render_cascade('Air loop diagram', accent, supply,
-                          air_demand_branches(loop['demand'], accent, editable=editable),
+    specs = air_demand_branches(loop['demand'], accent, editable=editable)
+    if collapsed:
+        count = len(loop['demand'])
+        summary = collapsed_branch_spec(CELL_W + CELL_HGAP + ZONE_W,
+                                        f'{count} zones', accent)
+        # The trailing "+ Add zone" branch stays reachable while collapsed.
+        specs = [summary] + (specs[-1:] if editable else [])
+    return render_cascade('Air loop diagram', accent, supply, specs,
                           nodes=loop.get('nodes'), series=loop.get('demand_series'),
-                          setpoints=loop.get('setpoints'))
+                          setpoints=loop.get('setpoints'), toggle=collapsed)
 
 
-def plant_loop_diagram(loop):
+def plant_loop_diagram(loop, collapsed=None):
     """PLANT loop cascade: SUPPLY row on top (pump -> boiler/chiller/tower/...,
     setpoint managers on their nodes), DEMAND on the bottom as splitter -> PARALLEL
     branch cells (one per served-load group, incl. zone-level baseboard /
@@ -1411,14 +1428,48 @@ def plant_loop_diagram(loop):
     accent = LOOP_COLORS.get(loop['kind'], '#555')
     supply = loop['supply'] if loop['supply'] else None
     label = f"{LOOP_LABELS.get(loop['kind'], 'Loop')} diagram"
-    return render_cascade(label, accent, supply,
-                          plant_demand_branches(loop['demand'], accent),
+    specs = plant_demand_branches(loop['demand'], accent)
+    if collapsed:
+        specs = [collapsed_branch_spec(PBR_W, f"{len(loop['demand'])} demand branches",
+                                       accent)]
+    return render_cascade(label, accent, supply, specs,
                           nodes=loop.get('nodes'), series=loop.get('demand_series'),
-                          setpoints=loop.get('setpoints'))
+                          setpoints=loop.get('setpoints'), toggle=collapsed)
+
+
+def collapsed_branch_spec(width, summary, accent):
+    """The one branch a collapsed demand side shows: what it holds, and a
+    control that expands it."""
+    def render(cx, cy):
+        y = cy - CELL_H / 2.0
+        return ''.join([
+            '<g class="diagram-toggle collapsed-branch" data-diagram-toggle="expand">',
+            f'<title>Show all {esc(summary)}</title>',
+            svg_rect(cx, y, width, CELL_H, '#ffffff', stroke=accent, rx=6, stroke_width=1.4),
+            svg_text(cx + width / 2.0, cy + 4, f'{summary} \u2014 show all',
+                     font_weight='bold', font_size=11, fill=accent, text_anchor='middle'),
+            '</g>',
+        ])
+    return {'content_w': width, 'content_h': CELL_H, 'render': render}
+
+
+def demand_toggle(x, y, expand, accent):
+    """The small +/\u2212 beside a demand splitter or mixer that expands or
+    collapses the branches between them."""
+    action = 'expand' if expand else 'collapse'
+    title = 'Show every demand branch' if expand else 'Collapse the demand branches'
+    return ''.join([
+        f'<g class="diagram-toggle" data-diagram-toggle="{action}"><title>{title}</title>',
+        f'<circle cx="{r(x)}" cy="{r(y)}" r="7" fill="#ffffff" stroke="{accent}"'
+        ' stroke-width="1.2"/>',
+        svg_text(x, y + 4, '+' if expand else '\u2212', font_weight='bold', font_size=12,
+                 fill=accent, text_anchor='middle'),
+        '</g>',
+    ])
 
 
 def render_cascade(title, accent, supply, demand_specs, nodes=None, series=None,
-                   setpoints=None):
+                   setpoints=None, toggle=None):
     """Assemble a full cascade: measure the supply row and the demand stack, place
     supply on TOP and demand on the BOTTOM (padded to a shared content width and
     centered), then draw the center band and the closing risers between them."""
@@ -1443,7 +1494,7 @@ def render_cascade(title, accent, supply, demand_specs, nodes=None, series=None,
 
     nodes = nodes or {}
     s = draw_supply(sup, accent, supply_x0, supply_cy, nodes=nodes, setpoints=setpoints)
-    d = draw_demand(dem, accent, demand_x0, demand_top, nodes=nodes)
+    d = draw_demand(dem, accent, demand_x0, demand_top, nodes=nodes, toggle=toggle)
 
     out = [open_svg(svg_w, svg_h, title)]
     out.extend(closing_risers(accent, left_riser_x, right_riser_x, s, d))
@@ -1646,7 +1697,7 @@ def measure_demand(branch_specs, series=None):
             'h': max(stack_h, CELL_H if pre or post else 0)}
 
 
-def draw_demand(dem, accent, x0, top, nodes=None):
+def draw_demand(dem, accent, x0, top, nodes=None, toggle=None):
     """Draw the demand block: a splitter node + vertical bus on the LEFT, N branches
     stacked vertically (each its own horizontal row rendered by its spec), and a
     mixer node + vertical bus on the RIGHT. Small tap dots where branches meet
@@ -1686,6 +1737,9 @@ def draw_demand(dem, accent, x0, top, nodes=None):
                           node=nodes.get('demand_splitter')))
     parts.append(node_dot(mixer_x, dcy, accent, 'Demand mixer (outlet)', css='demand-mixer',
                           node=nodes.get('demand_mixer')))
+    if toggle is not None:
+        for tx in (split_x - 11, mixer_x + 11):
+            parts.append(demand_toggle(tx, dcy - 16, toggle, accent))
     post_x = mixer_x + CELL_HGAP
     for series_cell in dem['post']:
         parts.append(svg_line(post_x - CELL_HGAP, dcy, post_x, dcy, accent, stroke_width=2))

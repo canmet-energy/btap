@@ -295,6 +295,28 @@ class TestModelDiagrams(unittest.TestCase):
                 self.assertIn(f'data-component-handle="{item.handle()}"', svg)
         self.assertEqual(svg.count('class="setpoint"'), 2)
 
+    def test_an_interactive_host_gets_many_branch_demand_collapsed(self):
+        import openstudio
+
+        model_ns = openstudio.model
+        model = model_ns.Model()
+        air_loop = model_ns.AirLoopHVAC(model)
+        for _ in range(3):
+            air_loop.addBranchForZone(model_ns.ThermalZone(model))
+
+        [loop] = modeling.model_hvac_diagrams(model, editable=True)['loops']
+        collapsed, expanded = loop['svg_collapsed'], loop['svg']
+        self.assertIn('3 zones', collapsed)
+        self.assertNotIn('data-zone-handle', collapsed)
+        self.assertIn('data-add-zone-branch', collapsed, 'a zone can still be added')
+        self.assertEqual(collapsed.count('data-diagram-toggle="expand"'), 3)
+        self.assertEqual(expanded.count('data-diagram-toggle="collapse"'), 2)
+        self.assertEqual(expanded.count('data-zone-handle'), 3)
+
+        [report] = modeling.model_hvac_diagrams(model)['loops']
+        self.assertNotIn('svg_collapsed', report, 'a static report draws every branch')
+        self.assertNotIn('data-diagram-toggle', report['svg'])
+
     def test_model_hvac_diagrams_never_raises_on_empty_model(self):
         import openstudio
 

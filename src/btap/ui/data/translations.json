@@ -181,6 +181,14 @@
       "en": "Loading HVAC diagrams…",
       "fr": "Chargement des schémas CVCA…"
     },
+    "hvac.expand_branches": {
+      "en": "Show every demand branch",
+      "fr": "Afficher toutes les branches de demande"
+    },
+    "hvac.collapse_branches": {
+      "en": "Collapse the demand branches",
+      "fr": "Réduire les branches de demande"
+    },
     "hvac.diagrams_empty": {
       "en": "No air loops, plant loops or zone equipment are present.",
       "fr": "Aucune boucle d’air, boucle de centrale ou équipement de zone n’est présent."

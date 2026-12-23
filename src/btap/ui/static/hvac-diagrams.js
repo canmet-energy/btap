@@ -4,6 +4,8 @@ export function createHvacDiagramWorkflow({
   onAddZoneEquipment, onRemoveZoneEquipment,
 }) {
   let pending;
+  // Loops whose demand branches the user expanded; the rest open collapsed.
+  const expandedLoops = new Set();
 
   function cancel() {
     pending?.abort();
@@ -165,6 +167,25 @@ export function createHvacDiagramWorkflow({
     container.append(svg);
   }
 
+  function drawLoopDiagram(viewport, loop, iconDefs, components, focusToggle = false) {
+    const key = loop.handle || loop.label;
+    const collapsed = Boolean(loop.svg_collapsed) && !expandedLoops.has(key);
+    viewport.replaceChildren();
+    appendTrustedHvacSvg(
+      viewport, collapsed ? loop.svg_collapsed : loop.svg, iconDefs, components, loop,
+    );
+    for (const toggle of viewport.querySelectorAll("g[data-diagram-toggle]")) {
+      const expand = toggle.dataset.diagramToggle === "expand";
+      viewport.querySelector("svg").setAttribute("role", "group");
+      bindDiagramAction(toggle, t(expand ? "hvac.expand_branches" : "hvac.collapse_branches"), () => {
+        if (expand) expandedLoops.add(key);
+        else expandedLoops.delete(key);
+        drawLoopDiagram(viewport, loop, iconDefs, components, true);
+      });
+    }
+    if (focusToggle) viewport.querySelector("g[data-diagram-toggle]")?.focus();
+  }
+
   function makePlantDropTarget(loop, side) {
     const target = document.createElement("div");
     target.className = "hvac-loop-drop-target";
@@ -232,7 +253,7 @@ export function createHvacDiagramWorkflow({
       }
       const viewport = document.createElement("div");
       viewport.className = "hvac-loop-diagram";
-      appendTrustedHvacSvg(viewport, loop.svg, result.icon_defs, components, loop);
+      drawLoopDiagram(viewport, loop, result.icon_defs, components);
       section.append(heading);
       if (loop.kind !== "air" && loop.handle && loop.name) {
         section.append(makePlantDropTarget(loop, "Supply"));
