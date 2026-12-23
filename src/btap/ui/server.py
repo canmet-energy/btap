@@ -905,6 +905,7 @@ def _route(
         "geometry-workflow.js",
         "hvac-diagrams.js",
         "loads.js",
+        "model-tree.js",
         "outputs-workflow.js",
         "schedules.js",
         "site-workflow.js",
@@ -1132,6 +1133,20 @@ def _route(
     if method == "GET" and match:
         return 200, {"Content-Type": "application/json"}, _json(
             sessions.read_facility(match.group(1))
+        )
+
+    match = re.fullmatch(r"/api/models/([0-9a-f-]+)/tree", path)
+    if method == "GET" and match:
+        query = parse_qs(environ.get("QUERY_STRING", ""))
+        try:
+            offset = int(query.get("offset", ["0"])[0])
+            limit = int(query.get("limit", ["200"])[0])
+        except ValueError as exc:
+            raise ValueError("offset and limit must be integers") from exc
+        return 200, {"Content-Type": "application/json"}, _json(
+            sessions.read_model_tree(
+                match.group(1), query.get("node", ["root"])[0], offset, limit
+            )
         )
 
     match = re.fullmatch(
@@ -2351,6 +2366,14 @@ def _openapi() -> dict:
             },
             "/api/models/{session_id}/facility": {
                 "get": {"summary": "Read the building, stories and story-space relationships"}
+            },
+            "/api/models/{session_id}/tree": {
+                "get": {
+                    "summary": (
+                        "Page one building-tree node's children "
+                        "(Building, story, space, surface, sub-surface)"
+                    )
+                }
             },
             "/api/models/{session_id}/simulation-settings": {
                 "get": {"summary": "Read supported run-period and timestep settings"},

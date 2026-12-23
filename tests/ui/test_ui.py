@@ -283,6 +283,7 @@ class TestCatalogAndSpec(unittest.TestCase):
                 "schedules.js",
                 "construction-editor.js",
                 "loads.js",
+                "model-tree.js",
                 "thermal-zones-workflow.js",
             )
         )

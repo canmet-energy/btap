@@ -151,6 +151,95 @@ class TestBrowserFacility(unittest.TestCase):
             self.assertEqual(page_errors, [])
             browser.close()
 
+    def test_building_tree_navigates_selects_and_survives_edits(self):
+        import openstudio
+        from playwright.sync_api import expect, sync_playwright
+
+        workspace = _workspace(self)
+        model_path = workspace / "tree.osm"
+        model = _facility_model(openstudio)
+        office = model.getSpaceByName("UI office").get()
+        wall = openstudio.model.Surface(openstudio.Point3dVector([
+            openstudio.Point3d(0, 0, 3),
+            openstudio.Point3d(0, 0, 0),
+            openstudio.Point3d(4, 0, 0),
+            openstudio.Point3d(4, 0, 3),
+        ]), model)
+        wall.setName("UI office wall")
+        wall.setSpace(office)
+        loose = openstudio.model.Space(model)
+        loose.setName("UI loose space")
+        self.assertTrue(model.save(openstudio.path(str(model_path)), True))
+        server = make_server("127.0.0.1", 0, create_app(ModelSessions()))
+        thread = threading.Thread(target=server.serve_forever, daemon=True)
+        thread.start()
+        self.addCleanup(_stop_server, server, thread)
+        page_errors = []
+
+        with sync_playwright() as playwright:
+            browser = playwright.chromium.launch()
+            page = browser.new_page()
+            page.on("pageerror", lambda error: page_errors.append(str(error)))
+            page.goto(f"http://127.0.0.1:{server.server_port}")
+            page.locator("#model-file").set_input_files(str(model_path))
+            page.locator("#upload").click()
+            expect(page.locator("#model-state")).to_contain_text("Loaded tree.osm")
+
+            page.locator('.browser-group-toggle[data-group="facility"]').click()
+            page.get_by_role("button", name="Building tree").click()
+            tree = page.get_by_role("tree", name="Building tree")
+            expect(tree).to_be_visible()
+
+            def item(name):
+                return tree.get_by_role("treeitem", name=name, exact=True)
+
+            building = item("UI hierarchy building")
+            story = item("UI original story")
+            expect(building).to_have_attribute("aria-expanded", "true")
+            expect(story).to_have_attribute("aria-expanded", "false")
+            expect(item("Spaces without a story")).to_be_visible()
+
+            page.get_by_role("button", name="Show spaces").click()
+            expect(item("UI lobby")).to_be_visible()
+            expect(item("UI loose space")).to_be_visible()
+            self.assertIn("No thermal zone", item("UI lobby").locator(":scope > .model-tree-row").get_attribute("title"))
+
+            story.locator(":scope > .model-tree-row").click()
+            expect(story).to_have_attribute("aria-selected", "true")
+            expect(page.locator("#form-title")).to_contain_text("UI original story")
+            story.press("ArrowLeft")
+            expect(item("UI lobby")).to_be_hidden()
+            story.press("ArrowRight")
+            expect(item("UI lobby")).to_be_visible()
+            story.press("ArrowRight")
+            expect(item("UI lobby")).to_be_focused()
+            item("UI lobby").press("ArrowDown")
+            office_item = item("UI office")
+            expect(office_item).to_be_focused()
+            office_item.press("ArrowRight")
+            expect(item("UI office wall")).to_be_visible()
+            office_item.press("ArrowDown")
+            item("UI office wall").press("Enter")
+            expect(page.locator("#form-title")).to_contain_text("UI office wall")
+
+            story.locator(":scope > .model-tree-row").click()
+            story_name = next(
+                field for field in get_object_type("BuildingStory")["fields"]
+                if field["name"] == "Name"
+            )
+            card = page.locator('.section-card[data-object-type="BuildingStory"]')
+            card.locator(f'[data-field-id="{story_name["id"]}"]').fill("UI renamed story")
+            card.get_by_role("button", name="Save changes").click()
+            renamed = item("UI renamed story")
+            expect(renamed).to_be_visible()
+            expect(renamed).to_have_attribute("aria-selected", "true")
+            expect(item("UI office wall")).to_be_visible()
+
+            page.get_by_role("button", name="Collapse all").click()
+            expect(item("UI renamed story")).to_be_hidden()
+            self.assertEqual(page_errors, [])
+            browser.close()
+
 
 if __name__ == "__main__":
     unittest.main()

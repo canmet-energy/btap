@@ -802,6 +802,16 @@ class ModelSessions:
             ),
         )
 
+    def read_model_tree(
+        self, session_id: str, node: str, offset: int, limit: int
+    ) -> dict[str, Any]:
+        """Return one page of a building-tree node's children."""
+        from btap.ui.model_tree import tree_children
+
+        return self.inspect_model(
+            session_id, lambda model: tree_children(model, node, offset, limit)
+        )
+
     def read_facility(self, session_id: str) -> dict[str, Any]:
         """Return the building, stories and spaces linked to each story."""
         session = self.get(session_id)

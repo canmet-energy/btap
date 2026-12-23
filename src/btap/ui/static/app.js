@@ -11,6 +11,7 @@ import {
   facilityPropertyFieldIds,
 } from "./facility-workflow.js";
 import { createGeometryWorkflow } from "./geometry-workflow.js";
+import { createModelTree } from "./model-tree.js";
 import { createThermalZonesWorkflow } from "./thermal-zones-workflow.js";
 import { createOutputsWorkflow } from "./outputs-workflow.js";
 import { createSimulationSettingsWorkflow } from "./simulation-settings-workflow.js";
@@ -85,6 +86,9 @@ const spaceTypesWorkflow = createSpaceTypesWorkflow({
   state, byId, api, t, tf, toast, openBrowserObject, refreshBrowser,
 });
 const facilityWorkflow = createFacilityWorkflow({
+  state, byId, api, t, tf, typeLabel, openBrowserObject,
+});
+const modelTree = createModelTree({
   state, byId, api, t, tf, typeLabel, openBrowserObject,
 });
 const geometryWorkflow = createGeometryWorkflow({
@@ -183,6 +187,7 @@ async function setLocale(locale) {
   if (browser.view === "spaces") await spacesWorkflow.refresh();
   if (browser.view === "thermal-zones") await thermalZonesWorkflow.refresh();
   if (browser.view === "outputs") void outputsWorkflow.refresh();
+  if (browser.view === "building-tree") await modelTree.refresh();
 }
 
 async function api(path, options = {}) {
@@ -1712,6 +1717,12 @@ function renderBrowserTree() {
           browser.view === "facility",
           () => showWorkspace("facility"),
         ));
+        subtabs.append(navigationButton(
+          t("tree.title"),
+          "building-tree",
+          browser.view === "building-tree",
+          () => showWorkspace("building-tree"),
+        ));
       }
       if (group.id === "zones" && state.hvacAuthoring) {
         subtabs.append(navigationButton(
@@ -1804,6 +1815,7 @@ function showWorkspace(view) {
   byId("space-types-workflow").hidden = !isSpaceTypes;
   byId("site-card").hidden = view !== "site";
   byId("facility-tools").hidden = view !== "facility";
+  byId("model-tree-card").hidden = view !== "building-tree";
   byId("geometry-workflow").hidden = view !== "geometry";
   byId("thermal-zones-card").hidden = view !== "thermal-zones";
   byId("simulation-settings-card").hidden = view !== "simulation-settings";
@@ -1818,6 +1830,7 @@ function showWorkspace(view) {
   renderBrowserTree();
   if (view === "results") void resultsWorkflow.refresh();
   if (view === "facility") void facilityWorkflow.refresh();
+  if (view === "building-tree") void modelTree.refresh();
   if (view === "geometry") void geometryWorkflow.refresh();
   if (view === "thermal-zones") void thermalZonesWorkflow.refresh();
   if (view === "spaces") void spacesWorkflow.refresh();
@@ -1836,6 +1849,7 @@ function showDetails(panel) {
 }
 
 function resetBrowser() {
+  modelTree.reset();
   Object.assign(browser, { counts: {}, group: null, type: null, handle: null, nextOffset: null });
   browser.request += 1;
   byId("object-list").replaceChildren();
@@ -2815,6 +2829,7 @@ async function renderSpec(spec, preserveSelections = false, options = {}) {
         if (browse && !fixedObject) {
           void loadObjectList(true);
           if (browser.group === "facility") await facilityWorkflow.refresh();
+          if (browser.view === "building-tree") await modelTree.refresh();
           if (browser.view === "geometry") await geometryWorkflow.refresh();
         }
       } catch (error) {
@@ -3359,6 +3374,7 @@ byId("unit-system").addEventListener("change", async () => {
   state.unitSystem = byId("unit-system").value;
   try {
     if (state.spec) await renderSpec(state.spec, true);
+    if (browser.view === "building-tree") await modelTree.refresh();
   } catch (error) {
     state.unitSystem = previous;
     byId("unit-system").value = previous;
@@ -3546,6 +3562,7 @@ byId("undo").addEventListener("click", async () => {
     if (browser.view === "thermal-zones") await thermalZonesWorkflow.refresh();
     if (browser.view === "spaces") await spacesWorkflow.refresh();
     if (browser.view === "outputs") await outputsWorkflow.refresh();
+    if (browser.view === "building-tree") await modelTree.refresh();
     if (!byId("details-library").hidden) await libraryWorkflow.refresh();
     toast(t("message.undo"));
   } catch (error) { toast(error.message); }
@@ -3568,6 +3585,7 @@ byId("redo").addEventListener("click", async () => {
     if (browser.view === "thermal-zones") await thermalZonesWorkflow.refresh();
     if (browser.view === "spaces") await spacesWorkflow.refresh();
     if (browser.view === "outputs") await outputsWorkflow.refresh();
+    if (browser.view === "building-tree") await modelTree.refresh();
     if (!byId("details-library").hidden) await libraryWorkflow.refresh();
     toast(t("message.redo"));
   } catch (error) { toast(error.message); }

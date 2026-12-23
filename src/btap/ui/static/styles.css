@@ -300,3 +300,30 @@ textarea { resize: vertical; }
   .space-type-edit { grid-template-columns: 1fr; }
   .space-type-edit label, .space-type-edit select, .space-type-edit button { grid-column: 1; grid-row: auto; }
 }
+.model-tree-card { min-width: 0; }
+.model-tree-toolbar { margin: 8px 0; }
+.model-tree, .model-tree [role="group"] { list-style: none; margin: 0; padding: 0; }
+.model-tree { max-height: 70vh; overflow: auto; border: 1px solid var(--line, #c8d2da); border-radius: 6px; padding: 4px 0; background: #fff; }
+.model-tree [role="treeitem"] { outline: none; }
+.model-tree-row { display: flex; align-items: center; gap: 6px; min-width: 0; padding: 3px 8px 3px calc(8px + var(--tree-level, 0) * 18px); cursor: default; user-select: none; }
+.model-tree-row:hover { background: #eef4f8; }
+.model-tree [role="treeitem"]:focus-visible > .model-tree-row { outline: 2px solid var(--accent); outline-offset: -2px; }
+.model-tree [aria-selected="true"] > .model-tree-row { background: var(--accent); color: #fff; }
+.model-tree [aria-selected="true"] > .model-tree-row .model-tree-meta { color: #e6eef4; }
+.model-tree-toggle { flex: 0 0 14px; width: 14px; text-align: center; color: var(--muted); cursor: pointer; }
+.model-tree [aria-expanded="false"] > .model-tree-row .model-tree-toggle::before { content: "▸"; }
+.model-tree [aria-expanded="true"] > .model-tree-row .model-tree-toggle::before { content: "▾"; }
+.model-tree-icon { flex: 0 0 16px; width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.3; stroke-linecap: round; stroke-linejoin: round; }
+.model-tree-icon--building { color: #2f6f9f; }
+.model-tree-icon--story { color: #6b5ca5; }
+.model-tree-icon--space { color: #2f855a; }
+.model-tree-icon--wall { color: #9c5b2e; }
+.model-tree-icon--roof { color: #b0413e; }
+.model-tree-icon--floor { color: #7a6a4f; }
+.model-tree-icon--window, .model-tree-icon--door { color: #2b7a99; }
+.model-tree-icon--folder { color: #a07d1c; }
+.model-tree [aria-selected="true"] > .model-tree-row .model-tree-icon,
+.model-tree [aria-selected="true"] > .model-tree-row .model-tree-toggle { color: #fff; }
+.model-tree-label { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.model-tree-meta { flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--muted); font-size: .85em; }
+.model-tree-more > .model-tree-row { color: var(--accent); cursor: pointer; padding-left: calc(28px + var(--tree-level, 0) * 18px); }
