@@ -21,6 +21,31 @@ export function createConstructionWorkflow({
     container.append(title);
     const list = document.createElement("div");
     list.className = "layer-list";
+    list.classList.add("construction-layer-drop-target");
+    list.addEventListener("dragover", (event) => {
+      if (!event.dataTransfer) return;
+      event.preventDefault();
+      event.dataTransfer.dropEffect = "copy";
+      list.classList.add("is-drop-target");
+    });
+    list.addEventListener("dragleave", () => {
+      list.classList.remove("is-drop-target");
+    });
+    list.addEventListener("drop", (event) => {
+      const entryId = event.dataTransfer?.getData("application/x-btap-library-entry")
+        || event.dataTransfer?.getData("text/plain")
+          .replace(/^btap-library-entry:/, "");
+      list.classList.remove("is-drop-target");
+      if (!entryId || !document.querySelector(`[data-library-entry-id="${CSS.escape(entryId)}"]`)) return;
+      event.preventDefault();
+      document.dispatchEvent(new CustomEvent("btap:library-drop-target", {
+        detail: {
+          entry_id: entryId,
+          target_handle: object.handle,
+          target_type: object.type,
+        },
+      }));
+    });
     const save = document.createElement("button");
     save.type = "button";
     save.className = "secondary construction-layer-save";

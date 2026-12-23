@@ -40,6 +40,7 @@
           </label>
           <button id="upload" disabled data-i18n="model.load">Load model</button>
           <p id="model-state" class="status" data-i18n="model.none">No model loaded</p>
+          <p id="startup-error" class="status" role="status" hidden data-i18n="startup.error">The workspace could not finish loading. Refresh the page to try again.</p>
         </div>
     <main id="main-content" tabindex="-1">
       <nav class="model-browser" aria-label="Model workflow" data-i18n-aria-label="workflow.title">
@@ -500,6 +501,16 @@
         </section>
       </aside>
     </main>
+    <template id="hvac-properties-template">
+      <dialog class="hvac-properties-dialog">
+        <div class="section-heading">
+          <h2></h2>
+          <button type="button" class="secondary" autofocus></button>
+        </div>
+        <p role="status"></p>
+        <div class="form-canvas"></div>
+      </dialog>
+    </template>
     <div id="toast" role="status" aria-live="polite"></div>
     <script type="module" src="/static/app.js"></script>
   </body>

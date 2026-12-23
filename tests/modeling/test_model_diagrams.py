@@ -70,6 +70,65 @@ class TestModelDiagrams(unittest.TestCase):
         self.assertIn(zone.nameString(), air['label'],
                       'the label carries the served zone name')
 
+    def test_editable_diagrams_mark_zone_equipment_controls_only_for_ui(self):
+        import openstudio
+
+        model = openstudio.model.Model()
+        loop = openstudio.model.AirLoopHVAC(model)
+        loop.setName('Editable equipment loop')
+        zone = openstudio.model.ThermalZone(model)
+        zone.setName('Editable equipment zone')
+        self.assertTrue(loop.addBranchForZone(zone))
+        equipment = openstudio.model.ZoneHVACBaseboardConvectiveElectric(model)
+        equipment.setName('Editable equipment baseboard')
+        self.assertTrue(equipment.addToThermalZone(zone))
+        empty_zone = openstudio.model.ThermalZone(model)
+        empty_zone.setName('Editable empty zone')
+
+        report = modeling.model_hvac_diagrams(model)
+        report_svg = ''.join(
+            [*(item['svg'] for item in report['loops']), report['zone_equipment_svg'] or '']
+        )
+        self.assertNotIn('data-zone-equipment-add', report_svg)
+        self.assertNotIn('data-zone-equipment-remove', report_svg)
+
+        editable = modeling.model_hvac_diagrams(model, editable=True)
+        editable_svg = ''.join(
+            [*(item['svg'] for item in editable['loops']), editable['zone_equipment_svg'] or '']
+        )
+        self.assertIn(f'data-zone-equipment-add="{zone.handle()}"', editable_svg)
+        self.assertIn(f'data-zone-equipment-add="{empty_zone.handle()}"', editable_svg)
+        self.assertIn(f'data-zone-equipment-remove="{equipment.handle()}"', editable_svg)
+
+    def test_editable_air_loop_marks_zones_and_ends_with_an_add_branch(self):
+        import openstudio
+
+        model = openstudio.model.Model()
+        loop = openstudio.model.AirLoopHVAC(model)
+        zone = openstudio.model.ThermalZone(model)
+        zone.setName('Editable zone')
+        self.assertTrue(loop.addBranchForZone(zone))
+
+        report = modeling.model_hvac_diagrams(model)['loops'][0]['svg']
+        for marker in ('data-add-zone-branch', 'data-remove-zone-branch', 'data-zone-handle'):
+            self.assertNotIn(marker, report, 'report diagrams stay free of edit controls')
+
+        editable = modeling.model_hvac_diagrams(model, editable=True)['loops'][0]['svg']
+        handle = str(zone.handle())
+        self.assertIn(f'data-zone-handle="{handle}"', editable)
+        self.assertIn(f'data-remove-zone-branch="{handle}"', editable)
+        self.assertEqual(editable.count('data-add-zone-branch'), 1)
+        self.assertLess(editable.index('data-zone-handle'),
+                        editable.index('data-add-zone-branch'),
+                        'the add branch is the last demand branch')
+
+        empty_loop = openstudio.model.AirLoopHVAC(model)
+        empty_loop.setName('Z empty loop')
+        loops = modeling.model_hvac_diagrams(model, editable=True)['loops']
+        empty = next(item['svg'] for item in loops if 'data-zone-handle' not in item['svg'])
+        self.assertIn('data-add-zone-branch', empty, 'an empty loop offers only the add branch')
+        self.assertNotIn('No terminal', empty)
+
     def test_model_hvac_diagrams_never_raises_on_empty_model(self):
         import openstudio
 

@@ -759,10 +759,13 @@ def catalog_html(path=None, **opts):
     return catalog_report.to_html(path, **opts)
 
 
-def model_hvac_diagrams(model):
-    """OpenStudio-App-style HVAC loop diagrams for ANY model, as inline SVG."""
+def model_hvac_diagrams(model, *, editable=False):
+    """OpenStudio-App-style HVAC loop diagrams for ANY model, as inline SVG.
+
+    ``editable=True`` adds inert "add zone" / "remove zone" markup to air-loop
+    demand stacks for an interactive host; the default output is unchanged."""
     from btap.modeling.hvac import catalog_report
-    return catalog_report.model_diagrams(model)
+    return catalog_report.model_diagrams(model, editable=editable)
 
 
 def hvac_icon_defs():

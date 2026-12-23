@@ -3,6 +3,7 @@ from __future__ import annotations
 import importlib.util
 import json
 import os
+import re
 import tempfile
 import threading
 import unittest
@@ -49,6 +50,31 @@ def _open_hvac_operations(page):
     "Install Playwright and Chromium to run browser accessibility checks.",
 )
 class TestBrowserAccessibility(unittest.TestCase):
+    def test_refresh_recovers_from_a_dropped_translation_request(self):
+        from playwright.sync_api import expect, sync_playwright
+
+        web = make_server("127.0.0.1", 0, create_app(ModelSessions()))
+        web_thread = threading.Thread(target=web.serve_forever, daemon=True)
+        web_thread.start()
+        self.addCleanup(_stop_server, web, web_thread)
+
+        with sync_playwright() as playwright:
+            browser = playwright.chromium.launch()
+            page = browser.new_page(locale="fr-CA")
+            page.goto(f"http://127.0.0.1:{web.server_port}")
+            expect(page.locator("body")).to_have_attribute("data-translations-ready", "true")
+            page.route("**/api/ui/translations?locale=fr", lambda route: route.abort(), times=1)
+            page.reload()
+            expect(page.locator("#browser-tree")).to_contain_text("Horaires")
+            expect(page.locator("#browser-tree")).not_to_contain_text("browser.tab.")
+            expect(page.locator("#toast")).not_to_contain_text("Failed to fetch")
+
+            page.route("**/api/ui/translations?locale=fr", lambda route: route.abort())
+            page.reload()
+            expect(page.locator("#startup-error")).to_be_visible()
+            expect(page.locator("#browser-tree")).to_be_empty()
+            browser.close()
+
     def test_skip_link_keyboard_focus_language_and_accessible_names(self):
         from playwright.sync_api import expect, sync_playwright
 
@@ -714,6 +740,7 @@ class TestBrowserEndToEnd(unittest.TestCase):
                 web_thread.start()
                 self.addCleanup(_stop_server, web, web_thread)
 
+                page.route(re.compile(r"/api/models/[0-9a-f-]+$"), lambda route: route.abort(), times=1)
                 page.reload()
                 expect(page.locator("#model-state")).to_contain_text(
                     "Resumed model session"

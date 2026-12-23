@@ -187,21 +187,27 @@ def to_html(path=None, fixture=FIXTURE, annotate=None):
 # host must embed `icon_defs` ONCE per document and add `DIAGRAM_CSS` to its
 # stylesheet.
 
-def model_diagrams(model):
+def model_diagrams(model, editable=False):
     """:param model: openstudio.model.Model
+    :param editable: when True, air-loop demand stacks end in a "+ Add zone"
+        branch and each zone branch carries a remove control. Both are inert
+        markup (data attributes only); the host binds and confirms the edits.
     :return: dict { 'loops': [{ 'kind':, 'label':, 'svg': }...],
                     'zone_equipment_svg': <svg str or None>, 'empty': <bool>,
                     'error': <str, only on failure> }"""
     try:
         zones = sorted_by_name(model.getThermalZones())
-        topo = extract(model, zones)
+        topo = extract(model, zones, editable=editable)
         loops = [{'kind': loop['kind'], 'label': loop_display_label(loop),
-                  'svg': loop_diagram_svg(loop)}
+                  'svg': loop_diagram_svg(loop, editable=editable)}
                  for loop in topo['air_loops'] + topo['plant_loops']]
         zeq = topo['zone_equipment']
+        # Editable output lists equipment-free zones so they can take a first
+        # unit; they draw an add control but are not HVAC.
+        has_equipment = any(entry['equipment'] for entry in zeq)
         return {'loops': loops,
-                'zone_equipment_svg': zone_equipment_svg(zeq) if zeq else None,
-                'empty': not loops and not zeq}
+                'zone_equipment_svg': zone_equipment_svg(zeq, editable=editable) if zeq else None,
+                'empty': not loops and not has_equipment}
     except Exception as e:
         return {'loops': [], 'zone_equipment_svg': None, 'empty': True, 'error': str(e)}
 
@@ -307,25 +313,25 @@ def load_model(fixture):
             "(pass fixture=<path to a .osm with thermal zones>)") from e
 
 
-def extract(model, zones):
+def extract(model, zones, editable=False):
     """Extract a plain-dict topology snapshot (mirrors necb ModelQuery, extended
     with supply/demand split, per-component tooltip attributes, and zone
     equipment). Never raises."""
     return {
-        'air_loops': air_loops(model),
+        'air_loops': air_loops(model, editable=editable),
         'plant_loops': plant_loops(model),
-        'zone_equipment': zone_equipment(zones),
+        'zone_equipment': zone_equipment(zones, editable=editable),
     }
 
 
-def air_loops(model):
+def air_loops(model, editable=False):
     out = []
     for loop in sorted_by_name(model.getAirLoopHVACs()):
         # Air loops have a single supply air-handler path (typically no supply
         # splitter) — every real component becomes a series cell in flow order.
         out.append({'kind': 'air', 'name': loop.nameString(),
                     'supply': supply_columns(decompose_air_supply(loop)),
-                    'demand': air_demand(loop)})
+                    'demand': air_demand(loop, editable=editable)})
     return out
 
 
@@ -359,7 +365,7 @@ def decomp_cells(decomp):
     return decomp['pre'] + [c for branch in decomp['branches'] for c in branch] + decomp['post']
 
 
-def air_demand(loop):
+def air_demand(loop, editable=False):
     """An air loop serves thermal zones. Consistent with the "don't collapse"
     principle, its demand is drawn as ONE branch PER served zone (the diagram is
     built on 1 or 2 zones), each branch showing that zone's air terminal plus
@@ -376,14 +382,15 @@ def air_demand(loop):
         except Exception:
             name = ''
         terminal = zone_terminal(zone)
-        equipment = zone_hvac_equipment(zone)
+        equipment = zone_hvac_equipment(zone, editable=editable)
         tip = ['Served thermal zone', f'Zone: {truncate(name, 40)}']
         if terminal:
             tip.append(f"Terminal: {terminal['label']}")
         for e in equipment:
             tip.append(f"Zone equipment: {e['label']}")
-        out.append({'kind': 'zone', 'zone_name': name, 'terminal': terminal,
-                    'equipment': equipment, 'tooltip': '\n'.join(tip)})
+        out.append({'kind': 'zone', 'zone_name': name, 'zone_handle': str(zone.handle()),
+                    'terminal': terminal, 'equipment': equipment,
+                    'tooltip': '\n'.join(tip)})
     return out
 
 
@@ -413,7 +420,7 @@ def zone_terminal(zone):
         tip = [f'Air terminal: {label}', f'Type: {clean_idd(idd)}']
         if str(name) != '':
             tip.append(f'Name: {truncate(name, 48)}')
-        return {'label': label, 'idd': idd, 'name': name,
+        return {'label': label, 'idd': idd, 'name': name, 'handle': str(obj.handle()),
                 'tooltip': '\n'.join(tip)}
     except Exception:
         return None
@@ -430,9 +437,21 @@ def terminal_label(idd_name, terminal=None):
     return 'Air terminal'
 
 
-def zone_hvac_equipment(zone):
+def zone_hvac_equipment(zone, editable=False):
     """Deduped labels + counts of the ZoneHVAC* units in one zone (its container rows)."""
     try:
+        if editable:
+            return [
+                {
+                    'label': zone_equipment_label(equip.iddObjectType().valueName())
+                    or clean_idd(equip.iddObjectType().valueName()),
+                    'count': None,
+                    'tooltip': f"Zone equipment: {clean_idd(equip.iddObjectType().valueName())}",
+                    'idd': equip.iddObjectType().valueName(),
+                    'handle': str(equip.handle()),
+                }
+                for equip in zone.equipment()
+            ]
         counts = {}
         order = []
         rep = {}
@@ -446,13 +465,14 @@ def zone_hvac_equipment(zone):
                 order.append(label)
                 counts[label] = 0
             counts[label] += 1
-            rep.setdefault(label, idd)
+            rep.setdefault(label, (idd, str(equip.handle())))
         out = []
         for label in order:
-            tip = '\n'.join([f'Zone equipment: {label}', f'Type: {clean_idd(rep[label])}',
+            idd, handle = rep[label]
+            tip = '\n'.join([f'Zone equipment: {label}', f'Type: {clean_idd(idd)}',
                              f'{counts[label]} in this zone'])
             out.append({'label': label, 'count': counts[label], 'tooltip': tip,
-                        'idd': rep[label]})
+                        'idd': idd, 'handle': handle if counts[label] == 1 else None})
         return out
     except Exception:
         return []
@@ -482,6 +502,7 @@ def demand_cell(component):
         if name != '':
             tip.append(f'Served: {truncate(name, 48)}')
         return {'kind': spec['kind'], 'name': name, 'idd': idd, 'label': spec['label'],
+                'handle': str(component.handle()),
                 'tooltip': '\n'.join(tip)}
     except Exception:
         return None
@@ -722,6 +743,7 @@ def classify_component(component):
     except Exception:
         name = ''
     return {'kind': kind, 'name': name, 'idd': idd, 'label': component_label(idd, name),
+            'handle': str(component.handle()),
             'tooltip': component_tooltip(component, kind, idd, name)}
 
 
@@ -907,7 +929,7 @@ def fan_type(component):
         return None
 
 
-def zone_equipment(zones):
+def zone_equipment(zones, editable=False):
     """Per-zone equipment — NOT collapsed across zones. Each built zone keeps its
     own ZoneHVAC* units (same shape as an air-demand zone), so the Zone
     equipment tab shows one container per zone instead of one aggregated count.
@@ -918,14 +940,19 @@ def zone_equipment(zones):
             name = zone.nameString()
         except Exception:
             name = ''
-        equipment = zone_hvac_equipment(zone)
-        if not equipment:
+        equipment = zone_hvac_equipment(zone, editable=editable)
+        if not equipment and not editable:
             continue
 
         tip = [f'Zone: {truncate(name, 40)}']
         for e in equipment:
             tip.append(f"Zone equipment: {e['label']}")
-        out.append({'zone_name': name, 'equipment': equipment, 'tooltip': '\n'.join(tip)})
+        out.append({
+            'zone_name': name,
+            'zone_handle': str(zone.handle()),
+            'equipment': equipment,
+            'tooltip': '\n'.join(tip),
+        })
     return out
 
 
@@ -1118,13 +1145,15 @@ HP_LABEL_H = 16   # extra top room for a heat-pump bracket's label
 PAD_BOT   = 16    # bottom padding below the demand block
 
 
-def loop_diagram_svg(loop):
+def loop_diagram_svg(loop, editable=False):
     """Dispatch: air loops draw a zone branch on demand; plant loops draw the
     served loads as parallel demand branches. Both share the vertical cascade."""
-    return air_loop_diagram(loop) if loop['kind'] == 'air' else plant_loop_diagram(loop)
+    if loop['kind'] == 'air':
+        return air_loop_diagram(loop, editable=editable)
+    return plant_loop_diagram(loop)
 
 
-def air_loop_diagram(loop):
+def air_loop_diagram(loop, editable=False):
     """AIR loop cascade: SUPPLY row on top (OA + coils/fan/hx), then ONE demand
     branch PER served zone (splitter -> stacked zone branches -> mixer); each
     zone branch = [air terminal cell] -> [zone cell listing the zone's ZoneHVAC*
@@ -1132,7 +1161,7 @@ def air_loop_diagram(loop):
     accent = LOOP_COLORS.get('air', '#555')
     supply = loop['supply'] if loop['supply'] else None
     return render_cascade('Air loop diagram', accent, supply,
-                          air_demand_branches(loop['demand'], accent))
+                          air_demand_branches(loop['demand'], accent, editable=editable))
 
 
 def plant_loop_diagram(loop):
@@ -1317,10 +1346,14 @@ def supply_cell(x, y, data, accent):
                     'No classified supply components on this loop', accent)
 
     return cell(x, y, CELL_W, CELL_H, data['kind'], data['label'], None,
-                data['tooltip'], accent, idd=data['idd'])
+                data['tooltip'], accent, idd=data['idd'], handle=data.get('handle'))
 
 
-def cell(x, y, w, h, kind, line1, _line2, tooltip, accent, idd=None):
+def _component_handle_attr(handle):
+    return f' data-component-handle="{esc(handle)}"' if handle else ''
+
+
+def cell(x, y, w, h, kind, line1, _line2, tooltip, accent, idd=None, handle=None):
     """A single component cell: the real OS App icon (or the hand-drawn glyph
     fallback) on the left, one or two text lines, and a native <title> tooltip.
     Fixed geometry; used by supply and plant demand. The loop-kind color remains
@@ -1333,7 +1366,7 @@ def cell(x, y, w, h, kind, line1, _line2, tooltip, accent, idd=None):
     tx = x + 32
     budget = max(math.floor((w - 40) / 5.7), 8)
     lines = wrap_label(line1, budget, 2)
-    parts = ['<g class="cell">', f'<title>{esc(tooltip)}</title>']
+    parts = [f'<g class="cell"{_component_handle_attr(handle)}>', f'<title>{esc(tooltip)}</title>']
     parts.append(svg_rect(x, y, w, h, fill, stroke=accent, rx=6, stroke_width=1.4))
     parts.append(component_mark(kind, idd, x + 4, y + h / 2.0, 24))
     if len(lines) <= 1:
@@ -1392,16 +1425,20 @@ def draw_demand(dem, accent, x0, top):
     return {'parts': parts, 'splitter': [split_x, dcy], 'mixer': [mixer_x, dcy]}
 
 
-def air_demand_branches(zones, accent):
+def air_demand_branches(zones, accent, editable=False):
     """The air-loop demand: one branch PER served zone = [air terminal cell] ->
     [zone cell listing that zone's ZoneHVAC* equipment], stacked vertically
     between the demand splitter and mixer. One branch for single-zone systems,
-    two for multi-zone (the diagram is built on at most 2 zones)."""
-    zone_list = [None] if zones is None or not zones else zones
+    two for multi-zone (the diagram is built on at most 2 zones). An editable
+    diagram ends the stack with an "add zone" branch instead of a placeholder."""
+    if editable:
+        zone_list = list(zones or [])
+    else:
+        zone_list = [None] if zones is None or not zones else zones
     specs = []
     for zone in zone_list:
         rows = zone_container_rows(zone)
-        zone_h = ZHEAD_H + len(rows) * ZROW_H + ZONE_PAD
+        zone_h = ZHEAD_H + len(rows) * ZROW_H + ZONE_PAD + (ZROW_H if editable else 0)
         content_h = max(CELL_H, zone_h)
 
         def render(cx, cy, zone=zone, rows=rows, zone_h=zone_h):
@@ -1412,15 +1449,53 @@ def air_demand_branches(zones, accent):
             t_idd = term['idd'] if term else None
             zx = cx + CELL_W + CELL_HGAP
             parts = [cell(cx, cy - CELL_H / 2.0, CELL_W, CELL_H, tk, t_label, None,
-                          t_tip, accent, idd=t_idd)]
+                          t_tip, accent, idd=t_idd, handle=term.get('handle') if term else None)]
             parts.append(svg_line(cx + CELL_W, cy, zx, cy, accent, stroke_width=1.4))
             parts.append(flow_arrow((cx + CELL_W + zx) / 2.0, cy, 'right', accent))
-            parts.append(zone_cell(zx, cy - zone_h / 2.0, zone_h, zone, rows, accent))
+            parts.append(zone_cell(zx, cy - zone_h / 2.0, zone_h, zone, rows, accent,
+                                   editable=editable,
+                                   handle=zone['zone_handle'] if editable and zone else None))
+            if editable and zone:
+                parts.append(remove_zone_control(zx + ZONE_W, cy - zone_h / 2.0, zone, accent))
             return ''.join(parts)
 
         specs.append({'content_w': CELL_W + CELL_HGAP + ZONE_W,
                       'content_h': content_h, 'render': render})
+    if editable:
+        specs.append({'content_w': CELL_W + CELL_HGAP + ZONE_W, 'content_h': CELL_H,
+                      'render': lambda cx, cy: add_zone_branch(cx, cy, accent)})
     return specs
+
+
+def add_zone_branch(x, cy, accent):
+    """The trailing, dashed "+ Add zone" branch of an editable air-loop diagram."""
+    w = CELL_W + CELL_HGAP + ZONE_W
+    y = cy - CELL_H / 2.0
+    return ''.join([
+        '<g class="add-zone-branch" data-add-zone-branch="true">',
+        '<title>Add a thermal zone to this air loop</title>',
+        svg_rect(x, y, w, CELL_H, '#ffffff', stroke=accent, rx=6, stroke_width=1.4,
+                 stroke_dasharray='5 4'),
+        svg_text(x + w / 2.0, cy + 5, '+ Add zone', font_weight='bold', font_size=12,
+                 fill=accent, text_anchor='middle'),
+        '</g>',
+    ])
+
+
+def remove_zone_control(right_x, top_y, zone, accent):
+    """A small "×" at a zone cell's top-right corner, for an editable diagram."""
+    cx, cy = right_x - 9, top_y + 9
+    name = str(zone['zone_name'])
+    return ''.join([
+        f'<g class="remove-zone-branch" data-remove-zone-branch="{esc(zone["zone_handle"])}"'
+        f' data-zone-name="{esc(name)}">',
+        f'<title>Remove {esc(truncate(name, 40))} from this air loop</title>',
+        f'<circle cx="{r(cx)}" cy="{r(cy)}" r="7" fill="#ffffff" stroke="{accent}"'
+        ' stroke-width="1.2"/>',
+        svg_text(cx, cy + 3.5, '×', font_weight='bold', font_size=11, fill=accent,
+                 text_anchor='middle'),
+        '</g>',
+    ])
 
 
 def plant_demand_branches(branch_lists, accent):
@@ -1459,7 +1534,7 @@ def plant_branch_cell(x, y, branch, accent):
         branch = {'kind': 'other', 'label': 'No loads',
                   'tooltip': 'No demand-side loads on this loop'}
     return cell(x, y, PBR_W, CELL_H, branch.get('kind') or 'other', str(branch['label']), None,
-                branch['tooltip'], accent, idd=branch.get('idd'))
+                branch['tooltip'], accent, idd=branch.get('idd'), handle=branch.get('handle'))
 
 
 def zone_container_rows(zone):
@@ -1470,19 +1545,22 @@ def zone_container_rows(zone):
     for eq in (zone['equipment'] if zone else None) or []:
         kind = 'baseboard' if re.search(r'baseboard', eq['label'], re.I) else 'other'
         rows.append({'kind': kind, 'text': eq['label'], 'count': eq['count'],
-                     'tooltip': eq['tooltip'], 'idd': eq['idd']})
+                     'tooltip': eq['tooltip'], 'idd': eq['idd'], 'handle': eq.get('handle')})
     if not rows:
         rows.append({'kind': 'zone', 'text': 'no zone equipment', 'count': None})
     return rows
 
 
-def zone_cell(x, y, h, zone, rows, accent):
+def zone_cell(x, y, h, zone, rows, accent, handle=None, editable=False):
     """The air-loop demand zone cell: header = the served zone's name, with the
-    zone-equipment rows stacked inside it. One cell per served zone."""
+    zone-equipment rows stacked inside it. One cell per served zone. A handle
+    (editable diagrams only) marks the cell so a host can open the zone."""
     name = str(zone['zone_name']) if zone else ''
     head = 'Served zone' if name == '' else f'Zone: {truncate(name, 18)}'
     tip = zone['tooltip'] if zone else 'Served zone'
-    parts = ['<g class="cell zone-cell">', f'<title>{esc(tip)}</title>']
+    zone_attrs = (f' data-zone-handle="{esc(handle)}" data-zone-name="{esc(name)}"'
+                  if handle else '')
+    parts = [f'<g class="cell zone-cell"{zone_attrs}>', f'<title>{esc(tip)}</title>']
     parts.append(svg_rect(x, y, ZONE_W, h, '#eef2f5', stroke=accent, rx=6, stroke_width=1.6))
     parts.append(icon_use('OS_ThermalZone', x + 5, y + 4, 16) or glyph('zone', x + 14, y + 13))
     parts.append(svg_text(x + 26, y + 16, head, font_weight='bold', font_size=9, fill=accent))
@@ -1490,7 +1568,9 @@ def zone_cell(x, y, h, zone, rows, accent):
                           '#c9d3da', stroke_width=1))
     for i, row in enumerate(rows):
         ry = y + ZHEAD_H + i * ZROW_H + ZROW_H / 2.0
-        parts.append('<g>')
+        parts.append(f'<g{_component_handle_attr(row.get("handle"))}>')
+        if row.get('handle'):
+            parts.append(svg_rect(x + 6, ry - ZROW_H / 2, ZONE_W - 12, ZROW_H, 'transparent'))
         if row.get('tooltip'):
             parts.append('<title>{}</title>'.format(esc(row['tooltip'])))
         parts.append(icon_use(row.get('idd'), x + 7, ry - 8, 16)
@@ -1498,9 +1578,44 @@ def zone_cell(x, y, h, zone, rows, accent):
         count = row['count'] if row['count'] is not None else 0
         text = '{} ×{}'.format(row['text'], row['count']) if count > 1 else row['text']
         parts.append(svg_text(x + 28, ry + 3.5, truncate(text, 22), font_size=9))
+        if editable and row.get('handle'):
+            parts.append(zone_equipment_remove_control(x + ZONE_W - 12, ry, row))
         parts.append('</g>')
+    if editable and zone and zone.get('zone_handle'):
+        add_y = y + h - ZROW_H / 2.0
+        parts.append(zone_equipment_add_control(x + ZONE_W / 2.0, add_y, zone))
     parts.append('</g>')
     return ''.join(parts)
+
+
+def zone_equipment_add_control(cx, cy, zone):
+    name = str(zone['zone_name'])
+    handle = str(zone['zone_handle'])
+    return ''.join([
+        f'<g class="zone-equipment-add" data-zone-equipment-add="{esc(handle)}"',
+        f' data-zone-name="{esc(name)}">',
+        '<title>Add equipment to this thermal zone</title>',
+        f'<rect x="{r(cx - 45)}" y="{r(cy - 7)}" width="90" height="14" rx="4" '
+        'fill="#ffffff" stroke="#5d6d7e" stroke-dasharray="3 2" stroke-width="1"/>',
+        svg_text(cx, cy + 3, '+ Add equipment', font_weight='bold', font_size=8,
+                 fill="#34495e", text_anchor='middle'),
+        '</g>',
+    ])
+
+
+def zone_equipment_remove_control(cx, cy, row):
+    handle = str(row['handle'])
+    name = str(row['text'])
+    return ''.join([
+        f'<g class="zone-equipment-remove" data-zone-equipment-remove="{esc(handle)}"',
+        f' data-equipment-name="{esc(name)}">',
+        f'<title>Disconnect {esc(truncate(name, 40))} from this zone</title>',
+        f'<circle cx="{r(cx)}" cy="{r(cy)}" r="6" fill="#ffffff" stroke="#9b2226"'
+        ' stroke-width="1"/>',
+        svg_text(cx, cy + 3, '×', font_weight='bold', font_size=10, fill="#9b2226",
+                 text_anchor='middle'),
+        '</g>',
+    ])
 
 
 # ---- center band + closing risers ----
@@ -1600,7 +1715,7 @@ def flow_arrow(x, y, direction, color):
     return None
 
 
-def zone_equipment_svg(zones_data):
+def zone_equipment_svg(zones_data, editable=False):
     """The Zone equipment tab: one zone container per built zone (reusing the
     air-demand zone_cell), stacked vertically — NOT collapsed into counts."""
     if not zones_data:
@@ -1611,12 +1726,16 @@ def zone_equipment_svg(zones_data):
     metrics = []
     for z in zones_data:
         rows = zone_container_rows(z)
-        metrics.append([z, rows, ZHEAD_H + len(rows) * ZROW_H + 8])
+        metrics.append([z, rows, ZHEAD_H + len(rows) * ZROW_H + 8 + (ZROW_H if editable else 0)])
     total_h = sum(m[2] for m in metrics) + (len(metrics) - 1) * gap + 16
     parts = [open_svg(ZONE_W + 20, total_h, 'Zone equipment')]
     y = 8
     for z, rows, h in metrics:
-        parts.append(zone_cell(10, y, h, z, rows, accent))
+        parts.append(zone_cell(
+            10, y, h, z, rows, accent,
+            handle=z.get('zone_handle') if editable else None,
+            editable=editable,
+        ))
         y += h + gap
     parts.append('</svg>')
     return ''.join(parts)

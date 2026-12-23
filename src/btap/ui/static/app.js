@@ -40,6 +40,7 @@ const state = {
   hvacAuthoring: false,
   hvacDiagramsAvailable: false,
   plantConnection: false,
+  plantConnectionOptions: { loops: [], components: [] },
   topology: null,
   deletionPreview: null,
   airZonePreview: null,
@@ -62,6 +63,12 @@ let toastTimer;
 let localeRequest = 0;
 const hvacDiagrams = createHvacDiagramWorkflow({
   state, byId, api, t, tf, toast, openBrowserObject,
+  openHvacProperties,
+  onPlantLoopDrop: previewDroppedPlantComponent,
+  onAddAirLoopZone: openAddAirLoopZone,
+  onRemoveAirLoopZone: openRemoveAirLoopZone,
+  onAddZoneEquipment: openZoneEquipmentDialog,
+  onRemoveZoneEquipment: openZoneEquipmentRemoval,
 });
 const scheduleWorkflow = createScheduleWorkflow({
   state, byId, api, t, tf, toast, refreshBrowser, openBrowserObject, renderLayers,
@@ -147,8 +154,9 @@ function applyTranslations(bundle) {
   document.documentElement.lang = state.locale;
   byId("language").value = state.locale;
   document.querySelectorAll("[data-i18n]").forEach((element) => {
-    if (element.dataset.runtimeText !== "true") {
-      element.textContent = t(element.dataset.i18n);
+    const text = state.translations[element.dataset.i18n];
+    if (element.dataset.runtimeText !== "true" && text) {
+      element.textContent = text;
     }
   });
   document.querySelectorAll("[data-i18n-placeholder]").forEach((element) => {
@@ -162,7 +170,7 @@ function applyTranslations(bundle) {
 
 async function setLocale(locale) {
   const request = ++localeRequest;
-  const bundle = await api(`/api/ui/translations?locale=${encodeURIComponent(locale)}`);
+  const bundle = await readWithRetry(`/api/ui/translations?locale=${encodeURIComponent(locale)}`);
   if (request !== localeRequest) return;
   applyTranslations(bundle);
   simulationSettingsWorkflow.refreshLabels();
@@ -193,7 +201,11 @@ async function api(path, options = {}) {
   }
   const contentType = response.headers.get("content-type") || "";
   const body = contentType.includes("application/json") ? await response.json() : await response.blob();
-  if (!response.ok) throw new Error(body.error || `Request failed (${response.status})`);
+  if (!response.ok) {
+    throw Object.assign(new Error(body.error || `Request failed (${response.status})`), {
+      status: response.status,
+    });
+  }
   if (
     state.sessionId
     && path.startsWith(`/api/models/${state.sessionId}/`)
@@ -208,6 +220,18 @@ async function api(path, options = {}) {
   return body;
 }
 
+async function readWithRetry(path) {
+  for (const delay of [250, 750]) {
+    try {
+      return await api(path);
+    } catch (error) {
+      if (!(error instanceof TypeError) && ![502, 503, 504].includes(error.status)) throw error;
+      await new Promise((resolve) => setTimeout(resolve, delay));
+    }
+  }
+  return api(path);
+}
+
 function toast(message) {
   const node = byId("toast");
   node.textContent = tText(message);
@@ -219,8 +243,8 @@ function toast(message) {
 
 async function loadCatalog() {
   [state.catalog, state.relationshipCatalog] = await Promise.all([
-    api("/api/catalog"),
-    api("/api/relationships"),
+    readWithRetry("/api/catalog"),
+    readWithRetry("/api/relationships"),
   ]);
   renderBrowserTree();
 }
@@ -543,7 +567,7 @@ async function loadHvacAuthoring() {
   byId("hvac-diagram-card").hidden = true;
   byId("hvac-diagram-status").textContent = "";
   byId("hvac-diagram-content").replaceChildren();
-  const result = await api("/api/hvac/templates");
+  const result = await readWithRetry("/api/hvac/templates");
   state.hvacAuthoring = result.available && result.templates.length > 0;
   state.hvacDiagramsAvailable = Boolean(result.diagrams_available);
   state.hvacTemplates = result.templates || [];
@@ -656,10 +680,16 @@ function clearPlantPreview() {
 
 async function refreshPlantConnectionOptions() {
   if (!state.plantConnection || !state.sessionId) return;
+  const sessionId = state.sessionId;
   const [loops, components] = await Promise.all([
-    api(`/api/models/${state.sessionId}/hvac/plant-loops`),
-    api(`/api/models/${state.sessionId}/hvac/components`),
+    api(`/api/models/${sessionId}/hvac/plant-loops`),
+    api(`/api/models/${sessionId}/hvac/components`),
   ]);
+  if (sessionId !== state.sessionId) return;
+  state.plantConnectionOptions = {
+    loops: loops.items,
+    components: components.items,
+  };
   const loopSelect = byId("plant-loop");
   const componentSelect = byId("plant-component");
   const previousLoop = loopSelect.value;
@@ -728,6 +758,24 @@ async function previewPlantConnection() {
   } finally {
     updatePlantPreviewAvailability();
   }
+}
+
+async function previewDroppedPlantComponent(loopHandle, side, componentHandle) {
+  const loop = state.plantConnectionOptions.loops.find(
+    (item) => item.handle === loopHandle,
+  );
+  const component = state.plantConnectionOptions.components.find(
+    (item) => item.handle === componentHandle,
+  );
+  if (!loop || !component || !["Supply", "Demand"].includes(side)) {
+    toast(t("plant.drop_invalid"));
+    return;
+  }
+  byId("plant-loop").value = loop.handle;
+  byId("plant-component").value = component.handle;
+  byId("plant-side").value = side;
+  invalidatePlantPreview();
+  await previewPlantConnection();
 }
 
 async function confirmPlantConnection() {
@@ -1483,8 +1531,8 @@ function renderComputedValues(container, values) {
 // inspector rendered through the same validated form renderer.
 const BROWSER_GROUPS = [
   { id: "building", label: () => t("workflow.site"), matches: () => false },
-  { id: "schedules", label: () => t("browser.tab.schedules"), matches: (type) => type.startsWith("Schedule:") },
-  { id: "constructions", label: () => t("browser.tab.constructions"), matches: (type) => type.startsWith("DefaultConstruction") || type.startsWith("Construction") || type.startsWith("Material") },
+  { id: "schedules", label: () => t("browser.tab.schedules"), matches: (type) => type.startsWith("Schedule") || type === "DefaultScheduleSet" },
+  { id: "constructions", label: () => t("browser.tab.constructions"), matches: (type) => isConstructionSetType(type) || type.startsWith("Construction") || type.startsWith("Material") || type.startsWith("WindowMaterial:") },
   { id: "loads", label: () => t("browser.tab.loads"), matches: (type) => /^(Lights|ElectricEquipment|People)(:Definition)?$/.test(type) || type === "DesignSpecification:OutdoorAir" },
   { id: "space_types", label: () => t("browser.tab.space_types"), matches: (type) => type === "SpaceType" },
   { id: "geometry", label: () => t("workflow.geometry"), matches: (type) => ["Surface", "SubSurface"].includes(type) },
@@ -1498,6 +1546,33 @@ const BROWSER_GROUPS = [
   { id: "results", label: () => t("workflow.results"), matches: () => false },
 ];
 const GENERATED_OBJECT_TYPES = new Set(["Sizing:Zone", "Sizing:System", "Sizing:Plant"]);
+const HVAC_FAMILIES = [
+  ["air_loops", (type) => type === "AirLoopHVAC"],
+  ["outdoor_air", (type) => /^(AirLoopHVAC:OutdoorAirSystem|Controller:|HeatExchanger:AirToAir|EvaporativeCooler:)/.test(type)],
+  ["air_terminals", (type) => type.startsWith("AirTerminal:")],
+  ["plant_loops", (type) => type === "PlantLoop"],
+  ["zone_equipment", (type) => type.startsWith("ZoneHVAC:")],
+  ["plant_equipment", (type) => /^(Boiler|Chiller|Pump|CoolingTower|EvaporativeFluidCooler|District|HeatPump|GroundHeatExchanger|AirConditioner):?/.test(type)],
+  ["coils", (type) => type.startsWith("Coil:")],
+  ["fans", (type) => type.startsWith("Fan:")],
+  ["setpoint_managers", (type) => type.startsWith("SetpointManager:")],
+  ["curves", (type) => type.startsWith("Curve:")],
+];
+
+function isConstructionSetType(type) {
+  return type.startsWith("DefaultConstruction")
+    || type === "DefaultSurfaceConstructions"
+    || type === "DefaultSubSurfaceConstructions";
+}
+
+function hvacFamilies(categories) {
+  const families = HVAC_FAMILIES.map(([key, matches]) => [
+    key, t(`browser.hvac_family.${key}`), categories.filter(matches),
+  ]);
+  const other = categories.filter((type) => !HVAC_FAMILIES.some(([, matches]) => matches(type)));
+  if (other.length) families.push(["other", t("browser.hvac_family.other"), other]);
+  return families.filter(([, , kinds]) => kinds.length);
+}
 const browser = { counts: {}, group: "building", type: null, handle: null, nextOffset: null, request: 0, view: "objects" };
 let browserSearchTimer;
 
@@ -1507,6 +1582,25 @@ function browserGroupFor(type) {
 
 function typeLabel(type) {
   return tCatalog(state.catalog?.objects[type]?.label || type, "labels");
+}
+
+const TOPOLOGY_REFERENCE_LISTS = new Set([
+  "AirLoopOAEquipmentLists",
+  "AirPrimaryLoops",
+  "BranchLists",
+  "ConnectionNames",
+  "ConnectionObject",
+  "ConnectorLists",
+  "Node",
+  "OutdoorAirMixers",
+  "PlantLoops",
+  "PortLists",
+  "ZoneMixers",
+]);
+
+function isTopologyReference(field) {
+  return field.type === "objectlist"
+    && field.object_lists.some((list) => TOPOLOGY_REFERENCE_LISTS.has(list));
 }
 
 function renderBrowserTree() {
@@ -1631,14 +1725,27 @@ function renderBrowserTree() {
           },
         ));
       }
-      if (group.id === "hvac" && (state.hvacDiagramsAvailable || state.hvacAuthoring || state.plantConnection)) {
-        const label = t(state.hvacDiagramsAvailable ? "workflow.hvac_diagrams_and_operations" : "workflow.operations");
-        subtabs.append(navigationButton(label, "operations", browser.view === "hvac",
-          () => showWorkspace("hvac")));
+      if (group.id === "hvac") {
+        if (state.hvacDiagramsAvailable || state.hvacAuthoring || state.plantConnection) {
+          const label = t(state.hvacDiagramsAvailable ? "workflow.hvac_diagrams_and_operations" : "workflow.operations");
+          subtabs.append(navigationButton(label, "operations", browser.view === "hvac",
+            () => showWorkspace("hvac")));
+        }
+        activeTypes = [];
+        for (const [key, label, kinds] of hvacFamilies(categories)) {
+          const total = kinds.reduce((sum, type) => sum + (browser.counts[type] || 0), 0);
+          const current = browser.view !== "hvac" && kinds.includes(browser.type);
+          if (current) activeTypes = kinds;
+          subtabs.append(navigationButton(`${label} (${total})`, `hvac-${key}`, current, () => {
+            void selectBrowserType(kinds.find((type) => browser.counts[type]) || kinds[0]);
+          }));
+        }
+        typeTabs = subtypes;
+        subtypes.hidden = !activeTypes.length;
       }
       if (group.id === "constructions") {
         const families = [
-          ["sets", t("workflow.construction_sets"), categories.filter((type) => type.startsWith("DefaultConstruction"))],
+          ["sets", t("workflow.construction_sets"), categories.filter(isConstructionSetType)],
           ["assemblies", t("workflow.construction_assemblies"), categories.filter((type) => type.startsWith("Construction"))],
           ["materials", t("workflow.materials"), categories.filter((type) => type.startsWith("Material"))],
         ];
@@ -1920,6 +2027,287 @@ async function openBrowserObject(type, handle, name = "", preserveWorkspace = fa
   await card.openObject(handle, false);
 }
 
+let propertyDialogSequence = 0;
+
+function makePropertyDialog(label) {
+  const index = ++propertyDialogSequence;
+  const dialog = byId("hvac-properties-template").content.firstElementChild.cloneNode(true);
+  const title = dialog.querySelector("h2");
+  title.id = `property-dialog-title-${index}`;
+  title.textContent = label;
+  dialog.setAttribute("aria-labelledby", title.id);
+  const close = dialog.querySelector("button");
+  close.textContent = t("hvac.close_properties");
+  close.onclick = () => dialog.close();
+  dialog.addEventListener("close", () => dialog.remove(), { once: true });
+  document.body.append(dialog);
+  return {
+    dialog, title, prefix: `property-${index}-`,
+    canvas: dialog.querySelector(".form-canvas"),
+    status: dialog.querySelector("[role='status']"),
+  };
+}
+
+async function openHvacProperties({ type, name, handle }, trigger, onName) {
+  if (!state.sessionId || !state.catalog?.objects[type]) return;
+  const panel = makePropertyDialog(`${typeLabel(type)}: ${name}`);
+  const { dialog } = panel;
+  dialog.addEventListener("close", () => {
+    const replacement = byId("hvac-diagram-content").querySelector(
+      `[data-hvac-properties-handle="${CSS.escape(handle)}"]`,
+    );
+    (trigger.isConnected ? trigger : replacement)?.focus({ preventScroll: true });
+  }, { once: true });
+  dialog.showModal();
+  const spec = inspectorSpec(type);
+  delete spec.sections[0].relationships;
+  await renderSpec(spec, false, { ...panel, object: { handle, name }, onName });
+}
+
+// The field label names the reference and the button shows just the selected
+// object's name; its type and the available actions are in the description.
+function setReferenceTrigger(button, option) {
+  button.classList.add("reference-trigger");
+  const selected = Boolean(option?.value);
+  button.textContent = selected ? option.dataset.objectName || option.textContent : t("form.not_set");
+  button.title = tf("reference.manage", {
+    selection: selected ? option.textContent : t("form.not_set"),
+  });
+}
+
+async function openReferenceDialog(field, input, trigger) {
+  const { dialog, canvas, status } = makePropertyDialog(field.name);
+  const picker = input.cloneNode(true);
+  picker.removeAttribute("id");
+  picker.setAttribute("aria-label", field.name);
+  picker.hidden = false;
+  picker.value = input.value;
+  const help = document.createElement("p");
+  help.textContent = t("reference.assignment_help");
+  const selection = document.createElement("p");
+  selection.className = "reference-selection";
+  canvas.append(help, picker, selection);
+  const buttons = document.createElement("div");
+  buttons.className = "button-row";
+  canvas.append(buttons);
+  const button = (key, action, container = buttons) => {
+    const node = document.createElement("button");
+    node.type = "button";
+    node.className = "secondary";
+    node.textContent = t(key);
+    node.addEventListener("click", action);
+    container.append(node);
+    return node;
+  };
+  const detail = document.createElement("p");
+  canvas.append(detail);
+  const review = document.createElement("div");
+  canvas.append(review);
+  let actions;
+  const post = (path, body) => api(path, { method: "POST", body: JSON.stringify(body) });
+  const endpoint = `/api/models/${state.sessionId}/objects/actions`;
+  const selected = () => picker.selectedOptions[0];
+  const use = button("reference.use_selection", () => {
+    input.value = picker.value;
+    input.dispatchEvent(new Event("change"));
+    dialog.close();
+  });
+  const inspect = button("reference.inspect", () => {
+    const option = selected();
+    const { objectType: type, objectName: name } = option.dataset;
+    void openHvacProperties({ type, name, handle: option.value }, inspect, (label) => {
+      for (const select of [input, picker]) {
+        const match = [...select.options].find((item) => item.value === option.value);
+        if (!match) continue;
+        match.dataset.objectName = label;
+        match.textContent = `${type}: ${label}`;
+      }
+      if (input.value === option.value) setReferenceTrigger(trigger, [...input.options].find((item) => item.value === option.value));
+    });
+  });
+  const addOption = ({ handle, type, name }) => {
+    for (const select of [input, picker]) {
+      const option = new Option(`${type}: ${name}`, handle);
+      option.dataset.objectType = type;
+      option.dataset.objectName = name;
+      select.add(option);
+    }
+    picker.value = handle;
+  };
+  const run = async (control, action) => {
+    control.disabled = true;
+    status.textContent = "";
+    try { await action(); } catch (error) { status.textContent = error.message; }
+    finally { control.disabled = false; }
+  };
+  const history = (result) => {
+    byId("undo").disabled = !result.can_undo;
+    byId("redo").disabled = !result.can_redo;
+  };
+  const preview = (action, control) => run(control, async () => {
+    const handle = picker.value;
+    const payload = { action, handles: [handle] };
+    const result = await post(`${endpoint}/preview`, payload);
+    if (!dialog.open || picker.value !== handle) return;
+    review.replaceChildren();
+    const affected = action === "duplicate" ? result.created : result.removed;
+    const summary = document.createElement("p");
+    summary.tabIndex = -1;
+    summary.textContent = tf(action === "duplicate" ? "reference.copy_review" : "reference.delete_review",
+      { count: affected.length });
+    const list = document.createElement("ul");
+    list.className = "object-review-list";
+    for (const item of affected) {
+      const entry = document.createElement("li");
+      entry.textContent = `${item.type}: ${item.name}`;
+      list.append(entry);
+    }
+    review.append(summary, list);
+    if (action === "duplicate" && result.detached_fields?.length) {
+      const detached = document.createElement("p");
+      detached.textContent = tf("reference.detached", { fields: result.detached_fields.join(", ") });
+      review.append(detached);
+    }
+    const reviewButtons = document.createElement("div");
+    reviewButtons.className = "button-row";
+    review.append(reviewButtons);
+    const confirm = button("reference.confirm", () => run(confirm, async () => {
+      const change = await post(endpoint, {
+        ...payload, expected_revision: result.revision,
+        ...(action === "duplicate"
+          ? { expected_created: affected.map(({ type, name }) => ({ type, name })) }
+          : { expected_removed_handles: result.removed_handles }),
+      });
+      history(change);
+      if (action === "duplicate") {
+        addOption(change.created[0]);
+      } else {
+        for (const select of [input, picker]) {
+          const wasSelected = select.value === handle;
+          [...select.options].find((option) => option.value === handle)?.remove();
+          if (wasSelected) select.value = "";
+        }
+      }
+      refresh();
+      picker.focus();
+    }), reviewButtons);
+    button("reference.cancel", () => { review.replaceChildren(); control.focus(); }, reviewButtons);
+    summary.focus();
+  });
+  const copy = button("reference.copy", () => { void preview("duplicate", copy); });
+  const remove = button("reference.delete", () => { void preview("delete", remove); });
+
+  const compatible = (schema, objectLists) => objectLists.includes("AllObjects")
+    || schema.reference_lists.some((list) => objectLists.includes(list));
+  const createTypes = () => (actions?.create_types || []).filter((type) => (
+    state.catalog.objects[type] && compatible(state.catalog.objects[type], field.object_lists)
+  ));
+  const requiredInput = async (item) => {
+    let control;
+    if (item.type === "objectlist") {
+      const types = Object.entries(state.catalog.objects)
+        .filter(([, schema]) => compatible(schema, item.object_lists))
+        .map(([type]) => type);
+      const pages = await Promise.all(types.map((type) => api(
+        `/api/models/${state.sessionId}/objects?${new URLSearchParams({ type, limit: "500" })}`,
+      )));
+      control = makeSelect([
+        { value: "", label: t("form.not_set") },
+        ...pages.flatMap((page) => page.items).map((candidate) => ({
+          value: candidate.handle, label: `${candidate.type}: ${candidate.name}`,
+        })),
+      ]);
+    } else if (item.type === "choice" && item.choices.length) {
+      control = makeSelect(item.choices.map((choice) => ({ value: choice.value, label: choice.label })),
+        item.default ?? item.choices[0].value);
+    } else {
+      control = document.createElement("input");
+      if (["integer", "real"].includes(item.type)) {
+        control.type = "number";
+        control.step = item.type === "integer" ? "1" : "any";
+        if (item.minimum !== null) control.min = item.minimum;
+        if (item.maximum !== null) control.max = item.maximum;
+      }
+      if (item.default !== null && item.default !== undefined) control.value = item.default;
+    }
+    control.name = item.id;
+    control.required = true;
+    return control;
+  };
+  const create = button("reference.new_object", () => {
+    const options = createTypes();
+    const form = document.createElement("form");
+    const typeLabelNode = document.createElement("label");
+    typeLabelNode.textContent = t("reference.object_type");
+    const types = makeSelect(options.map((type) => ({ value: type, label: typeLabel(type) })), options[0]);
+    typeLabelNode.append(types);
+    form.append(typeLabelNode);
+    const fields = document.createElement("div");
+    form.append(fields);
+    let renderRequest = 0;
+    const renderFields = async () => {
+      const request = ++renderRequest;
+      const rows = [];
+      for (const item of state.catalog.objects[types.value].fields.filter(
+        (entry) => entry.editable && entry.required,
+      )) {
+        const label = document.createElement("label");
+        label.textContent = item.name;
+        label.append(await requiredInput(item));
+        rows.push(label);
+      }
+      if (request === renderRequest) fields.replaceChildren(...rows);
+    };
+    types.addEventListener("change", () => { void renderFields().catch((error) => { status.textContent = error.message; }); });
+    void renderFields().catch((error) => { status.textContent = error.message; });
+    const submit = document.createElement("button");
+    submit.textContent = t("reference.create");
+    form.append(submit);
+    button("reference.cancel", () => { review.replaceChildren(); create.focus(); }, form);
+    form.addEventListener("submit", (event) => {
+      event.preventDefault();
+      void run(submit, async () => {
+        const object_type = types.value;
+        const values = Object.fromEntries(
+          [...new FormData(form)].filter(([, value]) => value !== ""),
+        );
+        const result = await post(`/api/models/${state.sessionId}/commands`, {
+          type: "add_object", object_type, values,
+        });
+        history(result);
+        const object = await api(`/api/models/${state.sessionId}/objects/${encodeURIComponent(result.value)}`);
+        addOption({ handle: result.value, type: object_type, name: object.name });
+        refresh();
+        picker.focus();
+      });
+    });
+    review.replaceChildren(form);
+    types.focus();
+  });
+  function refresh() {
+    review.replaceChildren();
+    const type = selected()?.dataset.objectType;
+    inspect.hidden = !state.catalog.objects[type];
+    copy.hidden = !actions?.duplicate_types.includes(type);
+    remove.hidden = !actions?.delete_types.includes(type);
+    create.hidden = createTypes().length === 0;
+    use.disabled = !picker.value && field.required;
+    selection.textContent = picker.value ? selected()?.textContent || "" : "";
+    detail.textContent = type && !state.catalog.objects[type] ? t("reference.unsupported") : "";
+  }
+  picker.addEventListener("change", refresh);
+  dialog.addEventListener("close", () => trigger.focus({ preventScroll: true }), { once: true });
+  refresh();
+  dialog.showModal();
+  picker.focus();
+  try {
+    actions = await api("/api/ui/object-actions");
+    if (dialog.open) refresh();
+  } catch (error) {
+    if (dialog.open) status.textContent = error.message;
+  }
+}
+
 function clearInspector() {
   if (!state.browseMode) return;
   state.spec = null;
@@ -1941,14 +2329,26 @@ function clearInspector() {
 }
 
 async function renderSpec(spec, preserveSelections = false, options = {}) {
-  const browse = options.browse ?? Boolean(preserveSelections && spec === state.spec && state.browseMode);
-  state.browseMode = browse;
-  byId("form-canvas").classList.toggle("browse-mode", browse);
-  state.spec = spec;
-  byId("form-title").dataset.runtimeText = "true";
-  if (!(browse && preserveSelections)) byId("form-title").textContent = spec.title;
-  byId("form-description").textContent = spec.description || "";
-  const canvas = byId("form-canvas");
+  const fixedObject = options.object;
+  const canvas = options.canvas ?? byId("form-canvas");
+  const browse = Boolean(fixedObject) || (options.browse ?? Boolean(
+    preserveSelections && spec === state.spec && state.browseMode
+  ));
+  canvas.classList.toggle("browse-mode", browse);
+  if (!fixedObject) {
+    state.browseMode = browse;
+    state.spec = spec;
+    byId("form-title").dataset.runtimeText = "true";
+    if (!(browse && preserveSelections)) byId("form-title").textContent = spec.title;
+    byId("form-description").textContent = spec.description || "";
+  }
+  const report = (message) => {
+    if (options.status) {
+      if (canvas.closest("dialog")?.open) options.status.textContent = message;
+    } else {
+      toast(message);
+    }
+  };
   const previousSelections = new Map();
   if (preserveSelections) {
     canvas.querySelectorAll(".section-card").forEach((card) => {
@@ -2144,7 +2544,7 @@ async function renderSpec(spec, preserveSelections = false, options = {}) {
       }
       input.dataset.fieldId = field.id;
       input.dataset.fieldType = field.type;
-      input.id = `field-${sectionIndex}-${field.id}`;
+      input.id = `${options.prefix || ""}field-${sectionIndex}-${field.id}`;
       fieldLabel.htmlFor = input.id;
       input.disabled = true;
       if (modeInput) row.append(modeInput);
@@ -2155,6 +2555,11 @@ async function renderSpec(spec, preserveSelections = false, options = {}) {
         linkedAction.type = "button";
         linkedAction.className = "link-action";
         linkedAction.disabled = true;
+        if (fixedObject) {
+          input.hidden = true;
+          linkedAction.id = `${input.id}-reference`;
+          fieldLabel.htmlFor = linkedAction.id;
+        }
         linkedAction.textContent = t("form.no_linked_object");
         row.append(linkedAction);
       }
@@ -2168,7 +2573,9 @@ async function renderSpec(spec, preserveSelections = false, options = {}) {
       }
       wrapper.append(fieldLabel, row);
       const note = document.createElement("small");
-      note.textContent = field.note || (field.required ? t("form.required") : "");
+      note.textContent = isTopologyReference(field)
+        ? t("hvac.topology_managed_by_diagram")
+        : field.note || (field.required ? t("form.required") : "");
       wrapper.append(note);
       fields.append(wrapper);
       fieldNodes.push({ field, input, linkedAction, modeInput });
@@ -2187,15 +2594,31 @@ async function renderSpec(spec, preserveSelections = false, options = {}) {
     save.disabled = true;
     save.hidden = fieldNodes.length === 0;
     card.append(save);
-    const updateLinkedAction = ({ input, linkedAction }) => {
+    const updateLinkedAction = ({ field, input, linkedAction }) => {
       if (!linkedAction) return;
       const option = input.selectedOptions[0];
+      input.title = input.value ? option?.textContent || "" : "";
+      if (isTopologyReference(field)) {
+        linkedAction.disabled = true;
+        linkedAction.classList.add("topology-reference");
+        setReferenceTrigger(linkedAction, option);
+        const explanation = t("hvac.topology_managed_by_diagram");
+        linkedAction.title = explanation;
+        linkedAction.setAttribute("aria-description", explanation);
+        return;
+      }
+      if (fixedObject) {
+        linkedAction.disabled = input.disabled;
+        setReferenceTrigger(linkedAction, option);
+        return;
+      }
       linkedAction.disabled = input.disabled || !input.value || !option?.dataset.objectType;
       linkedAction.textContent = option?.dataset.objectType
         ? `Open linked ${state.catalog.objects[option.dataset.objectType]?.label || option.dataset.objectType}`
         : "No linked object";
     };
     const openLinkedObject = async (targetHandle, targetType, scroll = true) => {
+      if (fixedObject) return;
       const targetCard = [...canvas.querySelectorAll(".section-card")]
         .find((candidate) => candidate !== card && candidate.dataset.objectType === targetType);
       if (!targetCard) {
@@ -2222,6 +2645,10 @@ async function renderSpec(spec, preserveSelections = false, options = {}) {
         }
       });
       linkedAction.addEventListener("click", () => {
+        if (fixedObject) {
+          void openReferenceDialog(fieldNode.field, input, linkedAction);
+          return;
+        }
         const option = input.selectedOptions[0];
         if (input.value && option?.dataset.objectType) {
           void openLinkedObject(input.value, option.dataset.objectType);
@@ -2248,9 +2675,17 @@ async function renderSpec(spec, preserveSelections = false, options = {}) {
         const object = await api(
           `/api/models/${state.sessionId}/objects/${encodeURIComponent(selectedHandle)}?units=${state.unitSystem}`,
         );
-        if (objectPicker.value !== selectedHandle) return;
+        if (objectPicker.value !== selectedHandle || (fixedObject && !card.isConnected)) return;
+        if (options.title && card.isConnected) {
+          options.title.textContent = `${typeLabel(section.object_type)}: ${object.name}`;
+          options.onName?.(object.name);
+        }
         for (const fieldNode of fieldNodes) {
           const { field, input, linkedAction, modeInput } = fieldNode;
+          if (isTopologyReference(field)) {
+            input.disabled = true;
+            input.dataset.dirty = "false";
+          }
           const value = object.values[field.id] ?? "";
           const fieldMetadata = object.field_metadata?.[field.id];
           if (fieldMetadata && input.type === "number") {
@@ -2260,10 +2695,11 @@ async function renderSpec(spec, preserveSelections = false, options = {}) {
             else if (fieldMetadata.maximum !== undefined) input.max = fieldMetadata.maximum;
           }
           if (field.type === "objectlist") {
-            const opts = [{ value: "", label: "Not set" }, ...(object.reference_options[field.id] || []).map((candidate) => ({
+            const opts = [{ value: "", label: t("form.not_set") }, ...(object.reference_options[field.id] || []).map((candidate) => ({
               value: candidate.handle,
               label: `${candidate.type}: ${candidate.name}`,
               objectType: candidate.type,
+              objectName: candidate.name,
             }))];
             input.replaceChildren();
             opts.forEach((opt) => {
@@ -2271,6 +2707,7 @@ async function renderSpec(spec, preserveSelections = false, options = {}) {
               node.value = opt.value;
               node.textContent = opt.label;
               if (opt.objectType) node.dataset.objectType = opt.objectType;
+              if (opt.objectName) node.dataset.objectName = opt.objectName;
               input.append(node);
             });
             const link = object.reference_links[field.id];
@@ -2300,6 +2737,7 @@ async function renderSpec(spec, preserveSelections = false, options = {}) {
             modeInput.disabled = false;
             input.disabled = modeInput.value !== "value";
           } else input.disabled = false;
+          if (isTopologyReference(field)) input.disabled = true;
           updateLinkedAction(fieldNode);
           if (linkedAction && input.value && !object.reference_links[field.id]) {
             linkedAction.textContent = t("form.linked_unavailable");
@@ -2324,7 +2762,7 @@ async function renderSpec(spec, preserveSelections = false, options = {}) {
         }
         if (followLinks) await card.syncLinkedObjects();
       } catch (error) {
-        toast(error.message);
+        if (!fixedObject || card.isConnected) report(error.message);
       }
     };
     card.openObject = async (handle, followLinks = true) => {
@@ -2343,13 +2781,15 @@ async function renderSpec(spec, preserveSelections = false, options = {}) {
     objectPicker.addEventListener("change", () => { void loadObject(); });
     save.addEventListener("click", async () => {
       if (!objectPicker.value) return;
+      const sessionId = state.sessionId;
+      if (fixedObject) save.disabled = true;
       try {
         for (const { field, input, modeInput } of fieldNodes) {
           if (input.dataset.dirty !== "true") continue;
           const raw = modeInput && modeInput.value !== "value"
             ? modeInput.value
             : input.value;
-          const result = await api(`/api/models/${state.sessionId}/commands`, {
+          const result = await api(`/api/models/${sessionId}/commands`, {
             method: "POST",
             body: JSON.stringify({
               type: "set_field",
@@ -2363,15 +2803,25 @@ async function renderSpec(spec, preserveSelections = false, options = {}) {
           byId("undo").disabled = !result.can_undo;
           byId("redo").disabled = !result.can_redo;
         }
-        toast(t("message.changes_saved"));
-        objectPicker.dispatchEvent(new Event("change"));
-        if (browse) {
+        if (fixedObject) {
+          if (card.isConnected) {
+            report(t("message.changes_saved"));
+            await loadObject(false);
+          }
+        } else {
+          report(t("message.changes_saved"));
+          objectPicker.dispatchEvent(new Event("change"));
+        }
+        if (browse && !fixedObject) {
           void loadObjectList(true);
           if (browser.group === "facility") await facilityWorkflow.refresh();
           if (browser.view === "geometry") await geometryWorkflow.refresh();
         }
       } catch (error) {
-        toast(tf("message.save_stopped", { error: error.message }));
+        if (!fixedObject || card.isConnected) {
+          report(tf("message.save_stopped", { error: error.message }));
+        }
+        if (fixedObject) save.disabled = false;
       }
     });
     fieldNodes.forEach(({ input }) => {
@@ -2386,6 +2836,10 @@ async function renderSpec(spec, preserveSelections = false, options = {}) {
       });
     });
     canvas.append(card);
+    if (fixedObject) {
+      objectPicker.add(new Option(fixedObject.name, fixedObject.handle));
+      await card.openObject(fixedObject.handle, false);
+    }
   }
   if (preserveSelections) {
     for (const card of canvas.querySelectorAll(".section-card")) {
@@ -2428,7 +2882,469 @@ function renderScheduleDay(container, schema, object) {
   scheduleWorkflow.renderDay(container, schema, object);
 }
 
-byId("model-file").addEventListener("change", () => { byId("upload").disabled = !byId("model-file").files.length; });
+// Air-loop zone branches are edited from the diagram: the trailing "+" branch
+// adds (or moves) one zone, and a zone's "×" removes it. Both preview the
+// SDK's effects and apply as one undoable change.
+function airZoneDialog(loop, title, trigger, focusSelector) {
+  const panel = makePropertyDialog(title);
+  panel.dialog.addEventListener("close", () => {
+    const replacement = byId("hvac-diagram-content").querySelector(focusSelector);
+    (trigger?.isConnected ? trigger : replacement)?.focus({ preventScroll: true });
+  }, { once: true });
+  panel.dialog.showModal();
+  return panel;
+}
+
+async function previewAirZoneChange(loop, change, { dialog, canvas, status }) {
+  canvas.querySelector(".air-zone-batch-review")?.remove();
+  status.textContent = "";
+  const review = document.createElement("section");
+  review.className = "air-zone-batch-review";
+  canvas.append(review);
+  let preview;
+  try {
+    preview = await api(`/api/models/${state.sessionId}/hvac/air-zones/preview`, {
+      method: "POST",
+      body: JSON.stringify({ air_loop_handle: loop.handle, changes: [change] }),
+    });
+  } catch (error) {
+    review.remove();
+    status.textContent = error.message;
+    return;
+  }
+  if (!dialog.open) return;
+  const summary = document.createElement("p");
+  summary.tabIndex = -1;
+  summary.textContent = t("air_zone.preview_effects");
+  const list = document.createElement("ul");
+  const outcome = preview.changes?.[0];
+  let terminal = null;
+  if (outcome?.action === "connect") {
+    terminal = document.createElement("p");
+    terminal.className = outcome.terminal ? "air-zone-terminal" : "air-zone-terminal warning";
+    terminal.textContent = outcome.terminal
+      ? tf("air_zone.result_terminal", { type: airTerminalLabel(outcome.terminal.type), name: outcome.terminal.name })
+      : t("air_zone.result_no_terminal");
+  }
+  for (const item of preview.added_objects) {
+    const row = document.createElement("li");
+    row.textContent = tf("air_zone.added_object", item);
+    list.append(row);
+  }
+  for (const item of preview.removed_objects) {
+    const row = document.createElement("li");
+    row.textContent = tf("air_zone.removed_object", item);
+    list.append(row);
+  }
+  if (!list.children.length) summary.textContent = t("air_zone.preview_no_effects");
+  const confirm = document.createElement("button");
+  confirm.type = "button";
+  confirm.textContent = t("air_zone.confirm");
+  review.append(summary, ...(terminal ? [terminal] : []), list);
+  if (preview.removed_objects.length) {
+    const label = document.createElement("label");
+    label.className = "check-label";
+    const check = document.createElement("input");
+    check.type = "checkbox";
+    const text = document.createElement("span");
+    text.textContent = t("review.removal_air");
+    label.append(check, text);
+    review.append(label);
+    confirm.disabled = true;
+    check.addEventListener("change", () => { confirm.disabled = !check.checked; });
+  }
+  review.append(confirm);
+  summary.focus();
+  confirm.addEventListener("click", async () => {
+    confirm.disabled = true;
+    status.textContent = "";
+    try {
+      const result = await api(`/api/models/${state.sessionId}/hvac/air-zones`, {
+        method: "POST",
+        body: JSON.stringify({
+          air_loop_handle: loop.handle,
+          changes: [change],
+          expected_removed_handles: preview.removed_objects.map((item) => item.handle),
+          expected_zone_assignments: preview.expected_zone_assignments,
+        }),
+      });
+      byId("undo").disabled = !result.can_undo;
+      byId("redo").disabled = !result.can_redo;
+      dialog.close();
+      await refreshHvacTopologyOptions();
+      await refreshHvacDiagrams();
+      toast(t("message.air_zone_updated"));
+    } catch (error) {
+      status.textContent = error.message;
+      confirm.disabled = false;
+    }
+  });
+}
+
+// Terminals the adapter can create without a coil; it validates the same list.
+const NEW_AIR_TERMINAL_TYPES = ["AirTerminal:SingleDuct:ConstantVolume:NoReheat"];
+
+function airTerminalLabel(type) {
+  return state.translations[`air_terminal.${type}`] || typeLabel(type);
+}
+
+async function openAddAirLoopZone(loop, trigger) {
+  const panel = airZoneDialog(
+    loop,
+    tf("air_zone.add_title", { loop: loop.name || loop.label }),
+    trigger,
+    `[data-loop-handle="${CSS.escape(loop.handle)}"] [data-add-zone-branch]`,
+  );
+  const { dialog, canvas, status } = panel;
+  let zones;
+  let terminals;
+  let loopTerminalTypes;
+  try {
+    const [zoneResult, terminalResult, loopResult] = await Promise.all([
+      api(`/api/models/${state.sessionId}/hvac/zones/all`),
+      api(`/api/models/${state.sessionId}/hvac/air-terminals`),
+      api(`/api/models/${state.sessionId}/hvac/air-loops`),
+    ]);
+    zones = zoneResult.items.filter((zone) => zone.air_loop?.handle !== loop.handle);
+    terminals = terminalResult.items;
+    loopTerminalTypes = loopResult.items
+      .find((item) => item.handle === loop.handle)?.terminal_types || [];
+  } catch (error) {
+    status.textContent = error.message;
+    return;
+  }
+  if (!dialog.open) return;
+  if (!zones.length) {
+    const empty = document.createElement("p");
+    empty.textContent = t("air_zone.none_available");
+    canvas.append(empty);
+    return;
+  }
+  const zoneLabel = document.createElement("label");
+  zoneLabel.className = "air-zone-field";
+  zoneLabel.textContent = t("air_zone.zone");
+  const zoneSelect = document.createElement("select");
+  zoneSelect.append(new Option(t("air_zone.choose_zone"), ""));
+  for (const zone of zones) {
+    zoneSelect.append(new Option(
+      zone.air_loop ? tf("air_zone.zone_moves_from", { zone: zone.name, loop: zone.air_loop.name }) : zone.name,
+      zone.handle,
+    ));
+  }
+  zoneLabel.append(zoneSelect);
+  const terminalLabel = document.createElement("label");
+  terminalLabel.className = "air-zone-field";
+  terminalLabel.textContent = t("air_zone.terminal_choice");
+  // OpenStudio copies a terminal only from a zone already on the loop. An
+  // empty loop would otherwise give the zone no terminal, so make it a choice.
+  const terminalSelect = document.createElement("select");
+  if (loopTerminalTypes.length) {
+    terminalSelect.append(new Option(tf("air_zone.terminal_copy", {
+      type: loopTerminalTypes.map(airTerminalLabel).join(", "),
+    }), "copy"));
+  }
+  for (const type of NEW_AIR_TERMINAL_TYPES) {
+    terminalSelect.append(new Option(tf("air_zone.terminal_new", { type: airTerminalLabel(type) }), `new:${type}`));
+  }
+  for (const item of terminals) {
+    terminalSelect.append(new Option(
+      tf("air_zone.terminal_existing", { type: airTerminalLabel(item.type), name: item.name }),
+      `existing:${item.handle}`,
+    ));
+  }
+  if (!loopTerminalTypes.length) terminalSelect.append(new Option(t("air_zone.terminal_none"), "none"));
+  terminalLabel.append(terminalSelect);
+  const moveNote = document.createElement("p");
+  moveNote.className = "small";
+  moveNote.hidden = true;
+  const previewButton = document.createElement("button");
+  previewButton.type = "button";
+  previewButton.className = "secondary";
+  previewButton.textContent = t("air_zone.preview");
+  previewButton.disabled = true;
+  canvas.append(zoneLabel, terminalLabel, moveNote, previewButton);
+
+  const invalidate = () => {
+    canvas.querySelector(".air-zone-batch-review")?.remove();
+    const zone = zones.find((item) => item.handle === zoneSelect.value);
+    moveNote.hidden = !zone?.air_loop;
+    if (zone?.air_loop) moveNote.textContent = tf("air_zone.move_note", { loop: zone.air_loop.name });
+    previewButton.disabled = !zone;
+  };
+  zoneSelect.addEventListener("change", invalidate);
+  terminalSelect.addEventListener("change", invalidate);
+  previewButton.addEventListener("click", async () => {
+    const zone = zones.find((item) => item.handle === zoneSelect.value);
+    if (!zone) return;
+    const change = {
+      action: "connect",
+      zone_handle: zone.handle,
+      replace_existing: Boolean(zone.air_loop),
+    };
+    const [kind, ...rest] = terminalSelect.value.split(":");
+    if (kind === "new") change.new_terminal_type = rest.join(":");
+    if (kind === "existing") change.terminal_handle = rest.join(":");
+    previewButton.disabled = true;
+    await previewAirZoneChange(loop, change, panel);
+    if (dialog.open) previewButton.disabled = false;
+  });
+  zoneSelect.focus();
+}
+
+async function openRemoveAirLoopZone(loop, zone, trigger) {
+  const panel = airZoneDialog(
+    loop,
+    tf("air_zone.remove_title", { zone: zone.name }),
+    trigger,
+    `[data-loop-handle="${CSS.escape(loop.handle)}"] [data-add-zone-branch]`,
+  );
+  const help = document.createElement("p");
+  help.textContent = tf("air_zone.remove_help", { zone: zone.name, loop: loop.name || loop.label });
+  panel.canvas.append(help);
+  await previewAirZoneChange(loop, { action: "disconnect", zone_handle: zone.handle }, panel);
+}
+
+function bindZoneEquipmentDialog(zone, trigger, dialog) {
+  dialog.addEventListener("close", () => {
+    const selector = `[data-zone-equipment-add="${CSS.escape(zone.handle)}"]`;
+    const replacement = byId("hvac-diagram-content").querySelector(selector);
+    (trigger?.isConnected ? trigger : replacement)?.focus({ preventScroll: true });
+  }, { once: true });
+  dialog.showModal();
+}
+
+async function openZoneEquipmentDialog(zone, trigger) {
+  const { dialog, canvas, status } = makePropertyDialog(
+    tf("zone_equipment.add_title", { zone: zone.name }),
+  );
+  bindZoneEquipmentDialog(zone, trigger, dialog);
+  const help = document.createElement("p");
+  help.textContent = t("zone_equipment.add_help");
+  const equipmentLabel = document.createElement("label");
+  equipmentLabel.className = "air-zone-field";
+  equipmentLabel.textContent = t("zone_equipment.select");
+  const equipmentSelect = document.createElement("select");
+  equipmentSelect.setAttribute("aria-label", t("zone_equipment.select"));
+  equipmentSelect.append(new Option(t("zone_equipment.choose"), ""));
+  const newGroup = document.createElement("optgroup");
+  newGroup.label = t("zone_equipment.new");
+  newGroup.append(
+    new Option(t("zone_equipment.electric_baseboard"), "new:electric_baseboard"),
+    new Option(t("zone_equipment.hot_water_baseboard"), "new:hot_water_baseboard"),
+  );
+  equipmentSelect.append(newGroup);
+  let options;
+  try {
+    options = await api(
+      `/api/models/${state.sessionId}/hvac/zone-equipment/options?zone_handle=${encodeURIComponent(zone.handle)}`,
+    );
+  } catch (error) {
+    status.textContent = error.message;
+    return;
+  }
+  if (!dialog.open) return;
+  const available = options.available || [];
+  if (available.length) {
+    const existingGroup = document.createElement("optgroup");
+    existingGroup.label = t("zone_equipment.existing");
+    for (const item of available) {
+      const loop = item.plant_loop
+        ? tf("zone_equipment.on_plant_loop", { loop: item.plant_loop.name })
+        : "";
+      existingGroup.append(new Option(
+        `${item.type}: ${item.name}${loop ? ` · ${loop}` : ""}`,
+        `existing:${item.handle}`,
+      ));
+    }
+    equipmentSelect.append(existingGroup);
+  }
+  equipmentLabel.append(equipmentSelect);
+  const plantLabel = document.createElement("label");
+  plantLabel.className = "air-zone-field";
+  plantLabel.textContent = t("zone_equipment.plant_loop");
+  const plantSelect = document.createElement("select");
+  plantSelect.setAttribute("aria-label", t("zone_equipment.plant_loop"));
+  plantSelect.append(new Option(t("plant.choose_loop"), ""));
+  for (const loop of options.plant_loops || []) {
+    plantSelect.append(new Option(loop.name, loop.handle));
+  }
+  plantLabel.append(plantSelect);
+  plantLabel.hidden = true;
+  const previewButton = document.createElement("button");
+  previewButton.type = "button";
+  previewButton.className = "secondary";
+  previewButton.textContent = t("zone_equipment.preview");
+  previewButton.disabled = true;
+  const review = document.createElement("section");
+  review.className = "air-zone-batch-review";
+  review.hidden = true;
+  canvas.append(help, equipmentLabel, plantLabel, previewButton, review);
+
+  function selectedPayload() {
+    const value = equipmentSelect.value;
+    if (value.startsWith("existing:")) {
+      return { equipment_handle: value.slice("existing:".length) };
+    }
+    if (value.startsWith("new:")) {
+      return { equipment_type: value.slice("new:".length) };
+    }
+    return {};
+  }
+
+  function updateForm() {
+    review.replaceChildren();
+    review.hidden = true;
+    const payload = selectedPayload();
+    const needsPlant = payload.equipment_type === "hot_water_baseboard";
+    plantLabel.hidden = !needsPlant;
+    previewButton.disabled = !equipmentSelect.value || (needsPlant && !plantSelect.value);
+  }
+  equipmentSelect.addEventListener("change", updateForm);
+  plantSelect.addEventListener("change", updateForm);
+  previewButton.addEventListener("click", async () => {
+    const payload = {
+      action: "add",
+      zone_handle: zone.handle,
+      ...selectedPayload(),
+    };
+    if (payload.equipment_type === "hot_water_baseboard") {
+      payload.plant_loop_handle = plantSelect.value;
+    }
+    previewButton.disabled = true;
+    status.textContent = "";
+    review.replaceChildren();
+    try {
+      const result = await api(
+        `/api/models/${state.sessionId}/hvac/zone-equipment/preview`,
+        { method: "POST", body: JSON.stringify(payload) },
+      );
+      if (!dialog.open) return;
+      renderZoneEquipmentReview(review, result, payload, zone);
+    } catch (error) {
+      status.textContent = error.message;
+    } finally {
+      if (dialog.open) updatePreviewState();
+    }
+  });
+  function updatePreviewState() {
+    previewButton.disabled = !equipmentSelect.value
+      || (selectedPayload().equipment_type === "hot_water_baseboard" && !plantSelect.value);
+  }
+}
+
+async function openZoneEquipmentRemoval(zone, equipment, trigger) {
+  const { dialog, canvas, status } = makePropertyDialog(
+    tf("zone_equipment.remove_title", { equipment: equipment.name }),
+  );
+  bindZoneEquipmentDialog(zone, trigger, dialog);
+  const help = document.createElement("p");
+  help.textContent = t("zone_equipment.remove_help");
+  canvas.append(help);
+  status.textContent = "";
+  try {
+    const result = await api(
+      `/api/models/${state.sessionId}/hvac/zone-equipment/preview`,
+      {
+        method: "POST",
+        body: JSON.stringify({
+          action: "remove",
+          zone_handle: zone.handle,
+          equipment_handle: equipment.handle,
+        }),
+      },
+    );
+    if (dialog.open) {
+      renderZoneEquipmentReview(
+        canvas,
+        result,
+        { action: "remove", zone_handle: zone.handle, equipment_handle: equipment.handle },
+        zone,
+      );
+    }
+  } catch (error) {
+    status.textContent = error.message;
+  }
+}
+
+function renderZoneEquipmentReview(container, preview, payload, zone) {
+  const review = container.classList.contains("air-zone-batch-review")
+    ? container
+    : document.createElement("section");
+  review.className = "air-zone-batch-review";
+  review.replaceChildren();
+  review.hidden = false;
+  const summary = document.createElement("p");
+  summary.tabIndex = -1;
+  const component = preview.equipment;
+  summary.textContent = payload.action === "remove"
+    ? tf("zone_equipment.remove_summary", {
+      equipment: component.name,
+      zone: zone.name,
+    })
+    : tf("zone_equipment.add_summary", {
+      equipment: component.name,
+      zone: zone.name,
+    });
+  const list = document.createElement("ul");
+  for (const item of preview.added_objects || []) {
+    const row = document.createElement("li");
+    row.textContent = tf("air_zone.added_object", item);
+    list.append(row);
+  }
+  if (preview.plant_loop) {
+    const row = document.createElement("li");
+    row.textContent = tf("zone_equipment.plant_connection", {
+      loop: preview.plant_loop.name,
+    });
+    list.append(row);
+  }
+  if (payload.action === "remove" && preview.plant_loop) {
+    const row = document.createElement("li");
+    row.textContent = tf("zone_equipment.keeps_plant_connection", {
+      loop: preview.plant_loop.name,
+    });
+    list.append(row);
+  }
+  const confirm = document.createElement("button");
+  confirm.type = "button";
+  confirm.textContent = t("zone_equipment.confirm");
+  review.append(summary, list, confirm);
+  if (review !== container) container.append(review);
+  summary.focus();
+  confirm.addEventListener("click", async () => {
+    confirm.disabled = true;
+    try {
+      const result = await api(
+        `/api/models/${state.sessionId}/hvac/zone-equipment`,
+        {
+          method: "POST",
+          body: JSON.stringify({
+            ...payload,
+            expected_zone_equipment_handles: preview.expected_zone_equipment_handles,
+          }),
+        },
+      );
+      byId("undo").disabled = !result.can_undo;
+      byId("redo").disabled = !result.can_redo;
+      container.closest("dialog")?.close();
+      await refreshHvacTopologyOptions();
+      await refreshHvacDiagrams();
+      toast(t(payload.action === "remove"
+        ? "message.zone_equipment_removed"
+        : "message.zone_equipment_added"));
+    } catch (error) {
+      confirm.disabled = false;
+      const message = container.closest("dialog")?.querySelector("[role='status']");
+      if (message) message.textContent = error.message;
+    }
+  });
+}
+
+function updateUploadAvailability() {
+  byId("upload").disabled = !state.catalog || !byId("model-file").files.length;
+}
+
+byId("model-file").addEventListener("change", updateUploadAvailability);
 byId("compliance-tab").addEventListener("click", () => showWorkspace("compliance"));
 document.querySelectorAll("button[data-panel]").forEach((button) => {
 button.addEventListener("click", () => showDetails(button.dataset.panel));
@@ -2662,8 +3578,9 @@ async function resumeSession() {
   if (!sessionId) return;
   let result;
   try {
-    result = await api(`/api/models/${encodeURIComponent(sessionId)}`);
+    result = await readWithRetry(`/api/models/${encodeURIComponent(sessionId)}`);
   } catch (error) {
+    if (error.status !== 404) throw error;
     sessionStorage.removeItem("btapUiSession");
     return;
   }
@@ -2685,7 +3602,7 @@ async function resumeSession() {
 }
 
 setLocale(state.locale)
-  .catch((error) => toast(error.message))
-  .finally(() => loadCatalog()
-    .then(resumeSession)
-    .catch((error) => toast(error.message)));
+  .then(loadCatalog)
+  .then(resumeSession)
+  .catch(() => { byId("startup-error").hidden = false; })
+  .finally(updateUploadAvailability);

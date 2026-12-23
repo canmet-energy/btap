@@ -18,10 +18,11 @@ from collections import Counter, OrderedDict, deque
 from datetime import datetime, timezone
 from importlib.resources import files
 from pathlib import Path
+from socketserver import ThreadingMixIn
 from threading import Lock
 from time import monotonic
 from urllib.parse import parse_qs, unquote, urlsplit
-from wsgiref.simple_server import WSGIRequestHandler, make_server
+from wsgiref.simple_server import WSGIRequestHandler, WSGIServer, make_server
 
 from btap.ui.catalog import (
     CatalogError,
@@ -1263,6 +1264,8 @@ def _route(
             if action in {"duplicate", "delete"}
             else {"action", "object_types"}
             if action == "purge"
+            else {"action", "source_handle", "target_handle"}
+            if action == "consolidate"
             else {"action"}
         )
         if set(payload) != allowed:
@@ -1273,6 +1276,8 @@ def _route(
                 action=action,
                 handles=payload.get("handles"),
                 object_types=payload.get("object_types"),
+                source_handle=payload.get("source_handle"),
+                target_handle=payload.get("target_handle"),
             )
         )
     match = re.fullmatch(r"/api/models/([0-9a-f-]+)/objects/actions", path)
@@ -1285,6 +1290,11 @@ def _route(
                 "action", "handles", "expected_revision", "expected_created",
             }
             if payload["action"] == "duplicate"
+            else {
+                "action", "source_handle", "target_handle", "expected_revision",
+                "expected_removed_handles", "expected_rewired",
+            }
+            if payload["action"] == "consolidate"
             else {
                 "action", "handles", "expected_revision",
                 "expected_removed_handles",
@@ -1307,6 +1317,9 @@ def _route(
             expected_revision=payload.get("expected_revision"),
             expected_removed_handles=payload.get("expected_removed_handles"),
             expected_created=payload.get("expected_created"),
+            source_handle=payload.get("source_handle"),
+            target_handle=payload.get("target_handle"),
+            expected_rewired=payload.get("expected_rewired"),
         )
         return 200, {"Content-Type": "application/json"}, _json(result)
     match = re.fullmatch(r"/api/models/([0-9a-f-]+)/simulation-settings", path)
@@ -1482,6 +1495,80 @@ def _route(
                 lambda model: hvac_authoring.zone_equipment(model, zone_handle),
             )
         )
+    match = re.fullmatch(
+        r"/api/models/([0-9a-f-]+)/hvac/zone-equipment/options", path
+    )
+    if method == "GET" and match:
+        if hvac_authoring is None:
+            raise ValueError("HVAC topology editing is not enabled")
+        query = parse_qs(environ.get("QUERY_STRING", ""))
+        zone_handle = query.get("zone_handle", [""])[0]
+        if not zone_handle:
+            raise ValueError("A zone_handle query parameter is required")
+        return 200, {"Content-Type": "application/json"}, _json(
+            sessions.inspect_model(
+                match.group(1),
+                lambda model: hvac_authoring.zone_equipment_options(model, zone_handle),
+            )
+        )
+    match = re.fullmatch(
+        r"/api/models/([0-9a-f-]+)/hvac/zone-equipment/preview", path
+    )
+    if method == "POST" and match:
+        if hvac_authoring is None:
+            raise ValueError("HVAC topology editing is not enabled")
+        payload = _read_json(environ)
+        allowed = {
+            "action", "zone_handle", "equipment_handle", "equipment_type",
+            "plant_loop_handle",
+        }
+        if (
+            not isinstance(payload, dict)
+            or not {"action", "zone_handle"}.issubset(payload)
+            or set(payload) - allowed
+        ):
+            raise ValueError(
+                "Zone-equipment preview requires action and zone_handle, with "
+                "optional equipment selection fields"
+            )
+        return 200, {"Content-Type": "application/json"}, _json(
+            sessions.preview_model_mutation(
+                match.group(1),
+                lambda model: hvac_authoring.preview_zone_equipment(model, payload),
+            )
+        )
+    match = re.fullmatch(r"/api/models/([0-9a-f-]+)/hvac/zone-equipment", path)
+    if method == "POST" and match:
+        if hvac_authoring is None:
+            raise ValueError("HVAC topology editing is not enabled")
+        payload = _read_json(environ)
+        required = {"action", "zone_handle", "expected_zone_equipment_handles"}
+        optional = {"equipment_handle", "equipment_type", "plant_loop_handle"}
+        if (
+            not isinstance(payload, dict)
+            or not required.issubset(payload)
+            or set(payload) - required - optional
+        ):
+            raise ValueError(
+                "Zone-equipment edit requires action, zone_handle and the previewed "
+                "expected_zone_equipment_handles"
+            )
+        if (
+            not isinstance(payload["expected_zone_equipment_handles"], list)
+            or not all(
+                isinstance(item, str)
+                for item in payload["expected_zone_equipment_handles"]
+            )
+        ):
+            raise ValueError("expected_zone_equipment_handles must be a list of handles")
+        result = sessions.apply_model_mutation(
+            match.group(1),
+            operation=f"{payload['action']}_zone_equipment",
+            target=f"ThermalZone {payload['zone_handle']}",
+            inputs=payload,
+            mutation=lambda model: hvac_authoring.edit_zone_equipment(model, payload),
+        )
+        return 200, {"Content-Type": "application/json"}, _json(result)
     match = re.fullmatch(r"/api/models/([0-9a-f-]+)/hvac/air-zone/preview", path)
     if method == "POST" and match:
         if hvac_authoring is None:
@@ -1537,6 +1624,54 @@ def _route(
                 payload.get("terminal_handle"),
                 payload.get("replace_existing", False),
                 payload["expected_removed_handles"],
+            ),
+        )
+        return 200, {"Content-Type": "application/json"}, _json(result)
+    match = re.fullmatch(r"/api/models/([0-9a-f-]+)/hvac/air-zones/preview", path)
+    if method == "POST" and match:
+        if hvac_authoring is None:
+            raise ValueError("HVAC topology editing is not enabled")
+        payload = _read_json(environ)
+        if set(payload) != {"air_loop_handle", "changes"}:
+            raise ValueError("Air-zone batch preview requires air_loop_handle and changes")
+        return 200, {"Content-Type": "application/json"}, _json(
+            sessions.preview_model_mutation(
+                match.group(1),
+                lambda model: hvac_authoring.preview_air_zones(
+                    model, payload["air_loop_handle"], payload["changes"]
+                ),
+            )
+        )
+    match = re.fullmatch(r"/api/models/([0-9a-f-]+)/hvac/air-zones", path)
+    if method == "POST" and match:
+        if hvac_authoring is None:
+            raise ValueError("HVAC topology editing is not enabled")
+        payload = _read_json(environ)
+        required = {
+            "air_loop_handle", "changes", "expected_removed_handles",
+            "expected_zone_assignments",
+        }
+        if set(payload) != required:
+            raise ValueError(
+                "Air-zone batch edit requires air_loop_handle, changes and "
+                "expected_removed_handles"
+            )
+        if (
+            not isinstance(payload["expected_removed_handles"], list)
+            or not all(isinstance(item, str) for item in payload["expected_removed_handles"])
+        ):
+            raise ValueError("expected_removed_handles must be a list of handles")
+        result = sessions.apply_model_mutation(
+            match.group(1),
+            operation="edit_air_loop_zones",
+            target=f"AirLoopHVAC {payload['air_loop_handle']}",
+            inputs=payload,
+            mutation=lambda model: hvac_authoring.edit_air_zones(
+                model,
+                payload["air_loop_handle"],
+                payload["changes"],
+                payload["expected_removed_handles"],
+                payload["expected_zone_assignments"],
             ),
         )
         return 200, {"Content-Type": "application/json"}, _json(result)
@@ -2192,10 +2327,10 @@ def _openapi() -> dict:
                 "post": {"summary": "Insert a curated Material layer as one undoable change"}
             },
             "/api/models/{session_id}/objects/actions/preview": {
-                "post": {"summary": "Preview single-Material duplication or exact deletion/purge effects"}
+                "post": {"summary": "Preview supported duplication, orphan cleanup or Material consolidation effects"}
             },
             "/api/models/{session_id}/objects/actions": {
-                "post": {"summary": "Confirm a matching Material duplication, delete or purge preview"}
+                "post": {"summary": "Confirm a matching object-action preview as one undoable change"}
             },
             "/api/models/{session_id}/space-types": {
                 "get": {"summary": "Compare SpaceType loads and default assignments"}
@@ -2262,13 +2397,26 @@ def _openapi() -> dict:
                 "get": {"summary": "List ordered supply nodes for an air loop"}
             },
             "/api/models/{session_id}/hvac/zone-equipment": {
-                "get": {"summary": "List zone equipment and heating/cooling priorities"}
+                "get": {"summary": "List zone equipment and heating/cooling priorities"},
+                "post": {"summary": "Add or disconnect a zone equipment component"}
+            },
+            "/api/models/{session_id}/hvac/zone-equipment/options": {
+                "get": {"summary": "List reusable equipment and plant loops for a zone"}
+            },
+            "/api/models/{session_id}/hvac/zone-equipment/preview": {
+                "post": {"summary": "Preview adding or disconnecting zone equipment"}
             },
             "/api/models/{session_id}/hvac/air-zone/preview": {
                 "post": {"summary": "Preview an AirLoop zone attach, move or disconnect"}
             },
             "/api/models/{session_id}/hvac/air-zone": {
                 "post": {"summary": "Apply a confirmed AirLoop zone branch edit"}
+            },
+            "/api/models/{session_id}/hvac/air-zones/preview": {
+                "post": {"summary": "Preview one undoable batch of AirLoop zone changes"}
+            },
+            "/api/models/{session_id}/hvac/air-zones": {
+                "post": {"summary": "Apply a confirmed batch of AirLoop zone changes"}
             },
             "/api/models/{session_id}/hvac/air-supply/preview": {
                 "post": {"summary": "Preview an AirLoop supply component edit"}
@@ -2329,8 +2477,36 @@ def _openapi() -> dict:
     }
 
 
+class _ThreadingWSGIServer(ThreadingMixIn, WSGIServer):
+    """Read each connection on its own thread.
+
+    Browsers open spare connections and may leave them idle; on a serial
+    server one such socket stalls every other request, including the page's
+    module scripts.
+    """
+
+    daemon_threads = True
+
+
+def _serialized(app):
+    """Run the application one request at a time, as the serial server did."""
+    lock = Lock()
+
+    def serialized_app(environ, start_response):
+        with lock:
+            response = app(environ, start_response)
+            try:
+                return [b"".join(response)]
+            finally:
+                close = getattr(response, "close", None)
+                if close is not None:
+                    close()
+
+    return serialized_app
+
+
 class _PreviewRequestHandler(WSGIRequestHandler):
-    # An idle port-forward connection must not hold the serial server forever.
+    # Bound how long an idle connection keeps its handler thread.
     timeout = 5
 
     def handle(self):
@@ -2345,6 +2521,16 @@ class _QuietHandler(_PreviewRequestHandler):
 
     def log_message(self, format, *args):  # noqa: A002 - stdlib signature
         return
+
+
+def _make_preview_server(host, port, app, *, handler_class=None):
+    return make_server(
+        host,
+        port,
+        _serialized(app),
+        server_class=_ThreadingWSGIServer,
+        handler_class=handler_class or _PreviewRequestHandler,
+    )
 
 
 def _watch_stdin(server) -> None:
@@ -2443,7 +2629,7 @@ def main(
         else _PreviewRequestHandler
     )
     try:
-        with make_server(
+        with _make_preview_server(
             args.host,
             port,
             create_app(

@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import functools
 import json
 import math
 import os
@@ -43,6 +44,11 @@ _UNIT_CONVERSION_FACTORS = {
     ("m3/s", "ft3/min"): 2118.880003,
     ("m3", "gal"): 1 / _M3_PER_GALLON,
     ("m3/s", "gal/min"): 60 / _M3_PER_GALLON,
+    # Gas property temperature coefficients: one kelvin is 1.8 rankine.
+    ("J/kg-K2", "Btu/lb-R2"): 1 / 4186.8 / 1.8,
+    ("J/kg-K3", "Btu/lb-R3"): 1 / 4186.8 / 1.8**2,
+    ("W/m-K2", "Btu-in/hr-ft2-R2"): 12 * 0.577789318 / 1.8,
+    ("W/m-K3", "Btu-in/hr-ft2-R3"): 12 * 0.577789318 / 1.8**2,
 }
 _LIBRARY_ENTRY_ID = "ui.generic-mineral-wool.v1"
 _LIBRARY_MATERIAL_VALUES = {
@@ -55,8 +61,69 @@ _LIBRARY_MATERIAL_VALUES = {
     "N6": 0.7,
     "N7": 0.7,
 }
-_SAFE_OBJECT_ACTION_TYPES = {"Material"}
-_SAFE_OBJECT_DUPLICATE_TYPES = {"Material"}
+_SAFE_OBJECT_ACTION_TYPES = {"Material", "Schedule:Constant"}
+_SAFE_OBJECT_CONSOLIDATE_TYPES = {"Material"}
+_SAFE_OBJECT_CONSOLIDATION_REFERRERS = {"Construction"}
+# Sizing objects belong one-to-one to their zone, system or plant loop.
+_OWNED_SINGLETON_TYPES = {"Sizing:Zone", "Sizing:System", "Sizing:Plant"}
+_TOPOLOGY_REFERENCE_LISTS = {
+    "AirLoopOAEquipmentLists",
+    "AirPrimaryLoops",
+    "BranchLists",
+    "ConnectionNames",
+    "ConnectionObject",
+    "ConnectorLists",
+    "Node",
+    "OutdoorAirMixers",
+    "PlantLoops",
+    "PortLists",
+    "ZoneMixers",
+}
+
+
+def _is_topology_reference(field: dict) -> bool:
+    return bool(_TOPOLOGY_REFERENCE_LISTS.intersection(field.get("object_lists", ())))
+
+
+@functools.cache
+def _copyable_object_types() -> tuple[str, ...]:
+    """Catalog types that copy/delete may target; each operation verifies its effects."""
+    try:
+        import openstudio
+    except ImportError:
+        return ()
+
+    factory = openstudio.IddFactory.instance()
+    result = []
+    for object_type, schema in get_catalog()["objects"].items():
+        idd = factory.getObject(schema["idd_name"])
+        if (
+            object_type not in _OWNED_SINGLETON_TYPES
+            and idd.is_initialized()
+            and not idd.get().properties().unique
+        ):
+            result.append(object_type)
+    return tuple(sorted(result))
+
+
+@functools.cache
+def _creatable_object_types() -> tuple[str, ...]:
+    """Shareable resource types (curves, schedules, materials, definitions…) that
+    can be created on their own; equipment and geometry need their own workflows."""
+    try:
+        import openstudio
+    except ImportError:
+        return ()
+
+    factory = openstudio.IddFactory.instance()
+    scratch = openstudio.model.Model()
+    result = []
+    for object_type in _copyable_object_types():
+        idd = factory.getObject(get_object_type(object_type)["idd_name"])
+        added = scratch.addObject(openstudio.IdfObject(idd.get()))
+        if added.is_initialized() and added.get().to_ResourceObject().is_initialized():
+            result.append(object_type)
+    return tuple(result)
 
 
 def library_catalog() -> dict[str, Any]:
@@ -76,24 +143,48 @@ def library_catalog() -> dict[str, Any]:
             }
         ],
         "actions": {
-            "duplicate_types": ["Material"],
-            "delete_types": ["Material"],
-            "purge_object_types": ["Material"],
+            "duplicate_types": list(_copyable_object_types()),
+            "delete_types": list(_copyable_object_types()),
+            "create_types": list(_creatable_object_types()),
+            "purge_object_types": sorted(_SAFE_OBJECT_ACTION_TYPES),
+            "consolidate_types": sorted(_SAFE_OBJECT_CONSOLIDATE_TYPES),
         },
     }
 
 
 def object_action_catalog() -> dict[str, Any]:
-    """Return the deliberately small set of reversible object actions."""
+    """Return the reversible object actions and the types they apply to."""
     return {
         "schema_version": 1,
-        "duplicate_types": sorted(_SAFE_OBJECT_DUPLICATE_TYPES),
-        "delete_types": sorted(_SAFE_OBJECT_ACTION_TYPES),
+        "duplicate_types": list(_copyable_object_types()),
+        "delete_types": list(_copyable_object_types()),
+        "create_types": list(_creatable_object_types()),
         "purge_object_types": sorted(_SAFE_OBJECT_ACTION_TYPES),
+        "consolidate_types": sorted(_SAFE_OBJECT_CONSOLIDATE_TYPES),
         "rules": {
-            "duplicate": "Only Material objects can be duplicated; the original is unchanged.",
-            "delete": "Only unreferenced Material objects can be deleted.",
-            "purge": "Only unreferenced Material objects can be purged.",
+            "duplicate": (
+                "A copy includes the objects the source owns (for example a "
+                "ruleset's day schedules and rules); every created object is "
+                "previewed, shared references are retained and existing "
+                "objects must stay unchanged."
+            ),
+            "delete": (
+                "Only objects nothing else references can be deleted, together "
+                "with the objects they own; every removed object is previewed "
+                "and the remaining objects must stay unchanged."
+            ),
+            "create": (
+                "Shareable resource objects can be created from their required "
+                "fields; equipment and geometry use their dedicated workflows."
+            ),
+            "purge": (
+                "Only unreferenced Material and Schedule:Constant objects "
+                "can be purged."
+            ),
+            "consolidate": (
+                "Only equivalent Material objects can be consolidated; "
+                "Construction layer references are rewired and verified."
+            ),
         },
     }
 
@@ -485,6 +576,8 @@ class ModelSessions:
         action: str,
         handles: list[str] | None = None,
         object_types: list[str] | None = None,
+        source_handle: str | None = None,
+        target_handle: str | None = None,
     ) -> dict[str, Any]:
         with self._lock:
             session = self.get(session_id)
@@ -494,6 +587,8 @@ class ModelSessions:
                 action=action,
                 handles=handles,
                 object_types=object_types,
+                source_handle=source_handle,
+                target_handle=target_handle,
             )
             result["revision"] = session.revision
             return result
@@ -508,11 +603,20 @@ class ModelSessions:
         handles: list[str] | None = None,
         object_types: list[str] | None = None,
         expected_created: list[dict[str, str]] | None = None,
+        source_handle: str | None = None,
+        target_handle: str | None = None,
+        expected_rewired: list[dict[str, Any]] | None = None,
     ) -> dict[str, Any]:
         with self._lock:
             session = self.get(session_id)
             if action == "duplicate":
-                if expected_created is None or expected_removed_handles is not None:
+                if (
+                    expected_created is None
+                    or expected_removed_handles is not None
+                    or expected_rewired is not None
+                    or source_handle is not None
+                    or target_handle is not None
+                ):
                     raise ValueError("Duplicate confirmation requires expected_created")
                 if not isinstance(expected_created, list) or not all(
                     isinstance(item, dict)
@@ -521,8 +625,47 @@ class ModelSessions:
                     for item in expected_created
                 ):
                     raise ValueError("expected_created must contain type and name records")
+            elif action == "consolidate":
+                if (
+                    expected_created is not None
+                    or not isinstance(expected_removed_handles, list)
+                    or not all(isinstance(handle, str) for handle in expected_removed_handles)
+                    or expected_rewired is None
+                    or not isinstance(expected_rewired, list)
+                    or any(
+                        not isinstance(item, dict)
+                        or set(item) != {"handle", "type", "field_indices"}
+                        or not isinstance(item["handle"], str)
+                        or not isinstance(item["type"], str)
+                        or not isinstance(item["field_indices"], list)
+                        or not item["field_indices"]
+                        or any(
+                            isinstance(index, bool)
+                            or not isinstance(index, int)
+                            or index < 0
+                            for index in item["field_indices"]
+                        )
+                        for item in expected_rewired
+                    )
+                ):
+                    raise ValueError(
+                        "Consolidation confirmation requires expected removals "
+                        "and rewired fields"
+                    )
+                if not isinstance(source_handle, str) or not isinstance(target_handle, str):
+                    raise ValueError(
+                        "Consolidation confirmation requires source_handle and target_handle"
+                    )
             elif expected_created is not None:
                 raise ValueError("expected_created is supported only for duplicate")
+            elif (
+                expected_rewired is not None
+                or source_handle is not None
+                or target_handle is not None
+            ):
+                raise ValueError(
+                    "Consolidation fields are supported only for consolidate"
+                )
             elif not isinstance(expected_removed_handles, list) or not all(
                 isinstance(handle, str) for handle in expected_removed_handles
             ):
@@ -540,6 +683,8 @@ class ModelSessions:
                 action=action,
                 handles=handles,
                 object_types=object_types,
+                source_handle=source_handle,
+                target_handle=target_handle,
             )
             if action == "duplicate":
                 actual_created = [
@@ -548,12 +693,25 @@ class ModelSessions:
                 ]
                 if expected_created != actual_created:
                     raise ValueError("Confirmed duplicates do not match the current preview")
+            elif action == "consolidate":
+                if expected_removed_handles != preview["removed_handles"]:
+                    raise ValueError("Confirmed removals do not match the current preview")
+                if expected_rewired != _rewire_contract(preview["rewired"]):
+                    raise ValueError(
+                        "Confirmed rewiring does not match the current preview"
+                    )
+                if not preview["removed_handles"]:
+                    raise ValueError("The object action would not remove any objects")
             else:
                 if expected_removed_handles != preview["removed_handles"]:
                     raise ValueError("Confirmed removals do not match the current preview")
                 if not preview["removed_handles"]:
                     raise ValueError("The object action would not remove any objects")
-            affected = preview.get("created") or preview["removed"]
+            affected = (
+                preview.get("created")
+                or preview.get("removed")
+                or [preview["target"]]
+            )
             inputs = {
                 "action": action,
                 "handles": handles or [],
@@ -562,6 +720,13 @@ class ModelSessions:
             }
             if action == "duplicate":
                 inputs["expected_created"] = expected_created
+            elif action == "consolidate":
+                inputs.update({
+                    "source_handle": source_handle,
+                    "target_handle": target_handle,
+                    "expected_removed_handles": expected_removed_handles,
+                    "expected_rewired": expected_rewired,
+                })
             else:
                 inputs["expected_removed_handles"] = expected_removed_handles
             return self.apply_model_mutation(
@@ -576,6 +741,9 @@ class ModelSessions:
                     object_types=object_types,
                     expected_removed_handles=expected_removed_handles,
                     expected_created=expected_created,
+                    source_handle=source_handle,
+                    target_handle=target_handle,
+                    expected_rewired=expected_rewired,
                 ),
             )
 
@@ -818,7 +986,7 @@ class ModelSessions:
                 return {
                     "handle": str(target.handle()),
                     "type": idd.name().removeprefix("OS:"),
-                    "name": _object_name(target, idd) or str(target.handle()),
+                    "name": _display_name(target, idd),
                 }
 
             rules = sorted(
@@ -1190,6 +1358,18 @@ def _object_name(obj, idd) -> str | None:
     return _read_string(obj, index.get())
 
 
+def _display_name(obj, idd) -> str:
+    """A readable label for any object, including unnamed ones such as node connections."""
+    name = _object_name(obj, idd)
+    if name:
+        return name
+    if idd.name() == "OS:Connection":
+        source, target = _read_string(obj, 1), _read_string(obj, 3)
+        if source or target:
+            return f"{source or '?'} → {target or '?'}"
+    return f"{idd.name().removeprefix('OS:')} ({str(obj.handle())[1:9]})"
+
+
 def _read_string(obj, index: int) -> str | None:
     value = obj.getString(index, True, True)
     return value.get() if value.is_initialized() else None
@@ -1422,7 +1602,7 @@ def _reference_options(field: dict, model_objects) -> list[dict[str, str]]:
         options.append({
             "handle": str(candidate.handle()),
             "type": idd.name().removeprefix("OS:"),
-            "name": _object_name(candidate, idd) or str(candidate.handle()),
+            "name": _display_name(candidate, idd),
         })
     options.sort(key=lambda item: (item["type"].casefold(), item["name"].casefold(), item["handle"]))
     return options
@@ -1920,6 +2100,10 @@ def _assign(
     model, obj, idd, schema, field_id, value, group_index=None, unit_system="SI"
 ) -> tuple[str, str | None]:
     field, index = _field_by_id(schema, field_id, group_index, idd)
+    if _is_topology_reference(field):
+        raise ValueError(
+            f"{field['name']} is managed through HVAC topology operations, not direct field edits"
+        )
     if unit_system not in {"SI", "IP"}:
         raise ValueError("units must be SI or IP")
     if (
@@ -2429,14 +2613,236 @@ def _model_object_signatures(model) -> dict[str, tuple[str, ...]]:
     }
 
 
-def _duplicate_material(model, source) -> dict[str, str]:
-    if source.iddObject().name().removeprefix("OS:") not in _SAFE_OBJECT_DUPLICATE_TYPES:
-        raise ValueError("Duplicate is supported only for Material objects")
+def _model_object_reference_signatures(model) -> dict[str, tuple[tuple[int, str], ...]]:
+    signatures = {}
+    for obj in model.objects():
+        idd = obj.iddObject()
+        fixed_fields = idd.nonextensibleFields()
+        group_fields = idd.extensibleGroup()
+        references = []
+        for index in range(obj.numFields()):
+            if index < len(fixed_fields):
+                idd_field = fixed_fields[index]
+            elif group_fields:
+                idd_field = group_fields[
+                    (index - len(fixed_fields)) % len(group_fields)
+                ]
+            else:
+                continue
+            if idd_field.properties().objectLists:
+                target = _get_target(obj, index)
+                if target is not None:
+                    references.append((index, str(target.handle())))
+        signatures[str(obj.handle())] = tuple(references)
+    return signatures
+
+
+def _reference_field_indexes(model, target) -> dict[str, tuple[Any, list[int]]]:
+    """Return SDK-verified references to target, keyed by referencing handle."""
+    model_objects = list(model.objects())
+    target_handle = str(target.handle())
+    field_references: dict[str, tuple[Any, list[int]]] = {}
+    for obj in model_objects:
+        indexes = []
+        idd = obj.iddObject()
+        fixed_fields = idd.nonextensibleFields()
+        group_fields = idd.extensibleGroup()
+        for index in range(obj.numFields()):
+            if index < len(fixed_fields):
+                idd_field = fixed_fields[index]
+            elif group_fields:
+                idd_field = group_fields[
+                    (index - len(fixed_fields)) % len(group_fields)
+                ]
+            else:
+                continue
+            if not idd_field.properties().objectLists:
+                continue
+            referenced = _get_target(obj, index)
+            if referenced is not None and str(referenced.handle()) == target_handle:
+                indexes.append(index)
+        if indexes:
+            field_references[str(obj.handle())] = (obj, indexes)
+
+    sdk_references = {}
+    for obj in target.sources():
+        handle = str(obj.handle())
+        indexes = sorted(int(index) for index in obj.getSourceIndices(target.handle()))
+        if not indexes:
+            raise ValueError("OpenStudio reported a source without reference fields")
+        sdk_references[handle] = (obj, indexes)
+    if set(field_references) != set(sdk_references) or any(
+        field_references[handle][1] != sdk_references[handle][1]
+        for handle in field_references
+    ):
+        raise ValueError("OpenStudio reference relationships could not be verified")
+    return {
+        handle: (obj, indexes)
+        for handle, (obj, indexes) in sorted(sdk_references.items())
+    }
+
+
+def _rewire_contract(rewired: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    """The confirmable part of a rewire preview; names and layers are display-only."""
+    return [
+        {key: item[key] for key in ("handle", "type", "field_indices")}
+        for item in rewired
+    ]
+
+
+def _consolidate_materials(model, *, source_handle: str, target_handle: str) -> dict[str, Any]:
+    source = _find_object(model, source_handle)
+    target = _find_object(model, target_handle)
+    source_type = source.iddObject().name().removeprefix("OS:")
+    target_type = target.iddObject().name().removeprefix("OS:")
+    if source_handle == target_handle:
+        raise ValueError("Consolidation requires two different Material handles")
+    if source_type not in _SAFE_OBJECT_CONSOLIDATE_TYPES or source_type != target_type:
+        raise ValueError("Consolidation is supported only between Material objects")
+    source_descriptor = _object_descriptor(source)
+    target_descriptor = _object_descriptor(target)
+
+    name_index = get_object_type(source_type)["name_field_index"]
+    source_values = tuple(
+        _read_string(source, index) or "" for index in range(source.numFields())
+    )
+    target_values = tuple(
+        _read_string(target, index) or "" for index in range(target.numFields())
+    )
+    if len(source_values) != len(target_values) or any(
+        source_values[index] != target_values[index]
+        for index in range(len(source_values))
+        if index not in {0, name_index}
+    ):
+        raise ValueError("Materials are not equivalent apart from their names")
+
+    references = _reference_field_indexes(model, source)
+    rewired = []
+    for referrer, indexes in references.values():
+        referrer_type = referrer.iddObject().name().removeprefix("OS:")
+        if referrer_type not in _SAFE_OBJECT_CONSOLIDATION_REFERRERS:
+            raise ValueError(
+                f"Consolidation cannot safely rewire references from {referrer_type}"
+            )
+        idd = referrer.iddObject()
+        fixed_fields = idd.nonextensibleFields()
+        group_fields = idd.extensibleGroup()
+        if not group_fields:
+            raise ValueError("Construction references are not extensible as expected")
+        for index in indexes:
+            field = (
+                fixed_fields[index]
+                if index < len(fixed_fields)
+                else group_fields[(index - len(fixed_fields)) % len(group_fields)]
+            )
+            if "MaterialNames" not in field.properties().objectLists:
+                raise ValueError(
+                    "Consolidation encountered a Construction field that is not a material layer"
+                )
+        rewired.append({
+            "handle": str(referrer.handle()),
+            "type": referrer_type,
+            "field_indices": indexes,
+            "name": _object_descriptor(referrer)["name"],
+            "layers": [
+                (index - len(fixed_fields)) // len(group_fields) + 1
+                for index in indexes
+            ],
+        })
+
+    before_handles = {str(obj.handle()) for obj in model.objects()}
+    before_signatures = _model_object_signatures(model)
+    for referrer, indexes in references.values():
+        for index in indexes:
+            if not referrer.setPointer(index, target.handle()):
+                raise ValueError("OpenStudio could not rewire a Construction material layer")
+            resolved = _get_target(referrer, index)
+            if resolved is None or str(resolved.handle()) != target_handle:
+                raise ValueError("OpenStudio did not preserve the requested material reference")
+    if not model.removeObject(source.handle()):
+        raise ValueError("OpenStudio could not remove the consolidated Material")
+
+    after_handles = {str(obj.handle()) for obj in model.objects()}
+    if after_handles != before_handles - {source_handle}:
+        raise ValueError("Consolidation removed or created unexpected model objects")
+    after_signatures = _model_object_signatures(model)
+    changed_fields = {
+        handle: set(indexes)
+        for handle, (_, indexes) in references.items()
+    }
+    for handle in after_handles:
+        before = before_signatures[handle]
+        after = after_signatures[handle]
+        allowed_indexes = changed_fields.get(handle, set())
+        if len(before) != len(after) or any(
+            before[index] != after[index]
+            for index in range(len(before))
+            if index not in allowed_indexes
+        ):
+            raise ValueError("Consolidation changed an unrelated model field")
+    for _, (referrer, indexes) in references.items():
+        for index in indexes:
+            resolved = _get_target(referrer, index)
+            if resolved is None or str(resolved.handle()) != target_handle:
+                raise ValueError("Consolidation left an unexpected material reference")
+
+    return {
+        "action": "consolidate",
+        "source": source_descriptor,
+        "target": target_descriptor,
+        "removed": [source_descriptor],
+        "removed_handles": [source_handle],
+        "rewired": rewired,
+    }
+
+
+def _owned_descendants(obj) -> dict[str, Any]:
+    """Objects the SDK treats as owned by obj (ParentObject.children), recursively."""
+    result: dict[str, Any] = {}
+    pending = [obj]
+    while pending:
+        parent = pending.pop().to_ParentObject()
+        if not parent.is_initialized():
+            continue
+        for child in parent.get().children():
+            handle = str(child.handle())
+            if handle not in result:
+                result[handle] = child
+                pending.append(child)
+    return result
+
+
+def _reference_field_index_set(obj) -> set[int]:
+    idd = obj.iddObject()
+    fixed_fields = idd.nonextensibleFields()
+    group_fields = idd.extensibleGroup()
+    indexes = set()
+    for index in range(obj.numFields()):
+        if index < len(fixed_fields):
+            idd_field = fixed_fields[index]
+        elif group_fields:
+            idd_field = group_fields[(index - len(fixed_fields)) % len(group_fields)]
+        else:
+            continue
+        if idd_field.properties().objectLists:
+            indexes.add(index)
+    return indexes
+
+
+def _duplicate_object(model, source) -> tuple[list[dict[str, str]], list[str]]:
+    """Clone source with the objects it owns.
+
+    Returns the created objects (the copy first, then its parts) and the names
+    of reference fields the copy leaves empty, such as loop connections.
+    """
+    object_type = source.iddObject().name().removeprefix("OS:")
+    if object_type not in _copyable_object_types():
+        raise ValueError(f"Duplicate is unsupported for object type {object_type}")
     source_descriptor = _object_descriptor(source)
     existing_names = {
         (_object_name(obj, obj.iddObject()) or "").casefold()
         for obj in model.objects()
-        if obj.iddObject().name().removeprefix("OS:") == "Material"
+        if obj.iddObject().name().removeprefix("OS:") == object_type
     }
     base_name = f"{source_descriptor['name']} (copy)"
     name = base_name
@@ -2447,26 +2853,86 @@ def _duplicate_material(model, source) -> dict[str, str]:
 
     before_handles = {str(obj.handle()) for obj in model.objects()}
     before_signatures = _model_object_signatures(model)
+    before_references = _model_object_reference_signatures(model)
     source_optional = source.to_ModelObject()
     if not source_optional.is_initialized():
-        raise ValueError("OpenStudio could not access the Material as a ModelObject")
+        raise ValueError(
+            f"OpenStudio could not access {object_type} as a ModelObject"
+        )
     duplicate = source_optional.get().clone(model)
     if duplicate.iddObject().name() != source.iddObject().name():
-        raise ValueError("OpenStudio duplicated the Material as a different object type")
+        raise ValueError(
+            f"OpenStudio duplicated {object_type} as a different object type"
+        )
     actual_name = duplicate.setName(name)
     if not actual_name.is_initialized() or actual_name.get() != name:
-        raise ValueError("OpenStudio could not assign a unique duplicate name")
+        raise ValueError(
+            f"OpenStudio could not assign a unique {object_type} duplicate name"
+        )
+    duplicate_handle = str(duplicate.handle())
     after_handles = {str(obj.handle()) for obj in model.objects()}
-    created_handles = sorted(after_handles - before_handles)
-    if len(created_handles) != 1 or created_handles[0] != str(duplicate.handle()):
-        raise ValueError("OpenStudio duplication created unexpected model objects")
+    created_handles = after_handles - before_handles
+    owned = _owned_descendants(duplicate)
+    if (
+        duplicate_handle not in created_handles
+        or created_handles != {duplicate_handle} | set(owned)
+    ):
+        raise ValueError(
+            f"Duplicating {object_type} created objects it does not own"
+        )
+    reference_indexes = _reference_field_index_set(source)
+    name_index = get_object_type(object_type)["name_field_index"]
+    source_values = tuple(
+        _read_string(source, index) or "" for index in range(source.numFields())
+    )
+    duplicate_values = tuple(
+        _read_string(duplicate, index) or ""
+        for index in range(duplicate.numFields())
+    )
+    if len(source_values) != len(duplicate_values) or any(
+        source_values[index] != duplicate_values[index]
+        for index in range(len(source_values))
+        if index not in {0, name_index} | reference_indexes
+    ):
+        raise ValueError(f"Duplicating {object_type} changed its field values")
     after_signatures = _model_object_signatures(model)
+    after_references = _model_object_reference_signatures(model)
     if any(
         before_signatures[handle] != after_signatures[handle]
         for handle in before_handles
     ):
-        raise ValueError("Duplicating a Material changed existing model objects")
-    return _object_descriptor(duplicate)
+        raise ValueError(
+            f"Duplicating {object_type} changed existing model objects"
+        )
+    if any(
+        before_references[handle] != after_references[handle]
+        for handle in before_handles
+    ):
+        raise ValueError(
+            f"Duplicating {object_type} changed existing model references"
+        )
+    # A shared reference is kept or, for connections such as loop nodes, left
+    # empty; only references to the copy's own parts may point elsewhere.
+    source_references = dict(before_references[str(source.handle())])
+    copy_references = dict(after_references[duplicate_handle])
+    if not set(copy_references) <= set(source_references) or any(
+        copy_references[index] != target and copy_references[index] not in owned
+        for index, target in source_references.items()
+        if index in copy_references
+    ):
+        raise ValueError(
+            f"Duplicating {object_type} changed its shared references"
+        )
+    fields = get_object_type(object_type)["fields"]
+    detached = [
+        fields[index]["name"] if index < len(fields) else f"Field {index}"
+        for index in sorted(set(source_references) - set(copy_references))
+    ]
+    parts = sorted(
+        (_object_descriptor(obj) for obj in owned.values()),
+        key=lambda item: (item["type"].casefold(), item["name"].casefold(), item["handle"]),
+    )
+    return [_object_descriptor(duplicate), *parts], detached
 
 
 def _preview_safe_object_action(
@@ -2475,9 +2941,11 @@ def _preview_safe_object_action(
     action: str,
     handles: list[str] | None,
     object_types: list[str] | None,
+    source_handle: str | None = None,
+    target_handle: str | None = None,
 ) -> dict[str, Any]:
-    if action not in {"duplicate", "delete", "purge"}:
-        raise ValueError("Object action must be duplicate, delete or purge")
+    if action not in {"duplicate", "delete", "purge", "consolidate"}:
+        raise ValueError("Object action must be duplicate, delete, purge or consolidate")
     handles = [] if handles is None else handles
     object_types = [] if object_types is None else object_types
     if not isinstance(handles, list) or not all(isinstance(item, str) for item in handles):
@@ -2486,23 +2954,35 @@ def _preview_safe_object_action(
         isinstance(item, str) for item in object_types
     ):
         raise ValueError("object_types must be an array of object types")
+    if action == "consolidate":
+        if handles or object_types:
+            raise ValueError("Consolidate uses source_handle and target_handle only")
+        if not isinstance(source_handle, str) or not isinstance(target_handle, str):
+            raise ValueError("Consolidate requires source_handle and target_handle")
+        return _consolidate_materials(
+            model, source_handle=source_handle, target_handle=target_handle
+        )
+    if source_handle is not None or target_handle is not None:
+        raise ValueError("source_handle and target_handle are supported only for consolidate")
     if action == "duplicate":
         if len(handles) != 1 or object_types:
             raise ValueError("Duplicate requires exactly one handle and no object_types")
         source = _find_object(model, handles[0])
-        descriptor = _duplicate_material(model, source)
-        return {"action": action, "created": [descriptor]}
+        created, detached = _duplicate_object(model, source)
+        return {"action": action, "created": created, "detached_fields": detached}
     if action == "delete":
         if not handles or len(handles) > 100 or object_types:
             raise ValueError("Delete requires 1–100 handles and no object_types")
         if len(set(handles)) != len(handles):
             raise ValueError("Delete handles must be unique")
         candidates = [_find_object(model, handle) for handle in handles]
-        if any(
-            obj.iddObject().name().removeprefix("OS:") not in _SAFE_OBJECT_ACTION_TYPES
-            for obj in candidates
-        ):
-            raise ValueError("Delete is supported only for Material objects")
+        unsupported = sorted({
+            obj.iddObject().name().removeprefix("OS:") for obj in candidates
+        } - set(_copyable_object_types()))
+        if unsupported:
+            raise ValueError(
+                "Delete is unsupported for object types: " + ", ".join(unsupported)
+            )
     else:
         if handles or not object_types:
             raise ValueError("Purge requires object_types and no handles")
@@ -2521,18 +3001,36 @@ def _preview_safe_object_action(
         ]
 
     model_objects = model.objects()
-    referenced = {
-        str(obj.handle())
+    owned = {str(obj.handle()): _owned_descendants(obj) for obj in candidates}
+    # Ruleset rules, for example, point back at their ruleset; that is ownership, not use.
+    users = {
+        str(obj.handle()): [
+            item for item in _objects_referencing(model_objects, str(obj.handle()))
+            if item["handle"] not in owned[str(obj.handle())]
+        ]
         for obj in candidates
-        if _objects_referencing(model_objects, str(obj.handle()))
     }
+    referenced = {handle for handle, items in users.items() if items}
     if action == "delete" and referenced:
-        raise ValueError("A selected Material is in use and cannot be deleted")
+        names = sorted({
+            f"{item['type']}: {item['name']}"
+            for handle in referenced
+            for item in users[handle]
+        })
+        raise ValueError(
+            "A selected object is in use and cannot be deleted. Used by "
+            + "; ".join(names[:5]) + ("…" if len(names) > 5 else "")
+        )
     candidates = [
         obj for obj in candidates if str(obj.handle()) not in referenced
     ]
-    candidates.sort(key=lambda obj: str(obj.handle()))
-    removed = [_object_descriptor(obj) for obj in candidates]
+    to_remove = {str(obj.handle()): obj for obj in candidates}
+    for obj in candidates:
+        to_remove.update(owned[str(obj.handle())])
+    removed = sorted(
+        (_object_descriptor(obj) for obj in to_remove.values()),
+        key=lambda item: item["handle"],
+    )
     removed_handles = [item["handle"] for item in removed]
     if action == "purge" and not removed_handles:
         # A zero-effect preview is useful to the browser, but cannot be confirmed.
@@ -2545,7 +3043,10 @@ def _preview_safe_object_action(
     before_handles = {str(obj.handle()) for obj in model_objects}
     before_signatures = _model_object_signatures(model)
     for obj in candidates:
-        if not model.removeObject(obj.handle()):
+        model_object = obj.to_ModelObject()
+        if model_object.is_initialized():
+            model_object.get().remove()
+        elif not model.removeObject(obj.handle()):
             raise ValueError(f"OpenStudio could not remove {obj.iddObject().name()}")
     after_handles = {str(obj.handle()) for obj in model.objects()}
     actually_removed = sorted(before_handles - after_handles)
@@ -2572,12 +3073,17 @@ def _apply_safe_object_action(
     object_types: list[str] | None,
     expected_removed_handles: list[str] | None,
     expected_created: list[dict[str, str]] | None,
+    source_handle: str | None = None,
+    target_handle: str | None = None,
+    expected_rewired: list[dict[str, Any]] | None = None,
 ) -> dict[str, Any]:
     result = _preview_safe_object_action(
         model,
         action=action,
         handles=handles,
         object_types=object_types,
+        source_handle=source_handle,
+        target_handle=target_handle,
     )
     if action == "duplicate":
         actual_created = [
@@ -2590,6 +3096,25 @@ def _apply_safe_object_action(
             **result,
             "target": ", ".join(sorted({item["type"] for item in result["created"]})),
             "value": {"created": result["created"]},
+        }
+    if action == "consolidate":
+        if (
+            result["removed_handles"] != expected_removed_handles
+            or _rewire_contract(result["rewired"]) != expected_rewired
+        ):
+            raise ValueError("OpenStudio consolidation does not match the confirmed preview")
+        return {
+            **result,
+            "inputs": {
+                "source_handle": source_handle,
+                "target_handle": target_handle,
+                "expected_removed_handles": expected_removed_handles,
+                "expected_rewired": expected_rewired,
+            },
+            "value": {
+                "removed_handles": expected_removed_handles,
+                "rewired": expected_rewired,
+            },
         }
     if result["removed_handles"] != expected_removed_handles:
         raise ValueError("OpenStudio removals do not match the confirmed preview")

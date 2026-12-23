@@ -9,6 +9,7 @@ from functools import lru_cache
 from importlib.resources import files
 
 from btap import modeling
+from btap._compat import sorted_by_name
 
 _MAX_PREVIEW_OBJECTS = 200
 _MAX_COMPONENT_CHOICES = 500
@@ -19,6 +20,15 @@ _STRUCTURAL_COMPONENT_TYPES = {
     "AirLoopHVAC:ZoneMixer",
     "Connector:Splitter",
     "Connector:Mixer",
+}
+# Terminals the zone dialog can create without further equipment (no coil).
+# addBranchForZone(zone) only copies a terminal already on the loop; a loop with
+# no zones left would otherwise get a branch with no terminal at all.
+_NEW_TERMINAL_TYPES = {
+    "AirTerminal:SingleDuct:ConstantVolume:NoReheat":
+        lambda model, openstudio: openstudio.model.AirTerminalSingleDuctConstantVolumeNoReheat(
+            model, model.alwaysOnDiscreteSchedule()
+        ),
 }
 
 
@@ -81,9 +91,15 @@ class HVACAuthoring:
         return sorted(result, key=lambda row: (row["category"], row["name"].casefold()))
 
     def diagrams(self, model) -> dict:
-        result = modeling.model_hvac_diagrams(model)
+        result = modeling.model_hvac_diagrams(model, editable=True)
         if result.get("error"):
             raise RuntimeError(f"Unable to render HVAC diagrams: {result['error']}")
+        air_loops = iter(sorted_by_name(model.getAirLoopHVACs()))
+        plant_loops = iter(sorted_by_name(model.getPlantLoops()))
+        for diagram in result["loops"]:
+            source = next(air_loops) if diagram["kind"] == "air" else next(plant_loops)
+            diagram["handle"] = str(source.handle())
+            diagram["name"] = source.nameString()
         result["icon_defs"] = modeling.hvac_icon_defs()
         result["components"] = self.topology_components(model)
         return result
@@ -250,13 +266,24 @@ class HVACAuthoring:
         return self._connect(model, plant_loop_handle, component_handle, side)
 
     def air_loops(self, model) -> list[dict]:
-        return [
-            {"handle": str(loop.handle()), "name": loop.nameString()}
-            for loop in sorted(
-                model.getAirLoopHVACs(),
-                key=lambda item: (item.nameString().casefold(), str(item.handle())),
-            )
-        ]
+        result = []
+        for loop in sorted(
+            model.getAirLoopHVACs(),
+            key=lambda item: (item.nameString().casefold(), str(item.handle())),
+        ):
+            terminal_types = []
+            for zone in loop.thermalZones():
+                terminal = zone.airLoopHVACTerminal()
+                if terminal.is_initialized():
+                    object_type = terminal.get().iddObject().name().removeprefix("OS:")
+                    if object_type not in terminal_types:
+                        terminal_types.append(object_type)
+            result.append({
+                "handle": str(loop.handle()),
+                "name": loop.nameString(),
+                "terminal_types": terminal_types,
+            })
+        return result
 
     def air_zones(self, model) -> list[dict]:
         result = []
@@ -376,6 +403,22 @@ class HVACAuthoring:
             expected_removed_handles,
         )
 
+    def preview_air_zones(self, model, air_loop_handle: str, changes: list[dict]) -> dict:
+        return self._edit_air_zones(model, air_loop_handle, changes)
+
+    def edit_air_zones(
+        self,
+        model,
+        air_loop_handle: str,
+        changes: list[dict],
+        expected_removed_handles: list[str],
+        expected_zone_assignments: list[dict],
+    ) -> dict:
+        return self._edit_air_zones(
+            model, air_loop_handle, changes, expected_removed_handles,
+            expected_zone_assignments,
+        )
+
     def preview_air_supply(
         self,
         model,
@@ -468,6 +511,168 @@ class HVACAuthoring:
         return {
             "zone": {"handle": zone_handle, "name": zone.nameString()},
             "items": equipment,
+        }
+
+    def zone_equipment_options(self, model, zone_handle: str) -> dict:
+        zone = self._find_zone(model, zone_handle)
+        available = []
+        for item in model.objects():
+            component = item.to_ZoneHVACComponent()
+            if not component.is_initialized():
+                continue
+            hvac = component.get()
+            if hvac.thermalZone().is_initialized():
+                continue
+            if hvac.containingHVACComponent().is_initialized():
+                continue
+            plant = hvac.plantLoop()
+            available.append({
+                **self._describe(item),
+                "plant_loop": (
+                    {"handle": str(plant.get().handle()), "name": plant.get().nameString()}
+                    if plant.is_initialized()
+                    else None
+                ),
+            })
+        available.sort(key=lambda row: (row["type"].casefold(), row["name"].casefold()))
+        if len(available) > _MAX_COMPONENT_CHOICES:
+            raise ValueError(
+                f"Model exceeds the {_MAX_COMPONENT_CHOICES}-component selection limit"
+            )
+        return {
+            "zone": {"handle": str(zone.handle()), "name": zone.nameString()},
+            "available": available,
+            "plant_loops": [
+                {"handle": str(loop.handle()), "name": loop.nameString()}
+                for loop in sorted_by_name(model.getPlantLoops())
+            ],
+            "new_types": ["electric_baseboard", "hot_water_baseboard"],
+        }
+
+    def preview_zone_equipment(self, model, payload: dict) -> dict:
+        return self._edit_zone_equipment(model, payload)
+
+    def edit_zone_equipment(self, model, payload: dict) -> dict:
+        return self._edit_zone_equipment(model, payload)
+
+    def _edit_zone_equipment(self, model, payload: dict) -> dict:
+        allowed = {
+            "action", "zone_handle", "equipment_handle", "equipment_type",
+            "plant_loop_handle", "expected_zone_equipment_handles",
+        }
+        if not isinstance(payload, dict) or set(payload) - allowed:
+            raise ValueError("Zone-equipment edit contains unsupported fields")
+        action = payload.get("action")
+        if action not in {"add", "remove"}:
+            raise ValueError("Zone-equipment action must be add or remove")
+        zone = self._find_zone(model, payload.get("zone_handle"))
+        members = {str(item.handle()): item for item in zone.equipment()}
+        assignment = sorted(members)
+        expected = payload.get("expected_zone_equipment_handles")
+        if expected is not None and (
+            not isinstance(expected, list)
+            or not all(isinstance(item, str) for item in expected)
+            or expected != assignment
+        ):
+            raise ValueError(
+                "Zone equipment changed after preview; preview the edit again"
+            )
+
+        before = {str(item.handle()) for item in model.objects()}
+        plant_loop = None
+        if action == "remove":
+            handle = payload.get("equipment_handle")
+            if not isinstance(handle, str) or handle not in members:
+                raise ValueError("The selected component is not assigned to this zone")
+            item = members[handle]
+            component = item.to_ZoneHVACComponent()
+            if not component.is_initialized():
+                raise ValueError("The selected object is not detachable zone equipment")
+            component.get().removeFromThermalZone()
+            if component.get().thermalZone().is_initialized():
+                raise ValueError("OpenStudio did not detach the component from the zone")
+            if handle not in {str(candidate.handle()) for candidate in model.objects()}:
+                raise ValueError("OpenStudio removed the equipment instead of detaching it")
+            result_component = self._describe(item)
+            action_message = "disconnected"
+        else:
+            equipment_handle = payload.get("equipment_handle")
+            equipment_type = payload.get("equipment_type")
+            if bool(equipment_handle) == bool(equipment_type):
+                raise ValueError("Choose one existing component or one new equipment type")
+            if equipment_handle:
+                item = self._find_handle(model, equipment_handle, "zone HVAC component")
+                component = item.to_ZoneHVACComponent()
+                if not component.is_initialized():
+                    raise ValueError("The selected object is not zone HVAC equipment")
+                hvac = component.get()
+                if hvac.thermalZone().is_initialized():
+                    raise ValueError("The selected component is already attached to a zone")
+                if hvac.containingHVACComponent().is_initialized():
+                    raise ValueError("The selected component is owned by other HVAC equipment")
+                if hvac.plantLoop().is_initialized():
+                    plant = hvac.plantLoop().get()
+                    plant_loop = {"handle": str(plant.handle()), "name": plant.nameString()}
+                if not hvac.addToThermalZone(zone):
+                    raise ValueError("OpenStudio refused to attach the component to the zone")
+                result_component = self._describe(item)
+            elif equipment_type == "electric_baseboard":
+                import openstudio
+
+                item = openstudio.model.ZoneHVACBaseboardConvectiveElectric(model)
+                item.setName(f"{zone.nameString()} Electric Baseboard")
+                if not item.addToThermalZone(zone):
+                    raise ValueError("OpenStudio refused to add an electric baseboard")
+                result_component = self._describe(item)
+            elif equipment_type == "hot_water_baseboard":
+                import openstudio
+
+                loop_handle = payload.get("plant_loop_handle")
+                if not isinstance(loop_handle, str) or not loop_handle:
+                    raise ValueError("Choose a plant loop for a hot-water baseboard")
+                plant = self._find_plant_loop(model, loop_handle)
+                coil = openstudio.model.CoilHeatingWaterBaseboard(model)
+                if not plant.addDemandBranchForComponent(coil):
+                    raise ValueError("OpenStudio refused to connect the baseboard coil to the plant loop")
+                item = openstudio.model.ZoneHVACBaseboardConvectiveWater(
+                    model, model.alwaysOnDiscreteSchedule(), coil
+                )
+                item.setName(f"{zone.nameString()} Hot Water Baseboard")
+                if not item.addToThermalZone(zone):
+                    raise ValueError("OpenStudio refused to add a hot-water baseboard")
+                plant_loop = {"handle": str(plant.handle()), "name": plant.nameString()}
+                result_component = self._describe(item)
+            else:
+                raise ValueError("Choose a supported new zone equipment type")
+            actual_component = item.to_ZoneHVACComponent()
+            if not actual_component.is_initialized():
+                raise ValueError("The added object is not zone HVAC equipment")
+            actual_zone = actual_component.get().thermalZone()
+            if (
+                not actual_zone.is_initialized()
+                or str(actual_zone.get().handle()) != str(zone.handle())
+            ):
+                raise ValueError("OpenStudio did not attach the equipment to the requested zone")
+            action_message = "added"
+
+        added_objects = [
+            self._describe(candidate)
+            for candidate in model.objects()
+            if str(candidate.handle()) not in before
+        ]
+        added_objects.sort(key=lambda row: (row["type"].casefold(), row["name"].casefold()))
+        equipment_state = self.zone_equipment(model, str(zone.handle()))
+        return {
+            "action": action,
+            "zone": {"handle": str(zone.handle()), "name": zone.nameString()},
+            "equipment": result_component,
+            "plant_loop": plant_loop,
+            "added_objects": added_objects,
+            "removed_objects": [],
+            "items": equipment_state["items"],
+            "expected_zone_equipment_handles": assignment,
+            "value": f"zone_equipment_{action_message}",
+            "simulated": False,
         }
 
     def preview_zone_priority(
@@ -576,6 +781,7 @@ class HVACAuthoring:
         terminal_handle: str | None,
         replace_existing: bool,
         expected_removed_handles: list[str] | None,
+        new_terminal_type: str | None = None,
     ) -> dict:
         if not isinstance(action, str) or action not in {"connect", "disconnect"}:
             raise ValueError("Air-loop zone action must be connect or disconnect")
@@ -610,6 +816,12 @@ class HVACAuthoring:
             raise ValueError(
                 "The zone is already served by an air loop; confirm replacement explicitly"
             )
+        if new_terminal_type is not None and (
+            terminal_handle or new_terminal_type not in _NEW_TERMINAL_TYPES
+        ):
+            raise ValueError(
+                "Choose either an existing terminal or a supported new terminal type"
+            )
         terminal = None
         if terminal_handle:
             terminal_object = self._find_handle(model, terminal_handle, "air terminal")
@@ -631,6 +843,10 @@ class HVACAuthoring:
             current_loop = self._find_air_loop(model, str(current.handle()))
             removed_objects = self._detach_zone_branch(model, current_loop, zone)
         before = {str(item.handle()) for item in model.objects()}
+        if new_terminal_type is not None:
+            import openstudio
+
+            terminal = _NEW_TERMINAL_TYPES[new_terminal_type](model, openstudio)
         connected = (
             air_loop.addBranchForZone(zone, terminal)
             if terminal is not None
@@ -663,6 +879,105 @@ class HVACAuthoring:
         }
         self._check_expected_removals(expected_removed_handles, removed_objects)
         return result
+
+    def _edit_air_zones(
+        self,
+        model,
+        air_loop_handle: str,
+        changes: list[dict],
+        expected_removed_handles: list[str] | None = None,
+        expected_zone_assignments: list[dict] | None = None,
+    ) -> dict:
+        if not isinstance(changes, list) or not changes or len(changes) > 100:
+            raise ValueError("Air-zone changes must contain 1–100 zone operations")
+        allowed = {
+            "action", "zone_handle", "terminal_handle", "new_terminal_type", "replace_existing",
+        }
+        zone_handles = []
+        results = []
+        current_assignments = []
+        for change in changes:
+            if not isinstance(change, dict) or set(change) - allowed:
+                raise ValueError("Each air-zone change must be an operation object")
+            if not {"action", "zone_handle"}.issubset(change):
+                raise ValueError("Each air-zone change requires action and zone_handle")
+            if change["action"] not in {"connect", "disconnect"}:
+                raise ValueError("Air-zone change action must be connect or disconnect")
+            zone_handle = change["zone_handle"]
+            if not isinstance(zone_handle, str) or not zone_handle:
+                raise ValueError("Each air-zone change requires a zone handle")
+            zone_handles.append(zone_handle)
+            zone = self._find_zone(model, zone_handle)
+            current_loop = zone.airLoopHVAC()
+            current_assignments.append({
+                "zone_handle": zone_handle,
+                "air_loop_handle": (
+                    str(current_loop.get().handle())
+                    if current_loop.is_initialized()
+                    else None
+                ),
+            })
+            replace_existing = change.get("replace_existing", False)
+            if not isinstance(replace_existing, bool):
+                raise ValueError("replace_existing must be a boolean")
+            terminal_handle = change.get("terminal_handle")
+            if terminal_handle is not None and not isinstance(terminal_handle, str):
+                raise ValueError("terminal_handle must be text")
+            new_terminal_type = change.get("new_terminal_type")
+            if new_terminal_type is not None and (
+                new_terminal_type not in _NEW_TERMINAL_TYPES or terminal_handle is not None
+            ):
+                raise ValueError(
+                    "Choose either an existing terminal or a supported new terminal type"
+                )
+            if change["action"] == "disconnect" and (
+                replace_existing or terminal_handle is not None or new_terminal_type is not None
+            ):
+                raise ValueError("Disconnect changes cannot replace or select a terminal")
+        if len(set(zone_handles)) != len(zone_handles):
+            raise ValueError("Air-zone changes must select each zone only once")
+        if expected_zone_assignments is not None and (
+            not isinstance(expected_zone_assignments, list)
+            or expected_zone_assignments != current_assignments
+        ):
+            raise ValueError(
+                "Zone loop assignments changed after preview; preview the edit again"
+            )
+        for change in changes:
+            results.append(self._edit_air_zone(
+                model,
+                change["action"],
+                air_loop_handle,
+                change["zone_handle"],
+                change.get("terminal_handle"),
+                change.get("replace_existing", False),
+                None,
+                change.get("new_terminal_type"),
+            ))
+
+        removed = {
+            item["handle"]: item
+            for result in results
+            for item in result["removed_objects"]
+        }
+        added = {
+            item["handle"]: item
+            for result in results
+            for item in result.get("added_objects", [])
+        }
+        removed_objects = sorted(removed.values(), key=lambda item: item["handle"])
+        self._check_expected_removals(expected_removed_handles, removed_objects)
+        loop = self._find_air_loop(model, air_loop_handle)
+        return {
+            "action": "batch",
+            "air_loop": {"handle": air_loop_handle, "name": loop.nameString()},
+            "changes": results,
+            "expected_zone_assignments": current_assignments,
+            "added_objects": sorted(added.values(), key=lambda item: item["handle"]),
+            "removed_objects": removed_objects,
+            "value": "air_loop_zones_updated",
+            "simulated": False,
+        }
 
     def _detach_zone_branch(self, model, air_loop, zone) -> list[dict]:
         before = self._snapshot_objects(model)

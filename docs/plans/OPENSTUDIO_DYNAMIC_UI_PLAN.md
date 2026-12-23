@@ -597,23 +597,24 @@ as references for an independently authored web port of the workflow:
 - The right rail has **My Model**, **Library** and **Edit**. Selecting a row
   opens its catalog-backed inspector. Reference links and loop relationships
   navigate to the corresponding object. Library exposes curated, approved
-  local components; it does not imply an online BCL connection, native
-  drag-and-drop or spreadsheet multi-edit.
+  local components; it does not imply an online BCL connection or spreadsheet
+  multi-edit. Drag-and-drop remains limited to the supported preview-backed
+  material-to-construction and detached-equipment-to-plant-loop operations.
 - The browser does not show chat. The composition API remains available for
   later integration. Existing HVAC operations live in the HVAC Systems
   workspace; NECB compliance has its own entry when configured.
 
 For HVAC editor parity, start with `btap.modeling.model_hvac_diagrams` via the
 application-layer adapter. Put the loop diagram in the center and use stable
-object handles to open selected equipment in **Edit**. Reuse the existing
-preview-and-confirm commands for topology changes; keep the first diagram
-integration read-only until selection and refresh after edits work reliably.
+object handles to open selected equipment in **Edit**. The diagram supports
+only the reviewed detached-equipment-to-plant-loop drop operation; other
+topology changes continue through their existing preview-and-confirm controls.
 
 ### Workflow parity milestones
 
 These are web authoring milestones, separate from the hosting and packaging
 milestones above. The pilot has integrated W0-W15 and the core W16
-workflows; the remaining W16 object-action breadth is still open. The table
+workflows. W16 object actions cover an explicit, test-backed type allowlist; online BCL is deferred. The table
 follows the desktop rail order, not implementation priority.
 Use the pinned upstream controller, view and interface guide for each section's
 interaction contract.
@@ -638,7 +639,7 @@ stays out of the acceptance flow.
 | W13 — Run Simulation | Queue, monitor and cancel a run without blocking the browser. Keep native simulation separate from NECB compliance. | Playwright exercises queue, failure and cancellation with a stub; the `verify` lane proves one real local run with the engine slot. A failure must not look like a completed run. |
 | W14 — Results Summary | Show run status, diagnostics and the supported results for the selected run and model revision. | Open results from a known run, compare displayed units and totals with the saved engine outputs, and verify failed and stale runs do not appear current. |
 | W15 — NECB Compliance (BTAP) | Preserve weather setup, preflight fixes, queued runs and report/audit links inside the new shell. | The browser links a preflight finding to Edit and returns to rerun preflight; stubbed job tests and the existing real-engine verification lane cover completion and report links. |
-| W16 — Library and object actions (cross-cutting) | Add a browsable, approved component library and typed insertion targets. Add, duplicate, delete and purge only where dependency previews and undo are supported. Treat online BCL and native drag-and-drop as separate delivery choices. | Insert a known library component through a compatible target with pointer and keyboard; refuse an incompatible target. Preview a purge on a fixture with used and unused objects, confirm only unused objects disappear, and undo it. |
+| W16 — Library and object actions (cross-cutting) | Add a browsable, approved component library and typed insertion targets. Add, duplicate, delete and purge only where dependency previews and undo are supported. Drag-and-drop is a shortcut to existing preview/confirm operations; online BCL remains a separate delivery choice. | Insert a known library component through a compatible target with pointer and keyboard; refuse an incompatible target. Preview a purge on a fixture with used and unused objects, confirm only unused objects disappear, and undo it. |
 
 Each milestone closes only after the actual browser entry point is exercised,
 the affected SDK/model state is checked (including save/reopen for edits), and
@@ -673,7 +674,7 @@ The acceptance coverage includes:
 | W13 Run Simulation | `test_browser_simulation_workflow.py` and `test_ui_simulation.py`: stubbed queue, progress, failure, cancellation and ownership. The verify lane submits `5ZoneNoHVAC.osm` with the Toronto CWEC2020 EPW/DDY through the native API and checks that EnergyPlus completes cleanly and receives the configured run period and timestep. |
 | W14 Results Summary | `test_ui_simulation_results.py`, `test_browser_results.py`, and `test_spaces_library_and_simulation_workflows_are_wired_to_the_shell`: retained run history is owner-checked and revision-bound; only successful jobs expose bounded results; energy and unmet-hour units, unavailable values, stale model revisions, loading/errors and selection are covered. |
 | W15 NECB Compliance | `test_ui_compliance_acceptance.py` and `test_browser_compliance_acceptance.py`: fatal preflight refusal, editable remediation and fresh-preflight requirement, queued conditional report/audit, linked-object navigation, foreign-session denial and failed-job presentation. Uses an injected CLI adapter, with no EnergyPlus run in the browser tests. |
-| W16 Library and object actions | `test_browser_library.py`, `test_object_actions_api.py`: curated library insertion, typed-target refusal, single-Material duplication with unique naming, non-mutating preview, stale-confirmation refusal, safe delete/purge, and undo. Broader duplication and online BCL remain open. |
+| W16 Library and object actions | `test_browser_library.py`, `test_object_actions_api.py`, and `test_browser_hvac.py::test_plant_topology_preview_cancel_confirm_audit_and_undo`: curated library insertion, material-to-construction drag preview, typed-target refusal, Material, Schedule:Constant and Construction duplication (shared references preserved), non-mutating preview, stale-confirmation refusal, safe delete and orphan purge of unreferenced Material and Schedule:Constant objects, consolidation of field-identical Materials with every rewired Construction layer previewed and verified, detached equipment-to-plant-loop drag preview, and undo. Other object types are refused until their clone/removal/rewire effects are proven by SDK-backed tests; online BCL is deferred. |
 
 ## Current implementation boundary
 

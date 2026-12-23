@@ -122,10 +122,64 @@ button.secondary:hover { background: #d5e0e6; }
 .hvac-preview ol { max-height: 180px; overflow-y: auto; padding-left: 22px; color: var(--muted); font-size: .78rem; }
 .hvac-loop-card { margin: 12px 0; padding: 10px; border: 1px solid var(--line); border-radius: 8px; }
 .hvac-loop-card h3, .hvac-diagram-components h3 { margin: 0 0 8px; font-size: .92rem; }
+.hvac-loop-properties { padding: 5px 9px; font-size: inherit; }
 .hvac-loop-diagram { overflow-x: auto; }
 .hvac-loop-diagram svg { display: block; width: auto; height: auto; max-width: none; }
+.hvac-loop-diagram g[role="button"] { cursor: pointer; }
+.hvac-loop-diagram g[role="button"]:is(:hover, :focus-visible) > rect:first-of-type {
+  stroke: #005f73;
+  stroke-width: 3px;
+}
+.hvac-properties-dialog {
+  width: min(44rem, calc(100vw - 2rem));
+  max-height: calc(100dvh - 2rem);
+  border: 1px solid #c9d3da;
+  border-radius: .5rem;
+  color: inherit;
+}
+.hvac-properties-dialog::backdrop { background: rgb(0 0 0 / 35%); }
+/* OpenStudio names are often long and unbroken; wrap them inside the dialog. */
+.hvac-properties-dialog { overflow-wrap: anywhere; }
+.hvac-properties-dialog .section-heading { align-items: start; }
+.hvac-properties-dialog .section-heading h2 { min-width: 0; margin: 0; font-size: 1.05rem; }
+.hvac-properties-dialog .section-heading button { flex: none; }
+.hvac-properties-dialog .fields { grid-template-columns: repeat(auto-fit, minmax(min(100%, 230px), 1fr)); }
+.hvac-properties-dialog .field, .hvac-properties-dialog .section-card { min-width: 0; }
+.hvac-properties-dialog .field .input-row .link-action { flex: 1 1 auto; min-width: 0; white-space: normal; text-align: left; }
+.field .input-row .link-action.reference-trigger {
+  display: flex; justify-content: space-between; align-items: center; gap: 8px;
+  padding: 9px 11px; border: 1px solid var(--line); background: #fff; color: var(--ink);
+  font-size: .9rem; font-weight: normal;
+}
+.field .input-row .link-action.reference-trigger::after { content: "›"; flex: none; color: var(--muted); font-size: 1.2rem; line-height: 1; }
+.field .input-row .link-action.reference-trigger:hover:not(:disabled) { border-color: var(--accent); background: #f3f8fa; }
+.hvac-properties-dialog select, .hvac-properties-dialog input:not([type="checkbox"], [type="radio"]) { width: 100%; min-width: 0; }
+.hvac-properties-dialog form label { display: grid; margin: .5rem 0; }
+.hvac-properties-dialog .button-row { display: flex; flex-wrap: wrap; gap: 8px; margin: 8px 0; }
+.reference-selection { margin: 6px 0; color: var(--muted); font-size: .85rem; }
+.object-review-list { margin: 6px 0 10px; padding-left: 1.2rem; font-size: .85rem; }
+.object-review-list li { margin: 2px 0; }
+.hvac-loop-drop-target { margin: 8px 0; padding: 8px; border: 1px dashed #91a7b3; border-radius: 6px; color: var(--muted); font-size: .8rem; }
+.hvac-loop-drop-target.is-drop-target { border-color: var(--accent); background: #e6f0f4; color: var(--ink); }
+.hvac-loop-diagram g.remove-zone-branch[role="button"]:is(:hover, :focus-visible) > circle {
+  stroke: #9b2226;
+  stroke-width: 2.5px;
+}
+.hvac-loop-diagram g.add-zone-branch[role="button"]:is(:hover, :focus-visible) > rect:first-of-type { fill: #e6f0f4; }
+.air-zone-field { display: grid; gap: 4px; margin: .5rem 0; }
+.air-zone-batch-review { margin-top: 12px; padding-top: 10px; border-top: 1px solid var(--line); }
+.air-zone-batch-review li { overflow-wrap: anywhere; }
+.air-zone-terminal { margin: 6px 0; font-weight: 600; overflow-wrap: anywhere; }
+.air-zone-terminal.warning { color: #9b2226; }
+.field .input-row .link-action.topology-reference::after { display: none; }
+.field .input-row .link-action.topology-reference:disabled { cursor: default; opacity: 1; background: #f3f6f8; color: var(--muted); }
 .hvac-diagram-components ul { display: grid; gap: 5px; max-height: 260px; overflow-y: auto; margin: 0; padding: 0; list-style: none; }
 .hvac-component-link { width: 100%; overflow-wrap: anywhere; text-align: left; font-size: .82rem; }
+.hvac-component-link[draggable="true"] { cursor: grab; }
+.hvac-component-link[draggable="true"]:active { cursor: grabbing; }
+.construction-layer-drop-target { min-height: 30px; border-radius: 6px; }
+.construction-layer-drop-target.is-drop-target { outline: 2px dashed var(--accent); background: #e6f0f4; }
+.library-entry-select[draggable="true"] { cursor: grab; }
 .geometry-filters { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 10rem), 1fr)); gap: 8px; margin: 12px 0; }
 .geometry-filter { min-width: 0; }
 .geometry-projection { display: block; border: 1px solid var(--line); border-radius: 8px; }
@@ -186,6 +240,9 @@ textarea { resize: vertical; }
 .field .input-row { display: flex; gap: 7px; align-items: center; }
 .field .input-row input, .field .input-row select { min-width: 0; }
 .field .input-row .link-action { flex: 0 0 auto; padding: 8px 10px; font-size: .78rem; white-space: nowrap; }
+/* A reference dropdown keeps the full row; its linked-object action wraps below. */
+.field .input-row:has(> .link-action) { flex-wrap: wrap; }
+.field .input-row:has(> .link-action) > select { flex: 1 1 100%; }
 .object-usage { margin: -4px 0 14px; color: #825314; font-size: .82rem; font-weight: 600; }
 .unit { color: var(--muted); font-size: .78rem; white-space: nowrap; }
 .computed-values { margin-top: 12px; padding: 10px 12px; border-radius: 8px; background: var(--wash); }

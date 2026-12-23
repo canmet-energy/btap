@@ -110,6 +110,7 @@ class TestBrowserSchedules(unittest.TestCase):
             _open_object(page, "schedules", "Schedule:Day", "UI linked day")
 
             rows = page.locator(".schedule-profile-table tbody tr")
+            expect(rows.nth(2)).to_be_attached()
             initial_interval_count = rows.count() - 1
             self.assertGreaterEqual(initial_interval_count, 2)
 

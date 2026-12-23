@@ -993,6 +993,33 @@ class TestLocalApi(unittest.TestCase):
 
 @needs_sdk
 class TestOpenStudioModelCommands(unittest.TestCase):
+    def test_every_catalogue_system_diagram_component_has_a_property_dialog(self):
+        # A diagram cell opens a dialog only when its type is in the UI catalog.
+        import re
+
+        import openstudio
+
+        from btap.modeling.hvac.builder import build_system
+        from btap.modeling.hvac.catalog import list_systems
+        from btap.modeling.hvac.catalog_report import model_diagrams
+
+        catalog = get_catalog()["objects"]
+        missing = {}
+        for system in list_systems():
+            model = openstudio.model.exampleModel()
+            build_system(model, system["id"], list(model.getThermalZones()), remove_existing=True)
+            diagrams = model_diagrams(model)
+            self.assertNotIn("error", diagrams, system["id"])
+            svgs = [loop["svg"] for loop in diagrams["loops"]]
+            svgs.append(diagrams["zone_equipment_svg"] or "")
+            for handle in set(re.findall(r'data-component-handle="([^"]+)"', "".join(svgs))):
+                found = model.getObject(openstudio.toUUID(handle))
+                self.assertTrue(found.is_initialized(), handle)
+                object_type = found.get().iddObject().name().removeprefix("OS:")
+                if object_type not in catalog:
+                    missing.setdefault(object_type, system["id"])
+        self.assertEqual(missing, {})
+
     def test_schedule_ruleset_lists_and_reorders_rule_priority(self):
         import openstudio
 
@@ -1295,6 +1322,182 @@ class TestOpenStudioModelCommands(unittest.TestCase):
         )
         self.assertTrue(status["status"].startswith("400"), body)
         self.assertEqual(session.revision, revision)
+
+    def test_air_loop_zone_batch_preview_apply_and_undo(self):
+        import openstudio
+
+        from btap.ui_hvac import HVACAuthoring
+
+        model = openstudio.model.Model()
+        loop = openstudio.model.AirLoopHVAC(model)
+        loop.setName("UI batch air loop")
+        zones = []
+        for name in ("UI batch zone one", "UI batch zone two"):
+            zone = openstudio.model.ThermalZone(model)
+            zone.setName(name)
+            zones.append(zone)
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "air-zone-batch.osm"
+            self.assertTrue(model.save(openstudio.path(str(path)), True))
+            sessions = ModelSessions()
+            session = sessions.create(path.read_bytes())
+
+        app = create_app(sessions, hvac_authoring=HVACAuthoring())
+        payload = {
+            "air_loop_handle": str(loop.handle()),
+            "changes": [
+                {"action": "connect", "zone_handle": str(zone.handle())}
+                for zone in zones
+            ],
+        }
+        preview_status, preview_body = wsgi_request(
+            app,
+            "POST",
+            f"/api/models/{session.id}/hvac/air-zones/preview",
+            json.dumps(payload).encode(),
+        )
+        self.assertTrue(preview_status["status"].startswith("200"), preview_body)
+        preview = json.loads(preview_body)
+        self.assertEqual(len(preview["changes"]), 2)
+        self.assertEqual(preview["removed_objects"], [])
+        self.assertEqual(session.revision, 0)
+
+        apply_status, apply_body = wsgi_request(
+            app,
+            "POST",
+            f"/api/models/{session.id}/hvac/air-zones",
+            json.dumps({
+                **payload,
+                "expected_removed_handles": [],
+                "expected_zone_assignments": preview["expected_zone_assignments"],
+            }).encode(),
+        )
+        self.assertTrue(apply_status["status"].startswith("200"), apply_body)
+        self.assertEqual(session.revision, 1)
+        served = {
+            item["name"]: item["air_loop"]["handle"]
+            for item in sessions.inspect_model(
+                session.id,
+                lambda current: {"items": HVACAuthoring().air_zones(current)},
+            )["items"]
+            if item["air_loop"]
+        }
+        self.assertEqual(
+            served,
+            {
+                "UI batch zone one": str(loop.handle()),
+                "UI batch zone two": str(loop.handle()),
+            },
+        )
+
+        undo_status, undo_body = wsgi_request(
+            app,
+            "POST",
+            f"/api/models/{session.id}/history",
+            json.dumps({"action": "undo"}).encode(),
+        )
+        self.assertTrue(undo_status["status"].startswith("200"), undo_body)
+        self.assertEqual(session.revision, 2)
+        self.assertTrue(all(
+            item["air_loop"] is None
+            for item in sessions.inspect_model(
+                session.id,
+                lambda current: {"items": HVACAuthoring().air_zones(current)},
+            )["items"]
+        ))
+
+    def test_readding_the_only_zone_can_create_a_diffuser_instead_of_no_terminal(self):
+        import openstudio
+
+        from btap.ui_hvac import HVACAuthoring
+
+        model = openstudio.model.Model()
+        loop = openstudio.model.AirLoopHVAC(model)
+        zone = openstudio.model.ThermalZone(model)
+        self.assertTrue(loop.addBranchForZone(
+            zone,
+            openstudio.model.AirTerminalSingleDuctConstantVolumeNoReheat(
+                model, model.alwaysOnDiscreteSchedule()
+            ),
+        ))
+        authoring = HVACAuthoring()
+        loop_handle, zone_handle = str(loop.handle()), str(zone.handle())
+        diffuser = "AirTerminal:SingleDuct:ConstantVolume:NoReheat"
+        self.assertEqual(authoring.air_loops(model)[0]["terminal_types"], [diffuser])
+
+        authoring.preview_air_zones(model, loop_handle, [
+            {"action": "disconnect", "zone_handle": zone_handle},
+        ])
+        self.assertEqual(authoring.air_loops(model)[0]["terminal_types"], [])
+        copied = authoring.preview_air_zones(model, loop_handle, [
+            {"action": "connect", "zone_handle": zone_handle},
+        ])
+        self.assertIsNone(
+            copied["changes"][0]["terminal"],
+            "an empty loop has no terminal for OpenStudio to copy",
+        )
+
+        authoring.preview_air_zones(model, loop_handle, [
+            {"action": "disconnect", "zone_handle": zone_handle},
+        ])
+        created = authoring.preview_air_zones(model, loop_handle, [
+            {"action": "connect", "zone_handle": zone_handle, "new_terminal_type": diffuser},
+        ])
+        self.assertEqual(created["changes"][0]["terminal"]["type"], diffuser)
+        self.assertIn(diffuser, [item["type"] for item in created["added_objects"]])
+
+        for change in (
+            {"action": "connect", "zone_handle": zone_handle,
+             "new_terminal_type": "AirTerminal:SingleDuct:VAV:Reheat"},
+            {"action": "connect", "zone_handle": zone_handle,
+             "new_terminal_type": diffuser, "terminal_handle": zone_handle},
+            {"action": "disconnect", "zone_handle": zone_handle, "new_terminal_type": diffuser},
+        ):
+            with self.assertRaises(ValueError):
+                authoring.preview_air_zones(model, loop_handle, [change])
+
+    def test_topology_node_reference_cannot_be_edited_as_a_field(self):
+        import openstudio
+
+        model = openstudio.model.exampleModel()
+        manager = next(
+            item for item in model.getSetpointManagerSingleZoneReheats()
+            if item.nameString() == "Setpoint Manager Single Zone Reheat 1"
+        )
+        current_node = manager.setpointNode().get()
+        replacement = next(
+            item for item in model.getNodes()
+            if item.nameString() == "Node 5"
+        )
+        schema = get_object_type("SetpointManager:SingleZone:Reheat")
+        field = next(
+            item for item in schema["fields"]
+            if item["name"] == "Setpoint Node or NodeList Name"
+        )
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "protected-node.osm"
+            self.assertTrue(model.save(openstudio.path(str(path)), True))
+            sessions = ModelSessions()
+            session = sessions.create(path.read_bytes())
+        app = create_app(sessions)
+        status, body = wsgi_request(
+            app,
+            "POST",
+            f"/api/models/{session.id}/commands",
+            json.dumps({
+                "type": "set_field",
+                "handle": str(manager.handle()),
+                "field_id": field["id"],
+                "value": str(replacement.handle()),
+            }).encode(),
+        )
+        self.assertTrue(status["status"].startswith("400"), body)
+        self.assertIn("managed through HVAC topology operations", body.decode())
+        self.assertEqual(session.revision, 0)
+        self.assertEqual(
+            sessions.read_object(session.id, str(manager.handle()))["reference_links"][field["id"]]["handle"],
+            str(current_node.handle()),
+        )
 
     def test_air_loop_zone_terminal_attach_replace_and_disconnect(self):
         import openstudio
@@ -1729,6 +1932,186 @@ class TestOpenStudioModelCommands(unittest.TestCase):
             json.dumps({"action": "redo"}).encode(),
         )
         self.assertTrue(redo_status["status"].startswith("200"), redo_body)
+
+    def test_zone_equipment_add_remove_keeps_object_and_undoes(self):
+        import openstudio
+
+        from btap.ui_hvac import HVACAuthoring
+
+        model = openstudio.model.Model()
+        zone = openstudio.model.ThermalZone(model)
+        zone.setName("UI equipment edit zone")
+        original = openstudio.model.ZoneHVACBaseboardConvectiveElectric(model)
+        original.setName("UI existing detached baseboard")
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "zone-equipment-edit.osm"
+            self.assertTrue(model.save(openstudio.path(str(path)), True))
+            sessions = ModelSessions()
+            session = sessions.create(path.read_bytes())
+
+        app = create_app(sessions, hvac_authoring=HVACAuthoring())
+        zone_handle = str(zone.handle())
+        options_status, options_body = wsgi_request(
+            app,
+            "GET",
+            f"/api/models/{session.id}/hvac/zone-equipment/options?zone_handle={zone_handle}",
+        )
+        self.assertTrue(options_status["status"].startswith("200"), options_body)
+        options = json.loads(options_body)
+        self.assertIn(
+            str(original.handle()),
+            {item["handle"] for item in options["available"]},
+        )
+
+        add_payload = {
+            "action": "add",
+            "zone_handle": zone_handle,
+            "equipment_type": "electric_baseboard",
+        }
+        preview_status, preview_body = wsgi_request(
+            app,
+            "POST",
+            f"/api/models/{session.id}/hvac/zone-equipment/preview",
+            json.dumps(add_payload).encode(),
+        )
+        self.assertTrue(preview_status["status"].startswith("200"), preview_body)
+        preview = json.loads(preview_body)
+        self.assertEqual(preview["expected_zone_equipment_handles"], [])
+        self.assertEqual(session.revision, 0)
+        add_payload["expected_zone_equipment_handles"] = preview[
+            "expected_zone_equipment_handles"
+        ]
+        add_status, add_body = wsgi_request(
+            app,
+            "POST",
+            f"/api/models/{session.id}/hvac/zone-equipment",
+            json.dumps(add_payload).encode(),
+        )
+        self.assertTrue(add_status["status"].startswith("200"), add_body)
+        added = json.loads(add_body)
+        self.assertEqual(added["equipment"]["type"], "ZoneHVAC:Baseboard:Convective:Electric")
+
+        existing_payload = {
+            "action": "add",
+            "zone_handle": zone_handle,
+            "equipment_handle": str(original.handle()),
+        }
+        existing_preview = json.loads(wsgi_request(
+            app,
+            "POST",
+            f"/api/models/{session.id}/hvac/zone-equipment/preview",
+            json.dumps(existing_payload).encode(),
+        )[1])
+        existing_payload["expected_zone_equipment_handles"] = (
+            existing_preview["expected_zone_equipment_handles"]
+        )
+        existing_status, existing_body = wsgi_request(
+            app,
+            "POST",
+            f"/api/models/{session.id}/hvac/zone-equipment",
+            json.dumps(existing_payload).encode(),
+        )
+        self.assertTrue(existing_status["status"].startswith("200"), existing_body)
+        self.assertEqual(
+            {item["handle"] for item in json.loads(existing_body)["items"]},
+            {added["equipment"]["handle"], str(original.handle())},
+        )
+
+        remove_payload = {
+            "action": "remove",
+            "zone_handle": zone_handle,
+            "equipment_handle": str(original.handle()),
+        }
+        remove_preview = json.loads(wsgi_request(
+            app,
+            "POST",
+            f"/api/models/{session.id}/hvac/zone-equipment/preview",
+            json.dumps(remove_payload).encode(),
+        )[1])
+        remove_payload["expected_zone_equipment_handles"] = (
+            remove_preview["expected_zone_equipment_handles"]
+        )
+        remove_status, remove_body = wsgi_request(
+            app,
+            "POST",
+            f"/api/models/{session.id}/hvac/zone-equipment",
+            json.dumps(remove_payload).encode(),
+        )
+        self.assertTrue(remove_status["status"].startswith("200"), remove_body)
+        self.assertEqual(json.loads(remove_body)["removed_objects"], [])
+        self.assertIn(
+            str(original.handle()),
+            {str(item.handle()) for item in session.model.objects()},
+        )
+        detached = next(
+            item for item in session.model.objects()
+            if str(item.handle()) == str(original.handle())
+        ).to_ZoneHVACComponent().get()
+        self.assertFalse(detached.thermalZone().is_initialized())
+
+        undo_status, undo_body = wsgi_request(
+            app,
+            "POST",
+            f"/api/models/{session.id}/history",
+            json.dumps({"action": "undo"}).encode(),
+        )
+        self.assertTrue(undo_status["status"].startswith("200"), undo_body)
+        equipment = json.loads(wsgi_request(
+            app,
+            "GET",
+            f"/api/models/{session.id}/hvac/zone-equipment?zone_handle={zone_handle}",
+        )[1])["items"]
+        self.assertIn(str(original.handle()), {item["handle"] for item in equipment})
+
+    def test_hot_water_baseboard_add_connects_coil_to_selected_loop(self):
+        import openstudio
+
+        from btap.ui_hvac import HVACAuthoring
+
+        model = openstudio.model.Model()
+        zone = openstudio.model.ThermalZone(model)
+        zone.setName("UI hydronic equipment zone")
+        plant_loop = openstudio.model.PlantLoop(model)
+        plant_loop.setName("UI hydronic equipment loop")
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "zone-equipment-water.osm"
+            self.assertTrue(model.save(openstudio.path(str(path)), True))
+            sessions = ModelSessions()
+            session = sessions.create(path.read_bytes())
+
+        app = create_app(sessions, hvac_authoring=HVACAuthoring())
+        payload = {
+            "action": "add",
+            "zone_handle": str(zone.handle()),
+            "equipment_type": "hot_water_baseboard",
+            "plant_loop_handle": str(plant_loop.handle()),
+        }
+        preview_status, preview_body = wsgi_request(
+            app,
+            "POST",
+            f"/api/models/{session.id}/hvac/zone-equipment/preview",
+            json.dumps(payload).encode(),
+        )
+        self.assertTrue(preview_status["status"].startswith("200"), preview_body)
+        preview = json.loads(preview_body)
+        self.assertEqual(preview["plant_loop"]["handle"], str(plant_loop.handle()))
+        self.assertTrue(any(
+            item["type"] == "Coil:Heating:Water:Baseboard"
+            for item in preview["added_objects"]
+        ))
+        payload["expected_zone_equipment_handles"] = (
+            preview["expected_zone_equipment_handles"]
+        )
+        status, body = wsgi_request(
+            app,
+            "POST",
+            f"/api/models/{session.id}/hvac/zone-equipment",
+            json.dumps(payload).encode(),
+        )
+        self.assertTrue(status["status"].startswith("200"), body)
+        result = json.loads(body)
+        self.assertEqual(result["plant_loop"]["handle"], str(plant_loop.handle()))
+        self.assertEqual(len(result["items"]), 1)
 
     def test_plant_component_disconnect_then_confirmed_delete_and_undo(self):
         import openstudio
@@ -2558,7 +2941,7 @@ class TestOpenStudioModelCommands(unittest.TestCase):
                 session.id, str(air_loop.handle()), "air_loop_demand_components"
             )["items"]
         }
-        self.assertFalse(demand_types["AirTerminal:SingleDuct:ConstantVolume:NoReheat"])
+        self.assertTrue(demand_types["AirTerminal:SingleDuct:ConstantVolume:NoReheat"])
         air_coil_handles = {
             item["handle"]
             for item in sessions.list_related_objects(
@@ -3139,27 +3522,31 @@ class TestHostedOperations(unittest.TestCase):
                     with self.assertRaises(SystemExit):
                         main(argv)
 
-    def test_idle_forwarding_connection_does_not_stall_the_preview(self):
+    def test_idle_browser_connections_do_not_stall_the_preview(self):
+        # Browsers pre-open spare connections; the page's module scripts must
+        # still load while those sockets sit idle within the handler timeout.
+        from contextlib import ExitStack
         from socket import create_connection
+        from time import monotonic
         from urllib.request import urlopen
 
-        from btap.ui.server import _PreviewRequestHandler, make_server
+        from btap.ui.server import _make_preview_server
 
-        with patch.object(_PreviewRequestHandler, "timeout", 0.2):
-            server = make_server(
-                "127.0.0.1", 0, create_app(ModelSessions()),
-                handler_class=_PreviewRequestHandler,
-            )
-            worker = threading.Thread(target=server.serve_forever, daemon=True)
-            worker.start()
-            try:
-                address = ("127.0.0.1", server.server_port)
-                with create_connection(address, timeout=2) as idle:
-                    with urlopen(f"http://127.0.0.1:{server.server_port}/health", timeout=2) as health:
-                        self.assertEqual(json.load(health), {"status": "ok"})
-                    self.assertEqual(idle.recv(1), b"")
-            finally:
-                stop_test_server(server, worker)
+        server = _make_preview_server("127.0.0.1", 0, create_app(ModelSessions()))
+        worker = threading.Thread(target=server.serve_forever, daemon=True)
+        worker.start()
+        try:
+            base = f"http://127.0.0.1:{server.server_port}"
+            with ExitStack() as idle:
+                for _ in range(4):
+                    idle.enter_context(create_connection(("127.0.0.1", server.server_port), timeout=2))
+                started = monotonic()
+                for path in ("/health", "/static/app.js", "/static/hvac-diagrams.js"):
+                    with urlopen(f"{base}{path}", timeout=2) as response:
+                        self.assertEqual(response.status, 200)
+                self.assertLess(monotonic() - started, 2)
+        finally:
+            stop_test_server(server, worker)
 
     def test_desktop_sidecar_reports_ready_requires_its_token_and_exits_with_parent(self):
         import subprocess

@@ -214,87 +214,133 @@
   },
   {
     "id": "load_definitions",
-    "prompt": "Create forms for the names of people, lighting and electric-equipment load definitions.",
+    "prompt": "Create forms for the names of people, lighting and electric-equipment load definitions, plus a VRF terminal unit and an energy recovery ventilator with its controller.",
     "expected": [
       {"object_type": "People:Definition", "fields": ["Name"]},
       {"object_type": "Lights:Definition", "fields": ["Name"]},
-      {"object_type": "ElectricEquipment:Definition", "fields": ["Name"]}
+      {"object_type": "ElectricEquipment:Definition", "fields": ["Name"]},
+      {"object_type": "ZoneHVAC:TerminalUnit:VariableRefrigerantFlow", "fields": ["Name"]},
+      {"object_type": "ZoneHVAC:EnergyRecoveryVentilator", "fields": ["Name"]},
+      {"object_type": "ZoneHVAC:EnergyRecoveryVentilator:Controller", "fields": ["Name"]}
     ]
   },
   {
     "id": "sizing_inputs",
-    "prompt": "Show the outdoor-air specification, zone and system sizing assignments, and plant-loop sizing assignment.",
+    "prompt": "Show the outdoor-air specification, zone and system sizing assignments, and plant-loop sizing assignment, plus the outdoor-air system, its outdoor-air and mechanical-ventilation controllers, an air-to-air heat exchanger, a direct evaporative cooler, and dual-duct VAV, parallel-PIU and cooled-beam air terminals.",
     "expected": [
       {"object_type": "DesignSpecification:OutdoorAir", "fields": ["Name"]},
       {"object_type": "Sizing:Zone", "fields": ["Zone or ZoneList Name"]},
       {"object_type": "Sizing:System", "fields": ["AirLoop Name"]},
-      {"object_type": "Sizing:Plant", "fields": ["Plant or Condenser Loop Name"]}
+      {"object_type": "Sizing:Plant", "fields": ["Plant or Condenser Loop Name"]},
+      {"object_type": "AirLoopHVAC:OutdoorAirSystem", "fields": ["Name"]},
+      {"object_type": "Controller:OutdoorAir", "fields": ["Name"]},
+      {"object_type": "Controller:MechanicalVentilation", "fields": ["Name"]},
+      {"object_type": "HeatExchanger:AirToAir:SensibleAndLatent", "fields": ["Name"]},
+      {"object_type": "EvaporativeCooler:Direct:ResearchSpecial", "fields": ["Name"]},
+      {"object_type": "AirTerminal:DualDuct:VAV", "fields": ["Name"]},
+      {"object_type": "AirTerminal:SingleDuct:ParallelPIU:Reheat", "fields": ["Name"]},
+      {"object_type": "AirTerminal:SingleDuct:ConstantVolume:CooledBeam", "fields": ["Name"]}
     ]
   },
   {
     "id": "heating_components",
-    "prompt": "Create name fields for electric, gas and water heating coils and electric and water baseboards.",
+    "prompt": "Create name fields for electric, gas and water heating coils and electric and water baseboards, plus water baseboard, single-speed DX, variable-speed DX (with speed data), water-to-air heat pump and VRF heating coils.",
     "expected": [
       {"object_type": "Coil:Heating:Electric", "fields": ["Name"]},
       {"object_type": "Coil:Heating:Gas", "fields": ["Name"]},
       {"object_type": "Coil:Heating:Water", "fields": ["Name"]},
       {"object_type": "ZoneHVAC:Baseboard:Convective:Electric", "fields": ["Name"]},
-      {"object_type": "ZoneHVAC:Baseboard:Convective:Water", "fields": ["Name"]}
+      {"object_type": "ZoneHVAC:Baseboard:Convective:Water", "fields": ["Name"]},
+      {"object_type": "Coil:Heating:Water:Baseboard", "fields": ["Name"]},
+      {"object_type": "Coil:Heating:DX:SingleSpeed", "fields": ["Name"]},
+      {"object_type": "Coil:Heating:DX:VariableSpeed", "fields": ["Name"]},
+      {"object_type": "Coil:Heating:DX:VariableSpeed:SpeedData", "fields": ["Name"]},
+      {"object_type": "Coil:Heating:WaterToAirHeatPump:EquationFit", "fields": ["Name"]},
+      {"object_type": "Coil:Heating:DX:VariableRefrigerantFlow", "fields": ["Name"]}
     ]
   },
   {
     "id": "cooling_plant_components",
-    "prompt": "Show name fields for a water cooling coil, electric chiller and constant- and variable-speed pumps.",
+    "prompt": "Show name fields for a water cooling coil, electric chiller and constant- and variable-speed pumps, plus linear, quadratic, cubic, exponent, biquadratic and bicubic performance curves, a cooling tower and an evaporative fluid cooler.",
     "expected": [
       {"object_type": "Coil:Cooling:Water", "fields": ["Name"]},
       {"object_type": "Chiller:Electric:EIR", "fields": ["Name"]},
       {"object_type": "Pump:ConstantSpeed", "fields": ["Name"]},
-      {"object_type": "Pump:VariableSpeed", "fields": ["Name"]}
+      {"object_type": "Pump:VariableSpeed", "fields": ["Name"]},
+      {"object_type": "Curve:Linear", "fields": ["Name"]},
+      {"object_type": "Curve:Quadratic", "fields": ["Name"]},
+      {"object_type": "Curve:Cubic", "fields": ["Name"]},
+      {"object_type": "Curve:Exponent", "fields": ["Name"]},
+      {"object_type": "Curve:Biquadratic", "fields": ["Name"]},
+      {"object_type": "Curve:Bicubic", "fields": ["Name"]},
+      {"object_type": "CoolingTower:SingleSpeed", "fields": ["Name"]},
+      {"object_type": "EvaporativeFluidCooler:SingleSpeed", "fields": ["Name"]}
     ]
   },
   {
     "id": "zone_hvac_equipment",
-    "prompt": "Create object-name fields for a four-pipe fan coil, ideal-loads system, unit heater and unit ventilator.",
+    "prompt": "Create object-name fields for a four-pipe fan coil, ideal-loads system, unit heater and unit ventilator, plus a packaged terminal air conditioner, a water-to-air heat pump, and constant-volume no-reheat, constant-volume reheat and VAV-reheat air terminals.",
     "expected": [
       {"object_type": "ZoneHVAC:FourPipeFanCoil", "fields": ["Name"]},
       {"object_type": "ZoneHVAC:IdealLoadsAirSystem", "fields": ["Name"]},
       {"object_type": "ZoneHVAC:UnitHeater", "fields": ["Name"]},
-      {"object_type": "ZoneHVAC:UnitVentilator", "fields": ["Name"]}
+      {"object_type": "ZoneHVAC:UnitVentilator", "fields": ["Name"]},
+      {"object_type": "ZoneHVAC:PackagedTerminalAirConditioner", "fields": ["Name"]},
+      {"object_type": "ZoneHVAC:WaterToAirHeatPump", "fields": ["Name"]},
+      {"object_type": "AirTerminal:SingleDuct:ConstantVolume:NoReheat", "fields": ["Name"]},
+      {"object_type": "AirTerminal:SingleDuct:ConstantVolume:Reheat", "fields": ["Name"]},
+      {"object_type": "AirTerminal:SingleDuct:VAV:Reheat", "fields": ["Name"]}
     ]
   },
   {
     "id": "packaged_heat_pump",
-    "prompt": "Show the packaged terminal heat pump name and the attached system-model and constant-volume fan names.",
+    "prompt": "Show the packaged terminal heat pump name and the attached system-model and constant-volume fan names, and two-speed DX, variable-speed DX (with speed data), water-to-air heat pump, VRF and cooled-beam cooling coils.",
     "expected": [
       {"object_type": "ZoneHVAC:PackagedTerminalHeatPump", "fields": ["Name"]},
       {"object_type": "Fan:SystemModel", "fields": ["Name"]},
-      {"object_type": "Fan:ConstantVolume", "fields": ["Name"]}
+      {"object_type": "Fan:ConstantVolume", "fields": ["Name"]},
+      {"object_type": "Coil:Cooling:DX:TwoSpeed", "fields": ["Name"]},
+      {"object_type": "Coil:Cooling:DX:VariableSpeed", "fields": ["Name"]},
+      {"object_type": "Coil:Cooling:DX:VariableSpeed:SpeedData", "fields": ["Name"]},
+      {"object_type": "Coil:Cooling:WaterToAirHeatPump:EquationFit", "fields": ["Name"]},
+      {"object_type": "Coil:Cooling:DX:VariableRefrigerantFlow", "fields": ["Name"]},
+      {"object_type": "Coil:Cooling:CooledBeam", "fields": ["Name"]}
     ]
   },
   {
     "id": "schedule_cycle",
-    "prompt": "Create a form with names for daily, rule, weekly, yearly and compact schedules.",
+    "prompt": "Create a form with names for daily, rule, weekly, yearly and compact schedules, plus a schedule type limits object and a default schedule set.",
     "expected": [
       {"object_type": "Schedule:Day", "fields": ["Name"]},
       {"object_type": "Schedule:Rule", "fields": ["Name"]},
       {"object_type": "Schedule:Week", "fields": ["Name"]},
       {"object_type": "Schedule:Year", "fields": ["Name"]},
-      {"object_type": "Schedule:Compact", "fields": ["Name"]}
+      {"object_type": "Schedule:Compact", "fields": ["Name"]},
+      {"object_type": "ScheduleTypeLimits", "fields": ["Name"]},
+      {"object_type": "DefaultScheduleSet", "fields": ["Name"]}
     ]
   },
   {
     "id": "setpoint_managers",
-    "prompt": "Show object names for scheduled, dual-setpoint scheduled, outdoor-air-reset and single-zone-reheat setpoint managers.",
+    "prompt": "Show object names for scheduled, dual-setpoint scheduled, outdoor-air-reset and single-zone-reheat setpoint managers, plus district heating and cooling, plant-loop and water-to-water heat pumps for heating and cooling, a vertical ground heat exchanger and a VRF outdoor unit.",
     "expected": [
       {"object_type": "SetpointManager:Scheduled", "fields": ["Name"]},
       {"object_type": "SetpointManager:Scheduled:DualSetpoint", "fields": ["Name"]},
       {"object_type": "SetpointManager:OutdoorAirReset", "fields": ["Name"]},
-      {"object_type": "SetpointManager:SingleZone:Reheat", "fields": ["Name"]}
+      {"object_type": "SetpointManager:SingleZone:Reheat", "fields": ["Name"]},
+      {"object_type": "DistrictHeating:Water", "fields": ["Name"]},
+      {"object_type": "DistrictCooling", "fields": ["Name"]},
+      {"object_type": "HeatPump:PlantLoop:EIR:Heating", "fields": ["Name"]},
+      {"object_type": "HeatPump:PlantLoop:EIR:Cooling", "fields": ["Name"]},
+      {"object_type": "HeatPump:WaterToWater:EquationFit:Heating", "fields": ["Name"]},
+      {"object_type": "HeatPump:WaterToWater:EquationFit:Cooling", "fields": ["Name"]},
+      {"object_type": "GroundHeatExchanger:Vertical", "fields": ["Name"]},
+      {"object_type": "AirConditioner:VariableRefrigerantFlow", "fields": ["Name"]}
     ]
   },
   {
     "id": "construction_variants",
-    "prompt": "Create name fields for air-boundary, C-factor, F-factor, internal-source and window-data-file constructions, plus air-gap, infrared-transparent and roof-vegetation materials.",
+    "prompt": "Create name fields for air-boundary, C-factor, F-factor, internal-source and window-data-file constructions, plus air-gap, infrared-transparent and roof-vegetation materials, and simple-glazing, glazing and gas window materials.",
     "expected": [
       {"object_type": "Construction:AirBoundary", "fields": ["Name"]},
       {"object_type": "Construction:CfactorUndergroundWall", "fields": ["Name"]},
@@ -303,7 +349,10 @@
       {"object_type": "Construction:WindowDataFile", "fields": ["Name"]},
       {"object_type": "Material:AirGap", "fields": ["Name"]},
       {"object_type": "Material:InfraredTransparent", "fields": ["Name"]},
-      {"object_type": "Material:RoofVegetation", "fields": ["Name"]}
+      {"object_type": "Material:RoofVegetation", "fields": ["Name"]},
+      {"object_type": "WindowMaterial:SimpleGlazingSystem", "fields": ["Name"]},
+      {"object_type": "WindowMaterial:Glazing", "fields": ["Name"]},
+      {"object_type": "WindowMaterial:Gas", "fields": ["Name"]}
     ]
   }
 ]

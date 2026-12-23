@@ -61,6 +61,10 @@
       "en": "No model loaded",
       "fr": "Aucun modèle chargé"
     },
+    "startup.error": {
+      "en": "The workspace could not finish loading. Refresh the page to try again.",
+      "fr": "Le chargement de l’espace de travail a échoué. Actualisez la page pour réessayer."
+    },
     "compliance.title": {
       "en": "NECB compliance",
       "fr": "Conformité à la CNÉB"
@@ -201,6 +205,90 @@
       "en": "Zone equipment",
       "fr": "Équipement de zone"
     },
+    "zone_equipment.add_for_zone": {
+      "en": "Add equipment to {zone}",
+      "fr": "Ajouter de l’équipement à {zone}"
+    },
+    "zone_equipment.remove_from_zone": {
+      "en": "Disconnect {equipment} from {zone}",
+      "fr": "Déconnecter {equipment} de {zone}"
+    },
+    "zone_equipment.add_title": {
+      "en": "Add equipment — {zone}",
+      "fr": "Ajouter de l’équipement — {zone}"
+    },
+    "zone_equipment.add_help": {
+      "en": "Attach an existing detached zone component, or create a baseboard. Removing equipment later disconnects it but keeps the object in the model.",
+      "fr": "Raccordez un composant de zone détaché existant ou créez une plinthe. Le retrait déconnecte l’équipement, mais conserve l’objet dans le modèle."
+    },
+    "zone_equipment.select": {
+      "en": "Equipment",
+      "fr": "Équipement"
+    },
+    "zone_equipment.choose": {
+      "en": "Choose equipment",
+      "fr": "Choisir un équipement"
+    },
+    "zone_equipment.new": {
+      "en": "Create new",
+      "fr": "Créer"
+    },
+    "zone_equipment.existing": {
+      "en": "Reuse detached zone equipment",
+      "fr": "Réutiliser un équipement de zone détaché"
+    },
+    "zone_equipment.electric_baseboard": {
+      "en": "Electric baseboard",
+      "fr": "Plinthe électrique"
+    },
+    "zone_equipment.hot_water_baseboard": {
+      "en": "Hot-water baseboard",
+      "fr": "Plinthe à eau chaude"
+    },
+    "zone_equipment.plant_loop": {
+      "en": "Hot-water plant loop",
+      "fr": "Boucle d’eau chaude"
+    },
+    "zone_equipment.on_plant_loop": {
+      "en": "connected to {loop}",
+      "fr": "raccordé à {loop}"
+    },
+    "zone_equipment.preview": {
+      "en": "Preview equipment change",
+      "fr": "Prévisualiser la modification de l’équipement"
+    },
+    "zone_equipment.preview_effects": {
+      "en": "OpenStudio will make these changes:",
+      "fr": "OpenStudio effectuera ces modifications :"
+    },
+    "zone_equipment.add_summary": {
+      "en": "Add {equipment} to {zone}.",
+      "fr": "Ajouter {equipment} à {zone}."
+    },
+    "zone_equipment.remove_title": {
+      "en": "Disconnect {equipment}",
+      "fr": "Déconnecter {equipment}"
+    },
+    "zone_equipment.remove_help": {
+      "en": "The equipment object stays in the model. Any plant-loop connection also stays connected.",
+      "fr": "L’objet d’équipement reste dans le modèle. Toute connexion à une boucle d’eau est également conservée."
+    },
+    "zone_equipment.remove_summary": {
+      "en": "Disconnect {equipment} from {zone}. The object remains in the model.",
+      "fr": "Déconnecter {equipment} de {zone}. L’objet reste dans le modèle."
+    },
+    "zone_equipment.plant_connection": {
+      "en": "Connect the water coil to plant loop {loop}.",
+      "fr": "Raccorder le serpentin à eau à la boucle {loop}."
+    },
+    "zone_equipment.keeps_plant_connection": {
+      "en": "Its plant-loop connection to {loop} will remain.",
+      "fr": "Sa connexion à la boucle {loop} sera conservée."
+    },
+    "zone_equipment.confirm": {
+      "en": "Confirm equipment change",
+      "fr": "Confirmer la modification de l’équipement"
+    },
     "hvac.component_unsupported": {
       "en": "This component type is not in the editable catalog.",
       "fr": "Ce type de composant n’est pas dans le catalogue modifiable."
@@ -208,6 +296,78 @@
     "hvac.open_component": {
       "en": "Open {type}: {name} in Edit, on {scope}",
       "fr": "Ouvrir {type} : {name} dans Modifier, sur {scope}"
+    },
+    "hvac.edit_component": {
+      "en": "View or edit {type}: {name}",
+      "fr": "Afficher ou modifier {type} : {name}"
+    },
+    "hvac.edit_zone": {
+      "en": "View or edit thermal zone: {name}",
+      "fr": "Afficher ou modifier la zone thermique : {name}"
+    },
+    "hvac.close_properties": {
+      "en": "Close",
+      "fr": "Fermer"
+    },
+    "reference.manage": {
+      "en": "{selection}. Open to view, edit, copy, delete or create the referenced object.",
+      "fr": "{selection}. Ouvrir pour consulter, modifier, copier, supprimer ou créer l’objet référencé."
+    },
+    "reference.use_selection": {
+      "en": "Use selection",
+      "fr": "Utiliser la sélection"
+    },
+    "reference.assignment_help": {
+      "en": "Use selection, then save the parent object to change its reference. Editing a shared object affects every object that uses it.",
+      "fr": "Utilisez la sélection, puis enregistrez l’objet parent pour modifier sa référence. La modification d’un objet partagé touche tous les objets qui l’utilisent."
+    },
+    "reference.inspect": {
+      "en": "View or edit properties",
+      "fr": "Afficher ou modifier les propriétés"
+    },
+    "reference.copy": {
+      "en": "Preview copy",
+      "fr": "Prévisualiser la copie"
+    },
+    "reference.delete": {
+      "en": "Preview deletion",
+      "fr": "Prévisualiser la suppression"
+    },
+    "reference.copy_review": {
+      "en": "Create {count} object(s). Existing objects and references will not change.",
+      "fr": "Créer {count} objet(s). Les objets et références existants ne changeront pas."
+    },
+    "reference.delete_review": {
+      "en": "Delete {count} object(s). Nothing else uses them.",
+      "fr": "Supprimer {count} objet(s). Aucun autre objet ne les utilise."
+    },
+    "reference.detached": {
+      "en": "The copy is not connected: {fields}.",
+      "fr": "La copie n’est pas raccordée : {fields}."
+    },
+    "reference.confirm": {
+      "en": "Confirm change",
+      "fr": "Confirmer la modification"
+    },
+    "reference.cancel": {
+      "en": "Cancel",
+      "fr": "Annuler"
+    },
+    "reference.new_object": {
+      "en": "New object",
+      "fr": "Nouvel objet"
+    },
+    "reference.object_type": {
+      "en": "Object type",
+      "fr": "Type d’objet"
+    },
+    "reference.create": {
+      "en": "Create object",
+      "fr": "Créer l’objet"
+    },
+    "reference.unsupported": {
+      "en": "Properties for this object type are not in the editable catalog.",
+      "fr": "Les propriétés de ce type d’objet ne figurent pas dans le catalogue modifiable."
     },
     "hvac.help": {
       "en": "Choose a clean BTAP catalogue system and one or more eligible zones. Replacement effects require explicit review; this action does not simulate the model.",
@@ -270,8 +430,8 @@
       "fr": "Connecter un équipement de boucle d’eau existant"
     },
     "plant.connect_help": {
-      "en": "Preview connecting a component that is not already on a plant loop. The SDK validates compatibility; this operation never deletes equipment.",
-      "fr": "Prévisualisez la connexion d’un composant qui n’est pas déjà raccordé à une boucle d’eau. Le SDK vérifie la compatibilité; cette opération ne supprime jamais l’équipement."
+      "en": "Preview connecting a component that is not already on a plant loop. Drag detached equipment from the component list onto a loop side, or use these controls. The SDK validates compatibility; this operation never deletes equipment.",
+      "fr": "Prévisualisez la connexion d’un composant qui n’est pas déjà raccordé à une boucle d’eau. Faites glisser l’équipement détaché de la liste des composants vers un côté de la boucle, ou utilisez ces commandes. Le SDK vérifie la compatibilité; cette opération ne supprime jamais l’équipement."
     },
     "plant.loop": {
       "en": "Plant loop",
@@ -309,9 +469,29 @@
       "en": "Confirm and connect",
       "fr": "Confirmer et connecter"
     },
+    "plant.drop_target": {
+      "en": "Drop detached equipment here to preview a connection to the {side} side of {loop}",
+      "fr": "Déposez ici l’équipement détaché pour prévisualiser une connexion au côté {side} de {loop}"
+    },
+    "plant.drag_equipment": {
+      "en": "Drag detached equipment onto a plant-loop side to preview its connection.",
+      "fr": "Faites glisser l’équipement détaché vers un côté de boucle d’eau pour prévisualiser sa connexion."
+    },
+    "plant.drop_invalid": {
+      "en": "The selected equipment or plant loop is no longer available. Refresh the HVAC workspace.",
+      "fr": "L’équipement ou la boucle d’eau sélectionné n’est plus disponible. Actualisez l’espace CVCA."
+    },
     "air_zone.title": {
       "en": "Edit AirLoop zone branches",
       "fr": "Modifier les branches de zone de la boucle d’air"
+    },
+    "air_zone.added_object": {
+      "en": "Add: {type}: {name}",
+      "fr": "Ajouter : {type} : {name}"
+    },
+    "air_zone.removed_object": {
+      "en": "Remove: {type}: {name}",
+      "fr": "Retirer : {type} : {name}"
     },
     "air_zone.help": {
       "en": "Attach, move, or disconnect a thermal zone. Moving a served zone requires explicit replacement confirmation.",
@@ -368,6 +548,10 @@
     "air_zone.confirm": {
       "en": "Confirm zone edit",
       "fr": "Confirmer la modification de zone"
+    },
+    "hvac.topology_managed_by_diagram": {
+      "en": "Read-only. Manage this connection through the HVAC diagram.",
+      "fr": "Lecture seule. Gérez cette connexion à partir du diagramme CVCA."
     },
     "air_supply.title": {
       "en": "Edit AirLoop supply equipment",
@@ -1158,6 +1342,14 @@
       "en": "AirLoop zone branch updated.",
       "fr": "Branche de zone de la boucle d’air mise à jour."
     },
+    "message.zone_equipment_added": {
+      "en": "Zone equipment added.",
+      "fr": "Équipement de zone ajouté."
+    },
+    "message.zone_equipment_removed": {
+      "en": "Zone equipment disconnected and kept in the model.",
+      "fr": "Équipement de zone déconnecté et conservé dans le modèle."
+    },
     "message.supply_connected": {
       "en": "AirLoop supply component connected.",
       "fr": "Composant connecté à l’alimentation de la boucle d’air."
@@ -1173,6 +1365,178 @@
     "message.plant_disconnected": {
       "en": "Plant-loop component disconnected; equipment was kept.",
       "fr": "Composant de boucle d’eau déconnecté; l’équipement a été conservé."
+    },
+    "library.action.duplicate": {
+      "en": "Duplicate selected object",
+      "fr": "Dupliquer l’objet sélectionné"
+    },
+    "library.action.delete": {
+      "en": "Delete selected objects",
+      "fr": "Supprimer les objets sélectionnés"
+    },
+    "library.action.purge": {
+      "en": "Purge unreferenced objects",
+      "fr": "Purger les objets sans référence"
+    },
+    "library.action.consolidate": {
+      "en": "Consolidate equivalent materials",
+      "fr": "Consolider les matériaux équivalents"
+    },
+    "library.actions_title": {
+      "en": "Model object actions",
+      "fr": "Actions sur les objets du modèle"
+    },
+    "library.action_label": {
+      "en": "Action",
+      "fr": "Action"
+    },
+    "library.object_type": {
+      "en": "Object type",
+      "fr": "Type d’objet"
+    },
+    "library.objects_aria": {
+      "en": "Model objects",
+      "fr": "Objets du modèle"
+    },
+    "library.choose_action": {
+      "en": "Choose an action",
+      "fr": "Choisir une action"
+    },
+    "library.choose_object_type": {
+      "en": "Choose an object type",
+      "fr": "Choisir un type d’objet"
+    },
+    "library.consolidate.source": {
+      "en": "Object to remove (source)",
+      "fr": "Objet à supprimer (source)"
+    },
+    "library.consolidate.target": {
+      "en": "Object to keep (surviving target)",
+      "fr": "Objet à conserver (cible survivante)"
+    },
+    "library.consolidate.choose_source": {
+      "en": "Choose the material to remove",
+      "fr": "Choisir le matériau à supprimer"
+    },
+    "library.consolidate.choose_target": {
+      "en": "Choose the material to keep",
+      "fr": "Choisir le matériau à conserver"
+    },
+    "library.consolidate.summary": {
+      "en": "Remove {source} and keep {target}.",
+      "fr": "Supprimer {source} et conserver {target}."
+    },
+    "library.consolidate.remove": {
+      "en": "Remove source: {object}",
+      "fr": "Supprimer la source : {object}"
+    },
+    "library.consolidate.keep": {
+      "en": "Keep surviving target: {object}",
+      "fr": "Conserver la cible survivante : {object}"
+    },
+    "library.consolidate.rewire": {
+      "en": "Use the kept material in {type}: {name}, layer {layers}.",
+      "fr": "Utiliser le matériau conservé dans {type} : {name}, couche {layers}."
+    },
+    "library.consolidate.no_references": {
+      "en": "No references need rewiring.",
+      "fr": "Aucune référence ne nécessite de réaffectation."
+    },
+    "library.select_object": {
+      "en": "Select {object}",
+      "fr": "Sélectionner {object}"
+    },
+    "library.no_objects": {
+      "en": "No objects of this type.",
+      "fr": "Aucun objet de ce type."
+    },
+    "library.preview.incomplete": {
+      "en": "The object-action preview response is incomplete.",
+      "fr": "La réponse d’aperçu de l’action sur l’objet est incomplète."
+    },
+    "library.preview.create": {
+      "en": "Create {object}",
+      "fr": "Créer {object}"
+    },
+    "library.preview.duplicate_note": {
+      "en": "The original object and its references remain unchanged.",
+      "fr": "L’objet d’origine et ses références restent inchangés."
+    },
+    "library.preview.detached": {
+      "en": "The copy is not connected: {fields}.",
+      "fr": "La copie n’est pas raccordée : {fields}."
+    },
+    "library.preview_action": {
+      "en": "Preview action",
+      "fr": "Prévisualiser l’action"
+    },
+    "library.preview_title": {
+      "en": "Review model change",
+      "fr": "Examiner la modification du modèle"
+    },
+    "library.confirm": {
+      "en": "Confirm change",
+      "fr": "Confirmer la modification"
+    },
+    "library.cancel": {
+      "en": "Cancel",
+      "fr": "Annuler"
+    },
+    "library.undo": {
+      "en": "Undo library change",
+      "fr": "Annuler la modification de la bibliothèque"
+    },
+    "library.preview.action_summary": {
+      "en": "{action}: {count} {objects}.",
+      "fr": "{action} : {count} {objects}."
+    },
+    "library.preview.objects": {
+      "en": "object",
+      "fr": "objet"
+    },
+    "library.preview.objects_plural": {
+      "en": "objects",
+      "fr": "objets"
+    },
+    "library.preview.no_objects_removed": {
+      "en": "No model objects will be removed.",
+      "fr": "Aucun objet du modèle ne sera supprimé."
+    },
+    "library.status.preparing": {
+      "en": "Preparing a non-mutating action preview…",
+      "fr": "Préparation d’un aperçu de l’action sans modification…"
+    },
+    "library.status.ready": {
+      "en": "Preview ready. The model has not been changed.",
+      "fr": "Aperçu prêt. Le modèle n’a pas été modifié."
+    },
+    "library.status.duplicated": {
+      "en": "Object duplicated.",
+      "fr": "Objet dupliqué."
+    },
+    "library.status.available": {
+      "en": "{count} {type} {objects} available for review.",
+      "fr": "{count} {objects} {type} disponibles pour examen."
+    },
+    "library.status.consolidated": {
+      "en": "Materials consolidated.",
+      "fr": "Matériaux consolidés."
+    },
+    "library.status.confirmed": {
+      "en": "Object action confirmed.",
+      "fr": "Action sur l’objet confirmée."
+    },
+    "library.status.cancelled": {
+      "en": "Preview cancelled. The model has not been changed.",
+      "fr": "Aperçu annulé. Le modèle n’a pas été modifié."
+    },
+    "library.status.undone": {
+      "en": "Library change undone.",
+      "fr": "Modification de la bibliothèque annulée."
+    },
+    "library.help.actions": {
+      "en": "Duplicate creates a copy and retains existing references. Delete and purge are limited to unreferenced objects. Consolidation rewires references to the selected surviving material.",
+      "fr": "La duplication crée une copie et conserve les références existantes. La suppression et la purge sont limitées aux objets sans référence. La consolidation réaffecte les références au matériau sélectionné à conserver."
     },
     "message.deleted_objects": {
       "en": "Deleted {count} HVAC-related model object(s).",
@@ -1482,9 +1846,161 @@
       "en": "HVAC systems",
       "fr": "Systèmes CVCA"
     },
+    "browser.hvac_family.air_loops": {
+      "en": "Air loops",
+      "fr": "Boucles d’air"
+    },
+    "browser.hvac_family.outdoor_air": {
+      "en": "Outdoor air",
+      "fr": "Air extérieur"
+    },
+    "browser.hvac_family.air_terminals": {
+      "en": "Air terminals",
+      "fr": "Unités terminales d’air"
+    },
+    "browser.hvac_family.plant_loops": {
+      "en": "Plant loops",
+      "fr": "Boucles d’installation"
+    },
+    "browser.hvac_family.zone_equipment": {
+      "en": "Zone equipment",
+      "fr": "Équipement de zone"
+    },
+    "browser.hvac_family.plant_equipment": {
+      "en": "Plant equipment",
+      "fr": "Équipement d’installation"
+    },
+    "browser.hvac_family.coils": {
+      "en": "Coils",
+      "fr": "Serpentins"
+    },
+    "browser.hvac_family.fans": {
+      "en": "Fans",
+      "fr": "Ventilateurs"
+    },
+    "browser.hvac_family.setpoint_managers": {
+      "en": "Setpoint managers",
+      "fr": "Gestionnaires de consigne"
+    },
+    "browser.hvac_family.curves": {
+      "en": "Performance curves",
+      "fr": "Courbes de performance"
+    },
+    "browser.hvac_family.other": {
+      "en": "Other HVAC",
+      "fr": "Autres CVCA"
+    },
     "tools.title": {
       "en": "Assistant and tools",
       "fr": "Assistant et outils"
+    },
+    "air_zone.add_for_loop": {
+      "en": "Add a thermal zone to {loop}",
+      "fr": "Ajouter une zone thermique à {loop}"
+    },
+    "air_zone.add_title": {
+      "en": "Add a zone — {loop}",
+      "fr": "Ajouter une zone — {loop}"
+    },
+    "air_zone.remove_for_loop": {
+      "en": "Remove {zone} from {loop}",
+      "fr": "Retirer {zone} de {loop}"
+    },
+    "air_zone.remove_title": {
+      "en": "Remove {zone}",
+      "fr": "Retirer {zone}"
+    },
+    "air_zone.remove_help": {
+      "en": "Disconnect {zone} from {loop}. The zone stays in the model; its branch equipment is listed below.",
+      "fr": "Déconnecter {zone} de {loop}. La zone reste dans le modèle ; l’équipement de sa branche est listé ci-dessous."
+    },
+    "air_zone.zone": {
+      "en": "Thermal zone",
+      "fr": "Zone thermique"
+    },
+    "air_zone.choose_zone": {
+      "en": "Choose a zone",
+      "fr": "Choisir une zone"
+    },
+    "air_zone.zone_moves_from": {
+      "en": "{zone} (moves from {loop})",
+      "fr": "{zone} (déplacée depuis {loop})"
+    },
+    "air_zone.move_note": {
+      "en": "This zone is served by {loop}. Adding it here removes its branch on that loop.",
+      "fr": "Cette zone est desservie par {loop}. L’ajouter ici retire sa branche de cette boucle."
+    },
+    "air_zone.none_available": {
+      "en": "Every thermal zone is already on this air loop.",
+      "fr": "Toutes les zones thermiques sont déjà sur cette boucle d’air."
+    },
+    "air_zone.preview_effects": {
+      "en": "OpenStudio will make these changes:",
+      "fr": "OpenStudio effectuera ces modifications :"
+    },
+    "air_zone.terminal_choice": {
+      "en": "Air terminal",
+      "fr": "Terminal de boucle d’air"
+    },
+    "air_zone.terminal_copy": {
+      "en": "Same as this loop’s other zones ({type})",
+      "fr": "Identique aux autres zones de cette boucle ({type})"
+    },
+    "air_zone.terminal_new": {
+      "en": "New {type}",
+      "fr": "Nouveau : {type}"
+    },
+    "air_zone.terminal_existing": {
+      "en": "Existing {type}: {name}",
+      "fr": "Existant : {type} : {name}"
+    },
+    "air_zone.terminal_none": {
+      "en": "No terminal (supply air goes straight to the zone)",
+      "fr": "Aucun terminal (l’air soufflé va directement à la zone)"
+    },
+    "air_zone.result_terminal": {
+      "en": "Air terminal: {type} ({name})",
+      "fr": "Terminal de boucle d’air : {type} ({name})"
+    },
+    "air_zone.result_no_terminal": {
+      "en": "No air terminal: supply air goes straight to the zone.",
+      "fr": "Aucun terminal de boucle d’air : l’air soufflé va directement à la zone."
+    },
+    "air_terminal.AirTerminal:SingleDuct:ConstantVolume:NoReheat": {
+      "en": "Diffuser (uncontrolled)",
+      "fr": "Diffuseur (non régulé)"
+    },
+    "air_terminal.AirTerminal:SingleDuct:ConstantVolume:Reheat": {
+      "en": "CV reheat terminal",
+      "fr": "Terminal à volume constant avec réchauffage"
+    },
+    "air_terminal.AirTerminal:SingleDuct:VAV:Reheat": {
+      "en": "VAV reheat terminal",
+      "fr": "Terminal à débit variable avec réchauffage"
+    },
+    "air_terminal.AirTerminal:SingleDuct:VAV:NoReheat": {
+      "en": "VAV terminal",
+      "fr": "Terminal à débit variable"
+    },
+    "air_terminal.AirTerminal:SingleDuct:ParallelPIU:Reheat": {
+      "en": "Parallel PIU terminal",
+      "fr": "Terminal PIU parallèle"
+    },
+    "air_terminal.AirTerminal:SingleDuct:SeriesPIU:Reheat": {
+      "en": "Series PIU terminal",
+      "fr": "Terminal PIU en série"
+    },
+    "air_terminal.AirTerminal:SingleDuct:ConstantVolume:CooledBeam": {
+      "en": "Cooled-beam terminal",
+      "fr": "Terminal à poutre froide"
+    },
+    "air_terminal.AirTerminal:DualDuct:VAV": {
+      "en": "Dual-duct VAV terminal",
+      "fr": "Terminal à débit variable à double conduit"
+    },
+    "air_zone.preview_no_effects": {
+      "en": "No other objects are added or removed.",
+      "fr": "Aucun autre objet n’est ajouté ni retiré."
     }
   },
   "catalog": {
