@@ -72,7 +72,7 @@ class TestBrowserLibrary(unittest.TestCase):
                 ),
             )
             page.goto(f"http://127.0.0.1:{web.server_port}")
-            page.locator('button[data-panel="library"]').click()
+            page.evaluate("document.getElementById('library-dialog').showModal()")
             page.evaluate(
                 """async () => {
                   const { createLibraryWorkflow } = await import(

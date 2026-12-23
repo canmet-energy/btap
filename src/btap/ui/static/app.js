@@ -256,9 +256,17 @@ function toast(message) {
   const node = byId("toast");
   node.textContent = tText(message);
   if (node.dataset.i18n) delete node.dataset.i18n;
+  // A popover joins the top layer, so the message shows above an open dialog.
+  if (node.showPopover) {
+    if (node.matches(":popover-open")) node.hidePopover();
+    node.showPopover();
+  }
   node.classList.add("show");
   clearTimeout(toastTimer);
-  toastTimer = setTimeout(() => node.classList.remove("show"), 3200);
+  toastTimer = setTimeout(() => {
+    node.classList.remove("show");
+    if (node.hidePopover && node.matches(":popover-open")) node.hidePopover();
+  }, 3200);
 }
 
 async function loadCatalog() {
@@ -309,6 +317,7 @@ async function openNewSession(result, filename) {
   });
   byId("model-state").dataset.runtimeText = "true";
   byId("download").disabled = false;
+  byId("open-library").disabled = false;
   byId("undo").disabled = true;
   byId("redo").disabled = true;
   simulationWorkflow.stop();
@@ -1625,7 +1634,8 @@ let navDepth = history.state?.btapDepth || 0;
 const navLabels = [];
 
 function currentLocation() {
-  const panel = document.querySelector("button[data-panel][aria-current='true']")?.dataset.panel || "model";
+  const panel = byId("inspector-dialog").open ? "edit"
+    : byId("library-dialog").open ? "library" : "model";
   return {
     sessionId: state.sessionId,
     view: browser.view,
@@ -1941,7 +1951,11 @@ function navigationButton(label, key, current, action) {
   button.textContent = label;
   button.dataset.navKey = key;
   button.setAttribute("aria-current", String(current));
-  button.addEventListener("click", action);
+  // Moving to another part of the model closes the previous object's pop-up.
+  button.addEventListener("click", (event) => {
+    clearInspector();
+    action(event);
+  });
   return button;
 }
 
@@ -1988,12 +2002,36 @@ function showWorkspace(view) {
   }
 }
 
+// Object properties ("edit") and object actions ("library") open as pop-up
+// dialogs, like the HVAC diagram's; "model" means neither is open.
+const dialogTriggers = new Map();
+
+// The properties pop-up is non-modal so the tree, list, 3D view and Undo stay
+// usable and a new selection updates it; focus stays where the user was.
+function openDialog(id) {
+  const dialog = byId(id);
+  if (dialog.open) return;
+  const active = document.activeElement;
+  const trigger = active && active !== document.body && !active.closest("dialog") ? active : null;
+  if (trigger) dialogTriggers.set(id, trigger);
+  if (id === "inspector-dialog") {
+    dialog.show();
+    trigger?.focus({ preventScroll: true });
+  } else {
+    dialog.showModal();
+  }
+}
+
 function showDetails(panel) {
-  document.querySelectorAll("button[data-panel]").forEach((button) => {
-    const selected = button.dataset.panel === panel;
-    button.setAttribute("aria-current", String(selected));
-    byId(`details-${button.dataset.panel}`).hidden = !selected;
-  });
+  for (const [name, id] of [["edit", "inspector-dialog"], ["library", "library-dialog"]]) {
+    const dialog = byId(id);
+    if (name === panel) {
+      openDialog(id);
+    } else if (dialog.open) {
+      dialogTriggers.delete(id);
+      dialog.close();
+    }
+  }
   if (panel === "library") void libraryWorkflow.open();
   locationChanged();
 }
@@ -2030,13 +2068,6 @@ async function refreshBrowserCounts() {
   }
   const result = await api(`/api/models/${state.sessionId}/objects?limit=1`);
   browser.counts = result.type_counts || {};
-  const contents = byId("details-model");
-  contents.replaceChildren();
-  for (const [type, count] of Object.entries(browser.counts)) {
-    if (GENERATED_OBJECT_TYPES.has(type)) continue;
-    contents.append(navigationButton(`${typeLabel(type)} (${count})`, type, false,
-      () => { void selectBrowserType(type); }));
-  }
   renderBrowserTree();
 }
 
@@ -2488,6 +2519,8 @@ async function openReferenceDialog(field, input, trigger) {
 }
 
 function clearInspector() {
+  const dialog = byId("inspector-dialog");
+  if (dialog.open) dialog.close();
   if (!state.browseMode) return;
   state.spec = null;
   state.browseMode = false;
@@ -3567,9 +3600,54 @@ function updateUploadAvailability() {
 
 byId("model-file").addEventListener("change", updateUploadAvailability);
 byId("compliance-tab").addEventListener("click", () => showWorkspace("compliance"));
-document.querySelectorAll("button[data-panel]").forEach((button) => {
-button.addEventListener("click", () => showDetails(button.dataset.panel));
+byId("open-library").addEventListener("click", () => showDetails("library"));
+byId("library-close").addEventListener("click", () => byId("library-dialog").close());
+byId("inspector-close").addEventListener("click", () => byId("inspector-dialog").close());
+// A non-modal dialog does not close on Escape by itself; a modal one above it
+// (a reference picker, Object actions) handles its own Escape first.
+document.addEventListener("keydown", (event) => {
+  const dialog = byId("inspector-dialog");
+  if (event.key !== "Escape" || event.defaultPrevented || !dialog.open) return;
+  if (document.querySelector("dialog[open]:modal")) return;
+  event.preventDefault();
+  dialog.close();
 });
+makeDraggable(byId("inspector-dialog"));
+
+// The properties pop-up floats over the workspace, so its heading moves it
+// aside when it covers what the user wants to see.
+function makeDraggable(dialog) {
+  const handle = dialog.querySelector(".section-heading");
+  handle.classList.add("drag-handle");
+  handle.addEventListener("pointerdown", (event) => {
+    if (event.button !== 0 || event.target.closest("button, a, input, select")) return;
+    const box = dialog.getBoundingClientRect();
+    const dx = event.clientX - box.left;
+    const dy = event.clientY - box.top;
+    handle.setPointerCapture(event.pointerId);
+    const move = (moveEvent) => {
+      const left = Math.min(Math.max(0, moveEvent.clientX - dx), window.innerWidth - 80);
+      const top = Math.min(Math.max(0, moveEvent.clientY - dy), window.innerHeight - 40);
+      Object.assign(dialog.style, { left: `${left}px`, top: `${top}px`, right: "auto" });
+    };
+    const stop = () => {
+      handle.removeEventListener("pointermove", move);
+      handle.removeEventListener("pointerup", stop);
+      handle.removeEventListener("pointercancel", stop);
+    };
+    handle.addEventListener("pointermove", move);
+    handle.addEventListener("pointerup", stop);
+    handle.addEventListener("pointercancel", stop);
+  });
+}
+for (const id of ["inspector-dialog", "library-dialog"]) {
+  byId(id).addEventListener("close", () => {
+    const trigger = dialogTriggers.get(id);
+    dialogTriggers.delete(id);
+    if (trigger?.isConnected) trigger.focus({ preventScroll: true });
+    locationChanged();
+  });
+}
 byId("object-list-search").addEventListener("input", () => {
   clearTimeout(browserSearchTimer);
   browserSearchTimer = setTimeout(() => { void loadObjectList(true); }, 200);
@@ -3769,7 +3847,7 @@ byId("undo").addEventListener("click", async () => {
     if (browser.view === "spaces") await spacesWorkflow.refresh();
     if (browser.view === "outputs") await outputsWorkflow.refresh();
     if (browser.view === "building-tree") await Promise.all([modelTree.refresh(), modelViewer.refresh()]);
-    if (!byId("details-library").hidden) await libraryWorkflow.refresh();
+    if (byId("library-dialog").open) await libraryWorkflow.refresh();
     toast(t("message.undo"));
   } catch (error) { toast(error.message); }
 });
@@ -3792,7 +3870,7 @@ byId("redo").addEventListener("click", async () => {
     if (browser.view === "spaces") await spacesWorkflow.refresh();
     if (browser.view === "outputs") await outputsWorkflow.refresh();
     if (browser.view === "building-tree") await Promise.all([modelTree.refresh(), modelViewer.refresh()]);
-    if (!byId("details-library").hidden) await libraryWorkflow.refresh();
+    if (byId("library-dialog").open) await libraryWorkflow.refresh();
     toast(t("message.redo"));
   } catch (error) { toast(error.message); }
 });
@@ -3816,6 +3894,7 @@ async function resumeSession() {
   });
   byId("model-state").dataset.runtimeText = "true";
   byId("download").disabled = false;
+  byId("open-library").disabled = false;
   byId("undo").disabled = !result.can_undo;
   byId("redo").disabled = !result.can_redo;
   await startBrowser().catch((error) => toast(error.message));

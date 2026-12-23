@@ -102,7 +102,7 @@ class TestBrowserAccessibility(unittest.TestCase):
             expect(page.locator("html")).to_have_attribute("lang", "fr")
             expect(page.locator("h1")).to_have_text("Espace de travail du modèle")
             expect(page.get_by_role("button", name="Télécharger OSM")).to_be_disabled()
-            expect(page.get_by_role("button", name="Mon modèle")).to_be_visible()
+            expect(page.get_by_role("button", name="Actions sur les objets")).to_be_disabled()
             expect(page.locator("#chat-form")).to_have_count(0)
             expect(page.get_by_label("Langue")).to_be_visible()
             browser.close()
@@ -306,10 +306,12 @@ class TestBrowserEndToEnd(unittest.TestCase):
                     "UI integrated space"
                 )
 
-                page.get_by_role("button", name="Library", exact=True).click()
+                page.get_by_role("button", name="Object actions", exact=True).click()
                 expect(page.locator("#details-library")).to_contain_text(
                     "approved built-in component"
                 )
+                page.locator("#library-close").click()
+                expect(page.locator("#library-dialog")).to_be_hidden()
 
                 page.locator('.browser-group-toggle[data-group="run"]').click()
                 expect(page.locator("#simulation-run-card")).to_be_visible()
@@ -650,11 +652,12 @@ class TestBrowserEndToEnd(unittest.TestCase):
                 spaces.focus()
                 page.keyboard.press("Enter")
                 expect(spaces).to_have_attribute("aria-current", "true")
-                expect(page.locator("#details-model")).to_be_visible()
-                page.get_by_role("button", name="Library", exact=True).click()
+                page.get_by_role("button", name="Object actions", exact=True).click()
                 expect(page.locator("#details-library")).to_contain_text(
                     "Built-in component library"
                 )
+                page.keyboard.press("Escape")
+                expect(page.locator("#library-dialog")).to_be_hidden()
                 expect(
                     page.locator('.browser-type[data-object-type="Space"]')
                 ).to_have_attribute("aria-current", "true")
@@ -662,7 +665,7 @@ class TestBrowserEndToEnd(unittest.TestCase):
                 page.get_by_role("button", name="Edit space properties").click()
 
                 card = page.locator('.section-card[data-object-type="Space"]')
-                expect(page.locator("#details-edit")).to_be_visible()
+                expect(page.locator("#inspector-dialog")).to_be_visible()
                 expect(page.locator("#form-title")).to_have_text("Space: UI browse space")
                 expect(card.locator(".object-picker")).to_be_hidden()
                 expect(card.locator(".field-group").first).to_be_visible()
@@ -671,6 +674,14 @@ class TestBrowserEndToEnd(unittest.TestCase):
                 name.fill("UI renamed space")
                 card.get_by_role("button", name="Save changes").click()
                 expect(page.locator(".object-row", has_text="UI renamed space")).to_be_visible()
+
+                # The properties pop-up floats beside the list: Escape closes
+                # it and focus returns to the control that opened it.
+                page.keyboard.press("Escape")
+                expect(page.locator("#inspector-dialog")).to_be_hidden()
+                expect(page.get_by_role("button", name="Edit space properties")).to_be_focused()
+                page.get_by_role("button", name="Edit space properties").click()
+                expect(page.locator("#inspector-dialog")).to_be_visible()
 
                 zone_link = card.locator(
                     ".input-row", has=page.locator(f'[data-field-id="{fields["Thermal Zone Name"]}"]')
@@ -1352,6 +1363,8 @@ class TestBrowserEndToEnd(unittest.TestCase):
                 rows.get_by_text("Paging zone 100", exact=True).click()
                 field = page.locator(f'input[data-field-id="{multiplier["id"]}"]')
                 expect(field).to_be_enabled()
+                page.keyboard.press("Escape")
+                expect(page.locator("#inspector-dialog")).to_be_hidden()
                 page.locator("#object-list-search").fill("Paging zone 050")
                 expect(rows).to_have_count(1)
                 rows.get_by_text("Paging zone 050", exact=True).click()

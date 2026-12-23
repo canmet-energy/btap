@@ -601,7 +601,7 @@ class TestBrowserHvac(unittest.TestCase):
                 expect_diagram_name("UI HVAC diagram fan")
                 expect_diagram_name("UI HVAC diagram boiler")
 
-                dialog = page.get_by_role("dialog")
+                dialog = page.locator("dialog[open]:not(#inspector-dialog)")
                 air_loop_button = page.get_by_role(
                     "button", name="View or edit AirLoopHVAC: UI HVAC diagram air loop"
                 )

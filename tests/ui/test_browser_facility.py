@@ -273,9 +273,12 @@ class TestBrowserFacility(unittest.TestCase):
             viewer.get_by_label("Hide stories above").check()
             expect(viewer).not_to_have_attribute("data-cut", "")
             item("UI west room").locator(":scope > .model-tree-row").click()
+            # The properties pop-up floats over the view; close it to pick.
+            page.keyboard.press("Escape")
             click_canvas(0.58)
             expect(item("UI east room")).to_have_attribute("aria-selected", "true")
 
+            page.keyboard.press("Escape")
             viewer.get_by_label("Click selects").select_option("story")
             click_canvas(0.42)
             expect(item("UI ground story")).to_have_attribute("aria-selected", "true")
@@ -310,6 +313,7 @@ class TestBrowserFacility(unittest.TestCase):
             # Facility views and selects; it offers no geometry editing.
             expect(viewer.locator(".model-viewer-move")).to_have_count(0)
             expect(viewer.get_by_role("button", name="Drag in 3D")).to_have_count(0)
+            page.keyboard.press("Escape")
             viewer.get_by_role("button", name="Top view").click()
 
             # The section box fits the selection; the east room is clipped away,

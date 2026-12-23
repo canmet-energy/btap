@@ -594,8 +594,10 @@ as references for an independently authored web port of the workflow:
 - The left rail follows the desktop workflow order. The center has category
   tabs and a filterable, paged object table. Constructions separates
   construction sets, constructions and materials.
-- The right rail has **My Model**, **Library** and **Edit**. Selecting a row
-  opens its catalog-backed inspector. Reference links and loop relationships
+- The right rail had **My Model**, **Library** and **Edit**; it was later
+  replaced by pop-ups like the HVAC diagram's (#415): selecting a row opens
+  its catalog-backed inspector in a non-modal properties pop-up, and Library
+  moved to a header **Object actions** dialog. Reference links and loop relationships
   navigate to the corresponding object. Library exposes curated, approved
   local components; it does not imply an online BCL connection or spreadsheet
   multi-edit. Drag-and-drop remains limited to the supported preview-backed

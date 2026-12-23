@@ -29,6 +29,7 @@
           </select>
         </label>
         <button id="nav-back" class="secondary" disabled aria-keyshortcuts="Alt+ArrowLeft" data-i18n="nav.back">Back</button>
+        <button id="open-library" class="secondary" disabled aria-haspopup="dialog" data-i18n="workflow.object_actions">Object actions</button>
         <button id="download" class="secondary" disabled data-i18n="download">Download OSM</button>
         <button id="undo" class="secondary" disabled data-i18n="undo">Undo</button>
         <button id="redo" class="secondary" disabled data-i18n="redo">Redo</button>
@@ -476,35 +477,30 @@
         </div>
       </div>
       </div>
-      <aside class="inspector" aria-label="Model details" data-i18n-aria-label="workflow.details">
-        <nav class="tab-strip" aria-label="Details views" data-i18n-aria-label="workflow.details">
-          <button type="button" data-panel="model" aria-current="true" data-i18n="workflow.my_model">My Model</button>
-          <button type="button" data-panel="library" aria-current="false" data-i18n="workflow.library">Library</button>
-          <button type="button" data-panel="edit" aria-current="false" data-i18n="workflow.edit">Edit</button>
-        </nav>
-        <section id="details-model" class="detail-body">
-          <p class="small" data-i18n="browser.load_first">Load a model to browse its objects.</p>
-        </section>
-        <section id="details-library" class="detail-body" hidden>
-          <p data-i18n="workflow.library_pending">Component libraries are not connected in this preview.</p>
-        </section>
-        <section id="details-edit" class="canvas" aria-labelledby="form-title" hidden>
-          <div class="canvas-heading">
-            <div>
-              <p class="eyebrow" data-i18n="canvas.eyebrow">INSPECTOR</p>
-              <h2 id="form-title" data-i18n="canvas.title">Select an object</h2>
-            </div>
-            <p id="form-description"></p>
-          </div>
-          <div id="form-canvas" class="form-canvas">
-            <div class="empty-state">
-              <strong data-i18n="canvas.empty_title">Select an object to edit its properties.</strong>
-              <span data-i18n="canvas.empty_help">Choose a category and select an object in the workspace.</span>
-            </div>
-          </div>
-        </section>
-      </aside>
     </main>
+    <dialog id="inspector-dialog" class="hvac-properties-dialog inspector-dialog" aria-labelledby="form-title">
+      <div class="section-heading">
+        <div>
+          <p class="eyebrow" data-i18n="canvas.eyebrow">INSPECTOR</p>
+          <h2 id="form-title" data-i18n="canvas.title">Select an object</h2>
+        </div>
+        <button type="button" id="inspector-close" class="secondary" data-i18n="hvac.close_properties">Close</button>
+      </div>
+      <p id="form-description" class="small"></p>
+      <div id="form-canvas" class="form-canvas">
+        <div class="empty-state">
+          <strong data-i18n="canvas.empty_title">Select an object to edit its properties.</strong>
+          <span data-i18n="canvas.empty_help">Choose a category and select an object in the workspace.</span>
+        </div>
+      </div>
+    </dialog>
+    <dialog id="library-dialog" class="hvac-properties-dialog" aria-labelledby="library-dialog-title">
+      <div class="section-heading">
+        <h2 id="library-dialog-title" data-i18n="workflow.object_actions">Object actions</h2>
+        <button type="button" id="library-close" class="secondary" autofocus data-i18n="hvac.close_properties">Close</button>
+      </div>
+      <section id="details-library" class="detail-body"></section>
+    </dialog>
     <template id="hvac-properties-template">
       <dialog class="hvac-properties-dialog">
         <div class="section-heading">
@@ -515,7 +511,7 @@
         <div class="form-canvas"></div>
       </dialog>
     </template>
-    <div id="toast" role="status" aria-live="polite"></div>
+    <div id="toast" role="status" aria-live="polite" popover="manual"></div>
     <script type="module" src="/static/app.js"></script>
   </body>
 </html>
