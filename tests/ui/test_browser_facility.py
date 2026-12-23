@@ -33,7 +33,7 @@ def _stop_server(server, thread):
     server.server_close()
 
 
-def _viewer_server(test_case, openstudio):
+def _viewer_server(test_case, openstudio, prepare=None):
     """Serve two side-by-side 4 m rooms on a ground story and one above the east room."""
     def room(model, name, x0, z0, story):
         floor_print = openstudio.Point3dVector([
@@ -60,6 +60,8 @@ def _viewer_server(test_case, openstudio):
         "UI east room": room(model, "UI east room", 4, 0, ground),
         "UI upper room": room(model, "UI upper room", 4, 3, upper),
     }
+    if prepare is not None:
+        prepare(model)
     model_path = _workspace(test_case) / "viewer.osm"
     test_case.assertTrue(model.save(openstudio.path(str(model_path)), True))
     server = make_server("127.0.0.1", 0, create_app(ModelSessions(), startup_model=model_path))
@@ -330,6 +332,63 @@ class TestBrowserFacility(unittest.TestCase):
             expect(
                 tree.get_by_role("treeitem", name="UI upper room", exact=True)
             ).to_have_attribute("aria-selected", "true")
+            self.assertEqual(page_errors, [])
+            browser.close()
+
+    def test_surface_shows_its_inherited_construction_and_area(self):
+        import openstudio
+        from playwright.sync_api import expect, sync_playwright
+
+        def story_default_wall(model):
+            story = model.getBuildingStoryByName("UI ground story").get()
+            construction_set = openstudio.model.DefaultConstructionSet(model)
+            construction_set.setName("UI story set")
+            exterior = openstudio.model.DefaultSurfaceConstructions(model)
+            wall = openstudio.model.Construction(model)
+            wall.setName("UI story wall")
+            assert exterior.setWallConstruction(wall)
+            assert construction_set.setDefaultExteriorSurfaceConstructions(exterior)
+            assert story.setDefaultConstructionSet(construction_set)
+            west = model.getSpaceByName("UI west room").get()
+            south = next(
+                surface for surface in west.surfaces()
+                if surface.surfaceType() == "Wall" and surface.outwardNormal().y() < -0.9
+            )
+            south.setName("UI west south wall")
+
+        server, _ = _viewer_server(self, openstudio, story_default_wall)
+        with sync_playwright() as playwright:
+            browser = playwright.chromium.launch()
+            page = browser.new_page(viewport={"width": 1600, "height": 1200})
+            page_errors = []
+            page.on("pageerror", lambda error: page_errors.append(str(error)))
+            page.goto(f"http://127.0.0.1:{server.server_port}")
+            expect(page.locator("#model-state")).to_contain_text("Loaded viewer.osm")
+            page.locator('.browser-group-toggle[data-group="facility"]').click()
+            tree = page.get_by_role("tree", name="Building tree")
+            page.get_by_role("button", name="Show spaces").click()
+            room = tree.get_by_role("treeitem", name="UI west room", exact=True)
+            room.locator(":scope > .model-tree-row .model-tree-toggle").click()
+            room.get_by_role("treeitem", name="UI west south wall", exact=True).locator(
+                ":scope > .model-tree-row"
+            ).click()
+            expect(page.locator("#form-title")).to_contain_text("UI west south wall")
+
+            construction = page.get_by_label("Construction Name")
+            expect(construction.locator("option:checked")).to_have_text("Default: UI story wall")
+            note = page.locator(".inherited-note")
+            expect(note).to_contain_text("Inherited from")
+            expect(note.get_by_role("button")).to_have_text([
+                "Building story: UI ground story",
+                "DefaultConstructionSet: UI story set",
+                "Construction: UI story wall",
+            ])
+            computed = page.locator(".computed-value-list")
+            expect(computed).to_contain_text("Gross area")
+            expect(computed).to_contain_text("12 m2")
+
+            note.get_by_role("button", name="DefaultConstructionSet: UI story set").click()
+            expect(page.locator("#form-title")).to_contain_text("UI story set")
             self.assertEqual(page_errors, [])
             browser.close()
 

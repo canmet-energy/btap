@@ -38,6 +38,13 @@ future geometry editor; the command is also available through
 MIT), vendored under `static/vendor/` because the page's content policy loads
 nothing from other sites; each directory's README records the source and
 hashes.
+In **Edit**, a Surface or SubSurface without a construction of its own shows
+**Default:** and the construction OpenStudio will apply, linking where it
+comes from: the default construction set on its space, space type, story,
+building or the building's space type (searched in that order), or a matched
+surface's assigned construction. When nothing applies it says so, because
+EnergyPlus needs one. Gross and net area (area for a sub-surface) are computed
+from the geometry and shown read-only.
 The Schedules workflow exposes ruleset priorities, recurring calendar rules,
 day profiles, type limits and consuming objects. **HVAC systems** opens on
 **Diagrams & operations**. Choose a component next to the diagrams to open

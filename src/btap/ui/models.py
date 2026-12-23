@@ -934,11 +934,21 @@ class ModelSessions:
                                 "name": _object_name(target, target_idd),
                             }
                     group_links.append(links)
+            inherited = {}
+            if kind in {"Surface", "SubSurface"}:
+                field = next(
+                    (item for item in schema["fields"] if item["name"] == "Construction Name"), None
+                )
+                if field is not None and not values.get(field["id"]):
+                    default = _inherited_construction(obj, kind)
+                    if default is not None:
+                        inherited[field["id"]] = default
             return {
                 "handle": str(obj.handle()),
                 "type": kind,
                 "name": _object_name(obj, idd),
                 "values": values,
+                "inherited": inherited,
                 "field_metadata": field_metadata,
                 "computed": computed,
                 "extensible_groups": group_values,
@@ -1529,7 +1539,97 @@ def _computed_values(obj, kind: str, unit_system: str) -> list[dict[str, Any]]:
                 "W", "Btu/h",
             ),
         ]
+    if kind == "Surface":
+        surface = obj.to_Surface()
+        if not surface.is_initialized():
+            raise ValueError("OpenStudio could not access the Surface computed values")
+        surface = surface.get()
+        return [
+            measurement("Gross area", surface.grossArea(), "m2", "ft2"),
+            measurement("Net area (excluding sub-surfaces)", surface.netArea(), "m2", "ft2"),
+        ]
+    if kind == "SubSurface":
+        sub_surface = obj.to_SubSurface()
+        if not sub_surface.is_initialized():
+            raise ValueError("OpenStudio could not access the SubSurface computed values")
+        return [measurement("Area", sub_surface.get().grossArea(), "m2", "ft2")]
     return []
+
+
+def _object_link(obj) -> dict[str, Any]:
+    idd = obj.iddObject()
+    return {
+        "handle": str(obj.handle()),
+        "type": idd.name().removeprefix("OS:"),
+        "name": _object_name(obj, idd),
+    }
+
+
+# DefaultConstructionSet search order, as documented for Space::getDefaultConstruction.
+_CONSTRUCTION_LEVELS = ("space", "space_type", "story", "building", "building_space_type")
+
+
+def _inherited_construction(obj, kind: str) -> dict[str, Any] | None:
+    """Where a Surface's or SubSurface's blank Construction Name comes from.
+
+    None when the construction is assigned directly. Otherwise the effective
+    construction (or None when nothing applies) and its source: the first
+    level of the Space hierarchy whose DefaultConstructionSet supplies one,
+    or a matched neighbour whose directly assigned construction OpenStudio
+    prefers over every default set.
+    """
+    cast = obj.to_Surface() if kind == "Surface" else obj.to_SubSurface()
+    if not cast.is_initialized():
+        return None
+    surface = cast.get()
+    if not surface.isConstructionDefaulted():
+        return None
+    effective = surface.construction()
+    effective = effective.get() if effective.is_initialized() else None
+    result = {
+        "construction": _object_link(effective) if effective is not None else None,
+        "source": None,
+    }
+    if effective is None:
+        return result
+    adjacent = surface.adjacentSurface() if kind == "Surface" else surface.adjacentSubSurface()
+    if adjacent.is_initialized() and not adjacent.get().isConstructionDefaulted():
+        neighbour = adjacent.get().construction()
+        if neighbour.is_initialized() and neighbour.get().handle() == effective.handle():
+            result["source"] = {"level": "adjacent", "owner": _object_link(adjacent.get())}
+            return result
+    space = surface.space()
+    if not space.is_initialized():
+        return result
+    space = space.get()
+    owners = [("space", space)]
+    space_type = space.spaceType()
+    if space_type.is_initialized():
+        owners.append(("space_type", space_type.get()))
+    story = space.buildingStory()
+    if story.is_initialized():
+        owners.append(("story", story.get()))
+    building = space.model().building()
+    if building.is_initialized():
+        owners.append(("building", building.get()))
+        building_space_type = building.get().spaceType()
+        if building_space_type.is_initialized():
+            owners.append(("building_space_type", building_space_type.get()))
+    for level, owner in owners:
+        construction_set = owner.defaultConstructionSet()
+        if not construction_set.is_initialized():
+            continue
+        found = construction_set.get().getDefaultConstruction(surface)
+        if not found.is_initialized():
+            continue
+        if found.get().handle() == effective.handle():
+            result["source"] = {
+                "level": level,
+                "owner": _object_link(owner),
+                "construction_set": _object_link(construction_set.get()),
+            }
+        break
+    return result
 
 
 def _actual_index(schema: dict, field: dict, group_index: int | None, idd) -> int:

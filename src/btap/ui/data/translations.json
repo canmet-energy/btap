@@ -1216,6 +1216,16 @@
       "en": "Load more ({count} remaining)",
       "fr": "Afficher plus (encore {count})"
     },
+    "computed.gross_area": {"en": "Gross area", "fr": "Aire brute"},
+    "computed.net_area": {"en": "Net area (excluding sub-surfaces)", "fr": "Aire nette (sans les sous-surfaces)"},
+    "computed.area": {"en": "Area", "fr": "Aire"},
+    "form.default_named": {"en": "Default: {name}", "fr": "Par défaut : {name}"},
+    "form.default_none": {"en": "Default: none", "fr": "Par défaut : aucune"},
+    "form.inherited_from": {"en": "Inherited from", "fr": "Hérité de"},
+    "form.inherited_building_space_type": {"en": "Inherited from the building’s space type", "fr": "Hérité du type d’espace du bâtiment"},
+    "form.inherited_adjacent": {"en": "Taken from the matched surface", "fr": "Repris de la surface appariée"},
+    "form.inherited_unknown": {"en": "OpenStudio applies", "fr": "OpenStudio applique"},
+    "form.inherited_missing": {"en": "No construction is assigned here or by any default construction set, and EnergyPlus needs one to simulate this surface.", "fr": "Aucune construction n’est attribuée ici ni par un ensemble de constructions par défaut, et EnergyPlus en a besoin pour simuler cette surface."},
     "form.not_set": {
       "en": "Not set",
       "fr": "Non défini"

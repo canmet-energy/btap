@@ -1550,7 +1550,7 @@ function renderComputedValues(container, values) {
   list.className = "computed-value-list";
   for (const item of values) {
     const term = document.createElement("dt");
-    term.textContent = item.label;
+    term.textContent = tText(item.label);
     const value = document.createElement("dd");
     value.textContent = item.value === null
       ? t("form.not_available")
@@ -2613,12 +2613,13 @@ async function renderSpec(spec, preserveSelections = false, options = {}) {
       }
       wrapper.append(fieldLabel, row);
       const note = document.createElement("small");
-      note.textContent = isTopologyReference(field)
+      const baseNote = isTopologyReference(field)
         ? t("hvac.topology_managed_by_diagram")
         : field.note || (field.required ? t("form.required") : "");
+      note.textContent = baseNote;
       wrapper.append(note);
       fields.append(wrapper);
-      fieldNodes.push({ field, input, linkedAction, modeInput });
+      fieldNodes.push({ field, input, linkedAction, modeInput, note, baseNote });
     }
     card.append(fields);
     const computedValues = document.createElement("section");
@@ -2673,6 +2674,42 @@ async function renderSpec(spec, preserveSelections = false, options = {}) {
       }
       await targetCard.openObject(targetHandle, false);
       if (scroll) targetCard.scrollIntoView({ behavior: "smooth", block: "nearest" });
+    };
+    // A blank reference that OpenStudio fills by inheritance (a Surface's
+    // construction from a default construction set): say what applies and
+    // link each step of where it comes from.
+    const renderInherited = ({ note, baseNote }, info) => {
+      note.replaceChildren();
+      note.classList.toggle("inherited-note", Boolean(info));
+      note.classList.toggle("inherited-missing", Boolean(info && !info.construction));
+      if (!info) {
+        note.textContent = baseNote;
+        return;
+      }
+      if (!info.construction) {
+        note.textContent = t("form.inherited_missing");
+        return;
+      }
+      const link = (target) => {
+        const node = document.createElement("button");
+        node.type = "button";
+        node.className = "link-action inherited-link";
+        node.textContent = `${typeLabel(target.type)}: ${target.name || target.handle}`;
+        node.disabled = Boolean(fixedObject);
+        node.addEventListener("click", () => openLinkedObject(target.handle, target.type));
+        return node;
+      };
+      const source = info.source;
+      if (!source) {
+        note.append(t("form.inherited_unknown"), " ", link(info.construction));
+        return;
+      }
+      const lead = source.level === "adjacent" ? "form.inherited_adjacent"
+        : source.level === "building_space_type" ? "form.inherited_building_space_type"
+          : "form.inherited_from";
+      note.append(t(lead), " ", link(source.owner));
+      if (source.construction_set) note.append(" → ", link(source.construction_set));
+      note.append(" → ", link(info.construction));
     };
     for (const fieldNode of fieldNodes) {
       const { input, linkedAction } = fieldNode;
@@ -2735,7 +2772,11 @@ async function renderSpec(spec, preserveSelections = false, options = {}) {
             else if (fieldMetadata.maximum !== undefined) input.max = fieldMetadata.maximum;
           }
           if (field.type === "objectlist") {
-            const opts = [{ value: "", label: t("form.not_set") }, ...(object.reference_options[field.id] || []).map((candidate) => ({
+            const inherited = object.inherited?.[field.id];
+            const blankLabel = !inherited ? t("form.not_set")
+              : inherited.construction ? tf("form.default_named", { name: inherited.construction.name })
+                : t("form.default_none");
+            const opts = [{ value: "", label: blankLabel }, ...(object.reference_options[field.id] || []).map((candidate) => ({
               value: candidate.handle,
               label: `${candidate.type}: ${candidate.name}`,
               objectType: candidate.type,
@@ -2782,6 +2823,7 @@ async function renderSpec(spec, preserveSelections = false, options = {}) {
           if (linkedAction && input.value && !object.reference_links[field.id]) {
             linkedAction.textContent = t("form.linked_unavailable");
           }
+          if (field.type === "objectlist") renderInherited(fieldNode, object.inherited?.[field.id]);
         }
         renderLayers(layerEditor, schema, object);
         loadWorkflow.renderDefinition(card.dataset.objectType, card, fieldNodes);

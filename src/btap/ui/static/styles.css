@@ -344,3 +344,6 @@ textarea { resize: vertical; }
 .model-viewer-move-hint { flex-basis: 100%; margin: 0; }
 .model-viewer-move-hint[hidden] { display: none; }
 @media (max-width: 1100px) { .facility-layout { grid-template-columns: 1fr; } .model-viewer-stage { height: 420px; } }
+.inherited-note { display: block; line-height: 1.6; }
+.inherited-note .inherited-link { padding: 0 2px; font-size: inherit; }
+.inherited-missing { color: #a4441b; }

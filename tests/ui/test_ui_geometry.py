@@ -251,6 +251,71 @@ class TestGeometryAPI(unittest.TestCase):
         self.assertEqual(status, 200, result)
         self.assertEqual(result["value"]["matched_surfaces"], 0)
 
+    def test_surface_inspector_explains_inherited_construction_and_area(self):
+        import openstudio
+
+        model, handles = _geometry_model()
+
+        def named_construction(name):
+            construction = openstudio.model.Construction(model)
+            construction.setName(name)
+            return construction
+
+        building_set = openstudio.model.DefaultConstructionSet(model)
+        building_set.setName("Building set")
+        exterior = openstudio.model.DefaultSurfaceConstructions(model)
+        assert exterior.setWallConstruction(named_construction("Building wall"))
+        assert building_set.setDefaultExteriorSurfaceConstructions(exterior)
+        assert model.getBuilding().setDefaultConstructionSet(building_set)
+        story_set = openstudio.model.DefaultConstructionSet(model)
+        story_set.setName("Lower story set")
+        interior = openstudio.model.DefaultSurfaceConstructions(model)
+        assert interior.setRoofCeilingConstruction(named_construction("Story ceiling"))
+        assert story_set.setDefaultInteriorSurfaceConstructions(interior)
+        story = model.getBuildingStoryByName("Lower").get()
+        assert story.setDefaultConstructionSet(story_set)
+
+        status, response = self.request("POST", "/api/models", str(model.toIdfFile()).encode())
+        self.assertEqual(status, 201, response)
+        model_url = f"/api/models/{response['session_id']}"
+
+        def inherited(handle):
+            result = self.get(f"{model_url}/objects/{handle}")
+            return result, next(iter(result["inherited"].values()), None)
+
+        wall, default = inherited(handles["wall"])
+        self.assertEqual(default["construction"]["name"], "Building wall")
+        self.assertEqual(default["source"]["level"], "building")
+        self.assertEqual(default["source"]["construction_set"]["name"], "Building set")
+        self.assertEqual(
+            {item["label"]: float(item["value"]) for item in wall["computed"]},
+            {"Gross area": 9.0, "Net area (excluding sub-surfaces)": 8.0},
+        )
+        _, default = inherited(handles["ceiling"])
+        self.assertEqual(default["construction"]["name"], "Story ceiling")
+        self.assertEqual(default["source"]["level"], "story")
+        self.assertEqual(default["source"]["owner"]["handle"], handles["lower_story"])
+
+        window, default = inherited(handles["window"])
+        self.assertEqual(default, {"construction": None, "source": None})
+        self.assertEqual(window["computed"], [{"label": "Area", "value": "1", "units": "m2"}])
+
+        # A construction assigned on the matched floor wins over every default set.
+        status, result = self.request("POST", f"{model_url}/commands", json.dumps({
+            "type": "set_field", "handle": handles["floor"],
+            "field_id": "A4",  # Construction Name
+            "value": handles["slab"],
+        }).encode())
+        self.assertEqual(status, 200, result)
+        floor = self.get(f"{model_url}/objects/{handles['floor']}")
+        self.assertEqual(floor["inherited"], {})
+        _, default = inherited(handles["ceiling"])
+        self.assertEqual(default["construction"]["name"], "Replacement slab")
+        self.assertEqual(default["source"], {
+            "level": "adjacent",
+            "owner": {"handle": handles["floor"], "type": "Surface", "name": "Upper room Floor"},
+        })
+
     def test_geometry_ownership_matches_unknown_session(self):
         self.get(self.geometry_url)
         foreign = self.request("GET", self.geometry_url, principal="other@example.com")
