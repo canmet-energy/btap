@@ -121,7 +121,7 @@ include = ["btap*"]
 # runtime-injected (costs_csv= / BTAP_COSTING_DIR) and never live in the tree.
 [tool.setuptools.package-data]
 "*" = ["data/**/*.json", "data/**/*.csv", "data/**/*.md", "data/**/*.osm"]
-"btap.ui" = ["static/*.html", "static/*.js", "static/*.css"]
+"btap.ui" = ["static/*.html", "static/*.js", "static/*.css", "static/vendor/*/*.js", "static/vendor/*/LICENSE", "static/vendor/*/README.md"]
 
 [tool.ruff]
 # `src` makes ruff's isort rules classify `btap` (under src/) and `tests`

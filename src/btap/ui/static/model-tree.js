@@ -33,10 +33,13 @@ function iconKind(node) {
   return "other";
 }
 
-export function createModelTree({ state, byId, api, t, tf, typeLabel, openBrowserObject }) {
+export function createModelTree({
+  state, byId, api, t, tf, typeLabel, openBrowserObject, onSelect,
+}) {
   const expanded = new Set();
   let selectedId = null;
   let request = 0;
+  let pending = Promise.resolve();
   let metaSequence = 0;
 
   const root = () => byId("model-tree-card");
@@ -228,9 +231,39 @@ export function createModelTree({ state, byId, api, t, tf, typeLabel, openBrowse
     item.setAttribute("aria-selected", "true");
     focus(item);
     const { node } = item;
+    onSelect?.(node);
     if (node?.handle && state.catalog?.objects[node.type]) {
       void openBrowserObject(node.type, node.handle, node.name, true);
     }
+  }
+
+  // Expand each level of ``path`` (node ids below the Building), paging
+  // through "Load more" where needed, then select the last node.
+  async function reveal(path) {
+    // A refresh still in flight would replace whatever this expands.
+    let settled;
+    do {
+      settled = pending;
+      await settled;
+    } while (settled !== pending);
+    if (!treeElement()?.querySelector("[role=treeitem]")) await refresh();
+    let item = treeElement().querySelector(":scope > [role=treeitem]");
+    for (const id of path) {
+      if (!item) return false;
+      await expand(item);
+      const group = item.querySelector(":scope > [role=group]");
+      let child = group?.querySelector(`:scope > [data-node-id="${CSS.escape(id)}"]`);
+      while (!child) {
+        const more = group?.querySelector(":scope > .model-tree-more");
+        if (!more) return false;
+        await loadMore(more);
+        child = group.querySelector(`:scope > [data-node-id="${CSS.escape(id)}"]`);
+      }
+      item = child;
+    }
+    select(item);
+    item.querySelector(":scope > .model-tree-row")?.scrollIntoView({ block: "nearest" });
+    return true;
   }
 
   function report(error) {
@@ -369,7 +402,12 @@ export function createModelTree({ state, byId, api, t, tf, typeLabel, openBrowse
     card.querySelector(".model-tree-collapse").textContent = t("tree.collapse_all");
   }
 
-  async function refresh() {
+  function refresh() {
+    pending = load();
+    return pending;
+  }
+
+  async function load() {
     const current = ++request;
     const sessionId = state.sessionId;
     shell();
@@ -416,5 +454,5 @@ export function createModelTree({ state, byId, api, t, tf, typeLabel, openBrowse
     selectedId = nodeId || null;
   }
 
-  return { refresh, reset, setSelected, showSpaces };
+  return { refresh, reset, reveal, setSelected, showSpaces };
 }

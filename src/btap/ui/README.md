@@ -22,7 +22,14 @@ The **Facility** workflow opens the **Building tree**: the building, its
 stories (by elevation), spaces, surfaces and sub-surfaces, with spaces that
 have no story in their own folder. Select an item to open its supported
 fields in **Edit**; **Show spaces** expands every story, and arrow keys move
-through the tree.
+through the tree. Beside it, the **3D view** draws the model's surfaces and
+windows: drag to orbit, scroll to zoom, right-drag to pan. Clicking the model
+selects the story, space or surface (per **Click selects**) in the tree and in
+**Edit**; selecting in the tree highlights it in 3D. **Hide stories above**
+cuts the view just below the top of the selected item's story. The viewer uses
+three.js 0.188.0 (MIT), vendored under `static/vendor/` because the page's
+content policy loads nothing from other sites; its README records the source
+and hashes.
 The Schedules workflow exposes ruleset priorities, recurring calendar rules,
 day profiles, type limits and consuming objects. **HVAC systems** opens on
 **Diagrams & operations**. Choose a component next to the diagrams to open

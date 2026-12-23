@@ -183,6 +183,92 @@ class TestBrowserFacility(unittest.TestCase):
             self.assertEqual(page_errors, [])
             browser.close()
 
+    def test_3d_view_and_building_tree_select_each_other(self):
+        import openstudio
+        from playwright.sync_api import expect, sync_playwright
+
+        def room(model, name, x0, z0, story):
+            floor_print = openstudio.Point3dVector([
+                openstudio.Point3d(x0, 0, z0),
+                openstudio.Point3d(x0, 4, z0),
+                openstudio.Point3d(x0 + 4, 4, z0),
+                openstudio.Point3d(x0 + 4, 0, z0),
+            ])
+            space = openstudio.model.Space.fromFloorPrint(floor_print, 3.0, model).get()
+            space.setName(name)
+            space.setBuildingStory(story)
+            return str(space.handle())
+
+        model = openstudio.model.Model()
+        model.getBuilding().setName("UI viewer building")
+        ground = openstudio.model.BuildingStory(model)
+        ground.setName("UI ground story")
+        ground.setNominalZCoordinate(0)
+        upper = openstudio.model.BuildingStory(model)
+        upper.setName("UI upper story")
+        upper.setNominalZCoordinate(3)
+        west = room(model, "UI west room", 0, 0, ground)
+        room(model, "UI east room", 4, 0, ground)
+        upper_room = room(model, "UI upper room", 4, 3, upper)
+        model_path = _workspace(self) / "viewer.osm"
+        self.assertTrue(model.save(openstudio.path(str(model_path)), True))
+        server = make_server(
+            "127.0.0.1", 0, create_app(ModelSessions(), startup_model=model_path)
+        )
+        thread = threading.Thread(target=server.serve_forever, daemon=True)
+        thread.start()
+        self.addCleanup(_stop_server, server, thread)
+
+        with sync_playwright() as playwright:
+            browser = playwright.chromium.launch(
+                args=["--use-angle=swiftshader", "--enable-unsafe-swiftshader"]
+            )
+            page = browser.new_page(viewport={"width": 1600, "height": 1000})
+            page_errors = []
+            page.on("pageerror", lambda error: page_errors.append(str(error)))
+            page.goto(f"http://127.0.0.1:{server.server_port}")
+            expect(page.locator("#model-state")).to_contain_text("Loaded viewer.osm")
+            page.locator('.browser-group-toggle[data-group="facility"]').click()
+            viewer = page.locator("#model-viewer")
+            canvas = viewer.locator("canvas")
+            expect(viewer).to_have_attribute("data-state", "ready", timeout=30000)
+            expect(canvas).to_be_visible()
+            expect(viewer).to_have_attribute("data-highlight-count", "0")
+            tree = page.get_by_role("tree", name="Building tree")
+
+            def item(name):
+                return tree.get_by_role("treeitem", name=name, exact=True)
+
+            def click_canvas(fraction_x):
+                box = canvas.bounding_box()
+                page.mouse.click(
+                    box["x"] + box["width"] * fraction_x, box["y"] + box["height"] / 2
+                )
+
+            viewer.get_by_role("button", name="Top view").click()
+            click_canvas(0.42)
+            expect(item("UI west room")).to_have_attribute("aria-selected", "true")
+            expect(page.locator("#form-title")).to_contain_text("UI west room")
+            expect(viewer).to_have_attribute("data-highlight", f"Space:{west}")
+
+            page.get_by_role("button", name="Show spaces").click()
+            item("UI upper room").locator(":scope > .model-tree-row").click()
+            expect(viewer).to_have_attribute("data-highlight", f"Space:{upper_room}")
+
+            item("UI east room").locator(":scope > .model-tree-row").click()
+            viewer.get_by_label("Hide stories above").check()
+            expect(viewer).not_to_have_attribute("data-cut", "")
+            item("UI west room").locator(":scope > .model-tree-row").click()
+            click_canvas(0.58)
+            expect(item("UI east room")).to_have_attribute("aria-selected", "true")
+
+            viewer.get_by_label("Click selects").select_option("story")
+            click_canvas(0.42)
+            expect(item("UI ground story")).to_have_attribute("aria-selected", "true")
+            expect(page.locator("#form-title")).to_contain_text("UI ground story")
+            self.assertEqual(page_errors, [])
+            browser.close()
+
     def test_building_tree_navigates_selects_and_survives_edits(self):
         import openstudio
         from playwright.sync_api import expect, sync_playwright

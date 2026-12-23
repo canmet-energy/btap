@@ -912,6 +912,7 @@ def _route(
         "hvac-diagrams.js",
         "loads.js",
         "model-tree.js",
+        "model-viewer.js",
         "outputs-workflow.js",
         "schedules.js",
         "site-workflow.js",
@@ -928,6 +929,12 @@ def _route(
             "Content-Type": "text/javascript; charset=utf-8"
             if static_asset.endswith(".js")
             else "text/css; charset=utf-8"
+        }, _asset(static_asset)
+    if method == "GET" and static_asset in _VENDOR_ASSETS:
+        # The version is in the path, so these files never change in place.
+        return 200, {
+            "Content-Type": "text/javascript; charset=utf-8",
+            "Cache-Control": "public, max-age=31536000, immutable",
         }, _asset(static_asset)
     if method == "GET" and path == "/health":
         return 200, {"Content-Type": "application/json"}, _json({"status": "ok"})
@@ -2069,6 +2076,13 @@ def _read_json(environ) -> dict:
     if not isinstance(value, dict):
         raise ValueError("Request JSON must be an object")
     return value
+
+
+_VENDOR_ASSETS = frozenset({
+    "vendor/three-0.188.0/three.core.js",
+    "vendor/three-0.188.0/three.module.js",
+    "vendor/three-0.188.0/OrbitControls.js",
+})
 
 
 def _asset(name: str) -> bytes:

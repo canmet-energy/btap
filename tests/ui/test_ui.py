@@ -284,6 +284,7 @@ class TestCatalogAndSpec(unittest.TestCase):
                 "construction-editor.js",
                 "loads.js",
                 "model-tree.js",
+                "model-viewer.js",
                 "thermal-zones-workflow.js",
             )
         )
