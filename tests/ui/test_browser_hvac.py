@@ -709,8 +709,10 @@ class TestBrowserHvac(unittest.TestCase):
                 facility = page.get_by_role("button", name="Facility", exact=True)
                 facility.click()
                 page.route("**/hvac/diagrams", lambda route: None, times=1)
+                # One click: "HVAC systems" already loads the diagrams, and a
+                # second click would restart (and so abort) the held request early.
                 with page.expect_request("**/hvac/diagrams"):
-                    _open_hvac_operations(page)
+                    page.get_by_role("button", name="HVAC systems", exact=True).click()
                 with page.expect_event(
                     "requestfailed", predicate=lambda request: request.url.endswith("/hvac/diagrams")
                 ):

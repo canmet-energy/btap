@@ -272,7 +272,7 @@ async function loadCatalog() {
 async function uploadModel() {
   const file = byId("model-file").files[0];
   if (!file) return;
-  const result = await api("/api/models", { method: "POST", body: file });
+  const result = await api(`/api/models${replacesQuery()}`, { method: "POST", body: file });
   await openNewSession(result, file.name);
   toast("Model loaded into a temporary server-side session.");
 }
@@ -282,8 +282,14 @@ async function uploadModel() {
 async function openStartupModel() {
   const startup = await readWithRetry("/api/ui/startup-model");
   if (!startup.available) return;
-  const result = await api("/api/ui/startup-model", { method: "POST" });
+  const result = await api(`/api/ui/startup-model${replacesQuery()}`, { method: "POST" });
   await openNewSession(result, result.filename);
+}
+
+// Loading replaces this page's session, which therefore does not count
+// against the server's session limit and is freed by the same request.
+function replacesQuery() {
+  return state.sessionId ? `?replaces=${encodeURIComponent(state.sessionId)}` : "";
 }
 
 async function openNewSession(result, filename) {
@@ -308,7 +314,7 @@ async function openNewSession(result, filename) {
   simulationWorkflow.stop();
   clearInspector();
   await startBrowser().catch((error) => toast(error.message));
-  if (previousSession && previousSession !== state.sessionId) {
+  if (previousSession && previousSession !== state.sessionId && result.replaced !== previousSession) {
     try {
       await api(`/api/models/${previousSession}`, { method: "DELETE" });
     } catch (error) {

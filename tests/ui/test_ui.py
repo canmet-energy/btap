@@ -3658,6 +3658,47 @@ class TestHostedOperations(unittest.TestCase):
 
 @needs_sdk
 class TestHostedSessions(unittest.TestCase):
+    def test_loading_a_model_replaces_the_callers_own_session_at_the_limit(self):
+        osm, _ = _material_osm()
+        app = create_app(ModelSessions(max_sessions=2))
+        with patch.dict(os.environ, _PROXY_ENV):
+            def load(user, replaces=None, body=osm):
+                query = f"?replaces={replaces}" if replaces else ""
+                response, payload = wsgi_request(
+                    app, "POST", f"/api/models{query}", body, "application/octet-stream",
+                    headers=_as_user(user),
+                )
+                return response["status"][:3], json.loads(payload)
+
+            status, alice = load("alice@example.com")
+            self.assertEqual(status, "201")
+            self.assertIsNone(alice["replaced"])
+            status, bob = load("bob@example.com")
+            self.assertEqual(status, "201")
+            # Full: a plain load, or one naming another user's session, is refused.
+            for replaces in (None, bob["session_id"]):
+                with self.subTest(replaces=replaces):
+                    status, refused = load("alice@example.com", replaces)
+                    self.assertEqual(status, "400")
+                    self.assertIn("session limit reached", refused["error"])
+            # A load that cannot be read leaves the session it would replace.
+            status, _ = load("alice@example.com", alice["session_id"], b"not a model")
+            self.assertEqual(status, "400")
+            # Replacing one's own session fits, and frees it.
+            status, replaced = load("alice@example.com", alice["session_id"])
+            self.assertEqual(status, "201", replaced)
+            self.assertEqual(replaced["replaced"], alice["session_id"])
+            old, _ = wsgi_request(
+                app, "GET", f"/api/models/{alice['session_id']}",
+                headers=_as_user("alice@example.com"),
+            )
+            self.assertTrue(old["status"].startswith("400"))
+            other, _ = wsgi_request(
+                app, "GET", f"/api/models/{bob['session_id']}",
+                headers=_as_user("bob@example.com"),
+            )
+            self.assertTrue(other["status"].startswith("200"))
+
     def test_sessions_are_isolated_by_signed_in_user(self):
         osm, handle = _material_osm()
         sessions = ModelSessions(max_sessions=4, max_sessions_per_owner=1)

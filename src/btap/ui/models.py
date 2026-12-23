@@ -201,6 +201,8 @@ class ModelSession:
     redo_stack: list[bytes] = field(default_factory=list)
     last_access: float = field(default_factory=time.time)
     owner: str | None = None
+    # Set by ModelSessions.create: the caller's previous session it replaced.
+    replaced: str | None = None
 
 
 class ModelSessions:
@@ -254,22 +256,42 @@ class ModelSessions:
             self._expire()
             return len(self._sessions)
 
-    def _check_capacity(self, owner: str | None) -> None:
-        if len(self._sessions) >= self._max_sessions:
+    def _replaceable(self, session_id: str | None, owner: str | None) -> str | None:
+        """The id of ``owner``'s own live session ``session_id``, else None.
+
+        Another principal's session is treated exactly like an unknown one.
+        """
+        session = self._sessions.get(session_id) if isinstance(session_id, str) else None
+        return session_id if session is not None and session.owner == owner else None
+
+    def _check_capacity(self, owner: str | None, replaces: str | None = None) -> None:
+        # The session being replaced is freed by this load, so it does not count.
+        others = [
+            session for session_id, session in self._sessions.items() if session_id != replaces
+        ]
+        if len(others) >= self._max_sessions:
             raise ValueError(f"Model session limit reached ({self._max_sessions})")
         if self._max_sessions_per_owner is not None and sum(
-            1 for session in self._sessions.values() if session.owner == owner
+            1 for session in others if session.owner == owner
         ) >= self._max_sessions_per_owner:
             raise ValueError(
                 f"Model session limit per user reached ({self._max_sessions_per_owner})"
             )
 
-    def create(self, osm: bytes, *, owner: str | None = None) -> ModelSession:
+    def create(
+        self, osm: bytes, *, owner: str | None = None, replaces: str | None = None
+    ) -> ModelSession:
+        """Load a model into a new session.
+
+        ``replaces`` names the caller's current session: it does not count
+        against the limits and is deleted once the new model has loaded, so a
+        failed load leaves it intact. ``session.replaced`` reports whether it was.
+        """
         if not osm or len(osm) > self._max_model_bytes:
             raise ValueError("OSM upload exceeds the configured model size limit")
         with self._lock:
             self._expire()
-            self._check_capacity(owner)
+            self._check_capacity(owner, self._replaceable(replaces, owner))
         import openstudio
 
         idd_version = openstudio.IddFactory.instance().getVersion(
@@ -292,7 +314,8 @@ class ModelSessions:
         session = ModelSession(id=str(uuid.uuid4()), model=model, owner=owner)
         with self._lock:
             self._expire()
-            self._check_capacity(owner)
+            replaced = self._replaceable(replaces, owner)
+            self._check_capacity(owner, replaced)
             self._sessions[session.id] = session
             try:
                 self._persist(session)
@@ -300,6 +323,10 @@ class ModelSessions:
                 del self._sessions[session.id]
                 self._remove_state(session.id)
                 raise
+            if replaced is not None:
+                del self._sessions[replaced]
+                self._remove_state(replaced)
+            session.replaced = replaced
         return session
 
     def require_owner(self, session_id: str, owner: str | None) -> None:

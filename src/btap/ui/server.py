@@ -1013,13 +1013,27 @@ def _route(
         return 200, {"Content-Type": "application/json"}, _json({
             "proposal": proposal,
         })
+    def replaces():
+        # The page's own current session, freed by this load (see create()).
+        return parse_qs(environ.get("QUERY_STRING", "")).get("replaces", [None])[0]
+
+    def forget_replaced(session):
+        if session.replaced is None:
+            return
+        if compliance_authoring is not None:
+            compliance_authoring.remove_session(session.replaced)
+        if simulation_authoring is not None:
+            simulation_authoring.remove_session(session.replaced)
+
     if method == "POST" and path == "/api/models":
         session = sessions.create(
-            _read_body(environ, MAX_UPLOAD_BYTES), owner=principal
+            _read_body(environ, MAX_UPLOAD_BYTES), owner=principal, replaces=replaces()
         )
+        forget_replaced(session)
         return 201, {"Content-Type": "application/json"}, _json({
             "session_id": session.id,
             "revision": session.revision,
+            "replaced": session.replaced,
             "objects": sessions.list_objects(session.id),
         })
     if path == "/api/ui/startup-model" and method in {"GET", "POST"}:
@@ -1036,10 +1050,12 @@ def _route(
             osm = startup_model.read_bytes()
         except OSError as exc:
             raise ValueError(f"The startup model could not be read: {exc.strerror}") from exc
-        session = sessions.create(osm, owner=principal)
+        session = sessions.create(osm, owner=principal, replaces=replaces())
+        forget_replaced(session)
         return 201, {"Content-Type": "application/json"}, _json({
             "session_id": session.id,
             "revision": session.revision,
+            "replaced": session.replaced,
             "filename": startup_model.name,
             "objects": sessions.list_objects(session.id),
         })
@@ -2186,7 +2202,12 @@ def _openapi() -> dict:
             "/api/relationships": {"get": {"summary": "Get supported model relationship definitions"}},
             "/api/ui/library": {"get": {"summary": "List locally approved typed library entries and safe object-action types"}},
             "/api/ui/object-actions": {"get": {"summary": "List supported reversible object actions"}},
-            "/api/models": {"post": {"summary": "Upload an OSM and create a model session"}},
+            "/api/models": {"post": {
+                "summary": (
+                    "Upload an OSM and create a model session; ?replaces=<your session id> "
+                    "frees that session in the same request"
+                ),
+            }},
             "/api/simulations": {
                 "post": {
                     "summary": "Queue a native EnergyPlus simulation for a model session",

@@ -174,7 +174,10 @@ header named by `BTAP_UI_IDENTITY_HEADER`) and prove it is the proxy by sending
 headers from client requests. Each model session then belongs to the user who
 uploaded it; another user's session answers exactly like an unknown one, over
 the HTTP API and MCP. `BTAP_UI_MAX_SESSIONS_PER_USER` (default 1) caps each
-user, and `BTAP_UI_MAX_SESSIONS` caps the process.
+user, and `BTAP_UI_MAX_SESSIONS` (default 3) caps the process. Loading a model
+replaces the page's own session (`?replaces=`), which does not count against
+either limit and is freed only once the new model has loaded; each new browser
+tab still opens a session of its own, and an idle one expires after an hour.
 
 ```bash
 export BTAP_UI_AUTH_MODE=proxy
