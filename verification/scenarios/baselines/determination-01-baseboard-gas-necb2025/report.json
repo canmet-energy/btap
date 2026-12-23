@@ -7,9 +7,9 @@
  "proposed": {
   "mechanical_cooling": false,
   "clean_run": true,
-  "total_site_kwh": 126641.7,
+  "total_site_kwh": 126997.2,
   "electricity_kwh": 40158.3,
-  "natural_gas_kwh": 86486.1,
+  "natural_gas_kwh": 86838.9,
   "district_heating_kwh": 0.0,
   "district_cooling_kwh": 0.0,
   "end_uses_kwh": {
@@ -19,10 +19,10 @@
    "pumps": 1072.2,
    "interior_lighting": 16775.0,
    "interior_equipment": 22311.1,
-   "water_systems": 14230.6
+   "water_systems": 14586.1
   },
   "floor_area_m2": 800.0,
-  "eui_kwh_per_m2": 158.3,
+  "eui_kwh_per_m2": 158.7,
   "unmet_occupied_hours": {
    "heating": 47.0,
    "cooling": 1954.25
@@ -49,13 +49,13 @@
     "cooling": 1121.5
    }
   },
-  "ghg_kg_co2e": 18325.1
+  "ghg_kg_co2e": 18390.4
  },
  "reference": {
   "clean_run": true,
-  "total_site_kwh": 132444.4,
-  "electricity_kwh": 45675.0,
-  "natural_gas_kwh": 86769.4,
+  "total_site_kwh": 132808.3,
+  "electricity_kwh": 45680.6,
+  "natural_gas_kwh": 87127.8,
   "district_heating_kwh": 0.0,
   "district_cooling_kwh": 0.0,
   "end_uses_kwh": {
@@ -63,12 +63,12 @@
    "cooling": 0.0,
    "fans": 13044.4,
    "pumps": 58.3,
-   "interior_lighting": 9402.8,
+   "interior_lighting": 9411.1,
    "interior_equipment": 22311.1,
-   "water_systems": 14241.7
+   "water_systems": 14600.0
   },
   "floor_area_m2": 800.0,
-  "eui_kwh_per_m2": 165.6,
+  "eui_kwh_per_m2": 166.0,
   "unmet_occupied_hours": {
    "heating": 0.0,
    "cooling": 1999.25
@@ -84,7 +84,7 @@
    },
    "THERMAL ZONE 3": {
     "heating": 0.0,
-    "cooling": 1254.25
+    "cooling": 1254.5
    },
    "THERMAL ZONE 4": {
     "heating": 0.0,
@@ -95,7 +95,7 @@
     "cooling": 1221.25
    }
   },
-  "ghg_kg_co2e": 18696.9
+  "ghg_kg_co2e": 18763.5
  },
  "conditioned_blocks": {
   "heating": [

@@ -312,7 +312,7 @@
   "inputs": {
    "run_period": "full year",
    "clean_run": true,
-   "total_site_kwh": 138258,
+   "total_site_kwh": 138572,
    "unmet_heating_h": 57.0,
    "unmet_cooling_h": 1587.75
   },
@@ -322,7 +322,7 @@
   "step": "compliance",
   "action": "proposed does not exceed the archetype-EUI building energy target",
   "inputs": {
-   "proposed_kwh": 138258.3,
+   "proposed_kwh": 138572.2,
    "bet_kwh": 140000.0
   },
   "article": "8.4.4.1.(2)",
@@ -358,8 +358,8 @@
   "step": "compliance",
   "action": "energy performance Tier 1 achieved",
   "inputs": {
-   "percent_of_target": 98.8,
-   "improvement_percent": 1.2
+   "percent_of_target": 99.0,
+   "improvement_percent": 1.0
   },
   "article": "10.1.2.1. (Table verified identical 2020/2025)",
   "level": "decision"
