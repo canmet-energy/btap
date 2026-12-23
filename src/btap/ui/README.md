@@ -26,7 +26,9 @@ through the tree. Beside it, the **3D view** draws the model's surfaces and
 windows: drag to orbit, scroll to zoom, right-drag to pan. Clicking the model
 selects the story, space or surface (per **Click selects**) in the tree and in
 **Edit**; selecting in the tree highlights it in 3D. **Hide stories above**
-cuts the view just below the top of the selected item's story; **Section box**
+cuts the view just below the top of the selected item's story; **Ground, axes
+and 6 ft figure** shows a green ground plane at z = 0, the X/Y/Z axes at
+the model origin and a 6 ft stick figure for scale; **Section box**
 clips to an adjustable box (**Box to selection** fits it). Facility views
 and selects; it does not edit geometry. The viewer's move mode (`editable`
 in `model-viewer.js`, off here) and the undoable `translate_space` command

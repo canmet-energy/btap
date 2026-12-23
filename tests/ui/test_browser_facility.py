@@ -241,6 +241,11 @@ class TestBrowserFacility(unittest.TestCase):
             expect(viewer).to_have_attribute("data-state", "ready", timeout=30000)
             expect(canvas).to_be_visible()
             expect(viewer).to_have_attribute("data-highlight-count", "0")
+            expect(viewer).to_have_attribute("data-reference", "on")
+            reference = viewer.get_by_label("Ground, axes and 6 ft figure")
+            reference.uncheck()
+            expect(viewer).to_have_attribute("data-reference", "")
+            reference.check()
             tree = page.get_by_role("tree", name="Building tree")
 
             def item(name):

@@ -804,6 +804,7 @@
     "viewer.level_space": {"en": "Space", "fr": "Espace"},
     "viewer.level_surface": {"en": "Surface", "fr": "Surface"},
     "viewer.cut_above": {"en": "Hide stories above", "fr": "Masquer les étages supérieurs"},
+    "viewer.ground_axes": {"en": "Ground, axes and 6 ft figure", "fr": "Sol, axes et silhouette de 6 pi"},
     "viewer.reset": {"en": "Reset view", "fr": "Réinitialiser la vue"},
     "viewer.top": {"en": "Top view", "fr": "Vue de dessus"},
     "viewer.fit": {"en": "Fit selection", "fr": "Cadrer la sélection"},

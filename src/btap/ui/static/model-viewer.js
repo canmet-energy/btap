@@ -18,6 +18,7 @@ const FOOT_M = 0.3048;
 // Snap steps in display units; index 0 is "off".
 const SNAP_STEPS = { SI: [0, 0.1, 0.5, 1], IP: [0, 0.5, 1, 2] };
 const AXES = ["x", "y", "z"];
+const FIGURE_HEIGHT_M = 6 * FOOT_M;
 
 const COLORS = {
   wall: 0xccb98a,
@@ -32,6 +33,12 @@ const COLORS = {
   edge: 0x40464d,
   highlightEdge: 0xff7a00,
   sectionBox: 0x1f6feb,
+  ground: 0x4caf50,
+  groundGrid: 0x2e7d32,
+  axisX: 0xd32f2f,
+  axisY: 0x2e7d32,
+  axisZ: 0x1565c0,
+  figure: 0x263238,
 };
 
 function surfaceColor(surface) {
@@ -81,6 +88,7 @@ export function createModelViewer({
   let mountedSession;
   let pickLevel = "space";
   let cutAbove = false;
+  let showReference = true;
   let highlighted = null;
   let records = [];
   let layers = [];
@@ -192,9 +200,25 @@ export function createModelViewer({
     cutText.dataset.labelKey = "viewer.cut_above";
     cutText.textContent = t("viewer.cut_above");
     cutLabel.append(cut, cutText);
+    const referenceLabel = document.createElement("label");
+    referenceLabel.className = "check-label model-viewer-cut";
+    const reference = document.createElement("input");
+    reference.type = "checkbox";
+    reference.checked = showReference;
+    reference.addEventListener("change", () => {
+      showReference = reference.checked;
+      if (three?.reference) three.reference.visible = showReference;
+      root.dataset.reference = showReference ? "on" : "";
+      render();
+    });
+    const referenceText = document.createElement("span");
+    referenceText.dataset.labelKey = "viewer.ground_axes";
+    referenceText.textContent = t("viewer.ground_axes");
+    referenceLabel.append(reference, referenceText);
     toolbar.append(
       levelLabel,
       cutLabel,
+      referenceLabel,
       button("viewer.reset", () => frame("iso")),
       button("viewer.top", () => frame("top")),
       button("viewer.fit", () => frame("selection")),
@@ -359,6 +383,12 @@ export function createModelViewer({
     three.edges?.material.dispose();
     highlightEdges?.geometry.dispose();
     highlightEdges?.material.dispose();
+    three.reference?.traverse((node) => {
+      node.geometry?.dispose();
+      node.material?.map?.dispose();
+      node.material?.dispose();
+    });
+    three.reference = undefined;
     three.scene.clear();
     layers = [];
     records = [];
@@ -581,6 +611,126 @@ export function createModelViewer({
       new THREE.Vector3(...min.map((value, i) => value - offset[i])),
       new THREE.Vector3(...max.map((value, i) => value - offset[i])),
     );
+    three.reference = referenceGroup(min, max);
+    three.reference.visible = showReference;
+    three.scene.add(three.reference);
+    root.dataset.reference = showReference ? "on" : "";
+  }
+
+  // Orientation aids, never clipped or picked: a green ground plane at z = 0
+  // (with a 1 m or coarser grid) under the model and the Building-frame
+  // origin, labelled X/Y/Z axes at that origin, and a 6 ft stick figure for scale.
+  function referenceGroup(min, max) {
+    const group = new THREE.Group();
+    const origin = new THREE.Vector3(...offset.map((value) => -value));
+    const size = Math.max(max[0] - min[0], max[1] - min[1], max[2] - min[2], 1);
+    const margin = size * 0.25;
+    const low = [Math.min(min[0], 0) - margin, Math.min(min[1], 0) - margin];
+    const high = [Math.max(max[0], 0) + margin, Math.max(max[1], 0) + margin];
+    const width = high[0] - low[0];
+    const depth = high[1] - low[1];
+    const centre = [(low[0] + high[0]) / 2 - offset[0], (low[1] + high[1]) / 2 - offset[1]];
+    // Just below z = 0, so slab-on-grade floors are drawn over it.
+    const groundZ = origin.z - 0.03;
+
+    const plane = new THREE.Mesh(
+      new THREE.PlaneGeometry(width, depth),
+      new THREE.MeshBasicMaterial({
+        color: COLORS.ground, transparent: true, opacity: 0.22,
+        side: THREE.DoubleSide, depthWrite: false,
+      }),
+    );
+    plane.position.set(centre[0], centre[1], groundZ);
+    plane.renderOrder = -1;
+    group.add(plane);
+
+    const step = 10 ** Math.max(0, Math.floor(Math.log10(Math.max(width, depth) / 20)));
+    const grid = [];
+    for (let x = Math.ceil(low[0] / step) * step; x <= high[0]; x += step) {
+      grid.push(x - offset[0], low[1] - offset[1], groundZ, x - offset[0], high[1] - offset[1], groundZ);
+    }
+    for (let y = Math.ceil(low[1] / step) * step; y <= high[1]; y += step) {
+      grid.push(low[0] - offset[0], y - offset[1], groundZ, high[0] - offset[0], y - offset[1], groundZ);
+    }
+    const gridGeometry = new THREE.BufferGeometry();
+    gridGeometry.setAttribute("position", new THREE.Float32BufferAttribute(grid, 3));
+    const gridLines = new THREE.LineSegments(gridGeometry, new THREE.LineBasicMaterial({
+      color: COLORS.groundGrid, transparent: true, opacity: 0.3, depthWrite: false,
+    }));
+    gridLines.renderOrder = -1;
+    group.add(gridLines);
+
+    const length = Math.max(size * 0.3, 2);
+    [["X", [1, 0, 0], COLORS.axisX], ["Y", [0, 1, 0], COLORS.axisY], ["Z", [0, 0, 1], COLORS.axisZ]]
+      .forEach(([name, direction, color]) => {
+        const end = origin.clone().addScaledVector(new THREE.Vector3(...direction), length);
+        const axis = new THREE.ArrowHelper(
+          new THREE.Vector3(...direction), origin, length, color, length * 0.12, length * 0.05,
+        );
+        // Drawn over the model: the origin is often a building corner.
+        for (const part of [axis.line, axis.cone]) {
+          part.material.depthTest = false;
+          part.renderOrder = 5;
+        }
+        group.add(axis);
+        const label = axisLabel(name, color);
+        label.position.copy(end).addScaledVector(new THREE.Vector3(...direction), length * 0.08);
+        label.scale.setScalar(length * 0.12);
+        group.add(label);
+      });
+    const figure = stickFigure();
+    // In front of the model's south-west corner, facing the default view.
+    const gap = Math.max(1.5, size * 0.04);
+    figure.position.set(min[0] - gap - offset[0], min[1] - gap - offset[1], origin.z);
+    figure.rotation.z = Math.atan2(-0.9, 1.3);
+    group.add(figure);
+    return group;
+  }
+
+  // Drawn in its own x (width) / z (height) plane, feet at z = 0.
+  function stickFigure() {
+    const h = FIGURE_HEIGHT_M;
+    const head = h * 0.065;
+    const neck = h - 2 * head;
+    const hip = h * 0.5;
+    const shoulder = h * 0.81;
+    const points = [
+      [0, neck, 0, hip], // body
+      [0, hip, -h * 0.1, 0], [0, hip, h * 0.1, 0], // legs
+      [0, shoulder, -h * 0.17, h * 0.55], [0, shoulder, h * 0.17, h * 0.55], // arms
+    ];
+    const ring = 16;
+    for (let i = 0; i < ring; i += 1) {
+      const a = (i / ring) * Math.PI * 2;
+      const b = ((i + 1) / ring) * Math.PI * 2;
+      points.push([
+        Math.cos(a) * head, h - head + Math.sin(a) * head,
+        Math.cos(b) * head, h - head + Math.sin(b) * head,
+      ]);
+    }
+    const positions = points.flatMap(([x1, z1, x2, z2]) => [x1, 0, z1, x2, 0, z2]);
+    const geometry = new THREE.BufferGeometry();
+    geometry.setAttribute("position", new THREE.Float32BufferAttribute(positions, 3));
+    const figure = new THREE.LineSegments(geometry, new THREE.LineBasicMaterial({ color: COLORS.figure }));
+    figure.name = "scale-figure";
+    return figure;
+  }
+
+  function axisLabel(text, color) {
+    const canvas = document.createElement("canvas");
+    canvas.width = 64;
+    canvas.height = 64;
+    const context = canvas.getContext("2d");
+    context.font = "bold 44px sans-serif";
+    context.textAlign = "center";
+    context.textBaseline = "middle";
+    context.fillStyle = `#${color.toString(16).padStart(6, "0")}`;
+    context.fillText(text, 32, 34);
+    const texture = new THREE.CanvasTexture(canvas);
+    texture.colorSpace = THREE.SRGBColorSpace;
+    const sprite = new THREE.Sprite(new THREE.SpriteMaterial({ map: texture, depthTest: false }));
+    sprite.renderOrder = 5;
+    return sprite;
   }
 
   function matches(record, node) {
