@@ -70,13 +70,16 @@ def _building_children(model) -> list:
     for space in model.getSpaces():
         spaces_by_story.setdefault(_story_handle(space), []).append(space)
 
+    # Space origins are geometry; a story's nominal Z is authored and is
+    # often left at 0 (the campus barracks has three stories at 0 m).
     def story_order(story):
-        z = story.nominalZCoordinate()
-        return (
-            not z.is_initialized(),
-            z.get() if z.is_initialized() else 0.0,
-            _natural_key(_name(story)),
-        )
+        members = spaces_by_story.get(str(story.handle()), [])
+        if members:
+            z = min(space.zOrigin() for space in members)
+        else:
+            nominal = story.nominalZCoordinate()
+            z = nominal.get() if nominal.is_initialized() else None
+        return (z is None, z or 0.0, _natural_key(_name(story)))
 
     nodes: list = []
     for story in sorted(model.getBuildingStorys(), key=story_order):

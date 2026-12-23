@@ -130,6 +130,25 @@ class TestBuildingTreeApi(unittest.TestCase):
         self.assertEqual((window["type"], window["name"]), ("SubSurface", "Tree window"))
         self.assertEqual(window["child_count"], 0)
 
+    def test_stories_follow_their_spaces_when_nominal_z_is_wrong(self):
+        import openstudio
+
+        model = openstudio.model.Model()
+        for name, nominal, z in (("Story A", 0.0, 6.0), ("Story B", 0.0, 0.0),
+                                 ("Story C", 9.0, 3.0)):
+            story = openstudio.model.BuildingStory(model)
+            story.setName(name)
+            story.setNominalZCoordinate(nominal)
+            space = openstudio.model.Space(model)
+            space.setZOrigin(z)
+            space.setBuildingStory(story)
+        session = self.sessions.create(str(model).encode("utf-8"))
+        self.session = session
+        _, root = self.children()
+        _, level = self.children(root["items"][0]["id"])
+        self.assertEqual([item["name"] for item in level["items"]],
+                         ["Story B", "Story C", "Story A"])
+
     def test_tree_children_are_paged(self):
         _, root = self.children()
         _, level = self.children(root["items"][0]["id"])
