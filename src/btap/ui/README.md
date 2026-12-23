@@ -9,6 +9,11 @@ run simulations.
 btap-ui
 ```
 
+While developing, `btap-ui --model path/to/model.osm` opens that model
+automatically whenever the browser has no session to resume, so there is no
+upload step. A refresh keeps the current session and its edits; a new tab or
+a server restart re-reads the file from disk. The option is loopback-only.
+
 Open `http://127.0.0.1:8765` and upload an OSM. Choose a workflow on the left,
 a category in the center, then an object to open it in **Edit** on the right.
 **My Model** lists the types already in the model. **Library** is not

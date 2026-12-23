@@ -149,6 +149,40 @@ class TestBrowserFacility(unittest.TestCase):
             self.assertEqual(page_errors, [])
             browser.close()
 
+    def test_startup_model_opens_without_upload_and_reload_resumes_it(self):
+        import openstudio
+        from playwright.sync_api import expect, sync_playwright
+
+        workspace = _workspace(self)
+        model_path = workspace / "startup.osm"
+        self.assertTrue(
+            _facility_model(openstudio).save(openstudio.path(str(model_path)), True)
+        )
+        server = make_server(
+            "127.0.0.1", 0, create_app(ModelSessions(), startup_model=model_path)
+        )
+        thread = threading.Thread(target=server.serve_forever, daemon=True)
+        thread.start()
+        self.addCleanup(_stop_server, server, thread)
+
+        with sync_playwright() as playwright:
+            browser = playwright.chromium.launch()
+            page = browser.new_page()
+            page_errors = []
+            page.on("pageerror", lambda error: page_errors.append(str(error)))
+            page.goto(f"http://127.0.0.1:{server.server_port}")
+            expect(page.locator("#model-state")).to_contain_text("Loaded startup.osm")
+            page.locator('.browser-group-toggle[data-group="facility"]').click()
+            tree = page.get_by_role("tree", name="Building tree")
+            expect(
+                tree.get_by_role("treeitem", name="UI hierarchy building", exact=True)
+            ).to_be_visible()
+
+            page.reload()
+            expect(page.locator("#model-state")).to_contain_text("Resumed model session")
+            self.assertEqual(page_errors, [])
+            browser.close()
+
     def test_building_tree_navigates_selects_and_survives_edits(self):
         import openstudio
         from playwright.sync_api import expect, sync_playwright

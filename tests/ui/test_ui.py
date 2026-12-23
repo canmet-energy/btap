@@ -3358,6 +3358,68 @@ class TestOpenStudioModelCommands(unittest.TestCase):
         self.assertIsNone(search_results["next_offset"])
         self.assertEqual(search_results["items"][0]["name"], "Paging zone C")
 
+    def test_startup_model_opens_a_fresh_session_from_disk(self):
+        import openstudio
+
+        model = openstudio.model.Model()
+        openstudio.model.ThermalZone(model).setName("Startup zone")
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "startup.osm"
+            self.assertTrue(model.save(openstudio.path(str(path)), True))
+            sessions = ModelSessions()
+            app = create_app(sessions, startup_model=path)
+            result, body = wsgi_request(app, "GET", "/api/ui/startup-model")
+            self.assertEqual(json.loads(body), {"available": True, "filename": "startup.osm"})
+            first_status, first = wsgi_request(app, "POST", "/api/ui/startup-model")
+            openstudio.model.ThermalZone(model).setName("Zone added on disk")
+            self.assertTrue(model.save(openstudio.path(str(path)), True))
+            second_status, second = wsgi_request(app, "POST", "/api/ui/startup-model")
+            path.unlink()
+            missing_status, _ = wsgi_request(app, "POST", "/api/ui/startup-model")
+        self.assertTrue(first_status["status"].startswith("201"), first)
+        self.assertTrue(second_status["status"].startswith("201"), second)
+        first, second = json.loads(first), json.loads(second)
+        self.assertNotEqual(first["session_id"], second["session_id"])
+        self.assertEqual(first["filename"], "startup.osm")
+
+        def zones(session_id):
+            items = sessions.list_objects(session_id, object_type="ThermalZone")["items"]
+            return {item["name"] for item in items}
+
+        self.assertEqual(zones(first["session_id"]), {"Startup zone"})
+        self.assertEqual(
+            zones(second["session_id"]), {"Startup zone", "Zone added on disk"},
+            "each new session re-reads the file",
+        )
+        self.assertTrue(missing_status["status"].startswith("400"))
+
+        plain = create_app(ModelSessions())
+        _, body = wsgi_request(plain, "GET", "/api/ui/startup-model")
+        self.assertEqual(json.loads(body), {"available": False, "filename": None})
+        result, _ = wsgi_request(plain, "POST", "/api/ui/startup-model")
+        self.assertTrue(result["status"].startswith("400"))
+
+    def test_startup_model_flag_is_loopback_only(self):
+        from btap.ui.server import main
+
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "startup.osm"
+            path.write_text("", encoding="utf-8")
+            with patch.dict(os.environ, {
+                "BTAP_UI_API_TOKEN": "x" * 32,
+                "BTAP_UI_ALLOW_REMOTE": "1",
+                "BTAP_UI_TLS_TERMINATED": "1",
+                "BTAP_UI_MAX_SESSIONS": "1",
+            }):
+                with redirect_stderr(StringIO()) as stderr:
+                    with self.assertRaises(SystemExit):
+                        main(["--host", "0.0.0.0", "--model", str(path)])
+            self.assertIn("--model is a local development option", stderr.getvalue())
+            with redirect_stderr(StringIO()) as stderr:
+                with self.assertRaises(SystemExit):
+                    main(["--model", str(Path(directory) / "missing.osm")])
+            self.assertIn("is not a file", stderr.getvalue())
+
     def test_http_upload_object_read_command_and_download(self):
         import openstudio
 

@@ -744,12 +744,16 @@ def create_app(
     hvac_authoring=None,
     compliance_authoring=None,
     simulation_authoring=None,
+    startup_model: str | os.PathLike | None = None,
 ):
     """Create the stdlib WSGI application used by the CLI and embedders.
 
     Optional authoring integrations are injected by an application-layer
     adapter so this code-agnostic package does not import BTAP modeling.
+    ``startup_model`` is a local OSM the browser opens when it has no session
+    to resume; it is re-read from disk for every new session.
     """
+    startup_model = Path(startup_model) if startup_model is not None else None
     sessions = sessions or ModelSessions(
         max_sessions=int(os.environ.get("BTAP_UI_MAX_SESSIONS", "3")),
         ttl_seconds=int(os.environ.get("BTAP_UI_SESSION_TTL_SECONDS", "3600")),
@@ -771,7 +775,7 @@ def create_app(
                 client = environ.get("REMOTE_ADDR", "unknown")
                 category = (
                     "upload"
-                    if method == "POST" and path == "/api/models"
+                    if method == "POST" and path in {"/api/models", "/api/ui/startup-model"}
                     else "compose"
                     if method == "POST" and path in {
                         "/api/ui/compose", "/api/ui/propose", "/api/ui/patch"
@@ -800,6 +804,7 @@ def create_app(
                     status, headers, body = _route(
                         method, path, environ, sessions, hvac_authoring,
                         compliance_authoring, principal, simulation_authoring,
+                        startup_model=startup_model,
                     )
             elif method == "GET" and path == "/metrics":
                 if os.environ.get("BTAP_UI_API_TOKEN"):
@@ -894,6 +899,7 @@ def _route(
     compliance_authoring=None,
     principal: str | None = None,
     simulation_authoring=None,
+    startup_model: Path | None = None,
 ):
     if method == "GET" and path in {"/", "/index.html"}:
         return 200, {"Content-Type": "text/html; charset=utf-8"}, _asset("index.html")
@@ -1004,6 +1010,27 @@ def _route(
         return 201, {"Content-Type": "application/json"}, _json({
             "session_id": session.id,
             "revision": session.revision,
+            "objects": sessions.list_objects(session.id),
+        })
+    if path == "/api/ui/startup-model" and method in {"GET", "POST"}:
+        if method == "GET":
+            return 200, {"Content-Type": "application/json"}, _json({
+                "available": startup_model is not None,
+                "filename": startup_model.name if startup_model else None,
+            })
+        if startup_model is None:
+            raise ValueError("No startup model is configured")
+        try:
+            if startup_model.stat().st_size > MAX_UPLOAD_BYTES:
+                raise ValueError("The startup model exceeds the upload size limit")
+            osm = startup_model.read_bytes()
+        except OSError as exc:
+            raise ValueError(f"The startup model could not be read: {exc.strerror}") from exc
+        session = sessions.create(osm, owner=principal)
+        return 201, {"Content-Type": "application/json"}, _json({
+            "session_id": session.id,
+            "revision": session.revision,
+            "filename": startup_model.name,
             "objects": sessions.list_objects(session.id),
         })
     model_simulations_match = re.fullmatch(
@@ -2367,6 +2394,10 @@ def _openapi() -> dict:
             "/api/models/{session_id}/facility": {
                 "get": {"summary": "Read the building, stories and story-space relationships"}
             },
+            "/api/ui/startup-model": {
+                "get": {"summary": "Report whether the server was started with a model to open"},
+                "post": {"summary": "Open the startup model in a new session (re-read from disk)"},
+            },
             "/api/models/{session_id}/tree": {
                 "get": {
                     "summary": (
@@ -2593,6 +2624,15 @@ def main(
             "when stdin closes."
         ),
     )
+    parser.add_argument(
+        "--model",
+        metavar="OSM",
+        help=(
+            "Development: open this OSM automatically whenever the browser has "
+            "no session to resume. It is re-read from disk for each new session. "
+            "Loopback only."
+        ),
+    )
     args = parser.parse_args(argv)
     port = args.port if args.port is not None else (0 if args.desktop else 8765)
     remote = args.host not in {"127.0.0.1", "localhost", "::1"}
@@ -2600,6 +2640,13 @@ def main(
         mode = _auth_mode()
     except RuntimeError as exc:
         parser.error(str(exc))
+    startup_model = None
+    if args.model:
+        if remote or mode == "proxy":
+            parser.error("--model is a local development option; bind to loopback without proxy auth")
+        startup_model = Path(args.model).expanduser().resolve()
+        if not startup_model.is_file():
+            parser.error(f"--model {args.model} is not a file")
     if args.desktop:
         if remote:
             parser.error("--desktop binds to loopback only")
@@ -2660,6 +2707,7 @@ def main(
                 hvac_authoring=hvac_authoring,
                 compliance_authoring=compliance_authoring,
                 simulation_authoring=simulation_authoring,
+                startup_model=startup_model,
             ),
             handler_class=handler,
         ) as server:

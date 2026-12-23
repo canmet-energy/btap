@@ -251,8 +251,22 @@ async function loadCatalog() {
 async function uploadModel() {
   const file = byId("model-file").files[0];
   if (!file) return;
-  const previousSession = state.sessionId;
   const result = await api("/api/models", { method: "POST", body: file });
+  await openNewSession(result, file.name);
+  toast("Model loaded into a temporary server-side session.");
+}
+
+// Development: a server started with --model opens that file whenever the
+// page has no session of its own to resume.
+async function openStartupModel() {
+  const startup = await readWithRetry("/api/ui/startup-model");
+  if (!startup.available) return;
+  const result = await api("/api/ui/startup-model", { method: "POST" });
+  await openNewSession(result, result.filename);
+}
+
+async function openNewSession(result, filename) {
+  const previousSession = state.sessionId;
   if (state.compliancePollTimer) clearTimeout(state.compliancePollTimer);
   resultsWorkflow.clear();
   geometryWorkflow.clear();
@@ -263,7 +277,7 @@ async function uploadModel() {
   state.complianceWeatherReady = false;
   state.compliancePreflightPassed = false;
   byId("model-state").textContent = tf("model.loaded", {
-    filename: file.name,
+    filename,
     count: String(result.objects.total),
   });
   byId("model-state").dataset.runtimeText = "true";
@@ -284,7 +298,6 @@ async function uploadModel() {
     loadHvacAuthoring().catch((error) => toast(error.message)),
     loadComplianceAuthoring().catch((error) => toast(error.message)),
   ]);
-  toast("Model loaded into a temporary server-side session.");
 }
 
 function complianceOptions() {
@@ -3580,14 +3593,14 @@ byId("redo").addEventListener("click", async () => {
 
 async function resumeSession() {
   const sessionId = sessionStorage.getItem("btapUiSession");
-  if (!sessionId) return;
+  if (!sessionId) return openStartupModel();
   let result;
   try {
     result = await readWithRetry(`/api/models/${encodeURIComponent(sessionId)}`);
   } catch (error) {
     if (error.status !== 404) throw error;
     sessionStorage.removeItem("btapUiSession");
-    return;
+    return openStartupModel();
   }
   state.sessionId = result.session_id;
   simulationWorkflow.stop();
