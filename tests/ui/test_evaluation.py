@@ -15,7 +15,11 @@ class TestPromptEvaluation(unittest.TestCase):
             for case in cases
             for section in case["expected"]
         }
-        self.assertEqual(covered_types, set(get_catalog()["objects"]))
+        # The corpus covers the established workflow types; the rest of the
+        # SDK reaches a composer prompt only through a search of the request.
+        self.assertEqual(covered_types, {
+            name for name, item in get_catalog()["objects"].items() if item["core"]
+        })
 
     def test_evaluator_scores_expected_specs_without_provider_calls(self):
         cases = load_cases()

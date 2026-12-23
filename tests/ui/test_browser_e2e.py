@@ -1346,6 +1346,55 @@ class TestBrowserEndToEnd(unittest.TestCase):
         self.assertIn(marker.encode(), model_bytes)
         self.assertEqual(page_errors, [])
 
+    def test_more_objects_opens_any_sdk_type_and_shows_programs_read_only(self):
+        import openstudio
+        from playwright.sync_api import expect, sync_playwright
+
+        model = openstudio.model.Model()
+        site = model.getSite()
+        site.setName("UI site")
+        program = openstudio.model.EnergyManagementSystemProgram(model)
+        program.setName("UI_read_only_program")
+        with tempfile.TemporaryDirectory() as temp_dir:
+            model_path = Path(temp_dir) / "more-objects.osm"
+            self.assertTrue(model.save(openstudio.path(str(model_path)), True))
+            web = make_server("127.0.0.1", 0, create_app(ModelSessions()))
+            web_thread = threading.Thread(target=web.serve_forever, daemon=True)
+            web_thread.start()
+            self.addCleanup(_stop_server, web, web_thread)
+
+            page_errors = []
+            with sync_playwright() as playwright:
+                browser = playwright.chromium.launch()
+                page = browser.new_page()
+                page.on("pageerror", lambda error: page_errors.append(str(error)))
+                page.goto(f"http://127.0.0.1:{web.server_port}")
+                page.locator("#model-file").set_input_files(str(model_path))
+                page.locator("#upload").click()
+                expect(page.locator("#model-state")).to_contain_text("Loaded more-objects.osm")
+                page.locator('.browser-group-toggle[data-group="more"]').click()
+                subtabs = page.locator("#browser-subtabs")
+                subtabs.get_by_role("button", name="Site (", exact=False).click()
+                page.locator('.browser-type[data-object-type="Site"]').click()
+                page.locator(".object-row", has_text="UI site").click()
+                panel = page.locator("#inspector-panel")
+                expect(page.locator("#form-title")).to_have_text("Site: UI site")
+                expect(panel.locator("fieldset.fields")).to_have_count(0)
+
+                subtabs.get_by_role(
+                    "button", name="Energy Management System (EMS) (", exact=False,
+                ).click()
+                page.locator(
+                    '.browser-type[data-object-type="EnergyManagementSystem:Program"]'
+                ).click()
+                page.locator(".object-row", has_text="UI_read_only_program").click()
+                expect(page.locator("#form-title")).to_contain_text("UI_read_only_program")
+                expect(panel.get_by_role("textbox", name="Name")).to_be_disabled()
+                expect(panel.locator(".read-only-note")).to_contain_text("Read-only here")
+                expect(panel.get_by_role("button", name="Save changes")).to_be_hidden()
+                self.assertEqual(page_errors, [])
+                browser.close()
+
     def test_object_table_search_and_load_more_for_large_model(self):
         import openstudio
         from playwright.sync_api import expect, sync_playwright

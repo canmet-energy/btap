@@ -227,9 +227,33 @@ usage charges. Validate the corpus offline with `--validate-only`.
 The core library and server use only the Python standard library in addition
 to the SDK already required by BTAP.
 
-Regenerate the SDK catalog after an OpenStudio SDK update:
+The object catalog covers every object type in the installed OpenStudio SDK
+(564 in 3.11.0). Types outside the established workflows appear under
+**More objects**, grouped as the SDK groups them. EMS, Python plugin and
+External Interface objects are shown read-only, because their fields hold
+programs or endpoints that EnergyPlus runs during a simulation.
+
+### Upgrading OpenStudio / EnergyPlus
+
+The catalog is generated, so a new SDK version is adopted by regenerating it.
+Review first: field IDs such as `N2` are positional, and a field inserted by
+a new IDD silently moves every later ID onto a different field.
 
 ```bash
-OPENSTUDIO_PYTHON=/usr/local/openstudio-3.11.0/Python \
-  python3 scripts/generate_ui_catalog.py
+export OPENSTUDIO_PYTHON=/usr/local/openstudio-<new>/Python
+# 1. Review what the new SDK changes; exits 1 if a stored reference breaks.
+python3 scripts/generate_ui_catalog.py --report /tmp/ui-catalog-upgrade.md
+# 2. Fix every "Must fix" item (overlays, relationships, composition
+#    examples), then regenerate and check.
+python3 scripts/generate_ui_catalog.py
+python3 scripts/generate_ui_catalog.py --check
 ```
+
+The report lists added, removed and changed types, field property changes
+(units, choices, limits, required), and each field ID that now names a
+different field. The server refuses to start when the installed IDD version
+differs from the catalog's, and `test_catalog_covers_every_object_type_of_the_installed_sdk`
+fails until the catalog is regenerated, so an upgrade cannot pass unnoticed.
+Translate the new types' group names in `data/translations.json`, and note
+that the HVAC templates and their sizing sweep are regenerated separately
+(`scripts/generate_ui_hvac_templates.py`, `scripts/simulate_all_systems.py`).

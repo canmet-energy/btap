@@ -1581,18 +1581,21 @@ const BROWSER_GROUPS = [
   { id: "building", label: () => t("workflow.site"), matches: () => false },
   { id: "schedules", label: () => t("browser.tab.schedules"), matches: (type) => type.startsWith("Schedule") || type === "DefaultScheduleSet" },
   { id: "constructions", label: () => t("browser.tab.constructions"), matches: (type) => isConstructionSetType(type) || type.startsWith("Construction") || type.startsWith("Material") || type.startsWith("WindowMaterial:") },
-  { id: "loads", label: () => t("browser.tab.loads"), matches: (type) => /^(Lights|ElectricEquipment|People)(:Definition)?$/.test(type) || type === "DesignSpecification:OutdoorAir" },
+  { id: "loads", label: () => t("browser.tab.loads"), matches: (type) => /^(Lights|ElectricEquipment|People)(:Definition)?$/.test(type) || type === "DesignSpecification:OutdoorAir" || LOAD_IDD_GROUPS.has(state.catalog?.objects[type]?.group) },
   { id: "space_types", label: () => t("browser.tab.space_types"), matches: (type) => type === "SpaceType" },
   { id: "geometry", label: () => t("workflow.geometry"), matches: (type) => ["Surface", "SubSurface"].includes(type) },
   { id: "facility", label: () => t("workflow.facility"), matches: (type) => ["Building", "BuildingStory"].includes(type) },
   { id: "spaces", label: () => t("workflow.spaces"), matches: (type) => type === "Space" },
   { id: "zones", label: () => t("browser.tab.zones"), matches: (type) => ["ThermalZone", "Sizing:Zone", "ThermostatSetpoint:DualSetpoint"].includes(type) },
   { id: "hvac", label: () => t("browser.tab.hvac"), matches: (type) => state.catalog?.objects[type]?.group === "OpenStudio HVAC" },
+  // Every other OpenStudio type, by its IDD group: the catalog covers the SDK.
+  { id: "more", label: () => t("browser.tab.more"), matches: () => true },
   { id: "outputs", label: () => t("workflow.outputs"), matches: () => false },
   { id: "settings", label: () => t("workflow.settings"), matches: () => false },
   { id: "run", label: () => t("workflow.run"), matches: () => false },
   { id: "results", label: () => t("workflow.results"), matches: () => false },
 ];
+const LOAD_IDD_GROUPS = new Set(["OpenStudio Space Loads", "OpenStudio Space Load Definitions"]);
 const GENERATED_OBJECT_TYPES = new Set(["Sizing:Zone", "Sizing:System", "Sizing:Plant"]);
 const HVAC_FAMILIES = [
   ["air_loops", (type) => type === "AirLoopHVAC"],
@@ -1607,6 +1610,19 @@ const HVAC_FAMILIES = [
   ["curves", (type) => type.startsWith("Curve:")],
 ];
 
+// "More objects" subtabs: one per IDD group, labelled without the SDK prefix.
+function iddGroupFamilies(categories) {
+  const byGroup = new Map();
+  for (const type of categories) {
+    const group = state.catalog.objects[type].group;
+    if (!byGroup.has(group)) byGroup.set(group, []);
+    byGroup.get(group).push(type);
+  }
+  return [...byGroup].map(([group, kinds]) => [
+    group, tCatalog(group.replace(/^OpenStudio /, ""), "sections"), kinds,
+  ]).sort((a, b) => a[1].localeCompare(b[1]));
+}
+
 function isConstructionSetType(type) {
   return type.startsWith("DefaultConstruction")
     || type === "DefaultSurfaceConstructions"
@@ -1617,7 +1633,9 @@ function hvacFamilies(categories) {
   const families = HVAC_FAMILIES.map(([key, matches]) => [
     key, t(`browser.hvac_family.${key}`), categories.filter(matches),
   ]);
-  const other = categories.filter((type) => !HVAC_FAMILIES.some(([, matches]) => matches(type)));
+  // The SDK has ~200 other HVAC types; list only those this model contains.
+  const other = categories.filter((type) => browser.counts[type]
+    && !HVAC_FAMILIES.some(([, matches]) => matches(type)));
   if (other.length) families.push(["other", t("browser.hvac_family.other"), other]);
   return families.filter(([, , kinds]) => kinds.length);
 }
@@ -1757,7 +1775,7 @@ byId("nav-back").addEventListener("click", () => {
 let browserSearchTimer;
 
 function browserGroupFor(type) {
-  return BROWSER_GROUPS.find((group) => group.matches(type))?.id || "hvac";
+  return BROWSER_GROUPS.find((group) => group.matches(type))?.id || "more";
 }
 
 function typeLabel(type) {
@@ -1911,6 +1929,21 @@ function renderBrowserTree() {
           const current = browser.view !== "hvac" && kinds.includes(browser.type);
           if (current) activeTypes = kinds;
           subtabs.append(navigationButton(`${label} (${total})`, `hvac-${key}`, current, () => {
+            void selectBrowserType(kinds.find((type) => browser.counts[type]) || kinds[0]);
+          }));
+        }
+        typeTabs = subtypes;
+        subtypes.hidden = !activeTypes.length;
+      }
+      if (group.id === "more") {
+        const families = iddGroupFamilies(categories);
+        const activeKey = families.find(([, , kinds]) => kinds.includes(browser.type))?.[0];
+        activeTypes = [];
+        for (const [key, label, kinds] of families) {
+          const total = kinds.reduce((sum, type) => sum + (browser.counts[type] || 0), 0);
+          const current = key === activeKey;
+          if (current) activeTypes = kinds;
+          subtabs.append(navigationButton(`${label} (${total})`, `more-${key}`, current, () => {
             void selectBrowserType(kinds.find((type) => browser.counts[type]) || kinds[0]);
           }));
         }
@@ -2214,7 +2247,7 @@ function inspectorSpec(type) {
   const schema = state.catalog.objects[type];
   const isGeometry = ["Surface", "SubSurface"].includes(type);
   const fields = schema.fields
-    .filter((field) => field.editable && (!isGeometry || ["Name", "Construction Name"].includes(field.name)))
+    .filter((field) => (field.editable || (schema.read_only && field.type !== "handle")) && (!isGeometry || ["Name", "Construction Name"].includes(field.name)))
     .map((field) => field.id)
     .slice(0, 60);
   const facilityFields = facilityPropertyFieldIds(type, schema);
@@ -2773,8 +2806,17 @@ async function renderSpec(spec, preserveSelections = false, options = {}) {
     usageNote.className = "object-usage";
     usageNote.hidden = true;
     card.append(usageNote);
-    const fields = document.createElement("div");
+    // A read-only type (EMS, plugins, co-simulation) shows its values in a
+    // disabled fieldset: its fields hold programs EnergyPlus would run.
+    const fields = document.createElement(schema.read_only ? "fieldset" : "div");
     fields.className = "fields";
+    if (schema.read_only) {
+      fields.disabled = true;
+      const note = document.createElement("p");
+      note.className = "read-only-note";
+      note.textContent = t(`form.read_only_${schema.read_only}`);
+      card.append(note);
+    }
     const fieldNodes = [];
     const relationshipLists = [];
     for (const relationshipId of section.relationships || []) {
@@ -2789,7 +2831,7 @@ async function renderSpec(spec, preserveSelections = false, options = {}) {
     let fieldGroup = null;
     for (const fieldId of section.fields) {
       const field = schema.fields.find((item) => item.id === fieldId);
-      if (!field || !field.editable) continue;
+      if (!field || !(field.editable || (schema.read_only && field.type !== "handle"))) continue;
       if (browse && field.section && field.section !== fieldGroup) {
         fieldGroup = field.section;
         const groupHeading = document.createElement("h4");
@@ -2885,7 +2927,7 @@ async function renderSpec(spec, preserveSelections = false, options = {}) {
     save.className = "field-actions";
     save.textContent = t("form.save_changes");
     save.disabled = true;
-    save.hidden = fieldNodes.length === 0;
+    save.hidden = fieldNodes.length === 0 || Boolean(schema.read_only);
     card.append(save);
     const updateLinkedAction = ({ field, input, linkedAction }) => {
       if (!linkedAction) return;

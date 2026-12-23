@@ -4,10 +4,18 @@ Code-agnostic OpenStudio authoring surfaces. This subpackage depends on the
 OpenStudio SDK and `btap.audit` only; it must not import `btap.modeling`,
 `btap.codes`, `btap.costing`, `btap.stock` or `btap.simulation`.
 
-- `data/catalog.json` is generated from the OpenStudio SDK's OpenStudio IDD.
-  Add supported types in `scripts/generate_ui_catalog.py`; review the output
-  and run `OPENSTUDIO_PYTHON=/usr/local/openstudio-3.11.0/Python python3
-  scripts/generate_ui_catalog.py --check`.
+- `data/catalog.json` is generated from the OpenStudio SDK's OpenStudio IDD
+  and covers EVERY `OS:` type; never hand-list types. `core` marks the
+  established workflow types (`CORE_OBJECT_NAMES`), which LLM prompts always
+  carry; others reach a prompt only by searching the request. EMS, Python
+  plugin and External Interface types are `read_only`: their fields hold code
+  EnergyPlus runs, so the server refuses to edit, create, copy or delete them.
+- Field IDs (`A3`, `N2`) are POSITIONAL. An IDD that inserts a field shifts
+  later IDs onto different fields, silently changing stored specs and
+  composition examples. On an SDK upgrade, run
+  `scripts/generate_ui_catalog.py --report <file>` BEFORE regenerating; it
+  lists added, removed and changed types, every shifted ID, and the stored
+  references that break (exit 1).
 - `data/overlays.json` contains authored presentation hints only. It must not
   change IDD field constraints, allowed object references or model values.
 - `data/composition_examples.json` contains a few catalog-validated prompt/spec

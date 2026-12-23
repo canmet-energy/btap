@@ -28,10 +28,25 @@ TIMESTEPS_PER_HOUR = (1, 2, 3, 4, 5, 6, 10, 12, 15, 20, 30, 60)
 _M3_PER_FT3 = 0.028316846592
 _M3_PER_GALLON = 0.003785411784
 _PA_PER_IN_H2O = 249.08891
+_M2_PER_FT2 = 0.09290304
+_BTU_PER_HOUR_PER_W = 3600 / 1055.05585262
 _UNIT_CONVERSION_FACTORS = {
     ("J/kg-K", "Btu/lb-R"): 1 / 4186.8,
     ("Pa", "inH2O"): 1 / _PA_PER_IN_H2O,
     ("Pa", "ftH2O"): 1 / (_PA_PER_IN_H2O * 12),
+    # Pairs the full-SDK catalog adds that openstudio.convert cannot do.
+    ("W-s/m3", "W-min/gal"): _M3_PER_GALLON / 60,
+    ("cm2", "in2"): 1 / 6.4516,
+    # A temperature DIFFERENCE, which the IDD labels plain F: no offset.
+    ("deltaC", "F"): 1.8,
+    ("m2/person", "ft2/person"): 1 / _M2_PER_FT2,
+    ("m3/hr", "gal/hr"): 1 / _M3_PER_GALLON,
+    ("m3/hr-m2", "gal/hr-ft2"): _M2_PER_FT2 / _M3_PER_GALLON,
+    ("m3/hr-person", "gal/hr-person"): 1 / _M3_PER_GALLON,
+    ("m3/m2", "gal/ft2"): _M2_PER_FT2 / _M3_PER_GALLON,
+    ("m3/person", "gal/person"): 1 / _M3_PER_GALLON,
+    ("m3/s-W", "(ft3/min)/(Btu/h)"): 60 / _M3_PER_FT3 / _BTU_PER_HOUR_PER_W,
+    ("m3/s-m", "gal/min-ft"): 60 / _M3_PER_GALLON * 0.3048,
     ("W-s/m3-Pa", "W-min/ft3-inH2O"): _M3_PER_FT3 * _PA_PER_IN_H2O / 60,
     ("W-s/m3-Pa", "W-min/gal-ftH2O"): _M3_PER_GALLON * _PA_PER_IN_H2O * 12 / 60,
     ("W/(m3/s)", "W/(ft3/min)"): _M3_PER_FT3 / 60,
@@ -85,6 +100,17 @@ def _is_topology_reference(field: dict) -> bool:
     return bool(_TOPOLOGY_REFERENCE_LISTS.intersection(field.get("object_lists", ())))
 
 
+def _require_writable(schema: dict) -> None:
+    """Refuse edits to a read-only catalog type (EMS, plugins, co-simulation)."""
+    if schema.get("read_only"):
+        raise ValueError(
+            f"{schema['idd_name']} is read-only in this interface: its fields hold "
+            "programs or endpoints that EnergyPlus runs during a simulation"
+            if schema["read_only"] == "program"
+            else f"{schema['idd_name']} is managed by the OpenStudio SDK and is read-only"
+        )
+
+
 @functools.cache
 def _copyable_object_types() -> tuple[str, ...]:
     """Catalog types that copy/delete may target; each operation verifies its effects."""
@@ -99,6 +125,7 @@ def _copyable_object_types() -> tuple[str, ...]:
         idd = factory.getObject(schema["idd_name"])
         if (
             object_type not in _OWNED_SINGLETON_TYPES
+            and not schema.get("read_only")
             and idd.is_initialized()
             and not idd.get().properties().unique
         ):
@@ -2297,6 +2324,7 @@ def _set_field(model, command: dict) -> dict:
     idd = obj.iddObject()
     kind = idd.name().removeprefix("OS:")
     schema = get_object_type(kind)
+    _require_writable(schema)
     field_id, value = _assign(
         model, obj, idd, schema, command.get("field_id"), command.get("value"),
         command.get("group_index"), command.get("units", "SI"),
@@ -2669,6 +2697,7 @@ def _add_object(model, command: dict) -> dict:
     _require_keys(command, {"type", "object_type", "values"}, {"type", "object_type"})
     object_type = command.get("object_type")
     schema = get_object_type(object_type)
+    _require_writable(schema)
     values = command.get("values", {})
     if not isinstance(values, dict):
         raise ValueError("values must be an object keyed by catalog field ID")
@@ -3333,6 +3362,7 @@ def _add_extensible_group(model, command: dict) -> dict:
     idd = obj.iddObject()
     kind = idd.name().removeprefix("OS:")
     schema = get_object_type(kind)
+    _require_writable(schema)
     group_schema = schema["extensible_group"]
     if not group_schema:
         raise ValueError(f"{kind} has no extensible fields")
@@ -3366,6 +3396,7 @@ def _remove_extensible_group(model, command: dict) -> dict:
     idd = obj.iddObject()
     kind = idd.name().removeprefix("OS:")
     schema = get_object_type(kind)
+    _require_writable(schema)
     if not schema["extensible_group"]:
         raise ValueError(f"{kind} has no extensible fields")
     group_index = command.get("group_index")

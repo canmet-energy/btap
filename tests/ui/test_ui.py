@@ -141,6 +141,62 @@ class TestCatalogAndSpec(unittest.TestCase):
         self.assertEqual(pump_flow["units"], "m3/s")
         self.assertEqual(pump_flow["ip_units"], "gal/min")
 
+    def test_upgrade_report_flags_shifted_field_ids_and_broken_references(self):
+        from scripts.generate_ui_catalog import diff_catalogs, render_report, upgrade_problems
+
+        def field(field_id, name, **extra):
+            return {"id": field_id, "name": name, "type": "real", "units": "m", "choices": [], **extra}
+
+        def entry(fields):
+            return {"group": "OpenStudio HVAC", "fields": fields, "extensible_group": []}
+
+        old = {"idd_version": "3.11.0", "objects": {
+            "Boiler:HotWater": entry([field("A2", "Name"), field("N1", "Capacity")]),
+            "Gone:Type": entry([field("A2", "Name")]),
+        }}
+        # The new IDD inserts a field before Capacity, so N1 changes meaning.
+        new = {"idd_version": "3.12.0", "objects": {
+            "Boiler:HotWater": entry([
+                field("A2", "Name"), field("N1", "Inserted"), field("N2", "Capacity", units="kW"),
+            ]),
+            "New:Type": entry([field("A2", "Name")]),
+        }}
+        diff = diff_catalogs(old, new)
+        self.assertEqual(diff["added_types"], ["New:Type"])
+        self.assertEqual(diff["removed_types"], ["Gone:Type"])
+        boiler = diff["changed_types"]["Boiler:HotWater"]
+        self.assertEqual(boiler["added_fields"], ["Inserted"])
+        self.assertEqual(boiler["moved_ids"], [{"id": "N1", "was": "Capacity", "now": "Inserted"}])
+        self.assertEqual(boiler["changed_fields"]["Capacity"], {"units": {"was": "m", "now": "kW"}})
+        problems = upgrade_problems(diff, {
+            "examples": [(0, "Boiler:HotWater", "N1"), (1, "Boiler:HotWater", "A2")],
+            "overlay_types": ["Gone:Type"],
+            "relationship_types": [],
+        })
+        self.assertEqual(problems, [
+            "composition example 0: Boiler:HotWater N1 was 'Capacity' and is now 'Inserted'",
+            "overlay type refers to removed type Gone:Type",
+        ])
+        report = render_report(diff, problems)
+        self.assertIn("3.11.0 -> 3.12.0", report)
+        self.assertIn("ID N1: was 'Capacity', now 'Inserted'", report)
+
+    def test_composer_prompt_carries_core_types_and_searched_matches_only(self):
+        from btap.ui.server import PROMPT_SEARCH_LIMIT, _prompt_object_types
+
+        objects = get_catalog()["objects"]
+        core = {name for name, item in objects.items() if item["core"]}
+        chosen = _prompt_object_types("Show the refrigeration cases and walk-ins")
+        self.assertTrue(core.issubset(chosen))
+        self.assertIn("Refrigeration:Case", chosen)
+        self.assertIn("Refrigeration:WalkIn", chosen)
+        self.assertNotIn("Generator:PVWatts", chosen)
+        self.assertLessEqual(len(chosen), len(core) + PROMPT_SEARCH_LIMIT)
+        self.assertIn(
+            "Generator:PVWatts",
+            _prompt_object_types("tidy the form", ["Generator:PVWatts"]),
+        )
+
     def test_composition_examples_are_catalog_valid_and_minimal(self):
         examples = json.loads(
             files("btap.ui").joinpath("data/composition_examples.json").read_text(
@@ -1457,6 +1513,51 @@ class TestOpenStudioModelCommands(unittest.TestCase):
         ):
             with self.assertRaises(ValueError):
                 authoring.preview_air_zones(model, loop_handle, [change])
+
+    def test_catalog_covers_every_object_type_of_the_installed_sdk(self):
+        # Fails on an SDK upgrade until the catalog is regenerated; run
+        # scripts/generate_ui_catalog.py --report to review what changed.
+        import openstudio
+
+        factory = openstudio.IddFactory.instance()
+        file_type = openstudio.IddFileType("OpenStudio")
+        installed = {item.name() for item in factory.getObjects(file_type) if item.name().startswith("OS:")}
+        catalog = get_catalog()
+        self.assertEqual(catalog["idd_version"], factory.getVersion(file_type))
+        self.assertEqual({item["idd_name"] for item in catalog["objects"].values()}, installed)
+
+    def test_program_objects_are_read_only(self):
+        import openstudio
+
+        model = openstudio.model.Model()
+        program = openstudio.model.EnergyManagementSystemProgram(model)
+        program.setName("UI_read_only_program")
+        schema = get_object_type("EnergyManagementSystem:Program")
+        self.assertEqual(schema["read_only"], "program")
+        self.assertFalse(any(item["editable"] for item in schema["fields"] + schema["extensible_group"]))
+        name = next(item for item in schema["fields"] if item["name"] == "Name")
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "ems.osm"
+            self.assertTrue(model.save(openstudio.path(str(path)), True))
+            sessions = ModelSessions()
+            session = sessions.create(path.read_bytes())
+        app = create_app(sessions)
+        for command in (
+            {"type": "set_field", "handle": str(program.handle()), "field_id": name["id"], "value": "Renamed"},
+            {"type": "add_object", "object_type": "EnergyManagementSystem:Program", "values": {}},
+            {"type": "add_object", "object_type": "PythonPlugin:Instance", "values": {}},
+        ):
+            with self.subTest(command=command["type"], object_type=command.get("object_type")):
+                status, body = wsgi_request(
+                    app, "POST", f"/api/models/{session.id}/commands", json.dumps(command).encode(),
+                )
+                self.assertTrue(status["status"].startswith("400"), body)
+                self.assertIn("read-only", body.decode())
+        self.assertEqual(session.revision, 0)
+        status, body = wsgi_request(app, "GET", "/api/ui/object-actions")
+        actions = json.loads(body)
+        for key in ("duplicate_types", "delete_types", "create_types"):
+            self.assertNotIn("EnergyManagementSystem:Program", actions[key])
 
     def test_topology_node_reference_cannot_be_edited_as_a_field(self):
         import openstudio

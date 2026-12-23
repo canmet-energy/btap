@@ -1220,6 +1220,8 @@
     "nav.back_to": {"en": "Back to {place} (Alt+←)", "fr": "Retour à {place} (Alt+←)"},
     "form.default_named": {"en": "Default: {name}", "fr": "Par défaut : {name}"},
     "form.default_none": {"en": "Default: none", "fr": "Par défaut : aucune"},
+    "form.read_only_program": {"en": "Read-only here: these fields hold programs or endpoints that EnergyPlus runs during a simulation.", "fr": "Lecture seule ici : ces champs contiennent des programmes ou des points de connexion qu’EnergyPlus exécute pendant une simulation."},
+    "form.read_only_sdk": {"en": "Read-only here: OpenStudio manages this object.", "fr": "Lecture seule ici : OpenStudio gère cet objet."},
     "form.inherited_from": {"en": "Inherited from", "fr": "Hérité de"},
     "form.inherited_building_space_type": {"en": "Inherited from the building’s space type", "fr": "Hérité du type d’espace du bâtiment"},
     "form.inherited_adjacent": {"en": "Taken from the matched surface", "fr": "Repris de la surface appariée"},
@@ -1897,6 +1899,7 @@
       "en": "HVAC systems",
       "fr": "Systèmes CVCA"
     },
+    "browser.tab.more": {"en": "More objects", "fr": "Autres objets"},
     "browser.hvac_family.air_loops": {
       "en": "Air loops",
       "fr": "Boucles d’air"
@@ -2074,6 +2077,31 @@
       }
     },
     "sections": {
+      "AirflowNetwork": {"en": "AirflowNetwork", "fr": "Réseau de flux d’air"},
+      "Electric Load Center-Generator Specifications": {"en": "Electric Load Center-Generator Specifications", "fr": "Centre de charge électrique et génératrices"},
+      "Energy Management System (EMS)": {"en": "Energy Management System (EMS)", "fr": "Système de gestion de l’énergie (EMS)"},
+      "External Interface": {"en": "External Interface", "fr": "Interface externe"},
+      "Advanced Construction, Surface, Zone Concepts": {"en": "Advanced Construction, Surface, Zone Concepts", "fr": "Concepts avancés de construction, de surface et de zone"},
+      "Constructions": {"en": "Constructions", "fr": "Constructions"},
+      "Core": {"en": "Core", "fr": "Noyau"},
+      "Economics": {"en": "Economics", "fr": "Économie"},
+      "Exterior Equipment": {"en": "Exterior Equipment", "fr": "Équipement extérieur"},
+      "Exterior Equipment Definitions": {"en": "Exterior Equipment Definitions", "fr": "Définitions d’équipement extérieur"},
+      "Geometry": {"en": "Geometry", "fr": "Géométrie"},
+      "HVAC": {"en": "HVAC", "fr": "CVCA"},
+      "Lighting Simulation": {"en": "Lighting Simulation", "fr": "Simulation de l’éclairage"},
+      "Materials": {"en": "Materials", "fr": "Matériaux"},
+      "Output Requests": {"en": "Output Requests", "fr": "Demandes de sorties"},
+      "Refrigeration": {"en": "Refrigeration", "fr": "Réfrigération"},
+      "Resources": {"en": "Resources", "fr": "Ressources"},
+      "Schedules": {"en": "Schedules", "fr": "Horaires"},
+      "Simulation": {"en": "Simulation", "fr": "Simulation"},
+      "Site": {"en": "Site", "fr": "Site"},
+      "Space Load Definitions": {"en": "Space Load Definitions", "fr": "Définitions des charges d’espace"},
+      "Space Loads": {"en": "Space Loads", "fr": "Charges d’espace"},
+      "Python Plugin System": {"en": "Python Plugin System", "fr": "Système de modules d’extension Python"},
+      "Solar Collectors": {"en": "Solar Collectors", "fr": "Capteurs solaires"},
+      "User Defined HVAC and Plant Component Models": {"en": "User Defined HVAC and Plant Component Models", "fr": "Modèles de composants CVCA et de centrale définis par l’utilisateur"},
       "Properties": {
         "en": "Properties",
         "fr": "Propriétés"

@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import functools
+import gzip
 import hmac
 import json
 import os
@@ -245,7 +247,7 @@ def compose_ui(message: str, locale: str = "en") -> dict:
     translations = get_ui_translations(locale)
     catalog_translations = translations.get("catalog", {})
 
-    objects = get_catalog()["objects"]
+    objects = _prompt_object_types(message)
     catalog_summary = [
         {
             "object_type": name,
@@ -358,7 +360,9 @@ def compose_ui_patch(message: str, current_spec: dict, revision: int) -> dict:
                 if field.get("editable", True)
             ],
         }
-        for name, item in get_catalog()["objects"].items()
+        for name, item in _prompt_object_types(
+            message, [section["object_type"] for section in current_spec["sections"]]
+        ).items()
     ]
     system = (
         "Return only a version-1 JSON patch for the current BTAP OpenStudio UI form. "
@@ -948,7 +952,15 @@ def _route(
         status, response = _mcp(payload, sessions, hvac_authoring, principal)
         return status, {"Content-Type": "application/json"}, b"" if response is None else _json(response)
     if method == "GET" and path == "/api/catalog":
-        return 200, {"Content-Type": "application/json"}, _json(get_catalog())
+        # The catalog covers every OpenStudio type (~3 MB of JSON); it is
+        # static, so it is compressed once and sent compressed when accepted.
+        if "gzip" in environ.get("HTTP_ACCEPT_ENCODING", ""):
+            return 200, {
+                "Content-Type": "application/json",
+                "Content-Encoding": "gzip",
+                "Vary": "Accept-Encoding",
+            }, _gzipped_catalog()
+        return 200, {"Content-Type": "application/json", "Vary": "Accept-Encoding"}, _json(get_catalog())
     if method == "GET" and path == "/api/relationships":
         return 200, {"Content-Type": "application/json"}, _json(get_relationship_catalog())
     if method == "GET" and path == "/api/ui/spec-schema":
@@ -2108,6 +2120,48 @@ _VENDOR_ASSETS = frozenset({
 
 def _asset(name: str) -> bytes:
     return files("btap.ui").joinpath("static", name).read_bytes()
+
+
+#: Non-core object types a composer prompt may add from a search of the request.
+PROMPT_SEARCH_LIMIT = 20
+_PROMPT_STOP_WORDS = frozenset({
+    "with", "that", "this", "from", "show", "edit", "want", "form", "into", "only",
+    "have", "each", "make", "list", "field", "fields", "pour", "avec", "dans",
+    "afficher", "modifier", "formulaire", "the", "and",
+})
+
+
+def _prompt_object_types(message: str, extra_types=()) -> dict:
+    """The catalog entries a composer prompt carries.
+
+    The catalog covers every OpenStudio type, which is far too much for one
+    prompt, so a prompt carries the established workflow (`core`) types, any
+    type the current form already uses, and at most PROMPT_SEARCH_LIMIT other
+    types whose name or label matches a word of the request.
+    """
+    objects = get_catalog()["objects"]
+    chosen = {name for name, item in objects.items() if item.get("core")}
+    chosen.update(name for name in extra_types if name in objects)
+    words = {
+        word[:-1] if word.endswith("s") else word
+        for word in re.findall(r"[\w:-]{4,}", message.casefold())
+    } - _PROMPT_STOP_WORDS
+    scored = []
+    for name, item in objects.items():
+        if name in chosen:
+            continue
+        haystack = f"{name} {item['label']}".casefold()
+        score = sum(word in haystack for word in words)
+        if score:
+            scored.append((-score, name))
+    found = [name for _, name in sorted(scored)[:PROMPT_SEARCH_LIMIT]]
+    chosen.update(found)
+    return {name: item for name, item in objects.items() if name in chosen}
+
+
+@functools.cache
+def _gzipped_catalog() -> bytes:
+    return gzip.compress(_json(get_catalog()), compresslevel=6, mtime=0)
 
 
 def _json(value: object) -> bytes:
