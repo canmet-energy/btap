@@ -455,6 +455,12 @@ DETERMINATION_SCENARIOS = [
     # rises, the target grows and proposed/target falls, the predicted
     # direction. Reference cooling unmet hours move 10.25 -> 13.75; heating
     # stays 0.0.
+    #
+    # #417 alone moved 10.25 -> 10.0 after it raised the SHW tank setpoint to the fixture
+    # target plus its deadband. That plant has no heat path into any zone (tank
+    # ambient is a 22 C schedule; water-use equipment carries no zone gain), so
+    # this one-timestep shift at the cooling threshold is numerical, not a
+    # change in any zone load.
     {"id": "determination-03-18-vav-hw-subset-reheat-annual",
      "lane": "parity", "kind": "cli", "replaces": [],
      "argv": ["<CORPUS>/18-vav-hw-subset-reheat.osm",

@@ -3399,7 +3399,7 @@
  },
  {
   "step": "coverage",
-  "action": "Service water temperature controls \u2014 implemented: the storage tank is built with an automatic setpoint: a constant ScheduleRuleset at the sizing max temperature is installed as BOTH the loop SetpointManagerScheduled and the WaterHeaterMixed setpointTemperatureSchedule, with a 2 C deadband and Cycle control, so the tank is temperature-controlled and the setpoint is adjustable by editing one schedule",
+  "action": "Service water temperature controls \u2014 implemented: the storage tank is built with automatic, adjustable temperature control: a constant ScheduleRuleset is installed as the loop SetpointManagerScheduled and the WaterHeaterMixed setpointTemperatureSchedule, with a 2 C deadband and Cycle control. The setpoint is the highest fixture target plus that deadband, so the tank cuts in at the target and delivered water never falls below it (#417). A heat-pump water heater instead takes a compressor setpoint of the target plus its 5 C deadband, with the tank element below the compressor cut-in as backup. The loop design exit temperature stays at the fixture target",
   "inputs": {
    "status": "implemented",
    "decisions_citing": 0,
