@@ -115,6 +115,32 @@ class TestSHW(unittest.TestCase):
         self.assertTrue(not audit.warnings
                         or not any("schedule" in w["action"] for w in audit.warnings))
 
+    # #417: a tank cycles on its deadband BELOW its setpoint. With the setpoint
+    # equal to the fixture target, supply sat between target-2 and target and
+    # EnergyPlus warned on every fixture every timestep.
+    def test_storage_tank_cuts_in_at_the_fixture_target(self):
+        from btap.codes.necb import shw
+
+        model = tagged_model()
+        shw.apply_shw(model, code="necb2020", fuel="NaturalGas")
+        [heater] = model.getWaterHeaterMixeds()
+        tank_setpoint = _constant_value(heater.setpointTemperatureSchedule().get())
+        targets = {_constant_value(w.waterUseEquipmentDefinition().targetTemperatureSchedule().get())
+                   for w in model.getWaterUseEquipments()}
+        cut_in = tank_setpoint - heater.deadbandTemperatureDifference()
+        self.assertEqual({60.0}, targets)
+        self.assertAlmostEqual(max(targets), cut_in, delta=1e-9)
+
+        [loop] = [lp for lp in model.getPlantLoops()
+                  if lp.nameString() == "Main Service Water Loop"]
+        self.assertGreaterEqual(loop.maximumLoopTemperature(), tank_setpoint)
+        self.assertAlmostEqual(max(targets), loop.sizingPlant().designLoopExitTemperature(),
+                               msg="design discharge stays at the target (6.2.5.1)")
+        [manager] = [m for m in loop.supplyOutletNode().setpointManagers()
+                     if m.to_SetpointManagerScheduled().is_initialized()]
+        self.assertAlmostEqual(tank_setpoint, _constant_value(
+            manager.to_SetpointManagerScheduled().get().schedule()), delta=1e-9)
+
     def test_no_demand_no_loop(self):
         from btap.audit import AuditLog
         from btap.codes.necb import shw
@@ -255,3 +281,9 @@ class TestSHW(unittest.TestCase):
         coverage = [e for e in audit.entries if e["step"] == "coverage"]
         self.assertGreaterEqual(len(coverage), 6)
         self.assertTrue(any(e["level"] == "warning" for e in coverage), "gaps warn")
+
+
+def _constant_value(schedule):
+    values = schedule.to_ScheduleRuleset().get().defaultDaySchedule().values()
+    assert len(values) == 1, values
+    return values[0]

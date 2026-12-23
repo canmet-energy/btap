@@ -25,6 +25,8 @@ from btap.codes.necb.loads import space_types as loads_space_types
 from btap.modeling.hvac import efficiency as _mod_efficiency
 
 DAY_KEYS = ("Default|Wkdy", "Sat", "Sun|Hol")
+TANK_DEADBAND_K = 2.0
+HPWH_DEADBAND_K = 5.0
 NEXT_DAY = {"Default|Wkdy": "Sat", "Sat": "Sun|Hol", "Sun|Hol": "Default|Wkdy"}
 
 _NUMERIC_PREFIX = re.compile(r"[-+]?\d*\.?\d+(?:[eE][-+]?\d+)?")
@@ -191,7 +193,9 @@ def _apply_shw(model, ruleset, *, fuel="NaturalGas", shw_scale=1.0, audit=None):
 
     rules = ruleset.rules("shw")["autosize"]
     heat_pump = str(fuel) == "HeatPump"
-    loop = _build_loop(model, sizing, "Electricity" if heat_pump else fuel, rules, audit)
+    temperatures = _plant_temperatures(sizing["max_temp_c"], heat_pump=heat_pump, audit=audit)
+    loop = _build_loop(model, sizing, "Electricity" if heat_pump else fuel, rules, audit,
+                       temperatures)
 
     for entry in sizing["spaces_w_dhw"]:
         _add_water_use(model, loop, entry, ruleset, audit)
@@ -199,7 +203,7 @@ def _apply_shw(model, ruleset, *, fuel="NaturalGas", shw_scale=1.0, audit=None):
     tank = [c.to_WaterHeaterMixed().get() for c in loop.supplyComponents(
         openstudio.model.WaterHeaterMixed.iddObjectType())][0]
     if heat_pump:
-        hpwh = _wrap_heat_pump(model, tank, sizing, audit)
+        hpwh = _wrap_heat_pump(model, tank, sizing, audit, temperatures)
         Efficiency._apply_heat_pump_efficiency(hpwh, ruleset, audit=audit)
     else:
         Efficiency._apply_efficiency(tank, ruleset, audit=audit)
@@ -216,7 +220,39 @@ def _apply_shw(model, ruleset, *, fuel="NaturalGas", shw_scale=1.0, audit=None):
     return loop
 
 
-def _wrap_heat_pump(model, tank, sizing, audit):
+def _plant_temperatures(target_c, *, heat_pump, audit):
+    """Plant setpoints that keep delivered water at or above the fixture target.
+
+    A tank cycles on its deadband BELOW its setpoint, so a setpoint equal to
+    the target leaves supply short of it for much of the year (#417). Storage
+    tanks therefore cut in at the target. A heat-pump water heater's compressor
+    cuts in at the target instead, with the tank element below that cut-in, as
+    the EnergyPlus HPWH input rules require, so the element is backup only.
+    """
+    if heat_pump:
+        compressor = target_c + HPWH_DEADBAND_K
+        temperatures = {"loop": compressor, "tank": target_c - TANK_DEADBAND_K,
+                        "compressor": compressor}
+    else:
+        tank = target_c + TANK_DEADBAND_K
+        temperatures = {"loop": tank, "tank": tank, "compressor": None}
+    audit.decision("shw", "SHW plant setpoints keep delivered water at or above the "
+                          "fixture target temperature",
+                   inputs={"fixture_target_c": target_c,
+                           "tank_deadband_k": TANK_DEADBAND_K,
+                           "tank_setpoint_c": temperatures["tank"],
+                           "compressor_setpoint_c": temperatures["compressor"],
+                           "compressor_deadband_k": HPWH_DEADBAND_K if heat_pump else None},
+                   evidence="storage-tank cut-in = setpoint - deadband = fixture target; "
+                            "a heat-pump compressor cuts in at the target with the tank "
+                            "element below it as backup. The loop design exit temperature "
+                            "stays at the fixture target, so the 6.2.5.1 design-discharge "
+                            "test is unchanged",
+                   article="6.2.4.1.")
+    return temperatures
+
+
+def _wrap_heat_pump(model, tank, sizing, audit, temperatures):
     """Air-source heat-pump water heater (8.4.4.20.(2) energy type): a pumped-
     condenser WaterHeaterHeatPump wrapping the loop tank, placed in the zone
     of the largest demanding space (the compressor draws from and rejects to
@@ -228,6 +264,15 @@ def _wrap_heat_pump(model, tank, sizing, audit):
     default_tank = hpwh.tank()
     hpwh.setTank(tank)
     default_tank.remove()
+    default_setpoint = hpwh.compressorSetpointTemperatureSchedule()
+    compressor = _constant_schedule(
+        model, f"SHW HPWH Compressor Temp {ruby_str(temperatures['compressor'])}C",
+        temperatures["compressor"])
+    if not (hpwh.setCompressorSetpointTemperatureSchedule(compressor)
+            and hpwh.setDeadBandTemperatureDifference(HPWH_DEADBAND_K)):
+        raise ValueError("could not set the HPWH compressor setpoint")
+    if default_setpoint.directUseCount() == 0:
+        default_setpoint.remove()
 
     zone_space = max(sizing["spaces_w_dhw"],
                      key=lambda e: e["space"].floorArea())["space"]
@@ -241,17 +286,19 @@ def _wrap_heat_pump(model, tank, sizing, audit):
     return hpwh
 
 
-def _build_loop(model, sizing, fuel, rules, audit):
+def _build_loop(model, sizing, fuel, rules, audit, temperatures):
     loop = openstudio.model.PlantLoop(model)
     loop.setName("Main Service Water Loop")
-    loop.setMaximumLoopTemperature(60.0)
+    loop.setMaximumLoopTemperature(max(60.0, temperatures["loop"]))
     sizing_plant = loop.sizingPlant()
     sizing_plant.setLoopType("Heating")
     sizing_plant.setDesignLoopExitTemperature(sizing["max_temp_c"])
     sizing_plant.setLoopDesignTemperatureDifference(5.0)
 
     setpoint = _constant_schedule(
-        model, f"SHW Temp {ruby_str(sizing['max_temp_c'])}C", sizing["max_temp_c"])
+        model, f"SHW Temp {ruby_str(temperatures['loop'])}C", temperatures["loop"])
+    tank_setpoint = _constant_schedule(
+        model, f"SHW Tank Temp {ruby_str(temperatures['tank'])}C", temperatures["tank"])
     manager = openstudio.model.SetpointManagerScheduled(model, setpoint)
     manager.setName("Main Service Water Loop Setpoint Manager")
     manager.addToNode(loop.supplyOutletNode())
@@ -272,8 +319,8 @@ def _build_loop(model, sizing, fuel, rules, audit):
     heater.setTankVolume(sizing["tank_volume_si"])
     heater.setHeaterMaximumCapacity(sizing["tank_capacity_si"])
     heater.setHeaterFuelType(fuel)
-    heater.setSetpointTemperatureSchedule(setpoint)
-    heater.setDeadbandTemperatureDifference(2.0)
+    heater.setSetpointTemperatureSchedule(tank_setpoint)
+    heater.setDeadbandTemperatureDifference(TANK_DEADBAND_K)
     heater.setHeaterControlType("Cycle")
     heater.setOnCycleParasiticFuelConsumptionRate(sizing["parasitic_loss_w"])
     heater.setOffCycleParasiticFuelConsumptionRate(sizing["parasitic_loss_w"])

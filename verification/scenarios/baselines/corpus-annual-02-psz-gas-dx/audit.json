@@ -202,7 +202,7 @@
   "inputs": {
    "run_period": "1/1-1/7 (SHORTENED)",
    "clean_run": true,
-   "total_site_kwh": 3961,
+   "total_site_kwh": 3969,
    "unmet_heating_h": 0.0,
    "unmet_cooling_h": 0.0
   },
@@ -3004,7 +3004,7 @@
   "inputs": {
    "general_lpd_w_per_m2": 7.1,
    "primary_sidelighted_m2": 40.46,
-   "secondary_sidelighted_m2": 30.05,
+   "secondary_sidelighted_m2": 30.03,
    "toplighted_m2": 0.0,
    "floor_m2": 70.52,
    "sidelighting": true,
@@ -3024,13 +3024,13 @@
   "inputs": {
    "general_lpd_w_per_m2": 7.1,
    "primary_sidelighted_m2": 86.07,
-   "secondary_sidelighted_m2": 75.85,
+   "secondary_sidelighted_m2": 75.66,
    "toplighted_m2": 0.0,
    "floor_m2": 161.92,
    "sidelighting": true,
    "toplighting": false
   },
-  "value": "161.9 m2 under photocontrol",
+  "value": "161.7 m2 under photocontrol",
   "article": "4.2.2.1.(10); 4.2.2.1.(13)",
   "ruling": "D-57",
   "evidence": "4.2.2.1.(10)(a): 611 W of general lighting in 86.1 m2 of primary sidelighted area >= 150 W",
@@ -3044,13 +3044,13 @@
   "inputs": {
    "general_lpd_w_per_m2": 7.1,
    "primary_sidelighted_m2": 86.07,
-   "secondary_sidelighted_m2": 75.85,
+   "secondary_sidelighted_m2": 75.66,
    "toplighted_m2": 0.0,
    "floor_m2": 161.92,
    "sidelighting": true,
    "toplighting": false
   },
-  "value": "161.9 m2 under photocontrol",
+  "value": "161.7 m2 under photocontrol",
   "article": "4.2.2.1.(10); 4.2.2.1.(13)",
   "ruling": "D-57",
   "evidence": "4.2.2.1.(10)(a): 611 W of general lighting in 86.1 m2 of primary sidelighted area >= 150 W",
@@ -3064,7 +3064,7 @@
   "inputs": {
    "general_lpd_w_per_m2": 7.1,
    "primary_sidelighted_m2": 40.46,
-   "secondary_sidelighted_m2": 30.05,
+   "secondary_sidelighted_m2": 30.03,
    "toplighted_m2": 0.0,
    "floor_m2": 70.52,
    "sidelighting": true,
@@ -3100,7 +3100,7 @@
   "inputs": {
    "illuminance_lux": 400.0,
    "control": "Stepped x3",
-   "zone_fraction": 1.0
+   "zone_fraction": 0.9997
   },
   "article": "4.2.2.1.(10); 4.2.2.1.(11); 4.2.2.1.(13); 4.2.2.1.(14)",
   "ruling": "D-57",
@@ -3114,7 +3114,7 @@
   "inputs": {
    "illuminance_lux": 400.0,
    "control": "Stepped x3",
-   "zone_fraction": 1.0
+   "zone_fraction": 0.9988
   },
   "article": "4.2.2.1.(10); 4.2.2.1.(11); 4.2.2.1.(13); 4.2.2.1.(14)",
   "ruling": "D-57",
@@ -3128,7 +3128,7 @@
   "inputs": {
    "illuminance_lux": 400.0,
    "control": "Stepped x3",
-   "zone_fraction": 1.0
+   "zone_fraction": 0.9988
   },
   "article": "4.2.2.1.(10); 4.2.2.1.(11); 4.2.2.1.(13); 4.2.2.1.(14)",
   "ruling": "D-57",
@@ -3142,7 +3142,7 @@
   "inputs": {
    "illuminance_lux": 400.0,
    "control": "Stepped x3",
-   "zone_fraction": 1.0
+   "zone_fraction": 0.9997
   },
   "article": "4.2.2.1.(10); 4.2.2.1.(11); 4.2.2.1.(13); 4.2.2.1.(14)",
   "ruling": "D-57",
@@ -3276,7 +3276,7 @@
  },
  {
   "step": "coverage",
-  "action": "Service water temperature controls \u2014 implemented: the storage tank is built with an automatic setpoint: a constant ScheduleRuleset at the sizing max temperature is installed as BOTH the loop SetpointManagerScheduled and the WaterHeaterMixed setpointTemperatureSchedule, with a 2 C deadband and Cycle control, so the tank is temperature-controlled and the setpoint is adjustable by editing one schedule",
+  "action": "Service water temperature controls \u2014 implemented: the storage tank is built with automatic, adjustable temperature control: a constant ScheduleRuleset is installed as the loop SetpointManagerScheduled and the WaterHeaterMixed setpointTemperatureSchedule, with a 2 C deadband and Cycle control. The setpoint is the highest fixture target plus that deadband, so the tank cuts in at the target and delivered water never falls below it (#417). A heat-pump water heater instead takes a compressor setpoint of the target plus its 5 C deadband, with the tank element below the compressor cut-in as backup. The loop design exit temperature stays at the fixture target",
   "inputs": {
    "status": "implemented",
    "decisions_citing": 0,
@@ -3480,7 +3480,7 @@
   "target": "CoilCoolingDXMultiSpeed_dx",
   "action": "DX cooling modelled as 2 equal stages",
   "inputs": {
-   "capacity_kw": 17.9,
+   "capacity_kw": 17.8,
    "two_stage_max_kw": 66,
    "stage_size_kw": 66,
    "stages_required": 2,
@@ -3719,7 +3719,7 @@
    "table": "unitary_acs",
    "stages": 2,
    "heating_type": "All Other",
-   "top_stage_kw": 17.9
+   "top_stage_kw": 17.8
   },
   "value": "COP 3.98 (15.0SEER) on all 2 stages, binned by total capacity",
   "article": "NECB 2020 Table 5.2.12.1 (unitary equipment)",
@@ -4178,7 +4178,7 @@
   "inputs": {
    "run_period": "1/1-1/7 (SHORTENED)",
    "clean_run": true,
-   "total_site_kwh": 3428,
+   "total_site_kwh": 3433,
    "unmet_heating_h": 0.0,
    "unmet_cooling_h": 0.0
   },
@@ -4189,10 +4189,10 @@
   "step": "compliance",
   "action": "proposed EXCEEDS the building energy target",
   "inputs": {
-   "proposed_kwh": 3961.1,
-   "reference_building_energy_target_kwh": 3427.8
+   "proposed_kwh": 3969.4,
+   "reference_building_energy_target_kwh": 3433.3
   },
-  "value": "margin -533.3 kWh (-15.6%)",
+  "value": "margin -536.1 kWh (-15.6%)",
   "article": "8.4.1.2.(2)",
   "level": "decision"
  },

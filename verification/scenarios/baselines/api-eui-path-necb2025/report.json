@@ -7,9 +7,9 @@
  "path": "eui",
  "proposed": {
   "clean_run": true,
-  "total_site_kwh": 138258.3,
+  "total_site_kwh": 138572.2,
   "electricity_kwh": 40641.7,
-  "natural_gas_kwh": 97616.7,
+  "natural_gas_kwh": 97930.6,
   "district_heating_kwh": 0.0,
   "district_cooling_kwh": 0.0,
   "end_uses_kwh": {
@@ -19,10 +19,10 @@
    "pumps": 1563.9,
    "interior_lighting": 16775.0,
    "interior_equipment": 22302.8,
-   "water_systems": 12277.8
+   "water_systems": 12591.7
   },
   "floor_area_m2": 800.0,
-  "eui_kwh_per_m2": 172.8,
+  "eui_kwh_per_m2": 173.2,
   "unmet_occupied_hours": {
    "heating": 57.0,
    "cooling": 1587.75
@@ -59,7 +59,7 @@
   },
   "unplaceable_cooling": [],
   "cooling_attribution_disagreement": {},
-  "ghg_kg_co2e": 20412.2
+  "ghg_kg_co2e": 20470.3
  },
  "reference": {
   "method": "archetype EUI (Table 8.4.4.1)",
@@ -99,7 +99,7 @@
    "Story 1 West Perimeter Space (Office): cooling setpoint schedule differs on day 1 hour 1 (26.700 vs 35.000)"
   ]
  },
- "percent_of_target": 98.8,
+ "percent_of_target": 99.0,
  "tier": 1,
  "annual": true,
  "compliant": true,

@@ -449,6 +449,12 @@ DETERMINATION_SCENARIOS = [
     #
     # 114.0 -> 107.9 after D-123 applies the default thermal-bridge set to the
     # reference envelope; reference cooling unmet hours move 10.5 -> 10.25.
+    #
+    # 10.25 -> 10.0 after #417 raised the SHW tank setpoint to the fixture
+    # target plus its deadband. That plant has no heat path into any zone (tank
+    # ambient is a 22 C schedule; water-use equipment carries no zone gain), so
+    # this one-timestep shift at the cooling threshold is numerical, not a
+    # change in any zone load.
     {"id": "determination-03-18-vav-hw-subset-reheat-annual",
      "lane": "parity", "kind": "cli", "replaces": [],
      "argv": ["<CORPUS>/18-vav-hw-subset-reheat.osm",
@@ -470,7 +476,7 @@ DETERMINATION_SCENARIOS = [
          {"op": "json_equals", "file": "report.json",
           "path": "reference.unmet_occupied_hours.heating", "value": 0.0},
          {"op": "json_equals", "file": "report.json",
-           "path": "reference.unmet_occupied_hours.cooling", "value": 10.25},
+           "path": "reference.unmet_occupied_hours.cooling", "value": 10.0},
          {"op": "json_equals", "file": "report.json",
            "path": "proposed.unmet_occupied_hours.cooling", "value": 1.25},
          # Per block, because an aggregate can hide four drifting blocks.
