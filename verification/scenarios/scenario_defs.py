@@ -461,6 +461,11 @@ DETERMINATION_SCENARIOS = [
     # ambient is a 22 C schedule; water-use equipment carries no zone gain), so
     # this one-timestep shift at the cooling threshold is numerical, not a
     # change in any zone load.
+    #
+    # 105.7 -> 105.6 with D-129 and #417 combined: both buildings carry the
+    # same SHW plant, so the added tank energy grows proposed and target
+    # alike and the ratio dips. Combined reference cooling unmet hours stay
+    # at D-129's 13.75; the #417-only 10.0 does not survive the merge.
     {"id": "determination-03-18-vav-hw-subset-reheat-annual",
      "lane": "parity", "kind": "cli", "replaces": [],
      "argv": ["<CORPUS>/18-vav-hw-subset-reheat.osm",
@@ -494,7 +499,7 @@ DETERMINATION_SCENARIOS = [
           "value": 0.0},
          # And the verdict is about the PROPOSED building.
          {"op": "json_equals", "file": "report.json",
-          "path": "percent_of_target", "value": 105.7},
+          "path": "percent_of_target", "value": 105.6},
          {"op": "json_equals", "file": "report.json", "path": "compliant",
           "value": False},
      ]},
