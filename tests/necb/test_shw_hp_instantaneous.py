@@ -76,6 +76,26 @@ class TestHPInstantaneous(unittest.TestCase):
                             and "heat pump" in str(e.get("article") or "")
                             for e in audit.entries))
 
+    # #417 and the EnergyPlus HPWH input rule: the compressor cuts in at the
+    # fixture target, and the tank element sits below that cut-in as backup.
+    def test_heat_pump_compressor_cuts_in_at_the_target_with_element_below(self):
+        from btap.codes.necb import shw
+
+        model = tagged_model()
+        shw.apply_shw(model, code="necb2020", fuel="HeatPump")
+        [hpwh] = model.getWaterHeaterHeatPumps()
+        tank = hpwh.tank().to_WaterHeaterMixed().get()
+
+        def value(schedule):
+            [v] = schedule.to_ScheduleRuleset().get().defaultDaySchedule().values()
+            return v
+
+        target = max(value(w.waterUseEquipmentDefinition().targetTemperatureSchedule().get())
+                     for w in model.getWaterUseEquipments())
+        cut_in = value(hpwh.compressorSetpointTemperatureSchedule()) - hpwh.deadBandTemperatureDifference()
+        self.assertAlmostEqual(target, cut_in, delta=1e-9)
+        self.assertLess(value(tank.setpointTemperatureSchedule().get()), cut_in)
+
     def test_2025_uef_floor(self):
         from btap.codes.necb import shw
 

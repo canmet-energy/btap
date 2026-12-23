@@ -539,7 +539,7 @@
           "detail": "the part-load article: this edition's own quadratic FHeatPLC coefficients [0.021826, 0.97763, 0.000543] are already carried verbatim in the file as code_fheatplc, and the shipped cubic is the probe-verified image of PLF(x) = x / FHeatPLC(x) for the EnergyPlus degradation-divisor field (D-53); this edition publishes no table for the curve itself"
         }
       ],
-      "result_sha256": "9c59d79fae141dac9d51a40e10736c7c40dacc0f1c64b3e787bb8ba28e1a7548"
+      "result_sha256": "a68fd9f1ec04ca395a4036274982bd8122f0dbc9a49ec8b6b39e7549e7544505"
     },
     "tables/space_types.json": {
       "source": "oracle:f01da13a6b89e45761d1ede481fedb1c1aeb6ea0",
