@@ -3252,6 +3252,7 @@ def _reference_hvac(model, ruleset, building=None, audit=None, proposed_annual=N
             str(fan_coil.handle())
             for fan_coil in reference.getZoneHVACFourPipeFanCoils()
         }
+        _reset_inherited_zone_outdoor_air_sizing(zones)
         # NOT `replace_system`: the teardown already ran above for the whole
         # closure. Removing again here would destroy a plant another block's
         # system has already been built onto.
@@ -3626,6 +3627,26 @@ def _built_purchased_kinds(assignments, purchased_class):
         if config.get('boiler_part_load_curve_class') == purchased_class:
             kinds.add('heating')
     return kinds
+
+
+def _reset_inherited_zone_outdoor_air_sizing(zones):
+    """D-50 (#422): a built reference zone starts from the default Sizing:Zone
+    outdoor-air treatment, not the proposed model's. The zone's Sizing:Zone
+    survives teardown, so dedicated-outdoor-air accounting the PROPOSED carried
+    (a make-up-air design, or the builder's unheated-outdoor-air sizing with
+    its heating-airflow cap) reached a System 3, 4, 6 or hp reference — which
+    mixes its outdoor air and has no such accounting. Systems 1, 2 and 5 set
+    the accounting again through their builder's sizing block."""
+    for zone in zones:
+        sz = zone.sizingZone()
+        sz.setAccountforDedicatedOutdoorAirSystem(False)
+        sz.setDedicatedOutdoorAirSystemControlStrategy('NeutralSupplyAir')
+        sz.autosizeDedicatedOutdoorAirLowSetpointTemperatureforDesign()
+        sz.autosizeDedicatedOutdoorAirHighSetpointTemperatureforDesign()
+        sz.resetHeatingDesignAirFlowMethod()
+        sz.resetHeatingMaximumAirFlowperZoneFloorArea()
+        sz.resetHeatingMaximumAirFlow()
+        sz.resetHeatingMaximumAirFlowFraction()
 
 
 def _audit_terminal_secondary_split(zones, reference_system, code, audit):

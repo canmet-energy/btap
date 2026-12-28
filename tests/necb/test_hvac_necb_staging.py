@@ -394,6 +394,35 @@ class TestNecbStaging(unittest.TestCase):
         self.assertTrue(split, 'the terminal/secondary split is audited')
         self.assertTrue(all('8.4.4.9.(3)' in e['article'] for e in split))
 
+    def test_a_mixed_air_reference_does_not_inherit_the_proposed_accounting(self):
+        # #422: the zone's Sizing:Zone survives teardown, so the proposed's
+        # dedicated-outdoor-air accounting used to reach a System 3 reference.
+        model = load_fixture()
+        zones = sorted_zones(model)
+        modeling.build_system(model, 'Baseboard gas boiler', zones)
+        for zone in zones:
+            sz = zone.sizingZone()
+            sz.setAccountforDedicatedOutdoorAirSystem(True)
+            sz.setDedicatedOutdoorAirSystemControlStrategy('ColdSupplyAir')
+            sz.setDedicatedOutdoorAirLowSetpointTemperatureforDesign(-60.0)
+            sz.setDedicatedOutdoorAirHighSetpointTemperatureforDesign(24.0)
+            sz.setHeatingDesignAirFlowMethod('DesignDayWithLimit')
+            sz.setHeatingMaximumAirFlowFraction(1.0)
+        types = {z.nameString(): 'Office - enclosed' for z in zones}
+        result = hvac.reference_hvac(model, building={'storeys': 1, 'zone_types': types})
+
+        self.assertEqual({3}, {a.reference_system for a in result.assignments})
+        for zone in result.model.getThermalZones():
+            sz = zone.sizingZone()
+            self.assertFalse(sz.accountforDedicatedOutdoorAirSystem(), zone.nameString())
+            self.assertEqual('NeutralSupplyAir', sz.dedicatedOutdoorAirSystemControlStrategy())
+            self.assertTrue(sz.isDedicatedOutdoorAirLowSetpointTemperatureforDesignAutosized())
+            self.assertTrue(sz.isDedicatedOutdoorAirHighSetpointTemperatureforDesignAutosized())
+            self.assertTrue(sz.isHeatingDesignAirFlowMethodDefaulted())
+            self.assertTrue(sz.isHeatingMaximumAirFlowFractionDefaulted())
+        self.assertTrue(all(e['level'] == 'info' for e in result.audit.entries
+                            if e.get('ruling') == 'D-50'))
+
     # A staged unit reduces supply flow with capacity (the E+ multispeed coil
     # requires flow to track per-stage capacity), but must not stage below the
     # ventilation air it exists to deliver.
