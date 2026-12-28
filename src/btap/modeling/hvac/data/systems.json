@@ -849,8 +849,6 @@
       "sys_abbr": "sys_1",
       "sizing": "ecm_doas",
       "plant_type": "gshp",
-      "ground_loop_minimum_temperature": 5.0,
-      "ground_loop_maximum_temperature": 25.0,
       "air_eqpt": "hydronic",
       "supp_htg_fuel": "None",
       "boiler_fuel": "Electricity",

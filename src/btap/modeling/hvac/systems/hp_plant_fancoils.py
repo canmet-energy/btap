@@ -26,7 +26,7 @@ from __future__ import annotations
 import openstudio
 
 from btap._compat import sorted_by_name
-from btap.modeling.hvac import catalog, naming
+from btap.modeling.hvac import naming
 from btap.modeling.hvac.components import curves as curves_mod
 from btap.modeling.hvac.components import ecm_air
 from btap.modeling.hvac.systems import plant_loops
@@ -223,18 +223,16 @@ class HpPlantFanCoils(BaseSystem):
         self._finish_plant_loop(model, loop, hp, 7.0)
         return [loop, hp]
 
-    #: The catalogue row that carries the ground-loop band.
-    GSHP_ROW = 'doas-fc4-hw-chw-gshp-elecboiler'
+    #: The ground-loop proxy band, C: legacy hs14's 5 C district-heating and
+    #: 25 C district-cooling setpoints (ECMS/hvac_systems.rb, GLHX loop).
+    #: A row's config may override either with `ground_loop_minimum/maximum_temperature`.
+    GLHX_MINIMUM_TEMPERATURE = 5.0
+    GLHX_MAXIMUM_TEMPERATURE = 25.0
 
     def _glhx_band(self):
-        """(low, high) C for the ground-loop proxy: the row's own
-        `ground_loop_minimum/maximum_temperature`, each defaulting to the gshp
-        catalogue row's (a cawhp row built with `plant_type: 'gshp'` carries none)."""
-        row = catalog.row_for(self.GSHP_ROW)
-        low = self.config.get('ground_loop_minimum_temperature',
-                              row['ground_loop_minimum_temperature'])
-        high = self.config.get('ground_loop_maximum_temperature',
-                               row['ground_loop_maximum_temperature'])
+        """(low, high) C for the ground-loop proxy, refused unless low < high."""
+        low = self.config.get('ground_loop_minimum_temperature', self.GLHX_MINIMUM_TEMPERATURE)
+        high = self.config.get('ground_loop_maximum_temperature', self.GLHX_MAXIMUM_TEMPERATURE)
         if not low < high:
             raise ValueError(
                 f"'{self.config.get('id')}': ground_loop_minimum_temperature ({low}) "
@@ -264,10 +262,10 @@ class HpPlantFanCoils(BaseSystem):
         district_clg.addToNode(htg_outlet)
 
         # One dual-setpoint manager on the supply outlet keeps the loop inside the
-        # ground-temperature proxy band (5/25 C, hs14's values, from the row's
-        # data): district heating holds the low edge and district cooling the
-        # high one. Legacy hs14 instead puts a 5 C SetpointManagerScheduled on
-        # the district-heating OUTLET, which OpenStudio translates into a
+        # ground-temperature proxy band (`band`, by default hs14's 5/25 C):
+        # district heating holds the low edge and district cooling the high one.
+        # Legacy hs14 instead puts a 5 C SetpointManagerScheduled on the
+        # district-heating OUTLET, which OpenStudio translates into a
         # PlantEquipmentOperation:ComponentSetpoint scheme; in EnergyPlus that
         # scheme left the district heating flowless once the loop fell below
         # about 0 C, so the heat pump dragged the water loop to -22 C (1.6M
