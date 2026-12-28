@@ -83,6 +83,11 @@ class BaseSystem:
             s.setAllOutdoorAirinHeating(z['all_outdoor_air_in_heating'])
         if z.get('minimum_system_air_flow_ratio') is not None:
             s.setCentralHeatingMaximumSystemAirFlowRatio(z['minimum_system_air_flow_ratio'])
+        else:
+            # #422: the SDK constructor's 0.3 sized a constant-volume loop's
+            # central heating coil on 30% of the flow it runs. Autosized, E+
+            # takes the ratio from the terminals' minimum flows (CV: 1.0).
+            s.autosizeCentralHeatingMaximumSystemAirFlowRatio()
         return s
 
     @staticmethod
