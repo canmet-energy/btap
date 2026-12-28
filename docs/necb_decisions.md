@@ -4661,6 +4661,17 @@ asserted).
 - **Who/when:** Fable under D-10, 2026-08-09 (executed by an opus subagent,
   reviewed by Fable).
 - **Deliberately not ruling-tagged.** This aligns two CBECS `evap_cooler` data values to legacy (`modeling/hvac/systems/evap_cooler.py`). It is parity fidelity rather than an interpretation of the Code, and no frozen scenario builds an evaporative cooler, so a tagged entry would be unobservable — it would add an untested surface with no output to verify. (Scoped once as a cheap win on a grep that matched "evaporatively" in an unrelated heat-rejection line; recorded here so that is not repeated.)
+- **Amended (phylroy, evap option 2 of the annual-sweep unmet-hours review).**
+  The EMS cooling-load availability is now replicated, together with legacy's
+  100% outdoor air and airflow sized at the 70 F design supply. Without them the
+  `evap` row had 1183.5 occupied cooling unmet hours in Toronto, and
+  `evap-elecbb` had 1177 cooling and 588 heating. With them `evap` has 168.75 h
+  and `evap-elecbb` has 171.75 h of cooling, the wet-bulb limit, and 66 h of
+  heating, with 0 Severe. As in legacy, the call drives the LOOP's availability
+  schedule. A caller's `availability_schedule` is added to the EMS program as a
+  second condition rather than replacing that schedule. The resulting gap, no
+  outdoor air outside cooling calls, is a build-time warning in
+  `btap.modeling.build_system`.
 
 <a id="d-67"></a>
 

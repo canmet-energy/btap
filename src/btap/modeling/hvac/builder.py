@@ -811,8 +811,13 @@ def build_system(model, system_name, zones, control_zone=None, remove_existing=F
         return result
 
     air_loop_changed = False
+    from btap.modeling.hvac.systems import evap_cooler
     for loop in result.air_loops:
-        if (availability_schedule is not None
+        if availability_schedule is not None and evap_cooler.has_cooling_call_control(loop):
+            # The loop's availability IS its cooling call; replacing it would
+            # run the evap loop whenever the schedule is on.
+            air_loop_changed |= evap_cooler.set_operating_schedule(loop, availability_schedule)
+        elif (availability_schedule is not None
                 and loop.availabilitySchedule().handle() != availability_schedule.handle()):
             if not loop.setAvailabilitySchedule(availability_schedule):
                 raise ValueError(f"cannot set availability_schedule on air loop '{loop.nameString()}'")

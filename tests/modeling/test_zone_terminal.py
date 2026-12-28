@@ -173,7 +173,7 @@ class TestIssue422UnheatedOutdoorAirSizing(unittest.TestCase):
         return {z.sizingZone().accountforDedicatedOutdoorAirSystem() for z in zones}, zones, model
 
     def test_unheated_ventilation_is_carried_in_zone_heating_sizing(self):
-        for system in ('ptac-elecbb', 'ptac-hwbb-gasboiler', 'windowac-elecbb', 'evap-elecbb'):
+        for system in ('ptac-elecbb', 'ptac-hwbb-gasboiler', 'windowac-elecbb'):
             with self.subTest(system=system):
                 flags, zones, _model = self._accounting(system)
                 self.assertEqual({True}, flags)
@@ -190,7 +190,9 @@ class TestIssue422UnheatedOutdoorAirSizing(unittest.TestCase):
     def test_heated_or_absent_ventilation_is_untouched(self):
         for system, config in (('bb-elecbb', None), ('pthp', None),
                                ('ptac-elecbb', {'zone_ventilation': False}),
-                               ('splitac-dx-elecbb-nooa', None)):
+                               ('splitac-dx-elecbb-nooa', None),
+                               # Runs only on a cooling call: no outdoor air while heating.
+                               ('evap-elecbb', None)):
             with self.subTest(system=system, config=config):
                 flags, _, _ = self._accounting(system, config)
                 self.assertEqual({False}, flags)

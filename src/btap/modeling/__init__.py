@@ -521,6 +521,14 @@ def build_system(model, system_name, zones, *, performance_profile=None,
 
     ``audit``, when given, records the build and that warning.
 
+    **Evaporative coolers.** An evap loop runs on 100% outdoor air and only
+    on a zone cooling call, as legacy ``model_add_evap_cooler`` did, so a
+    zone it serves gets no outdoor air outside cooling calls. The build WARNS
+    for every such zone unless, at build time, another air loop with outdoor
+    air or a zone ERV also serves it. Its availability schedule is the
+    cooling call, so ``availability_schedule=`` is added to that control as a
+    second condition instead of replacing the schedule.
+
     **Air-loop controls.** Pass ``availability_schedule=`` with an OpenStudio
     Schedule from ``model``, and ``night_cycle="CycleOnAny"`` to let any
     served zone call for operation outside scheduled hours. Use
@@ -612,6 +620,43 @@ def _provisional_borefield(result):
             "simulation (D-117)")
 
 
+def _evaporative_ventilation_gap(result):
+    """The evap-cooler disclosure: an evap loop built here runs on a zone
+    cooling call only (legacy model_add_evap_cooler's availability control),
+    and it is the zone's only outdoor air unless something else supplies it.
+    Returns ``(message, zone names)``, or None when every served zone has
+    another outdoor-air source at build time."""
+    from btap.modeling.hvac.systems import evap_cooler
+    evap_loops = [loop for loop in getattr(result, "air_loops", None) or []
+                  if evap_cooler.has_cooling_call_control(loop)]
+    if not evap_loops:
+        return None
+    model = evap_loops[0].model()
+    evap_handles = {str(loop.handle()) for loop in evap_loops}
+    ventilated = set()
+    for loop in model.getAirLoopHVACs():
+        if (str(loop.handle()) in evap_handles
+                or evap_cooler.has_cooling_call_control(loop)
+                or not loop.airLoopHVACOutdoorAirSystem().is_initialized()):
+            continue
+        ventilated.update(str(zone.handle()) for zone in loop.thermalZones())
+    gaps = []
+    for loop in evap_loops:
+        for zone in loop.thermalZones():
+            if str(zone.handle()) in ventilated:
+                continue
+            if any(equipment.to_ZoneHVACEnergyRecoveryVentilator().is_initialized()
+                   for equipment in zone.equipment()):
+                continue
+            gaps.append(zone.nameString())
+    if not gaps:
+        return None
+    gaps = sorted(set(gaps))
+    return (f"evaporative cooler loops run only on a zone cooling call: "
+            f"{len(gaps)} zone(s) ({', '.join(repr(n) for n in gaps)}) get NO OUTDOOR AIR "
+            f"OUTSIDE COOLING CALLS unless another system supplies it", gaps)
+
+
 def _shared_by_default(system_name, zones, config, control_zone=None):
     """The #236 trap: a PSZ row that does not state `per_zone`, built across
     several zones, becomes ONE unit for all of them. Returns the warning text,
@@ -677,6 +722,9 @@ def _record_hvac_build(system_name, zones, result, kwargs, audit, *, replaced):
     provisional = _provisional_borefield(result)
     if provisional:
         warnings.warn(provisional, UserWarning, stacklevel=3)
+    ventilation_gap = _evaporative_ventilation_gap(result)
+    if ventilation_gap:
+        warnings.warn(ventilation_gap[0], UserWarning, stacklevel=3)
     if audit is None:
         return
     from btap.modeling.hvac import catalog
@@ -687,6 +735,9 @@ def _record_hvac_build(system_name, zones, result, kwargs, audit, *, replaced):
     if provisional:
         audit.warn("hvac", provisional, target=system_id,
                    inputs={"ground_loops": list(result.ground_loops)}, ruling="D-117")
+    if ventilation_gap:
+        audit.warn("hvac", ventilation_gap[0], target=system_id,
+                   inputs={"zones": ventilation_gap[1]})
     if catalog.is_legacy_key(system_name):
         # An old name is accepted as input and never emitted (D-112): the
         # trail says which id it meant, and names the id from here on. A
