@@ -1022,7 +1022,8 @@ at or above 22.5 °C, heating at or below 14.1 °C, at least 4 h in a mode, from
 the `necb_mau.two_pipe_changeover` sizing block) drives both the coils and an
 availability manager on each loop, so exactly one loop runs at a time and the
 idle loop's pump stops. A `plant_loop_availability_schedule` override does not
-replace those managers.
+replace those managers, and teardown removes the whole changeover with the
+system. The D-39 cooling-only variant has no heating side and no changeover.
 
 **Runtime.** not cited — the System 5 branch of `reference.py` records the
 changeover as a decision citing D-131, the ruling that closed this entry. This

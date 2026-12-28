@@ -5262,13 +5262,21 @@
         "necb2020",
         "necb2025"
       ],
-      "summary": "Table 8.4.x.7.-B makes System 5 a two-pipe fan coil, which serves heating or cooling but not both at once, and the Code gives no changeover rule. The reference surrogate kept separate hot-water and chilled-water loops with only the coils scheduled by fixed dates; the hot-water pump kept circulating through unavailable coils in summer and every two-pipe annual run ended in a runaway-plant Fatal. The two-pipe system now gets dedicated plant loops, and one outdoor-temperature signal makes exactly one of them, and its coils, available at a time: cooling at or above 22.5 degC, heating at or below 14.1 degC, at least 4 h in a mode before switching. The values live in the necb_mau sizing block. This closes AHJ-18.",
+      "summary": "Table 8.4.x.7.-B makes System 5 a two-pipe fan coil, which serves heating or cooling but not both at once, and the Code gives no changeover rule. The reference surrogate kept separate hot-water and chilled-water loops with only the coils scheduled by fixed dates; the hot-water pump kept circulating through unavailable coils in summer and every two-pipe annual run ended in a runaway-plant Fatal. The two-pipe system now gets dedicated plant loops, and one outdoor-temperature signal makes exactly one of them, and its coils, available at a time: cooling at or above 22.5 degC, heating at or below 14.1 degC, at least 4 h in a mode before switching. The 15 degF deadband and 4 h follow ASHRAE 90.1-2019 6.5.2.2.2, a related standard and not NECB authority. The values live in the necb_mau sizing block. The D-39 cooling-only variant has no heating side and is not switched; its cooling stays available all year. This closes AHJ-18.",
       "requirements": [
         {
           "id": "system_5_two_pipe_changeover",
           "label": "Heating and cooling changeover of the System 5 two-pipe fan coil",
           "decided": "The two-pipe reference serves one mode at a time on dedicated plant loops; an outdoor-temperature changeover with a deadband and a minimum time in mode selects the mode, and the loop not selected, its pump and its coils are off.",
           "sources": [
+            {
+              "code": "ashrae-90.1",
+              "edition": "2019",
+              "role": "related",
+              "references": [
+                "6.5.2.2.2"
+              ]
+            },
             {
               "code": "necb",
               "edition": "2020",

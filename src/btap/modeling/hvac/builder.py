@@ -978,10 +978,10 @@ def _build_system(model, system_name, zones, control_zone=None, remove_existing=
     system = system_class(resolved, performance_profile)
     # D-131 (AHJ-18): a two-pipe fan coil's changeover switches its plants
     # off by mode, so they are loops of its own that no other system shares
-    # or adopts.
+    # or adopts. The cooling-only variant has no changeover.
     from btap.modeling.hvac.systems import fan_coils
-    dedicated = (resolved['family'] == 'fan_coils' and fan_coils.is_two_pipe(
-        resolved.get('fan_coil_type', fan_coils.DEFAULT_FAN_COIL_TYPE)))
+    dedicated = (resolved['family'] == 'fan_coils'
+                 and fan_coils.has_changeover(resolved))
     hw_loop = None
     if resolved.get('needs_boiler'):
         hw_loop = plant_loops.hot_water(model,

@@ -11101,19 +11101,30 @@ not on fixed dates.
 - A `plant_loop_availability_schedule` override no longer replaces the
   changeover managers on these loops. That override would bring back the
   runaway.
+- Teardown (`remove_hvac_from_zones`) removes the whole changeover once no
+  coil or loop uses it: the plant availability managers, both schedules, and
+  the EMS sensor, actuators, global variables, programs and calling managers.
+- The D-39 cooling-only variant (`heating` 'none', an unheated block) has no
+  heating side, so there is nothing to change over to. It gets no changeover,
+  its coils are available all year, and its plants are not dedicated.
 
-The reference writes one decision per System 5 block, citing this ruling and
-recording the values used.
+The reference writes one decision per heated System 5 block, citing this
+ruling and recording the values used.
 
 **Why these values.** The pinned legacy library's `model_two_pipe_loop`
 (`Prototype.hvac_systems.rb`) locks out on outdoor air at 65 °F (18.3 °C)
 with no deadband. It does this through high- and low-temperature turn-off
 availability managers on one shared loop. Its NECB path instead used fixed
-dates, marked "@todo derive seasons from weather file". ASHRAE 90.1 6.5.2.2.2
-asks a two-pipe changeover for a deadband of at least 15 °F (8.3 K) and at
-least 4 h in a mode. That is cited as a related standard, not as NECB
-authority, and was not checked through the MCP. The chosen band is 8.4 K wide
-and centred on the legacy 18.3 °C lockout.
+dates, marked "@todo derive seasons from weather file".
+
+The deadband and the minimum time in mode follow ANSI/ASHRAE/IES Standard
+90.1-2019, 6.5.2.2.2 (two-pipe changeover systems): a deadband of at least
+15 °F (8.3 K) between changeover points, and at least 4 h in one mode before
+changing over. 90.1 is a RELATED standard here, recorded as such in the
+sources above. NECB does not incorporate it for this purpose, so it is not
+governing, and it was quoted from the standard rather than checked through
+the MCP, which does not carry 90.1. The chosen band, 14.1 to 22.5 °C, is
+8.4 K wide (just over 15 °F) and centred on the legacy 18.3 °C lockout.
 
 **Evidence (annual, `mau-fc2-gas-gasboiler-scrollchiller`, Toronto CWEC2020).**
 
@@ -11132,5 +11143,4 @@ pumps only in cooling mode. The hottest hot-water supply inlet is 76.3 °C.
 (`mau-fc4-*`: about 166 h). The make-up-air unit delivers 13 °C air, so a zone
 that needs heat in cooling mode gets none. That is inherent to two-pipe service
 and is not hidden here. The thresholds are a modelling choice and not NECB
-text. The unheated (D-39) cooling-only variant follows the same signal, so it
-does not cool below the deadband.
+text.

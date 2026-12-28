@@ -183,7 +183,7 @@ STRUCTURED_RUNTIME_SHA256 = {
     "D-128": "877965d9a8604d25f18e9528d394e589dea2fe5f331f99c631b83456e41c596e",
     "D-129": "567e3c35be207cbcb274bc4e58ee5e32a691191573dd4bb21d8dfa964dcdd063",
     "D-130": "0bf137f240b027d481d28db6ffde5e801371e29d0feb796492641a384422a8fd",
-    "D-131": "5ee08cc0dfe0545d23d51ceabf544932f1739699faa69a20a1a6c06b3f3f41fc",
+    "D-131": "7adc08599f1a2880423f9a38ca1f0e887919bffc439268f21895afd6a4818eaa",
 }
 #: Each structured decision's requirement keys in AUTHORED order, as the
 #: sources record them. Phase C's 23 had them in legacy front matter; Phase
@@ -1211,6 +1211,14 @@ SHARED_KEY_USERS = {
 }
 #: Non-governing records cannot fit the two-edition governing tuple above.
 RELATED_SOURCES = {
+    # D-131: the deadband and minimum time in mode follow ASHRAE 90.1, which
+    # informs the ruling and governs no edition.
+    "system_5_two_pipe_changeover": [{
+        "code": "ashrae-90.1",
+        "edition": "2019",
+        "role": "related",
+        "references": ["6.5.2.2.2"],
+    }],
     "reference_system_selection_2025": [{
         "code": "necb",
         "edition": "2020",
@@ -1821,18 +1829,23 @@ class TestAStructuredDecisionBesideTheCommittedTree(unittest.TestCase):
                              Loader.ids())
 
     def test_only_its_external_record_is_disclosed(self):
-        """The committed tree carries no source an index cannot validate, the
-        related NECB 2020 record is validated, and the external standard is
-        named on both branches."""
-        note = ("decisions: note — {} articles[{!r}] cites ashrae-62.1 2016 "
-                "(incorporated-reference), which no registered provision index "
-                "validates; it is carried as authored and establishes no "
-                "edition").format(self.new_id, self.KEY)
+        """The committed tree's only unvalidated source is D-131's related
+        ASHRAE 90.1 record, the related NECB 2020 record is validated, and
+        each external standard is named on both branches."""
+        template = ("decisions: note — {} articles[{!r}] cites {} "
+                    "({}), which no registered provision index validates; it "
+                    "is carried as authored and establishes no edition")
+        notes = [
+            template.format("D-131", "system_5_two_pipe_changeover",
+                            "ashrae-90.1 2019", "related"),
+            template.format(self.new_id, self.KEY, "ashrae-62.1 2016",
+                            "incorporated-reference"),
+        ]
         for mode, (_, output) in self.outcomes.items():
             with self.subTest(mode=mode):
                 self.assertEqual(
-                    [note], [line for line in output.splitlines()
-                             if "provision index validates" in line])
+                    notes, [line for line in output.splitlines()
+                            if "provision index validates" in line])
 
 
 class TestTheCommittedProvisionView(unittest.TestCase):
@@ -1877,9 +1890,10 @@ class TestTheCommittedProvisionView(unittest.TestCase):
     #: requirement; D-125 adds one governing both editions. D-127, D-128
     #: and D-129 (#413 reference HVAC rulings) add one each, governing both.
     #: D-130 (#413 heat-pump supplemental setpoint) and D-131 (#422 two-pipe
-    #: changeover) each add one governing both.
+    #: changeover) each add one governing both; D-131 also carries one
+    #: related ASHRAE 90.1 record.
     STRUCTURED, ESTABLISHED, HELD, INCLUDED, OMITTED = 89, 0, 3, 92, 38
-    SOURCE_ROWS = 288
+    SOURCE_ROWS = 289
     GOVERNING_ROWS = 287
     REQUIREMENTS = 152
 
@@ -2215,7 +2229,9 @@ class TestTheCommittedProvisionView(unittest.TestCase):
                 extra = [
                     "*{}* {}: {}".format(
                         source["role"].replace("-", " "),
-                        label_of["necb" + source["edition"]],
+                        label_of["necb" + source["edition"]]
+                        if source["code"] == "necb"
+                        else "{} {}".format(source["code"], source["edition"]),
                         ", ".join(
                             "`{}`".format(citation)
                             for citation in source["references"]
@@ -2274,7 +2290,8 @@ class TestTheCommittedProvisionView(unittest.TestCase):
                     )
                     self.assertIn(other.label + ": ", cells[4])
                 self.assertNotIn(codes.resolve(code_id).label + ": ", cells[4])
-                self.assertEqual("—", cells[5])
+                if all(source["role"] == "governing" for source in block["sources"]):
+                    self.assertEqual("—", cells[5])
 
     def test_no_concrete_legacy_or_transitional_form_remains(self):
         self.assertEqual([], self.established)
@@ -2290,9 +2307,12 @@ class TestTheCommittedProvisionView(unittest.TestCase):
                         [source["edition"] for source in structured_sources(key)],
                         [source["edition"] for source in block["sources"]],
                     )
+                    # Only NECB records may govern; another standard rides
+                    # along as a non-governing record (D-131's ASHRAE 90.1).
                     self.assertTrue(
                         all(
-                            source["code"] == "necb"
+                            (source["code"] == "necb"
+                             or source["role"] != "governing")
                             and source["role"] in {
                                 "governing",
                                 "incorporated-reference",

@@ -167,6 +167,73 @@ class TestFanCoils(unittest.TestCase):
         self.assertEqual(set(), shared,
                          'a four-pipe system must not draw on a changeover plant')
 
+    def test_tpfc_teardown_leaves_no_changeover_behind(self):
+        # D-131: the changeover's EMS set, schedules and plant managers go
+        # with the system that owned them.
+        import btap.modeling as modeling
+        from btap._compat import sorted_by_name
+
+        def changeover_objects(model):
+            groups = (model.getEnergyManagementSystemSensors(),
+                      model.getEnergyManagementSystemActuators(),
+                      model.getEnergyManagementSystemPrograms(),
+                      model.getEnergyManagementSystemProgramCallingManagers(),
+                      model.getEnergyManagementSystemGlobalVariables(),
+                      model.getScheduleConstants(),
+                      model.getAvailabilityManagerScheduleds())
+            return sorted(item.nameString() for group in groups for item in group
+                          if 'TwoPipe' in item.nameString()
+                          or 'Two-Pipe' in item.nameString())
+
+        model = load_fixture()
+        zones = sorted_by_name(model.getThermalZones())
+        modeling.build_system(model, TPFC_DX, zones)
+        self.assertEqual(15, len(changeover_objects(model)),
+                         '1 sensor, 2 actuators, 4 globals, 2 programs, 2 calling '
+                         'managers, 2 schedules, 2 plant managers')
+
+        modeling.build_system(model, 'PSZ RTU Electric and DX Coils and Electric Baseboard',
+                              zones, remove_existing=True)
+        self.assertEqual([], changeover_objects(model))
+
+    def test_tpfc_partial_teardown_keeps_the_changeover_in_use(self):
+        import btap.modeling as modeling
+        from btap._compat import sorted_by_name
+
+        model = load_fixture()
+        zones = sorted_by_name(model.getThermalZones())
+        modeling.build_system(model, TPFC_DX, zones)
+        programs = len(model.getEnergyManagementSystemPrograms())
+        modeling.build_system(model, 'PSZ RTU Electric and DX Coils and Electric Baseboard',
+                              zones[:1], remove_existing=True)
+        self.assertEqual(programs, len(model.getEnergyManagementSystemPrograms()),
+                         'the other zones still change over')
+        fc = model.getZoneHVACFourPipeFanCoils()[0]
+        schedule = fc.coolingCoil().to_CoilCoolingWater().get().availabilitySchedule()
+        self.assertTrue(model.getScheduleConstantByName(schedule.nameString()).is_initialized())
+
+    def test_tpfc_cooling_only_is_not_switched_by_the_changeover(self):
+        # D-39's unheated System 5 has no heating side, so the D-131
+        # changeover would only take its cooling away below the deadband.
+        import btap.modeling as modeling
+        from btap._compat import sorted_by_name
+
+        model = load_fixture()
+        zones = sorted_by_name(model.getThermalZones())
+        result = modeling.build_system(model, TPFC_DX, zones,
+                                       config={'heating': 'none', 'needs_boiler': False})
+        self.assertEqual([], [p.nameString() for p in model.getEnergyManagementSystemPrograms()
+                              if 'TwoPipe' in p.nameString()])
+        always_on = model.alwaysOnDiscreteSchedule().handle()
+        for fc in model.getZoneHVACFourPipeFanCoils():
+            cooling = fc.coolingCoil().to_CoilCoolingWater().get()
+            self.assertEqual(always_on, cooling.availabilitySchedule().handle())
+        self.assertEqual(always_on,
+                         model.getCoilCoolingDXSingleSpeeds()[0].availabilitySchedule().handle())
+        for loop in result.plant_loops:
+            self.assertEqual([], [m.nameString() for m in loop.availabilityManagers()
+                                  if 'Two-Pipe' in m.nameString()])
+
     def test_hydronic_mau_cooling_coil_on_chw_loop(self):
         import btap.modeling as modeling
         from btap._compat import sorted_by_name

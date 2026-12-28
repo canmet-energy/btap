@@ -125,23 +125,26 @@ class TestAHJ11SystemFiveHeatingPresence(unittest.TestCase):
             [], [e for e in audit.entries if e.get("ahj")],
             "and it raises no other register question either")
 
-    def test_both_branches_record_the_D131_changeover(self):
-        """D-131: the System 5 two-pipe plant changes over on the outdoor
-        temperature, heated or not, and the audit carries the values the
-        builder will read from the row's sizing block."""
+    def test_a_HEATED_block_records_the_D131_changeover(self):
+        """D-131: the heated System 5 two-pipe plant changes over on the
+        outdoor temperature, and the audit carries the values the builder
+        will read from the row's sizing block."""
         from btap.modeling.hvac import catalog
         from btap.modeling.hvac.systems import fan_coils
 
-        for heated in (True, False):
-            with self.subTest(heated=heated):
-                assignment, audit = self._assignment(heated=heated)
-                cited = [e for e in audit.entries if e.get("ruling") == "D-131"]
-                self.assertEqual(1, len(cited), audit.entries)
-                expected = fan_coils.changeover_parameters(
-                    catalog.resolve(assignment.catalog_name)["sizing"])
-                self.assertEqual(expected, cited[0]["inputs"])
-                self.assertEqual("Table 8.4.4.7.-B", cited[0]["article"])
-                self.assertIn("outdoor", cited[0]["action"])
+        assignment, audit = self._assignment(heated=True)
+        cited = [e for e in audit.entries if e.get("ruling") == "D-131"]
+        self.assertEqual(1, len(cited), audit.entries)
+        expected = fan_coils.changeover_parameters(
+            catalog.resolve(assignment.catalog_name)["sizing"])
+        self.assertEqual(expected, cited[0]["inputs"])
+        self.assertEqual("Table 8.4.4.7.-B", cited[0]["article"])
+        self.assertIn("outdoor", cited[0]["action"])
+
+    def test_an_UNHEATED_block_has_no_changeover_to_record(self):
+        """The cooling-only variant has no heating side to change over to."""
+        _assignment, audit = self._assignment(heated=False)
+        self.assertEqual([], [e for e in audit.entries if e.get("ruling") == "D-131"])
 
     def test_the_unheated_branch_still_DID_something(self):
         """Guards the negative: if the helper had simply not run, the test

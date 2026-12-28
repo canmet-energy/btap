@@ -38,10 +38,59 @@ def is_two_pipe(fan_coil_type):
     return fan_coil_type == 'TPFC'
 
 
+def has_changeover(config):
+    """True when a build gets the D-131 outdoor-temperature changeover: a
+    two-pipe fan coil WITH a heating side. The D-39 cooling-only variant
+    (`heating` 'none') has nothing to change over to, so its cooling stays
+    available all year."""
+    return (is_two_pipe(config.get('fan_coil_type', DEFAULT_FAN_COIL_TYPE))
+            and str(config.get('heating')) != 'none')
+
+
 def is_changeover_manager(manager):
     """True for the AvailabilityManagerScheduled a two-pipe changeover put on
     its plant loop (D-131)."""
     return manager.additionalProperties().hasFeature(CHANGEOVER_KEY)
+
+
+#: Feature on each changeover schedule naming the EMS prefix that drives it,
+#: so teardown can find the whole set once nothing uses the schedules.
+CHANGEOVER_EMS_FEATURE = 'two_pipe_changeover_ems'
+_CHANGEOVER_EMS_SUFFIXES = ('OAT', 'Heating', 'Cooling', 'Env', 'Avg', 'Hours', 'Mode',
+                            'Init', 'Program', 'Init_Manager', 'Program_Manager')
+#: Objects that point at a changeover schedule without USING it.
+_CHANGEOVER_SELF_REFERENCES = ('OS:AdditionalProperties', 'OS:EnergyManagementSystem:Actuator')
+
+
+def remove_orphaned_changeovers(model):
+    """Teardown half of D-131: drop each changeover whose loops and coils are
+    gone — its availability managers left without a loop, then, once no
+    coil or manager uses either schedule, the schedules and every EMS object
+    of the set (sensor, actuators, globals, programs, calling managers)."""
+    for manager in list(model.getAvailabilityManagerScheduleds()):
+        if is_changeover_manager(manager) and not manager.loop().is_initialized():
+            manager.remove()
+
+    groups = {}
+    for schedule in model.getScheduleConstants():
+        prefix = schedule.additionalProperties().getFeatureAsString(CHANGEOVER_EMS_FEATURE)
+        if prefix.is_initialized():
+            groups.setdefault(prefix.get(), []).append(schedule)
+    for prefix, group in groups.items():
+        if any(source.iddObject().name() not in _CHANGEOVER_SELF_REFERENCES
+               for schedule in group for source in schedule.sources()):
+            continue
+        names = {f'{prefix}_{suffix}' for suffix in _CHANGEOVER_EMS_SUFFIXES}
+        for objects in (model.getEnergyManagementSystemProgramCallingManagers(),
+                        model.getEnergyManagementSystemPrograms(),
+                        model.getEnergyManagementSystemActuators(),
+                        model.getEnergyManagementSystemSensors(),
+                        model.getEnergyManagementSystemGlobalVariables()):
+            for item in list(objects):
+                if item.nameString() in names:
+                    item.remove()
+        for schedule in group:
+            schedule.remove()
 
 
 def changeover_parameters(sizing):
@@ -110,6 +159,7 @@ def two_pipe_changeover(model, name, parameters):
         schedule.setValue(1.0 if mode == 'Heating' else 0.0)
         if on_off is not None:
             schedule.setScheduleTypeLimits(on_off)
+        schedule.additionalProperties().setFeature(CHANGEOVER_EMS_FEATURE, prefix)
         schedules[mode] = schedule
 
     sensor = openstudio.model.EnergyManagementSystemSensor(
@@ -178,7 +228,7 @@ class FanCoils(BaseSystem):
                   remove_existing=False):
         """A two-pipe build refuses a missing or incoherent changeover before
         any teardown (D-131)."""
-        if is_two_pipe(self.config.get('fan_coil_type', DEFAULT_FAN_COIL_TYPE)):
+        if has_changeover(self.config):
             changeover_parameters(self.sizing)
 
     def build(self, model, zones, control_zone=None, namer='default',
@@ -206,7 +256,11 @@ class FanCoils(BaseSystem):
                                  else self.config.get('mau_heating_coil_type', 'Gas'))
         with_mau = self.config.get('mau', True)
 
-        if is_two_pipe(fan_coil_type):
+        if is_two_pipe(fan_coil_type) and heating_none:
+            # D-131: no heating side, so nothing to change over to; the
+            # cooling-only variant cools whenever the zones call for it.
+            clg_avail_sch = htg_avail_sch = always_on
+        elif is_two_pipe(fan_coil_type):
             # D-131: the outdoor temperature, not the date, picks the mode.
             clg_avail_sch, htg_avail_sch = two_pipe_changeover(
                 model, chw_loop.nameString(), changeover_parameters(self.sizing))

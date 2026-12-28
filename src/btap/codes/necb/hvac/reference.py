@@ -2335,14 +2335,16 @@ def _audit_purchased_absorption(assignment, group, facts, audit, ruleset=None):
 def _disclose_two_pipe_changeover(assignment, group, audit, prefix):
     """D-131: the System 5 two-pipe plant serves one mode at a time and
     changes over on the outdoor temperature; the values are the ones the
-    builder reads from the row's sizing block."""
+    builder reads from the row's sizing block. The D-39 cooling-only variant
+    (heating 'none') has no changeover, so nothing is recorded for it."""
     from btap.modeling.hvac import catalog
     from btap.modeling.hvac.systems import fan_coils
 
-    sizing = (assignment.config or {}).get('sizing')
-    if sizing is None:
-        sizing = catalog.resolve(assignment.catalog_name).get('sizing')
-    changeover = fan_coils.changeover_parameters(sizing)
+    config = catalog.resolve(assignment.catalog_name)
+    config.update(assignment.config or {})
+    if not fan_coils.has_changeover(config):
+        return
+    changeover = fan_coils.changeover_parameters(config.get('sizing'))
     audit.decision('selection',
                    'System 5 two-pipe plant serves one mode at a time, changing over on the '
                    f"outdoor temperature: cooling at or above {changeover['cooling_at_or_above_c']:g} "
