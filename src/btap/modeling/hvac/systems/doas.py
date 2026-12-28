@@ -66,10 +66,28 @@ def build_dehumidifying_doas(system, model, *, system_name, namer,
     _ventilation.set_economizer(oa_controller,
                                 control_type='NoEconomizer')
 
+    # Bare on the loop, the DX coil is wrapped by the forward translator in a
+    # CoilSystem:Cooling:DX whose Dehumidification Control Type is None, so
+    # the maximum-humidity setpoint below was never acted on and the DOAS
+    # delivered near-outdoor humidity. A setpoint-controlled unitary with
+    # CoolReheat overcools to that setpoint; the downstream electric coil
+    # reheats to the supply temperature. The reheat coil stays OUTSIDE the
+    # unitary: as its supplemental coil, the cooling coil's outlet is an
+    # internal node with no setpoint and the coil ran all winter.
+    unitary = openstudio.model.AirLoopHVACUnitarySystem(model)
+    unitary.setName(f'{system_name} Dehumidification Unit')
+    unitary.setControlType('Setpoint')
+    unitary.setCoolingCoil(cooling)
+    unitary.setDehumidificationControlType('CoolReheat')
+    # Without this the coil runs only for a sensible call, so a mild humid
+    # day (outdoor air below the supply setpoint) passed undried.
+    unitary.setLatentLoadControl('LatentOrSensibleLoadControl')
+    unitary.setUseDOASDXCoolingCoil(True)
+
     inlet = air_loop.supplyInletNode()
     fan.addToNode(inlet)
     reheat.addToNode(inlet)
-    cooling.addToNode(inlet)
+    unitary.addToNode(inlet)
     # #217: through BaseSystem, so a dehumidifying DOAS can carry recovery
     # like every other outdoor-air family. This module-level builder is the
     # chilled-beam path and is a SECOND attach site — migrating only
@@ -84,10 +102,10 @@ def build_dehumidifying_doas(system, model, *, system_name, namer,
         model, humidity_schedule)
     humidity_manager.setName(f'{system_name} Humidity Setpoint Manager')
     humidity_manager.setControlVariable('MaximumHumidityRatio')
-    cooling_outlet = cooling.outletModelObject()
-    if not cooling_outlet.is_initialized():
-        raise RuntimeError('the DOAS cooling coil has no outlet node')
-    humidity_manager.addToNode(cooling_outlet.get().to_Node().get())
+    unitary_outlet = unitary.airOutletModelObject()
+    if not unitary_outlet.is_initialized():
+        raise RuntimeError('the DOAS dehumidification unit has no outlet node')
+    humidity_manager.addToNode(unitary_outlet.get().to_Node().get())
 
     temperature_schedule = openstudio.model.ScheduleConstant(model)
     temperature_schedule.setName(f'{system_name} Supply Air Temperature')

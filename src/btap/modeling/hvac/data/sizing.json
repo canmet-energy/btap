@@ -82,12 +82,12 @@
       "zone_heating_sizing_factor": 1.3
     },
     "modern_doas": {
-      "comment": "Neutral 100% outdoor-air sizing with an empirical 2.2 cooling reserve for the dew-point-limited chilled-beam rows (2.0: 116.0 passive-row occupied cooling unmet hours; 2.2: 89.0); this is fixture-tested catalog sizing, not a general design rule.",
+      "comment": "Neutral 100% outdoor-air sizing with an empirical 2.2 cooling reserve for the dew-point-limited chilled-beam rows (with the CoolReheat DOAS, 1.1: 233.75 passive-row annual occupied cooling unmet hours; 2.2: 36.5); this is fixture-tested catalog sizing, not a general design rule. The central cooling design supply temperature is the 20 C neutral supply, not 13 C: EnergyPlus credits the primary air at it when sizing a beam, and 13 C overstated that credit and undersized the high-ventilation core beam.",
       "account_for_dedicated_outdoor_air_system": true,
       "dedicated_outdoor_air_system_control_strategy": "NeutralSupplyAir",
       "dedicated_outdoor_air_low_setpoint_temperature_for_design": 20.0,
       "dedicated_outdoor_air_high_setpoint_temperature_for_design": 20.1,
-      "central_cooling_design_supply_air_temperature": 13.0,
+      "central_cooling_design_supply_air_temperature": 20.0,
       "central_heating_design_supply_air_temperature": 20.0,
       "all_outdoor_air_in_cooling": true,
       "all_outdoor_air_in_heating": true,
