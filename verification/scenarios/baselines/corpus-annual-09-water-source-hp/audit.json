@@ -202,7 +202,7 @@
   "inputs": {
    "run_period": "1/1-1/7 (SHORTENED)",
    "clean_run": true,
-   "total_site_kwh": 2711,
+   "total_site_kwh": 2772,
    "unmet_heating_h": 0.0,
    "unmet_cooling_h": 0.0
   },
@@ -216,7 +216,7 @@
   "inputs": {
    "air_loops": 0,
    "zones_with_heating": 5,
-   "heat_pump_gj": 4.79
+   "heat_pump_gj": 4.83
   },
   "ruling": "D-52",
   "building": "proposed building",
@@ -416,7 +416,7 @@
    "serving_system": null,
    "heated": true,
    "cooled": true,
-   "cooling_kw": 35.1188981383705
+   "cooling_kw": 15.61869225047195
   },
   "value": "System 3 -> 'psz-elec-elecbb'",
   "article": "8.4.4.7.(1)",
@@ -503,7 +503,7 @@
    "serving_system": null,
    "heated": true,
    "cooled": true,
-   "cooling_kw": 17.499898278993275
+   "cooling_kw": 7.563877463998147
   },
   "value": "System 3 -> 'psz-elec-elecbb'",
   "article": "8.4.4.7.(1)",
@@ -590,7 +590,7 @@
    "serving_system": null,
    "heated": true,
    "cooled": true,
-   "cooling_kw": 29.647140336523982
+   "cooling_kw": 13.185196196643435
   },
   "value": "System 3 -> 'psz-elec-elecbb'",
   "article": "8.4.4.7.(1)",
@@ -677,7 +677,7 @@
    "serving_system": null,
    "heated": true,
    "cooled": true,
-   "cooling_kw": 14.68667769766218
+   "cooling_kw": 8.434472689070695
   },
   "value": "System 3 -> 'psz-elec-elecbb'",
   "article": "8.4.4.7.(1)",
@@ -764,7 +764,7 @@
    "serving_system": null,
    "heated": true,
    "cooled": true,
-   "cooling_kw": 21.963966204538668
+   "cooling_kw": 9.768646638972932
   },
   "value": "System 3 -> 'psz-elec-elecbb'",
   "article": "8.4.4.7.(1)",
@@ -4212,10 +4212,10 @@
   "step": "compliance",
   "action": "proposed does not exceed the building energy target",
   "inputs": {
-   "proposed_kwh": 2711.1,
+   "proposed_kwh": 2772.2,
    "reference_building_energy_target_kwh": 3147.2
   },
-  "value": "margin 436.1 kWh (13.9%)",
+  "value": "margin 375.0 kWh (11.9%)",
   "article": "8.4.1.2.(2)",
   "level": "decision"
  },
@@ -4223,8 +4223,8 @@
   "step": "compliance",
   "action": "energy performance Tier 1 achieved",
   "inputs": {
-   "percent_of_target": 86.1,
-   "improvement_percent": 13.9
+   "percent_of_target": 88.1,
+   "improvement_percent": 11.9
   },
   "article": "10.1.2.1. (Table verified identical 2020/2025)",
   "level": "decision"

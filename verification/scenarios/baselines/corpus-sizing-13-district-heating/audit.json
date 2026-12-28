@@ -647,17 +647,15 @@
  {
   "step": "rules",
   "target": "Thermal Zone 1",
-  "action": "terminal/secondary capacity split accounted at zone sizing",
+  "action": "system 3 mixes outdoor air into the supply stream, so the terminal/secondary split is approximated by ordinary mixed-air zone sizing (baseboards take the residual space load the air system does not meet)",
   "inputs": {
    "zones": 1,
-   "reference_system": 3,
-   "strategy": "NeutralSupplyAir"
+   "reference_system": 3
   },
-  "value": "terminal sized on the space load alone; the make-up-air unit carries the ventilation load at system level",
   "article": "8.4.4.9.(3); 8.4.4.10.(7)",
   "ruling": "D-50",
   "building": "reference building",
-  "level": "decision"
+  "level": "info"
  },
  {
   "step": "rules",
@@ -744,17 +742,15 @@
  {
   "step": "rules",
   "target": "Thermal Zone 2",
-  "action": "terminal/secondary capacity split accounted at zone sizing",
+  "action": "system 3 mixes outdoor air into the supply stream, so the terminal/secondary split is approximated by ordinary mixed-air zone sizing (baseboards take the residual space load the air system does not meet)",
   "inputs": {
    "zones": 1,
-   "reference_system": 3,
-   "strategy": "NeutralSupplyAir"
+   "reference_system": 3
   },
-  "value": "terminal sized on the space load alone; the make-up-air unit carries the ventilation load at system level",
   "article": "8.4.4.9.(3); 8.4.4.10.(7)",
   "ruling": "D-50",
   "building": "reference building",
-  "level": "decision"
+  "level": "info"
  },
  {
   "step": "rules",
@@ -841,17 +837,15 @@
  {
   "step": "rules",
   "target": "Thermal Zone 3",
-  "action": "terminal/secondary capacity split accounted at zone sizing",
+  "action": "system 3 mixes outdoor air into the supply stream, so the terminal/secondary split is approximated by ordinary mixed-air zone sizing (baseboards take the residual space load the air system does not meet)",
   "inputs": {
    "zones": 1,
-   "reference_system": 3,
-   "strategy": "NeutralSupplyAir"
+   "reference_system": 3
   },
-  "value": "terminal sized on the space load alone; the make-up-air unit carries the ventilation load at system level",
   "article": "8.4.4.9.(3); 8.4.4.10.(7)",
   "ruling": "D-50",
   "building": "reference building",
-  "level": "decision"
+  "level": "info"
  },
  {
   "step": "rules",
@@ -938,17 +932,15 @@
  {
   "step": "rules",
   "target": "Thermal Zone 4",
-  "action": "terminal/secondary capacity split accounted at zone sizing",
+  "action": "system 3 mixes outdoor air into the supply stream, so the terminal/secondary split is approximated by ordinary mixed-air zone sizing (baseboards take the residual space load the air system does not meet)",
   "inputs": {
    "zones": 1,
-   "reference_system": 3,
-   "strategy": "NeutralSupplyAir"
+   "reference_system": 3
   },
-  "value": "terminal sized on the space load alone; the make-up-air unit carries the ventilation load at system level",
   "article": "8.4.4.9.(3); 8.4.4.10.(7)",
   "ruling": "D-50",
   "building": "reference building",
-  "level": "decision"
+  "level": "info"
  },
  {
   "step": "rules",
@@ -1035,17 +1027,15 @@
  {
   "step": "rules",
   "target": "Thermal Zone 5",
-  "action": "terminal/secondary capacity split accounted at zone sizing",
+  "action": "system 3 mixes outdoor air into the supply stream, so the terminal/secondary split is approximated by ordinary mixed-air zone sizing (baseboards take the residual space load the air system does not meet)",
   "inputs": {
    "zones": 1,
-   "reference_system": 3,
-   "strategy": "NeutralSupplyAir"
+   "reference_system": 3
   },
-  "value": "terminal sized on the space load alone; the make-up-air unit carries the ventilation load at system level",
   "article": "8.4.4.9.(3); 8.4.4.10.(7)",
   "ruling": "D-50",
   "building": "reference building",
-  "level": "decision"
+  "level": "info"
  },
  {
   "step": "rules",
@@ -3467,8 +3457,8 @@
   "action": "boiler efficiency applied",
   "inputs": {
    "fuel": "Gas",
-   "capacity_kw": 70.1,
-   "design_capacity_kw": 70.1,
+   "capacity_kw": 69.7,
+   "design_capacity_kw": 69.7,
    "capacity_source": "autosized",
    "part_load_curve_class": "modulating",
    "class_source": "reference selection",
@@ -3489,7 +3479,7 @@
   "inputs": {
    "fuel": "Gas",
    "capacity_kw": 0.0,
-   "design_capacity_kw": 70.1,
+   "design_capacity_kw": 69.7,
    "capacity_source": "autosized",
    "part_load_curve_class": "modulating",
    "class_source": "reference selection",
@@ -3508,7 +3498,7 @@
   "target": "CoilCoolingDXMultiSpeed_dx",
   "action": "DX cooling modelled as 2 equal stages",
   "inputs": {
-   "capacity_kw": 21.7,
+   "capacity_kw": 17.8,
    "two_stage_max_kw": 66,
    "stage_size_kw": 66,
    "stages_required": 2,
@@ -3555,7 +3545,7 @@
   "target": "CoilCoolingDXMultiSpeed_dx 1",
   "action": "DX cooling modelled as 2 equal stages",
   "inputs": {
-   "capacity_kw": 10.9,
+   "capacity_kw": 7.8,
    "two_stage_max_kw": 66,
    "stage_size_kw": 66,
    "stages_required": 2,
@@ -3572,7 +3562,7 @@
   "target": "CoilHeatingGasMultiStage_gas 1",
   "action": "furnace modelled as 2 equal stages",
   "inputs": {
-   "capacity_kw": 12.9,
+   "capacity_kw": 13.0,
    "two_stage_max_kw": 66,
    "stage_size_kw": 66,
    "stages_required": 2,
@@ -3602,7 +3592,7 @@
   "target": "CoilCoolingDXMultiSpeed_dx 2",
   "action": "DX cooling modelled as 2 equal stages",
   "inputs": {
-   "capacity_kw": 21.7,
+   "capacity_kw": 21.2,
    "two_stage_max_kw": 66,
    "stage_size_kw": 66,
    "stages_required": 2,
@@ -3619,7 +3609,7 @@
   "target": "CoilHeatingGasMultiStage_gas 2",
   "action": "furnace modelled as 2 equal stages",
   "inputs": {
-   "capacity_kw": 26.1,
+   "capacity_kw": 26.0,
    "two_stage_max_kw": 66,
    "stage_size_kw": 66,
    "stages_required": 2,
@@ -3649,7 +3639,7 @@
   "target": "CoilCoolingDXMultiSpeed_dx 3",
   "action": "DX cooling modelled as 2 equal stages",
   "inputs": {
-   "capacity_kw": 10.9,
+   "capacity_kw": 7.9,
    "two_stage_max_kw": 66,
    "stage_size_kw": 66,
    "stages_required": 2,
@@ -3696,7 +3686,7 @@
   "target": "CoilCoolingDXMultiSpeed_dx 4",
   "action": "DX cooling modelled as 2 equal stages",
   "inputs": {
-   "capacity_kw": 3.7,
+   "capacity_kw": 4.4,
    "two_stage_max_kw": 66,
    "stage_size_kw": 66,
    "stages_required": 2,
@@ -3713,7 +3703,7 @@
   "target": "CoilHeatingGasMultiStage_gas 4",
   "action": "furnace modelled as 2 equal stages",
   "inputs": {
-   "capacity_kw": 10.7,
+   "capacity_kw": 11.4,
    "two_stage_max_kw": 66,
    "stage_size_kw": 66,
    "stages_required": 2,
@@ -3798,9 +3788,9 @@
    "table": "unitary_acs",
    "stages": 2,
    "heating_type": "All Other",
-   "top_stage_kw": 21.7
+   "top_stage_kw": 17.8
   },
-  "value": "COP 3.8 (11.0EER) on all 2 stages, binned by total capacity",
+  "value": "COP 3.98 (15.0SEER) on all 2 stages, binned by total capacity",
   "article": "NECB 2020 Table 5.2.12.1 (unitary equipment)",
   "ruling": "D-46 D-102",
   "building": "reference building",
@@ -3814,7 +3804,7 @@
    "table": "unitary_acs",
    "stages": 2,
    "heating_type": "All Other",
-   "top_stage_kw": 10.9
+   "top_stage_kw": 7.8
   },
   "value": "COP 3.98 (15.0SEER) on all 2 stages, binned by total capacity",
   "article": "NECB 2020 Table 5.2.12.1 (unitary equipment)",
@@ -3830,7 +3820,7 @@
    "table": "unitary_acs",
    "stages": 2,
    "heating_type": "All Other",
-   "top_stage_kw": 21.7
+   "top_stage_kw": 21.2
   },
   "value": "COP 3.8 (11.0EER) on all 2 stages, binned by total capacity",
   "article": "NECB 2020 Table 5.2.12.1 (unitary equipment)",
@@ -3846,7 +3836,7 @@
    "table": "unitary_acs",
    "stages": 2,
    "heating_type": "All Other",
-   "top_stage_kw": 10.9
+   "top_stage_kw": 7.9
   },
   "value": "COP 3.98 (15.0SEER) on all 2 stages, binned by total capacity",
   "article": "NECB 2020 Table 5.2.12.1 (unitary equipment)",
@@ -3862,7 +3852,7 @@
    "table": "unitary_acs",
    "stages": 2,
    "heating_type": "All Other",
-   "top_stage_kw": 3.7
+   "top_stage_kw": 4.4
   },
   "value": "COP 3.98 (15.0SEER) on all 2 stages, binned by total capacity",
   "article": "NECB 2020 Table 5.2.12.1 (unitary equipment)",
@@ -3896,7 +3886,7 @@
   "action": "staged gas heating efficiency applied to every stage",
   "inputs": {
    "stages": 2,
-   "top_stage_kw": 12.9,
+   "top_stage_kw": 13.0,
    "part_load_curve_class": "atmospheric",
    "class_source": "row",
    "curve": "FURNACE-PLF-ATMOSPHERIC",
@@ -3916,7 +3906,7 @@
   "action": "staged gas heating efficiency applied to every stage",
   "inputs": {
    "stages": 2,
-   "top_stage_kw": 26.1,
+   "top_stage_kw": 26.0,
    "part_load_curve_class": "atmospheric",
    "class_source": "row",
    "curve": "FURNACE-PLF-ATMOSPHERIC",
@@ -3956,7 +3946,7 @@
   "action": "staged gas heating efficiency applied to every stage",
   "inputs": {
    "stages": 2,
-   "top_stage_kw": 10.7,
+   "top_stage_kw": 11.4,
    "part_load_curve_class": "atmospheric",
    "class_source": "row",
    "curve": "FURNACE-PLF-ATMOSPHERIC",
@@ -3980,7 +3970,7 @@
    "distribution_flow_l_s": 1.09,
    "distribution_flow_source": "autosized",
    "proposed_w_per_l_s": 255.49,
-   "reference_flow_l_s": 1.07
+   "reference_flow_l_s": 1.06
   },
   "value": "255.49 W/(L/s) over the distribution flow (counted once, not the sum of pump flows); head 179352 Pa at a declared 78.0% pump / 90.0% modelling split",
   "article": "8.4.4.14.(3)",
@@ -3993,10 +3983,10 @@
   "target": "Hot Water Loop",
   "action": "combined pump power within the Table 5.2.6.3 maximum",
   "inputs": {
-   "combined_w": 272,
-   "cap_w": 316,
+   "combined_w": 271,
+   "cap_w": 314,
    "w_per_kw": 4.5,
-   "thermal_kw": 70.1,
+   "thermal_kw": 69.7,
    "system_type": "Heating"
   },
   "article": "5.2.6.3.(1)",
@@ -4026,7 +4016,7 @@
    "floor_flow_fraction": 0.47,
    "floor_power_fraction": 0.68,
    "idle_flow_fraction": 0.01,
-   "metered_floor_power_w": 185.061,
+   "metered_floor_power_w": 183.995,
    "loop": "Hot Water Loop",
    "off_when_loop_demand_is_zero": true
   },
@@ -4067,7 +4057,7 @@
   "target": "psz-gas-hwbb-gasboiler | Thermal Zone 1",
   "action": "energy recovery not required (below the Table 5.2.10.1 threshold)",
   "inputs": {
-   "supply_l_s": 873,
+   "supply_l_s": 870,
    "min_oa_l_s": 70,
    "oa_pct": 8.0,
    "operation": "continuous",
@@ -4085,7 +4075,7 @@
   "target": "psz-gas-hwbb-gasboiler | Thermal Zone 2",
   "action": "energy recovery not required (below the Table 5.2.10.1 threshold)",
   "inputs": {
-   "supply_l_s": 439,
+   "supply_l_s": 443,
    "min_oa_l_s": 30,
    "oa_pct": 6.9,
    "operation": "continuous",
@@ -4103,7 +4093,7 @@
   "target": "psz-gas-hwbb-gasboiler | Thermal Zone 3",
   "action": "energy recovery not required (below the Table 5.2.10.1 threshold)",
   "inputs": {
-   "supply_l_s": 875,
+   "supply_l_s": 872,
    "min_oa_l_s": 70,
    "oa_pct": 8.0,
    "operation": "continuous",
@@ -4121,9 +4111,9 @@
   "target": "psz-gas-hwbb-gasboiler | Thermal Zone 4",
   "action": "energy recovery not required (below the Table 5.2.10.1 threshold)",
   "inputs": {
-   "supply_l_s": 439,
+   "supply_l_s": 438,
    "min_oa_l_s": 30,
-   "oa_pct": 6.9,
+   "oa_pct": 7.0,
    "operation": "continuous",
    "annual_hours": 8760,
    "hdd": 3890.0,
@@ -4139,9 +4129,9 @@
   "target": "psz-gas-hwbb-gasboiler | Thermal Zone 5",
   "action": "energy recovery added to reference system (Table 5.2.10.1 threshold met)",
   "inputs": {
-   "supply_l_s": 151,
+   "supply_l_s": 177,
    "min_oa_l_s": 145,
-   "oa_pct": 95.9,
+   "oa_pct": 81.8,
    "operation": "continuous",
    "annual_hours": 8760,
    "hdd": 3890.0,
@@ -4178,7 +4168,7 @@
   "target": "psz-gas-hwbb-gasboiler | Thermal Zone 1",
   "action": "economizer REMOVED \u2014 below the 5.2.2.7 trigger (<=1500 L/s and <=20 kW)",
   "inputs": {
-   "supply_l_s": 873,
+   "supply_l_s": 870,
    "cooling_kw": 0.0
   },
   "value": "NoEconomizer",
@@ -4192,7 +4182,7 @@
   "target": "psz-gas-hwbb-gasboiler | Thermal Zone 2",
   "action": "economizer REMOVED \u2014 below the 5.2.2.7 trigger (<=1500 L/s and <=20 kW)",
   "inputs": {
-   "supply_l_s": 439,
+   "supply_l_s": 443,
    "cooling_kw": 0.0
   },
   "value": "NoEconomizer",
@@ -4206,7 +4196,7 @@
   "target": "psz-gas-hwbb-gasboiler | Thermal Zone 3",
   "action": "economizer REMOVED \u2014 below the 5.2.2.7 trigger (<=1500 L/s and <=20 kW)",
   "inputs": {
-   "supply_l_s": 875,
+   "supply_l_s": 872,
    "cooling_kw": 0.0
   },
   "value": "NoEconomizer",
@@ -4220,7 +4210,7 @@
   "target": "psz-gas-hwbb-gasboiler | Thermal Zone 4",
   "action": "economizer REMOVED \u2014 below the 5.2.2.7 trigger (<=1500 L/s and <=20 kW)",
   "inputs": {
-   "supply_l_s": 439,
+   "supply_l_s": 438,
    "cooling_kw": 0.0
   },
   "value": "NoEconomizer",
@@ -4234,7 +4224,7 @@
   "target": "psz-gas-hwbb-gasboiler | Thermal Zone 5",
   "action": "economizer REMOVED \u2014 below the 5.2.2.7 trigger (<=1500 L/s and <=20 kW)",
   "inputs": {
-   "supply_l_s": 151,
+   "supply_l_s": 177,
    "cooling_kw": 0.0
   },
   "value": "NoEconomizer",

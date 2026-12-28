@@ -389,7 +389,7 @@
    "serving_system": null,
    "heated": true,
    "cooled": true,
-   "cooling_kw": 35.1188981383705
+   "cooling_kw": 15.61869225047195
   },
   "value": "System 3 -> 'psz-elec-elecbb'",
   "article": "8.4.4.7.(1)",
@@ -476,7 +476,7 @@
    "serving_system": null,
    "heated": true,
    "cooled": true,
-   "cooling_kw": 17.499898278993275
+   "cooling_kw": 7.563877463998147
   },
   "value": "System 3 -> 'psz-elec-elecbb'",
   "article": "8.4.4.7.(1)",
@@ -563,7 +563,7 @@
    "serving_system": null,
    "heated": true,
    "cooled": true,
-   "cooling_kw": 29.647140336523982
+   "cooling_kw": 13.185196196643435
   },
   "value": "System 3 -> 'psz-elec-elecbb'",
   "article": "8.4.4.7.(1)",
@@ -650,7 +650,7 @@
    "serving_system": null,
    "heated": true,
    "cooled": true,
-   "cooling_kw": 14.68667769766218
+   "cooling_kw": 8.434472689070695
   },
   "value": "System 3 -> 'psz-elec-elecbb'",
   "article": "8.4.4.7.(1)",
@@ -737,7 +737,7 @@
    "serving_system": null,
    "heated": true,
    "cooled": true,
-   "cooling_kw": 21.963966204538668
+   "cooling_kw": 9.768646638972932
   },
   "value": "System 3 -> 'psz-elec-elecbb'",
   "article": "8.4.4.7.(1)",
