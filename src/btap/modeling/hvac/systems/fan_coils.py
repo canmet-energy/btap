@@ -1,17 +1,19 @@
 """Fan coils + make-up air unit (port of NECB sys2 FPFC / sys5 TPFC): a constant-volume
 MAU delivers ventilation through uncontrolled diffusers while per-zone four-pipe fan
-coils (FPFC) or two-pipe fan coils (TPFC, via seasonal heating/cooling availability
-schedules) do the conditioning. Hot-water and chilled/condenser-water plant serve the
+coils (FPFC) or two-pipe fan coils (TPFC, via an outdoor-temperature changeover, D-131)
+do the conditioning. Hot-water and chilled/condenser-water plant serve the
 fan coils; the MAU cooling coil is DX (NECB curves) or hydronic per config.
 
 Legacy parity notes:
 - The MAU DX cooling coil uses the SEASONAL cooling availability schedule even for
-  FPFC (legacy behavior, preserved).
+  FPFC (legacy behavior, preserved). On TPFC it follows the changeover instead.
 - The MAU's SetpointManagerSingleZoneReheat has NO explicit control zone (legacy lets
   OpenStudio pick), and its min/max supply temps are inverted (13.1/13.0) — preserved.
 """
 
 from __future__ import annotations
+
+import math
 
 import openstudio
 
@@ -23,6 +25,11 @@ from btap.modeling.hvac.systems.base_system import BaseSystem
 #: `fan_coil_type` when the row leaves it out.
 DEFAULT_FAN_COIL_TYPE = 'FPFC'
 
+#: The sizing-block entry a two-pipe build reads its changeover from (D-131).
+CHANGEOVER_KEY = 'two_pipe_changeover'
+CHANGEOVER_FIELDS = ('heating_at_or_below_c', 'cooling_at_or_above_c',
+                     'minimum_mode_hours', 'outdoor_averaging_hours')
+
 
 def is_two_pipe(fan_coil_type):
     """True only for 'TPFC'. Every other value, None and lower case
@@ -31,7 +38,149 @@ def is_two_pipe(fan_coil_type):
     return fan_coil_type == 'TPFC'
 
 
+def is_changeover_manager(manager):
+    """True for the AvailabilityManagerScheduled a two-pipe changeover put on
+    its plant loop (D-131)."""
+    return manager.additionalProperties().hasFeature(CHANGEOVER_KEY)
+
+
+def changeover_parameters(sizing):
+    """D-131: the two-pipe changeover from the sizing block, validated.
+
+    :return: dict of the four `CHANGEOVER_FIELDS`, floats
+    :raise ValueError: a field is missing or not a finite number, the
+        deadband is not positive, or a duration is negative
+    """
+    block = (sizing or {}).get(CHANGEOVER_KEY)
+    if not isinstance(block, dict):
+        raise ValueError(
+            f"a two-pipe (TPFC) fan coil needs '{CHANGEOVER_KEY}' in its sizing block "
+            f'(D-131), with {list(CHANGEOVER_FIELDS)}')
+    values = {}
+    for field in CHANGEOVER_FIELDS:
+        value = block.get(field)
+        if (isinstance(value, bool) or not isinstance(value, (int, float))
+                or not math.isfinite(value)):
+            raise ValueError(
+                f"'{CHANGEOVER_KEY}.{field}' must be a finite number, not {value!r}")
+        values[field] = float(value)
+    if values['heating_at_or_below_c'] >= values['cooling_at_or_above_c']:
+        raise ValueError(
+            f"'{CHANGEOVER_KEY}': heating_at_or_below_c "
+            f"({values['heating_at_or_below_c']}) must be below cooling_at_or_above_c "
+            f"({values['cooling_at_or_above_c']}); the deadband keeps the plant from "
+            'chattering between modes')
+    for field in ('minimum_mode_hours', 'outdoor_averaging_hours'):
+        if values[field] < 0:
+            raise ValueError(f"'{CHANGEOVER_KEY}.{field}' must not be negative")
+    return values
+
+
+def two_pipe_changeover(model, name, parameters):
+    """D-131: one heating/cooling mode for a two-pipe plant, switched on the
+    outdoor dry-bulb.
+
+    Two EMS-actuated availability schedules, one the complement of the other,
+    so exactly one is on at any time. Erl keeps the mode between timesteps:
+    the outdoor temperature, optionally averaged over
+    `outdoor_averaging_hours`, moves the plant to cooling at or above
+    `cooling_at_or_above_c` and to heating at or below
+    `heating_at_or_below_c`, but only after `minimum_mode_hours` in the
+    current mode. Each simulation environment starts in the mode its first
+    outdoor temperature is nearer to.
+
+    :param name: unique per system; the schedules are named after it
+    :param parameters: `changeover_parameters` output
+    :return: (cooling_availability, heating_availability) ScheduleConstant pair
+    """
+    from btap.modeling.hvac.systems.plant_loops import _ems_identifier
+
+    heat = parameters['heating_at_or_below_c']
+    cool = parameters['cooling_at_or_above_c']
+    dwell = parameters['minimum_mode_hours']
+    averaging = parameters['outdoor_averaging_hours']
+    prefix = _ems_identifier(f'BTAP_TwoPipe_{name}')
+
+    on_off = model.getScheduleTypeLimitsByName('OnOff')
+    on_off = on_off.get() if on_off.is_initialized() else None
+    schedules = {}
+    for mode in ('Cooling', 'Heating'):
+        schedule = openstudio.model.ScheduleConstant(model)
+        schedule.setName(f'{name} Two-Pipe {mode} Availability')
+        schedule.setValue(1.0 if mode == 'Heating' else 0.0)
+        if on_off is not None:
+            schedule.setScheduleTypeLimits(on_off)
+        schedules[mode] = schedule
+
+    sensor = openstudio.model.EnergyManagementSystemSensor(
+        model, 'Site Outdoor Air Drybulb Temperature')
+    sensor.setName(f'{prefix}_OAT')
+    sensor.setKeyName('Environment')
+    actuators = {}
+    for mode, schedule in schedules.items():
+        actuator = openstudio.model.EnergyManagementSystemActuator(
+            schedule, 'Schedule:Constant', 'Schedule Value')
+        actuator.setName(f'{prefix}_{mode}')
+        actuators[mode] = actuator
+    names = {}
+    for var in ('Env', 'Avg', 'Hours', 'Mode'):
+        variable = openstudio.model.EnergyManagementSystemGlobalVariable(
+            model, f'{prefix}_{var}')
+        names[var] = variable.nameString()
+
+    oat = sensor.nameString()
+    env, avg, hours, mode = names['Env'], names['Avg'], names['Hours'], names['Mode']
+    average = (f'SET {avg} = {avg} + ({oat} - {avg}) * (@Min (ZoneTimeStep / {averaging!r}) 1)'
+               if averaging > 0 else f'SET {avg} = {oat}')
+    lines = [
+        # Mode 1 is heating, 0 cooling.
+        f'IF CurrentEnvironment <> {env}',
+        f'  SET {env} = CurrentEnvironment',
+        f'  SET {avg} = {oat}',
+        f'  SET {hours} = {dwell!r}',
+        f'  IF {oat} >= {(heat + cool) / 2.0!r}',
+        f'    SET {mode} = 0',
+        '  ELSE',
+        f'    SET {mode} = 1',
+        '  ENDIF',
+        'ENDIF',
+        average,
+        f'SET {hours} = {hours} + ZoneTimeStep',
+        f'IF ({mode} == 1) && ({avg} >= {cool!r}) && ({hours} >= {dwell!r})',
+        f'  SET {mode} = 0',
+        f'  SET {hours} = 0',
+        f'ELSEIF ({mode} == 0) && ({avg} <= {heat!r}) && ({hours} >= {dwell!r})',
+        f'  SET {mode} = 1',
+        f'  SET {hours} = 0',
+        'ENDIF',
+        f"SET {actuators['Heating'].nameString()} = {mode}",
+        f"SET {actuators['Cooling'].nameString()} = 1 - {mode}",
+    ]
+    # Erl refuses to read a global no program has set, so each environment
+    # first zeroes them; the main program then sees a new environment.
+    init = openstudio.model.EnergyManagementSystemProgram(model)
+    init.setName(f'{prefix}_Init')
+    init.setLines([f'SET {names[var]} = 0' for var in ('Env', 'Avg', 'Hours', 'Mode')])
+    program = openstudio.model.EnergyManagementSystemProgram(model)
+    program.setName(f'{prefix}_Program')
+    program.setLines(lines)
+    for point, item in (('BeginNewEnvironment', init),
+                        ('BeginTimestepBeforePredictor', program)):
+        manager = openstudio.model.EnergyManagementSystemProgramCallingManager(model)
+        manager.setName(f'{item.nameString()}_Manager')
+        manager.setCallingPoint(point)
+        manager.addProgram(item)
+    return schedules['Cooling'], schedules['Heating']
+
+
 class FanCoils(BaseSystem):
+    def preflight(self, model, zones, control_zone=None, namer='default',
+                  remove_existing=False):
+        """A two-pipe build refuses a missing or incoherent changeover before
+        any teardown (D-131)."""
+        if is_two_pipe(self.config.get('fan_coil_type', DEFAULT_FAN_COIL_TYPE)):
+            changeover_parameters(self.sizing)
+
     def build(self, model, zones, control_zone=None, namer='default',
               hw_loop=None, chw_loop=None):
         """:param control_zone: unused (legacy MAU sets no control zone); accepted for
@@ -57,7 +206,14 @@ class FanCoils(BaseSystem):
                                  else self.config.get('mau_heating_coil_type', 'Gas'))
         with_mau = self.config.get('mau', True)
 
-        clg_avail_sch, htg_avail_sch = schedules.seasonal_availability(model)
+        if is_two_pipe(fan_coil_type):
+            # D-131: the outdoor temperature, not the date, picks the mode.
+            clg_avail_sch, htg_avail_sch = two_pipe_changeover(
+                model, chw_loop.nameString(), changeover_parameters(self.sizing))
+            self._changeover_plants(((hw_loop, htg_avail_sch),
+                                     (chw_loop, clg_avail_sch)))
+        else:
+            clg_avail_sch, htg_avail_sch = schedules.seasonal_availability(model)
 
         # --- fan coils only (no MAU): ventilation comes from elsewhere, e.g. a DOAS
         #     composite part (the CBECS 'DOAS with fan coil ...' pattern) ---
@@ -174,6 +330,25 @@ class FanCoils(BaseSystem):
         # merely loaded is never marked by this.
         mark_fan_coil_for_mode_specific_sizing(fan_coil)
         return fan_coil
+
+    def _changeover_plants(self, loops):
+        """D-131 (AHJ-18): each two-pipe plant is available only in its own
+        mode. A fan coil still requests full water flow through a coil whose
+        own availability schedule is off, so the idle loop circulated with no
+        heat sink and pump heat ran the hot-water loop away
+        (CheckForRunawayPlantTemps). The loops are this system's alone
+        (`builder` builds them unshared)."""
+        from btap.modeling.hvac.systems import plant_loops
+        for loop, availability in loops:
+            if loop is None:
+                continue
+            model = loop.model()
+            manager = openstudio.model.AvailabilityManagerScheduled(model)
+            manager.setName(f"{loop.nameString()} Two-Pipe Changeover")
+            manager.setSchedule(availability)
+            manager.additionalProperties().setFeature(CHANGEOVER_KEY, True)
+            loop.addAvailabilityManager(manager)
+            plant_loops.reserve_plant(loop, self.config['id'])
 
     def _legacy_htg_part(self, mau_heating_coil_type):
         """Legacy sys2 emits short fuel tokens ('g'/'e') for the MAU heating coil."""

@@ -2332,6 +2332,28 @@ def _audit_purchased_absorption(assignment, group, facts, audit, ruleset=None):
         article=f'{prefix}.10.(2); {prefix}.6.(2)', ruling='D-119')
 
 
+def _disclose_two_pipe_changeover(assignment, group, audit, prefix):
+    """D-131: the System 5 two-pipe plant serves one mode at a time and
+    changes over on the outdoor temperature; the values are the ones the
+    builder reads from the row's sizing block."""
+    from btap.modeling.hvac import catalog
+    from btap.modeling.hvac.systems import fan_coils
+
+    sizing = (assignment.config or {}).get('sizing')
+    if sizing is None:
+        sizing = catalog.resolve(assignment.catalog_name).get('sizing')
+    changeover = fan_coils.changeover_parameters(sizing)
+    audit.decision('selection',
+                   'System 5 two-pipe plant serves one mode at a time, changing over on the '
+                   f"outdoor temperature: cooling at or above {changeover['cooling_at_or_above_c']:g} "
+                   f"degC, heating at or below {changeover['heating_at_or_below_c']:g} degC, "
+                   f"at least {changeover['minimum_mode_hours']:g} h in a mode",
+                   target=','.join(group['zones']),
+                   inputs=changeover,
+                   article=f'Table {prefix}.7.-B',
+                   ruling='D-131')
+
+
 def _finalize(assignment, group, definitions, selection, facts, audit,
               hp_rules=None, proposed_annual=None, ruleset=None,
               disclosed=None, elected=None):
@@ -2501,8 +2523,8 @@ def _finalize(assignment, group, definitions, selection, facts, audit,
     # existing changeover heating to keep: this path BUILDS a hot-water loop, a
     # boiler and heating coils — and an MAU heating coil — inside a FOUR-PIPE
     # fan-coil surrogate. The Code does not select that topology, which is the
-    # substance of the AHJ-11 referral, and the surrogate's missing plant-side
-    # changeover is AHJ-18.
+    # substance of the AHJ-11 referral. The surrogate's plant-side changeover,
+    # once missing (AHJ-18), is D-131's outdoor-temperature changeover below.
     if assignment.reference_system == 5:
         # PER EDITION. These were hardcoded to 2020's numbering, so a necb2025
         # run told an authority its System-5 condition came from 8.4.4.1.(5)
@@ -2540,6 +2562,7 @@ def _finalize(assignment, group, definitions, selection, facts, audit,
                            '"None" honoured (proposed block is unheated)',
                            target=','.join(group['zones']),
                            article=f'Table {prefix}.7.-B; {prefix}.1.(5)', ruling='D-39')
+        _disclose_two_pipe_changeover(assignment, group, audit, prefix)
 
     _apply_presence(assignment, group, audit, ruleset=ruleset)
 

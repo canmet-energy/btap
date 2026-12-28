@@ -330,7 +330,9 @@ modeling.replace_system(
 `AvailabilityManagerScheduled` to the hot-water, chilled-water, condenser-
 water and ground-source loops used or created for the result. It does not use
 air-loop night cycling. A reused shared plant is still one loop: changing its
-schedule also affects every other demand on that loop.
+schedule also affects every other demand on that loop. A two-pipe fan
+coil's plants are the exception: their availability is the outdoor-
+temperature changeover (D-131), which this option does not replace.
 
 `zone_equipment_availability_schedule` is applied to newly-created zone HVAC
 components whose OpenStudio type exposes an availability schedule. This

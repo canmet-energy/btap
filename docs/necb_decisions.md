@@ -178,6 +178,7 @@ audit are drained and archived — see `docs/README.md`.
 - **D-128** — System 6 resets its supply air from 13 °C up to 22 °C, and every VAV terminal holds its zone's outdoor air _(runtime)_
 - **D-129** — Staged reference units keep full design airflow at every stage; only capacity is staged _(runtime)_
 - **D-130** — A staged reference heat pump's loop supplemental heater never reheats air the unit has cooled _(runtime)_
+- **D-131** — The System 5 two-pipe plant changes over on the outdoor temperature, one loop at a time _(runtime)_
 
 <!-- TOC END -->
 
@@ -11054,3 +11055,82 @@ the input model (canmet-energy/campus#66), not to this control.
 Design airflow and capacity still come from 8.4.x.18.(2)(b) and
 8.4.x.13.(2)(b): this ruling changes operation, not sizing. It is an
 adopted BTAP interpretation, not an AHJ referral.
+
+<a id="d-131"></a>
+
+## D-131 — Outdoor-temperature changeover for the System 5 two-pipe plant (#422)
+
+**Code.** Table 8.4.x.7.-B describes System 5 as a "Two-pipe fan-coil",
+constant-volume, cooled by a water-cooled water chiller. A two-pipe system
+carries heating or cooling water in one distribution circuit, so it serves one
+mode at a time. Neither NECB 2020 nor NECB 2025 says when it changes over
+[searched the hbix codes MCP for two-pipe, changeover and deadband in both
+editions; the nearest provisions are 5.2.11.5's loop temperature reset and the
+thermostat dead band, neither of which governs this].
+
+**Problem (#422).** The surrogate gives each zone a four-pipe fan coil with
+separate hot-water and chilled-water loops. Only the COILS were made seasonally
+exclusive, by fixed dates. A fan coil still requests water through a coil that
+is scheduled off, so the hot-water pump circulated all summer with no load and
+its heat accumulated. All eight two-pipe rows of the annual catalogue sweep
+ended with EnergyPlus's "Plant temperatures are getting far too hot" Fatal.
+The loops were also shared with other systems (`reuse=True`), so scheduling the
+loop itself would have switched heating off for every other consumer. AHJ-18
+recorded both facts.
+
+**Ruling (phylroy, #422).** The changeover switches on OUTDOOR TEMPERATURE,
+not on fixed dates.
+
+- The two-pipe system gets DEDICATED hot-water, chilled-water and condenser
+  loops, so its changeover touches nobody else.
+- One EMS program reads the outdoor dry-bulb each timestep. It sets two
+  availability schedules, heating and cooling, which are always complements.
+  The cooling schedule drives the chilled-water and condenser loops'
+  availability managers and the cooling coils. The heating schedule drives the
+  hot-water loop's availability manager and the heating coils. Exactly one loop
+  is available at a time, and the other loop's pump stops.
+- Cooling starts at or above 22.5 °C and heating at or below 14.1 °C. Between
+  them the current mode holds. A mode is held for at least 4 h before it may
+  switch. The first timestep of each environment picks the mode from the
+  midpoint.
+- The values live in `sizing.json` under `necb_mau.two_pipe_changeover`
+  (`heating_at_or_below_c`, `cooling_at_or_above_c`, `minimum_mode_hours`,
+  `outdoor_averaging_hours`, the last 0 meaning instantaneous). `FanCoils`
+  preflight refuses a non-positive deadband or a negative duration before any
+  teardown.
+- A `plant_loop_availability_schedule` override no longer replaces the
+  changeover managers on these loops. That override would bring back the
+  runaway.
+
+The reference writes one decision per System 5 block, citing this ruling and
+recording the values used.
+
+**Why these values.** The pinned legacy library's `model_two_pipe_loop`
+(`Prototype.hvac_systems.rb`) locks out on outdoor air at 65 °F (18.3 °C)
+with no deadband. It does this through high- and low-temperature turn-off
+availability managers on one shared loop. Its NECB path instead used fixed
+dates, marked "@todo derive seasons from weather file". ASHRAE 90.1 6.5.2.2.2
+asks a two-pipe changeover for a deadband of at least 15 °F (8.3 K) and at
+least 4 h in a mode. That is cited as a related standard, not as NECB
+authority, and was not checked through the MCP. The chosen band is 8.4 K wide
+and centred on the legacy 18.3 °C lockout.
+
+**Evidence (annual, `mau-fc2-gas-gasboiler-scrollchiller`, Toronto CWEC2020).**
+
+| changeover | unmet heating h | unmet cooling h | mode switches |
+| --- | --- | --- | --- |
+| fixed dates, dedicated loops | 1262 | 508 | 2 |
+| OAT 14.1 / 22.5 °C, 4 h | 803.5 | 393.25 | 78 |
+| OAT 10 / 18.3 °C | 1391 | 130 | — |
+| OAT 14.2 / 22.5 °C, 24 h average | 944 | 449 | 6 |
+
+All eight `mau-fc2-*` rows then simulate with no Severe and no Fatal. The
+hot-water pump flows only in heating mode, and the chilled-water and condenser
+pumps only in cooling mode. The hottest hot-water supply inlet is 76.3 °C.
+
+**Not settled.** Unmet heating stays well above the four-pipe rows
+(`mau-fc4-*`: about 166 h). The make-up-air unit delivers 13 °C air, so a zone
+that needs heat in cooling mode gets none. That is inherent to two-pipe service
+and is not hidden here. The thresholds are a modelling choice and not NECB
+text. The unheated (D-39) cooling-only variant follows the same signal, so it
+does not cool below the deadband.

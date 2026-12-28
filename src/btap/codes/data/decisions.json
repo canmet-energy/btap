@@ -5253,6 +5253,41 @@
           ]
         }
       ]
+    },
+    {
+      "id": "D-131",
+      "title": "The System 5 two-pipe plant changes over on the outdoor temperature, one loop at a time",
+      "kind": "runtime",
+      "editions": [
+        "necb2020",
+        "necb2025"
+      ],
+      "summary": "Table 8.4.x.7.-B makes System 5 a two-pipe fan coil, which serves heating or cooling but not both at once, and the Code gives no changeover rule. The reference surrogate kept separate hot-water and chilled-water loops with only the coils scheduled by fixed dates; the hot-water pump kept circulating through unavailable coils in summer and every two-pipe annual run ended in a runaway-plant Fatal. The two-pipe system now gets dedicated plant loops, and one outdoor-temperature signal makes exactly one of them, and its coils, available at a time: cooling at or above 22.5 degC, heating at or below 14.1 degC, at least 4 h in a mode before switching. The values live in the necb_mau sizing block. This closes AHJ-18.",
+      "requirements": [
+        {
+          "id": "system_5_two_pipe_changeover",
+          "label": "Heating and cooling changeover of the System 5 two-pipe fan coil",
+          "decided": "The two-pipe reference serves one mode at a time on dedicated plant loops; an outdoor-temperature changeover with a deadband and a minimum time in mode selects the mode, and the loop not selected, its pump and its coils are off.",
+          "sources": [
+            {
+              "code": "necb",
+              "edition": "2020",
+              "role": "governing",
+              "references": [
+                "Table 8.4.4.7.-B"
+              ]
+            },
+            {
+              "code": "necb",
+              "edition": "2025",
+              "role": "governing",
+              "references": [
+                "Table 8.4.5.7.-B"
+              ]
+            }
+          ]
+        }
+      ]
     }
   ]
 }

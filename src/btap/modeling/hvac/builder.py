@@ -158,6 +158,11 @@ def _set_plant_loop_availability(loop, schedule):
     scheduled = [opt(manager.to_AvailabilityManagerScheduled())
                  for manager in managers]
     scheduled = [manager for manager in scheduled if manager is not None]
+    # D-131: a two-pipe changeover owns its plant's availability; replacing
+    # it would let the idle loop circulate and run away.
+    from btap.modeling.hvac.systems import fan_coils
+    if any(fan_coils.is_changeover_manager(manager) for manager in scheduled):
+        return False
     changed = False
     for manager in scheduled:
         if manager.schedule().handle() == schedule.handle():
@@ -778,7 +783,8 @@ def build_system(model, system_name, zones, control_zone=None, remove_existing=F
     :param plant_loop_availability_schedule: an OpenStudio Schedule in
         ``model`` to control every plant loop used or created by the result,
         including connected condenser and ground-source loops. Plant loops use
-        an AvailabilityManagerScheduled, not air-loop night cycling.
+        an AvailabilityManagerScheduled, not air-loop night cycling. A
+        two-pipe fan coil's plants keep their changeover control (D-131).
     :param zone_equipment_availability_schedule: an OpenStudio Schedule in
         ``model`` to assign to each newly-created zone HVAC component whose
         SDK type supports an availability schedule.
@@ -970,6 +976,12 @@ def _build_system(model, system_name, zones, control_zone=None, remove_existing=
     from btap.modeling.hvac.systems import plant_loops
 
     system = system_class(resolved, performance_profile)
+    # D-131 (AHJ-18): a two-pipe fan coil's changeover switches its plants
+    # off by mode, so they are loops of its own that no other system shares
+    # or adopts.
+    from btap.modeling.hvac.systems import fan_coils
+    dedicated = (resolved['family'] == 'fan_coils' and fan_coils.is_two_pipe(
+        resolved.get('fan_coil_type', fan_coils.DEFAULT_FAN_COIL_TYPE)))
     hw_loop = None
     if resolved.get('needs_boiler'):
         hw_loop = plant_loops.hot_water(model,
@@ -986,7 +998,8 @@ def _build_system(model, system_name, zones, control_zone=None, remove_existing=
                                         controls=resolved.get('hw_controls'),
                                         minimum_part_load_ratio=performance_profile[
                                             'plant_heating_heat_pump_minimum_part_load_ratio'],
-                                        exclude=exclude_plants or ())
+                                        exclude=exclude_plants or (),
+                                        reuse=not dedicated)
     chw_loop = None
     if resolved.get('needs_chiller'):
         chw_loop = plant_loops.chilled_water(model,
@@ -997,7 +1010,8 @@ def _build_system(model, system_name, zones, control_zone=None, remove_existing=
                                                  'chw_source',
                                                  plants.default('chilled_water', 'chw_source')),
                                              profile=resolved.get('chilled_water_profile'),
-                                             exclude=exclude_plants or ())
+                                             exclude=exclude_plants or (),
+                                             reuse=not dedicated)
 
     if _adoption is not None:
         _adoption['adopted'].extend(

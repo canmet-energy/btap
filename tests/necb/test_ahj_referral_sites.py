@@ -125,6 +125,24 @@ class TestAHJ11SystemFiveHeatingPresence(unittest.TestCase):
             [], [e for e in audit.entries if e.get("ahj")],
             "and it raises no other register question either")
 
+    def test_both_branches_record_the_D131_changeover(self):
+        """D-131: the System 5 two-pipe plant changes over on the outdoor
+        temperature, heated or not, and the audit carries the values the
+        builder will read from the row's sizing block."""
+        from btap.modeling.hvac import catalog
+        from btap.modeling.hvac.systems import fan_coils
+
+        for heated in (True, False):
+            with self.subTest(heated=heated):
+                assignment, audit = self._assignment(heated=heated)
+                cited = [e for e in audit.entries if e.get("ruling") == "D-131"]
+                self.assertEqual(1, len(cited), audit.entries)
+                expected = fan_coils.changeover_parameters(
+                    catalog.resolve(assignment.catalog_name)["sizing"])
+                self.assertEqual(expected, cited[0]["inputs"])
+                self.assertEqual("Table 8.4.4.7.-B", cited[0]["article"])
+                self.assertIn("outdoor", cited[0]["action"])
+
     def test_the_unheated_branch_still_DID_something(self):
         """Guards the negative: if the helper had simply not run, the test
         above would pass for the wrong reason."""
@@ -934,8 +952,8 @@ class TestTheReportAPPENDIXShowsEveryFiredDisposition(unittest.TestCase):
         self.assertIn("settled", html)
 
     def test_a_TOOL_GAP_citation_is_shown_and_named_as_a_defect(self):
-        html = self._appendix([{"step": "build", "ahj": "AHJ-18"}])
-        self.assertIn("AHJ-18", html)
+        html = self._appendix([{"step": "build", "ahj": "AHJ-19"}])
+        self.assertIn("AHJ-19", html)
         self.assertIn("tool-gap", html)
         self.assertIn("defect in this tool", html)
 
@@ -1447,9 +1465,9 @@ class TestTheAppendixBearingComesFromTheRUN(unittest.TestCase):
                             "compliance_determination_reason": {
                                 "ahj_ids": ["AHJ-14"]}}):
             rows = self._rows(report, [{"step": "a", "ahj": "AHJ-5"},
-                                       {"step": "b", "ahj": "AHJ-18"}])
+                                       {"step": "b", "ahj": "AHJ-19"}])
             self.assertIn("settled", rows["AHJ-5"])
-            self.assertIn("defect in this tool", rows["AHJ-18"])
+            self.assertIn("defect in this tool", rows["AHJ-19"])
 
 
 class TestTheSharedChoicePhraseMatchesTheSTATUS(unittest.TestCase):
