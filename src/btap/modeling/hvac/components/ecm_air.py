@@ -320,7 +320,13 @@ def add_outdoor_vrf_unit(model, condenser_type='AirCooled', *,
     unit.setGrossRatedCoolingCOP(profile['vrf_gross_rated_cooling_cop'])
     unit.setMinimumOutdoorTemperatureinHeatingMode(-25.0)   # cold-climate cutoff, legacy :278
     unit.setHeatingPerformanceCurveOutdoorTemperatureType('WetBulbTemperature')
-    unit.setMasterThermostatPriorityControlType('ThermostatOffsetPriority')
+    # #422: NOT legacy parity (legacy add_outdoor_vrf_unit sets ThermostatOffsetPriority).
+    # Under that rule one outdoor unit follows the zone furthest from its
+    # setpoint, so a core warmed by internal gains held the unit in cooling
+    # while every perimeter zone went unheated (vrf: about 80% of perimeter
+    # heating misses in cooling mode). LoadPriority runs the mode with the
+    # larger total terminal load.
+    unit.setMasterThermostatPriorityControlType('LoadPriority')
     unit.setDefrostControl('OnDemand')
     unit.setDefrostStrategy('ReverseCycle')
     # REQUIRED once the strategy is ReverseCycle — see curves.defrost_eir_ft

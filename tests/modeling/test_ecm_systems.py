@@ -73,7 +73,8 @@ class TestEcmSystems(unittest.TestCase):
         self.assertTrue(unit.heatPumpWasteHeatRecovery())
         self.assertAlmostEqual(-25.0, unit.minimumOutdoorTemperatureinHeatingMode(),
                                delta=1e-6)
-        self.assertEqual('ThermostatOffsetPriority', unit.masterThermostatPriorityControlType())
+        # #422: load priority, so a warm core cannot hold the unit in cooling.
+        self.assertEqual('LoadPriority', unit.masterThermostatPriorityControlType())
         terminals = model.getZoneHVACTerminalUnitVariableRefrigerantFlows()
         self.assertEqual(len(zones), len(terminals))
         self.assertEqual(len(zones), len(unit.terminals()))
