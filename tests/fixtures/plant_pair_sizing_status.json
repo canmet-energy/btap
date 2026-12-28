@@ -11,23 +11,19 @@
   "fixture": "5ZoneNoHVAC.osm",
   "epw": "CAN_ON_Toronto.Intl.AP.716240_CWEC2020.epw",
   "ddy": "CAN_ON_Toronto.Intl.AP.716240_CWEC2020.ddy",
-  "sources_sha256": "f0e36f205cc48a5f499e249febeb76a4f48d2c74aa53bb684919e9c5b7d6e7d0",
+  "sources_sha256": "f2de8be0418e39703a3164275013be9fcf61a933706e93a3d2c36c9d652fca32",
   "catalogue_sha256": "9d1c9124d6bd309b90902aaeb88aaf963bacc0a0c6a2bc5ab7754238440cfb4e",
   "plants_sha256": "2f219af86ad844815474a63d325c1cc77cbf87e30577da578f482edfbffcfb49",
   "selection_sha256": "de061e14a9a97b9943f8aa998fbc44ed93c4e9df871fec053038d50f25ba0ef9",
   "fixture_sha256": "532d43e6fedb08425f4bb0450c7f2bb1219d53f1db74d4ba09f8db6d39c38aed",
   "epw_sha256": "b062d77fec9ae2cba62909507bab80c83572a2cb2aa9d92e0000d0cb6b2ac4bc",
   "ddy_sha256": "39a3a0bbcf759b36d2545d1348afa47f9bbbd74dce02f478cc68052634c75238",
-  "runtime_basis_sha256": "69b548ecbb5a7700d75419fbf1536b5b16e47774e88cc5be36e1e7b30bac4bce",
+  "runtime_basis_sha256": "0e434928a84a3910d145de7c0ddff13a53b799a7ef61ae570e62e83a0fd30351",
   "withheld_skipped": 0,
   "withheld_reason": "withheld outcomes await adjudication (#267); they are not sized until they are supported",
-  "source_revision": "b963ec87b56bc2741a61ba9c4a4b171de92c75bb",
+  "source_revision": "eed4454c2d6261dce1bf4098872e8d942875c91a",
   "source_dirty": false,
-  "generated_utc": "2026-12-16T20:19:13+00:00",
-  "runtime_basis_restamp": [
-   "2026-12-17 (#402: connect chillers before assigning water-cooled condenser type): restamped 9f700bcf98a1… -> f8ac108a3ecd…. No re-sweep: scripts/restamp_runtime_basis.py built all 2622 sized pairs and all 127 catalogue rows on cd638c62, forward-translated each and compared it (normalization 1) with plant_pair_build_digests.json, recorded for this verdict: 2749 of 2749 identical.",
-   "2026-12-21 (#412: reference daylighting marker module added at btap root; no build changed): restamped f8ac108a3ecd… -> 69b548ecbb5a…. No re-sweep: scripts/restamp_runtime_basis.py built all 2622 sized pairs and all 127 catalogue rows on 803e2fff, forward-translated each and compared it (normalization 1) with plant_pair_build_digests.json, recorded for this verdict: 2749 of 2749 identical."
-  ]
+  "generated_utc": "2026-12-28T18:32:41+00:00"
  },
  "pairs": [
   {
