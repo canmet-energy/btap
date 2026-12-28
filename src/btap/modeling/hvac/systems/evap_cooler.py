@@ -67,5 +67,6 @@ class EvapCooler(BaseSystem):
 
             diffuser = openstudio.model.AirTerminalSingleDuctUncontrolled(model, always_on)
             air_loop.addBranchForZone(zone, diffuser.to_StraightComponent())
+            self.size_zone_for_unheated_outdoor_air(zone)
             air_loops.append(air_loop)
         return air_loops

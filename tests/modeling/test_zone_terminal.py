@@ -158,5 +158,43 @@ class TestZoneTerminal(unittest.TestCase):
                             for b in model.getBoilerHotWaters()))
 
 
+@needs_sdk
+class TestIssue422UnheatedOutdoorAirSizing(unittest.TestCase):
+    """A zone ventilated with UNHEATED outdoor air by its own unit sizes its
+    heater for that air; every other zone keeps zone-load-only sizing."""
+
+    def _accounting(self, system, config=None):
+        from btap._compat import sorted_by_name
+
+        model = load_fixture()
+        zones = sorted_by_name(model.getThermalZones())
+        modeling.build_system(model, system, zones, config=config)
+        # The model is returned too: zones outlive a collected model as dangling handles.
+        return {z.sizingZone().accountforDedicatedOutdoorAirSystem() for z in zones}, zones, model
+
+    def test_unheated_ventilation_is_carried_in_zone_heating_sizing(self):
+        for system in ('ptac-elecbb', 'ptac-hwbb-gasboiler', 'windowac-elecbb', 'evap-elecbb'):
+            with self.subTest(system=system):
+                flags, zones, _model = self._accounting(system)
+                self.assertEqual({True}, flags)
+                for zone in zones:
+                    sz = zone.sizingZone()
+                    self.assertEqual('NeutralSupplyAir',
+                                     sz.dedicatedOutdoorAirSystemControlStrategy())
+                    self.assertLess(sz.dedicatedOutdoorAirLowSetpointTemperatureforDesign().get(),
+                                    -40.0)
+                    # The unit does not heat: its airflow is not sized on heating.
+                    self.assertEqual('DesignDayWithLimit', sz.heatingDesignAirFlowMethod())
+                    self.assertEqual(1.0, sz.heatingMaximumAirFlowFraction())
+
+    def test_heated_or_absent_ventilation_is_untouched(self):
+        for system, config in (('bb-elecbb', None), ('pthp', None),
+                               ('ptac-elecbb', {'zone_ventilation': False}),
+                               ('splitac-dx-elecbb-nooa', None)):
+            with self.subTest(system=system, config=config):
+                flags, _, _ = self._accounting(system, config)
+                self.assertEqual({False}, flags)
+
+
 if __name__ == '__main__':
     unittest.main()

@@ -52,6 +52,8 @@ class ZoneTerminal(BaseSystem):
 
             if not zone_ventilation:
                 self._disable_terminal_outdoor_air(terminal)
+            elif unit_type == 'window_ac' or (unit_type == 'ptac' and heating_type in ('None', None)):
+                self.size_zone_for_unheated_outdoor_air(zone)
             baseboards.add(model, zone, baseboard_type, hw_loop=hw_loop)
         return []
 

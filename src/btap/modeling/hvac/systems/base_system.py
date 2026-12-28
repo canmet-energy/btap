@@ -202,6 +202,38 @@ class BaseSystem:
         sizing_zone.setDedicatedOutdoorAirHighSetpointTemperatureforDesign(
             z['dedicated_outdoor_air_high_setpoint_temperature_for_design'])
 
+    #: Design temperature range for outdoor air a zone receives UNHEATED:
+    #: below the high bound it arrives at the outdoor temperature (the low
+    #: bound is never reached), so the full ventilation heating load lands on
+    #: the zone. The high bound is the NECB cooling setpoint, so a summer
+    #: design day adds nothing to a cooling load the unit already sizes for
+    #: by mixing the same outdoor air itself (#422).
+    UNHEATED_OA_LOW_C = -60.0
+    UNHEATED_OA_HIGH_C = 24.0
+
+    @classmethod
+    def size_zone_for_unheated_outdoor_air(cls, zone):
+        """#422: a zone ventilated by its own air loop or terminal that does
+        not heat (a cooling-only PTAC or window unit, a direct evaporative
+        cooler) receives outdoor air at the outdoor temperature in winter.
+        Without this its heater — baseboards — was sized on the envelope load
+        alone and missed by the ventilation load. Only call it for a zone that
+        actually receives such air: on a zone with no outdoor-air supply the
+        accounting has nothing to carry and the sizing run fails."""
+        sz = zone.sizingZone()
+        sz.setAccountforDedicatedOutdoorAirSystem(True)
+        sz.setDedicatedOutdoorAirSystemControlStrategy('NeutralSupplyAir')
+        sz.setDedicatedOutdoorAirLowSetpointTemperatureforDesign(cls.UNHEATED_OA_LOW_C)
+        sz.setDedicatedOutdoorAirHighSetpointTemperatureforDesign(cls.UNHEATED_OA_HIGH_C)
+        # The unit does not heat, so the now-larger heating load must not
+        # size its airflow: cap the zone heating design flow at the cooling
+        # design flow (the limit is the largest of the three terms).
+        sz.setHeatingDesignAirFlowMethod('DesignDayWithLimit')
+        sz.setHeatingMaximumAirFlowperZoneFloorArea(0.0)
+        sz.setHeatingMaximumAirFlow(0.0)
+        sz.setHeatingMaximumAirFlowFraction(1.0)
+        return sz
+
     def build_oa_system(self, model):
         """ZoneSum outdoor-air controller with autosized minimum OA (the NECB
         convention).
