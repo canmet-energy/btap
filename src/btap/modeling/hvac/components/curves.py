@@ -122,6 +122,10 @@ def build(model, name):
         curve = build_cubic(model, spec)
     elif curve_type == 'quadlinear':
         curve = build_quadlinear(model, spec)
+    elif curve_type == 'quintlinear':
+        curve = build_quintlinear(model, spec)
+    elif curve_type == 'linear':
+        curve = build_linear(model, spec)
     elif curve_type == 'table_lookup':
         curve = build_table_lookup(model, spec, name)
     else:
@@ -164,6 +168,40 @@ def build_quadlinear(model, spec):
     curve.setMaximumValueofy(spec['max_y'])
     curve.setMinimumValueofz(spec['min_z'])
     curve.setMaximumValueofz(spec['max_z'])
+    return curve
+
+
+def build_quintlinear(model, spec):
+    curve = openstudio.model.CurveQuintLinear(model)
+    curve.setCoefficient1Constant(spec['coeff_1'])
+    curve.setCoefficient2v(spec['coeff_2'])
+    curve.setCoefficient3w(spec['coeff_3'])
+    curve.setCoefficient4x(spec['coeff_4'])
+    curve.setCoefficient5y(spec['coeff_5'])
+    curve.setCoefficient6z(spec['coeff_6'])
+    curve.setMinimumValueofv(spec['min_v'])
+    curve.setMaximumValueofv(spec['max_v'])
+    curve.setMinimumValueofw(spec['min_w'])
+    curve.setMaximumValueofw(spec['max_w'])
+    curve.setMinimumValueofx(spec['min_x'])
+    curve.setMaximumValueofx(spec['max_x'])
+    curve.setMinimumValueofy(spec['min_y'])
+    curve.setMaximumValueofy(spec['max_y'])
+    curve.setMinimumValueofz(spec['min_z'])
+    curve.setMaximumValueofz(spec['max_z'])
+    return curve
+
+
+def build_linear(model, spec):
+    curve = openstudio.model.CurveLinear(model)
+    curve.setCoefficient1Constant(spec['coeff_1_constant'])
+    curve.setCoefficient2x(spec['coeff_2_x'])
+    curve.setMinimumValueofx(spec['min_x'])
+    curve.setMaximumValueofx(spec['max_x'])
+    if spec.get('min_out') is not None:
+        curve.setMinimumCurveOutput(spec['min_out'])
+    if spec.get('max_out') is not None:
+        curve.setMaximumCurveOutput(spec['max_out'])
     return curve
 
 
