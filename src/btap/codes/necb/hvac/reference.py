@@ -38,6 +38,7 @@ from btap.modeling.hvac import efficiency as _efficiency
 from btap.modeling.hvac import ventilation as _ventilation
 from btap.modeling.hvac.components import coils as _coils
 from btap.modeling.hvac.components import schedules as _schedules
+from btap.modeling.hvac.systems import evap_cooler as _evap_cooler
 from btap.modeling.hvac.systems import plant_loops
 from btap.modeling.hvac.systems.plant_loops import BOILER_PART_LOAD_CLASS_FEATURE
 from btap.simulation import translation as _simulation_translation
@@ -2961,8 +2962,9 @@ def _reference_hvac(model, ruleset, building=None, audit=None, proposed_annual=N
     # operation AND the 5.2.10.1 continuous/non-continuous classification).
     proposed_availability = {}
     for loop_ in reference.getAirLoopHVACs():
+        schedule = _proposed_operating_schedule(loop_)
         for z in loop_.thermalZones():
-            proposed_availability[z.nameString()] = loop_.availabilitySchedule()
+            proposed_availability[z.nameString()] = schedule
     # 8.4.4.15.(2) (D-54): the proposed's demand-control-ventilation strategy must be
     # reproduced in the reference, but the loops that carry it are about to be torn
     # down. Index it per zone off the characterization, which ran while the clone
@@ -4107,6 +4109,19 @@ def _apply_unitary_operating_schedule(loop_, chosen):
             continue
 
         unitary.get().setAvailabilitySchedule(chosen)
+
+
+def _proposed_operating_schedule(loop_):
+    """The proposed loop's OPERATING schedule (8.4.3.2.(1)), or None.
+
+    An evap loop that runs only on a zone cooling call (#422) carries an
+    EMS-driven availability schedule. That schedule is a control signal, not
+    an operating schedule, and teardown deletes it with the evap loop, so
+    reading it would leave the reference holding a dangling handle. Its
+    operating schedule is the one `set_operating_schedule` gave it, if any."""
+    if _evap_cooler.has_cooling_call_control(loop_):
+        return _evap_cooler.operating_schedule(loop_)
+    return loop_.availabilitySchedule()
 
 
 def _apply_operating_schedules(air_loops, proposed_availability, audit):
