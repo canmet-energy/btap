@@ -46,6 +46,7 @@ FAMILY_KEYS = {
     'ecm_doas_vrf': ['air_eqpt', 'comment', 'family', 'id', 'legacy_name', 'aliases', 'needs_boiler', 'origin',
                      'sizing', 'supp_htg_fuel', 'sys_abbr'],
     'ecm_hp_fancoils': ['air_eqpt', 'boiler_fuel', 'comment', 'family', 'id', 'legacy_name', 'aliases',
+                        'ground_loop_maximum_temperature', 'ground_loop_minimum_temperature',
                         'needs_boiler', 'origin', 'plant_type', 'sizing',
                         'supp_htg_fuel', 'sys_abbr'],
     'evap_cooler': ['family', 'id', 'legacy_name', 'aliases', 'needs_boiler', 'origin'],

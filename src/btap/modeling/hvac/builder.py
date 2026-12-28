@@ -309,7 +309,8 @@ FAMILY_CONFIG_KEYS = {
     'ecm_doas_vrf': frozenset({
         'air_eqpt', 'sizing', 'supp_htg_fuel', 'sys_abbr'}) | _CENTRAL_ERV_KEYS,
     'ecm_hp_fancoils': frozenset({
-        'air_eqpt', 'boiler_fuel', 'plant_type', 'sizing', 'supp_htg_fuel',
+        'air_eqpt', 'boiler_fuel', 'ground_loop_maximum_temperature',
+        'ground_loop_minimum_temperature', 'plant_type', 'sizing', 'supp_htg_fuel',
         'sys_abbr'}) | _CENTRAL_ERV_KEYS,
     'evap_cooler': _CENTRAL_ERV_KEYS,
     'fan_coils': frozenset({

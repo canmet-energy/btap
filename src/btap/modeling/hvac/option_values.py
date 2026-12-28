@@ -184,6 +184,8 @@ OPTION_VALUES = MappingProxyType({
     'zone_ventilation': BOOL,
     'vent_type': OneOf('doas', 'mixed'),
     'plant_type': OneOf('cawhp', 'gshp'),
+    'ground_loop_minimum_temperature': Number(),
+    'ground_loop_maximum_temperature': Number(),
     'beam_type': OneOf('Active', 'Passive'),
     'beam_design_inlet_water_temperature': Number(),
     'beam_design_outlet_water_temperature': Number(),
