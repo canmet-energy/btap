@@ -605,7 +605,9 @@
       "article": "8.4.4.18.(3)",
       "supply_pa": 640,
       "supply_efficiency": 0.4,
-      "return_fan": false
+      "return_fan": false,
+      "supplemental_heat_setpoint_min_c": 5,
+      "supplemental_heat_setpoint_note": "(3)(a) resets the supply air to the block's load and names no floor. On a staged heat pump the unit is load-controlled and the loop supplemental heater downstream follows the single-zone reheat setpoint; a 13 C floor there made the heater reheat air the unit had cooled, capping cooling at 13 C supply. The heater's setpoint floor is 5 C, below any DX leaving temperature, so it never reheats cooled air; the economizer keeps referencing a 13 C single-zone reheat setpoint at the unit outlet (D-130)."
     },
     "system_6": {
       "article": "8.4.4.18.(4)",
@@ -1252,9 +1254,10 @@
         "article": "8.4.4.18.(3)",
         "title": "Supply Air Systems (airflow rates, fan specs)",
         "status": "implemented",
-        "how": "systems 1-5 fan specs applied: supply 640 Pa at 40% combined efficiency, no return-fan spec",
+        "how": "systems 1-5 fan specs applied: supply 640 Pa at 40% combined efficiency, no return-fan spec; supply air reset to the block's load, with a staged heat pump's loop supplemental heater floored at 5 C so it never reheats air the unit has cooled while the economizer keeps its 13 C reference (D-130)",
         "code": [
-          "src/btap/codes/necb/hvac/reference.py#_apply_fan_rules"
+          "src/btap/codes/necb/hvac/reference.py#_apply_fan_rules",
+          "src/btap/codes/necb/hvac/reference.py#_apply_supplemental_heat_setpoint"
         ]
       },
       {

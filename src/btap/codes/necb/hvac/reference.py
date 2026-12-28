@@ -3322,6 +3322,8 @@ def _reference_hvac(model, ruleset, building=None, audit=None, proposed_annual=N
         _apply_zone_fan_rules(zones, assignment.reference_system, rules_data, audit)
         if assignment.reference_system == 'hp':
             _apply_heat_pump_limits(result.air_loops, rules_data, audit)
+        _apply_supplemental_heat_setpoint(result.air_loops, rules_data,
+                                          _subsection(ruleset), audit)
         _apply_economizers(reference, result.air_loops, assignment.reference_system,
                            ruleset.id, rules_data, audit)
         _apply_dcv(result.air_loops, zones, proposed_dcv, ruleset.id, audit)
@@ -5016,6 +5018,76 @@ def _apply_heat_pump_limits(air_loops, rules_data, audit):
             audit.decision('rules', 'heat pump heating cutoff set', target=coil.nameString(),
                            value=f'compressor off below {cutoff} degC',
                            article=rules_data['heat_pump_reference']['article'])
+
+
+_LOOP_HEATING_COILS = ('to_CoilHeatingGas', 'to_CoilHeatingElectric', 'to_CoilHeatingWater')
+
+
+def _apply_supplemental_heat_setpoint(air_loops, rules_data, subsection, audit):
+    """8.4.x.18.(3)(a): Systems 1 to 5 reset supply air to the block's load (D-130).
+
+    A staged reference heat pump is a load-controlled unitary with its
+    supplemental heater on the loop downstream, and that heater follows the
+    loop outlet's single-zone reheat setpoint. With the setpoint floored at
+    13 degC, the heater reheated air the unit had cooled below 13 degC, so
+    delivered cooling stopped at 13 degC supply while the coil ran at full
+    capacity (#413). The outlet floor now sits below any DX leaving
+    temperature, so the heater only ever heats. The economizer's mixed-air
+    setpoint is re-pointed at a 13 degC single-zone reheat setpoint on the
+    unit's outlet, which keeps its previous target: lowering the shared
+    floor instead drew colder outdoor air and RAISED annual gas use."""
+    floor = rules_data['fans']['systems_1_3_4_5']['supplemental_heat_setpoint_min_c']
+    for air_loop in _array(air_loops):
+        components = list(air_loop.supplyComponents())
+        position = next((i for i, c in enumerate(components)
+                         if opt(c.to_AirLoopHVACUnitarySystem()) is not None), None)
+        if position is None or position + 1 >= len(components):
+            continue
+        unitary = opt(components[position].to_AirLoopHVACUnitarySystem())
+        heaters = [c for c in components[position + 1:]
+                   if any(getattr(c, cast)().is_initialized() for cast in _LOOP_HEATING_COILS)]
+        unit_outlet = opt(components[position + 1].to_Node())
+        if unitary.controlType() != 'Load' or not heaters or unit_outlet is None:
+            continue
+        managers = [opt(m.to_SetpointManagerSingleZoneReheat())
+                    for m in air_loop.supplyOutletNode().setpointManagers()]
+        managers = [m for m in managers if m is not None]
+        if len(managers) != 1:
+            continue
+        outlet = managers[0]
+        previous = outlet.minimumSupplyAirTemperature()
+        if previous <= floor:
+            continue
+
+        reference = openstudio.model.SetpointManagerSingleZoneReheat(air_loop.model())
+        reference.setName(f'{air_loop.nameString()} Economizer Reference SAT')
+        control_zone = opt(outlet.controlZone())
+        if control_zone is not None:
+            reference.setControlZone(control_zone)
+        reference.setMinimumSupplyAirTemperature(previous)
+        reference.setMaximumSupplyAirTemperature(outlet.maximumSupplyAirTemperature())
+        reference.addToNode(unit_outlet)
+        oa_system = opt(air_loop.airLoopHVACOutdoorAirSystem())
+        mixed = opt(oa_system.mixedAirModelObject()) if oa_system is not None else None
+        mixed_node = opt(mixed.to_Node()) if mixed is not None else None
+        if mixed_node is not None:
+            for manager in list(mixed_node.setpointManagers()):
+                if manager.controlVariable() == 'Temperature':
+                    manager.remove()
+            mixed_air = openstudio.model.SetpointManagerMixedAir(air_loop.model())
+            mixed_air.setName(f'{air_loop.nameString()} Mixed Air SAT')
+            mixed_air.addToNode(mixed_node)
+            mixed_air.setReferenceSetpointNode(unit_outlet)
+            openstudio.model.SetpointManagerMixedAir.updateFanInletOutletNodes(air_loop)
+        outlet.setMinimumSupplyAirTemperature(floor)
+        audit.decision('rules', 'staged heat pump supply air reset to the block load: the loop '
+                                'supplemental heater no longer reheats air the unit has cooled',
+                       target=air_loop.nameString(),
+                       inputs={'supplemental_heaters': [h.nameString() for h in heaters],
+                               'previous_minimum_c': previous,
+                               'economizer_reference_minimum_c': previous},
+                       value=f'supplemental heater setpoint floor {ruby_round(floor, 1)} degC',
+                       article=f'{subsection}.18.(3)(a)', ruling='D-130')
 
 
 def optional_flow(value):

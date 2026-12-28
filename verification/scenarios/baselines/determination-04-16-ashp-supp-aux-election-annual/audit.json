@@ -965,6 +965,23 @@
   "level": "decision"
  },
  {
+  "step": "rules",
+  "target": "psz-ashp-gassupp-hwbb-gasboiler | Thermal Zone 1",
+  "action": "staged heat pump supply air reset to the block load: the loop supplemental heater no longer reheats air the unit has cooled",
+  "inputs": {
+   "supplemental_heaters": [
+    "Coil Heating Gas 1"
+   ],
+   "previous_minimum_c": 13.0,
+   "economizer_reference_minimum_c": 13.0
+  },
+  "value": "supplemental heater setpoint floor 5 degC",
+  "article": "8.4.4.18.(3)(a)",
+  "ruling": "D-130",
+  "building": "reference building",
+  "level": "decision"
+ },
+ {
   "step": "build",
   "target": "psz-ashp-gassupp-hwbb-gasboiler | Thermal Zone 1",
   "action": "air economizer applied (5.2.2.8: up to 100% outdoor air, differential-enthalpy reversion)",
@@ -1046,6 +1063,23 @@
   "action": "heat pump heating cutoff set",
   "value": "compressor off below -10 degC",
   "article": "8.4.4.13.(2)",
+  "building": "reference building",
+  "level": "decision"
+ },
+ {
+  "step": "rules",
+  "target": "psz-ashp-gassupp-hwbb-gasboiler | Thermal Zone 2",
+  "action": "staged heat pump supply air reset to the block load: the loop supplemental heater no longer reheats air the unit has cooled",
+  "inputs": {
+   "supplemental_heaters": [
+    "Coil Heating Gas 2"
+   ],
+   "previous_minimum_c": 13.0,
+   "economizer_reference_minimum_c": 13.0
+  },
+  "value": "supplemental heater setpoint floor 5 degC",
+  "article": "8.4.4.18.(3)(a)",
+  "ruling": "D-130",
   "building": "reference building",
   "level": "decision"
  },
@@ -1135,6 +1169,23 @@
   "level": "decision"
  },
  {
+  "step": "rules",
+  "target": "psz-ashp-gassupp-hwbb-gasboiler | Thermal Zone 3",
+  "action": "staged heat pump supply air reset to the block load: the loop supplemental heater no longer reheats air the unit has cooled",
+  "inputs": {
+   "supplemental_heaters": [
+    "Coil Heating Gas 3"
+   ],
+   "previous_minimum_c": 13.0,
+   "economizer_reference_minimum_c": 13.0
+  },
+  "value": "supplemental heater setpoint floor 5 degC",
+  "article": "8.4.4.18.(3)(a)",
+  "ruling": "D-130",
+  "building": "reference building",
+  "level": "decision"
+ },
+ {
   "step": "build",
   "target": "psz-ashp-gassupp-hwbb-gasboiler | Thermal Zone 3",
   "action": "air economizer applied (5.2.2.8: up to 100% outdoor air, differential-enthalpy reversion)",
@@ -1220,6 +1271,23 @@
   "level": "decision"
  },
  {
+  "step": "rules",
+  "target": "psz-ashp-gassupp-hwbb-gasboiler | Thermal Zone 4",
+  "action": "staged heat pump supply air reset to the block load: the loop supplemental heater no longer reheats air the unit has cooled",
+  "inputs": {
+   "supplemental_heaters": [
+    "Coil Heating Gas 4"
+   ],
+   "previous_minimum_c": 13.0,
+   "economizer_reference_minimum_c": 13.0
+  },
+  "value": "supplemental heater setpoint floor 5 degC",
+  "article": "8.4.4.18.(3)(a)",
+  "ruling": "D-130",
+  "building": "reference building",
+  "level": "decision"
+ },
+ {
   "step": "build",
   "target": "psz-ashp-gassupp-hwbb-gasboiler | Thermal Zone 4",
   "action": "air economizer applied (5.2.2.8: up to 100% outdoor air, differential-enthalpy reversion)",
@@ -1301,6 +1369,23 @@
   "action": "heat pump heating cutoff set",
   "value": "compressor off below -10 degC",
   "article": "8.4.4.13.(2)",
+  "building": "reference building",
+  "level": "decision"
+ },
+ {
+  "step": "rules",
+  "target": "psz-ashp-gassupp-hwbb-gasboiler | Thermal Zone 5",
+  "action": "staged heat pump supply air reset to the block load: the loop supplemental heater no longer reheats air the unit has cooled",
+  "inputs": {
+   "supplemental_heaters": [
+    "Coil Heating Gas 5"
+   ],
+   "previous_minimum_c": 13.0,
+   "economizer_reference_minimum_c": 13.0
+  },
+  "value": "supplemental heater setpoint floor 5 degC",
+  "article": "8.4.4.18.(3)(a)",
+  "ruling": "D-130",
   "building": "reference building",
   "level": "decision"
  },
@@ -2208,7 +2293,7 @@
   "action": "Supply Air Systems (airflow rates, fan specs) \u2014 partial. Applied: secondary-system supply airflow is the sum of the block airflows via zone-level sizing. Gaps: the determination is sizing-time; the sentence\u2019s arithmetic is not re-verified against the sized result",
   "inputs": {
    "status": "partial",
-   "decisions_citing": 5,
+   "decisions_citing": 10,
    "code": [
     "src/btap/codes/necb/hvac/reference.py#_apply_zone_fan_rules"
    ]
@@ -2222,7 +2307,7 @@
   "action": "Supply Air Systems (airflow rates, fan specs) \u2014 partial. Applied: block supply airflow comes from zone sizing. Gaps: the greater-of criteria at the 21/11 C supply-air deltas are not explicitly enforced",
   "inputs": {
    "status": "partial",
-   "decisions_citing": 5,
+   "decisions_citing": 10,
    "code": [
     "src/btap/codes/necb/hvac/reference.py#_apply_zone_fan_rules"
    ]
@@ -2233,12 +2318,13 @@
  },
  {
   "step": "coverage",
-  "action": "Supply Air Systems (airflow rates, fan specs) \u2014 implemented: systems 1-5 fan specs applied: supply 640 Pa at 40% combined efficiency, no return-fan spec",
+  "action": "Supply Air Systems (airflow rates, fan specs) \u2014 implemented: systems 1-5 fan specs applied: supply 640 Pa at 40% combined efficiency, no return-fan spec; supply air reset to the block's load, with a staged heat pump's loop supplemental heater floored at 5 C so it never reheats air the unit has cooled while the economizer keeps its 13 C reference (D-130)",
   "inputs": {
    "status": "implemented",
-   "decisions_citing": 5,
+   "decisions_citing": 10,
    "code": [
-    "src/btap/codes/necb/hvac/reference.py#_apply_fan_rules"
+    "src/btap/codes/necb/hvac/reference.py#_apply_fan_rules",
+    "src/btap/codes/necb/hvac/reference.py#_apply_supplemental_heat_setpoint"
    ]
   },
   "article": "8.4.4.18.(3)",
@@ -2250,7 +2336,7 @@
   "action": "Supply Air Systems (airflow rates, fan specs) \u2014 implemented: system 6 fan specs applied: supply 1000 Pa at 55% + return 250 Pa at 30%, 13 C default SAT with a 13-22 C warmest reset per 5.2.8.9.(1) on reheat systems, VAV terminals controlling for each zone's outdoor air (D-128)",
   "inputs": {
    "status": "implemented",
-   "decisions_citing": 5,
+   "decisions_citing": 10,
    "code": [
     "src/btap/codes/necb/hvac/reference.py#_apply_fan_rules",
     "src/btap/codes/necb/hvac/reference.py#_apply_system6_supply_air_controls"
@@ -2265,7 +2351,7 @@
   "action": "Supply Air Systems (airflow rates, fan specs) \u2014 not implemented. Gaps: the identical-fan-power fallback for secondaries failing 5.2.3.1.(1)(b) is not modeled",
   "inputs": {
    "status": "not_implemented",
-   "decisions_citing": 5
+   "decisions_citing": 10
   },
   "article": "8.4.4.18.(5)",
   "building": "reference building",
@@ -2276,7 +2362,7 @@
   "action": "Supply Air Systems (airflow rates, fan specs) \u2014 not implemented. Gaps: the exemption for equipment whose fan energy is included in the Tables 5.2.12.1 minimum performance is not modeled",
   "inputs": {
    "status": "not_implemented",
-   "decisions_citing": 5
+   "decisions_citing": 10
   },
   "article": "8.4.4.18.(6)",
   "building": "reference building",
@@ -4744,9 +4830,9 @@
   "inputs": {
    "run_period": "full year",
    "clean_run": true,
-   "total_site_kwh": 199447,
+   "total_site_kwh": 198494,
    "unmet_heating_h": 0.0,
-   "unmet_cooling_h": 21.5
+   "unmet_cooling_h": 20.75
   },
   "building": "reference building",
   "level": "info"
@@ -4876,9 +4962,9 @@
   "action": "proposed does not exceed the building energy target",
   "inputs": {
    "proposed_kwh": 128980.6,
-   "reference_building_energy_target_kwh": 199447.2
+   "reference_building_energy_target_kwh": 198494.4
   },
-  "value": "margin 70466.6 kWh (35.3%)",
+  "value": "margin 69513.8 kWh (35.0%)",
   "article": "8.4.1.2.(2)",
   "level": "decision"
  },
@@ -4886,8 +4972,8 @@
   "step": "compliance",
   "action": "energy performance Tier 2 achieved",
   "inputs": {
-   "percent_of_target": 64.7,
-   "improvement_percent": 35.3
+   "percent_of_target": 65.0,
+   "improvement_percent": 35.0
   },
   "article": "10.1.2.1. (Table verified identical 2020/2025)",
   "level": "decision"
