@@ -1,0 +1,335 @@
+#!/usr/bin/env python3
+"""Annual NECB sweep of every catalogue HVAC system (#422).
+
+A heavy job: one annual EnergyPlus run per system per round. It is a
+builder-realism check, not a compliance run: each system is built as a
+proposed design on an NECB 2020 version of the 5-zone office fixture.
+
+Per system:
+
+- NECB 2020 space types, loads and lighting, and the NECB-A thermostat
+  schedules. The fixture's ASHRAE prototype thermostats are removed first:
+  their winter design day is a constant 21 C, so sizing never saw the
+  morning recovery from the night setback. NECB-A has no design-day profile,
+  so sizing uses the weekday profile, setback included.
+- The NECB 2020 reference envelope at the site's HDD, and Kiva for every
+  ground floor Kiva accepts. A floor with no exposed perimeter (the core)
+  stays on simple ground.
+- The system, one unit per zone for single-zone rows (D-101's on-ramp rule).
+  Heating-only, cooling-only and ventilation-only rows get an unreachable
+  setpoint on the side they do not serve.
+- A sizing run, NECB 2020 minimum efficiencies on the sized equipment, and
+  an annual run.
+- The 8.4.1.2.(5) rule, applied to this one building: any zone over
+  `LIMIT_H` occupied unmet heating or cooling hours has its zone sizing
+  factor raised by `STEP` and the system is rebuilt, resized and rerun, at
+  most `ROUNDS` times. Compliance judges unmet hours after that iteration, so
+  the row reports both the first run's hours (`raw_*`) and the final ones.
+  Cooling uses the heating limit here because there is no reference
+  building to take 8.4.1.2.(4)'s allowance from.
+
+Usage, from the repository root::
+
+    PYTHONPATH=src python3 scripts/necb_annual_sweep.py --out /tmp/sweep
+    PYTHONPATH=src python3 scripts/necb_annual_sweep.py --out /tmp/sweep \
+        --id vav-hw-hwbb-gasboiler-scrollchiller --workers 1
+
+Each EnergyPlus run takes an engine slot where the job limits are on (#314).
+Results go to `<out>/results.json`, one row per system.
+"""
+from __future__ import annotations
+
+import argparse
+import json
+import re
+import sqlite3
+import time
+import traceback
+from concurrent.futures import ProcessPoolExecutor
+from multiprocessing import get_context
+from pathlib import Path
+
+REPO = Path(__file__).resolve().parents[1]
+FIXTURE = REPO / "src/btap/modeling/hvac/data/5ZoneNoHVAC.osm"
+WEATHER = REPO / "tests/fixtures/weather"
+EPW = WEATHER / "CAN_ON_Toronto.Intl.AP.716240_CWEC2020.epw"
+DDY = WEATHER / "CAN_ON_Toronto.Intl.AP.716240_CWEC2020.ddy"
+CODE = "necb2020"
+SPACE_MAP = {
+    "Story 1 Core Space": ["Space Function", "Office open plan"],
+    "Story 1 East Perimeter Space": ["Space Function", "Office open plan"],
+    "Story 1 North Perimeter Space": ["Space Function", "Office open plan"],
+    "Story 1 South Perimeter Space": ["Space Function", "Office open plan"],
+    "Story 1 West Perimeter Space": ["Space Function", "Office open plan"],
+}
+LIMIT_H = 100.0
+STEP = 1.25
+ROUNDS = 3
+SEVERE = re.compile(r"\*\*\s+Severe\s+\*\*")
+FATAL = re.compile(r"\*\*\s+Fatal\s+\*\*")
+
+
+def prepare(system_id, audit, zone_factors=None):
+    import openstudio
+
+    import btap.modeling as modeling
+    from btap.codes import resolve
+    from btap.codes.necb import lighting, loads
+    from btap.codes.necb.envelope import hdd18, reference_envelope
+    from btap.codes.necb.path import onramp_hvac_config
+    from btap.simulation import runner
+
+    ruleset = resolve(CODE)
+    model = openstudio.osversion.VersionTranslator().loadModel(
+        openstudio.path(str(FIXTURE))).get()
+    runner.attach_weather(model, epw=str(EPW), ddy=str(DDY))
+    for zone in model.getThermalZones():
+        zone.resetThermostatSetpointDualSetpoint()
+    loads.Apply._assign_space_types(model, SPACE_MAP, ruleset, audit=audit)
+    loads.Apply._apply_loads(model, ruleset, audit=audit)
+    lighting.ApplyLights._apply_lights(model, ruleset, audit=audit)
+    hdd = hdd18(model, edition=ruleset.edition)
+    reference_envelope(model, code=CODE, hdd=hdd, audit=audit)
+    kiva = ground_with_kiva(model)
+    config = onramp_hvac_config(system_id)
+    zones = sorted(model.getThermalZones(), key=lambda z: z.nameString())
+    modeling.build_system(model, system_id, zones, config=config)
+    changeover = restrict_thermostats(model, system_id)
+    for zone in model.getThermalZones():
+        for side, factor in (zone_factors or {}).get(zone.nameString().upper(), {}).items():
+            getattr(zone.sizingZone(), f"setZone{side.title()}SizingFactor")(factor)
+    return model, hdd, config, changeover, kiva
+
+
+def ground_with_kiva(model):
+    """Kiva for each ground floor it accepts; returns the floors converted."""
+    from btap.modeling.envelope.foundations import create_kiva_foundation
+
+    converted = []
+    for surface in sorted(model.getSurfaces(), key=lambda s: s.nameString()):
+        if (surface.surfaceType() == "Floor"
+                and surface.outsideBoundaryCondition() == "Ground"):
+            if create_kiva_foundation(model, surface)["created"]:
+                converted.append(surface.nameString())
+    return converted
+
+
+#: A setpoint the system cannot reach, for the side it does not provide.
+OFF = {"heating": -50.0, "cooling": 50.0}
+
+
+def restrict_thermostats(model, system_id):
+    """Heating-only rows get no reachable cooling setpoint, cooling-only rows
+    no reachable heating setpoint, ventilation-only rows neither, so a zone is
+    never counted unmet for a service its system does not provide."""
+    import openstudio
+
+    from btap.modeling.hvac import catalog, taxonomy
+
+    changeover = taxonomy.facets(catalog.row_for(system_id))["changeover"]
+    off = {"heating_only": ("cooling",), "cooling_only": ("heating",),
+           "ventilation_only": ("heating", "cooling")}.get(changeover, ())
+    if not off:
+        return changeover
+    constant = {}
+    for side in off:
+        sch = openstudio.model.ScheduleConstant(model)
+        sch.setName(f"sweep {side} off")
+        sch.setValue(OFF[side])
+        constant[side] = sch
+    for zone in model.getThermalZones():
+        old = zone.thermostatSetpointDualSetpoint()
+        new = openstudio.model.ThermostatSetpointDualSetpoint(model)
+        new.setName(f"{zone.nameString()} {changeover} thermostat")
+        for side in ("heating", "cooling"):
+            get = getattr(old.get(), f"{side}SetpointTemperatureSchedule")() \
+                if old.is_initialized() else None
+            sch = constant.get(side) or (get.get() if get and get.is_initialized() else None)
+            if sch is not None:
+                getattr(new, f"set{side.title()}SetpointTemperatureSchedule")(sch)
+        zone.setThermostatSetpointDualSetpoint(new)
+    return changeover
+
+
+def metrics(sql_path):
+    c = sqlite3.connect(str(sql_path))
+
+    def tab(report, table, row, col):
+        r = c.execute(
+            "select Value from TabularDataWithStrings where ReportName=? and "
+            "TableName=? and RowName=? and ColumnName=?",
+            (report, table, row, col)).fetchone()
+        try:
+            return float(r[0])
+        except (TypeError, ValueError):
+            return None
+
+    out = {
+        "site_gj": tab("AnnualBuildingUtilityPerformanceSummary",
+                       "Site and Source Energy", "Total Site Energy", "Total Energy"),
+        "unmet_heat_occ_h": tab("SystemSummary", "Time Setpoint Not Met",
+                                "Facility", "During Occupied Heating"),
+        "unmet_cool_occ_h": tab("SystemSummary", "Time Setpoint Not Met",
+                                "Facility", "During Occupied Cooling"),
+    }
+    zones = c.execute(
+        "select RowName, ColumnName, Value from TabularDataWithStrings where "
+        "ReportName='SystemSummary' and TableName='Time Setpoint Not Met' and "
+        "RowName!='Facility' and ColumnName in "
+        "('During Occupied Heating','During Occupied Cooling')").fetchall()
+    worst = {}
+    per_zone = {}
+    for zone, col, value in zones:
+        per_zone.setdefault(zone, {})["heating" if "Heating" in col else "cooling"] = float(value)
+        key = "worst_zone_heat_h" if "Heating" in col else "worst_zone_cool_h"
+        v = float(value)
+        if v >= worst.get(key, (-1, ""))[0]:
+            worst[key] = (v, zone)
+    for key, (v, zone) in worst.items():
+        out[key] = v
+        out[key[:-2] + "_zone"] = zone
+    for use in ("Heating", "Cooling", "Fans", "Pumps"):
+        total = 0.0
+        for (v,) in c.execute(
+                "select Value from TabularDataWithStrings where "
+                "ReportName='AnnualBuildingUtilityPerformanceSummary' and "
+                "TableName='End Uses' and RowName=? and ColumnName in "
+                "('Electricity','Natural Gas','District Heating Water',"
+                "'District Cooling')", (use,)):
+            try:
+                total += float(v)
+            except ValueError:
+                pass
+        out[f"{use.lower()}_gj"] = round(total, 2)
+    out["zone_unmet_h"] = per_zone
+    return out
+
+
+def err_counts(err_path):
+    text = err_path.read_text(errors="replace") if err_path.exists() else ""
+    tail = re.search(r"Completed Successfully-- (\d+) Warning; (\d+) Severe", text)
+    first = next((line.strip()[:300] for line in text.splitlines()
+                  if SEVERE.search(line) or FATAL.search(line)), None)
+    return {"severe": len(SEVERE.findall(text)), "fatal": len(FATAL.findall(text)),
+            "warnings": int(tail.group(1)) if tail else None,
+            "completed": tail is not None, "first_error": first}
+
+
+def run_once(system_id, work, zone_factors):
+    from btap.audit import AuditLog
+    from btap.codes.necb import hvac
+    from btap.simulation import runner
+
+    row = {}
+    audit = AuditLog()
+    model, hdd, config, changeover, kiva = prepare(system_id, audit, zone_factors)
+    row.update(hdd=hdd, changeover=changeover, per_zone=bool(config),
+               air_loops=len(model.getAirLoopHVACs()),
+               plant_loops=len(model.getPlantLoops()), kiva_floors=len(kiva))
+    sizing = model.getSizingParameters()
+    row["global_sizing"] = {"heating": sizing.heatingSizingFactor(),
+                            "cooling": sizing.coolingSizingFactor()}
+    runner.run_energyplus(model, str(work / "sizing"), sizing_only=True)
+    hvac.efficiency.apply(model, code=CODE, audit=audit)
+    row["efficiency_decisions"] = sum(
+        1 for e in audit.entries if e.get("step") == "efficiency"
+        and e.get("level") == "decision")
+    row["efficiency_warnings"] = sum(
+        1 for e in audit.entries if e.get("step") == "efficiency"
+        and e.get("level") == "warning")
+    try:
+        run_dir = Path(runner.run_energyplus(model, str(work / "annual")))
+    except Exception as error:                                # noqa: BLE001
+        row["run_exception"] = f"{type(error).__name__}: {error}"[:300]
+        run_dir = next((p.parent for p in (work / "annual").rglob("eplusout.err")),
+                       work / "annual")
+    row.update(err_counts(run_dir / "eplusout.err"))
+    sql = run_dir / "eplusout.sql"
+    if row.get("completed") and sql.exists():
+        row.update(metrics(sql))
+    row["status"] = ("ok" if row.get("completed") and not row["severe"]
+                     and not row["fatal"] else "simulation_error")
+    return row
+
+
+def next_factors(row, factors, global_factors):
+    """8.4.1.2.(5) for one building: each zone over LIMIT_H for a mode gets
+    that mode's zone sizing factor raised by STEP. Returns None when no zone
+    fails."""
+    failing = {zone: [m for m, h in hours.items() if h > LIMIT_H]
+               for zone, hours in (row.get("zone_unmet_h") or {}).items()}
+    failing = {zone: modes for zone, modes in failing.items() if modes}
+    if not failing:
+        return None
+    raised = json.loads(json.dumps(factors))
+    for zone, modes in failing.items():
+        for mode in modes:
+            current = raised.get(zone.upper(), {}).get(mode, global_factors[mode])
+            raised.setdefault(zone.upper(), {})[mode] = round(current * STEP, 4)
+    return raised
+
+
+def one(system_id, out_root):
+    started = time.time()
+    row = {"id": system_id}
+    work = Path(out_root) / re.sub(r"[^A-Za-z0-9._-]+", "_", system_id)
+    try:
+        factors, history = {}, []
+        for index in range(ROUNDS + 1):
+            result = run_once(system_id, work / f"round{index}", factors)
+            history.append({"factors": factors, "status": result["status"],
+                            "severe": result.get("severe"),
+                            "unmet_heat_occ_h": result.get("unmet_heat_occ_h"),
+                            "unmet_cool_occ_h": result.get("unmet_cool_occ_h")})
+            if index == 0:
+                # A Severe that appears only once capacity is raised is a
+                # finding in itself, so the first round's state is kept.
+                row["raw_status"] = result["status"]
+                row["raw_unmet_heat_occ_h"] = result.get("unmet_heat_occ_h")
+                row["raw_unmet_cool_occ_h"] = result.get("unmet_cool_occ_h")
+            if result["status"] != "ok" or index == ROUNDS:
+                break
+            raised = next_factors(result, factors, result["global_sizing"])
+            if raised is None:
+                break
+            factors = raised
+        row.update(result)
+        row["capacity_rounds"] = len(history) - 1
+        row["capacity_history"] = history
+    except Exception as error:                                # noqa: BLE001
+        row.update(status="build_error",
+                   detail=f"{type(error).__name__}: {error}"[:400],
+                   traceback=traceback.format_exc()[-800:])
+    row["seconds"] = round(time.time() - started, 1)
+    return row
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--id", action="append")
+    ap.add_argument("--workers", type=int, default=8)
+    ap.add_argument("--out", required=True)
+    args = ap.parse_args()
+    catalogue = json.loads((REPO / "tests/fixtures/system_simulation_status.json")
+                           .read_text())["systems"]
+    ids = args.id or [r["id"] for r in catalogue]
+    out = Path(args.out)
+    out.mkdir(parents=True, exist_ok=True)
+    rows = []
+    with ProcessPoolExecutor(max_workers=args.workers,
+                             mp_context=get_context("spawn")) as pool:
+        for i, row in enumerate(pool.map(one, ids, [str(out / "runs")] * len(ids)), 1):
+            rows.append(row)
+            print(f"[{i:3d}/{len(ids)}] {row['status']:16s} {row['seconds']:6.1f}s "
+                  f"{row['id']}  heat={row.get('raw_unmet_heat_occ_h')}"
+                  f"->{row.get('unmet_heat_occ_h')} "
+                  f"cool={row.get('raw_unmet_cool_occ_h')}"
+                  f"->{row.get('unmet_cool_occ_h')} "
+                  f"rounds={row.get('capacity_rounds')}", flush=True)
+            (out / "results.json").write_text(json.dumps(rows, indent=1))
+
+
+if __name__ == "__main__":
+    import btap
+    print(f"btap from {btap.__file__}", flush=True)
+    main()

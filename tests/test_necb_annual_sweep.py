@@ -1,0 +1,62 @@
+"""The annual sweep's realism setup and its 8.4.1.2.(5) step (#422)."""
+
+import importlib.util
+import unittest
+
+from tests import support
+from tests.support import needs_sdk
+
+SCRIPT_PATH = support.REPO_ROOT / "scripts" / "necb_annual_sweep.py"
+SPEC = importlib.util.spec_from_file_location("necb_annual_sweep", SCRIPT_PATH)
+sweep = importlib.util.module_from_spec(SPEC)
+SPEC.loader.exec_module(sweep)
+
+
+class TestCapacityStep(unittest.TestCase):
+    GLOBAL = {"heating": 1.25, "cooling": 1.15}
+
+    def test_only_the_failing_zone_and_mode_is_raised(self):
+        row = {"zone_unmet_h": {"THERMAL ZONE 5": {"heating": 150.0, "cooling": 3.0},
+                                "THERMAL ZONE 1": {"heating": 0.0, "cooling": 0.0}}}
+        self.assertEqual({"THERMAL ZONE 5": {"heating": 1.5625}},
+                         sweep.next_factors(row, {}, self.GLOBAL))
+
+    def test_a_raised_zone_compounds_from_its_own_factor(self):
+        row = {"zone_unmet_h": {"THERMAL ZONE 5": {"heating": 0.0, "cooling": 120.0}}}
+        raised = sweep.next_factors(
+            row, {"THERMAL ZONE 5": {"cooling": 2.0}}, self.GLOBAL)
+        self.assertEqual({"THERMAL ZONE 5": {"cooling": 2.5}}, raised)
+
+    def test_at_the_limit_nothing_is_raised(self):
+        row = {"zone_unmet_h": {"THERMAL ZONE 5": {"heating": sweep.LIMIT_H,
+                                                   "cooling": 0.0}}}
+        self.assertIsNone(sweep.next_factors(row, {}, self.GLOBAL))
+
+
+@needs_sdk
+class TestRealisticSetup(unittest.TestCase):
+    def test_zones_size_on_the_NECB_setback_not_the_fixture_thermostat(self):
+        """The fixture's ASHRAE thermostat has a constant 21 C winter design
+        day, so sizing never saw the morning recovery. The sweep must replace
+        it with NECB-A, whose design day is the weekday setback profile."""
+        from btap._compat import opt
+        from btap.audit import AuditLog
+
+        model, _, _, _, kiva = sweep.prepare(
+            "bb-elecbb", AuditLog(), {"THERMAL ZONE 5": {"heating": 1.5}})
+        for zone in model.getThermalZones():
+            with self.subTest(zone=zone.nameString()):
+                schedule = opt(opt(zone.thermostatSetpointDualSetpoint())
+                               .heatingSetpointTemperatureSchedule())
+                self.assertEqual("NECB-A-Thermostat Setpoint-Heating",
+                                 schedule.nameString())
+                design = opt(schedule.to_ScheduleRuleset()).winterDesignDaySchedule()
+                self.assertLess(min(design.values()), max(design.values()))
+        self.assertEqual(4, len(kiva), "every perimeter ground floor on Kiva")
+        core = next(z for z in model.getThermalZones()
+                    if z.nameString().upper() == "THERMAL ZONE 5")
+        self.assertEqual(1.5, core.sizingZone().zoneHeatingSizingFactor().get())
+
+
+if __name__ == "__main__":
+    unittest.main()

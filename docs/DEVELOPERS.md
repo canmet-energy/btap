@@ -684,6 +684,13 @@ remote failures leave the committed verdicts untouched. CI runs both sweeps
 with `--check --backend local`. The plant-pair sweep
 (`scripts/simulate_plant_pairs.py`) already uses HBIX.
 
+`scripts/necb_annual_sweep.py` is an annual, not a sizing, check of every
+catalogue system on an NECB 2020 version of the 5-zone fixture. It uses the
+NECB-A thermostats, whose design day carries the night setback, and Kiva
+ground. It applies the 8.4.1.2.(5) capacity increase per zone and reports
+unmet hours before and after. It writes no committed verdict and is not run
+in CI. It is a heavy job: one annual run per system per round.
+
 ## Pinned oracle
 
 `legacy_pin/REF` pins one full `openstudio-standards` SHA. Python-prepared models
