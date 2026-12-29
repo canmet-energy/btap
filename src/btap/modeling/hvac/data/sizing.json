@@ -194,7 +194,7 @@
       "zone_cooling_sizing_factor": 1.1,
       "zone_heating_sizing_factor": 1.3,
       "two_pipe_changeover": {
-        "comment": "D-131: read only by two-pipe (TPFC) fan coils. The shared two-pipe plant changes mode on the outdoor dry-bulb averaged over outdoor_averaging_hours: to cooling at or above cooling_at_or_above_c, to heating at or below heating_at_or_below_c, never before minimum_mode_hours in the current mode. 0 averaging hours reads the instantaneous outdoor temperature. Values: an 8.4 K deadband centred on the pinned library's 18.3 degC (65 degF) two-pipe lockout, with the deadband (at least 15 degF) and 4 h in mode of 2021 IECC C403.4.3.2; the reference forces the 4 h, which the IECC only requires controls to allow.",
+        "comment": "D-131: read only by two-pipe (TPFC) fan coils. The shared two-pipe plant changes mode on the outdoor dry-bulb averaged over outdoor_averaging_hours: to cooling at or above cooling_at_or_above_c, to heating at or below heating_at_or_below_c, never before minimum_mode_hours in the current mode. 0 averaging hours reads the instantaneous outdoor temperature. Values: an 8.4 K deadband centred on the pinned library's 18.3 degC (65 degF) two-pipe lockout, with the deadband (at least 15 degF) and 4 h in mode of 2021 IECC C403.4.3.2; the build forces the 4 h, which the IECC only requires controls to allow. Applies to every two-pipe build, proposed or reference.",
         "heating_at_or_below_c": 14.1,
         "cooling_at_or_above_c": 22.5,
         "minimum_mode_hours": 4.0,

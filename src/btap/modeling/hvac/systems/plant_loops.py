@@ -1319,8 +1319,9 @@ def hot_water(model, fuel='NaturalGas', backup_fuel=None, reuse=True, source='bo
             _scheduled_plant_setpoint(
                 model, hw_loop, profile['setpoint_temperature'], 'Hot Water')
         else:
-            # NECB 8.4.x.9.(6)(h)'s reference reset, kept although terminals
-            # size at the 82 C design water (D-133).
+            # The default for every build, proposed or reference, without a
+            # profile setpoint: NECB 8.4.x.9.(6)(h)'s 82/60 C reference reset,
+            # kept although terminals size at the 82 C design water (D-133).
             stpt = openstudio.model.SetpointManagerOutdoorAirReset(model)
             stpt.setControlVariable('Temperature')
             stpt.setSetpointatOutdoorLowTemperature(82.0)
