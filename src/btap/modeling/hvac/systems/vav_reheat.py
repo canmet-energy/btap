@@ -232,9 +232,6 @@ class VAVReheat(BaseSystem):
                 terminal = openstudio.model.AirTerminalSingleDuctVAVNoReheat(
                     model, always_on)
                 air_loop.addBranchForZone(zone, terminal.to_StraightComponent())
-                if sizing.get('zone_vav_min_flow_factor_per_floor_area') is not None:
-                    terminal.setFixedMinimumAirFlowRate(
-                        sizing['zone_vav_min_flow_factor_per_floor_area'] * zone.floorArea())
                 continue
             reheat_coil = coils.heating_coil(model, heating_coil_type, always_on,
                                              hw_loop=hw_loop,
@@ -258,13 +255,20 @@ class VAVReheat(BaseSystem):
             terminal = openstudio.model.AirTerminalSingleDuctVAVReheat(
                 model, always_on, reheat_coil)
             air_loop.addBranchForZone(zone, terminal.to_StraightComponent())
-            # NECB minimum zone airflow settings
-            if sizing.get('zone_vav_min_flow_factor_per_floor_area') is not None:
-                terminal.setFixedMinimumAirFlowRate(
-                    sizing['zone_vav_min_flow_factor_per_floor_area'] * zone.floorArea())
+            # The box's minimum flow is the SDK's Constant method at the 0.3
+            # fraction (5.2.8.9.(4)'s 30%). A per-floor-area fixed minimum
+            # used to be written here too and was never read under that
+            # method, as in the legacy gem; enabled it would exceed a core
+            # zone's whole design flow (#422).
             if sizing.get('zone_vav_max_reheat_temp') is not None:
                 terminal.setMaximumReheatAirTemperature(sizing['zone_vav_max_reheat_temp'])
-            if sizing.get('zone_vav_damper_action') is not None:
+            if str(baseboard_type) in ('None', 'none'):
+                # No zone heater beside the box, so the box is the zone's only
+                # heat: dual-maximum control opens the damper in heating.
+                # Single-maximum held it at the 30% minimum and could not meet
+                # the design heating load at the 43 C cap (#422).
+                terminal.setDamperHeatingAction('Reverse')
+            elif sizing.get('zone_vav_damper_action') is not None:
                 terminal.setDamperHeatingAction(sizing['zone_vav_damper_action'])
             # Legacy NECB sys6 hard-sets max-flow-fraction-during-reheat to 0.5: with the
             # 'Single Maximum' damper action, a VAV box in reheat may open to at most half
