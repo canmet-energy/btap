@@ -978,6 +978,10 @@ SYSTEM_25_SCENARIOS = [
     # 15.75 h. D-123's default reference thermal-bridge set moves them to
     # 81.75 / 15.5 h. The all-loop metered variant changed chilled-water
     # delivery; that separate flow-floor/economizer tradeoff is tracked in #378.
+    # D-132 (#420) adds the May-September monthly cooling design days:
+    # reference cooling unmet falls 15.5 -> 4.5 h, heating moves 81.75 ->
+    # 82.25 h, the proposed's 1.25 h cooling unmet clears, and the proposed
+    # stays tier 2 (56.2 -> 57.2% of target).
     {"id": "determination-07-system2-terminal-first-annual",
      "lane": "parity", "kind": "api", "replaces": [],
      "api_call": {"code": "necb2020", "simulate": "annual", "hdd": 3890,
@@ -1004,7 +1008,7 @@ SYSTEM_25_SCENARIOS = [
           "value": True},
          {"op": "json_equals", "file": "report.json",
           "path": "reference.unmet_occupied_hours",
-          "value": {"heating": 81.75, "cooling": 15.5}},
+          "value": {"heating": 82.25, "cooling": 4.5}},
          {"op": "json_equals", "file": "report.json",
           "path": "compliance_determination", "value": "conditional"},
          {"op": "json_equals", "file": "report.json",
