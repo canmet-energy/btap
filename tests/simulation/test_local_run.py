@@ -177,6 +177,10 @@ class TestDesignDayAuditTellsTheTruth(unittest.TestCase):
                 line = (line.replace("Htg 99.6%", "Htg Ordinary")
                             .replace("Clg .4%", "Clg Ordinary")
                             .replace("Clg 0.4%", "Clg Ordinary"))
+            # D-132's warm-season monthly days are cooling days too; a file
+            # with "only heating" must offer none of them either.
+            if kind == "heating" and re.search(r"\.4% Condns DB=>MCWB", line):
+                line = line.replace(".4% Condns", "Ordinary Condns")
             out.append(line)
         directory = pathlib.Path(tempfile.mkdtemp())
         self.addCleanup(shutil.rmtree, directory, ignore_errors=True)
@@ -265,68 +269,82 @@ class TestDesignDayAuditTellsTheTruth(unittest.TestCase):
         self.assertEqual(before, entry["inputs"]["design_days_discarded"],
                          "the discarded count must equal what was there")
 
-    def _ddy_with_a_monthly_cooling_day(self):
-        """The shipped DDY plus a MONTHLY cooling day spelled like the annual.
+    def _ddy_with_abbreviated_monthly_days(self):
+        """The shipped DDY plus CZ2010-style monthly days: `JAN Clg`, `JUL Clg`.
 
-        Toronto's DDY carries no monthly days, so the leak cannot be observed
-        on it — it has to be constructed. The added day differs from the annual
-        0.4% day only in its `Ann` -> `JUL` token, which is precisely what the
-        unanchored patterns failed to constrain.
+        They differ from the annual 0.4% day only in the `Ann` token, which is
+        what the unanchored D-25 patterns once failed to constrain (16 CZ2010
+        files kept SIX monthly days, January's among them).
         """
         import re
 
         text = pathlib.Path(DDY).read_text(encoding="latin-1")
-        # lift the annual 0.4% cooling object and re-emit it as a July day
         objects = re.split(r"\n(?=SizingPeriod:DesignDay)", text)
         annual = next(o for o in objects
                       if re.search(r"Ann Clg .4% Condns DB=>MWB", o))
-        monthly = annual.replace("Ann Clg .4% Condns DB=>MWB",
-                                 "JUL Clg .4% Condns DB=>MWB")
+        extra = [annual.replace("Ann Clg .4% Condns DB=>MWB",
+                                f"{month} Clg .4% Condns DB=>MWB")
+                 for month in ("JAN", "JUL")]
         directory = pathlib.Path(tempfile.mkdtemp())
         self.addCleanup(shutil.rmtree, directory, ignore_errors=True)
         path = directory / "with-monthly.ddy"
-        path.write_text(text + "\n" + monthly, encoding="latin-1")
+        path.write_text("\n".join([text, *extra]), encoding="latin-1")
         return path
 
     @needs_sdk
-    def test_the_filter_excludes_MONTHLY_cooling_days(self):
-        """Fable's L2, exercised through `attach_weather` itself.
-
-        Without the `\\bAnn\\b` anchor the patterns matched on the condition
-        substring alone and never constrained the Ann/JUN/JUL token, so a DDY
-        spelling its monthly days the same way after the period marker kept all
-        of them — the tower-UA hazard the code's own comment names (a January
-        cooling day's ~2 C wet-bulb). Measured across every `.ddy` on disk: 16
-        CZ2010 files kept 8 of 9 days, SIX of them monthly.
-
-        An earlier version of this test grepped the source for the anchor and
-        then matched its OWN copy of the pattern list. A mutation that dropped
-        the anchor from one entry SURVIVED it, because the string still
-        appeared elsewhere in the file and the real filter was never run. So
-        this attaches a constructed DDY and inspects the ATTACHED days.
+    def test_only_the_WARM_SEASON_monthly_cooling_days_are_kept(self):
+        """D-132 over D-25: the shipped Toronto DDY carries all twelve monthly
+        0.4% cooling days (and 2%, 5% and 10% ones). Exactly May to September
+        at 0.4% are kept; a cold-month cooling day's low wet-bulb breaks the
+        cooling-tower UA solve, so none of October to April may ride along.
+        Exercised through `attach_weather` itself, not a copy of its patterns.
         """
         from btap.audit import AuditLog
 
-        ddy = self._ddy_with_a_monthly_cooling_day()
+        audit = AuditLog()
+        model = load_fixture()
+        runner.attach_weather(model, epw=str(EPW), ddy=str(DDY), audit=audit)
+        attached = sorted(dd.nameString() for dd in model.getDesignDays())
+        months = sorted(n.split(" AP ")[1].split()[0] for n in attached
+                        if "Condns DB=>MCWB" in n and " Ann " not in n)
+        self.assertEqual(
+            ["August", "July", "June", "May", "September"], months,
+            f"attached: {attached}")
+        self.assertFalse([n for n in attached
+                          if " Ann " not in n and ".4%" not in n],
+                         "only 0.4% monthly days are kept")
+        self.assertTrue(any("Ann Clg .4% Condns DB=>MWB" in n
+                            for n in attached))
+
+        entry = next(e for e in audit.entries if e.get("ruling") == "D-132")
+        self.assertEqual(5, entry["inputs"]["design_days_kept_monthly_cooling"])
+        self.assertIn("September .4% Condns DB=>MCWB", entry["value"])
+        self.assertNotIn("January", entry["value"])
+
+    @needs_sdk
+    def test_the_abbreviated_spelling_keeps_JULY_and_never_JANUARY(self):
+        """The `\\bAnn\\b` anchor still keeps a `JAN Clg` day out of the annual
+        set, and D-132's month filter admits `JUL Clg` but not `JAN Clg`."""
+        ddy = self._ddy_with_abbreviated_monthly_days()
+        model = load_fixture()
+        runner.attach_weather(model, epw=str(EPW), ddy=str(ddy))
+        attached = [dd.nameString() for dd in model.getDesignDays()]
+        self.assertTrue(any("JUL Clg" in n for n in attached), attached)
+        self.assertFalse(any("JAN" in n.upper() for n in attached), attached)
+
+    @needs_sdk
+    def test_the_FALLBACK_does_not_double_count_monthly_days(self):
+        """The fallback attaches the whole file once; the warm-season days are
+        added only beside a MATCHED annual set, and no D-132 entry is made."""
+        from btap.audit import AuditLog
+
+        ddy = self._ddy_with_no_extremes()
         audit = AuditLog()
         model = load_fixture()
         runner.attach_weather(model, epw=str(EPW), ddy=str(ddy), audit=audit)
-        attached = sorted(dd.nameString() for dd in model.getDesignDays())
-
-        monthly = [n for n in attached if "JUL" in n]
-        self.assertEqual(
-            [], monthly,
-            f"a monthly cooling day was attached: {monthly} — the filter must "
-            f"keep annual extremes only (attached: {attached})")
-        self.assertTrue(any("Ann Clg .4% Condns DB=>MWB" in n
-                            for n in attached),
-                        "precondition: the ANNUAL 0.4% day must still be kept, "
-                        "or this test would pass by filtering everything")
-
-        entry = next(e for e in audit.entries if e.get("ruling") == "D-25"
-                     and e["level"] == "decision")
-        self.assertNotIn("JUL", entry["value"],
-                         "the audit value must not list a monthly day either")
+        names = [dd.nameString() for dd in model.getDesignDays()]
+        self.assertEqual(len(names), len(set(names)))
+        self.assertFalse([e for e in audit.entries if e.get("ruling") == "D-132"])
 
     @needs_sdk
     def test_a_PARTIAL_match_the_OTHER_WAY_names_heating(self):

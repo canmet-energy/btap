@@ -179,6 +179,7 @@ audit are drained and archived — see `docs/README.md`.
 - **D-129** — Staged reference units keep full design airflow at every stage; only capacity is staged _(runtime)_
 - **D-130** — A staged reference heat pump's loop supplemental heater never reheats air the unit has cooled _(runtime)_
 - **D-131** — The System 5 two-pipe plant changes over on the outdoor temperature, one loop at a time _(runtime)_
+- **D-132** — Cooling sizing adds the DDY's warm-season monthly 0.4% design days _(runtime)_
 
 <!-- TOC END -->
 
@@ -1163,6 +1164,10 @@ UNVERIFIED until the post-D-23/D-24 re-sweep (which uses the corrected
 attach throughout) lands.
 
 - Who/when: Claude under D-10 delegation, 2026-07-25.
+
+**Amended by D-132 (#420).** The annual set is still kept, and the monthly
+0.4% cooling days of May to September are now added to it. Monthly days of
+October to April remain excluded for the tower-UA reason above.
 
 <a id="d-26"></a>
 
@@ -11144,3 +11149,57 @@ pumps only in cooling mode. The hottest hot-water supply inlet is 76.3 °C.
 that needs heat in cooling mode gets none. That is inherent to two-pipe service
 and is not hidden here. The thresholds are a modelling choice and not NECB
 text.
+
+<a id="d-132"></a>
+
+## D-132 — Warm-season monthly cooling design days (#420)
+
+**Code.** NECB Part 8 sets no design days. Article 8.4.2.3 governs the
+annual climate data, and 8.4.1.2.(5) resolves unmet hours through the
+capacity iteration. Sentence 5.2.1.1.(1) has equipment sized by good
+engineering practice. Article 1.1.4.1 points to the authority's design
+climatic values or else Table C-1, which gives July 2.5% values only.
+BTAP has never followed Table C-1 literally; under D-25 it sizes on the DDY's
+annual 99.6% heating and 0.4% cooling days. The ASHRAE Handbook —
+Fundamentals (2021, Chapter 14) publishes the monthly 0.4% cooling days
+carried in every CWEC DDY. It is a related source, not NECB authority.
+
+**What changed.** `runner.attach_weather` keeps D-25's annual set and adds
+the monthly `.4% Condns DB=>MCWB` days of May, June, July, August and
+September. CWEC's full month names and the CZ2010 three-letter spelling are
+both recognised. October to April are never kept: a cold-month cooling
+day's low wet-bulb makes the cooling-tower UA solve infeasible, which is
+D-25's original failure. The fallback, which keeps the whole file when no
+annual day matches, is unchanged. The proposed and the reference are both
+built through this attach, so both are sized on the same days.
+
+**Evidence.** Annual runs on CWEC 2020 weather in seven cities, with
+`psz-gas-perzone` and `vav-hw-gasboiler-scrollchiller` (which has a cooling
+tower), each sized on the annual days alone and then with the monthly days
+added:
+
+| city | summed zone design cooling | largest zone | cooling unmet h (PSZ / VAV) |
+| --- | --- | --- | --- |
+| Vancouver | +26% | +54% | 0 → 0 / 7.5 → 0 |
+| Calgary | +26% | +51% | 0 → 0 / 0 → 0 |
+| Winnipeg | +23% | +46% | 9.5 → 4.0 / 0 → 0 |
+| Toronto | +26% | +68% | 1.5 → 0 / 0 → 0 |
+| Montreal | +25% | +64% | 4.75 → 3.5 / 0 → 0 |
+| Halifax | +31% | +76% | 0 → 0 / 0 → 0 |
+| Yellowknife | +12% | +17% | 0 → 0 / 0 → 0 |
+
+Every zone in every city peaked on a monthly day. The largest zone peaked
+on the September day near 13:30 in six cities, and on the August day in
+Yellowknife. The other zones peaked on the June or July day, because
+0.4% of July's hours is hotter than 0.4% of the year's (Toronto 34.1 °C
+against 31.5 °C). Cooling unmet hours fell in four of the fourteen pairs
+and rose in none. Annual cooling energy moved by less than 3% except
+Vancouver VAV (+22%), where the larger equipment cleared its unmet hours.
+All 28 runs had no Severe and no Fatal error, and the cooling tower sized
+in every city.
+
+**Not settled.** Only two systems were studied. The added capacity changes
+fan power and part-load operation on both sides of the comparison.
+
+- Who/when: phylroy ruled option (a) on #420, 2026-12-29; implemented by
+  Copilot.

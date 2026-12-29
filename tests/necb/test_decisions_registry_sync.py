@@ -73,6 +73,7 @@ NATIVE_STRUCTURED_IDS = (
     "D-104", "D-105", "D-106", "D-107", "D-108", "D-110", "D-111", "D-114", "D-115",
     "D-116", "D-117", "D-118", "D-119", "D-120", "D-121", "D-122", "D-123",
     "D-124", "D-125", "D-127", "D-128", "D-129", "D-130", "D-131",
+    "D-132",
 )
 STRUCTURED_IDS = MIGRATED_IDS + NATIVE_STRUCTURED_IDS
 #: Phase D decisions moved from `unverified` to the structured form; the other
@@ -184,6 +185,7 @@ STRUCTURED_RUNTIME_SHA256 = {
     "D-129": "567e3c35be207cbcb274bc4e58ee5e32a691191573dd4bb21d8dfa964dcdd063",
     "D-130": "0bf137f240b027d481d28db6ffde5e801371e29d0feb796492641a384422a8fd",
     "D-131": "7adc08599f1a2880423f9a38ca1f0e887919bffc439268f21895afd6a4818eaa",
+    "D-132": "ef2cd21e4e2bc1628d0508055f306a09b499677108ddd5d714c65fdf1ff36c21",
 }
 #: Each structured decision's requirement keys in AUTHORED order, as the
 #: sources record them. Phase C's 23 had them in legacy front matter; Phase
@@ -398,6 +400,7 @@ STRUCTURED_KEYS = {
     "D-129": ("staged_unit_constant_volume",),
     "D-130": ("single_zone_supply_air_reset",),
     "D-131": ("system_5_two_pipe_changeover",),
+    "D-132": ("cooling_design_conditions",),
 }
 #: Each structured requirement as the sources record it: its label, then its
 #: NECB 2020 and NECB 2025 citations in authored order. A requirement the
@@ -463,6 +466,11 @@ STRUCTURED_REQUIREMENTS = {
         "Heating and cooling changeover of the System 5 two-pipe fan coil",
         ("Table 8.4.4.7.-B",),
         ("Table 8.4.5.7.-B",),
+    ),
+    "cooling_design_conditions": (
+        "Design conditions used to size cooling equipment",
+        ("5.2.1.1.(1)",),
+        ("5.2.1.1.(1)",),
     ),
     "condensing_proposal_moves_no_reference": (
         "Reference heating for a proposed condensing gas boiler",
@@ -1219,6 +1227,14 @@ RELATED_SOURCES = {
         "role": "related",
         "references": ["6.5.2.2.2"],
     }],
+    # D-132: the monthly design days are published in the ASHRAE Handbook,
+    # which informs the ruling and governs no edition.
+    "cooling_design_conditions": [{
+        "code": "ashrae-handbook-fundamentals",
+        "edition": "2021",
+        "role": "related",
+        "references": ["Chapter 14"],
+    }],
     "reference_system_selection_2025": [{
         "code": "necb",
         "edition": "2020",
@@ -1829,8 +1845,8 @@ class TestAStructuredDecisionBesideTheCommittedTree(unittest.TestCase):
                              Loader.ids())
 
     def test_only_its_external_record_is_disclosed(self):
-        """The committed tree's only unvalidated source is D-131's related
-        ASHRAE 90.1 record, the related NECB 2020 record is validated, and
+        """The committed tree's only unvalidated sources are D-131's related
+        ASHRAE 90.1 record and D-132's related ASHRAE Handbook record, the related NECB 2020 record is validated, and
         each external standard is named on both branches."""
         template = ("decisions: note — {} articles[{!r}] cites {} "
                     "({}), which no registered provision index validates; it "
@@ -1838,6 +1854,8 @@ class TestAStructuredDecisionBesideTheCommittedTree(unittest.TestCase):
         notes = [
             template.format("D-131", "system_5_two_pipe_changeover",
                             "ashrae-90.1 2019", "related"),
+            template.format("D-132", "cooling_design_conditions",
+                            "ashrae-handbook-fundamentals 2021", "related"),
             template.format(self.new_id, self.KEY, "ashrae-62.1 2016",
                             "incorporated-reference"),
         ]
@@ -1891,11 +1909,12 @@ class TestTheCommittedProvisionView(unittest.TestCase):
     #: and D-129 (#413 reference HVAC rulings) add one each, governing both.
     #: D-130 (#413 heat-pump supplemental setpoint) and D-131 (#422 two-pipe
     #: changeover) each add one governing both; D-131 also carries one
-    #: related ASHRAE 90.1 record.
-    STRUCTURED, ESTABLISHED, HELD, INCLUDED, OMITTED = 89, 0, 3, 92, 38
-    SOURCE_ROWS = 289
-    GOVERNING_ROWS = 287
-    REQUIREMENTS = 152
+    #: related ASHRAE 90.1 record. D-132 (#420 monthly cooling design days)
+    #: adds one governing both and one related ASHRAE Handbook record.
+    STRUCTURED, ESTABLISHED, HELD, INCLUDED, OMITTED = 90, 0, 3, 93, 38
+    SOURCE_ROWS = 292
+    GOVERNING_ROWS = 289
+    REQUIREMENTS = 153
 
     @classmethod
     def setUpClass(cls):
