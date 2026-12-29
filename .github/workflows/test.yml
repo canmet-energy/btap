@@ -213,10 +213,12 @@ jobs:
       # Python suite reads a PYTHON-generated corpus at its Python-owned
       # default location (D-80 R2: no packaging/windows read), so the
       # sample-dependent reference-rules tests run instead of skipping.
+      # The image venv, not the bare python3: the daylight geometry needs
+      # Shapely, which only the venvs carry (#404).
       - name: Generate the sample corpus (Python)
         run: |
           PYTHONPATH="$PWD/src:/usr/local/openstudio-3.11.0/Python" \
-            python3 scripts/generate_samples.py tests/generated/samples
+            /opt/btap-ci/venv/bin/python scripts/generate_samples.py tests/generated/samples
       # The thermal-bridging stack and the rasterizer (librsvg2-bin) are baked
       # into the CI image. The legacy Ruby bundle is isolated to the parity job
       # where the oracle still needs it.
@@ -444,12 +446,15 @@ jobs:
       # scanner's `git ls-files` still need trust; neither proves ancestry.
       - name: Trust the workspace (container UID != workspace owner)
         run: git config --global --add safe.directory "$GITHUB_WORKSPACE"
+      # The image venv, which carries canmet-tbd: since D-109 thermal
+      # bridging is a default dependency and the parity baselines are frozen
+      # with it. The plain-pytest venv (no TBD) is for the oracle gates.
       - name: Frozen scenarios (parity lane)
         run: |
           PYTHONPATH="/usr/local/openstudio-3.11.0/Python" \
           BTAP_ENERGYPLUS=/usr/local/openstudio-3.11.0/EnergyPlus/energyplus \
           BTAP_SCENARIO_LANES=parity BTAP_SCENARIOS_REQUIRED=1 \
-            /opt/btap-ci/pytest/bin/python -m pytest -n auto -q tests/necb/test_frozen_scenarios.py -p no:cacheprovider
+            /opt/btap-ci/venv/bin/python -m pytest -n auto -q tests/necb/test_frozen_scenarios.py -p no:cacheprovider
       # #261 steps 4 and 5's FULL lane: every topology x plant pair through the
       # real NECB selector, and every pair built (or refused) through
       # build_system(hw_plant=, chw_plant=) (no EnergyPlus). Dispatch-only so

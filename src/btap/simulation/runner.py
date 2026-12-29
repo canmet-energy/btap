@@ -180,7 +180,7 @@ def attach_weather(model, *, epw, ddy, audit=None):
                 "worst May to September day, not the annual day alone",
                 target=Path(ddy).name,
                 inputs={"design_days_kept_monthly_cooling": len(warm_months)},
-                value=", ".join(dd.nameString() for dd in warm_months),
+                value=", ".join(sorted(dd.nameString() for dd in warm_months)),
                 ruling="D-132")
         # A missing design condition of either kind is a WARNING, not merely a
         # recorded decision: the package contract says warnings are never

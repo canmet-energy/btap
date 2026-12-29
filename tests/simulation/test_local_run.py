@@ -320,6 +320,10 @@ class TestDesignDayAuditTellsTheTruth(unittest.TestCase):
         self.assertEqual(5, entry["inputs"]["design_days_kept_monthly_cooling"])
         self.assertIn("September .4% Condns DB=>MCWB", entry["value"])
         self.assertNotIn("January", entry["value"])
+        # The model's design-day order follows object handles, so it changes
+        # run to run; the frozen scenarios need the recorded list sorted.
+        names = entry["value"].split(", ")
+        self.assertEqual(sorted(names), names)
 
     @needs_sdk
     def test_the_abbreviated_spelling_keeps_JULY_and_never_JANUARY(self):
