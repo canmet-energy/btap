@@ -5,7 +5,7 @@
     "energyplus": "EnergyPlus, Version 25.2.0-cf7368216c",
     "mode": "sizing-only (design days from the DDY; no run period)",
     "catalogue": "systems.json",
-    "shared_data_sha256": "63858caf7400ec1ac938c50cb4297ad92742e7415a913e4754fc0a9e0918f392",
+    "shared_data_sha256": "536bc91f6c780ce5f0ccabc252ee35366ec517c55bb3d0cd87d6830d38e51eb4",
     "plants": "plants.json",
     "plants_sha256": "2f219af86ad844815474a63d325c1cc77cbf87e30577da578f482edfbffcfb49",
     "fixture": "5ZoneNoHVAC.osm",
@@ -14,9 +14,9 @@
     "epw_sha256": "b062d77fec9ae2cba62909507bab80c83572a2cb2aa9d92e0000d0cb6b2ac4bc",
     "ddy": "CAN_ON_Toronto.Intl.AP.716240_CWEC2020.ddy",
     "ddy_sha256": "39a3a0bbcf759b36d2545d1348afa47f9bbbd74dce02f478cc68052634c75238",
-    "source_revision": "4e7e264da247f4dbf177c1744518a31f7779d84a",
+    "source_revision": "c0477474500257b3d7cc0002d0079a2cc4861bb9",
     "source_dirty": false,
-    "generated_utc": "2026-12-29T16:47:04+00:00"
+    "generated_utc": "2026-12-29T21:29:52+00:00"
   },
   "systems": [
     {
@@ -29,8 +29,8 @@
           "bb-elecbb"
         ],
         "catalogue_row_sha256": "7dfaead6db375c2f3bc8f9b12ec2e048ee29bf89a2f75399b8da42eb1edf75a6",
-        "shared_inputs_sha256": "11fbca1a49f99e3e45e1c69d10ab4de4414a7ea166b4c5464ab7c6421dbfd2fc",
-        "sha256": "1d8d47354018148891d6cb38e72391542573dea3cd18cbc0ea91a0f5bb892ec6"
+        "shared_inputs_sha256": "3ba26b6dafc697daedd64d2c0666daf43ab37b9a7c4b8fc084023d8081789b95",
+        "sha256": "6e8a85f913ca60506249fe3822da0f37c8a1dd6b66a9c316a008158445a7c181"
       },
       "status": "ok",
       "severe": 0,
@@ -48,8 +48,8 @@
           "bb-hwbb-awhp-elecbu"
         ],
         "catalogue_row_sha256": "1b6339c9c3fac3643ea886a0bcd2fd7269f196492c00fdaea64b7ce895e30843",
-        "shared_inputs_sha256": "11fbca1a49f99e3e45e1c69d10ab4de4414a7ea166b4c5464ab7c6421dbfd2fc",
-        "sha256": "c253e16cffb5e57cdeb5868ce64fa2742a14770df8728ce48db2908decfa87d9"
+        "shared_inputs_sha256": "3ba26b6dafc697daedd64d2c0666daf43ab37b9a7c4b8fc084023d8081789b95",
+        "sha256": "2e839766a613fd83bfa841d476f91a7432315fac6429d423b68dba1c3f690652"
       },
       "status": "ok",
       "severe": 0,
@@ -67,14 +67,14 @@
           "bb-hwbb-awhp-elecbu-lift"
         ],
         "catalogue_row_sha256": "265e2bd334fada99fa2c7ceffc90f7624d89a59e2a76f2a67423c73873a41d50",
-        "shared_inputs_sha256": "11fbca1a49f99e3e45e1c69d10ab4de4414a7ea166b4c5464ab7c6421dbfd2fc",
-        "sha256": "e508a9141d501b5fc1babcf23f0b84ecfccc90dfecbc2337d809bf3a685618a1"
+        "shared_inputs_sha256": "3ba26b6dafc697daedd64d2c0666daf43ab37b9a7c4b8fc084023d8081789b95",
+        "sha256": "bce20c1a3a201a36834e026f7dd0bd282b00537516bfcc9480b38c447d1967f0"
       },
       "status": "ok",
       "severe": 0,
       "fatal": 0,
       "completed": true,
-      "seconds": 1.0
+      "seconds": 1.1
     },
     {
       "id": "bb-hwbb-awhp-gasbu",
@@ -86,8 +86,8 @@
           "bb-hwbb-awhp-gasbu"
         ],
         "catalogue_row_sha256": "0a9c5c5c718e8333be6fbb6062ec1791f00f5aef8591215c1a1643cd7131f225",
-        "shared_inputs_sha256": "11fbca1a49f99e3e45e1c69d10ab4de4414a7ea166b4c5464ab7c6421dbfd2fc",
-        "sha256": "85116d20297b69f50716f0a55391f54d16d351bf1b910e602da9096a10dfe3e1"
+        "shared_inputs_sha256": "3ba26b6dafc697daedd64d2c0666daf43ab37b9a7c4b8fc084023d8081789b95",
+        "sha256": "fb8a1a7ee22d966e5b7b3fbe6e4c77ee772f8ba07c3ab1a7d31d2e670ae1efe2"
       },
       "status": "ok",
       "severe": 0,
@@ -105,14 +105,14 @@
           "bb-hwbb-awhp-gasbu-lift"
         ],
         "catalogue_row_sha256": "5872933c2b885341bed20bc61f27e16e2944e77662e928ae702c6b85134b0ff3",
-        "shared_inputs_sha256": "11fbca1a49f99e3e45e1c69d10ab4de4414a7ea166b4c5464ab7c6421dbfd2fc",
-        "sha256": "1ad2fb0a424bae3b5e1433dfb586577433e90148cb09a2a7af4227cba944cbf1"
+        "shared_inputs_sha256": "3ba26b6dafc697daedd64d2c0666daf43ab37b9a7c4b8fc084023d8081789b95",
+        "sha256": "a20ec9721709c2c25c040d7797e929bd52ccd05c0745c66a867c264e7de8c120"
       },
       "status": "ok",
       "severe": 0,
       "fatal": 0,
       "completed": true,
-      "seconds": 1.1
+      "seconds": 1.0
     },
     {
       "id": "bb-hwbb-condgasboiler",
@@ -124,8 +124,8 @@
           "bb-hwbb-condgasboiler"
         ],
         "catalogue_row_sha256": "7caad4db1b5ebdbc2d52b699818286ab38a1668133cb784ca3a6097e9bc4fcd9",
-        "shared_inputs_sha256": "11fbca1a49f99e3e45e1c69d10ab4de4414a7ea166b4c5464ab7c6421dbfd2fc",
-        "sha256": "0e48883580989dbeeb90fcfaa387dbc446580e4691272afbb151c10674ccbb5d"
+        "shared_inputs_sha256": "3ba26b6dafc697daedd64d2c0666daf43ab37b9a7c4b8fc084023d8081789b95",
+        "sha256": "1b949fc7a2e519c1339778adfd5cd7194e56256a5f06bc9e9744a4f96f610fbf"
       },
       "status": "ok",
       "severe": 0,
@@ -143,8 +143,8 @@
           "bb-hwbb-district"
         ],
         "catalogue_row_sha256": "fe5e18a0a64752ac5f1c4902f29ea7d205a7e7b0dfa9a2dc9f18b0736556fb48",
-        "shared_inputs_sha256": "11fbca1a49f99e3e45e1c69d10ab4de4414a7ea166b4c5464ab7c6421dbfd2fc",
-        "sha256": "f9c5831847bdb3b7d88f67de5830757f1096182e7126ac44736ad5ed76ade1b2"
+        "shared_inputs_sha256": "3ba26b6dafc697daedd64d2c0666daf43ab37b9a7c4b8fc084023d8081789b95",
+        "sha256": "f7c3b6b85e960807fe85712e85cb710fcca90c4163c4a9d1b3e3faa4ec998147"
       },
       "status": "ok",
       "severe": 0,
@@ -162,8 +162,8 @@
           "bb-hwbb-gasboiler"
         ],
         "catalogue_row_sha256": "de62a936989e4e772f436874aceecc567274af09e754801bdcdd92719a984976",
-        "shared_inputs_sha256": "11fbca1a49f99e3e45e1c69d10ab4de4414a7ea166b4c5464ab7c6421dbfd2fc",
-        "sha256": "76dab6b2f5df5e068d85c8c81ab264fc41887a5cd6b1ad4d18e0e34c3ca8da35"
+        "shared_inputs_sha256": "3ba26b6dafc697daedd64d2c0666daf43ab37b9a7c4b8fc084023d8081789b95",
+        "sha256": "e551db08737ec3846b83c6db8864bfcd180b91d968bdabea776a9bbda2ac9377"
       },
       "status": "ok",
       "severe": 0,
@@ -181,8 +181,8 @@
           "crah-acscrollchiller"
         ],
         "catalogue_row_sha256": "c2e9ed723707a6eecd62c6f353aea4ef844ebdc9d56673c9cd6051d40cab765d",
-        "shared_inputs_sha256": "11fbca1a49f99e3e45e1c69d10ab4de4414a7ea166b4c5464ab7c6421dbfd2fc",
-        "sha256": "57516f750f0a9234fee991a28a99b77ac7281a382e8f197fbae0b7984e0b0a73"
+        "shared_inputs_sha256": "3ba26b6dafc697daedd64d2c0666daf43ab37b9a7c4b8fc084023d8081789b95",
+        "sha256": "5fcba2edb65d073d2a1999bab9e9cc678b72ec0c8f006bf0d7c5c9da858c2fe4"
       },
       "status": "ok",
       "severe": 0,
@@ -200,8 +200,8 @@
           "cvrh-ashp-elecrh-elecbb"
         ],
         "catalogue_row_sha256": "044306a320aff611a1fd00ca75ecc86dfeafdd22f9c3820043fdc7f83c17cd31",
-        "shared_inputs_sha256": "11fbca1a49f99e3e45e1c69d10ab4de4414a7ea166b4c5464ab7c6421dbfd2fc",
-        "sha256": "f9621913db121583f991a2bd3f8add3a3b4aa3a66326f6bca4de2ace2fc68e69"
+        "shared_inputs_sha256": "3ba26b6dafc697daedd64d2c0666daf43ab37b9a7c4b8fc084023d8081789b95",
+        "sha256": "1f1efeffbab7df25e542f4c2495f4908a32784b8ad41738a1028b1e96af1585a"
       },
       "status": "ok",
       "severe": 0,
@@ -219,8 +219,8 @@
           "cvrh-ashp-elecrh-hwbb-gasboiler"
         ],
         "catalogue_row_sha256": "92dbfd0fd94e93c3760725aa96d4f626fe16e87d4b170d1d333d2606f9b9cce8",
-        "shared_inputs_sha256": "11fbca1a49f99e3e45e1c69d10ab4de4414a7ea166b4c5464ab7c6421dbfd2fc",
-        "sha256": "a8e8422ed8da551ed1efaa778c2d0e7d89267915fd1e5f09c10cda8f9f158821"
+        "shared_inputs_sha256": "3ba26b6dafc697daedd64d2c0666daf43ab37b9a7c4b8fc084023d8081789b95",
+        "sha256": "120ee3e781c9656b544e6efee527c7b9456d319f176d821bfb7c65c4b570d836"
       },
       "status": "ok",
       "severe": 0,
@@ -238,8 +238,8 @@
           "cvrh-ashp-gasrh-elecbb"
         ],
         "catalogue_row_sha256": "4fb88b2a046904741a20c4c4ade9ddc0e491c6994883039369f1644ed34d2fa4",
-        "shared_inputs_sha256": "11fbca1a49f99e3e45e1c69d10ab4de4414a7ea166b4c5464ab7c6421dbfd2fc",
-        "sha256": "13b108d90cab9dd7663a913bf86a8a7c5f70e81f90e26e5896b777eae6722940"
+        "shared_inputs_sha256": "3ba26b6dafc697daedd64d2c0666daf43ab37b9a7c4b8fc084023d8081789b95",
+        "sha256": "d87e58ffad9b558d485dcb69d595626084c5b673d3c99f4f19cf14c5b95f34fa"
       },
       "status": "ok",
       "severe": 0,
@@ -257,8 +257,8 @@
           "cvrh-ashp-gasrh-hwbb-gasboiler"
         ],
         "catalogue_row_sha256": "335ea64d7a1ef63edaa7036320bc5b3f336fb1dd95a3b664cd8fbe973ef5e82a",
-        "shared_inputs_sha256": "11fbca1a49f99e3e45e1c69d10ab4de4414a7ea166b4c5464ab7c6421dbfd2fc",
-        "sha256": "842ff4886d73330ef3f35c1267b9207ae249e70371282fce71c0110f94ac0610"
+        "shared_inputs_sha256": "3ba26b6dafc697daedd64d2c0666daf43ab37b9a7c4b8fc084023d8081789b95",
+        "sha256": "18cadf134eb1337a86309e8ea2cf4e60bd50dba8fbb27a37d2de020c5fcd407b"
       },
       "status": "ok",
       "severe": 0,
@@ -276,8 +276,8 @@
           "cvrh-hw-gasboiler"
         ],
         "catalogue_row_sha256": "15cb3795b84baa9c6d6e14f558893246094aa4ece17ac32b9299f883b9f142f3",
-        "shared_inputs_sha256": "11fbca1a49f99e3e45e1c69d10ab4de4414a7ea166b4c5464ab7c6421dbfd2fc",
-        "sha256": "c3d248fe17e750ac5eb35aece7ca6e12aa8f63d839a5d6a236c390053ffa148d"
+        "shared_inputs_sha256": "3ba26b6dafc697daedd64d2c0666daf43ab37b9a7c4b8fc084023d8081789b95",
+        "sha256": "d8c9ba4deac0ecc6885decc64877c58651e0cdd376cc8d8bdb1755b71d583874"
       },
       "status": "ok",
       "severe": 0,
@@ -295,8 +295,8 @@
           "ddvav-gas-dx"
         ],
         "catalogue_row_sha256": "984d03765299446b2de1691b1f31770c7a6f3330cc70ee3f46e8ebb617e206da",
-        "shared_inputs_sha256": "11fbca1a49f99e3e45e1c69d10ab4de4414a7ea166b4c5464ab7c6421dbfd2fc",
-        "sha256": "32ecb95ba42ba7014616b9f3f8da543ee57d7a2e96c71065051ecaed42e00055"
+        "shared_inputs_sha256": "3ba26b6dafc697daedd64d2c0666daf43ab37b9a7c4b8fc084023d8081789b95",
+        "sha256": "4652d75730d7aaa341c8bc82df9bc1dbcaf3b0a95fb69c205832ad51f119cb72"
       },
       "status": "ok",
       "severe": 0,
@@ -314,8 +314,8 @@
           "ddvav-hw-gasboiler-scrollchiller"
         ],
         "catalogue_row_sha256": "68100c348bec003f204c3b9b6a3c3b9c061a472ca2b3cef352828c75fa3b3e2f",
-        "shared_inputs_sha256": "11fbca1a49f99e3e45e1c69d10ab4de4414a7ea166b4c5464ab7c6421dbfd2fc",
-        "sha256": "5c668ef2e85f08c369c09cb19ad2ef3e7407393c1876a8eac08c30aea46bdee1"
+        "shared_inputs_sha256": "3ba26b6dafc697daedd64d2c0666daf43ab37b9a7c4b8fc084023d8081789b95",
+        "sha256": "c38760d5cb6dd7891177b9d22aa8418e24c3334cbffb3192885bb2cef2c4f69e"
       },
       "status": "ok",
       "severe": 0,
@@ -333,8 +333,8 @@
           "doas-acb-elec-elecbb-acscrollchiller"
         ],
         "catalogue_row_sha256": "27c62275b4ec3d97a7bd814d23494c28de0e05e29d9056710ef3aecd4fb9fb81",
-        "shared_inputs_sha256": "11fbca1a49f99e3e45e1c69d10ab4de4414a7ea166b4c5464ab7c6421dbfd2fc",
-        "sha256": "a925e1cb5d5b20dd6d5c34ac27599f1293546a94d78b7a740fea3a34164f6cf9"
+        "shared_inputs_sha256": "3ba26b6dafc697daedd64d2c0666daf43ab37b9a7c4b8fc084023d8081789b95",
+        "sha256": "5ca1ac0e047a97b6c305a984b7654acb4d7197127609e0cb381af7998f969aff"
       },
       "status": "ok",
       "severe": 0,
@@ -352,8 +352,8 @@
           "doas-elec"
         ],
         "catalogue_row_sha256": "eecbf4c4f5fe216a91474f688f5c7ed0c28d242458811dbc5ce34b03e4b4c8c7",
-        "shared_inputs_sha256": "11fbca1a49f99e3e45e1c69d10ab4de4414a7ea166b4c5464ab7c6421dbfd2fc",
-        "sha256": "712746fb7defeb31c15971a11b3104603c32a8ca33653223d5ae8814a799b54b"
+        "shared_inputs_sha256": "3ba26b6dafc697daedd64d2c0666daf43ab37b9a7c4b8fc084023d8081789b95",
+        "sha256": "19eabcc59a0feef0457eef9793496a5001f9ddd6fe804015eeacc17f35458c3d"
       },
       "status": "ok",
       "severe": 0,
@@ -371,8 +371,8 @@
           "doas-fc4-ashp-elecsupp-awhp-elecboiler"
         ],
         "catalogue_row_sha256": "9b26b91e06ab1b536d406852d6adf1101b9fa1e19fc92647128211a12f14cb98",
-        "shared_inputs_sha256": "11fbca1a49f99e3e45e1c69d10ab4de4414a7ea166b4c5464ab7c6421dbfd2fc",
-        "sha256": "bac60bc7cc44d1b090bfe614add8b0a142cafe47e3142aefb0b78777a1664334"
+        "shared_inputs_sha256": "3ba26b6dafc697daedd64d2c0666daf43ab37b9a7c4b8fc084023d8081789b95",
+        "sha256": "c110d530b28870e913d6bc9a1f5609f68e6abe3debd97ae36bb602e88ac022aa"
       },
       "status": "ok",
       "severe": 0,
@@ -392,8 +392,8 @@
           "mau-fc4-gas-gasboiler-scrollchiller"
         ],
         "catalogue_row_sha256": "c64bd8b431d8285a35a1d7f02f37d4aa4bb19314a2d446f7d95766ba72caf833",
-        "shared_inputs_sha256": "11fbca1a49f99e3e45e1c69d10ab4de4414a7ea166b4c5464ab7c6421dbfd2fc",
-        "sha256": "91601e3372b16235e3bc20088294a8e96346ce0d72e7611689f04593c8119aad"
+        "shared_inputs_sha256": "3ba26b6dafc697daedd64d2c0666daf43ab37b9a7c4b8fc084023d8081789b95",
+        "sha256": "10dbfb90d9e172513e9f7db1425774a98d2c00b89e2624124826bf4f70d1cf78"
       },
       "status": "ok",
       "severe": 0,
@@ -413,14 +413,14 @@
           "mau-fc4-gas-gasboiler-scrollchiller"
         ],
         "catalogue_row_sha256": "778e1154b4fc65f94971f1c2d41c54b037b8aa55bee66b690bb7cfa8a7f32e1a",
-        "shared_inputs_sha256": "11fbca1a49f99e3e45e1c69d10ab4de4414a7ea166b4c5464ab7c6421dbfd2fc",
-        "sha256": "088fb6bd24781a05f839c3b5a137b4b7d05d8e8d2870442b91ec5fd7e4b24290"
+        "shared_inputs_sha256": "3ba26b6dafc697daedd64d2c0666daf43ab37b9a7c4b8fc084023d8081789b95",
+        "sha256": "145db64e25c2b64204633e6f5dec8b308bceafc3f2160f9fa7e8bcd1ced19cde"
       },
       "status": "ok",
       "severe": 0,
       "fatal": 0,
       "completed": true,
-      "seconds": 1.4
+      "seconds": 1.3
     },
     {
       "id": "doas-fc4-elec-district-scrollchiller",
@@ -434,14 +434,14 @@
           "mau-fc4-gas-gasboiler-scrollchiller"
         ],
         "catalogue_row_sha256": "e1410a97d31eeb62d3fb7d43fb17dd16ab6dbfcdecc48081268f3cafff0616b5",
-        "shared_inputs_sha256": "11fbca1a49f99e3e45e1c69d10ab4de4414a7ea166b4c5464ab7c6421dbfd2fc",
-        "sha256": "dab8eabeeb286321bf9fc64cc780e35d30c281dd222592324b401c0e3df91da6"
+        "shared_inputs_sha256": "3ba26b6dafc697daedd64d2c0666daf43ab37b9a7c4b8fc084023d8081789b95",
+        "sha256": "ebe24732c47e7f2af2c21c2304102b3bb1f570a90b29651b734dbe6ef5c4788e"
       },
       "status": "ok",
       "severe": 0,
       "fatal": 0,
       "completed": true,
-      "seconds": 1.4
+      "seconds": 1.5
     },
     {
       "id": "doas-fc4-elec-gasboiler-acscrollchiller",
@@ -455,14 +455,14 @@
           "mau-fc4-gas-gasboiler-scrollchiller"
         ],
         "catalogue_row_sha256": "8a0f21f79b61fb745643588fb60bb794ed6d973ee589b346a2121c60d1cf91cb",
-        "shared_inputs_sha256": "11fbca1a49f99e3e45e1c69d10ab4de4414a7ea166b4c5464ab7c6421dbfd2fc",
-        "sha256": "b738a8cadd60c433153e86730edf0ae883e857a4de43725ec1c72b6e474dd84e"
+        "shared_inputs_sha256": "3ba26b6dafc697daedd64d2c0666daf43ab37b9a7c4b8fc084023d8081789b95",
+        "sha256": "9dd645f8becb25dec65e43207834ab61e49aad95d4da8197d6e1633864c5e740"
       },
       "status": "ok",
       "severe": 0,
       "fatal": 0,
       "completed": true,
-      "seconds": 1.3
+      "seconds": 1.4
     },
     {
       "id": "doas-fc4-elec-gasboiler-districtchw",
@@ -476,8 +476,8 @@
           "mau-fc4-gas-gasboiler-scrollchiller"
         ],
         "catalogue_row_sha256": "48e0c5f1a5943da9461e0d8c1d1c0a342a9b638d259f8dd7818945a2d40fb996",
-        "shared_inputs_sha256": "11fbca1a49f99e3e45e1c69d10ab4de4414a7ea166b4c5464ab7c6421dbfd2fc",
-        "sha256": "b7eb43ea61d2ab547eb3560e16778ecd21344acae53b4dcb7caea43947e26324"
+        "shared_inputs_sha256": "3ba26b6dafc697daedd64d2c0666daf43ab37b9a7c4b8fc084023d8081789b95",
+        "sha256": "d6dd70754a0be236d9a5cbd67be9c6817a73b54d4fd23684ea31d73d543f6c92"
       },
       "status": "ok",
       "severe": 0,
@@ -497,8 +497,8 @@
           "mau-fc4-gas-gasboiler-scrollchiller"
         ],
         "catalogue_row_sha256": "6b68ca63f3fa7cb634253c3e672b40e0dabb2872027d74207b8b655833d1eb95",
-        "shared_inputs_sha256": "11fbca1a49f99e3e45e1c69d10ab4de4414a7ea166b4c5464ab7c6421dbfd2fc",
-        "sha256": "327aa8de7074f74e2d85980196268c4f8830480439b8cb5c0e5e9468e3e5538d"
+        "shared_inputs_sha256": "3ba26b6dafc697daedd64d2c0666daf43ab37b9a7c4b8fc084023d8081789b95",
+        "sha256": "0549d374158cf2f139c1234706bf8965ec056d8787e619aa237129177237b529"
       },
       "status": "ok",
       "severe": 0,
@@ -516,14 +516,14 @@
           "doas-fc4-hw-chw-awhp-elecboiler"
         ],
         "catalogue_row_sha256": "5336aeed18f325c45a78d214e92608d2b3b3e69cd0c3deddedb70f3340a0881e",
-        "shared_inputs_sha256": "11fbca1a49f99e3e45e1c69d10ab4de4414a7ea166b4c5464ab7c6421dbfd2fc",
-        "sha256": "6d9fb28d06b8122010a4c8a5c1ac6a27101cb0c990cc4934ef323074c0c0dadc"
+        "shared_inputs_sha256": "3ba26b6dafc697daedd64d2c0666daf43ab37b9a7c4b8fc084023d8081789b95",
+        "sha256": "b5e47067c49f4f0f7e82a90cce4cb66dee900a720da0e30610c1d4a0454b2cff"
       },
       "status": "ok",
       "severe": 0,
       "fatal": 0,
       "completed": true,
-      "seconds": 1.4
+      "seconds": 1.3
     },
     {
       "id": "doas-fc4-hw-chw-gshp-elecboiler",
@@ -535,8 +535,8 @@
           "doas-fc4-hw-chw-gshp-elecboiler"
         ],
         "catalogue_row_sha256": "f9e9dc2fefef8241fa0ab99b0d4b157b95d951ffa8adbec69c586d1b407659fc",
-        "shared_inputs_sha256": "11fbca1a49f99e3e45e1c69d10ab4de4414a7ea166b4c5464ab7c6421dbfd2fc",
-        "sha256": "969607558bdae9bea941fb7d193bc6b3952da384b8311ef7789dc2e0e5cf3f3b"
+        "shared_inputs_sha256": "3ba26b6dafc697daedd64d2c0666daf43ab37b9a7c4b8fc084023d8081789b95",
+        "sha256": "5b46f3b1de8e006f39594b30922aa5f76f5e1e25988789fc807eaad2c5c68eb0"
       },
       "status": "ok",
       "severe": 0,
@@ -554,14 +554,14 @@
           "doas-pcb-elec-elecbb-acscrollchiller"
         ],
         "catalogue_row_sha256": "d0461d411ac679883bbc2f78ef92509c9c3bf250b3f7b7023c19c7efe0c0df0c",
-        "shared_inputs_sha256": "11fbca1a49f99e3e45e1c69d10ab4de4414a7ea166b4c5464ab7c6421dbfd2fc",
-        "sha256": "8dd29a3a55e3ab8ca31e6489e1d98110b1835663e0f465bf3cfb9de0ed870041"
+        "shared_inputs_sha256": "3ba26b6dafc697daedd64d2c0666daf43ab37b9a7c4b8fc084023d8081789b95",
+        "sha256": "9a297cc685cc7e5f3868b8cfef3bf46c9fc42aad25edd3473707ad6a3d0b4209"
       },
       "status": "ok",
       "severe": 0,
       "fatal": 0,
       "completed": true,
-      "seconds": 1.3
+      "seconds": 1.4
     },
     {
       "id": "doas-ptac-ashp-elecsupp-elecbb",
@@ -573,14 +573,14 @@
           "doas-ptac-ashp-elecsupp-elecbb"
         ],
         "catalogue_row_sha256": "c64ec543280d19cf6d851f2388a3dc52d8afbb8d904116dbee7393f9277c86a7",
-        "shared_inputs_sha256": "11fbca1a49f99e3e45e1c69d10ab4de4414a7ea166b4c5464ab7c6421dbfd2fc",
-        "sha256": "f0beb84f9323f04a2e596ca1daaad34667efa726687f39a770416a25a5b300c2"
+        "shared_inputs_sha256": "3ba26b6dafc697daedd64d2c0666daf43ab37b9a7c4b8fc084023d8081789b95",
+        "sha256": "5201393f7a02c1120e4e143983f28f9ed707b0c23d49c8175f51ced2f3f6f831"
       },
       "status": "ok",
       "severe": 0,
       "fatal": 0,
       "completed": true,
-      "seconds": 1.2
+      "seconds": 1.1
     },
     {
       "id": "doas-ptac-ccashp-elecsupp-elecbb",
@@ -592,8 +592,8 @@
           "doas-ptac-ccashp-elecsupp-elecbb"
         ],
         "catalogue_row_sha256": "ba30d168aef58718a58a7ebeeffb2403673061572cae51880f118a1bce0ac688",
-        "shared_inputs_sha256": "11fbca1a49f99e3e45e1c69d10ab4de4414a7ea166b4c5464ab7c6421dbfd2fc",
-        "sha256": "22720f9b809a609b2f3ca818d1393fdb683fedca7670e8c6c39031f5a071d9ec"
+        "shared_inputs_sha256": "3ba26b6dafc697daedd64d2c0666daf43ab37b9a7c4b8fc084023d8081789b95",
+        "sha256": "74aef04a771374b03ec3e6089c3fb8d9bb862f06b3f2b0745f83d1998456242f"
       },
       "status": "ok",
       "severe": 0,
@@ -611,8 +611,8 @@
           "doas-pthp-ashp-elecsupp"
         ],
         "catalogue_row_sha256": "2ecfcf5fa2fc344601ee86f6cafc2176c7127c99008b0486e3534dd277c9fa3f",
-        "shared_inputs_sha256": "11fbca1a49f99e3e45e1c69d10ab4de4414a7ea166b4c5464ab7c6421dbfd2fc",
-        "sha256": "b6e38ec5e41206cb546e4d087428972e40ce1296fbed34f0ec90dde968b8c779"
+        "shared_inputs_sha256": "3ba26b6dafc697daedd64d2c0666daf43ab37b9a7c4b8fc084023d8081789b95",
+        "sha256": "e429e4e00e4413012a771cb4c1d2a9b102165fa0100483e708e50ba12f5d5d11"
       },
       "status": "ok",
       "severe": 0,
@@ -630,14 +630,14 @@
           "doas-untempered"
         ],
         "catalogue_row_sha256": "4bdebd2296c68185da551e587a7c5d192e0644ed3b406e437f87027219d5fad0",
-        "shared_inputs_sha256": "11fbca1a49f99e3e45e1c69d10ab4de4414a7ea166b4c5464ab7c6421dbfd2fc",
-        "sha256": "ef24139607752713e558d30aed04e4bab6e8103be30199bfc3f1772fb110ba49"
+        "shared_inputs_sha256": "3ba26b6dafc697daedd64d2c0666daf43ab37b9a7c4b8fc084023d8081789b95",
+        "sha256": "58d2a4cd1a8e9e266e7c966d63d511f94092e8f92a2c215f84773267740cd927"
       },
       "status": "ok",
       "severe": 0,
       "fatal": 0,
       "completed": true,
-      "seconds": 1.0
+      "seconds": 1.1
     },
     {
       "id": "doas-vrf-ashp-elecsupp",
@@ -649,14 +649,14 @@
           "doas-vrf-ashp-elecsupp"
         ],
         "catalogue_row_sha256": "7d55d13d9441585f420951dd4e190ebf4b30b2caba7456f3eee31178cb0712e5",
-        "shared_inputs_sha256": "11fbca1a49f99e3e45e1c69d10ab4de4414a7ea166b4c5464ab7c6421dbfd2fc",
-        "sha256": "1719fede65ac507f3f3957eb70a163d1a090b3d42a9939d34ab84428c447cc3f"
+        "shared_inputs_sha256": "3ba26b6dafc697daedd64d2c0666daf43ab37b9a7c4b8fc084023d8081789b95",
+        "sha256": "b1787ada9adede815e255d9bab3bc3c004a46f2213c711ec58ce5b08cb47ce90"
       },
       "status": "ok",
       "severe": 0,
       "fatal": 0,
       "completed": true,
-      "seconds": 1.3
+      "seconds": 1.2
     },
     {
       "id": "doas-vrf-ccashp-elecsupp",
@@ -668,8 +668,8 @@
           "doas-vrf-ccashp-elecsupp"
         ],
         "catalogue_row_sha256": "7650c26d76e5d3dfc57e1bd5fed0b0e49d84237b01217612315c49fbae3a0c9d",
-        "shared_inputs_sha256": "11fbca1a49f99e3e45e1c69d10ab4de4414a7ea166b4c5464ab7c6421dbfd2fc",
-        "sha256": "ceda5ac617ba88087b54f9ab3342b5d7987c4ca9786e9b4ab7433989ccd36e6a"
+        "shared_inputs_sha256": "3ba26b6dafc697daedd64d2c0666daf43ab37b9a7c4b8fc084023d8081789b95",
+        "sha256": "7ba29c3dfabc137f9e1e034877da469789fa8fbebc8f72abbf727992cd1401f8"
       },
       "status": "ok",
       "severe": 0,
@@ -689,8 +689,8 @@
           "vrf"
         ],
         "catalogue_row_sha256": "d3f7767633d287e469cc28997d809a4aabd1ebc8a85f6890856f3d30874ba2b0",
-        "shared_inputs_sha256": "11fbca1a49f99e3e45e1c69d10ab4de4414a7ea166b4c5464ab7c6421dbfd2fc",
-        "sha256": "eb11f46522d267ee924d867aab927cf08b6488b1ce8cde2a94aab89c0554dfb5"
+        "shared_inputs_sha256": "3ba26b6dafc697daedd64d2c0666daf43ab37b9a7c4b8fc084023d8081789b95",
+        "sha256": "61652411053a74f9dcd7cdc7a7e98320a45bf44d303422050228183cdc7eaad6"
       },
       "status": "ok",
       "severe": 0,
@@ -710,14 +710,14 @@
           "wshp-gasboiler"
         ],
         "catalogue_row_sha256": "841386633d6785885a1f973373db0a9ea677525c1ae22db6aa9eb84c3a2e19c4",
-        "shared_inputs_sha256": "11fbca1a49f99e3e45e1c69d10ab4de4414a7ea166b4c5464ab7c6421dbfd2fc",
-        "sha256": "d7f8f4e05215968953e5fd35d3b7e0607d41f7f78e2ba0dc5069952378e5743c"
+        "shared_inputs_sha256": "3ba26b6dafc697daedd64d2c0666daf43ab37b9a7c4b8fc084023d8081789b95",
+        "sha256": "e290ac0a121c234761d2a80182c938293a83f80afea9e53680d15bf48c007b04"
       },
       "status": "ok",
       "severe": 0,
       "fatal": 0,
       "completed": true,
-      "seconds": 1.3
+      "seconds": 1.2
     },
     {
       "id": "doas-wshp-elec-gasboiler-tower",
@@ -731,14 +731,14 @@
           "wshp-gasboiler"
         ],
         "catalogue_row_sha256": "3ef633a565f8feb677271b29c0fdff869b1f204e639cbaba61b9257e1894fbba",
-        "shared_inputs_sha256": "11fbca1a49f99e3e45e1c69d10ab4de4414a7ea166b4c5464ab7c6421dbfd2fc",
-        "sha256": "9585bad5dd4e1a479e09068a9e3cc720ba506fc175596c34668acc9501e5d4d9"
+        "shared_inputs_sha256": "3ba26b6dafc697daedd64d2c0666daf43ab37b9a7c4b8fc084023d8081789b95",
+        "sha256": "8d40f0ee347621cc1e02c0395b4dacaf5e43aeda6011acc10ef41c4c3ed3b549"
       },
       "status": "ok",
       "severe": 0,
       "fatal": 0,
       "completed": true,
-      "seconds": 1.4
+      "seconds": 1.3
     },
     {
       "id": "doas-wshp-elec-groundloop",
@@ -752,8 +752,8 @@
           "wshp-gasboiler"
         ],
         "catalogue_row_sha256": "f3b7480bbe5e1f3268762c3640bcb7f1cac7f984e28b2b0c50edc6e296a20340",
-        "shared_inputs_sha256": "11fbca1a49f99e3e45e1c69d10ab4de4414a7ea166b4c5464ab7c6421dbfd2fc",
-        "sha256": "cc252bfe162b4dca09629a817a866e94b35c64cd12ab4bd10b0b54e2939673e6"
+        "shared_inputs_sha256": "3ba26b6dafc697daedd64d2c0666daf43ab37b9a7c4b8fc084023d8081789b95",
+        "sha256": "c7af9f411b5a747d799c2235a6971fe5c448079740df0672bb38370cfc5fa82c"
       },
       "status": "ok",
       "severe": 0,
@@ -771,14 +771,14 @@
           "evap"
         ],
         "catalogue_row_sha256": "44bfd3cf5fc99523dca74b69fd646503164961e03029ab154a1c3a81eaac225b",
-        "shared_inputs_sha256": "11fbca1a49f99e3e45e1c69d10ab4de4414a7ea166b4c5464ab7c6421dbfd2fc",
-        "sha256": "ef7abe3b9d49da684b68eb750487891a8366da571c80cc09a3ef3dab187bbc49"
+        "shared_inputs_sha256": "3ba26b6dafc697daedd64d2c0666daf43ab37b9a7c4b8fc084023d8081789b95",
+        "sha256": "7563ea9912f51423f60bddc1129457cc789d17f084314c831bdbd0b090caed2d"
       },
       "status": "ok",
       "severe": 0,
       "fatal": 0,
       "completed": true,
-      "seconds": 1.3
+      "seconds": 1.2
     },
     {
       "id": "evap-elecbb",
@@ -792,8 +792,8 @@
           "bb-elecbb"
         ],
         "catalogue_row_sha256": "e31d4f42c5da06e9ff8f2d4d9246ae9fe6b60eb20ae2d27593429468933ebf5b",
-        "shared_inputs_sha256": "11fbca1a49f99e3e45e1c69d10ab4de4414a7ea166b4c5464ab7c6421dbfd2fc",
-        "sha256": "2869a3418e60b4cc4a0eaecf21f02f10874936b772b81608b3d7110f5fbe9032"
+        "shared_inputs_sha256": "3ba26b6dafc697daedd64d2c0666daf43ab37b9a7c4b8fc084023d8081789b95",
+        "sha256": "0936cc2ffa7972af1659d4de4f9008ffdc7ede92998d4d32493941ca400b123f"
       },
       "status": "ok",
       "severe": 0,
@@ -811,14 +811,14 @@
           "furnace-gas"
         ],
         "catalogue_row_sha256": "31dc82c41aa4243777852b7376450a8c916ce3c1df94cf182c5a783fe1be7a77",
-        "shared_inputs_sha256": "11fbca1a49f99e3e45e1c69d10ab4de4414a7ea166b4c5464ab7c6421dbfd2fc",
-        "sha256": "9904b91f2abe1e09c61c39c6eb918d3474ded2d52888093f33790830d3e900f9"
+        "shared_inputs_sha256": "3ba26b6dafc697daedd64d2c0666daf43ab37b9a7c4b8fc084023d8081789b95",
+        "sha256": "36b4747da7416c198068ce82d18f1ea39beae67a9184db4f7f0c63f588c20101"
       },
       "status": "ok",
       "severe": 0,
       "fatal": 0,
       "completed": true,
-      "seconds": 1.1
+      "seconds": 1.2
     },
     {
       "id": "furnace-gas-dx-nooa-shared",
@@ -830,8 +830,8 @@
           "furnace-gas-dx-nooa-shared"
         ],
         "catalogue_row_sha256": "345607fd30e4454ea14f2e28766f1c20a3463f81349763e825824e8f4edb9041",
-        "shared_inputs_sha256": "11fbca1a49f99e3e45e1c69d10ab4de4414a7ea166b4c5464ab7c6421dbfd2fc",
-        "sha256": "f20f14556317d85e82fbc3b751310d0cae974ead33bec2d6bb486e4e351dc86c"
+        "shared_inputs_sha256": "3ba26b6dafc697daedd64d2c0666daf43ab37b9a7c4b8fc084023d8081789b95",
+        "sha256": "8bbeb95d65f476db6549e20241a6a0314901e34730c70e0f629c801b42753e79"
       },
       "status": "ok",
       "severe": 0,
@@ -849,14 +849,14 @@
           "hv-elec"
         ],
         "catalogue_row_sha256": "08cd64ec13e780fe3b79bd22cc56e1b20a66900d7faeed6b3b2c9974d59b2bfb",
-        "shared_inputs_sha256": "11fbca1a49f99e3e45e1c69d10ab4de4414a7ea166b4c5464ab7c6421dbfd2fc",
-        "sha256": "7170c9c3b4a9d3fbb2b329ee1e8313ec06de7366478cf55dc19b23c6c59a6810"
+        "shared_inputs_sha256": "3ba26b6dafc697daedd64d2c0666daf43ab37b9a7c4b8fc084023d8081789b95",
+        "sha256": "29f071af0bc89e1d2eeab0344c0f20ea0199078eab5eadc1b354dff9b2d2452e"
       },
       "status": "ok",
       "severe": 0,
       "fatal": 0,
       "completed": true,
-      "seconds": 1.1
+      "seconds": 1.2
     },
     {
       "id": "hv-hw-100oa-gasboiler-shared",
@@ -868,8 +868,8 @@
           "hv-hw-100oa-gasboiler-shared"
         ],
         "catalogue_row_sha256": "1bf9c725e3262713a9190f477d17419414fa6523f31c572c29a45ae988e9c967",
-        "shared_inputs_sha256": "11fbca1a49f99e3e45e1c69d10ab4de4414a7ea166b4c5464ab7c6421dbfd2fc",
-        "sha256": "3544fac7ff9b6759554411bcd6fa596ba37393de47626c5b784aaaec8f4fec77"
+        "shared_inputs_sha256": "3ba26b6dafc697daedd64d2c0666daf43ab37b9a7c4b8fc084023d8081789b95",
+        "sha256": "ceb43a099fc8b67ce211e403cfcb8d82daf44a5733ab6fdfbbb449bae4581bd0"
       },
       "status": "ok",
       "severe": 0,
@@ -887,8 +887,8 @@
           "hv-hw-gasboiler-shared"
         ],
         "catalogue_row_sha256": "a75b069c5eb8b228e42d5c5b06b76b65740dd941354cedf0ed36a0b179502b08",
-        "shared_inputs_sha256": "11fbca1a49f99e3e45e1c69d10ab4de4414a7ea166b4c5464ab7c6421dbfd2fc",
-        "sha256": "f542d7893d322dd5fa65721af6a0674ef94b32bb4a40fd6334f3b1495db1889e"
+        "shared_inputs_sha256": "3ba26b6dafc697daedd64d2c0666daf43ab37b9a7c4b8fc084023d8081789b95",
+        "sha256": "5ebcde9f6739f640c3170f94f6e89a6ecbff84d3706f86e674fe3cb8dcc9b110"
       },
       "status": "ok",
       "severe": 0,
@@ -906,8 +906,8 @@
           "mau-fc2-gas-chw-gasboiler-centrifchiller"
         ],
         "catalogue_row_sha256": "c91e3e7f0f48ea4db794a798dc4e703289e104467f62702903a5c0cda9bd1d74",
-        "shared_inputs_sha256": "11fbca1a49f99e3e45e1c69d10ab4de4414a7ea166b4c5464ab7c6421dbfd2fc",
-        "sha256": "8ad4658499d10e9ccd7fab5ec10492a73d33babe5f8ee375d8248b89cf453a6e"
+        "shared_inputs_sha256": "3ba26b6dafc697daedd64d2c0666daf43ab37b9a7c4b8fc084023d8081789b95",
+        "sha256": "98686704909c3742698388a0d5c52cd10368b30ba353fe240dc4a595ed999d44"
       },
       "status": "ok",
       "severe": 0,
@@ -925,8 +925,8 @@
           "mau-fc2-gas-chw-gasboiler-recipchiller"
         ],
         "catalogue_row_sha256": "388d480d2613e67d2c7c6652cfc785a7e941a82fa8e44301c69dc0f29af05703",
-        "shared_inputs_sha256": "11fbca1a49f99e3e45e1c69d10ab4de4414a7ea166b4c5464ab7c6421dbfd2fc",
-        "sha256": "5cb80478559148353d74ba172a6836d2bb441d0756c343c2d53978fa9ed55e80"
+        "shared_inputs_sha256": "3ba26b6dafc697daedd64d2c0666daf43ab37b9a7c4b8fc084023d8081789b95",
+        "sha256": "810bb2ac4110249cf783c71ee46f49d97e656a1d570594256f8282f827cdf3d2"
       },
       "status": "ok",
       "severe": 0,
@@ -944,8 +944,8 @@
           "mau-fc2-gas-chw-gasboiler-screwchiller"
         ],
         "catalogue_row_sha256": "e43c506b31ff9ad1f280b7c1f69965123004bbb6e0d02af5427cdb3c3c5189bb",
-        "shared_inputs_sha256": "11fbca1a49f99e3e45e1c69d10ab4de4414a7ea166b4c5464ab7c6421dbfd2fc",
-        "sha256": "4ee78baef42a61cdf5bccda5da94e638046530f67371c5bc070a8a5b0a12b3d9"
+        "shared_inputs_sha256": "3ba26b6dafc697daedd64d2c0666daf43ab37b9a7c4b8fc084023d8081789b95",
+        "sha256": "d1ef7122fa516f8023c3fbf3d2c0857c2f873eaf4df3c46c1f57a5f0cc0005c1"
       },
       "status": "ok",
       "severe": 0,
@@ -963,14 +963,14 @@
           "mau-fc2-gas-chw-gasboiler-scrollchiller"
         ],
         "catalogue_row_sha256": "75f3b487c3a3eed0a8720dc81a780ce68c6a655613949fd609131c212e04827a",
-        "shared_inputs_sha256": "11fbca1a49f99e3e45e1c69d10ab4de4414a7ea166b4c5464ab7c6421dbfd2fc",
-        "sha256": "40cac159f88da60092cdd16551381f2efd139e390c81fd1202957b244decd332"
+        "shared_inputs_sha256": "3ba26b6dafc697daedd64d2c0666daf43ab37b9a7c4b8fc084023d8081789b95",
+        "sha256": "b70571bbfde7df75441c025b6350542611b4362c077935f8ecf66114e6547ac0"
       },
       "status": "ok",
       "severe": 0,
       "fatal": 0,
       "completed": true,
-      "seconds": 1.4
+      "seconds": 1.3
     },
     {
       "id": "mau-fc2-gas-gasboiler-centrifchiller",
@@ -982,8 +982,8 @@
           "mau-fc2-gas-gasboiler-centrifchiller"
         ],
         "catalogue_row_sha256": "d8dba238e0d7f058de9a15e0de79c9bf494279f6a7cdad7c23ff0538f4c85c8b",
-        "shared_inputs_sha256": "11fbca1a49f99e3e45e1c69d10ab4de4414a7ea166b4c5464ab7c6421dbfd2fc",
-        "sha256": "37399937f8d65f4433c72ad1048bf52f86e9c20a6211177cb42d97ec7e875278"
+        "shared_inputs_sha256": "3ba26b6dafc697daedd64d2c0666daf43ab37b9a7c4b8fc084023d8081789b95",
+        "sha256": "63d5742cbce623821e03e9a19d26443b345c0858f71b176329c77197bb13a025"
       },
       "status": "ok",
       "severe": 0,
@@ -1001,8 +1001,8 @@
           "mau-fc2-gas-gasboiler-recipchiller"
         ],
         "catalogue_row_sha256": "8e8651089cee66b2bc8f900fe7ec19fe27c47c1b964b2df626a498f9a0d39e68",
-        "shared_inputs_sha256": "11fbca1a49f99e3e45e1c69d10ab4de4414a7ea166b4c5464ab7c6421dbfd2fc",
-        "sha256": "0f932739a1bd1ba54dd3ddf2588d15487b7fe83ef570a15cb2cddb2eb2dbf2a8"
+        "shared_inputs_sha256": "3ba26b6dafc697daedd64d2c0666daf43ab37b9a7c4b8fc084023d8081789b95",
+        "sha256": "181d3b64b9bf9dce878f0b10de9651f269587b13e09fd4630458e350f22ad49b"
       },
       "status": "ok",
       "severe": 0,
@@ -1020,8 +1020,8 @@
           "mau-fc2-gas-gasboiler-screwchiller"
         ],
         "catalogue_row_sha256": "ad74b41c107c83677da4df6faf6a68f43f64254e065616514019c31e3a951fb7",
-        "shared_inputs_sha256": "11fbca1a49f99e3e45e1c69d10ab4de4414a7ea166b4c5464ab7c6421dbfd2fc",
-        "sha256": "494a3592919d6808ab8e48f47f123738b19c80c3ccde20776ba3e0aa501316dc"
+        "shared_inputs_sha256": "3ba26b6dafc697daedd64d2c0666daf43ab37b9a7c4b8fc084023d8081789b95",
+        "sha256": "1eb41576b6386caf4e41788e3660d673cf9a9c5f109cfcf2c869de8e0e922bfe"
       },
       "status": "ok",
       "severe": 0,
@@ -1039,8 +1039,8 @@
           "mau-fc2-gas-gasboiler-scrollchiller"
         ],
         "catalogue_row_sha256": "49eb2eea569c4a774d4d6a69aa680510c201992d30af864bf480e8fd3eac5589",
-        "shared_inputs_sha256": "11fbca1a49f99e3e45e1c69d10ab4de4414a7ea166b4c5464ab7c6421dbfd2fc",
-        "sha256": "5fd8061fd56b64326eb8fa62894f5089eaa36c5978bf9ce1f2e5daf7706c50e9"
+        "shared_inputs_sha256": "3ba26b6dafc697daedd64d2c0666daf43ab37b9a7c4b8fc084023d8081789b95",
+        "sha256": "664e2845f6d360d5749ffec4d9ab1252892368a921c850c4325e0c4340446607"
       },
       "status": "ok",
       "severe": 0,
@@ -1058,8 +1058,8 @@
           "mau-fc4-elec-awhp-elecbu-scrollchiller"
         ],
         "catalogue_row_sha256": "4f80afac43ba40c54c38f39018209d7225b37d9849b56998b16e469d7191db85",
-        "shared_inputs_sha256": "11fbca1a49f99e3e45e1c69d10ab4de4414a7ea166b4c5464ab7c6421dbfd2fc",
-        "sha256": "eafc534536d6197d3ea22b77b4aaa3cecc321ba5916571449d614498eef151b6"
+        "shared_inputs_sha256": "3ba26b6dafc697daedd64d2c0666daf43ab37b9a7c4b8fc084023d8081789b95",
+        "sha256": "85b65c02af13dcc356ae700a9ebb9ee1ff8966cab724f4ba3f49f1e7b13e9857"
       },
       "status": "ok",
       "severe": 0,
@@ -1077,8 +1077,8 @@
           "mau-fc4-gas-awhp-gasbu-scrollchiller"
         ],
         "catalogue_row_sha256": "939575501bd00c3881171eac270d15d69cc8ddefceef70ee0c3140767ea462a4",
-        "shared_inputs_sha256": "11fbca1a49f99e3e45e1c69d10ab4de4414a7ea166b4c5464ab7c6421dbfd2fc",
-        "sha256": "e82a3967376bf7b3cb85aa1d223b2f40256c68577f30a7ab293a6edc3caad8b6"
+        "shared_inputs_sha256": "3ba26b6dafc697daedd64d2c0666daf43ab37b9a7c4b8fc084023d8081789b95",
+        "sha256": "1e6f2a34e8fffbe68c0ee708dd111395389fa8f1603fa10955a2c4f9fe02a740"
       },
       "status": "ok",
       "severe": 0,
@@ -1096,8 +1096,8 @@
           "mau-fc4-gas-chw-gasboiler-centrifchiller"
         ],
         "catalogue_row_sha256": "3438574310cf9fa94ea215dfd4719aeaf552c4773db5fb342b94a3aa38dd70d5",
-        "shared_inputs_sha256": "11fbca1a49f99e3e45e1c69d10ab4de4414a7ea166b4c5464ab7c6421dbfd2fc",
-        "sha256": "aae04a59ac0d241593ca9fb42681308a12c8d6e35b3cd03a5adc6ab08bc32120"
+        "shared_inputs_sha256": "3ba26b6dafc697daedd64d2c0666daf43ab37b9a7c4b8fc084023d8081789b95",
+        "sha256": "efde354a569b700371455b5d985a967cc277d173cebd9b57e0cfabf76ef4eb66"
       },
       "status": "ok",
       "severe": 0,
@@ -1115,8 +1115,8 @@
           "mau-fc4-gas-chw-gasboiler-recipchiller"
         ],
         "catalogue_row_sha256": "a22a42f864a492bb052f7d6f1f66a535942cca54815fa8df9e4e7073f5ce364a",
-        "shared_inputs_sha256": "11fbca1a49f99e3e45e1c69d10ab4de4414a7ea166b4c5464ab7c6421dbfd2fc",
-        "sha256": "a42b03df15952781c633944726bbc324b43c9694f448f304722ef5f0731ddcd3"
+        "shared_inputs_sha256": "3ba26b6dafc697daedd64d2c0666daf43ab37b9a7c4b8fc084023d8081789b95",
+        "sha256": "8336b8fbaba56a7837e749490c22fa552a13914636f668c13f93c7f4dfa1046b"
       },
       "status": "ok",
       "severe": 0,
@@ -1134,14 +1134,14 @@
           "mau-fc4-gas-chw-gasboiler-screwchiller"
         ],
         "catalogue_row_sha256": "aff9e68c87d675c05863833497e49a8d4b5ba2d45bbb1c112c30a2a4e20123bb",
-        "shared_inputs_sha256": "11fbca1a49f99e3e45e1c69d10ab4de4414a7ea166b4c5464ab7c6421dbfd2fc",
-        "sha256": "a7c72b38582e12d4063b53b4ba672b868bdc6e58362ad960a8e9566a09c2f094"
+        "shared_inputs_sha256": "3ba26b6dafc697daedd64d2c0666daf43ab37b9a7c4b8fc084023d8081789b95",
+        "sha256": "545d8f8eac91e34dfc8ea15f0ee26ee08615e169786ae15a70cdd39d147b7671"
       },
       "status": "ok",
       "severe": 0,
       "fatal": 0,
       "completed": true,
-      "seconds": 1.6
+      "seconds": 1.5
     },
     {
       "id": "mau-fc4-gas-chw-gasboiler-scrollchiller",
@@ -1153,14 +1153,14 @@
           "mau-fc4-gas-chw-gasboiler-scrollchiller"
         ],
         "catalogue_row_sha256": "9648ab9334138f79f701a54d599b4cd446596347e2487c7f2aec568e9a1da9de",
-        "shared_inputs_sha256": "11fbca1a49f99e3e45e1c69d10ab4de4414a7ea166b4c5464ab7c6421dbfd2fc",
-        "sha256": "1342e58eee5f3820404ca246ff29d1cfedcc5aa4ebe3fb6704e93f2020917de7"
+        "shared_inputs_sha256": "3ba26b6dafc697daedd64d2c0666daf43ab37b9a7c4b8fc084023d8081789b95",
+        "sha256": "dd2dcdc50de23bc8b8c9075716272c73d73908b8fa9ebf19e807f9e333f57764"
       },
       "status": "ok",
       "severe": 0,
       "fatal": 0,
       "completed": true,
-      "seconds": 1.6
+      "seconds": 1.5
     },
     {
       "id": "mau-fc4-gas-condgasboiler-scrollchiller",
@@ -1172,8 +1172,8 @@
           "mau-fc4-gas-condgasboiler-scrollchiller"
         ],
         "catalogue_row_sha256": "6c641734ea750a210656ea824551d1de56a3e384129156eb04b59f2f8cd4a58a",
-        "shared_inputs_sha256": "11fbca1a49f99e3e45e1c69d10ab4de4414a7ea166b4c5464ab7c6421dbfd2fc",
-        "sha256": "6bdc08ae632cd8b7112e97782bad6d795977877a3255b2b6fd025a780945218a"
+        "shared_inputs_sha256": "3ba26b6dafc697daedd64d2c0666daf43ab37b9a7c4b8fc084023d8081789b95",
+        "sha256": "a18bc5ab018d65f3fb3119095c965249a369a18db1e271f0deda0af2e156905f"
       },
       "status": "ok",
       "severe": 0,
@@ -1191,14 +1191,14 @@
           "mau-fc4-gas-gasboiler-centrifchiller"
         ],
         "catalogue_row_sha256": "3a062059742ac7068c3ad41558c6eb770879e928ef6ec9448425641858886928",
-        "shared_inputs_sha256": "11fbca1a49f99e3e45e1c69d10ab4de4414a7ea166b4c5464ab7c6421dbfd2fc",
-        "sha256": "65180baaeb623eed251072b9ac922bdb5fead73486462b2146c78e7b8340185f"
+        "shared_inputs_sha256": "3ba26b6dafc697daedd64d2c0666daf43ab37b9a7c4b8fc084023d8081789b95",
+        "sha256": "48889c4f5bf390427720512a2102afd17063dae06c8345d1728ec39ba81b5e31"
       },
       "status": "ok",
       "severe": 0,
       "fatal": 0,
       "completed": true,
-      "seconds": 1.6
+      "seconds": 1.5
     },
     {
       "id": "mau-fc4-gas-gasboiler-recipchiller",
@@ -1210,14 +1210,14 @@
           "mau-fc4-gas-gasboiler-recipchiller"
         ],
         "catalogue_row_sha256": "ab91c3d0a133de0ff1d2c7a7f3b9fb7c80d2727127c22de847527951cf672f5e",
-        "shared_inputs_sha256": "11fbca1a49f99e3e45e1c69d10ab4de4414a7ea166b4c5464ab7c6421dbfd2fc",
-        "sha256": "bfe5670102e22e2ced359e65ae2004267518a4b654cbdc685ece5e162149c954"
+        "shared_inputs_sha256": "3ba26b6dafc697daedd64d2c0666daf43ab37b9a7c4b8fc084023d8081789b95",
+        "sha256": "a04785ee08e66857dca43e7d455e9e9a6688938d53e6330df241953b62fab0ac"
       },
       "status": "ok",
       "severe": 0,
       "fatal": 0,
       "completed": true,
-      "seconds": 1.7
+      "seconds": 1.6
     },
     {
       "id": "mau-fc4-gas-gasboiler-screwchiller",
@@ -1229,8 +1229,8 @@
           "mau-fc4-gas-gasboiler-screwchiller"
         ],
         "catalogue_row_sha256": "5ee475d66b387568c7b8563a2798d510f3a9991c4aae66697209f1e959f11a39",
-        "shared_inputs_sha256": "11fbca1a49f99e3e45e1c69d10ab4de4414a7ea166b4c5464ab7c6421dbfd2fc",
-        "sha256": "7925cf3626fa350b17c0534e958a1578e36bd37e68c981deac249bc05604abbe"
+        "shared_inputs_sha256": "3ba26b6dafc697daedd64d2c0666daf43ab37b9a7c4b8fc084023d8081789b95",
+        "sha256": "a5a8de7c829410369ec0b5cca895ac68772288cd2c27b4e291628e3facfe8046"
       },
       "status": "ok",
       "severe": 0,
@@ -1248,8 +1248,8 @@
           "mau-fc4-gas-gasboiler-scrollchiller"
         ],
         "catalogue_row_sha256": "472fd5693929c395436305e922038a667d499161daefdcbbadad85916929081c",
-        "shared_inputs_sha256": "11fbca1a49f99e3e45e1c69d10ab4de4414a7ea166b4c5464ab7c6421dbfd2fc",
-        "sha256": "549c0683f12e51b267064aaa55b5de08a57ef2947acd4c965066f82876536d24"
+        "shared_inputs_sha256": "3ba26b6dafc697daedd64d2c0666daf43ab37b9a7c4b8fc084023d8081789b95",
+        "sha256": "d13f049a5b45b4792ce7c15f55c7dd8d1be13625058aeea771da9a86aa3a81cc"
       },
       "status": "ok",
       "severe": 0,
@@ -1267,14 +1267,14 @@
           "mau-ptac-elec-elecbb"
         ],
         "catalogue_row_sha256": "bebe2befbc72efd9940149741bf8bf156d89b4057f18772e055c4614bd03f196",
-        "shared_inputs_sha256": "11fbca1a49f99e3e45e1c69d10ab4de4414a7ea166b4c5464ab7c6421dbfd2fc",
-        "sha256": "6c2e2a4a740e34a347a33927f027997d65650b44947f9f985d8db6adad2484c2"
+        "shared_inputs_sha256": "3ba26b6dafc697daedd64d2c0666daf43ab37b9a7c4b8fc084023d8081789b95",
+        "sha256": "868d21cca047761861ffd6233d607a4babd86ca43d5f39d837c53963c25dd268"
       },
       "status": "ok",
       "severe": 0,
       "fatal": 0,
       "completed": true,
-      "seconds": 1.1
+      "seconds": 1.2
     },
     {
       "id": "mau-ptac-elec-hwbb-gasboiler",
@@ -1286,14 +1286,14 @@
           "mau-ptac-elec-hwbb-gasboiler"
         ],
         "catalogue_row_sha256": "9b17930701dc8048472905865ad13327843be88ccddba48c7cbc03e89e8f96d5",
-        "shared_inputs_sha256": "11fbca1a49f99e3e45e1c69d10ab4de4414a7ea166b4c5464ab7c6421dbfd2fc",
-        "sha256": "f5ec2d31679a8d8bf15c51c387e586aa66ec4784b737417b34a103c295c24442"
+        "shared_inputs_sha256": "3ba26b6dafc697daedd64d2c0666daf43ab37b9a7c4b8fc084023d8081789b95",
+        "sha256": "103460f11e4f08de704f49a2ff6b427c01eac19afb7df14a7ca98112959340bd"
       },
       "status": "ok",
       "severe": 0,
       "fatal": 0,
       "completed": true,
-      "seconds": 1.3
+      "seconds": 1.2
     },
     {
       "id": "mau-ptac-hw-elecbb-gasboiler",
@@ -1305,8 +1305,8 @@
           "mau-ptac-hw-elecbb-gasboiler"
         ],
         "catalogue_row_sha256": "7644f856c9a4bbd68276f41968cf93084bdac3d57ccea899154ec8c26e128003",
-        "shared_inputs_sha256": "11fbca1a49f99e3e45e1c69d10ab4de4414a7ea166b4c5464ab7c6421dbfd2fc",
-        "sha256": "73135124d45a26675a01252ddffddc383b02a4ada8ad6ab51bb7d657a96476dd"
+        "shared_inputs_sha256": "3ba26b6dafc697daedd64d2c0666daf43ab37b9a7c4b8fc084023d8081789b95",
+        "sha256": "175cf982e9bf7830ed503ae833d4b6b92011add0c46d4c75ccbb7992f17bf1a9"
       },
       "status": "ok",
       "severe": 0,
@@ -1324,8 +1324,8 @@
           "mau-ptac-hw-hwbb-gasboiler"
         ],
         "catalogue_row_sha256": "002a5e2efa3cce24f22cad17e181cecd58371a696d7c4572cc5c5e0a081c48de",
-        "shared_inputs_sha256": "11fbca1a49f99e3e45e1c69d10ab4de4414a7ea166b4c5464ab7c6421dbfd2fc",
-        "sha256": "1232222858558eaea57ce9331a8fbf69ab27cdd122096ec536fc47c7523eb1cd"
+        "shared_inputs_sha256": "3ba26b6dafc697daedd64d2c0666daf43ab37b9a7c4b8fc084023d8081789b95",
+        "sha256": "1ab9b151de5eeb8072b41defa7f13fdf7d078137d1b295cd06ad2299b4d4f47a"
       },
       "status": "ok",
       "severe": 0,
@@ -1343,8 +1343,8 @@
           "mau-ptac-hw-hwptac-gasboiler"
         ],
         "catalogue_row_sha256": "61107ab6d2f70b39021f9c2bbe83e79979dc0546fd12a5895963c79eb4f19679",
-        "shared_inputs_sha256": "11fbca1a49f99e3e45e1c69d10ab4de4414a7ea166b4c5464ab7c6421dbfd2fc",
-        "sha256": "010419524f1672ebc4493c8b13836b54d16bde79fdcc6177973efc0c4ed92768"
+        "shared_inputs_sha256": "3ba26b6dafc697daedd64d2c0666daf43ab37b9a7c4b8fc084023d8081789b95",
+        "sha256": "e66d142d6ca0695c90b0041cea19b8e09336f74aa5668163303d3d1bcd6cf8b6"
       },
       "status": "ok",
       "severe": 0,
@@ -1362,8 +1362,8 @@
           "psz-ashp-elecsupp-elecbb"
         ],
         "catalogue_row_sha256": "476c8b5339fea42da24a99e3e6b2713e9862ab1ca51ce27023f916d80ca226cb",
-        "shared_inputs_sha256": "11fbca1a49f99e3e45e1c69d10ab4de4414a7ea166b4c5464ab7c6421dbfd2fc",
-        "sha256": "9f3f3de721a549bd01178b9f82ce38185b235bafb419d88c842850c9517baff0"
+        "shared_inputs_sha256": "3ba26b6dafc697daedd64d2c0666daf43ab37b9a7c4b8fc084023d8081789b95",
+        "sha256": "047fe28e563376f63b43b6b16fae8a9f1adb55e7b0533cc3cde99dce1fcc9fa3"
       },
       "status": "ok",
       "severe": 0,
@@ -1381,8 +1381,8 @@
           "psz-ashp-elecsupp-hwbb-gasboiler"
         ],
         "catalogue_row_sha256": "1ddfaa2c559835834a5374b4e72c5afcece41bfef7b2aaf4f8c4b5b3b4d8a3b0",
-        "shared_inputs_sha256": "11fbca1a49f99e3e45e1c69d10ab4de4414a7ea166b4c5464ab7c6421dbfd2fc",
-        "sha256": "41ebcbd5295bc1fbd5234581cd1e0c9138b401e5ce95d94acf4c2e96745e781a"
+        "shared_inputs_sha256": "3ba26b6dafc697daedd64d2c0666daf43ab37b9a7c4b8fc084023d8081789b95",
+        "sha256": "ea74aa0c3f8b235a9cae3162ae4e5255d24d2f3d71fb3dd56dee8ef54e5cef91"
       },
       "status": "ok",
       "severe": 0,
@@ -1400,8 +1400,8 @@
           "psz-ashp-elecsupp-perzone"
         ],
         "catalogue_row_sha256": "405ccf7e63d6c579d6293f0d01b90c0e40317cd4be49b884488a02529692905b",
-        "shared_inputs_sha256": "11fbca1a49f99e3e45e1c69d10ab4de4414a7ea166b4c5464ab7c6421dbfd2fc",
-        "sha256": "615db1a4ce62f1c52b704f377ce270d7a4e631955ecb49f49021df6b5a512ec6"
+        "shared_inputs_sha256": "3ba26b6dafc697daedd64d2c0666daf43ab37b9a7c4b8fc084023d8081789b95",
+        "sha256": "4ff5b39f9c8fc01e4f2c8e9a1c52f1aeff20e0f01ab34d135bc3b1366f09ca66"
       },
       "status": "ok",
       "severe": 0,
@@ -1419,8 +1419,8 @@
           "psz-ashp-gassupp-elecbb"
         ],
         "catalogue_row_sha256": "11657c96f9275e131deb195a0d73341ae7d95ced480170eccf8e375d04ec8637",
-        "shared_inputs_sha256": "11fbca1a49f99e3e45e1c69d10ab4de4414a7ea166b4c5464ab7c6421dbfd2fc",
-        "sha256": "66387150547f6b8753fbb8846bf2f0a132247d47bd4e7864db78f03b149eff3d"
+        "shared_inputs_sha256": "3ba26b6dafc697daedd64d2c0666daf43ab37b9a7c4b8fc084023d8081789b95",
+        "sha256": "fb47ef5596d94804652ffac6a7196ca2b0ff1c57fc2f3f26913902d91ff40458"
       },
       "status": "ok",
       "severe": 0,
@@ -1438,8 +1438,8 @@
           "psz-ashp-gassupp-hwbb-gasboiler"
         ],
         "catalogue_row_sha256": "bf8b973613880199103fa4aeccd67852633c9119a0d514e42f6e51aeff555718",
-        "shared_inputs_sha256": "11fbca1a49f99e3e45e1c69d10ab4de4414a7ea166b4c5464ab7c6421dbfd2fc",
-        "sha256": "f4fed1249fff1ef17de60595ebd0469274fcc6188b7a1e5f288a0491f73eb7e0"
+        "shared_inputs_sha256": "3ba26b6dafc697daedd64d2c0666daf43ab37b9a7c4b8fc084023d8081789b95",
+        "sha256": "fc52f065706b430944da849d24a0c6c198781192cfcd4abb1b909be8cf90d88c"
       },
       "status": "ok",
       "severe": 0,
@@ -1457,8 +1457,8 @@
           "psz-elec-elecbb"
         ],
         "catalogue_row_sha256": "07d30af7c966eb0384a67ccf708988f0d617701d7cd183151415af7982b50318",
-        "shared_inputs_sha256": "11fbca1a49f99e3e45e1c69d10ab4de4414a7ea166b4c5464ab7c6421dbfd2fc",
-        "sha256": "9ce295ecbb3619a7e139e79c2651e57b13e3b3f048a31e245f3b4ed46f066f0f"
+        "shared_inputs_sha256": "3ba26b6dafc697daedd64d2c0666daf43ab37b9a7c4b8fc084023d8081789b95",
+        "sha256": "a8316648b25d8255ef8e6a53f0017939a97e4bb53a74af42b9b8f567dc6acce8"
       },
       "status": "ok",
       "severe": 0,
@@ -1476,8 +1476,8 @@
           "psz-elec-elecbb-perzone"
         ],
         "catalogue_row_sha256": "f585c5e3a9ffa4b4348c80ab479a7c8c134b1a7c8d8231f1092bb2529c76ceca",
-        "shared_inputs_sha256": "11fbca1a49f99e3e45e1c69d10ab4de4414a7ea166b4c5464ab7c6421dbfd2fc",
-        "sha256": "7dbcb8b8130c35db7f7ae240a743c5bf9ba5a33289781c285943d277fb1f8f72"
+        "shared_inputs_sha256": "3ba26b6dafc697daedd64d2c0666daf43ab37b9a7c4b8fc084023d8081789b95",
+        "sha256": "6c5122243c3ff02b53ed145af151f78ff7821f48a687a3e893c811c4c74ca16b"
       },
       "status": "ok",
       "severe": 0,
@@ -1495,8 +1495,8 @@
           "psz-elec-hwbb-gasboiler"
         ],
         "catalogue_row_sha256": "6ee42e0af7a16f683e62faf84e9337093a2d1465386244fa38a84dded0abd5b1",
-        "shared_inputs_sha256": "11fbca1a49f99e3e45e1c69d10ab4de4414a7ea166b4c5464ab7c6421dbfd2fc",
-        "sha256": "00dde2f2760449faa59b3a552307b1a26f737d57bde690ddac60d66ee5ccb58d"
+        "shared_inputs_sha256": "3ba26b6dafc697daedd64d2c0666daf43ab37b9a7c4b8fc084023d8081789b95",
+        "sha256": "a7de5371967ce5ef9d64d8f7eb7f6f9adf6ef7badc4067b1587e59daaa4370f8"
       },
       "status": "ok",
       "severe": 0,
@@ -1514,8 +1514,8 @@
           "psz-elec-perzone"
         ],
         "catalogue_row_sha256": "7dfd51c730432bacf43c50a3712cd31b5620fe7a1fe9c91d161f1b2909ed4a9f",
-        "shared_inputs_sha256": "11fbca1a49f99e3e45e1c69d10ab4de4414a7ea166b4c5464ab7c6421dbfd2fc",
-        "sha256": "e4c507a239dcab9b3d2a52baa12cf3094fa6965212a957af3ffa5fe1ba72b63f"
+        "shared_inputs_sha256": "3ba26b6dafc697daedd64d2c0666daf43ab37b9a7c4b8fc084023d8081789b95",
+        "sha256": "ca7e21126ad2e5c28653d2a4261315c3a8acd45615ec6fbf4a6033b90a84ead9"
       },
       "status": "ok",
       "severe": 0,
@@ -1533,14 +1533,14 @@
           "psz-gas-100oa-perzone"
         ],
         "catalogue_row_sha256": "f99051fa6e49c0b0961d2a0757498a24d59f45065532f7a7c47fca3b830ace2c",
-        "shared_inputs_sha256": "11fbca1a49f99e3e45e1c69d10ab4de4414a7ea166b4c5464ab7c6421dbfd2fc",
-        "sha256": "a2c750256d9b110d002f986d80a5a7fba7f86309ca0994dc0637ec070c7b9391"
+        "shared_inputs_sha256": "3ba26b6dafc697daedd64d2c0666daf43ab37b9a7c4b8fc084023d8081789b95",
+        "sha256": "0b1f8c79f1282c3f8fe2f4a5a52291dc23cab1c85c333fd0ca7fd955f5c30a51"
       },
       "status": "ok",
       "severe": 0,
       "fatal": 0,
       "completed": true,
-      "seconds": 1.2
+      "seconds": 1.1
     },
     {
       "id": "psz-gas-elecbb",
@@ -1552,8 +1552,8 @@
           "psz-gas-elecbb"
         ],
         "catalogue_row_sha256": "ffc0d0687c2de4db315d9410fab195b80af70260ecbdea31bf6bca2daa65e207",
-        "shared_inputs_sha256": "11fbca1a49f99e3e45e1c69d10ab4de4414a7ea166b4c5464ab7c6421dbfd2fc",
-        "sha256": "e16b540592aa11d43bc491652ff7c2305547aba4ae8e5408ed9223226501ad41"
+        "shared_inputs_sha256": "3ba26b6dafc697daedd64d2c0666daf43ab37b9a7c4b8fc084023d8081789b95",
+        "sha256": "c9335012a32842de4c6041be2c78e895f0bd8e7ed7f0a7590af212b6d12022b6"
       },
       "status": "ok",
       "severe": 0,
@@ -1571,8 +1571,8 @@
           "psz-gas-hwbb-gasboiler"
         ],
         "catalogue_row_sha256": "124d598c9f66990f339c5dcddedace4990b37094080452e5f7bda0481c58a108",
-        "shared_inputs_sha256": "11fbca1a49f99e3e45e1c69d10ab4de4414a7ea166b4c5464ab7c6421dbfd2fc",
-        "sha256": "ae452a91813e5d113abc1e599439c37315a4b264d750aea6c580b686c9fc107f"
+        "shared_inputs_sha256": "3ba26b6dafc697daedd64d2c0666daf43ab37b9a7c4b8fc084023d8081789b95",
+        "sha256": "ce8f519987ffedbb01d99264d8db6e8d2cb1f7be669e529b5db57ec6be235764"
       },
       "status": "ok",
       "severe": 0,
@@ -1590,8 +1590,8 @@
           "psz-gas-perzone"
         ],
         "catalogue_row_sha256": "04225e99d5832f8f88670e80884f8e8df218024864a324a956ef26ce98ccee02",
-        "shared_inputs_sha256": "11fbca1a49f99e3e45e1c69d10ab4de4414a7ea166b4c5464ab7c6421dbfd2fc",
-        "sha256": "a839bad71e8b6ab51224985d4f8d1f8ddbaed8db5c5da7d2e89719b16ce90905"
+        "shared_inputs_sha256": "3ba26b6dafc697daedd64d2c0666daf43ab37b9a7c4b8fc084023d8081789b95",
+        "sha256": "e217eb47769e27017de6bbe8ffe2ef1785947791a6435cf670de103c7a720d6c"
       },
       "status": "ok",
       "severe": 0,
@@ -1609,8 +1609,8 @@
           "psz-hw-gasboiler-perzone"
         ],
         "catalogue_row_sha256": "e2e5a49f908ce5245d07e23a532c44b208025881967b08e324af500f8c495b3c",
-        "shared_inputs_sha256": "11fbca1a49f99e3e45e1c69d10ab4de4414a7ea166b4c5464ab7c6421dbfd2fc",
-        "sha256": "696b2838bb10532ff989b4d17665274910bd860681a8c039bde47e30dfe7cd0c"
+        "shared_inputs_sha256": "3ba26b6dafc697daedd64d2c0666daf43ab37b9a7c4b8fc084023d8081789b95",
+        "sha256": "e6b02616846004b1fdfe3d720251330f364976074466da05083e0384f331abc7"
       },
       "status": "ok",
       "severe": 0,
@@ -1628,8 +1628,8 @@
           "psz-hw-hwbb-awhp-gasbu"
         ],
         "catalogue_row_sha256": "5bf30bfd27a7fefcc7710ba2a1c35884ef5b708ae52f97ceff0dc5521f0fd3e7",
-        "shared_inputs_sha256": "11fbca1a49f99e3e45e1c69d10ab4de4414a7ea166b4c5464ab7c6421dbfd2fc",
-        "sha256": "5eeba9317defad84519a2fce2908159c90af7381548c63ba4b45861b4bf40d1b"
+        "shared_inputs_sha256": "3ba26b6dafc697daedd64d2c0666daf43ab37b9a7c4b8fc084023d8081789b95",
+        "sha256": "e97bc5f26912941bfb01b0acfd22b8a1841b223f226bdd22c0f5165a5bbfe416"
       },
       "status": "ok",
       "severe": 0,
@@ -1647,8 +1647,8 @@
           "psz-hw-hwbb-gasboiler"
         ],
         "catalogue_row_sha256": "32dd5d4f77a52609ce94897c8ced8da0ade2ab8187c5551636401926e235b56a",
-        "shared_inputs_sha256": "11fbca1a49f99e3e45e1c69d10ab4de4414a7ea166b4c5464ab7c6421dbfd2fc",
-        "sha256": "b9dc0e9c5cd1a7fc3c96e708552c18c10ed2012c4df72a1fa55732d49c3ea63d"
+        "shared_inputs_sha256": "3ba26b6dafc697daedd64d2c0666daf43ab37b9a7c4b8fc084023d8081789b95",
+        "sha256": "28a4b81a673be98a96ba3d3c4cc9f63a51e172f972e01904e22b6f434dd27525"
       },
       "status": "ok",
       "severe": 0,
@@ -1666,8 +1666,8 @@
           "ptac-elecbb"
         ],
         "catalogue_row_sha256": "31bad7a5edd55f9324bca0b10c66050869f93758c088f6701634a3ca79aa030a",
-        "shared_inputs_sha256": "11fbca1a49f99e3e45e1c69d10ab4de4414a7ea166b4c5464ab7c6421dbfd2fc",
-        "sha256": "2fc72e7b1ce4774240e766909d4259a3e5598f32cc3de923310489bcc054be9e"
+        "shared_inputs_sha256": "3ba26b6dafc697daedd64d2c0666daf43ab37b9a7c4b8fc084023d8081789b95",
+        "sha256": "864bf51ef8b9336588790afad937ad4bdc5282d4fa919fcb3673fe56bd5ef0df"
       },
       "status": "ok",
       "severe": 0,
@@ -1685,8 +1685,8 @@
           "ptac-hwbb-gasboiler"
         ],
         "catalogue_row_sha256": "a829d8573adb6f9d374f4d358d8f0fc7cd0b6f0e79ff55b88189ead908cd7992",
-        "shared_inputs_sha256": "11fbca1a49f99e3e45e1c69d10ab4de4414a7ea166b4c5464ab7c6421dbfd2fc",
-        "sha256": "0d1741154b8146289d14fc8add3782aafe32797a9cf0b8d80f79d4971a6afa54"
+        "shared_inputs_sha256": "3ba26b6dafc697daedd64d2c0666daf43ab37b9a7c4b8fc084023d8081789b95",
+        "sha256": "68592c547a7962623b80d27cb2d06453f46d7e669c4d123d79725c2d1efe3d92"
       },
       "status": "ok",
       "severe": 0,
@@ -1704,14 +1704,14 @@
           "ptac-hwptac-gasboiler"
         ],
         "catalogue_row_sha256": "956e52ce6665ae85fef2959466a5cc8d99ae9af445917f2c1fea321863639634",
-        "shared_inputs_sha256": "11fbca1a49f99e3e45e1c69d10ab4de4414a7ea166b4c5464ab7c6421dbfd2fc",
-        "sha256": "be13d21d2ff18cf0a65af6dbeaf3d7e57cb88f260a9fc8d1b71f0aef575a8c8f"
+        "shared_inputs_sha256": "3ba26b6dafc697daedd64d2c0666daf43ab37b9a7c4b8fc084023d8081789b95",
+        "sha256": "1d8bc0c5261a7b2e17be86a4f519828d6f532ef6a5585c739078a76ed201fd21"
       },
       "status": "ok",
       "severe": 0,
       "fatal": 0,
       "completed": true,
-      "seconds": 1.2
+      "seconds": 1.1
     },
     {
       "id": "pthp",
@@ -1723,14 +1723,14 @@
           "pthp"
         ],
         "catalogue_row_sha256": "0649db1ae7d3d40488a03da2985e6d3dd39cb8d248ebbcc8602fe8a6d7936310",
-        "shared_inputs_sha256": "11fbca1a49f99e3e45e1c69d10ab4de4414a7ea166b4c5464ab7c6421dbfd2fc",
-        "sha256": "b32880de3903e5020d4a51333e93ddaaf3c9c29a87f668c58e6d67a60443dd2a"
+        "shared_inputs_sha256": "3ba26b6dafc697daedd64d2c0666daf43ab37b9a7c4b8fc084023d8081789b95",
+        "sha256": "a94e48dbd722d8525486fb750d3bfc942afaaa2cd998a9a1414fa41007cb803d"
       },
       "status": "ok",
       "severe": 0,
       "fatal": 0,
       "completed": true,
-      "seconds": 1.2
+      "seconds": 1.1
     },
     {
       "id": "pvav-elec-pfp",
@@ -1742,8 +1742,8 @@
           "pvav-elec-pfp"
         ],
         "catalogue_row_sha256": "f53479de73bcd7f630a03ee9928792c9afb47cd49043f4a8acbc6a929c7ab417",
-        "shared_inputs_sha256": "11fbca1a49f99e3e45e1c69d10ab4de4414a7ea166b4c5464ab7c6421dbfd2fc",
-        "sha256": "48cdf8c1ce48bfcb4f10697b4f80ef088a5bd22f921792a99ff07d395e9a9d24"
+        "shared_inputs_sha256": "3ba26b6dafc697daedd64d2c0666daf43ab37b9a7c4b8fc084023d8081789b95",
+        "sha256": "d98601f8f4d844fe7331d50a74cc209792e23e8924c6e6e3f40a1a42c79457df"
       },
       "status": "ok",
       "severe": 0,
@@ -1761,8 +1761,8 @@
           "pvav-hw-gasboiler"
         ],
         "catalogue_row_sha256": "0a2b23c625aed12f3254d48d79b5dc54284d1316d383048a37bbf96d5c104a3f",
-        "shared_inputs_sha256": "11fbca1a49f99e3e45e1c69d10ab4de4414a7ea166b4c5464ab7c6421dbfd2fc",
-        "sha256": "d7188321340bbca925a146b44ff9e0e432a88191210f865e8e9a95dba922cb03"
+        "shared_inputs_sha256": "3ba26b6dafc697daedd64d2c0666daf43ab37b9a7c4b8fc084023d8081789b95",
+        "sha256": "36768839619f68612e444fa998d3cadc3a0a324510d409b09016365df4104fdc"
       },
       "status": "ok",
       "severe": 0,
@@ -1780,14 +1780,14 @@
           "pvav-hw-hwbb-awhp-elecbu"
         ],
         "catalogue_row_sha256": "b9385eaf859b66083c2144134672cd1975a0604f693a6e206fc812d477e0bda2",
-        "shared_inputs_sha256": "11fbca1a49f99e3e45e1c69d10ab4de4414a7ea166b4c5464ab7c6421dbfd2fc",
-        "sha256": "41328ef0b3ebf6acff7ac188f4c17ac0ca5f25655d104eb355cc59e2913b6229"
+        "shared_inputs_sha256": "3ba26b6dafc697daedd64d2c0666daf43ab37b9a7c4b8fc084023d8081789b95",
+        "sha256": "543a82ded1d2b7296e3ddec893fd6b0773de29b9f0b9dcba8ad94cdbb89f8062"
       },
       "status": "ok",
       "severe": 0,
       "fatal": 0,
       "completed": true,
-      "seconds": 1.2
+      "seconds": 1.1
     },
     {
       "id": "pvav-hw-hwbb-awhp-gasbu",
@@ -1799,14 +1799,14 @@
           "pvav-hw-hwbb-awhp-gasbu"
         ],
         "catalogue_row_sha256": "817381dc0bde22ebfc6df32a070518ce3ddb8d00b83a65b3feba09c7a962bac2",
-        "shared_inputs_sha256": "11fbca1a49f99e3e45e1c69d10ab4de4414a7ea166b4c5464ab7c6421dbfd2fc",
-        "sha256": "4a962ebf335ba11a43642f42c3771e92469ecd9108f0ca6747bcd7dee0f6efe9"
+        "shared_inputs_sha256": "3ba26b6dafc697daedd64d2c0666daf43ab37b9a7c4b8fc084023d8081789b95",
+        "sha256": "e6349dc4aec159e43542dde5a0c7ea9334729768e9646777eb14c372bbb89cd6"
       },
       "status": "ok",
       "severe": 0,
       "fatal": 0,
       "completed": true,
-      "seconds": 1.2
+      "seconds": 1.1
     },
     {
       "id": "pvav-hw-hwbb-gasboiler",
@@ -1818,8 +1818,8 @@
           "pvav-hw-hwbb-gasboiler"
         ],
         "catalogue_row_sha256": "fb616a5c2b568fa4ca5cdebe3ff7f9bdac18b24b6a361d78177b013cff4a8c84",
-        "shared_inputs_sha256": "11fbca1a49f99e3e45e1c69d10ab4de4414a7ea166b4c5464ab7c6421dbfd2fc",
-        "sha256": "307dbebfa414ef34d06d3a528917a5b88c298ce7e30f97cea410aef58eddb2a9"
+        "shared_inputs_sha256": "3ba26b6dafc697daedd64d2c0666daf43ab37b9a7c4b8fc084023d8081789b95",
+        "sha256": "4d4040744d85f879f8e113f368b7f29f9ec564fc1dcd43c1a52f17214ba144c5"
       },
       "status": "ok",
       "severe": 0,
@@ -1837,14 +1837,14 @@
           "pvav-hw-hwbb-hrv-gasboiler"
         ],
         "catalogue_row_sha256": "5b03e188eabb5ab440a28bf9eefdad1554aae38c0dca6b2c0a4bfc6e2913c762",
-        "shared_inputs_sha256": "11fbca1a49f99e3e45e1c69d10ab4de4414a7ea166b4c5464ab7c6421dbfd2fc",
-        "sha256": "7b910506c1c88b8909eb2cfa2799b0bec701b37e297bdde670582e4e9e2bda3e"
+        "shared_inputs_sha256": "3ba26b6dafc697daedd64d2c0666daf43ab37b9a7c4b8fc084023d8081789b95",
+        "sha256": "19044e72c9ddf612ebcd81d15aec9c3dfe361687ee086a36fe4ea6491cb856d7"
       },
       "status": "ok",
       "severe": 0,
       "fatal": 0,
       "completed": true,
-      "seconds": 1.2
+      "seconds": 1.3
     },
     {
       "id": "splitac-dx-elecbb-nooa",
@@ -1858,8 +1858,8 @@
           "bb-elecbb"
         ],
         "catalogue_row_sha256": "860dc5d82011f95556dc4f8ceffe70ec113747dcb4c89ed3ea012f61c25b5519",
-        "shared_inputs_sha256": "11fbca1a49f99e3e45e1c69d10ab4de4414a7ea166b4c5464ab7c6421dbfd2fc",
-        "sha256": "e22c880d3d1ab8e8efbbb34de4830ba417cb1d64fc4625a5cbd5e01af3e09262"
+        "shared_inputs_sha256": "3ba26b6dafc697daedd64d2c0666daf43ab37b9a7c4b8fc084023d8081789b95",
+        "sha256": "cee98bf67bd765a2ee6bdabe94b8fa3191a3f7776e616cb81ca3786cc002cb6c"
       },
       "status": "ok",
       "severe": 0,
@@ -1877,8 +1877,8 @@
           "uh-elec"
         ],
         "catalogue_row_sha256": "a2d76ab284d473f3bafb503324aa914eea4340336227ecd7b87c3f938e420757",
-        "shared_inputs_sha256": "11fbca1a49f99e3e45e1c69d10ab4de4414a7ea166b4c5464ab7c6421dbfd2fc",
-        "sha256": "2ccb87bdc06de2042b9831b74c62161d1176160b07eb174f895244ce769619b1"
+        "shared_inputs_sha256": "3ba26b6dafc697daedd64d2c0666daf43ab37b9a7c4b8fc084023d8081789b95",
+        "sha256": "49e3fe1e577bd300f20237ef2de42877e0b0ba8f33ce4a2867dc40c075d388eb"
       },
       "status": "ok",
       "severe": 0,
@@ -1896,8 +1896,8 @@
           "uh-gas"
         ],
         "catalogue_row_sha256": "49e85d353b667d3f026d3af6ebac2d5809925e7ba9ab35c9dd85335e5b24b6f4",
-        "shared_inputs_sha256": "11fbca1a49f99e3e45e1c69d10ab4de4414a7ea166b4c5464ab7c6421dbfd2fc",
-        "sha256": "1bb8e55f46199c09320a24f59a66ebc1b318027d4105350f1c29aa9805b1a4dc"
+        "shared_inputs_sha256": "3ba26b6dafc697daedd64d2c0666daf43ab37b9a7c4b8fc084023d8081789b95",
+        "sha256": "2f6b4c3f068d22206b00b4e0040fdc2a8e2399ef1dc569907b20e00d449d17ad"
       },
       "status": "ok",
       "severe": 0,
@@ -1915,8 +1915,8 @@
           "uh-hw-awhp-elecbu"
         ],
         "catalogue_row_sha256": "ed52517165f405266bd60e5126a8a36cdc5a1dc3a9db7c9baf8f7d6ca8ac6659",
-        "shared_inputs_sha256": "11fbca1a49f99e3e45e1c69d10ab4de4414a7ea166b4c5464ab7c6421dbfd2fc",
-        "sha256": "7ad39c7c1dd1ddbaf6a7bf018fc644d22199b31114ebf69bf300e32ff6252f57"
+        "shared_inputs_sha256": "3ba26b6dafc697daedd64d2c0666daf43ab37b9a7c4b8fc084023d8081789b95",
+        "sha256": "560a205285d42cf11ffc60d390f2793ac6b61509c59baec52e74a202a2dddd70"
       },
       "status": "ok",
       "severe": 0,
@@ -1934,8 +1934,8 @@
           "uh-hw-awhp-gasbu"
         ],
         "catalogue_row_sha256": "91d53c09daa41e00c7ad72ebce6840a705c556ae561d512d82e44b9e637ac0e9",
-        "shared_inputs_sha256": "11fbca1a49f99e3e45e1c69d10ab4de4414a7ea166b4c5464ab7c6421dbfd2fc",
-        "sha256": "b3af6cf18994d438584ab231d09d8011b00f9ce31de19329255e2c482d26b653"
+        "shared_inputs_sha256": "3ba26b6dafc697daedd64d2c0666daf43ab37b9a7c4b8fc084023d8081789b95",
+        "sha256": "186d5f1d38d7eb196b27f8abb5612e6e58ded6a1ebb9a59c200ef09eda41fa57"
       },
       "status": "ok",
       "severe": 0,
@@ -1953,14 +1953,14 @@
           "uh-hw-gasboiler"
         ],
         "catalogue_row_sha256": "6f333e507a2911e5c19d6dca510b2059f2e6f118a9b5a58b4a369babd0dea486",
-        "shared_inputs_sha256": "11fbca1a49f99e3e45e1c69d10ab4de4414a7ea166b4c5464ab7c6421dbfd2fc",
-        "sha256": "64e9bba9cafd49e1c0c495606e7e8e6d51c155cded7f4359302224eed9735324"
+        "shared_inputs_sha256": "3ba26b6dafc697daedd64d2c0666daf43ab37b9a7c4b8fc084023d8081789b95",
+        "sha256": "e4b00464c3b4d3f795a699b2f7474af7dfba1fdb7e42d87235c78a93e0e28ec1"
       },
       "status": "ok",
       "severe": 0,
       "fatal": 0,
       "completed": true,
-      "seconds": 1.0
+      "seconds": 1.1
     },
     {
       "id": "vav-elec-elecbb-centrifchiller",
@@ -1972,8 +1972,8 @@
           "vav-elec-elecbb-centrifchiller"
         ],
         "catalogue_row_sha256": "b5bfeb238bf0b12618b51cdc50de80d8d8bfc8db06536d4491cd3f79bc674745",
-        "shared_inputs_sha256": "11fbca1a49f99e3e45e1c69d10ab4de4414a7ea166b4c5464ab7c6421dbfd2fc",
-        "sha256": "f5f74b3da68a769701b4fe53305c8d53abf665dcc0747f8d76c74d057a24c8a3"
+        "shared_inputs_sha256": "3ba26b6dafc697daedd64d2c0666daf43ab37b9a7c4b8fc084023d8081789b95",
+        "sha256": "273681b58cb937af3b0f4f5ecdf755af566464d9607a75031ecb03e87df2ede2"
       },
       "status": "ok",
       "severe": 0,
@@ -1991,8 +1991,8 @@
           "vav-elec-elecbb-recipchiller"
         ],
         "catalogue_row_sha256": "d4714fd54af5d3ba5c664bd55e9b8d255dba3096cc9a9f9586ffaa4564432588",
-        "shared_inputs_sha256": "11fbca1a49f99e3e45e1c69d10ab4de4414a7ea166b4c5464ab7c6421dbfd2fc",
-        "sha256": "855a8cc4285aa9f2d07acdc83f14980d90e8e862d4113ad8aaad6b14241b467b"
+        "shared_inputs_sha256": "3ba26b6dafc697daedd64d2c0666daf43ab37b9a7c4b8fc084023d8081789b95",
+        "sha256": "33a3cb4c6e12578075eaf4a9ea42addc457ff882ede308cfee8e29d0407bd453"
       },
       "status": "ok",
       "severe": 0,
@@ -2010,14 +2010,14 @@
           "vav-elec-elecbb-screwchiller"
         ],
         "catalogue_row_sha256": "dd088e6a37dcaca4ba8082823fb7fd237d209c6da18039962c2300d7db050476",
-        "shared_inputs_sha256": "11fbca1a49f99e3e45e1c69d10ab4de4414a7ea166b4c5464ab7c6421dbfd2fc",
-        "sha256": "2ca655a4fd812e182f8bac87991368a73d7832ddcee497151f7bfe2caa227160"
+        "shared_inputs_sha256": "3ba26b6dafc697daedd64d2c0666daf43ab37b9a7c4b8fc084023d8081789b95",
+        "sha256": "3ace50bfcdbf9cd781e9cfff204a4b5f5094753f35cdd4dec97a1c3a4ec9f815"
       },
       "status": "ok",
       "severe": 0,
       "fatal": 0,
       "completed": true,
-      "seconds": 1.2
+      "seconds": 1.3
     },
     {
       "id": "vav-elec-elecbb-scrollchiller",
@@ -2029,8 +2029,8 @@
           "vav-elec-elecbb-scrollchiller"
         ],
         "catalogue_row_sha256": "296471189fb4d1a61d38b66babc38e81579d602366b548a7f1d2946ac62e3861",
-        "shared_inputs_sha256": "11fbca1a49f99e3e45e1c69d10ab4de4414a7ea166b4c5464ab7c6421dbfd2fc",
-        "sha256": "a88f5f61499c367680955261d09778d095ea9b4338c6f5592c72a5a9f7f163a3"
+        "shared_inputs_sha256": "3ba26b6dafc697daedd64d2c0666daf43ab37b9a7c4b8fc084023d8081789b95",
+        "sha256": "3c0ba30573ad8d7ecf84177892d1e434d79d05068dbedcfc48a8a9955801a54a"
       },
       "status": "ok",
       "severe": 0,
@@ -2048,8 +2048,8 @@
           "vav-elec-hwbb-gasboiler-centrifchiller"
         ],
         "catalogue_row_sha256": "8b50cd5b4ae6c70465fc10bd69344e12bd8c6740ee2e92f3d675c089c17e9c35",
-        "shared_inputs_sha256": "11fbca1a49f99e3e45e1c69d10ab4de4414a7ea166b4c5464ab7c6421dbfd2fc",
-        "sha256": "2af764e0ba9135763424e3d8cda506ebb79b62e99fe74e10b1eba72d0ff12a88"
+        "shared_inputs_sha256": "3ba26b6dafc697daedd64d2c0666daf43ab37b9a7c4b8fc084023d8081789b95",
+        "sha256": "d49caf318a1e04004c431b474f70b3b08369882df48421da67604f8ae2c2dd1c"
       },
       "status": "ok",
       "severe": 0,
@@ -2067,8 +2067,8 @@
           "vav-elec-hwbb-gasboiler-recipchiller"
         ],
         "catalogue_row_sha256": "199283d0392248dce9eaab4fb67ebea374ce20b1d3ffc9ee5dcc942d464e898a",
-        "shared_inputs_sha256": "11fbca1a49f99e3e45e1c69d10ab4de4414a7ea166b4c5464ab7c6421dbfd2fc",
-        "sha256": "4545d8bf8669e6fdf8538726746b50acce9243d8e0da9183b7f713a60e5f100e"
+        "shared_inputs_sha256": "3ba26b6dafc697daedd64d2c0666daf43ab37b9a7c4b8fc084023d8081789b95",
+        "sha256": "1a70a34a1b5a78511ce7d147264978b9a70325e8f74ceb92d1337bfd975d6795"
       },
       "status": "ok",
       "severe": 0,
@@ -2086,8 +2086,8 @@
           "vav-elec-hwbb-gasboiler-screwchiller"
         ],
         "catalogue_row_sha256": "aa8fa63e2ce1d55226e7dbd003569452c90d93dda9ee0a9cfafad299d57d9081",
-        "shared_inputs_sha256": "11fbca1a49f99e3e45e1c69d10ab4de4414a7ea166b4c5464ab7c6421dbfd2fc",
-        "sha256": "91edc5b4d79969cc4e8b28303e53d6d99b8ca35ef3424a673070699b89a7155a"
+        "shared_inputs_sha256": "3ba26b6dafc697daedd64d2c0666daf43ab37b9a7c4b8fc084023d8081789b95",
+        "sha256": "29526a1537bd7892bd0a24b91d6f2f02818d442c89c4e702d9e51b4f5d93d5a6"
       },
       "status": "ok",
       "severe": 0,
@@ -2105,8 +2105,8 @@
           "vav-elec-hwbb-gasboiler-scrollchiller"
         ],
         "catalogue_row_sha256": "94683479196693974f22b17d204016272b64b3b8a55f18bd28b8e45d58f2a659",
-        "shared_inputs_sha256": "11fbca1a49f99e3e45e1c69d10ab4de4414a7ea166b4c5464ab7c6421dbfd2fc",
-        "sha256": "ca1aded035128493b50b949727b137a7f33a8bbfe50fb83f7fb42205747d4702"
+        "shared_inputs_sha256": "3ba26b6dafc697daedd64d2c0666daf43ab37b9a7c4b8fc084023d8081789b95",
+        "sha256": "c38936339c769cb19cd1d7afd8b045dcac45c66c758107ddd56d1a0085df0b3d"
       },
       "status": "ok",
       "severe": 0,
@@ -2124,8 +2124,8 @@
           "vav-elec-pfp-scrollchiller"
         ],
         "catalogue_row_sha256": "43a1571e29862a687416a0de691204185870ba282ed48468a27bbd1e7e8489c2",
-        "shared_inputs_sha256": "11fbca1a49f99e3e45e1c69d10ab4de4414a7ea166b4c5464ab7c6421dbfd2fc",
-        "sha256": "da0b2276e2dc66362cd9071dc1b97b0fb7115fb5335c889120177f815cc922ea"
+        "shared_inputs_sha256": "3ba26b6dafc697daedd64d2c0666daf43ab37b9a7c4b8fc084023d8081789b95",
+        "sha256": "63a3a164540aa228fb720965a40f9208e9a3aab35cb9c80a6112dccad5a87203"
       },
       "status": "ok",
       "severe": 0,
@@ -2143,8 +2143,8 @@
           "vav-hw-elecbb-gasboiler-centrifchiller"
         ],
         "catalogue_row_sha256": "0aa219cfdbbd4ce24cbd5c9d276f4233ee5a423534d24e5b82aeb460c6c0a65d",
-        "shared_inputs_sha256": "11fbca1a49f99e3e45e1c69d10ab4de4414a7ea166b4c5464ab7c6421dbfd2fc",
-        "sha256": "be36e727fdc1e4a5c1f2065e953b3f1153a028c8ea49c94128496b7f19cd4c3e"
+        "shared_inputs_sha256": "3ba26b6dafc697daedd64d2c0666daf43ab37b9a7c4b8fc084023d8081789b95",
+        "sha256": "6ba63dcbe89575a78a41516c36ab603ffa7bfeb59ab403391e3ab4e387af0f13"
       },
       "status": "ok",
       "severe": 0,
@@ -2162,8 +2162,8 @@
           "vav-hw-elecbb-gasboiler-recipchiller"
         ],
         "catalogue_row_sha256": "2f369ca9e910e8fa596cf0b3fa5039d25576d7bfb9a991a4de2dcb83cbaade14",
-        "shared_inputs_sha256": "11fbca1a49f99e3e45e1c69d10ab4de4414a7ea166b4c5464ab7c6421dbfd2fc",
-        "sha256": "304c446f20e1bda2c3879ece404f0fbbc34f39b3327d5a45e087f408d4eaea58"
+        "shared_inputs_sha256": "3ba26b6dafc697daedd64d2c0666daf43ab37b9a7c4b8fc084023d8081789b95",
+        "sha256": "7997211c960f27bfee5cac5fbb45661ed0073436d3f437d09d5d53d09fe064bc"
       },
       "status": "ok",
       "severe": 0,
@@ -2181,8 +2181,8 @@
           "vav-hw-elecbb-gasboiler-screwchiller"
         ],
         "catalogue_row_sha256": "461f70a7c57ac14b7256a9cf3b0a00079fa56b8390e747511bd0db7a2d147c9c",
-        "shared_inputs_sha256": "11fbca1a49f99e3e45e1c69d10ab4de4414a7ea166b4c5464ab7c6421dbfd2fc",
-        "sha256": "9fa8cf9f2484a669aede0315dd595a63c3caa4c9b2c3a62d4d17352bbfeb87f9"
+        "shared_inputs_sha256": "3ba26b6dafc697daedd64d2c0666daf43ab37b9a7c4b8fc084023d8081789b95",
+        "sha256": "51b398e3a84a4cfc3d024146b9815568f581af386d8dae1f28c726653d29ad8d"
       },
       "status": "ok",
       "severe": 0,
@@ -2200,14 +2200,14 @@
           "vav-hw-elecbb-gasboiler-scrollchiller"
         ],
         "catalogue_row_sha256": "746a42499b56496f1d710996ebed665f2809f50da9d1612a22c6481a5a9e9c61",
-        "shared_inputs_sha256": "11fbca1a49f99e3e45e1c69d10ab4de4414a7ea166b4c5464ab7c6421dbfd2fc",
-        "sha256": "0624cce2ef1e45693686a68f0f081026e74513b3549733c8553e2d7fe357fab1"
+        "shared_inputs_sha256": "3ba26b6dafc697daedd64d2c0666daf43ab37b9a7c4b8fc084023d8081789b95",
+        "sha256": "8a455c95ee4f2f1997ce2eb06adf84c51836dfa951215e911342ce646ba5c95f"
       },
       "status": "ok",
       "severe": 0,
       "fatal": 0,
       "completed": true,
-      "seconds": 1.4
+      "seconds": 1.3
     },
     {
       "id": "vav-hw-gasboiler-scrollchiller",
@@ -2219,8 +2219,8 @@
           "vav-hw-gasboiler-scrollchiller"
         ],
         "catalogue_row_sha256": "188a211edb903ce08919b93b46a948acf6068f05a797cc68492fd488e5cb3cfc",
-        "shared_inputs_sha256": "11fbca1a49f99e3e45e1c69d10ab4de4414a7ea166b4c5464ab7c6421dbfd2fc",
-        "sha256": "7f7565984721f718702310097e9c4d0d804a0e1d7af8c32eba066be6e6aec7ab"
+        "shared_inputs_sha256": "3ba26b6dafc697daedd64d2c0666daf43ab37b9a7c4b8fc084023d8081789b95",
+        "sha256": "34e9518d4f0eed3e9395b0ad7a956c19373396033262304d0f3e7d997f58ba7b"
       },
       "status": "ok",
       "severe": 0,
@@ -2238,14 +2238,14 @@
           "vav-hw-hwbb-awhp-elecbu-scrollchiller"
         ],
         "catalogue_row_sha256": "e178b3920ddcfc0aca7fb9222adb51cbbb9f3e37c107947b461c23fd94a0bdcd",
-        "shared_inputs_sha256": "11fbca1a49f99e3e45e1c69d10ab4de4414a7ea166b4c5464ab7c6421dbfd2fc",
-        "sha256": "bb1350a98e8c4913bf2953bdf01b57edaa085c915671c12516053a3eea471ad5"
+        "shared_inputs_sha256": "3ba26b6dafc697daedd64d2c0666daf43ab37b9a7c4b8fc084023d8081789b95",
+        "sha256": "690add7cf4921abd7825b803e7c5b07bb2fca20b82fd776e1b0d217e43d79ad5"
       },
       "status": "ok",
       "severe": 0,
       "fatal": 0,
       "completed": true,
-      "seconds": 1.3
+      "seconds": 1.4
     },
     {
       "id": "vav-hw-hwbb-awhp-gasbu-scrollchiller",
@@ -2257,14 +2257,14 @@
           "vav-hw-hwbb-awhp-gasbu-scrollchiller"
         ],
         "catalogue_row_sha256": "14ed53c9c1c8ebf3d424bb740c88408b2400e32ec804285f65d7d418d5bb517b",
-        "shared_inputs_sha256": "11fbca1a49f99e3e45e1c69d10ab4de4414a7ea166b4c5464ab7c6421dbfd2fc",
-        "sha256": "2c26d410f8b51af7147ede899b18f6299fed2102a784929759fb0f54f9149f6b"
+        "shared_inputs_sha256": "3ba26b6dafc697daedd64d2c0666daf43ab37b9a7c4b8fc084023d8081789b95",
+        "sha256": "ac13af37c9e3ef573673213a1ce979140a5f4270dc9af9a7dc9372a7360cfd0a"
       },
       "status": "ok",
       "severe": 0,
       "fatal": 0,
       "completed": true,
-      "seconds": 1.4
+      "seconds": 1.3
     },
     {
       "id": "vav-hw-hwbb-condgasboiler-scrollchiller",
@@ -2276,14 +2276,14 @@
           "vav-hw-hwbb-condgasboiler-scrollchiller"
         ],
         "catalogue_row_sha256": "ff5f3a7d58207b9aa0289416e9ba12e7d1f6be4188631d149af7c2e008ca09bd",
-        "shared_inputs_sha256": "11fbca1a49f99e3e45e1c69d10ab4de4414a7ea166b4c5464ab7c6421dbfd2fc",
-        "sha256": "403f132fd79b0134d8bc47caa6ce9f8564d13b0568e3ce33d2b7739c931cfc28"
+        "shared_inputs_sha256": "3ba26b6dafc697daedd64d2c0666daf43ab37b9a7c4b8fc084023d8081789b95",
+        "sha256": "ebf4e3c76a5f34542002701b96ecb1d89eb7763685aaebb11221d25b55361cb2"
       },
       "status": "ok",
       "severe": 0,
       "fatal": 0,
       "completed": true,
-      "seconds": 1.4
+      "seconds": 1.3
     },
     {
       "id": "vav-hw-hwbb-erv-gasboiler-scrollchiller",
@@ -2295,14 +2295,14 @@
           "vav-hw-hwbb-erv-gasboiler-scrollchiller"
         ],
         "catalogue_row_sha256": "0fd81cb907446fa90987f0da37045e1d2a7e95079cbd7d56ca33b50e8db13103",
-        "shared_inputs_sha256": "11fbca1a49f99e3e45e1c69d10ab4de4414a7ea166b4c5464ab7c6421dbfd2fc",
-        "sha256": "57a070b615130db03b128e4959a1193a116d24062d857b6ccfa9e2adcfec7f0f"
+        "shared_inputs_sha256": "3ba26b6dafc697daedd64d2c0666daf43ab37b9a7c4b8fc084023d8081789b95",
+        "sha256": "4eb5cf5bb5a9e38cad78bd0aa100f6855bb26e747d6010cacade9a133fc06da9"
       },
       "status": "ok",
       "severe": 0,
       "fatal": 0,
       "completed": true,
-      "seconds": 1.4
+      "seconds": 1.5
     },
     {
       "id": "vav-hw-hwbb-gasboiler-centrifchiller",
@@ -2314,8 +2314,8 @@
           "vav-hw-hwbb-gasboiler-centrifchiller"
         ],
         "catalogue_row_sha256": "807a71337ad797cb71a8b12212c4a6afc6987448cbc5535a9e2fc7053e378030",
-        "shared_inputs_sha256": "11fbca1a49f99e3e45e1c69d10ab4de4414a7ea166b4c5464ab7c6421dbfd2fc",
-        "sha256": "708e09aaa2558caaff13c437d0e2d48239f28b1b4fb7d909d9f9797fcfa8b6d5"
+        "shared_inputs_sha256": "3ba26b6dafc697daedd64d2c0666daf43ab37b9a7c4b8fc084023d8081789b95",
+        "sha256": "e096888936f22265dbf2ca18a3a75c60e76c7a8fb723964517d9077c732eb6ab"
       },
       "status": "ok",
       "severe": 0,
@@ -2333,14 +2333,14 @@
           "vav-hw-hwbb-gasboiler-recipchiller"
         ],
         "catalogue_row_sha256": "f1586986ec0c1694aa0a1d69f8e54cf45205654bfd8b69ca5954bd50cd0e41b6",
-        "shared_inputs_sha256": "11fbca1a49f99e3e45e1c69d10ab4de4414a7ea166b4c5464ab7c6421dbfd2fc",
-        "sha256": "cb67ca6cb31d0c62784c2b3e7554d27303dfe09bbc27a9c826f0cbab4e95dfa9"
+        "shared_inputs_sha256": "3ba26b6dafc697daedd64d2c0666daf43ab37b9a7c4b8fc084023d8081789b95",
+        "sha256": "5de3cf5e4d5bead49c24e3f0b569cb5a54f6d8b6cef82758a3b7ee905806892d"
       },
       "status": "ok",
       "severe": 0,
       "fatal": 0,
       "completed": true,
-      "seconds": 1.3
+      "seconds": 1.4
     },
     {
       "id": "vav-hw-hwbb-gasboiler-screwchiller",
@@ -2352,8 +2352,8 @@
           "vav-hw-hwbb-gasboiler-screwchiller"
         ],
         "catalogue_row_sha256": "c65a1254d9bb53e641a427cd31cc11fd76216c32078469922cd35d8c9bec822b",
-        "shared_inputs_sha256": "11fbca1a49f99e3e45e1c69d10ab4de4414a7ea166b4c5464ab7c6421dbfd2fc",
-        "sha256": "b3ecdec5016b9bfa816828dd7da6811e0e2af7d7dc889db23ed2d87a9ac8a40c"
+        "shared_inputs_sha256": "3ba26b6dafc697daedd64d2c0666daf43ab37b9a7c4b8fc084023d8081789b95",
+        "sha256": "f8aa5d89104fb4f4bad2b84b76a4c726b27b875b93cce2ff40d63d5b1d2b93aa"
       },
       "status": "ok",
       "severe": 0,
@@ -2371,14 +2371,14 @@
           "vav-hw-hwbb-gasboiler-scrollchiller"
         ],
         "catalogue_row_sha256": "c8be46de7cfe597ec66067339c073ae74785724f40ebf0dc4eccdcc4ad2e69d1",
-        "shared_inputs_sha256": "11fbca1a49f99e3e45e1c69d10ab4de4414a7ea166b4c5464ab7c6421dbfd2fc",
-        "sha256": "2c563aa3d4f0a92509e2e9eade184ac92d51fbc88255bbddb528fc5e93565ebc"
+        "shared_inputs_sha256": "3ba26b6dafc697daedd64d2c0666daf43ab37b9a7c4b8fc084023d8081789b95",
+        "sha256": "acc4b75bdf3f4d31a33d730451b33c6863efc021073d60e3be40850a69737476"
       },
       "status": "ok",
       "severe": 0,
       "fatal": 0,
       "completed": true,
-      "seconds": 1.3
+      "seconds": 1.4
     },
     {
       "id": "vrf",
@@ -2390,8 +2390,8 @@
           "vrf"
         ],
         "catalogue_row_sha256": "2c5367922da3a471183298611b7427524960c9ab683cb2f648fcafb5b951680f",
-        "shared_inputs_sha256": "11fbca1a49f99e3e45e1c69d10ab4de4414a7ea166b4c5464ab7c6421dbfd2fc",
-        "sha256": "bc5f7079c718265a21156d36abbc53a38479f0957809ae095804ea141b689a54"
+        "shared_inputs_sha256": "3ba26b6dafc697daedd64d2c0666daf43ab37b9a7c4b8fc084023d8081789b95",
+        "sha256": "a4ea1b9b6436e0b349ff2e1a3babbf2e6947d3ebc1bc22d5d52a62c28a5f3f28"
       },
       "status": "ok",
       "severe": 0,
@@ -2409,8 +2409,8 @@
           "windowac-elecbb"
         ],
         "catalogue_row_sha256": "3a8f3bd61390a17716468009da8fdfcc28d2972d63df1b9c75a605e84178faa1",
-        "shared_inputs_sha256": "11fbca1a49f99e3e45e1c69d10ab4de4414a7ea166b4c5464ab7c6421dbfd2fc",
-        "sha256": "258f74a60dfd743aaf40d79e051ee0cd2df41ed586bb07cbfa22cd5d526afeed"
+        "shared_inputs_sha256": "3ba26b6dafc697daedd64d2c0666daf43ab37b9a7c4b8fc084023d8081789b95",
+        "sha256": "80f8ebc5286027fc657e300231484854d07e53391c877d75dbbe451aafb441e0"
       },
       "status": "ok",
       "severe": 0,
@@ -2428,8 +2428,8 @@
           "wshp-gasboiler"
         ],
         "catalogue_row_sha256": "637249bc0e5729145361c4dd5fe5cdc3961634b3dcc5d3e06ecd5c0f1b0acdf7",
-        "shared_inputs_sha256": "11fbca1a49f99e3e45e1c69d10ab4de4414a7ea166b4c5464ab7c6421dbfd2fc",
-        "sha256": "b027bdbe37569d88414278a1e06b67dd1aa4dd5b7380c4fbbead0366adf9d7c7"
+        "shared_inputs_sha256": "3ba26b6dafc697daedd64d2c0666daf43ab37b9a7c4b8fc084023d8081789b95",
+        "sha256": "1d678a33e562579f9abf91b775904f0b55876ac25e1f847e8abc3014a8eef6ac"
       },
       "status": "ok",
       "severe": 0,
@@ -2447,8 +2447,8 @@
           "zone-erv"
         ],
         "catalogue_row_sha256": "a3f74c1bdfecbd6a8fff1a993dc1aad0377e14dcfab55e28fca7029098b8b726",
-        "shared_inputs_sha256": "11fbca1a49f99e3e45e1c69d10ab4de4414a7ea166b4c5464ab7c6421dbfd2fc",
-        "sha256": "ed1b30fc9b7c86859e387ea36a0f57a3ec78816a39f88a428803909cb43ca01f"
+        "shared_inputs_sha256": "3ba26b6dafc697daedd64d2c0666daf43ab37b9a7c4b8fc084023d8081789b95",
+        "sha256": "9feecf0a29ece6a43d23c69bd6babc0078092ef8ffa07155f62895b0a3894108"
       },
       "status": "ok",
       "severe": 0,
