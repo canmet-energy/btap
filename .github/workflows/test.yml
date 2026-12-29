@@ -213,10 +213,12 @@ jobs:
       # Python suite reads a PYTHON-generated corpus at its Python-owned
       # default location (D-80 R2: no packaging/windows read), so the
       # sample-dependent reference-rules tests run instead of skipping.
+      # The image venv, not the bare python3: the daylight geometry needs
+      # Shapely, which only the venvs carry (#404).
       - name: Generate the sample corpus (Python)
         run: |
           PYTHONPATH="$PWD/src:/usr/local/openstudio-3.11.0/Python" \
-            python3 scripts/generate_samples.py tests/generated/samples
+            /opt/btap-ci/venv/bin/python scripts/generate_samples.py tests/generated/samples
       # The thermal-bridging stack and the rasterizer (librsvg2-bin) are baked
       # into the CI image. The legacy Ruby bundle is isolated to the parity job
       # where the oracle still needs it.
@@ -444,12 +446,15 @@ jobs:
       # scanner's `git ls-files` still need trust; neither proves ancestry.
       - name: Trust the workspace (container UID != workspace owner)
         run: git config --global --add safe.directory "$GITHUB_WORKSPACE"
+      # The image venv, which carries canmet-tbd: since D-109 thermal
+      # bridging is a default dependency and the parity baselines are frozen
+      # with it. The plain-pytest venv (no TBD) is for the oracle gates.
       - name: Frozen scenarios (parity lane)
         run: |
           PYTHONPATH="/usr/local/openstudio-3.11.0/Python" \
           BTAP_ENERGYPLUS=/usr/local/openstudio-3.11.0/EnergyPlus/energyplus \
           BTAP_SCENARIO_LANES=parity BTAP_SCENARIOS_REQUIRED=1 \
-            /opt/btap-ci/pytest/bin/python -m pytest -n auto -q tests/necb/test_frozen_scenarios.py -p no:cacheprovider
+            /opt/btap-ci/venv/bin/python -m pytest -n auto -q tests/necb/test_frozen_scenarios.py -p no:cacheprovider
       # #261 steps 4 and 5's FULL lane: every topology x plant pair through the
       # real NECB selector, and every pair built (or refused) through
       # build_system(hw_plant=, chw_plant=) (no EnergyPlus). Dispatch-only so
@@ -463,6 +468,40 @@ jobs:
           BTAP_SDK_REQUIRED=1 FULL_PLANT_PAIRS=1 \
             /opt/btap-ci/venv/bin/pytest -n auto -q -p no:cacheprovider tests/necb/test_plant_pair_selection.py \
               tests/modeling/test_plant_selection.py
+
+  # The annual NECB sweep (#422): every catalogue system through a full year,
+  # which the sizing sweeps in verify-sweeps cannot see. The two-pipe plant's
+  # runaway to an annual Fatal sized cleanly. --check fails when a row's
+  # clean-run status changes; unmet hours ride along in the artifact and are
+  # never gated. Dispatch-only by ruling: a run is a deliberate check, not a
+  # cost on every push.
+  annual-sweep:
+    if: github.event_name == 'workflow_dispatch'
+    runs-on: ${{ vars.CI_RUNNER != '' && format('codebuild-{0}-{1}-{2}', vars.CI_RUNNER, github.run_id, github.run_attempt) || 'ubuntu-latest' }}
+    permissions:
+      contents: read
+      packages: read
+    container:
+      image: ghcr.io/canmet-energy/btap-ci:3.11.0-db9b0c528b2b
+      credentials:
+        username: ${{ github.actor }}
+        password: ${{ secrets.GITHUB_TOKEN }}
+    steps:
+      - uses: actions/checkout@v5
+      - name: Trust the workspace (container UID != workspace owner)
+        run: git config --global --add safe.directory "$GITHUB_WORKSPACE"
+      - name: The annual NECB sweep, re-run and diffed
+        run: |
+          PYTHONPATH="$PWD/src:/usr/local/openstudio-3.11.0/Python" \
+          BTAP_ENERGYPLUS=/usr/local/openstudio-3.11.0/EnergyPlus/energyplus \
+            /opt/btap-ci/venv/bin/python \
+            scripts/necb_annual_sweep.py --check --workers 16 --out annual-sweep
+      - uses: actions/upload-artifact@v6
+        if: always()
+        with:
+          name: annual-sweep-results
+          path: annual-sweep/results.json
+          retention-days: 30
 
   # D-94's stop condition requires the merged-main run to be green. D-103
   # retired D-95's ancestry-specific failure, but kept this incident lifecycle

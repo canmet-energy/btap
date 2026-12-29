@@ -13,9 +13,9 @@
 
 ------------------------------------------------------------------
                    site kWh      kWh/m2/yr      area m2
-Proposed              2,711            3.4        800.0
-Reference             3,147            3.9        800.0
-Margin                436.1   13.9% under target   Tier 1
+Proposed              2,775            3.5        800.0
+Reference             3,164            4.0        800.0
+Margin                388.9   12.3% under target   Tier 1
 Unmet hours  heating 0.0 / 0.0 h    cooling 0.0 / 0.0 h
 ------------------------------------------------------------------
 

@@ -101,3 +101,21 @@ class TestIssue392FurnaceSizing(unittest.TestCase):
                 constant = schedule.get().to_ScheduleConstant()
                 self.assertTrue(constant.is_initialized())
                 self.assertEqual(1.0, constant.get().value())
+
+
+@needs_sdk
+class TestIssue422CentralHeatingFlowRatio(unittest.TestCase):
+
+    def test_ratio_autosized_without_a_sizing_block_value(self):
+        model = load_fixture()
+        result = modeling.build_system(model, 'furnace-gas', _zones(model))
+        for loop in result.air_loops:
+            self.assertTrue(loop.sizingSystem()
+                            .isCentralHeatingMaximumSystemAirFlowRatioAutosized())
+
+    def test_sizing_block_ratio_is_kept(self):
+        model = load_fixture()
+        result = modeling.build_system(model, 'pvav-hw-gasboiler', _zones(model))
+        for loop in result.air_loops:
+            self.assertAlmostEqual(
+                0.3, loop.sizingSystem().centralHeatingMaximumSystemAirFlowRatio().get())

@@ -158,6 +158,11 @@ def _set_plant_loop_availability(loop, schedule):
     scheduled = [opt(manager.to_AvailabilityManagerScheduled())
                  for manager in managers]
     scheduled = [manager for manager in scheduled if manager is not None]
+    # D-131: a two-pipe changeover owns its plant's availability; replacing
+    # it would let the idle loop circulate and run away.
+    from btap.modeling.hvac.systems import fan_coils
+    if any(fan_coils.is_changeover_manager(manager) for manager in scheduled):
+        return False
     changed = False
     for manager in scheduled:
         if manager.schedule().handle() == schedule.handle():
@@ -309,7 +314,8 @@ FAMILY_CONFIG_KEYS = {
     'ecm_doas_vrf': frozenset({
         'air_eqpt', 'sizing', 'supp_htg_fuel', 'sys_abbr'}) | _CENTRAL_ERV_KEYS,
     'ecm_hp_fancoils': frozenset({
-        'air_eqpt', 'boiler_fuel', 'plant_type', 'sizing', 'supp_htg_fuel',
+        'air_eqpt', 'boiler_fuel', 'ground_loop_maximum_temperature',
+        'ground_loop_minimum_temperature', 'plant_type', 'sizing', 'supp_htg_fuel',
         'sys_abbr'}) | _CENTRAL_ERV_KEYS,
     'evap_cooler': _CENTRAL_ERV_KEYS,
     'fan_coils': frozenset({
@@ -777,7 +783,8 @@ def build_system(model, system_name, zones, control_zone=None, remove_existing=F
     :param plant_loop_availability_schedule: an OpenStudio Schedule in
         ``model`` to control every plant loop used or created by the result,
         including connected condenser and ground-source loops. Plant loops use
-        an AvailabilityManagerScheduled, not air-loop night cycling.
+        an AvailabilityManagerScheduled, not air-loop night cycling. A
+        two-pipe fan coil's plants keep their changeover control (D-131).
     :param zone_equipment_availability_schedule: an OpenStudio Schedule in
         ``model`` to assign to each newly-created zone HVAC component whose
         SDK type supports an availability schedule.
@@ -810,8 +817,13 @@ def build_system(model, system_name, zones, control_zone=None, remove_existing=F
         return result
 
     air_loop_changed = False
+    from btap.modeling.hvac.systems import evap_cooler
     for loop in result.air_loops:
-        if (availability_schedule is not None
+        if availability_schedule is not None and evap_cooler.has_cooling_call_control(loop):
+            # The loop's availability IS its cooling call; replacing it would
+            # run the evap loop whenever the schedule is on.
+            air_loop_changed |= evap_cooler.set_operating_schedule(loop, availability_schedule)
+        elif (availability_schedule is not None
                 and loop.availabilitySchedule().handle() != availability_schedule.handle()):
             if not loop.setAvailabilitySchedule(availability_schedule):
                 raise ValueError(f"cannot set availability_schedule on air loop '{loop.nameString()}'")
@@ -964,6 +976,12 @@ def _build_system(model, system_name, zones, control_zone=None, remove_existing=
     from btap.modeling.hvac.systems import plant_loops
 
     system = system_class(resolved, performance_profile)
+    # D-131 (AHJ-18): a two-pipe fan coil's changeover switches its plants
+    # off by mode, so they are loops of its own that no other system shares
+    # or adopts. The cooling-only variant has no changeover.
+    from btap.modeling.hvac.systems import fan_coils
+    dedicated = (resolved['family'] == 'fan_coils'
+                 and fan_coils.has_changeover(resolved))
     hw_loop = None
     if resolved.get('needs_boiler'):
         hw_loop = plant_loops.hot_water(model,
@@ -980,7 +998,8 @@ def _build_system(model, system_name, zones, control_zone=None, remove_existing=
                                         controls=resolved.get('hw_controls'),
                                         minimum_part_load_ratio=performance_profile[
                                             'plant_heating_heat_pump_minimum_part_load_ratio'],
-                                        exclude=exclude_plants or ())
+                                        exclude=exclude_plants or (),
+                                        reuse=not dedicated)
     chw_loop = None
     if resolved.get('needs_chiller'):
         chw_loop = plant_loops.chilled_water(model,
@@ -991,7 +1010,8 @@ def _build_system(model, system_name, zones, control_zone=None, remove_existing=
                                                  'chw_source',
                                                  plants.default('chilled_water', 'chw_source')),
                                              profile=resolved.get('chilled_water_profile'),
-                                             exclude=exclude_plants or ())
+                                             exclude=exclude_plants or (),
+                                             reuse=not dedicated)
 
     if _adoption is not None:
         _adoption['adopted'].extend(

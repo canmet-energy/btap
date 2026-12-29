@@ -52,6 +52,54 @@ class TestHpPlantFanCoils(unittest.TestCase):
         self.assertEqual('sys_1|doas|shr>none|sh>none|ssf>cv|zh>fancoil_4pipe|zc>fancoil_4pipe|srf>none|',
                          result.air_loops[0].nameString())
 
+    def test_hs14_ground_loop_is_held_by_one_dual_setpoint_band(self):
+        """#422: a setpoint manager on the district-heating outlet translated
+        into a ComponentSetpoint scheme that left the district heating flowless
+        in EnergyPlus, so the heat pump dragged the water loop to -22 C. The
+        band is one 5/25 C dual-setpoint manager on the loop outlet, and the
+        TRANSLATED loop must control on it (DualSetpointDeadband)."""
+        import openstudio
+
+        import btap.modeling as modeling
+        from btap._compat import sorted_by_name
+
+        model = load_fixture()
+        modeling.build_system(model, 'hs14_cgshp_fancoils',
+                              sorted_by_name(model.getThermalZones()))
+        glhx = next(pl for pl in model.getPlantLoops()
+                    if pl.nameString() == 'Condenser PlantLoop GLHX')
+
+        managers = {}
+        for node in glhx.supplyComponents(openstudio.IddObjectType('OS:Node')):
+            for spm in node.to_Node().get().setpointManagers():
+                managers.setdefault(node.nameString(), []).append(spm)
+        outlet = glhx.supplyOutletNode().nameString()
+        self.assertEqual([outlet], list(managers), 'one managed node: the loop outlet')
+        self.assertEqual(1, len(managers[outlet]))
+        dual = managers[outlet][0].to_SetpointManagerScheduledDualSetpoint()
+        self.assertTrue(dual.is_initialized(), 'the outlet manager is dual-setpoint')
+        low = dual.get().lowSetpointSchedule().get().to_ScheduleConstant().get()
+        high = dual.get().highSetpointSchedule().get().to_ScheduleConstant().get()
+        self.assertEqual((5.0, 25.0), (low.value(), high.value()))
+
+        idf = openstudio.energyplus.ForwardTranslator().translateModel(model)
+        loop = next(o for o in idf.getObjectsByType(openstudio.IddObjectType('PlantLoop'))
+                    if o.getString(0).get() == 'Condenser PlantLoop GLHX')
+        self.assertEqual('DualSetpointDeadband', loop.getString(20).get())  # Demand Calculation Scheme
+        self.assertEqual([], [o.nameString() for o in idf.getObjectsByType(
+            openstudio.IddObjectType('PlantEquipmentOperation:ComponentSetpoint'))])
+
+    def test_an_inverted_ground_loop_band_is_refused_before_the_model_changes(self):
+        import btap.modeling as modeling
+        from btap._compat import sorted_by_name
+
+        model = load_fixture()
+        with self.assertRaisesRegex(ValueError, 'must be below'):
+            modeling.build_system(model, 'hs14_cgshp_fancoils',
+                                  sorted_by_name(model.getThermalZones()),
+                                  config={'ground_loop_minimum_temperature': 25.0})
+        self.assertEqual(0, len(model.getPlantLoops()))
+
     def test_hs15_cawhp_companion_heat_pumps(self):
         import btap.modeling as modeling
         from btap._compat import sorted_by_name

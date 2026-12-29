@@ -153,3 +153,47 @@ class TestNecb2025(unittest.TestCase):
 
 if __name__ == '__main__':
     unittest.main()
+
+
+@needs_sdk
+class TestReferenceHotWaterReset(unittest.TestCase):
+    """D-133: 8.4.x.9.(6)(h) prescribes the reference's hot-water reset
+    word for word, and the reference keeps it although terminals are sized at
+    the 82 C design water. Checked on the built reference against each
+    edition's own `heating_plant.hw_reset`, so the builder default and the
+    rule data cannot drift apart unnoticed."""
+
+    def test_reference_boiler_loop_resets_82_to_60_C(self):
+        import openstudio
+
+        from btap._compat import opt
+        from btap.codes import resolve
+
+        for code in ('necb2020', 'necb2025'):
+            with self.subTest(code=code):
+                rule = resolve(code).rules('hvac')['heating_plant']['hw_reset']
+                model = load_fixture()
+                modeling.build_system(model, 'Baseboard gas boiler',
+                                      sorted_zones(model))
+                types_ = {z.nameString(): 'Office - enclosed'
+                          for z in model.getThermalZones()}
+                result = hvac.reference_hvac(
+                    model, code=code,
+                    building={'storeys': 1, 'zone_types': types_})
+                loops = [loop for loop in result.model.getPlantLoops()
+                         if loop.supplyComponents(
+                             openstudio.model.BoilerHotWater.iddObjectType())]
+                self.assertTrue(loops, 'the reference must carry a boiler loop')
+                for loop in loops:
+                    resets = [opt(spm.to_SetpointManagerOutdoorAirReset())
+                              for spm in loop.supplyOutletNode().setpointManagers()]
+                    resets = [r for r in resets if r is not None]
+                    self.assertEqual(1, len(resets), loop.nameString())
+                    reset = resets[0]
+                    self.assertEqual(
+                        (rule['at_oat_c'], rule['supply_c']),
+                        ([reset.outdoorLowTemperature(),
+                          reset.outdoorHighTemperature()],
+                         [reset.setpointatOutdoorLowTemperature(),
+                          reset.setpointatOutdoorHighTemperature()]),
+                        loop.nameString())

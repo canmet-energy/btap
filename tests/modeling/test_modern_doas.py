@@ -48,8 +48,20 @@ class TestModernDoas(unittest.TestCase):
                        if manager.controlVariable() == 'Temperature']
         self.assertEqual(1, len(humidity))
         self.assertEqual(1, len(temperature))
+        # The coil sits in a CoolReheat unitary: bare, it translated to a
+        # CoilSystem:Cooling:DX that ignored the humidity setpoint.
+        unitaries = model.getAirLoopHVACUnitarySystems()
+        self.assertEqual(1, len(unitaries))
+        unitary = unitaries[0]
+        self.assertEqual('CoolReheat', unitary.dehumidificationControlType())
+        self.assertEqual('LatentOrSensibleLoadControl',
+                         unitary.latentLoadControl())
+        self.assertTrue(unitary.useDOASDXCoolingCoil())
         self.assertEqual(
-            model.getCoilCoolingDXSingleSpeeds()[0].outletModelObject().get().handle(),
+            model.getCoilCoolingDXSingleSpeeds()[0].handle(),
+            unitary.coolingCoil().get().handle())
+        self.assertEqual(
+            unitary.airOutletModelObject().get().handle(),
             humidity[0].setpointNode().get().handle())
         self.assertEqual(
             air_loop.supplyOutletNode().handle(),

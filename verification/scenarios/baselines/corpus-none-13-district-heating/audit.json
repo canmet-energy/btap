@@ -629,17 +629,15 @@
  {
   "step": "rules",
   "target": "Thermal Zone 1",
-  "action": "terminal/secondary capacity split accounted at zone sizing",
+  "action": "system 3 mixes outdoor air into the supply stream, so the terminal/secondary split is approximated by ordinary mixed-air zone sizing (baseboards take the residual space load the air system does not meet)",
   "inputs": {
    "zones": 1,
-   "reference_system": 3,
-   "strategy": "NeutralSupplyAir"
+   "reference_system": 3
   },
-  "value": "terminal sized on the space load alone; the make-up-air unit carries the ventilation load at system level",
   "article": "8.4.4.9.(3); 8.4.4.10.(7)",
   "ruling": "D-50",
   "building": "reference building",
-  "level": "decision"
+  "level": "info"
  },
  {
   "step": "rules",
@@ -726,17 +724,15 @@
  {
   "step": "rules",
   "target": "Thermal Zone 2",
-  "action": "terminal/secondary capacity split accounted at zone sizing",
+  "action": "system 3 mixes outdoor air into the supply stream, so the terminal/secondary split is approximated by ordinary mixed-air zone sizing (baseboards take the residual space load the air system does not meet)",
   "inputs": {
    "zones": 1,
-   "reference_system": 3,
-   "strategy": "NeutralSupplyAir"
+   "reference_system": 3
   },
-  "value": "terminal sized on the space load alone; the make-up-air unit carries the ventilation load at system level",
   "article": "8.4.4.9.(3); 8.4.4.10.(7)",
   "ruling": "D-50",
   "building": "reference building",
-  "level": "decision"
+  "level": "info"
  },
  {
   "step": "rules",
@@ -823,17 +819,15 @@
  {
   "step": "rules",
   "target": "Thermal Zone 3",
-  "action": "terminal/secondary capacity split accounted at zone sizing",
+  "action": "system 3 mixes outdoor air into the supply stream, so the terminal/secondary split is approximated by ordinary mixed-air zone sizing (baseboards take the residual space load the air system does not meet)",
   "inputs": {
    "zones": 1,
-   "reference_system": 3,
-   "strategy": "NeutralSupplyAir"
+   "reference_system": 3
   },
-  "value": "terminal sized on the space load alone; the make-up-air unit carries the ventilation load at system level",
   "article": "8.4.4.9.(3); 8.4.4.10.(7)",
   "ruling": "D-50",
   "building": "reference building",
-  "level": "decision"
+  "level": "info"
  },
  {
   "step": "rules",
@@ -920,17 +914,15 @@
  {
   "step": "rules",
   "target": "Thermal Zone 4",
-  "action": "terminal/secondary capacity split accounted at zone sizing",
+  "action": "system 3 mixes outdoor air into the supply stream, so the terminal/secondary split is approximated by ordinary mixed-air zone sizing (baseboards take the residual space load the air system does not meet)",
   "inputs": {
    "zones": 1,
-   "reference_system": 3,
-   "strategy": "NeutralSupplyAir"
+   "reference_system": 3
   },
-  "value": "terminal sized on the space load alone; the make-up-air unit carries the ventilation load at system level",
   "article": "8.4.4.9.(3); 8.4.4.10.(7)",
   "ruling": "D-50",
   "building": "reference building",
-  "level": "decision"
+  "level": "info"
  },
  {
   "step": "rules",
@@ -1017,17 +1009,15 @@
  {
   "step": "rules",
   "target": "Thermal Zone 5",
-  "action": "terminal/secondary capacity split accounted at zone sizing",
+  "action": "system 3 mixes outdoor air into the supply stream, so the terminal/secondary split is approximated by ordinary mixed-air zone sizing (baseboards take the residual space load the air system does not meet)",
   "inputs": {
    "zones": 1,
-   "reference_system": 3,
-   "strategy": "NeutralSupplyAir"
+   "reference_system": 3
   },
-  "value": "terminal sized on the space load alone; the make-up-air unit carries the ventilation load at system level",
   "article": "8.4.4.9.(3); 8.4.4.10.(7)",
   "ruling": "D-50",
   "building": "reference building",
-  "level": "decision"
+  "level": "info"
  },
  {
   "step": "rules",

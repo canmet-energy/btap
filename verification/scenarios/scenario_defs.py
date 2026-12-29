@@ -466,6 +466,14 @@ DETERMINATION_SCENARIOS = [
     # same SHW plant, so the added tank energy grows proposed and target
     # alike and the ratio dips. Combined reference cooling unmet hours stay
     # at D-129's 13.75; the #417-only 10.0 does not survive the merge.
+    #
+    # 105.6 -> 108.2 after D-132 (#420) adds the May-September monthly 0.4%
+    # cooling design days. Cooling unmet hours fall as intended: reference
+    # 13.75 -> 8.25, proposed 1.25 -> 0.0, and the proposed no longer needs
+    # the capacity iteration (Zone 1 had been bumped to 1.375; the September
+    # day now sizes it). Larger VAV airflow costs the proposed more reheat
+    # (gas +10.6%) and fan energy (+10%), site +3.6%, against reference +1.1%,
+    # so proposed/target rises.
     {"id": "determination-03-18-vav-hw-subset-reheat-annual",
      "lane": "parity", "kind": "cli", "replaces": [],
      "argv": ["<CORPUS>/18-vav-hw-subset-reheat.osm",
@@ -487,9 +495,9 @@ DETERMINATION_SCENARIOS = [
          {"op": "json_equals", "file": "report.json",
           "path": "reference.unmet_occupied_hours.heating", "value": 0.0},
          {"op": "json_equals", "file": "report.json",
-           "path": "reference.unmet_occupied_hours.cooling", "value": 13.75},
+           "path": "reference.unmet_occupied_hours.cooling", "value": 8.25},
          {"op": "json_equals", "file": "report.json",
-           "path": "proposed.unmet_occupied_hours.cooling", "value": 1.25},
+           "path": "proposed.unmet_occupied_hours.cooling", "value": 0.0},
          # Per block, because an aggregate can hide four drifting blocks.
          {"op": "json_equals", "file": "report.json",
           "path": "reference.zone_unmet_occupied_hours.THERMAL ZONE 5.heating",
@@ -499,7 +507,7 @@ DETERMINATION_SCENARIOS = [
           "value": 0.0},
          # And the verdict is about the PROPOSED building.
          {"op": "json_equals", "file": "report.json",
-          "path": "percent_of_target", "value": 105.6},
+          "path": "percent_of_target", "value": 108.2},
          {"op": "json_equals", "file": "report.json", "path": "compliant",
           "value": False},
      ]},
@@ -970,6 +978,10 @@ SYSTEM_25_SCENARIOS = [
     # 15.75 h. D-123's default reference thermal-bridge set moves them to
     # 81.75 / 15.5 h. The all-loop metered variant changed chilled-water
     # delivery; that separate flow-floor/economizer tradeoff is tracked in #378.
+    # D-132 (#420) adds the May-September monthly cooling design days:
+    # reference cooling unmet falls 15.5 -> 4.5 h, heating moves 81.75 ->
+    # 82.25 h, the proposed's 1.25 h cooling unmet clears, and the proposed
+    # stays tier 2 (56.2 -> 57.2% of target).
     {"id": "determination-07-system2-terminal-first-annual",
      "lane": "parity", "kind": "api", "replaces": [],
      "api_call": {"code": "necb2020", "simulate": "annual", "hdd": 3890,
@@ -996,7 +1008,7 @@ SYSTEM_25_SCENARIOS = [
           "value": True},
          {"op": "json_equals", "file": "report.json",
           "path": "reference.unmet_occupied_hours",
-          "value": {"heating": 81.75, "cooling": 15.5}},
+          "value": {"heating": 82.25, "cooling": 4.5}},
          {"op": "json_equals", "file": "report.json",
           "path": "compliance_determination", "value": "conditional"},
          {"op": "json_equals", "file": "report.json",
@@ -1148,6 +1160,10 @@ EDITION_SCENARIOS = [
     # Ontario grid the reference's GHG falls 18.7 -> 17.6 t, so the proposed
     # is 104.3% of the GHG target and earns no GHG level. Energy tier 1 and
     # the compliant determination are unchanged (95.6 -> 96.1% of target).
+    # D-132 (#420) sizes the reference units on the warm-season monthly
+    # cooling days: reference fans 20.9 -> 22.0 MWh displace gas heating
+    # 64.0 -> 63.3 MWh, so the reference's GHG falls again and the proposed
+    # is 104.6% of the GHG target. Energy 96.1 -> 95.8% of target, tier 1.
     {"id": f"determination-01-baseboard-gas-{NECB2025_EDITION}",
      "lane": "parity", "kind": "api", "replaces": [],
      "api_call": {"code": NECB2025_EDITION, "simulate": "annual",
@@ -1176,7 +1192,7 @@ EDITION_SCENARIOS = [
          {"op": "json_equals", "file": "report.json", "path": "ghg.level",
           "value": None},
          {"op": "json_equals", "file": "report.json",
-          "path": "ghg.percent_of_ghg_target", "value": 104.3},
+          "path": "ghg.percent_of_ghg_target", "value": 104.6},
          {"op": "audit_entry", "step": "compliance", "level": "decision",
           "action": "proposed does not exceed the building energy target",
           "article": "8.4.1.2.(2)", "count": 1},

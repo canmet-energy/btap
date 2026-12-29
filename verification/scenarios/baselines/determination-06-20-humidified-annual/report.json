@@ -7,34 +7,34 @@
  "proposed": {
   "mechanical_cooling": true,
   "clean_run": true,
-  "total_site_kwh": 200422.2,
-  "electricity_kwh": 74713.9,
-  "natural_gas_kwh": 125708.3,
+  "total_site_kwh": 206236.1,
+  "electricity_kwh": 77247.2,
+  "natural_gas_kwh": 128988.9,
   "district_heating_kwh": 0.0,
   "district_cooling_kwh": 0.0,
   "end_uses_kwh": {
-   "heating": 111077.8,
-   "cooling": 8750.0,
-   "fans": 7372.2,
-   "pumps": 7441.7,
+   "heating": 114358.3,
+   "cooling": 9975.0,
+   "fans": 8130.6,
+   "pumps": 8255.6,
    "interior_lighting": 16775.0,
    "interior_equipment": 22311.1,
    "water_systems": 14630.6
   },
   "floor_area_m2": 800.0,
-  "eui_kwh_per_m2": 250.5,
+  "eui_kwh_per_m2": 257.8,
   "unmet_occupied_hours": {
    "heating": 0.0,
-   "cooling": 1.25
+   "cooling": 0.0
   },
   "zone_unmet_occupied_hours": {
    "THERMAL ZONE 1": {
     "heating": 0.0,
-    "cooling": 0.5
+    "cooling": 0.0
    },
    "THERMAL ZONE 2": {
     "heating": 0.0,
-    "cooling": 0.25
+    "cooling": 0.0
    },
    "THERMAL ZONE 3": {
     "heating": 0.0,
@@ -42,7 +42,7 @@
    },
    "THERMAL ZONE 4": {
     "heating": 0.0,
-    "cooling": 0.5
+    "cooling": 0.0
    },
    "THERMAL ZONE 5": {
     "heating": 0.0,
@@ -52,46 +52,46 @@
  },
  "reference": {
   "clean_run": true,
-  "total_site_kwh": 165411.1,
-  "electricity_kwh": 80747.2,
-  "natural_gas_kwh": 84661.1,
+  "total_site_kwh": 167252.8,
+  "electricity_kwh": 83613.9,
+  "natural_gas_kwh": 83641.7,
   "district_heating_kwh": 0.0,
   "district_cooling_kwh": 0.0,
   "end_uses_kwh": {
-   "heating": 70030.6,
-   "cooling": 5075.0,
-   "fans": 39233.3,
+   "heating": 69008.3,
+   "cooling": 5194.4,
+   "fans": 41963.9,
    "pumps": 52.8,
    "interior_lighting": 9411.1,
    "interior_equipment": 22311.1,
    "water_systems": 14633.3
   },
   "floor_area_m2": 800.0,
-  "eui_kwh_per_m2": 206.8,
+  "eui_kwh_per_m2": 209.1,
   "unmet_occupied_hours": {
    "heating": 0.0,
-   "cooling": 13.75
+   "cooling": 8.25
   },
   "zone_unmet_occupied_hours": {
    "THERMAL ZONE 1": {
     "heating": 0.0,
-    "cooling": 0.75
+    "cooling": 1.25
    },
    "THERMAL ZONE 2": {
     "heating": 0.0,
-    "cooling": 7.25
+    "cooling": 3.0
    },
    "THERMAL ZONE 3": {
     "heating": 0.0,
-    "cooling": 0.75
+    "cooling": 1.25
    },
    "THERMAL ZONE 4": {
     "heating": 0.0,
-    "cooling": 2.5
+    "cooling": 2.75
    },
    "THERMAL ZONE 5": {
     "heating": 0.0,
-    "cooling": 2.5
+    "cooling": 0.0
    }
   }
  },
@@ -111,33 +111,8 @@
    "Thermal Zone 5"
   ]
  },
- "capacity_iterations": [
-  {
-   "iteration": 1,
-   "bumped": {
-    "proposed": {
-     "mode": "zonal",
-     "zones": {
-      "THERMAL ZONE 1": {
-       "cooling_sizing_factor": 1.375
-      }
-     },
-     "cooling_sizing_factor": 1.375
-    }
-   },
-   "unmet_after": {
-    "proposed": {
-     "heating": 0.0,
-     "cooling": 1.25
-    },
-    "reference": {
-     "heating": 0.0,
-     "cooling": 13.75
-    }
-   }
-  }
- ],
- "percent_of_target": 121.2,
+ "capacity_iterations": [],
+ "percent_of_target": 123.3,
  "tier": null,
  "annual": true,
  "ahj_applied": [
@@ -185,7 +160,7 @@
     "article": "8.4.4.9.(3); 8.4.2.10.(2)",
     "target": "Thermal Zone 1",
     "detail": "zone dispatch: the rooftop air terminal runs before the baseboard",
-    "entry_index": 35
+    "entry_index": 36
    },
    {
     "id": "AHJ-15",
@@ -194,7 +169,7 @@
     "article": "8.4.4.9.(3); 8.4.2.10.(2)",
     "target": "Thermal Zone 2",
     "detail": "zone dispatch: the rooftop air terminal runs before the baseboard",
-    "entry_index": 42
+    "entry_index": 43
    },
    {
     "id": "AHJ-15",
@@ -203,7 +178,7 @@
     "article": "8.4.4.9.(3); 8.4.2.10.(2)",
     "target": "Thermal Zone 3",
     "detail": "zone dispatch: the rooftop air terminal runs before the baseboard",
-    "entry_index": 49
+    "entry_index": 50
    },
    {
     "id": "AHJ-15",
@@ -212,7 +187,7 @@
     "article": "8.4.4.9.(3); 8.4.2.10.(2)",
     "target": "Thermal Zone 4",
     "detail": "zone dispatch: the rooftop air terminal runs before the baseboard",
-    "entry_index": 56
+    "entry_index": 57
    },
    {
     "id": "AHJ-15",
@@ -221,7 +196,7 @@
     "article": "8.4.4.9.(3); 8.4.2.10.(2)",
     "target": "Thermal Zone 5",
     "detail": "zone dispatch: the rooftop air terminal runs before the baseboard",
-    "entry_index": 63
+    "entry_index": 64
    },
    {
     "id": "AHJ-12",
@@ -230,7 +205,7 @@
     "article": "Table 8.4.4.7.-B Note (1)",
     "target": "psz-gas-hwbb-gasboiler | Thermal Zone 1",
     "detail": "reference humidification rebuilt on the proposed energy source",
-    "entry_index": 64
+    "entry_index": 65
    },
    {
     "id": "AHJ-12",
@@ -239,7 +214,7 @@
     "article": "Table 8.4.4.7.-B Note (1)",
     "target": "psz-gas-hwbb-gasboiler | Thermal Zone 2",
     "detail": "the proposed humidification on this thermal block has NO determinable humidity control (no zone humidistat survives and the proposed used no scheduled minimum-humidity setpoint) \u2014 an uncontrolled humidifier is INERT, so none is rebuilt",
-    "entry_index": 65
+    "entry_index": 66
    },
    {
     "id": "AHJ-12",
@@ -248,7 +223,7 @@
     "article": "Table 8.4.4.7.-B Note (1)",
     "target": "psz-gas-hwbb-gasboiler | Thermal Zone 3",
     "detail": "the proposed humidification on this thermal block has NO determinable humidity control (no zone humidistat survives and the proposed used no scheduled minimum-humidity setpoint) \u2014 an uncontrolled humidifier is INERT, so none is rebuilt",
-    "entry_index": 66
+    "entry_index": 67
    },
    {
     "id": "AHJ-12",
@@ -257,7 +232,7 @@
     "article": "Table 8.4.4.7.-B Note (1)",
     "target": "psz-gas-hwbb-gasboiler | Thermal Zone 4",
     "detail": "the proposed humidification on this thermal block has NO determinable humidity control (no zone humidistat survives and the proposed used no scheduled minimum-humidity setpoint) \u2014 an uncontrolled humidifier is INERT, so none is rebuilt",
-    "entry_index": 67
+    "entry_index": 68
    },
    {
     "id": "AHJ-12",
@@ -266,7 +241,7 @@
     "article": "Table 8.4.4.7.-B Note (1)",
     "target": "psz-gas-hwbb-gasboiler | Thermal Zone 5",
     "detail": "the proposed humidification on this thermal block has NO determinable humidity control (no zone humidistat survives and the proposed used no scheduled minimum-humidity setpoint) \u2014 an uncontrolled humidifier is INERT, so none is rebuilt",
-    "entry_index": 68
+    "entry_index": 69
    },
    {
     "id": "AHJ-14",
@@ -275,7 +250,7 @@
     "article": "NECB 2020 Table 5.2.12.1.-N; 8.4.5.2.",
     "target": "Primary Boiler",
     "detail": "boiler efficiency applied",
-    "entry_index": 248
+    "entry_index": 249
    },
    {
     "id": "AHJ-14",
@@ -284,7 +259,7 @@
     "article": "NECB 2020 Table 5.2.12.1.-O; 8.4.5.3.",
     "target": "CoilHeatingGasMultiStage_gas",
     "detail": "staged gas heating efficiency applied to every stage",
-    "entry_index": 274
+    "entry_index": 275
    },
    {
     "id": "AHJ-14",
@@ -293,7 +268,7 @@
     "article": "NECB 2020 Table 5.2.12.1.-O; 8.4.5.3.",
     "target": "CoilHeatingGasMultiStage_gas 1",
     "detail": "staged gas heating efficiency applied to every stage",
-    "entry_index": 275
+    "entry_index": 276
    },
    {
     "id": "AHJ-14",
@@ -302,7 +277,7 @@
     "article": "NECB 2020 Table 5.2.12.1.-O; 8.4.5.3.",
     "target": "CoilHeatingGasMultiStage_gas 2",
     "detail": "staged gas heating efficiency applied to every stage",
-    "entry_index": 276
+    "entry_index": 277
    },
    {
     "id": "AHJ-14",
@@ -311,7 +286,7 @@
     "article": "NECB 2020 Table 5.2.12.1.-O; 8.4.5.3.",
     "target": "CoilHeatingGasMultiStage_gas 3",
     "detail": "staged gas heating efficiency applied to every stage",
-    "entry_index": 277
+    "entry_index": 278
    },
    {
     "id": "AHJ-14",
@@ -320,7 +295,7 @@
     "article": "NECB 2020 Table 5.2.12.1.-O; 8.4.5.3.",
     "target": "CoilHeatingGasMultiStage_gas 4",
     "detail": "staged gas heating efficiency applied to every stage",
-    "entry_index": 278
+    "entry_index": 279
    }
   ]
  },

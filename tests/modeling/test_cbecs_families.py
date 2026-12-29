@@ -119,3 +119,135 @@ class TestCbecsFamilies(unittest.TestCase):
 
 if __name__ == '__main__':
     unittest.main()
+
+
+@needs_sdk
+class TestEvapCoolerLegacyControls(unittest.TestCase):
+    """The three legacy model_add_evap_cooler behaviours (phylroy, evap option
+    2): 100% outdoor air, airflow sized at the cooler's 70 F design supply,
+    and a fan that runs only on a zone cooling call — with the ventilation
+    gap that follows disclosed, and its EMS objects removed by teardown."""
+
+    SUPPLY_C = 21.111111111111143
+
+    def _build(self, model, zones, **kwargs):
+        import warnings
+        with warnings.catch_warnings(record=True) as caught:
+            warnings.simplefilter('always')
+            result = modeling.build_system(model, 'evap', zones, **kwargs)
+        return result, [str(w.message) for w in caught]
+
+    def test_runs_on_full_outdoor_air_sized_at_its_supply_temperature(self):
+        model = load_fixture()
+        zones = list(model.getThermalZones())
+        result, _ = self._build(model, zones)
+        always_on = model.alwaysOnDiscreteSchedule().handle()
+        for loop in result.air_loops:
+            controller = loop.airLoopHVACOutdoorAirSystem().get().getControllerOutdoorAir()
+            minimum = controller.minimumFractionofOutdoorAirSchedule()
+            self.assertTrue(minimum.is_initialized(), loop.nameString())
+            self.assertEqual(always_on, minimum.get().handle())
+            self.assertAlmostEqual(
+                self.SUPPLY_C,
+                loop.sizingSystem().centralCoolingDesignSupplyAirTemperature())
+        for zone in zones:
+            self.assertAlmostEqual(
+                self.SUPPLY_C, zone.sizingZone().zoneCoolingDesignSupplyAirTemperature())
+
+    def _cooling_call(self, model, loop):
+        """The loop's availability actuator, sensor and program."""
+        schedule = loop.availabilitySchedule()
+        actuator = next((a for a in model.getEnergyManagementSystemActuators()
+                         if a.actuatedComponent().is_initialized()
+                         and a.actuatedComponent().get().handle() == schedule.handle()), None)
+        self.assertIsNotNone(actuator, f'{loop.nameString()}: availability not actuated')
+        prefix = actuator.nameString().rsplit('_', 1)[0]
+        sensors = {s.nameString(): s for s in model.getEnergyManagementSystemSensors()}
+        program = next(p for p in model.getEnergyManagementSystemPrograms()
+                       if p.nameString() == f'{prefix}_Program')
+        return actuator, sensors, prefix, program
+
+    def test_loop_runs_only_on_a_zone_cooling_call(self):
+        model = load_fixture()
+        zones = list(model.getThermalZones())
+        result, _ = self._build(model, zones)
+        managers = list(model.getEnergyManagementSystemProgramCallingManagers())
+        for loop in result.air_loops:
+            zone = loop.thermalZones()[0]
+            actuator, sensors, prefix, program = self._cooling_call(model, loop)
+            self.assertEqual('Schedule Value', actuator.actuatedComponentControlType())
+            sensor = sensors[f'{prefix}_Load']
+            self.assertEqual(zone.nameString(), sensor.keyName())
+            self.assertEqual(
+                'Zone Predicted Sensible Load to Cooling Setpoint Heat Transfer Rate',
+                sensor.outputVariableOrMeterName())
+            self.assertEqual(f'IF {sensor.nameString()} < 0.0', program.lines()[0].strip())
+            manager = next(m for m in managers
+                           if any(p.handle() == program.handle() for p in m.programs()))
+            self.assertEqual('AfterPredictorAfterHVACManagers', manager.callingPoint())
+
+    def test_an_availability_schedule_composes_with_the_cooling_call(self):
+        model = load_fixture()
+        zones = list(model.getThermalZones())
+        hours = model.alwaysOffDiscreteSchedule()
+        result, _ = self._build(model, zones, availability_schedule=hours)
+        for loop in result.air_loops:
+            self.assertNotEqual(hours.handle(), loop.availabilitySchedule().handle(),
+                                'the schedule must not replace the cooling call')
+            _, sensors, prefix, program = self._cooling_call(model, loop)
+            self.assertEqual(hours.nameString(), sensors[f'{prefix}_Hours'].keyName())
+            self.assertIn(f'({prefix}_Hours > 0.0)', program.lines()[0])
+
+    def test_ventilation_gap_is_an_audit_warning(self):
+        from btap.audit import AuditLog
+        model = load_fixture()
+        zones = list(model.getThermalZones())
+        audit = AuditLog()
+        _, caught = self._build(model, zones, audit=audit)
+        gaps = [e for e in audit.entries
+                if e['level'] == 'warning' and 'NO OUTDOOR AIR' in e['action']]
+        self.assertEqual(1, len(gaps), [e['action'] for e in audit.entries])
+        self.assertEqual(sorted(z.nameString() for z in zones), gaps[0]['inputs']['zones'])
+        self.assertTrue(any('NO OUTDOOR AIR' in m for m in caught), 'never silent')
+
+    def test_no_gap_where_a_zone_erv_ventilates_the_zone(self):
+        import openstudio
+
+        from btap.audit import AuditLog
+        model = load_fixture()
+        zones = sorted(model.getThermalZones(), key=lambda z: z.nameString())
+        erv = openstudio.model.ZoneHVACEnergyRecoveryVentilator(model)
+        erv.addToThermalZone(zones[0])
+        audit = AuditLog()
+        _, caught = self._build(model, zones, audit=audit)
+        gaps = [e for e in audit.entries if 'NO OUTDOOR AIR' in e['action']]
+        self.assertEqual(1, len(gaps))
+        self.assertEqual(sorted(z.nameString() for z in zones[1:]), gaps[0]['inputs']['zones'])
+
+    def test_no_gap_where_every_zone_has_an_erv(self):
+        import openstudio
+
+        from btap.audit import AuditLog
+        model = load_fixture()
+        zones = list(model.getThermalZones())
+        for zone in zones:
+            openstudio.model.ZoneHVACEnergyRecoveryVentilator(model).addToThermalZone(zone)
+        audit = AuditLog()
+        _, caught = self._build(model, zones, audit=audit)
+        self.assertFalse([e for e in audit.entries if 'NO OUTDOOR AIR' in e['action']])
+        self.assertFalse([m for m in caught if 'NO OUTDOOR AIR' in m])
+
+    def test_teardown_removes_the_cooling_call_objects(self):
+        model = load_fixture()
+        zones = list(model.getThermalZones())
+        self._build(model, zones)
+        self.assertTrue(model.getEnergyManagementSystemPrograms())
+        modeling.remove_hvac_from_zones(model, zones)
+        for getter in ('getEnergyManagementSystemProgramCallingManagers',
+                       'getEnergyManagementSystemPrograms',
+                       'getEnergyManagementSystemActuators',
+                       'getEnergyManagementSystemSensors'):
+            left = [o.nameString() for o in getattr(model, getter)() if 'Evap' in o.nameString()]
+            self.assertEqual([], left, getter)
+        self.assertEqual([], [s.nameString() for s in model.getScheduleConstants()
+                              if 'Evap_Cooling_Call' in s.nameString()])

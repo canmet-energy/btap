@@ -98,7 +98,7 @@ nonconformity with 8.4.x.9.(6)(e).
 | AHJ-15 | 8.4.x.9.(3) terminal-vs-plant dispatch priority | referral | necb2020, necb2025 | yes, on the System 3/4 branch where (5)(b) does not prescribe it |
 | AHJ-16 | 8.4.x.14 N:1 system correspondence | referral | necb2020, necb2025 | yes, on an in-scope transfer decline |
 | AHJ-17 | no air-cooled chiller curve is shipped | tool-gap | necb2020, necb2025 | no |
-| AHJ-18 | the two-pipe fan-coil surrogate has no plant-side changeover | tool-gap | necb2020, necb2025 | no |
+| AHJ-18 | the two-pipe fan-coil surrogate had no plant-side changeover (closed by D-131) | ruled | necb2020, necb2025 | no |
 | AHJ-19 | real refrigeration is invisible to classification, teardown and end-use reporting | tool-gap | necb2020, necb2025 | no |
 | AHJ-20 | System 5's chilled-water loop is a 7 °C comfort loop | tool-gap | necb2020, necb2025 | no |
 | AHJ-21 | the archetype-EUI path applies no capacity increase under sentence (5) | tool-gap | necb2025 | no |
@@ -751,7 +751,7 @@ The truthful statement: the branch is normatively and physically reachable —
 `130` identifies the archetype, a medium-temperature cool-storage block with
 real refrigeration evaporators plus a low-limit unit heater — but **no coherent
 BTAP annual artifact has yet evaluated it.** Three separate tool gaps stand in
-the way: AHJ-18 (no plant-side changeover), AHJ-19 (refrigeration invisible to
+the way: AHJ-18 (no plant-side changeover; closed by D-131 since), AHJ-19 (refrigeration invisible to
 classification, teardown and end-use reporting) and AHJ-20 (a 7 °C comfort
 chilled-water loop that cannot condition a 2/4 °C cooler). None is part of this
 ambiguity.
@@ -988,51 +988,52 @@ AHJ-7 on Sol's clearance review.
 **Runtime.** cited in `efficiency.py`.
 
 **What the tool does meanwhile.** It uses the simulator default for all three curves, and SAYS SO: the chiller applier warns when a matched row applied no curve at all, citing this entry. The warning is scoped to "no curve applied" rather than to the `AirCooled` type, so it is an executed choice rather than a notice on every run — an edition that ships the curves stops warning with no code change, and a water-cooled row that ever loses its curves is covered too (issue #181).
-## AHJ-18 — the two-pipe fan-coil surrogate has no plant-side changeover
+## AHJ-18 — the two-pipe fan-coil surrogate had no plant-side changeover
 
 **Article.** Table 8.4.4.7.-B / Table 8.4.5.7.-B, the System 5 row.
 
-**Status: `tool-gap`** — implementable, so it is a defect to close, never an
-interpretation. It does NOT make a verdict conditional.
+**Status: `ruled`** — the tool gap is CLOSED by D-131 (phylroy, #422); no
+authority is needed and no verdict is conditional. It was `tool-gap` until
+then. The Code gives no changeover rule for a two-pipe system, so the
+thresholds are a project ruling, recorded with their evidence in D-131.
 
-**The gap.** Table 7-B defines System 5 as a TWO-PIPE fan coil. The build gives
-each zone a `ZoneHVACFourPipeFanCoil` with a water-heating coil on an
-independent hot-water loop and a water-cooling coil on an independent
-chilled-water loop. `tpfc_htg_availability` and `tpfc_clg_availability` make the
-COILS seasonally exclusive; **neither plant loop receives the corresponding
-availability control.**
-
-Two simulation loops are not themselves disqualifying — Sol's `129` notes the
-pinned library's own `model_two_pipe_loop` keeps separate loops "for sizing
-reasons" — but it adds inverse PLANT availability and this port does not. In
-cooling season the hot-water loop can circulate through unavailable heating
-coils with no heat sink and run away.
+**The gap, as it was.** Table 7-B defines System 5 as a TWO-PIPE fan coil. The
+build gives each zone a `ZoneHVACFourPipeFanCoil` with a water-heating coil on a
+hot-water loop and a water-cooling coil on a chilled-water loop. Fixed-date
+availability schedules made the COILS seasonally exclusive; **neither plant
+loop received the corresponding availability control.** A fan coil still
+requests water through a coil that is scheduled off, so in the cooling season
+the hot-water loop circulated with no heat sink and ran away.
 
 **Established by.** Sol `129`, isolating one factor at a time. With four-pipe
 fan coils the runaway does not occur; with inverse scheduled availability added
-to both plant loops it disappears. Measured here: a heated System 5 reference
-terminates with `CheckForRunawayPlantTemps` in August.
+to both plant loops it disappears. Measured again in #422: all eight two-pipe
+rows of the annual catalogue sweep ended in `CheckForRunawayPlantTemps`.
 
-**Why it is not simply fixed in place, measured.** The plant loops are SHARED.
-`plant_loops.hot_water(..., reuse=True)` returns one loop per model, and a
+**Why it was not a one-line fix.** The plant loops were SHARED.
+`plant_loops.hot_water(..., reuse=True)` returned one loop per model, and a
 mixed reference was measured carrying ONE 'Hot Water Loop' with 8 demand coils
-across two different systems. Stamping seasonal availability on it would make
-heating unavailable in summer for every other system drawing on it — a worse
-defect than the one being fixed. Closing this properly needs either a dedicated
-loop for the two-pipe system or a changeover that does not disable the loop for
-its other consumers, which is a design decision rather than a one-line control.
+across two different systems. Stamping availability on it would have made
+heating unavailable for every other system drawing on it.
 
-**Runtime.** not cited — `reference.py` names it in a COMMENT beside the changeover logic, which no runtime value carries. The four-pipe surrogate is built unconditionally, so there is no branch to attach a citation to.
+**How D-131 closes it.** The two-pipe system now builds DEDICATED hot-water,
+chilled-water and condenser loops. One outdoor-temperature changeover (cooling
+at or above 22.5 °C, heating at or below 14.1 °C, at least 4 h in a mode, from
+the `necb_mau.two_pipe_changeover` sizing block) drives both the coils and an
+availability manager on each loop, so exactly one loop runs at a time and the
+idle loop's pump stops. A `plant_loop_availability_schedule` override does not
+replace those managers, and teardown removes the whole changeover with the
+system. The D-39 cooling-only variant has no heating side and no changeover.
 
-**What the tool does meanwhile.** It builds the four-pipe surrogate. A heated
-System 5 reference may fail to simulate, and when it does the run fails loudly
-rather than reporting a number. AHJ-11 cross-references this entry while it is
-open, and the two remain separate.
+**Runtime.** not cited — the System 5 branch of `reference.py` records the
+changeover as a decision citing D-131, the ruling that closed this entry. This
+id is no longer a question any run raises.
 
-This paragraph previously ended by saying a coherent refrigerated model
-completes the full `necb2025` path with zero severe and zero fatal errors. Sol
-withdrew that in `130` and I had repeated it: a clean termination is not
-evidence of thermal validity, on either side of the comparison.
+**What the tool does meanwhile.** Nothing interim remains. All eight two-pipe
+annual sweep rows simulate with no Severe and no Fatal. Unmet heating stays
+above the four-pipe rows, because a two-pipe system cannot heat while in
+cooling mode; D-131 records that as a property of the system, not a defect.
+AHJ-11 remains a separate question.
 
 ## AHJ-19 — real refrigeration is invisible to classification, teardown and end-use reporting
 

@@ -6,7 +6,8 @@ fan coils condition; heating and cooling plants are heat-pump-led with boiler ba
 - 'gshp' (hs14): water-to-water equation-fit heating HP (W2W HCAPF/HPOWERF curves) +
   series boilers on the HW loop; water-cooled + series air-cooled chillers on the CHW
   loop; a ground-loop heat exchanger condenser loop modeled as district heating +
-  cooling in series (5C/25C setpoints), serving the HP and the water-cooled chiller.
+  cooling in series held to a 5C/25C dual-setpoint band, serving the HP and the
+  water-cooled chiller.
 - 'cawhp' (hs15/hs16): air-source plant-loop-EIR heating HP (60C, min -15C source,
   COP 3) + series boilers; companion plant-loop-EIR cooling HP (7C/6K); the four
   CAWHP performance biquadratics are part of the equipment definition (curves.json).
@@ -15,7 +16,10 @@ Deviations from legacy (documented): the legacy 'AirSoure' typo (a silently fail
 setCondenserType on the heating HP), since fixed upstream by #2119 — the gem always
 wrote 'AirSource'. Live deviation: legacy hs14's destructive
 `model.getOutputVariables.each(&:remove)` is NOT replicated (the two
-district-rate output variables are still added) — this was NOT fixed upstream."""
+district-rate output variables are still added) — this was NOT fixed upstream.
+Second live deviation: the GLHX band is one dual-setpoint manager on the loop
+outlet, not legacy's 5 C manager on the district-heating outlet plus 25 C on
+the loop outlet (see `_build_glhx_loop`, issue #422)."""
 
 from __future__ import annotations
 
@@ -36,6 +40,8 @@ class HpPlantFanCoils(BaseSystem):
         # 'hydronic' (coil_hw/chw) or 'ashp' (hs16)
         air_eqpt = self.config.get('air_eqpt', 'hydronic')
         supp = self.config.get('supp_htg_fuel', 'None')
+        # Resolved before the model is touched, so a bad band refuses cleanly.
+        glhx_band = self._glhx_band() if plant_type == 'gshp' else None
 
         # Water coils that exist BEFORE this build belong to other systems.
         # The plants built below attach only the coils this build creates
@@ -83,7 +89,7 @@ class HpPlantFanCoils(BaseSystem):
 
         # --- ground loop (hs14 only) ---
         if plant_type == 'gshp':
-            self._build_glhx_loop(model, hw_hp, chw_eqpt)
+            self._build_glhx_loop(model, hw_hp, chw_eqpt, glhx_band)
 
         naming.apply(namer, air_loop,
                      system_name=self.config['id'],
@@ -217,10 +223,26 @@ class HpPlantFanCoils(BaseSystem):
         self._finish_plant_loop(model, loop, hp, 7.0)
         return [loop, hp]
 
-    def _build_glhx_loop(self, model, hw_hp, chiller):
+    #: The ground-loop proxy band, C: legacy hs14's 5 C district-heating and
+    #: 25 C district-cooling setpoints (ECMS/hvac_systems.rb, GLHX loop).
+    #: A row's config may override either with `ground_loop_minimum/maximum_temperature`.
+    GLHX_MINIMUM_TEMPERATURE = 5.0
+    GLHX_MAXIMUM_TEMPERATURE = 25.0
+
+    def _glhx_band(self):
+        """(low, high) C for the ground-loop proxy, refused unless low < high."""
+        low = self.config.get('ground_loop_minimum_temperature', self.GLHX_MINIMUM_TEMPERATURE)
+        high = self.config.get('ground_loop_maximum_temperature', self.GLHX_MAXIMUM_TEMPERATURE)
+        if not low < high:
+            raise ValueError(
+                f"'{self.config.get('id')}': ground_loop_minimum_temperature ({low}) "
+                f"must be below ground_loop_maximum_temperature ({high})")
+        return low, high
+
+    def _build_glhx_loop(self, model, hw_hp, chiller, band):
         """Ground-loop heat exchanger modeled as district heating + cooling in series
         (the legacy hs14 GLHX pattern), serving the W2W HP and the water-cooled
-        chiller."""
+        chiller, held to `band` (low, high) C."""
         # 10.0 K condenser deltaT: legacy parity — hs14 GLHX add_plantloop arg
         # (ECMS/hvac_systems.rb:1890).
         loop = self._base_plant_loop(model, 'Condenser PlantLoop GLHX', 'Condenser',
@@ -239,15 +261,25 @@ class HpPlantFanCoils(BaseSystem):
         district_clg.setName('DistrictCooling GLHX')
         district_clg.addToNode(htg_outlet)
 
-        # 5.0 C heating-side / 25.0 C cooling-side setpoints (the ground-loop supply-temp
-        # proxy band): legacy parity — hs14 (ECMS/hvac_systems.rb:1896 and :1899).
+        # One dual-setpoint manager on the supply outlet keeps the loop inside the
+        # ground-temperature proxy band (`band`, by default hs14's 5/25 C):
+        # district heating holds the low edge and district cooling the high one.
+        # Legacy hs14 instead puts a 5 C SetpointManagerScheduled on the
+        # district-heating OUTLET, which OpenStudio translates into a
+        # PlantEquipmentOperation:ComponentSetpoint scheme; in EnergyPlus that
+        # scheme left the district heating flowless once the loop fell below
+        # about 0 C, so the heat pump dragged the water loop to -22 C (1.6M
+        # property-range warnings per annual run, issue #422).
+        low, high = band
+        spm = openstudio.model.SetpointManagerScheduledDualSetpoint(model)
+        spm.setName(f'{loop.nameString()} Scheduled Dual Setpoint')
         htg_sch = openstudio.model.ScheduleConstant(model)
-        htg_sch.setValue(5.0)
-        openstudio.model.SetpointManagerScheduled(model, htg_sch).addToNode(htg_outlet)
+        htg_sch.setValue(low)
         clg_sch = openstudio.model.ScheduleConstant(model)
-        clg_sch.setValue(25.0)
-        openstudio.model.SetpointManagerScheduled(model, clg_sch).addToNode(
-            loop.supplyOutletNode())
+        clg_sch.setValue(high)
+        spm.setLowSetpointSchedule(htg_sch)
+        spm.setHighSetpointSchedule(clg_sch)
+        spm.addToNode(loop.supplyOutletNode())
 
         loop.addDemandBranchForComponent(hw_hp)
         loop.addDemandBranchForComponent(chiller)

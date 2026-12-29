@@ -13,7 +13,7 @@ def remove_hvac_from_zones(model, zones):
     zone_handles = [str(zone.handle()) for zone in zones]
 
     from btap.modeling.hvac import energy_recovery
-    from btap.modeling.hvac.systems import plant_loops
+    from btap.modeling.hvac.systems import evap_cooler, fan_coils, plant_loops
 
     for plant_loop in model.getPlantLoops():
         plant_loops.remove_zones_from_dewpoint_reset(plant_loop, zones)
@@ -84,8 +84,15 @@ def remove_hvac_from_zones(model, zones):
             continue
 
         if all(str(z.handle()) in zone_handles for z in served):
+            # An evap loop's cooling-call EMS objects are not children of the
+            # loop and would be stranded, keyed to a loop that no longer exists.
+            evap_cooler.remove_cooling_call_control(air_loop)
             air_loop.remove()
         else:
+            if evap_cooler.has_cooling_call_control(air_loop):
+                # The cooling call reads one zone; a loop that loses zones
+                # cannot be assumed to keep the zone it reads.
+                evap_cooler.remove_cooling_call_control(air_loop)
             for z in served:
                 if str(z.handle()) in zone_handles:
                     air_loop.removeBranchForZone(z)
@@ -171,7 +178,11 @@ def remove_hvac_from_zones(model, zones):
         if not changed:
             break
 
-    # 4. Remove now-unused performance curves.
+    # 4. A two-pipe changeover (D-131) whose loops and coils are gone leaves
+    #    its availability managers, schedules and EMS objects behind.
+    fan_coils.remove_orphaned_changeovers(model)
+
+    # 5. Remove now-unused performance curves.
     for curve in model.getCurves():
         if curve.directUseCount() == 0:
             model.removeObject(curve.handle())

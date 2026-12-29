@@ -178,6 +178,10 @@ audit are drained and archived — see `docs/README.md`.
 - **D-128** — System 6 resets its supply air from 13 °C up to 22 °C, and every VAV terminal holds its zone's outdoor air _(runtime)_
 - **D-129** — Staged reference units keep full design airflow at every stage; only capacity is staged _(runtime)_
 - **D-130** — A staged reference heat pump's loop supplemental heater never reheats air the unit has cooled _(runtime)_
+- **D-131** — The System 5 two-pipe plant changes over on the outdoor temperature, one loop at a time _(runtime)_
+- **D-132** — Cooling sizing adds the DDY's warm-season monthly 0.4% design days _(runtime)_
+- **D-133** — The reference keeps the Code's 82/60 °C hot-water reset with terminals sized at 82 °C _(runtime_unwired)_
+- **D-134** — The System 2 and 5 make-up air unit keeps its 13 °C cap and its zero-capacity heating coil _(runtime_unwired)_
 
 <!-- TOC END -->
 
@@ -1162,6 +1166,10 @@ UNVERIFIED until the post-D-23/D-24 re-sweep (which uses the corrected
 attach throughout) lands.
 
 - Who/when: Claude under D-10 delegation, 2026-07-25.
+
+**Amended by D-132 (#420).** The annual set is still kept, and the monthly
+0.4% cooling days of May to September are now added to it. Monthly days of
+October to April remain excluded for the tower-UA reason above.
 
 <a id="d-26"></a>
 
@@ -2455,6 +2463,16 @@ the supply stream instead of feeding the zone separately, so they have no
 equivalent accounting: their split is approximated by ordinary mixed-air zone
 sizing with baseboards taking the residual, and every such group gets an audit
 entry saying so.
+
+**The reference starts from no accounting (#422).** A zone's `Sizing:Zone`
+survives the teardown of the proposed HVAC, so accounting the PROPOSED carried
+(a make-up-air design, or the builder's sizing for unheated outdoor air from a
+cooling-only PTAC, window unit or evaporative cooler) used to reach a System 3,
+4, 6 or ASHP reference, contradicting (b). Before building, the reference now
+resets every built zone's dedicated-outdoor-air fields (accounting off, neutral
+strategy, autosized setpoints) and its heating design-airflow limit to the
+defaults. Systems 1, 2 and 5 set the accounting again through their builder's
+sizing block.
 
 **Evidence [RAN — sized 5ZoneNoHVAC mockups, Toronto CWEC2020]:** turning the
 accounting on moves the summed zone design loads by +1.3% heating and -8.6%
@@ -4651,6 +4669,17 @@ asserted).
 - **Who/when:** Fable under D-10, 2026-08-09 (executed by an opus subagent,
   reviewed by Fable).
 - **Deliberately not ruling-tagged.** This aligns two CBECS `evap_cooler` data values to legacy (`modeling/hvac/systems/evap_cooler.py`). It is parity fidelity rather than an interpretation of the Code, and no frozen scenario builds an evaporative cooler, so a tagged entry would be unobservable — it would add an untested surface with no output to verify. (Scoped once as a cheap win on a grep that matched "evaporatively" in an unrelated heat-rejection line; recorded here so that is not repeated.)
+- **Amended (phylroy, evap option 2 of the annual-sweep unmet-hours review).**
+  The EMS cooling-load availability is now replicated, together with legacy's
+  100% outdoor air and airflow sized at the 70 F design supply. Without them the
+  `evap` row had 1183.5 occupied cooling unmet hours in Toronto, and
+  `evap-elecbb` had 1177 cooling and 588 heating. With them `evap` has 168.75 h
+  and `evap-elecbb` has 171.75 h of cooling, the wet-bulb limit, and 66 h of
+  heating, with 0 Severe. As in legacy, the call drives the LOOP's availability
+  schedule. A caller's `availability_schedule` is added to the EMS program as a
+  second condition rather than replacing that schedule. The resulting gap, no
+  outdoor air outside cooling calls, is a build-time warning in
+  `btap.modeling.build_system`.
 
 <a id="d-67"></a>
 
@@ -11033,3 +11062,248 @@ the input model (canmet-energy/campus#66), not to this control.
 Design airflow and capacity still come from 8.4.x.18.(2)(b) and
 8.4.x.13.(2)(b): this ruling changes operation, not sizing. It is an
 adopted BTAP interpretation, not an AHJ referral.
+
+<a id="d-131"></a>
+
+## D-131 — Outdoor-temperature changeover for the System 5 two-pipe plant (#422)
+
+**Code.** Table 8.4.x.7.-B describes System 5 as a "Two-pipe fan-coil",
+constant-volume, cooled by a water-cooled water chiller. A two-pipe system
+carries heating or cooling water in one distribution circuit, so it serves one
+mode at a time. Neither NECB 2020 nor NECB 2025 says when it changes over
+[searched the hbix codes MCP for two-pipe, changeover and deadband in both
+editions; the nearest provisions are 5.2.11.5's loop temperature reset and the
+thermostat dead band, neither of which governs this].
+
+**Problem (#422).** The surrogate gives each zone a four-pipe fan coil with
+separate hot-water and chilled-water loops. Only the COILS were made seasonally
+exclusive, by fixed dates. A fan coil still requests water through a coil that
+is scheduled off, so the hot-water pump circulated all summer with no load and
+its heat accumulated. All eight two-pipe rows of the annual catalogue sweep
+ended with EnergyPlus's "Plant temperatures are getting far too hot" Fatal.
+The loops were also shared with other systems (`reuse=True`), so scheduling the
+loop itself would have switched heating off for every other consumer. AHJ-18
+recorded both facts.
+
+**Ruling (phylroy, #422).** The changeover switches on OUTDOOR TEMPERATURE,
+not on fixed dates.
+
+- The two-pipe system gets DEDICATED hot-water, chilled-water and condenser
+  loops, so its changeover touches nobody else.
+- One EMS program reads the outdoor dry-bulb each timestep. It sets two
+  availability schedules, heating and cooling, which are always complements.
+  The cooling schedule drives the chilled-water and condenser loops'
+  availability managers and the cooling coils. The heating schedule drives the
+  hot-water loop's availability manager and the heating coils. Exactly one loop
+  is available at a time, and the other loop's pump stops.
+- Cooling starts at or above 22.5 °C and heating at or below 14.1 °C. Between
+  them the current mode holds. A mode is held for at least 4 h before it may
+  switch. The first timestep of each environment picks the mode from the
+  midpoint.
+- The values live in `sizing.json` under `necb_mau.two_pipe_changeover`
+  (`heating_at_or_below_c`, `cooling_at_or_above_c`, `minimum_mode_hours`,
+  `outdoor_averaging_hours`, the last 0 meaning instantaneous). `FanCoils`
+  preflight refuses a non-positive deadband or a negative duration before any
+  teardown.
+- A `plant_loop_availability_schedule` override no longer replaces the
+  changeover managers on these loops. That override would bring back the
+  runaway.
+- Teardown (`remove_hvac_from_zones`) removes the whole changeover once no
+  coil or loop uses it: the plant availability managers, both schedules, and
+  the EMS sensor, actuators, global variables, programs and calling managers.
+- The D-39 cooling-only variant (`heating` 'none', an unheated block) has no
+  heating side, so there is nothing to change over to. It gets no changeover,
+  its coils are available all year, and its plants are not dedicated.
+
+The reference writes one decision per heated System 5 block, citing this
+ruling and recording the values used.
+
+**Why these values.** The pinned legacy library's `model_two_pipe_loop`
+(`Prototype.hvac_systems.rb`) locks out on outdoor air at 65 °F (18.3 °C)
+with no deadband. It does this through high- and low-temperature turn-off
+availability managers on one shared loop. Its NECB path instead used fixed
+dates, marked "@todo derive seasons from weather file".
+
+The deadband and the minimum time in mode follow the 2021 International
+Energy Conservation Code, C403.4.3.2 (two-pipe changeover system), read from
+the ICC text (verified 2026-12-29). It requires a system that can operate with
+a deadband of at least 15 °F (8.3 K) of outdoor-air temperature between
+changeover from one mode to the other; controls that ALLOW operation in one
+mode for at least 4 h before changing over; and heating and cooling supply
+temperatures at the changeover point no more than 30 °F apart. Washington's
+WAC 51-11C-40343 carries the same numbers. The IECC is a RELATED code here,
+recorded as such in the sources above: NECB does not incorporate it, so it
+governs nothing, and the MCP does not carry it.
+
+ANSI/ASHRAE/IES Standard 90.1 carries the parallel two-pipe changeover
+provision. This record originally cited it as 90.1-2019 6.5.2.2.2, quoted
+rather than read; neither the MCP (which carries ASHRAE 62.1 only) nor a
+public copy could confirm the clause number or wording, so the citation was
+replaced by the IECC section that could be read (phylroy, 2026-12-29).
+
+Three choices follow from that text, and are this ruling's, not the IECC's:
+
+- The chosen band, 14.1 to 22.5 °C, is 8.4 K wide (just over 15 °F) and
+  centred on the legacy 18.3 °C lockout.
+- The IECC requires controls that allow 4 h in a mode; the reference FORCES
+  at least 4 h, because a reference system needs one deterministic control
+  sequence and the evidence below shows the hold reduces unmet hours.
+- The 30 °F supply-temperature limit does not apply to this surrogate. Its
+  heating and cooling sides are separate dedicated loops, each holding its own
+  supply temperature, so no circuit swings between hot and chilled water at
+  changeover.
+
+**Evidence (annual, `mau-fc2-gas-gasboiler-scrollchiller`, Toronto CWEC2020).**
+
+| changeover | unmet heating h | unmet cooling h | mode switches |
+| --- | --- | --- | --- |
+| fixed dates, dedicated loops | 1262 | 508 | 2 |
+| OAT 14.1 / 22.5 °C, 4 h | 803.5 | 393.25 | 78 |
+| OAT 10 / 18.3 °C | 1391 | 130 | — |
+| OAT 14.2 / 22.5 °C, 24 h average | 944 | 449 | 6 |
+
+All eight `mau-fc2-*` rows then simulate with no Severe and no Fatal. The
+hot-water pump flows only in heating mode, and the chilled-water and condenser
+pumps only in cooling mode. The hottest hot-water supply inlet is 76.3 °C.
+
+**Not settled.** Unmet heating stays well above the four-pipe rows
+(`mau-fc4-*`: about 166 h). The make-up-air unit delivers 13 °C air, so a zone
+that needs heat in cooling mode gets none. That is inherent to two-pipe service
+and is not hidden here. The thresholds are a modelling choice and not NECB
+text.
+
+<a id="d-132"></a>
+
+## D-132 — Warm-season monthly cooling design days (#420)
+
+**Code.** NECB Part 8 sets no design days. Article 8.4.2.3 governs the
+annual climate data, and 8.4.1.2.(5) resolves unmet hours through the
+capacity iteration. Sentence 5.2.1.1.(1) has equipment sized by good
+engineering practice. Article 1.1.4.1 points to the authority's design
+climatic values or else Table C-1, which gives July 2.5% values only.
+BTAP has never followed Table C-1 literally; under D-25 it sizes on the DDY's
+annual 99.6% heating and 0.4% cooling days. The ASHRAE Handbook —
+Fundamentals (2021, Chapter 14) publishes the monthly 0.4% cooling days
+carried in every CWEC DDY. It is a related source, not NECB authority.
+
+**What changed.** `runner.attach_weather` keeps D-25's annual set and adds
+the monthly `.4% Condns DB=>MCWB` days of May, June, July, August and
+September. CWEC's full month names and the CZ2010 three-letter spelling are
+both recognised. October to April are never kept: a cold-month cooling
+day's low wet-bulb makes the cooling-tower UA solve infeasible, which is
+D-25's original failure. The fallback, which keeps the whole file when no
+annual day matches, is unchanged. The proposed and the reference are both
+built through this attach, so both are sized on the same days.
+
+**Evidence.** Annual runs on CWEC 2020 weather in seven cities, with
+`psz-gas-perzone` and `vav-hw-gasboiler-scrollchiller` (which has a cooling
+tower), each sized on the annual days alone and then with the monthly days
+added:
+
+| city | summed zone design cooling | largest zone | cooling unmet h (PSZ / VAV) |
+| --- | --- | --- | --- |
+| Vancouver | +26% | +54% | 0 → 0 / 7.5 → 0 |
+| Calgary | +26% | +51% | 0 → 0 / 0 → 0 |
+| Winnipeg | +23% | +46% | 9.5 → 4.0 / 0 → 0 |
+| Toronto | +26% | +68% | 1.5 → 0 / 0 → 0 |
+| Montreal | +25% | +64% | 4.75 → 3.5 / 0 → 0 |
+| Halifax | +31% | +76% | 0 → 0 / 0 → 0 |
+| Yellowknife | +12% | +17% | 0 → 0 / 0 → 0 |
+
+Every zone in every city peaked on a monthly day. The largest zone peaked
+on the September day near 13:30 in six cities, and on the August day in
+Yellowknife. The other zones peaked on the June or July day, because
+0.4% of July's hours is hotter than 0.4% of the year's (Toronto 34.1 °C
+against 31.5 °C). Cooling unmet hours fell in four of the fourteen pairs
+and rose in none. Annual cooling energy moved by less than 3% except
+Vancouver VAV (+22%), where the larger equipment cleared its unmet hours.
+All 28 runs had no Severe and no Fatal error, and the cooling tower sized
+in every city.
+
+**Not settled.** Only two systems were studied. The added capacity changes
+fan power and part-load operation on both sides of the comparison.
+
+- Who/when: phylroy ruled option (a) on #420, 2026-12-29; implemented by
+  Copilot.
+
+<a id="d-133"></a>
+
+## D-133 — Keep the Code's hot-water reset; terminals sized at 82 °C (#422)
+
+**Code.** NECB 2020 8.4.4.9.(6)(h) and NECB 2025 8.4.5.9.(6)(h): "the hot
+water supply temperature shall be reset to 82°C for an outside air
+temperature of -16°C, and 60°C for an outside air temperature of 0°C." The
+prescriptive 5.2.11.5 requires a loop reset on hot- and chilled-water
+systems above 88 kW, by outdoor or return-water temperature; for the
+reference the performance path fixes the outdoor form and its values. The
+Code says nothing about the water temperature at which terminals are sized
+[searched the hbix codes MCP in both editions].
+
+**Finding (#422).** In the annual sweep the hydronic terminals (baseboards,
+unit heaters, fan coils, reheat coils) are sized at the 82 °C design water.
+At mild outdoor temperatures the loop runs near 60 °C, and the terminals
+deliver about two-thirds of their design output; an April core baseboard
+gave about 2.6 kW against 3.9 kW. Most hydronic heating unmet hours fall on
+weekday mornings recovering from the night setback. Holding the loop at
+82 °C all year cut them sharply (`bb-hwbb` 129 → 36 h, `mau-fc4` 166 → 32 h),
+which isolates the reset as the mechanism.
+
+**Ruling.** Keep the reset and the sizing. The reset is the Code's text,
+and sizing terminals at the design water temperature is ordinary practice.
+Sizing them at 60 °C instead would add heat-transfer area the Code never
+asks for and could carry the reference past the heating oversize limit of
+8.4.x.8.(1), and a return-water reset is not open to the reference. Where
+the reference's unmet hours exceed the limit, 8.4.1.2.(5)'s capacity
+iteration already resolves them. The morning-recovery shortfall is a
+separate question about setback realism.
+
+**Where.** `plant_loops.py` builds the reset as the boiler loop's default;
+`tests/necb/test_hvac_necb_2025.py` checks the built reference of both
+editions against each edition's `heating_plant.hw_reset`.
+
+- Who/when: phylroy ruled option (a), 2026-12-29; recorded by Copilot. No
+  runtime output changes.
+
+<a id="d-134"></a>
+
+## D-134 — The System 2/5 make-up air unit: 13 °C cap and a zero-capacity coil (#422)
+
+**Code.** Table 8.4.4.7.-B (NECB 2020) and 8.4.5.7.-B (NECB 2025) describe
+System 2 as a four-pipe and System 5 as a two-pipe fan coil, constant volume,
+and Note (2) allows their ventilation from a common system. Neither table
+nor note states the ventilation air's temperature.
+
+**What is built.** `fan_coils.py` adds a constant-volume make-up air unit
+with an outdoor-air mixer, a heating coil, a cooling coil and a
+SetpointManager:SingleZoneReheat. The `necb_mau` sizing block writes the
+setpoint's minimum as 13.1 °C and its maximum as 13.0 °C, as the legacy
+`hvac_system_2_and_5.rb` does.
+
+**Finding.** The #422 sweep reported the inverted pair and a gas heating
+coil sized to 0 W (`COIL HEATING GAS 1 0KBTU/HR`). An annual run of
+`mau-fc4-gas-gasboiler-scrollchiller` (Toronto CWEC 2020) shows both are
+benign:
+
+| 16 Jan | outdoor | mixed air | unit supply |
+| --- | --- | --- | --- |
+| 03:00 | −8.0 °C | 15.3 °C | 15.6 °C |
+| 08:00 | −12.4 °C | 18.3 °C | 18.6 °C |
+| 16:00 | −8.9 °C | 18.8 °C | 19.1 °C |
+
+The unit takes about 8% outdoor air, so its mixed air stays above the
+13 °C cap and its heating coil correctly sizes to zero. The inverted pair
+behaves as a fixed 13 °C cap: it cools ventilation air in summer and passes
+mixed air in winter. Writing it 13.0/13.1 would move results by about 0.1 K.
+
+**Ruling.** Keep the behaviour. The comments that called the pair
+"inverted, preserved for parity" now say what it does.
+
+**Not settled.** The zone sizing accounts for the unit as a dedicated
+outdoor-air system supplying neutral 20 °C air (`NeutralSupplyAir`,
+20/20.1 °C), while it delivers about 13 °C in summer and 15–19 °C in winter.
+Modelling a true 100% outdoor-air unit at neutral supply would change the
+System 2 and 5 references and needs its own study (#424 lists the two-pipe
+rows it affects).
+
+- Who/when: phylroy ruled option (a), 2026-12-29; recorded by Copilot. No
+  runtime output changes.

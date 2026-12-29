@@ -72,8 +72,18 @@ class TestSystem25FanCoilSizingContract(unittest.TestCase):
 @needs_engine
 class TestSystem2HeatingDominatedSizing(unittest.TestCase):
     def test_heating_dominated_system_2_water_coils_size_cleanly(self):
-        weather = {"epw": str(EPW), "ddy": str(DDY)}
         with tempfile.TemporaryDirectory(prefix="system2-fan-coil-sizing-") as tmp:
+            # D-132's warm-season monthly cooling days raise the design
+            # cooling airflow, and this fixture then no longer reaches the
+            # heating-dominated ratio the former UA inversion needs. The guard
+            # still matters for colder or less sunny sites, so this test keeps
+            # the annual cooling day only by renaming the monthly ones.
+            annual_only = Path(tmp) / "annual-only.ddy"
+            annual_only.write_text(
+                Path(DDY).read_text(encoding="latin-1")
+                .replace(".4% Condns DB=>MCWB", "Ordinary Condns DB=>MCWB"),
+                encoding="latin-1")
+            weather = {"epw": str(EPW), "ddy": str(annual_only)}
             for code in ("necb2020", "necb2025"):
                 with self.subTest(code=code):
                     proposed = load_fixture()

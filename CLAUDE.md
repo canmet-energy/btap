@@ -597,13 +597,15 @@ boundary; post-R6 freezes do not recreate cross-language evidence.
 
 ## CI
 
-`.github/workflows/test.yml` has seven jobs, and
+`.github/workflows/test.yml` has nine jobs, and
 `.github/workflows/decisions.yml` is a separate PATH-UNFILTERED gate beside it:
 
 - **`lint`**: stdlib-oriented Python checks, coverage pointers/doc drift, and
   the decisions registry.
 - **`python`**: import contracts, Ruff, the Python suite, and installed-wheel
   smoke on a bare runner.
+- **`daylight-wheel`**: the daylighting tests against an installed wheel on
+  Windows and macOS.
 - **`verify`**: the full SDK/EnergyPlus Python suite, rule verification, and
   sizing-lane frozen scenarios, in one parallel pytest run. It measures line
   coverage of `btap` (summary on the job page, HTML/XML artifact) and fails
@@ -617,6 +619,10 @@ boundary; post-R6 freezes do not recreate cross-language evidence.
 - **`parity`**: dispatch-only live-oracle checks and the whole-building
   archetype gate. It is also where oracle goldens are exported.
 - **`parity-scenarios`**: dispatch-only annual frozen scenarios, beside `parity`.
+- **`annual-sweep`**: dispatch-only `scripts/necb_annual_sweep.py --check`,
+  every catalogue system through a NECB 2020 year, diffed against
+  `tests/fixtures/annual_sweep_status.json`. It gates each row's clean-run
+  status; unmet hours ride along in the artifact and are never gated (#422).
 - **`main-red`**: an incident lifecycle for `main`. A failed push run opens or
   updates an issue assigned to `vars.MAIN_RED_ASSIGNEE` (else the pusher),
   naming the run and which lane failed; a green push run closes it. D-94's
@@ -625,15 +631,15 @@ boundary; post-R6 freezes do not recreate cross-language evidence.
   recovery: D-103 retired the ancestry gate, so a stale pointer is not among
   the ways `main` can go red.
 
-`verify`, `verify-sweeps`, `parity` and `parity-scenarios` run in the CI image
-`ghcr.io/canmet-energy/btap-ci` (`infra/ci-image/Dockerfile`: the OpenStudio
+`verify`, `verify-sweeps`, `parity`, `parity-scenarios` and `annual-sweep` run
+in the CI image `ghcr.io/canmet-energy/btap-ci` (`infra/ci-image/Dockerfile`: the OpenStudio
 3.11.0 image plus the test dependencies). Its tag is content-addressed and
 `tests/test_ci_image_pin.py` fails until `test.yml` names the tag of the
 current Dockerfile. With the repository variable `CI_RUNNER=necb-ci`, every job
 but `lint` runs on a 36-vCPU CodeBuild runner (`infra/aws-ci/README.md`);
 deleting the variable falls back to `ubuntu-latest`.
 
-`.github/workflows/decisions.yml` is a SEPARATE workflow, not an eighth job,
+`.github/workflows/decisions.yml` is a SEPARATE workflow, not a tenth job,
 and carries **no `paths` or `paths-ignore`** deliberately. The property it
 enforces is exactly: **path-unfiltered and reachable on pushes to main/develop, pull requests, merge groups and manual dispatch**. It is not
 "unskippable" — `[skip ci]` or `[ci skip]` in a head commit message skips it,

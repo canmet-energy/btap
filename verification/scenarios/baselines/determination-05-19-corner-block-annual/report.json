@@ -7,22 +7,22 @@
  "proposed": {
   "mechanical_cooling": true,
   "clean_run": true,
-  "total_site_kwh": 196416.7,
-  "electricity_kwh": 66425.0,
-  "natural_gas_kwh": 129991.7,
+  "total_site_kwh": 199447.2,
+  "electricity_kwh": 67394.4,
+  "natural_gas_kwh": 132052.8,
   "district_heating_kwh": 0.0,
   "district_cooling_kwh": 0.0,
   "end_uses_kwh": {
-   "heating": 115355.6,
-   "cooling": 10291.7,
-   "fans": 7583.3,
-   "pumps": 9316.7,
+   "heating": 117419.4,
+   "cooling": 10886.1,
+   "fans": 7861.1,
+   "pumps": 9408.3,
    "interior_lighting": 16775.0,
    "interior_equipment": 22311.1,
    "water_systems": 14633.3
   },
   "floor_area_m2": 800.0,
-  "eui_kwh_per_m2": 245.5,
+  "eui_kwh_per_m2": 249.3,
   "unmet_occupied_hours": {
    "heating": 0.0,
    "cooling": 0.0
@@ -48,22 +48,22 @@
  },
  "reference": {
   "clean_run": true,
-  "total_site_kwh": 272822.2,
-  "electricity_kwh": 117013.9,
-  "natural_gas_kwh": 155811.1,
+  "total_site_kwh": 272605.6,
+  "electricity_kwh": 117205.6,
+  "natural_gas_kwh": 155400.0,
   "district_heating_kwh": 0.0,
   "district_cooling_kwh": 0.0,
   "end_uses_kwh": {
-   "heating": 141177.8,
-   "cooling": 7936.1,
-   "fans": 64450.0,
-   "pumps": 10194.4,
+   "heating": 140766.7,
+   "cooling": 7950.0,
+   "fans": 65041.7,
+   "pumps": 9775.0,
    "interior_lighting": 10527.8,
    "interior_equipment": 22311.1,
    "water_systems": 14633.3
   },
   "floor_area_m2": 800.0,
-  "eui_kwh_per_m2": 341.0,
+  "eui_kwh_per_m2": 340.8,
   "unmet_occupied_hours": {
    "heating": 0.0,
    "cooling": 0.0
@@ -101,36 +101,8 @@
    "Thermal Zone 5"
   ]
  },
- "capacity_iterations": [
-  {
-   "iteration": 1,
-   "bumped": {
-    "proposed": {
-     "mode": "zonal",
-     "zones": {
-      "THERMAL ZONE 1": {
-       "cooling_sizing_factor": 1.375
-      },
-      "THERMAL ZONE 4": {
-       "cooling_sizing_factor": 1.375
-      }
-     },
-     "cooling_sizing_factor": 1.375
-    }
-   },
-   "unmet_after": {
-    "proposed": {
-     "heating": 0.0,
-     "cooling": 0.0
-    },
-    "reference": {
-     "heating": 0.0,
-     "cooling": 0.0
-    }
-   }
-  }
- ],
- "percent_of_target": 72.0,
+ "capacity_iterations": [],
+ "percent_of_target": 73.2,
  "tier": 2,
  "annual": true,
  "ahj_applied": [
@@ -186,7 +158,7 @@
     "article": "Table 8.4.4.7.-B Note (3)",
     "target": "Thermal Zone 1",
     "detail": "corner thermal blocks assigned to ONE facade group by largest exterior wall area, with an N/E/S/W tie-break \u2014 Note (3) says only that blocks are grouped by facade orientation and supplies neither the metric nor the tie-break, so this assignment is ours",
-    "entry_index": 30
+    "entry_index": 31
    },
    {
     "id": "AHJ-14",
@@ -195,7 +167,7 @@
     "article": "NECB 2020 Table 5.2.12.1.-N; 8.4.5.2.",
     "target": "Primary Boiler",
     "detail": "boiler efficiency applied",
-    "entry_index": 252
+    "entry_index": 253
    },
    {
     "id": "AHJ-7",
@@ -204,7 +176,7 @@
     "article": "Table 8.4.5.5.-C",
     "target": "Primary Chiller WaterCooled Scroll",
     "detail": "published water-cooled chiller EIR_FT coefficients are NOT used literally \u2014 corrected coefficients applied as an alternative solution",
-    "entry_index": 254
+    "entry_index": 255
    },
    {
     "id": "AHJ-7",
@@ -213,7 +185,7 @@
     "article": "Table 8.4.5.5.-C",
     "target": "Secondary Chiller WaterCooled Scroll",
     "detail": "published water-cooled chiller EIR_FT coefficients are NOT used literally \u2014 corrected coefficients applied as an alternative solution",
-    "entry_index": 256
+    "entry_index": 257
    },
    {
     "id": "AHJ-22",
@@ -222,7 +194,7 @@
     "article": "8.4.5.6.(1)",
     "target": "Cooling Tower Single Speed 1",
     "detail": "prescribed cooling-tower capacity equations are NOT installed \u2014 the engine Merkel effectiveness-NTU model is retained as an alternative solution",
-    "entry_index": 259
+    "entry_index": 260
    }
   ]
  },

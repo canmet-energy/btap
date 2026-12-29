@@ -51,7 +51,13 @@ class TestVAVReheat(unittest.TestCase):
         for terminal in terminals:
             self.assertEqual(43.0, terminal.maximumReheatAirTemperature())
             self.assertEqual('Normal', terminal.damperHeatingAction())
-            self.assertGreater(terminal.fixedMinimumAirFlowRate().get(), 0.0)
+            # The minimum is the Constant method's 0.3 fraction; no dead
+            # per-floor-area fixed rate is written beside it, so the SDK's
+            # constructor default of 0 stays (#422).
+            self.assertEqual('Constant', terminal.zoneMinimumAirFlowInputMethod())
+            self.assertAlmostEqual(
+                0.3, terminal.constantMinimumAirFlowFraction().get(), delta=1e-9)
+            self.assertEqual(0.0, terminal.fixedMinimumAirFlowRate().get())
 
         # constant 13C supply-air setpoint
         spm = next((m for m in model.getSetpointManagerScheduleds()
@@ -82,6 +88,25 @@ class TestVAVReheat(unittest.TestCase):
         self.assertEqual(len(zones), len(model.getZoneHVACBaseboardConvectiveWaters()))
         self.assertTrue(all('Centrifugal' in c.nameString()
                             for c in model.getChillerElectricEIRs()))
+
+    def test_a_box_with_no_zone_heater_beside_it_is_dual_maximum(self):
+        """#422: without baseboards the reheat box is the zone's only heat,
+        and single-maximum control left it at the 30% minimum (294 h heating
+        unmet in the annual sweep). Those rows open the damper in heating;
+        rows with baseboards keep NECB System 6's single-maximum action."""
+        from btap._compat import sorted_by_name
+
+        for row, action in (('vav-hw-gasboiler-scrollchiller', 'Reverse'),
+                            ('pvav-hw-gasboiler', 'Reverse'),
+                            ('vav-hw-hwbb-gasboiler-scrollchiller', 'Normal')):
+            with self.subTest(row=row):
+                model = load_fixture()
+                modeling.build_system(
+                    model, row, sorted_by_name(model.getThermalZones()))
+                terminals = model.getAirTerminalSingleDuctVAVReheats()
+                self.assertTrue(terminals)
+                self.assertEqual(
+                    {action}, {t.damperHeatingAction() for t in terminals})
 
     def test_pipe_name_uses_sys6_token_order(self):
         from btap._compat import sorted_by_name

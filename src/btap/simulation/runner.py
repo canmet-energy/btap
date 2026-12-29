@@ -42,9 +42,10 @@ def attach_weather(model, *, epw, ddy, audit=None):
 
     Design days are REPLACED, not appended (a model already carrying design
     days would otherwise size on duplicates), and filtered to the 99.6%
-    heating / 0.4% cooling extremes — the legacy convention. A full DDY
-    carries ~40 entries including monthly and shoulder-season cooling days;
-    sizing plant equipment on those breaks E+'s cooling-tower UA autosizing.
+    heating / 0.4% cooling annual extremes (D-25) plus the monthly 0.4%
+    cooling days of May to September (D-132). A full DDY carries ~80 entries;
+    cold-month cooling days break E+'s cooling-tower UA autosizing, so the
+    monthly days of October to April are never kept.
     """
     import re
 
@@ -80,9 +81,22 @@ def attach_weather(model, *, epw, ddy, audit=None):
             r"\bAnn\b.*Clg .4% Condns DB=>MWB",
             r"\bAnn\b.*Clg 0.4% Condns DB=>MCWB",
             r"\bAnn\b.*Clg .4. Condns WB=>MDB"]
+    # D-132: the warm-season monthly 0.4% cooling days. A zone's cooling peak
+    # is often NOT on the annual day: a south zone peaks under the lower
+    # September sun, and the July 0.4% day is hotter than the annual 0.4%
+    # (0.4% of July's hours, not of the year's). CWEC's full month names and
+    # the three-letter spelling are both accepted. The month token must lead
+    # the condition, so a cold month can never ride along (the D-25 hazard).
+    monthly = re.compile(
+        r"\b(May|June?|July?|Aug(ust)?|Sep(tember)?)\b(\s+Clg)?"
+        r"\s+0?\.4%\s+Condns\s+DB=>MC?WB", re.IGNORECASE)
     all_days = list(workspace.getDesignDays())
     extremes = [dd for dd in all_days
                 if any(re.search(p, dd.nameString()) for p in keep)]
+    # Only beside a matched annual set: the fallback keeps the whole file.
+    warm_months = ([dd for dd in all_days if monthly.search(dd.nameString())]
+                   if extremes else [])
+    extremes += warm_months
     fell_back = not extremes
     if fell_back:  # odd DDY: keep everything rather than none
         extremes = all_days
@@ -94,7 +108,8 @@ def attach_weather(model, *, epw, ddy, audit=None):
     kept_heating = sum(1 for dd in extremes
                        if re.search(r"Htg", dd.nameString()))
     kept_cooling = sum(1 for dd in extremes
-                       if re.search(r"Clg", dd.nameString()))
+                       if re.search(r"Clg", dd.nameString())
+                       or monthly.search(dd.nameString()))
     for dd in extremes:
         model.addObject(dd.clone())
     if len(model.getDesignDays()) == 0:
@@ -131,14 +146,17 @@ def attach_weather(model, *, epw, ddy, audit=None):
         elif partial:
             missing = "cooling" if not kept_cooling else "heating"
             action = ("design days replaced, not appended, and filtered to the "
-                      f"annual extremes, but NO {missing.upper()} design day "
+                      "annual extremes and warm-season monthly cooling days, "
+                      f"but NO {missing.upper()} design day "
                       "matched this DDY — the building is sized without an "
                       f"annual {missing} design condition, so {missing} "
                       "equipment autosizes against no design day of its kind")
         else:
             action = ("design days replaced, not appended, and filtered to the "
-                      "annual extremes — the building is sized on the 99.6% "
-                      "heating and 0.4% cooling days only")
+                      "annual extremes and warm-season monthly cooling days — "
+                      "the building is sized on the 99.6% heating and 0.4% "
+                      "cooling annual days and the May to September monthly "
+                      "0.4% cooling days")
         inputs = {"design_days_discarded": discarded,
                   "design_days_in_file": len(all_days),
                   "design_days_kept": len(extremes),
@@ -148,11 +166,22 @@ def attach_weather(model, *, epw, ddy, audit=None):
                   # cooling day it did not have.
                   "design_days_kept_heating": kept_heating,
                   "design_days_kept_cooling": kept_cooling,
+                  "design_days_kept_monthly_cooling": len(warm_months),
                   "kept_all_as_fallback": fell_back}
         audit.decision(
             "climate", action, target=Path(ddy).name, inputs=inputs,
             value=", ".join(sorted(dd.nameString() for dd in extremes)),
             ruling="D-25")
+        if warm_months:
+            audit.decision(
+                "climate",
+                "warm-season monthly 0.4% cooling design days added to the "
+                "annual cooling day — each zone's cooling is sized on its "
+                "worst May to September day, not the annual day alone",
+                target=Path(ddy).name,
+                inputs={"design_days_kept_monthly_cooling": len(warm_months)},
+                value=", ".join(sorted(dd.nameString() for dd in warm_months)),
+                ruling="D-132")
         # A missing design condition of either kind is a WARNING, not merely a
         # recorded decision: the package contract says warnings are never
         # silent, and this one has a sizing consequence rather than only a

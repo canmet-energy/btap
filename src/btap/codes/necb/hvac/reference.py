@@ -38,6 +38,7 @@ from btap.modeling.hvac import efficiency as _efficiency
 from btap.modeling.hvac import ventilation as _ventilation
 from btap.modeling.hvac.components import coils as _coils
 from btap.modeling.hvac.components import schedules as _schedules
+from btap.modeling.hvac.systems import evap_cooler as _evap_cooler
 from btap.modeling.hvac.systems import plant_loops
 from btap.modeling.hvac.systems.plant_loops import BOILER_PART_LOAD_CLASS_FEATURE
 from btap.simulation import translation as _simulation_translation
@@ -2332,6 +2333,30 @@ def _audit_purchased_absorption(assignment, group, facts, audit, ruleset=None):
         article=f'{prefix}.10.(2); {prefix}.6.(2)', ruling='D-119')
 
 
+def _disclose_two_pipe_changeover(assignment, group, audit, prefix):
+    """D-131: the System 5 two-pipe plant serves one mode at a time and
+    changes over on the outdoor temperature; the values are the ones the
+    builder reads from the row's sizing block. The D-39 cooling-only variant
+    (heating 'none') has no changeover, so nothing is recorded for it."""
+    from btap.modeling.hvac import catalog
+    from btap.modeling.hvac.systems import fan_coils
+
+    config = catalog.resolve(assignment.catalog_name)
+    config.update(assignment.config or {})
+    if not fan_coils.has_changeover(config):
+        return
+    changeover = fan_coils.changeover_parameters(config.get('sizing'))
+    audit.decision('selection',
+                   'System 5 two-pipe plant serves one mode at a time, changing over on the '
+                   f"outdoor temperature: cooling at or above {changeover['cooling_at_or_above_c']:g} "
+                   f"degC, heating at or below {changeover['heating_at_or_below_c']:g} degC, "
+                   f"at least {changeover['minimum_mode_hours']:g} h in a mode",
+                   target=','.join(group['zones']),
+                   inputs=changeover,
+                   article=f'Table {prefix}.7.-B',
+                   ruling='D-131')
+
+
 def _finalize(assignment, group, definitions, selection, facts, audit,
               hp_rules=None, proposed_annual=None, ruleset=None,
               disclosed=None, elected=None):
@@ -2501,8 +2526,8 @@ def _finalize(assignment, group, definitions, selection, facts, audit,
     # existing changeover heating to keep: this path BUILDS a hot-water loop, a
     # boiler and heating coils — and an MAU heating coil — inside a FOUR-PIPE
     # fan-coil surrogate. The Code does not select that topology, which is the
-    # substance of the AHJ-11 referral, and the surrogate's missing plant-side
-    # changeover is AHJ-18.
+    # substance of the AHJ-11 referral. The surrogate's plant-side changeover,
+    # once missing (AHJ-18), is D-131's outdoor-temperature changeover below.
     if assignment.reference_system == 5:
         # PER EDITION. These were hardcoded to 2020's numbering, so a necb2025
         # run told an authority its System-5 condition came from 8.4.4.1.(5)
@@ -2540,6 +2565,7 @@ def _finalize(assignment, group, definitions, selection, facts, audit,
                            '"None" honoured (proposed block is unheated)',
                            target=','.join(group['zones']),
                            article=f'Table {prefix}.7.-B; {prefix}.1.(5)', ruling='D-39')
+        _disclose_two_pipe_changeover(assignment, group, audit, prefix)
 
     _apply_presence(assignment, group, audit, ruleset=ruleset)
 
@@ -2936,8 +2962,9 @@ def _reference_hvac(model, ruleset, building=None, audit=None, proposed_annual=N
     # operation AND the 5.2.10.1 continuous/non-continuous classification).
     proposed_availability = {}
     for loop_ in reference.getAirLoopHVACs():
+        schedule = _proposed_operating_schedule(loop_)
         for z in loop_.thermalZones():
-            proposed_availability[z.nameString()] = loop_.availabilitySchedule()
+            proposed_availability[z.nameString()] = schedule
     # 8.4.4.15.(2) (D-54): the proposed's demand-control-ventilation strategy must be
     # reproduced in the reference, but the loops that carry it are about to be torn
     # down. Index it per zone off the characterization, which ran while the clone
@@ -3252,6 +3279,7 @@ def _reference_hvac(model, ruleset, building=None, audit=None, proposed_annual=N
             str(fan_coil.handle())
             for fan_coil in reference.getZoneHVACFourPipeFanCoils()
         }
+        _reset_inherited_zone_outdoor_air_sizing(zones)
         # NOT `replace_system`: the teardown already ran above for the whole
         # closure. Removing again here would destroy a plant another block's
         # system has already been built onto.
@@ -3626,6 +3654,26 @@ def _built_purchased_kinds(assignments, purchased_class):
         if config.get('boiler_part_load_curve_class') == purchased_class:
             kinds.add('heating')
     return kinds
+
+
+def _reset_inherited_zone_outdoor_air_sizing(zones):
+    """D-50 (#422): a built reference zone starts from the default Sizing:Zone
+    outdoor-air treatment, not the proposed model's. The zone's Sizing:Zone
+    survives teardown, so dedicated-outdoor-air accounting the PROPOSED carried
+    (a make-up-air design, or the builder's unheated-outdoor-air sizing with
+    its heating-airflow cap) reached a System 3, 4, 6 or hp reference — which
+    mixes its outdoor air and has no such accounting. Systems 1, 2 and 5 set
+    the accounting again through their builder's sizing block."""
+    for zone in zones:
+        sz = zone.sizingZone()
+        sz.setAccountforDedicatedOutdoorAirSystem(False)
+        sz.setDedicatedOutdoorAirSystemControlStrategy('NeutralSupplyAir')
+        sz.autosizeDedicatedOutdoorAirLowSetpointTemperatureforDesign()
+        sz.autosizeDedicatedOutdoorAirHighSetpointTemperatureforDesign()
+        sz.resetHeatingDesignAirFlowMethod()
+        sz.resetHeatingMaximumAirFlowperZoneFloorArea()
+        sz.resetHeatingMaximumAirFlow()
+        sz.resetHeatingMaximumAirFlowFraction()
 
 
 def _audit_terminal_secondary_split(zones, reference_system, code, audit):
@@ -4061,6 +4109,19 @@ def _apply_unitary_operating_schedule(loop_, chosen):
             continue
 
         unitary.get().setAvailabilitySchedule(chosen)
+
+
+def _proposed_operating_schedule(loop_):
+    """The proposed loop's OPERATING schedule (8.4.3.2.(1)), or None.
+
+    An evap loop that runs only on a zone cooling call (#422) carries an
+    EMS-driven availability schedule. That schedule is a control signal, not
+    an operating schedule, and teardown deletes it with the evap loop, so
+    reading it would leave the reference holding a dangling handle. Its
+    operating schedule is the one `set_operating_schedule` gave it, if any."""
+    if _evap_cooler.has_cooling_call_control(loop_):
+        return _evap_cooler.operating_schedule(loop_)
+    return loop_.availabilitySchedule()
 
 
 def _apply_operating_schedules(air_loops, proposed_availability, audit):

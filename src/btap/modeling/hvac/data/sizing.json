@@ -82,12 +82,12 @@
       "zone_heating_sizing_factor": 1.3
     },
     "modern_doas": {
-      "comment": "Neutral 100% outdoor-air sizing with an empirical 2.2 cooling reserve for the dew-point-limited chilled-beam rows (2.0: 116.0 passive-row occupied cooling unmet hours; 2.2: 89.0); this is fixture-tested catalog sizing, not a general design rule.",
+      "comment": "Neutral 100% outdoor-air sizing with an empirical 2.2 cooling reserve for the dew-point-limited chilled-beam rows (with the CoolReheat DOAS, 1.1: 233.75 passive-row annual occupied cooling unmet hours; 2.2: 36.5); this is fixture-tested catalog sizing, not a general design rule. The central cooling design supply temperature is the 20 C neutral supply, not 13 C: EnergyPlus credits the primary air at it when sizing a beam, and 13 C overstated that credit and undersized the high-ventilation core beam.",
       "account_for_dedicated_outdoor_air_system": true,
       "dedicated_outdoor_air_system_control_strategy": "NeutralSupplyAir",
       "dedicated_outdoor_air_low_setpoint_temperature_for_design": 20.0,
       "dedicated_outdoor_air_high_setpoint_temperature_for_design": 20.1,
-      "central_cooling_design_supply_air_temperature": 13.0,
+      "central_cooling_design_supply_air_temperature": 20.0,
       "central_heating_design_supply_air_temperature": 20.0,
       "all_outdoor_air_in_cooling": true,
       "all_outdoor_air_in_heating": true,
@@ -162,7 +162,7 @@
       "zone_heating_sizing_factor": 1.3
     },
     "necb_mau": {
-      "comment": "NECB sys2/sys5 make-up air unit (hvac_system_2_and_5.rb). NOTE the SPM min/max are inverted (min 13.1 > max 13.0) in the legacy source; preserved for parity.",
+      "comment": "NECB sys2/sys5 make-up air unit (hvac_system_2_and_5.rb). The SPM min/max are written 13.1/13.0 as in the legacy source; together they act as a fixed 13 C cap, and the mostly-recirculated mixed air rarely falls below it, so the heating coil may size to 0 W (D-134).",
       "account_for_dedicated_outdoor_air_system": true,
       "dedicated_outdoor_air_system_control_strategy": "NeutralSupplyAir",
       "dedicated_outdoor_air_low_setpoint_temperature_for_design": 20.0,
@@ -192,7 +192,14 @@
       "zone_heating_design_supply_air_temperature_input_method": "TemperatureDifference",
       "zone_heating_design_supply_air_temperature_difference": 21.0,
       "zone_cooling_sizing_factor": 1.1,
-      "zone_heating_sizing_factor": 1.3
+      "zone_heating_sizing_factor": 1.3,
+      "two_pipe_changeover": {
+        "comment": "D-131: read only by two-pipe (TPFC) fan coils. The shared two-pipe plant changes mode on the outdoor dry-bulb averaged over outdoor_averaging_hours: to cooling at or above cooling_at_or_above_c, to heating at or below heating_at_or_below_c, never before minimum_mode_hours in the current mode. 0 averaging hours reads the instantaneous outdoor temperature. Values: an 8.4 K deadband centred on the pinned library's 18.3 degC (65 degF) two-pipe lockout, with the deadband (at least 15 degF) and 4 h in mode of 2021 IECC C403.4.3.2; the reference forces the 4 h, which the IECC only requires controls to allow.",
+        "heating_at_or_below_c": 14.1,
+        "cooling_at_or_above_c": 22.5,
+        "minimum_mode_hours": 4.0,
+        "outdoor_averaging_hours": 0.0
+      }
     },
     "necb_vav": {
       "comment": "NECB sys6 built-up VAV (hvac_system_6.rb). Deliberately sparse: the legacy system_data sets ONLY these Sizing:System fields (no preheat/precool/OA-method/load-type overrides - OS defaults apply), so parity requires the same.",
@@ -208,7 +215,6 @@
       "zone_heating_design_supply_air_temperature_difference": 21.0,
       "zone_cooling_sizing_factor": 1.1,
       "zone_heating_sizing_factor": 1.3,
-      "zone_vav_min_flow_factor_per_floor_area": 0.002,
       "zone_vav_max_reheat_temp": 43.0,
       "zone_vav_damper_action": "Normal"
     },

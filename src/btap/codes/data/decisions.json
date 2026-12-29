@@ -5253,6 +5253,162 @@
           ]
         }
       ]
+    },
+    {
+      "id": "D-131",
+      "title": "The System 5 two-pipe plant changes over on the outdoor temperature, one loop at a time",
+      "kind": "runtime",
+      "editions": [
+        "necb2020",
+        "necb2025"
+      ],
+      "summary": "Table 8.4.x.7.-B makes System 5 a two-pipe fan coil, which serves heating or cooling but not both at once, and the Code gives no changeover rule. The reference surrogate kept separate hot-water and chilled-water loops with only the coils scheduled by fixed dates; the hot-water pump kept circulating through unavailable coils in summer and every two-pipe annual run ended in a runaway-plant Fatal. The two-pipe system now gets dedicated plant loops, and one outdoor-temperature signal makes exactly one of them, and its coils, available at a time: cooling at or above 22.5 degC, heating at or below 14.1 degC, at least 4 h in a mode before switching. The 15 degF deadband and 4 h follow 2021 IECC C403.4.3.2, a related code and not NECB authority; holding a mode for 4 h, where the IECC only requires controls that allow it, is a modelling choice. The values live in the necb_mau sizing block. The D-39 cooling-only variant has no heating side and is not switched; its cooling stays available all year. This closes AHJ-18.",
+      "requirements": [
+        {
+          "id": "system_5_two_pipe_changeover",
+          "label": "Heating and cooling changeover of the System 5 two-pipe fan coil",
+          "decided": "The two-pipe reference serves one mode at a time on dedicated plant loops; an outdoor-temperature changeover with a deadband and a minimum time in mode selects the mode, and the loop not selected, its pump and its coils are off.",
+          "sources": [
+            {
+              "code": "iecc",
+              "edition": "2021",
+              "role": "related",
+              "references": [
+                "C403.4.3.2"
+              ]
+            },
+            {
+              "code": "necb",
+              "edition": "2020",
+              "role": "governing",
+              "references": [
+                "Table 8.4.4.7.-B"
+              ]
+            },
+            {
+              "code": "necb",
+              "edition": "2025",
+              "role": "governing",
+              "references": [
+                "Table 8.4.5.7.-B"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "D-132",
+      "title": "Cooling sizing adds the DDY's warm-season monthly 0.4% design days",
+      "kind": "runtime",
+      "editions": [
+        "necb2020",
+        "necb2025"
+      ],
+      "summary": "D-25 kept only the annual 0.4% cooling design day, so no zone was sized for the lower September sun or for the hotter monthly July day, and every zone of a seven-city annual study peaked on a monthly day instead. The weather attach now also keeps the DDY's monthly 0.4% cooling days for May to September, for the proposed and the reference alike. Cold-month cooling days stay excluded because they break cooling-tower UA autosizing. NECB Part 8 fixes no design days; sizing follows good engineering practice. Ruled by phylroy (#420).",
+      "requirements": [
+        {
+          "id": "cooling_design_conditions",
+          "label": "Design conditions used to size cooling equipment",
+          "decided": "Cooling equipment is sized on the annual 0.4% cooling day and on the monthly 0.4% cooling days of May to September from the site's design-day file.",
+          "sources": [
+            {
+              "code": "ashrae-handbook-fundamentals",
+              "edition": "2021",
+              "role": "related",
+              "references": [
+                "Chapter 14"
+              ]
+            },
+            {
+              "code": "necb",
+              "edition": "2020",
+              "role": "governing",
+              "references": [
+                "5.2.1.1.(1)"
+              ]
+            },
+            {
+              "code": "necb",
+              "edition": "2025",
+              "role": "governing",
+              "references": [
+                "5.2.1.1.(1)"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "D-133",
+      "title": "The reference keeps the Code's 82/60 °C hot-water reset with terminals sized at 82 °C",
+      "kind": "runtime_unwired",
+      "editions": [
+        "necb2020",
+        "necb2025"
+      ],
+      "summary": "The reference hot-water loop resets from 82 degC at -16 degC outdoors to 60 degC at 0 degC, exactly as 8.4.x.9.(6)(h) prescribes, and its hydronic terminals are sized at the 82 degC design water. On mild mornings they deliver about two-thirds of their design output, and the #422 annual sweep traced most hydronic heating unmet hours to setback recovery in that window. The reset stays: it is the Code's own text, sizing at the design water temperature is ordinary practice, and the Code does not ask for terminals sized at the mild-weather temperature, which would oversize the reference. Remaining unmet hours are left to the 8.4.1.2.(5) capacity iteration. Ruled by phylroy.",
+      "requirements": [
+        {
+          "id": "reference_hot_water_reset",
+          "label": "Reference heating plant hot-water supply temperature reset",
+          "decided": "The reference resets hot-water supply from 82 degC at -16 degC outdoors to 60 degC at 0 degC, and its hydronic terminals are sized at the 82 degC design water rather than at the mild-weather temperature.",
+          "sources": [
+            {
+              "code": "necb",
+              "edition": "2020",
+              "role": "governing",
+              "references": [
+                "8.4.4.9.(6)(h)"
+              ]
+            },
+            {
+              "code": "necb",
+              "edition": "2025",
+              "role": "governing",
+              "references": [
+                "8.4.5.9.(6)(h)"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "D-134",
+      "title": "The System 2 and 5 make-up air unit keeps its 13 °C cap and its zero-capacity heating coil",
+      "kind": "runtime_unwired",
+      "editions": [
+        "necb2020",
+        "necb2025"
+      ],
+      "summary": "The make-up air unit built for Systems 2 and 5 has its single-zone reheat setpoint written minimum 13.1 degC, maximum 13.0 degC, and its gas heating coil autosizes to 0 W. Both were reported as defects in the #422 sweep. Measured, they are not: the unit mixes about 8% outdoor air with return air, so on a -12 degC January hour its mixed air is 18.3 degC and its supply 18.6 degC, above the setpoint, and the coil correctly sizes to nothing; the inverted pair acts as a 13 degC cap that cools ventilation air in summer and passes mixed air in winter. Table 8.4.x.7.-B states no ventilation-air temperature. Behaviour is unchanged. The zone fan coils are sized as if the unit supplied neutral 20 degC air, which it does not; a dedicated 100% outdoor-air unit is a separate question. Ruled by phylroy.",
+      "requirements": [
+        {
+          "id": "system_2_5_make_up_air_unit",
+          "label": "Ventilation air unit serving the System 2 and System 5 fan coils",
+          "decided": "The make-up air unit mixes outdoor and return air and caps its supply at 13 degC; its heating coil is autosized and may size to zero when the mixed air never falls below the cap.",
+          "sources": [
+            {
+              "code": "necb",
+              "edition": "2020",
+              "role": "governing",
+              "references": [
+                "Table 8.4.4.7.-B"
+              ]
+            },
+            {
+              "code": "necb",
+              "edition": "2025",
+              "role": "governing",
+              "references": [
+                "Table 8.4.5.7.-B"
+              ]
+            }
+          ]
+        }
+      ]
     }
   ]
 }
