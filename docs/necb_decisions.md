@@ -180,6 +180,7 @@ audit are drained and archived — see `docs/README.md`.
 - **D-130** — A staged reference heat pump's loop supplemental heater never reheats air the unit has cooled _(runtime)_
 - **D-131** — The System 5 two-pipe plant changes over on the outdoor temperature, one loop at a time _(runtime)_
 - **D-132** — Cooling sizing adds the DDY's warm-season monthly 0.4% design days _(runtime)_
+- **D-133** — The reference keeps the Code's 82/60 °C hot-water reset with terminals sized at 82 °C _(runtime_unwired)_
 
 <!-- TOC END -->
 
@@ -11203,3 +11204,41 @@ fan power and part-load operation on both sides of the comparison.
 
 - Who/when: phylroy ruled option (a) on #420, 2026-12-29; implemented by
   Copilot.
+
+<a id="d-133"></a>
+
+## D-133 — Keep the Code's hot-water reset; terminals sized at 82 °C (#422)
+
+**Code.** NECB 2020 8.4.4.9.(6)(h) and NECB 2025 8.4.5.9.(6)(h): "the hot
+water supply temperature shall be reset to 82°C for an outside air
+temperature of -16°C, and 60°C for an outside air temperature of 0°C." The
+prescriptive 5.2.11.5 requires a loop reset on hot- and chilled-water
+systems above 88 kW, by outdoor or return-water temperature; for the
+reference the performance path fixes the outdoor form and its values. The
+Code says nothing about the water temperature at which terminals are sized
+[searched the hbix codes MCP in both editions].
+
+**Finding (#422).** In the annual sweep the hydronic terminals (baseboards,
+unit heaters, fan coils, reheat coils) are sized at the 82 °C design water.
+At mild outdoor temperatures the loop runs near 60 °C, and the terminals
+deliver about two-thirds of their design output; an April core baseboard
+gave about 2.6 kW against 3.9 kW. Most hydronic heating unmet hours fall on
+weekday mornings recovering from the night setback. Holding the loop at
+82 °C all year cut them sharply (`bb-hwbb` 129 → 36 h, `mau-fc4` 166 → 32 h),
+which isolates the reset as the mechanism.
+
+**Ruling.** Keep the reset and the sizing. The reset is the Code's text,
+and sizing terminals at the design water temperature is ordinary practice.
+Sizing them at 60 °C instead would add heat-transfer area the Code never
+asks for and could carry the reference past the heating oversize limit of
+8.4.x.8.(1), and a return-water reset is not open to the reference. Where
+the reference's unmet hours exceed the limit, 8.4.1.2.(5)'s capacity
+iteration already resolves them. The morning-recovery shortfall is a
+separate question about setback realism.
+
+**Where.** `plant_loops.py` builds the reset as the boiler loop's default;
+`tests/necb/test_hvac_necb_2025.py` checks the built reference of both
+editions against each edition's `heating_plant.hw_reset`.
+
+- Who/when: phylroy ruled option (a), 2026-12-29; recorded by Copilot. No
+  runtime output changes.

@@ -5339,6 +5339,41 @@
           ]
         }
       ]
+    },
+    {
+      "id": "D-133",
+      "title": "The reference keeps the Code's 82/60 °C hot-water reset with terminals sized at 82 °C",
+      "kind": "runtime_unwired",
+      "editions": [
+        "necb2020",
+        "necb2025"
+      ],
+      "summary": "The reference hot-water loop resets from 82 degC at -16 degC outdoors to 60 degC at 0 degC, exactly as 8.4.x.9.(6)(h) prescribes, and its hydronic terminals are sized at the 82 degC design water. On mild mornings they deliver about two-thirds of their design output, and the #422 annual sweep traced most hydronic heating unmet hours to setback recovery in that window. The reset stays: it is the Code's own text, sizing at the design water temperature is ordinary practice, and the Code does not ask for terminals sized at the mild-weather temperature, which would oversize the reference. Remaining unmet hours are left to the 8.4.1.2.(5) capacity iteration. Ruled by phylroy.",
+      "requirements": [
+        {
+          "id": "reference_hot_water_reset",
+          "label": "Reference heating plant hot-water supply temperature reset",
+          "decided": "The reference resets hot-water supply from 82 degC at -16 degC outdoors to 60 degC at 0 degC, and its hydronic terminals are sized at the 82 degC design water rather than at the mild-weather temperature.",
+          "sources": [
+            {
+              "code": "necb",
+              "edition": "2020",
+              "role": "governing",
+              "references": [
+                "8.4.4.9.(6)(h)"
+              ]
+            },
+            {
+              "code": "necb",
+              "edition": "2025",
+              "role": "governing",
+              "references": [
+                "8.4.5.9.(6)(h)"
+              ]
+            }
+          ]
+        }
+      ]
     }
   ]
 }
