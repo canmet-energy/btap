@@ -38,7 +38,11 @@ Usage, from the repository root::
 `tests/fixtures/annual_sweep_status.json`; `--check` re-runs it and fails
 when a row's `status` or `raw_status` (its first round's) differs, or a row
 appears or disappears. Unmet hours are recorded and printed, never gated:
-they move with most modelling changes. The dispatch-only `annual-sweep` CI
+they move with most modelling changes. A row still over the limit after the
+capacity increase is tagged with its `known_cause` — a two-pipe changeover
+(D-131) or one shared unit over dissimilar zones (D-101) — and the run
+prints any over-limit row WITHOUT one. Shared units have their control zone
+elected after sizing, as the on-ramp does. The dispatch-only `annual-sweep` CI
 job runs `--check`.
 
 Each EnergyPlus run takes an engine slot where the job limits are on (#314).
@@ -237,6 +241,10 @@ def run_once(system_id, work, zone_factors):
     row["global_sizing"] = {"heating": sizing.heatingSizingFactor(),
                             "cooling": sizing.coolingSizingFactor()}
     runner.run_energyplus(model, str(work / "sizing"), sizing_only=True)
+    # The on-ramp elects a shared unit's control zone after the proposed
+    # sizing run (D-101, #424); the sweep builds the same way, so it does too.
+    import btap.modeling as modeling
+    row["shared_units"] = len(modeling.elect_control_zones(model, audit=audit))
     hvac.efficiency.apply(model, code=CODE, audit=audit)
     row["efficiency_decisions"] = sum(
         1 for e in audit.entries if e.get("step") == "efficiency"
@@ -276,6 +284,30 @@ def next_factors(row, factors, global_factors):
     return raised
 
 
+#: Configurations that cannot hold every zone of the fixture, whatever the
+#: capacity: a cause recorded for each row over the limit, so a row over it
+#: WITHOUT one stands out (#424).
+KNOWN_CAUSES = {
+    "seasonal": "two-pipe: one mode at a time (D-131)",
+    "shared": "one shared unit, one thermostat for dissimilar zones (D-101)",
+}
+
+
+def over_limit(row):
+    """True when any zone ends over LIMIT_H for either mode."""
+    return any(hours > LIMIT_H for zone in (row.get("zone_unmet_h") or {}).values()
+               for hours in zone.values())
+
+
+def known_cause(row):
+    """Why a row over the limit is expected to stay there, or None."""
+    if row.get("changeover") == "seasonal":
+        return KNOWN_CAUSES["seasonal"]
+    if row.get("shared_units"):
+        return KNOWN_CAUSES["shared"]
+    return None
+
+
 def one(system_id, out_root):
     started = time.time()
     row = {"id": system_id}
@@ -301,6 +333,8 @@ def one(system_id, out_root):
                 break
             factors = raised
         row.update(result)
+        row["over_limit"] = over_limit(row)
+        row["known_cause"] = known_cause(row) if row["over_limit"] else None
         row["capacity_rounds"] = len(history) - 1
         row["capacity_history"] = history
     except Exception as error:                                # noqa: BLE001
@@ -317,7 +351,8 @@ VERDICT = REPO / "tests/fixtures/annual_sweep_status.json"
 GATED = ("status", "raw_status")
 #: Recorded for reading, never gated: they move with most modelling changes.
 REPORTED = ("severe", "fatal", "capacity_rounds", "raw_unmet_heat_occ_h",
-            "raw_unmet_cool_occ_h", "unmet_heat_occ_h", "unmet_cool_occ_h")
+            "raw_unmet_cool_occ_h", "unmet_heat_occ_h", "unmet_cool_occ_h",
+            "over_limit", "known_cause")
 
 
 def verdict(rows):
@@ -390,6 +425,11 @@ def main():
                   f"->{row.get('unmet_cool_occ_h')} "
                   f"rounds={row.get('capacity_rounds')}", flush=True)
             (out / "results.json").write_text(json.dumps(rows, indent=1))
+    unexplained = sorted(row["id"] for row in rows
+                         if row.get("over_limit") and not row.get("known_cause"))
+    print(f"over {LIMIT_H:g} h after the capacity increase: "
+          f"{sum(1 for row in rows if row.get('over_limit'))}, "
+          f"of which without a known cause: {len(unexplained)} {unexplained}")
     if args.record:
         VERDICT.write_text(json.dumps(verdict(rows), indent=2) + "\n")
         print(f"wrote {VERDICT.relative_to(REPO)}")

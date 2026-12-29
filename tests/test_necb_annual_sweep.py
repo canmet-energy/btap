@@ -33,6 +33,21 @@ class TestCapacityStep(unittest.TestCase):
         self.assertIsNone(sweep.next_factors(row, {}, self.GLOBAL))
 
 
+class TestTheKnownCauses(unittest.TestCase):
+
+    def test_only_a_zone_over_the_limit_counts(self):
+        self.assertFalse(sweep.over_limit({"zone_unmet_h": {"Z1": {"heating": 100.0}}}))
+        self.assertTrue(sweep.over_limit({"zone_unmet_h": {
+            "Z1": {"heating": 0.0, "cooling": 100.25}}}))
+
+    def test_each_configuration_names_its_cause_and_others_none(self):
+        self.assertIn("D-131", sweep.known_cause({"changeover": "seasonal"}))
+        self.assertIn("D-101", sweep.known_cause(
+            {"changeover": "simultaneous", "shared_units": 1}))
+        self.assertIsNone(sweep.known_cause(
+            {"changeover": "simultaneous", "shared_units": 0}))
+
+
 class TestTheCheck(unittest.TestCase):
     COMMITTED = {"systems": [
         {"id": "a", "status": "ok", "raw_status": "ok", "unmet_heat_occ_h": 10.0},

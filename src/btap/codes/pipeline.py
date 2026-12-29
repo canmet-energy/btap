@@ -94,6 +94,16 @@ class CodePath(Protocol):
 
         Optional: a family that needs nothing here defines nothing."""
 
+    def consume_sizing(self, run) -> None:
+        """Act on the proposed's sizing results before anything reads them.
+
+        Called right after the proposed sizing run succeeds, and only when it
+        ran. It may finish authoring what the FAMILY itself built into the
+        proposed (NECB: electing the control zone of a shared unit its on-ramp
+        generated, D-101); it must not change what the caller submitted.
+
+        Optional: a family that needs nothing here defines nothing."""
+
     def prepare_annual(self, run) -> None:
         """Anything that must be set up BEFORE the proposed's annual run —
         output variables the determination will read back (NECB: the
@@ -334,6 +344,9 @@ def _size_proposed(run):
             "the PROPOSED (input) model failed its sizing simulation — the "
             f"input file is not simulate-able as given. {e}") from e
     audit.info("compliance", "proposed sizing run complete", target="proposed")
+    consume = getattr(run.path, "consume_sizing", None)
+    if consume is not None:
+        consume(run)
 
 
 def _base_report(run):

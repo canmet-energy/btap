@@ -119,7 +119,7 @@ def _largest(zones, loads):
     return next(z for z in zones if loads[z.nameString()] == largest)
 
 
-def elect_control_zones(model, *, by=None, audit=None):
+def elect_control_zones(model, *, by=None, audit=None, only=None):
     """Carry out each marked shared loop's control-zone rule from the model's
     sizing results.
 
@@ -131,13 +131,16 @@ def elect_control_zones(model, *, by=None, audit=None):
     :param by: ``"heating"`` or ``"cooling"`` to apply that rule to every
         marked loop; None (the default) applies the rule each loop was marked
         with.
+    :param only: air loop names to restrict the election to; None elects
+        every marked loop. The compliance pipeline passes the loops ITS
+        on-ramp built, so a marked loop in the user's own model is never moved.
     :returns: ``{air loop name: elected zone name}``.
     :raises ValueError: when the model carries no sizing results, or on an
         unknown rule.
     """
     override = rule_of(by) if by is not None else None
     marked = [loop for loop in sorted_by_name(model.getAirLoopHVACs())
-              if is_marked(loop)]
+              if is_marked(loop) and (only is None or loop.nameString() in only)]
     if not marked:
         return {}
     if opt(model.sqlFile()) is None:

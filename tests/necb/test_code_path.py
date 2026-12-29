@@ -38,10 +38,11 @@ from btap.codes.necb import path as necb_path
 from btap.codes.report import sections
 from tests.necb.support import load_raw_fixture, needs_sdk, proposed_with_hvac, zone_types_for
 
-#: The protocol's members, by the names the plan fixed, plus ``prepare_model``
-#: and ``abort`` — later lifecycle hooks whose family ownership keeps the
+#: The protocol's members, by the names the plan fixed, plus ``prepare_model``,
+#: ``consume_sizing`` and ``abort`` — later lifecycle hooks whose family ownership keeps the
 #: neutral pipeline from speaking NECB's requirements.
-HOOKS = ("validate", "climate", "prepare_model", "prepare_annual", "consume_annual",
+HOOKS = ("validate", "climate", "prepare_model", "consume_sizing", "prepare_annual",
+         "consume_annual",
          "determine", "citations", "report_sections", "abort",
          "alternate_path")
 

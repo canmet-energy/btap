@@ -692,7 +692,10 @@ unmet hours before and after. `--record` writes the committed verdict,
 `tests/fixtures/annual_sweep_status.json`; `--check` re-runs it, writes
 nothing, and fails when a row's `status` or first-round `raw_status` changes
 or a row appears or disappears. Unmet hours are recorded and printed but never
-gated. The dispatch-only `annual-sweep` CI job runs `--check`. Locally it is a
+gated. Shared units have their control zone elected after sizing, as the
+`--hvac-system` on-ramp does, and a row still over 100 h is tagged with its
+known cause (two-pipe changeover, D-131; one shared unit, D-101); the run
+prints any over-limit row without one. The dispatch-only `annual-sweep` CI job runs `--check`. Locally it is a
 heavy job: one annual run per system per round.
 
 ## Pinned oracle

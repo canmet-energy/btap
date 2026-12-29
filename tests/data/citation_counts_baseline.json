@@ -5,7 +5,7 @@
     },
     "8.4.1.2": {
       "cited": 17,
-      "warn": 10
+      "warn": 11
     },
     "8.4.2.1": {
       "warn": 1
@@ -98,7 +98,7 @@
     },
     "8.4.1.2": {
       "cited": 17,
-      "warn": 10
+      "warn": 11
     },
     "8.4.2.1": {
       "warn": 1
@@ -223,6 +223,7 @@
     "Re-baselined 2026-12-17 for #398 / D-124. Strict ancillary-policy refusal adds an edition-specific warning citation for the governing reference-system selection rule, increasing the shared-source warning count for 8.4.5.7 by one in both edition inventories (310 -> 312). No prior citation is removed.",
     "Re-baselined 2026-12-23 for #413 / D-127, D-128 and D-129. The reference HVAC rulings add Section 8.4 citation sites in both editions: one cited site on 8.4.x.7 (Table 8.4.x.7.-B Note (3), one packaged heat pump per thermal block), one cited site on 8.4.x.13, and three cited sites on 8.4.x.18 (System 6 outdoor-air minimum and full-airflow staging). 312 -> 322. No prior citation is removed.",
     "Re-baselined 2026-12-23 for #413 / D-130. The staged heat pump's supplemental-heater setpoint decision adds one cited 8.4.x.18.(3)(a) site per edition (8.4.4.18 and 8.4.5.18 cited 3 -> 4; 322 -> 324). No prior citation is removed.",
-    "Re-baselined 2026-12-23 for #422 / D-131. The System 5 two-pipe outdoor-temperature changeover decision adds one cited Table 8.4.x.7.-B site per edition (8.4.4.7 and 8.4.5.7 cited 10 -> 11; 324 -> 326). No prior citation is removed."
+    "Re-baselined 2026-12-23 for #422 / D-131. The System 5 two-pipe outdoor-temperature changeover decision adds one cited Table 8.4.x.7.-B site per edition (8.4.4.7 and 8.4.5.7 cited 10 -> 11; 324 -> 326). No prior citation is removed.",
+    "Re-baselined 2026-12-29 for #424 / D-101. When the on-ramp builds a catalogue row that states it is shared, `consume_sizing` elects its control zone after the proposed sizing run and SHOUTS one warning per unit citing 8.4.1.2. (one thermostat cannot hold dissimilar zones, so the zones it does not follow are likely to go unmet). That is one new warn site per edition (8.4.1.2 warn 10 -> 11; 326 -> 328), visible in both because path.py is shared. No prior citation is removed."
   ]
 }

@@ -8114,6 +8114,23 @@ control rule could reach. A row that states `per_zone`, like the "Shared PSZ
 ..." rows, is built as its name says. `path.onramp_hvac_config` is the rule
 and the scenario harness calls it rather than restating it.
 
+**The on-ramp finishes authoring a shared row it builds** (phylroy,
+2026-12-29, #424). A row that states it is shared is built as one unit over
+the zones, and the build leaves its control zone PROVISIONAL — the first zone
+by name — and marks the loop for election after sizing. Because the tool
+authored that proposed, leaving the thermostat provisional was our defect,
+not the submitter's choice. So, after the proposed sizing run, the
+`consume_sizing` hook elects the control zone of exactly the loops THIS run's
+on-ramp built (the zone with the largest design heating load, audited by
+`elect_control_zones`), and SHOUTS one warning per unit, citing this decision
+and 8.4.1.2: one thermostat cannot hold dissimilar zones whichever zone it
+follows, so the other zones are likely to go unmet, and a per-zone row is the
+remedy. A marked shared unit in the user's own model is still never moved:
+the election is restricted by name to the on-ramp's loops, which is the line
+#238 drew when it removed the pipeline-wide election that moved sample 16's
+thermostat. The archetype-EUI path runs no sizing run, so there the unit stays
+provisional and a warning says so.
+
 <a id="d-102"></a>
 
 ## D-102 — the Code states EIR_FPLR; EnergyPlus carries PLF, and the floor goes on the output
@@ -11118,6 +11135,15 @@ not on fixed dates.
 The reference writes one decision per heated System 5 block, citing this
 ruling and recording the values used.
 
+**Scope: every two-pipe build, not only the reference.** The changeover is
+part of the catalogue's two-pipe fan-coil build, so a proposed building gets
+the same plant and control whenever it is built from a `mau-fc2` row — by the
+`--hvac-system` on-ramp, by the sample generator, or by a user's
+`build_system` call. The values are therefore chosen on design merit for a
+real two-pipe system, not as a reference convention, and a proposed that
+needs different changeover points changes them in the `necb_mau` sizing
+block.
+
 **Why these values.** The pinned legacy library's `model_two_pipe_loop`
 (`Prototype.hvac_systems.rb`) locks out on outdoor air at 65 °F (18.3 °C)
 with no deadband. It does this through high- and low-temperature turn-off
@@ -11145,10 +11171,11 @@ Three choices follow from that text, and are this ruling's, not the IECC's:
 
 - The chosen band, 14.1 to 22.5 °C, is 8.4 K wide (just over 15 °F) and
   centred on the legacy 18.3 °C lockout.
-- The IECC requires controls that allow 4 h in a mode; the reference FORCES
-  at least 4 h, because a reference system needs one deterministic control
-  sequence and the evidence below shows the hold reduces unmet hours.
-- The 30 °F supply-temperature limit does not apply to this surrogate. Its
+- The IECC requires controls that allow 4 h in a mode; the build FORCES at
+  least 4 h, as a real two-pipe controller holds a mode rather than swing the
+  water between hot and chilled, and the evidence below shows the hold
+  reduces unmet hours.
+- The 30 °F supply-temperature limit does not apply to this model. Its
   heating and cooling sides are separate dedicated loops, each holding its own
   supply temperature, so no circuit swings between hot and chilled water at
   changeover.
@@ -11257,6 +11284,16 @@ the reference's unmet hours exceed the limit, 8.4.1.2.(5)'s capacity
 iteration already resolves them. The morning-recovery shortfall is a
 separate question about setback realism.
 
+**Proposed buildings.** The reset is not reference-only. `plant_loops.py`
+writes it on EVERY catalogue hot-water loop built without a
+performance-profile setpoint, so a proposed built from the catalogue — by the
+on-ramp, the sample generator or a user's `build_system` call — gets the same
+82/60 °C reset and the same mild-morning derating. A performance profile's
+`setpoint_temperature` replaces it. Whether 82/60 °C is the right DEFAULT for
+a proposed, particularly behind a condensing boiler, whose efficiency
+depends on low return water, is a design question this ruling does not
+settle.
+
 **Where.** `plant_loops.py` builds the reset as the boiler loop's default;
 `tests/necb/test_hvac_necb_2025.py` checks the built reference of both
 editions against each edition's `heating_plant.hw_reset`.
@@ -11304,6 +11341,13 @@ outdoor-air system supplying neutral 20 °C air (`NeutralSupplyAir`,
 Modelling a true 100% outdoor-air unit at neutral supply would change the
 System 2 and 5 references and needs its own study (#424 lists the two-pipe
 rows it affects).
+
+**Proposed buildings.** The make-up air unit is part of the catalogue's
+`mau-fc2` and `mau-fc4` builds, not a reference-only device: a proposed built
+from those rows (on-ramp, samples or a user's `build_system` call) gets the
+same unit, the same 13 °C cap and the same autosized heating coil. The
+finding and the open neutral-supply study apply to those proposed buildings
+equally.
 
 - Who/when: phylroy ruled option (a), 2026-12-29; recorded by Copilot. No
   runtime output changes.

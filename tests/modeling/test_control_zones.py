@@ -17,8 +17,8 @@ import warnings
 from tests.support import DDY, EPW, load_fixture, needs_engine, needs_sdk
 
 SHARED = "PSZ RTU Gas and DX Coils and Hot Water Baseboard"
-#: A row that STATES it is shared: the on-ramp builds it shared (D-101), so it
-#: is the one that reaches the pipeline's election.
+#: A row that STATES it is shared: the on-ramp builds it shared (D-101) and,
+#: having authored it, elects its control zone after the proposed sizing run.
 EXPLICITLY_SHARED = "Shared PSZ with gas boiler coils and hot water baseboard"
 PER_ZONE = "PSZ-AC with gas coil"
 MULTI_ZONE = "MZ BU RTU Electric Heating Coil Scroll Chiller and Electric Baseboard"
@@ -119,37 +119,63 @@ class TestTheElection(unittest.TestCase):
 
 
 @needs_engine
-class TestThePipelineLeavesTheProposedAlone(unittest.TestCase):
-    """A compliance run never moves a proposed's control zone.
+class TestThePipelineElectsOnlyWhatItBuilt(unittest.TestCase):
+    """A compliance run never moves the control zone of a shared unit the
+    USER built — it once did, after the proposed sizing run, and changed
+    sample 16's results (#238): the babysitting CLAUDE.md rules out. But when
+    the on-ramp builds a row that states it is shared, the tool is the author,
+    and it finishes the election the build asks for (D-101, #424)."""
 
-    It once did, after the proposed sizing run, for any marked shared unit —
-    and sample 16, built by `build_system` exactly as a user's script builds a
-    model, had its thermostat moved and its results changed by the run. That is
-    the babysitting CLAUDE.md rules out. Election is an AUTHORING step the
-    user takes; the on-ramp builds one unit per thermal block instead (D-101),
-    so the pipeline has no shared unit of its own making to elect."""
-
-    def test_a_marked_shared_unit_is_not_elected(self):
+    def _run(self, *, prebuilt=None, hvac_system=None):
+        from btap import modeling
         from btap._compat import sorted_by_name
         from btap._sdk import load_model
         from btap.codes import performance_compliance
         from btap.modeling.hvac import catalog_report
+        necb_loads = {}
         with tempfile.TemporaryDirectory() as run_dir, warnings.catch_warnings():
             warnings.simplefilter("ignore")
             model = load_model(str(catalog_report.FIXTURE))
-            spaces = {s.nameString(): ["Space Function", "Office enclosed > 25 m2"]
-                      for s in sorted_by_name(model.getSpaces())}
+            if prebuilt:
+                modeling.build_system(model, prebuilt,
+                                      sorted_by_name(model.getThermalZones()))
+            necb_loads["space_type_map"] = {
+                s.nameString(): ["Space Function", "Office enclosed > 25 m2"]
+                for s in sorted_by_name(model.getSpaces())}
+            if hvac_system:
+                necb_loads["hvac_system"] = hvac_system
             result = performance_compliance(
                 model, code="necb2020", simulate="sizing", hdd=3890, run_dir=run_dir,
                 weather={"epw": str(EPW), "ddy": str(DDY)},
-                building={"storeys": 1},
-                necb_loads={"space_type_map": spaces,
-                            "hvac_system": EXPLICITLY_SHARED})
+                building={"storeys": 1}, necb_loads=necb_loads)
         self.assertTrue(any(e["action"] == "proposed sizing run complete"
                             for e in result.audit.entries), "the sizing ran")
-        self.assertEqual([], [e for e in result.audit.entries
-                              if e["action"].startswith("shared unit controlled from")])
+        return result.audit.entries
 
+    @staticmethod
+    def _elections(entries):
+        return [e for e in entries
+                if e["action"].startswith("shared unit controlled from")]
+
+    def test_a_shared_unit_in_the_users_model_is_not_elected(self):
+        entries = self._run(prebuilt=EXPLICITLY_SHARED)
+        self.assertEqual([], self._elections(entries))
+        self.assertEqual([], [e for e in entries if e.get("ruling") == "D-101"
+                              and e["level"] == "warning"])
+
+    def test_the_on_ramps_own_shared_unit_is_elected_and_shouted(self):
+        entries = self._run(hvac_system=EXPLICITLY_SHARED)
+        elections = self._elections(entries)
+        self.assertEqual(1, len(elections))
+        loads = elections[0]["inputs"]["design_heating_load_w"]
+        self.assertEqual(max(loads, key=loads.get), elections[0]["value"])
+        shouted = [e for e in entries if e.get("ruling") == "D-101"
+                   and e["level"] == "warning"]
+        self.assertEqual(1, len(shouted))
+        self.assertTrue(shouted[0]["action"].startswith(
+            f"ONE SHARED UNIT SERVES {len(loads)} ZONES FROM ONE THERMOSTAT"))
+        self.assertEqual(elections[0]["value"], shouted[0]["inputs"]["control_zone"])
+        self.assertEqual("8.4.1.2.", shouted[0]["article"])
 
 
 @needs_sdk
@@ -191,6 +217,31 @@ class TestTheCoolingRule(unittest.TestCase):
                          modeling.elect_control_zones(model, audit=audit))
         self.assertEqual([largest], _control_zones(loops[0]))
         self.assertIn("largest design cooling load", audit.entries[-1]["action"])
+
+
+@needs_engine
+class TestTheElectionCanBeRestricted(unittest.TestCase):
+
+    def test_only_the_named_loops_are_elected(self):
+        """The pipeline elects the loops ITS on-ramp built and no others, so a
+        shared unit the user built beside them keeps its control zone."""
+        from btap import modeling, simulation
+        from btap._compat import sorted_by_name
+        model = load_fixture()
+        zones = sorted_by_name(model.getThermalZones())
+        with warnings.catch_warnings():
+            warnings.simplefilter("ignore")
+            ours = list(modeling.build_system(model, SHARED, zones[:2]).air_loops)
+            theirs = list(modeling.build_system(model, SHARED, zones[2:]).air_loops)
+        before = _control_zones(theirs[0])
+        with tempfile.TemporaryDirectory() as run_dir:
+            simulation.run(model, run_dir=run_dir, sizing_only=True,
+                           weather={"epw": str(EPW), "ddy": str(DDY)})
+        from btap.modeling.hvac import control_zones
+        elected = control_zones.elect_control_zones(
+            model, only={ours[0].nameString()})
+        self.assertEqual([ours[0].nameString()], list(elected))
+        self.assertEqual(before, _control_zones(theirs[0]))
 
 
 if __name__ == "__main__":
