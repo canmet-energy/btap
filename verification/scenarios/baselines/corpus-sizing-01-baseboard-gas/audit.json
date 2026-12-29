@@ -61,7 +61,7 @@
   "inputs": {
    "design_days_kept_monthly_cooling": 5
   },
-  "value": "Toronto Intl AP June .4% Condns DB=>MCWB, Toronto Intl AP May .4% Condns DB=>MCWB, Toronto Intl AP August .4% Condns DB=>MCWB, Toronto Intl AP September .4% Condns DB=>MCWB, Toronto Intl AP July .4% Condns DB=>MCWB",
+  "value": "Toronto Intl AP August .4% Condns DB=>MCWB, Toronto Intl AP July .4% Condns DB=>MCWB, Toronto Intl AP June .4% Condns DB=>MCWB, Toronto Intl AP May .4% Condns DB=>MCWB, Toronto Intl AP September .4% Condns DB=>MCWB",
   "ruling": "D-132",
   "building": "proposed building",
   "level": "decision"
