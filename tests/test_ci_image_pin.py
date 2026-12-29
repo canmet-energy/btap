@@ -1,6 +1,6 @@
 """The CI image tag is content-addressed, and test.yml must use it.
 
-The verify, parity and parity-scenarios jobs run in
+The verify, parity, parity-scenarios and annual-sweep jobs run in
 ``ghcr.io/canmet-energy/btap-ci:<openstudio version>-<sha256(Dockerfile)[:12]>``,
 published by ``.github/workflows/ci-image.yml``. Editing
 ``infra/ci-image/Dockerfile`` without moving the tag in test.yml would leave CI
@@ -36,8 +36,9 @@ class TestTheCiImagePin(unittest.TestCase):
     def test_every_job_image_is_the_content_tag(self):
         tags = re.findall(r"ghcr\.io/canmet-energy/btap-ci:([\w.\-]+)",
                           TEST_WORKFLOW.read_text(encoding="utf-8"))
-        self.assertEqual(4, len(tags),
-                         "verify, verify-sweeps, parity and parity-scenarios each name the image")
+        self.assertEqual(5, len(tags),
+                         "verify, verify-sweeps, parity, parity-scenarios and "
+                         "annual-sweep each name the image")
         self.assertEqual({expected_tag()}, set(tags),
                          "infra/ci-image/Dockerfile changed: publish it (push the change; "
                          "ci-image.yml runs) and move every test.yml image tag to "

@@ -34,6 +34,13 @@ Usage, from the repository root::
     PYTHONPATH=src python3 scripts/necb_annual_sweep.py --out /tmp/sweep \
         --id vav-hw-hwbb-gasboiler-scrollchiller --workers 1
 
+`--record` re-runs the whole catalogue and writes the committed verdict,
+`tests/fixtures/annual_sweep_status.json`; `--check` re-runs it and fails
+when a row's `status` or `raw_status` (its first round's) differs, or a row
+appears or disappears. Unmet hours are recorded and printed, never gated:
+they move with most modelling changes. The dispatch-only `annual-sweep` CI
+job runs `--check`.
+
 Each EnergyPlus run takes an engine slot where the job limits are on (#314).
 Results go to `<out>/results.json`, one row per system.
 """
@@ -304,17 +311,73 @@ def one(system_id, out_root):
     return row
 
 
+#: The committed verdict `--check` compares against and `--record` writes.
+VERDICT = REPO / "tests/fixtures/annual_sweep_status.json"
+#: Gated per row: a run that stops completing cleanly fails the check.
+GATED = ("status", "raw_status")
+#: Recorded for reading, never gated: they move with most modelling changes.
+REPORTED = ("severe", "fatal", "capacity_rounds", "raw_unmet_heat_occ_h",
+            "raw_unmet_cool_occ_h", "unmet_heat_occ_h", "unmet_cool_occ_h")
+
+
+def verdict(rows):
+    import datetime
+    import subprocess
+
+    revision = subprocess.run(["git", "rev-parse", "HEAD"], cwd=REPO,
+                              capture_output=True, text=True).stdout.strip()
+    return {
+        "provenance": {
+            "script": "scripts/necb_annual_sweep.py", "code": CODE,
+            "epw": EPW.name, "ddy": DDY.name, "limit_h": LIMIT_H,
+            "step": STEP, "rounds": ROUNDS, "source_revision": revision,
+            "generated_utc": datetime.datetime.now(datetime.timezone.utc)
+            .isoformat(timespec="seconds"),
+        },
+        "systems": [{"id": row["id"],
+                     **{key: row.get(key) for key in GATED + REPORTED}}
+                    for row in sorted(rows, key=lambda r: r["id"])],
+    }
+
+
+def compare(committed, rows):
+    """The check's findings: a gated field that differs, or a row present on
+    one side only. Unmet hours are printed by the caller, never gated."""
+    old = {row["id"]: row for row in committed["systems"]}
+    new = {row["id"]: row for row in rows}
+    problems = [f"{name}: not in the committed verdict" for name in sorted(new.keys() - old.keys())]
+    problems += [f"{name}: in the committed verdict but not run"
+                 for name in sorted(old.keys() - new.keys())]
+    for name in sorted(old.keys() & new.keys()):
+        for key in GATED:
+            if old[name].get(key) != new[name].get(key):
+                problems.append(f"{name}: {key} {old[name].get(key)} -> "
+                                f"{new[name].get(key)}")
+    return problems
+
+
 def main():
+    import tempfile
+
     ap = argparse.ArgumentParser()
     ap.add_argument("--id", action="append")
     ap.add_argument("--workers", type=int, default=8)
-    ap.add_argument("--out", required=True)
+    ap.add_argument("--out", help="run directory (default: a temporary one)")
+    mode = ap.add_mutually_exclusive_group()
+    mode.add_argument("--check", action="store_true",
+                      help="re-run every system and diff the gated fields "
+                           "against the committed verdict; writes nothing")
+    mode.add_argument("--record", action="store_true",
+                      help="re-run every system and write the committed verdict")
     args = ap.parse_args()
+    if (args.check or args.record) and args.id:
+        ap.error("--check and --record run the whole catalogue; drop --id")
     catalogue = json.loads((REPO / "tests/fixtures/system_simulation_status.json")
                            .read_text())["systems"]
     ids = args.id or [r["id"] for r in catalogue]
-    out = Path(args.out)
+    out = Path(args.out or tempfile.mkdtemp(prefix="necb-annual-sweep-"))
     out.mkdir(parents=True, exist_ok=True)
+    print(f"runs in {out}", flush=True)
     rows = []
     with ProcessPoolExecutor(max_workers=args.workers,
                              mp_context=get_context("spawn")) as pool:
@@ -327,9 +390,19 @@ def main():
                   f"->{row.get('unmet_cool_occ_h')} "
                   f"rounds={row.get('capacity_rounds')}", flush=True)
             (out / "results.json").write_text(json.dumps(rows, indent=1))
+    if args.record:
+        VERDICT.write_text(json.dumps(verdict(rows), indent=2) + "\n")
+        print(f"wrote {VERDICT.relative_to(REPO)}")
+    if args.check:
+        problems = compare(json.loads(VERDICT.read_text()), rows)
+        for problem in problems:
+            print(f"CHANGED {problem}")
+        print(f"annual sweep: {len(rows)} systems, {len(problems)} gated change(s)")
+        return 1 if problems else 0
+    return 0
 
 
 if __name__ == "__main__":
     import btap
     print(f"btap from {btap.__file__}", flush=True)
-    main()
+    raise SystemExit(main())

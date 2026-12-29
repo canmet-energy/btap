@@ -33,6 +33,37 @@ class TestCapacityStep(unittest.TestCase):
         self.assertIsNone(sweep.next_factors(row, {}, self.GLOBAL))
 
 
+class TestTheCheck(unittest.TestCase):
+    COMMITTED = {"systems": [
+        {"id": "a", "status": "ok", "raw_status": "ok", "unmet_heat_occ_h": 10.0},
+        {"id": "b", "status": "simulation_error", "raw_status": "ok"}]}
+
+    def test_unmet_hours_move_without_failing(self):
+        rows = [{"id": "a", "status": "ok", "raw_status": "ok", "unmet_heat_occ_h": 90.0},
+                {"id": "b", "status": "simulation_error", "raw_status": "ok"}]
+        self.assertEqual([], sweep.compare(self.COMMITTED, rows))
+
+    def test_a_row_that_stops_running_cleanly_fails(self):
+        rows = [{"id": "a", "status": "simulation_error", "raw_status": "ok"},
+                {"id": "b", "status": "simulation_error", "raw_status": "ok"}]
+        self.assertEqual(["a: status ok -> simulation_error"],
+                         sweep.compare(self.COMMITTED, rows))
+
+    def test_a_first_round_change_fails_even_when_the_final_matches(self):
+        rows = [{"id": "a", "status": "ok", "raw_status": "ok"},
+                {"id": "b", "status": "simulation_error",
+                 "raw_status": "simulation_error"}]
+        self.assertEqual(["b: raw_status ok -> simulation_error"],
+                         sweep.compare(self.COMMITTED, rows))
+
+    def test_added_and_missing_rows_fail(self):
+        rows = [{"id": "a", "status": "ok", "raw_status": "ok"},
+                {"id": "c", "status": "ok", "raw_status": "ok"}]
+        self.assertEqual(["c: not in the committed verdict",
+                          "b: in the committed verdict but not run"],
+                         sweep.compare(self.COMMITTED, rows))
+
+
 @needs_sdk
 class TestRealisticSetup(unittest.TestCase):
     def test_zones_size_on_the_NECB_setback_not_the_fixture_thermostat(self):

@@ -688,8 +688,12 @@ with `--check --backend local`. The plant-pair sweep
 catalogue system on an NECB 2020 version of the 5-zone fixture. It uses the
 NECB-A thermostats, whose design day carries the night setback, and Kiva
 ground. It applies the 8.4.1.2.(5) capacity increase per zone and reports
-unmet hours before and after. It writes no committed verdict and is not run
-in CI. It is a heavy job: one annual run per system per round.
+unmet hours before and after. `--record` writes the committed verdict,
+`tests/fixtures/annual_sweep_status.json`; `--check` re-runs it, writes
+nothing, and fails when a row's `status` or first-round `raw_status` changes
+or a row appears or disappears. Unmet hours are recorded and printed but never
+gated. The dispatch-only `annual-sweep` CI job runs `--check`. Locally it is a
+heavy job: one annual run per system per round.
 
 ## Pinned oracle
 
@@ -721,20 +725,22 @@ attribution together. Never hand-edit a golden. Full instructions are in
 
 ## CI
 
-`.github/workflows/test.yml` has seven jobs:
+`.github/workflows/test.yml` has nine jobs:
 
 | Job | Role |
 |---|---|
 | `lint` | orphan keys, coverage pointers and generated docs, decisions registry |
 | `python` | import contracts, Ruff, full Python suite, installed-wheel smoke |
+| `daylight-wheel` | daylighting tests against an installed wheel on Windows and macOS |
 | `verify` | required SDK/EnergyPlus suite, NECB checks, sizing scenarios |
 | `verify-sweeps` | catalogue and authored-sample sizing sweeps, re-run and diffed, beside `verify` |
 | `parity` | live pinned oracle, SmallOffice gate, optional golden export |
 | `parity-scenarios` | annual frozen scenarios, in parallel with `parity` |
+| `annual-sweep` | the annual NECB catalogue sweep, re-run and diffed (`--check`) |
 | `main-red` | on a failed push run on `main`, opens/updates an assigned issue (D-94) |
 
 Beside it, `.github/workflows/decisions.yml` is a **separate path-unfiltered
-gate**, not an eighth job. The property it enforces is exactly: path-unfiltered and reachable on pushes to main/develop, pull requests, merge groups and manual dispatch. It carries no `paths`/`paths-ignore` deliberately, and runs
+gate**, not a tenth job. The property it enforces is exactly: path-unfiltered and reachable on pushes to main/develop, pull requests, merge groups and manual dispatch. It carries no `paths`/`paths-ignore` deliberately, and runs
 `generate_decisions.py --check` plus
 `tests.necb.test_decisions_registry{,_sync}` and
 `tests.necb.test_decisions_generator` through stdlib `unittest` — no venv, no
@@ -752,10 +758,12 @@ workflow's own jobs — so a docs-only push to `main` with stale outputs turns
 gate moves that failure from invisible to visible; someone still has to look.
 `[skip ci]` in a head commit message skips it as it would any workflow.
 
-`parity` and `parity-scenarios` are `workflow_dispatch` only; no schedule is
-declared. Run them whenever the oracle pin changes.
+`parity`, `parity-scenarios` and `annual-sweep` are `workflow_dispatch` only;
+no schedule is declared. Run the first two whenever the oracle pin changes, and
+`annual-sweep` before merging an HVAC change that sizes cleanly but might not
+run a year cleanly.
 
-`verify`, `verify-sweeps`, `parity` and `parity-scenarios` run in the CI image
+`verify`, `verify-sweeps`, `parity`, `parity-scenarios` and `annual-sweep` run in the CI image
 `ghcr.io/canmet-energy/btap-ci`, built from `infra/ci-image/Dockerfile` by the
 `ci-image` workflow under a content-addressed tag; `test_ci_image_pin.py` keeps
 `test.yml` on the current one. With the repository variable
