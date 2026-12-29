@@ -8,7 +8,9 @@ Legacy parity notes:
 - The MAU DX cooling coil uses the SEASONAL cooling availability schedule even for
   FPFC (legacy behavior, preserved). On TPFC it follows the changeover instead.
 - The MAU's SetpointManagerSingleZoneReheat has NO explicit control zone (legacy lets
-  OpenStudio pick), and its min/max supply temps are inverted (13.1/13.0) — preserved.
+  OpenStudio pick). Its min/max supply temps are written 13.1/13.0 as in the legacy
+  source and act as a fixed 13 C cap; the MAU heating coil may size to 0 W because
+  the mostly-recirculated mixed air stays above it (D-134).
 """
 
 from __future__ import annotations

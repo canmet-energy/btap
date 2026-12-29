@@ -5374,6 +5374,41 @@
           ]
         }
       ]
+    },
+    {
+      "id": "D-134",
+      "title": "The System 2 and 5 make-up air unit keeps its 13 °C cap and its zero-capacity heating coil",
+      "kind": "runtime_unwired",
+      "editions": [
+        "necb2020",
+        "necb2025"
+      ],
+      "summary": "The make-up air unit built for Systems 2 and 5 has its single-zone reheat setpoint written minimum 13.1 degC, maximum 13.0 degC, and its gas heating coil autosizes to 0 W. Both were reported as defects in the #422 sweep. Measured, they are not: the unit mixes about 8% outdoor air with return air, so on a -12 degC January hour its mixed air is 18.3 degC and its supply 18.6 degC, above the setpoint, and the coil correctly sizes to nothing; the inverted pair acts as a 13 degC cap that cools ventilation air in summer and passes mixed air in winter. Table 8.4.x.7.-B states no ventilation-air temperature. Behaviour is unchanged. The zone fan coils are sized as if the unit supplied neutral 20 degC air, which it does not; a dedicated 100% outdoor-air unit is a separate question. Ruled by phylroy.",
+      "requirements": [
+        {
+          "id": "system_2_5_make_up_air_unit",
+          "label": "Ventilation air unit serving the System 2 and System 5 fan coils",
+          "decided": "The make-up air unit mixes outdoor and return air and caps its supply at 13 degC; its heating coil is autosized and may size to zero when the mixed air never falls below the cap.",
+          "sources": [
+            {
+              "code": "necb",
+              "edition": "2020",
+              "role": "governing",
+              "references": [
+                "Table 8.4.4.7.-B"
+              ]
+            },
+            {
+              "code": "necb",
+              "edition": "2025",
+              "role": "governing",
+              "references": [
+                "Table 8.4.5.7.-B"
+              ]
+            }
+          ]
+        }
+      ]
     }
   ]
 }

@@ -162,7 +162,7 @@
       "zone_heating_sizing_factor": 1.3
     },
     "necb_mau": {
-      "comment": "NECB sys2/sys5 make-up air unit (hvac_system_2_and_5.rb). NOTE the SPM min/max are inverted (min 13.1 > max 13.0) in the legacy source; preserved for parity.",
+      "comment": "NECB sys2/sys5 make-up air unit (hvac_system_2_and_5.rb). The SPM min/max are written 13.1/13.0 as in the legacy source; together they act as a fixed 13 C cap, and the mostly-recirculated mixed air rarely falls below it, so the heating coil may size to 0 W (D-134).",
       "account_for_dedicated_outdoor_air_system": true,
       "dedicated_outdoor_air_system_control_strategy": "NeutralSupplyAir",
       "dedicated_outdoor_air_low_setpoint_temperature_for_design": 20.0,

@@ -181,6 +181,7 @@ audit are drained and archived — see `docs/README.md`.
 - **D-131** — The System 5 two-pipe plant changes over on the outdoor temperature, one loop at a time _(runtime)_
 - **D-132** — Cooling sizing adds the DDY's warm-season monthly 0.4% design days _(runtime)_
 - **D-133** — The reference keeps the Code's 82/60 °C hot-water reset with terminals sized at 82 °C _(runtime_unwired)_
+- **D-134** — The System 2 and 5 make-up air unit keeps its 13 °C cap and its zero-capacity heating coil _(runtime_unwired)_
 
 <!-- TOC END -->
 
@@ -11239,6 +11240,50 @@ separate question about setback realism.
 **Where.** `plant_loops.py` builds the reset as the boiler loop's default;
 `tests/necb/test_hvac_necb_2025.py` checks the built reference of both
 editions against each edition's `heating_plant.hw_reset`.
+
+- Who/when: phylroy ruled option (a), 2026-12-29; recorded by Copilot. No
+  runtime output changes.
+
+<a id="d-134"></a>
+
+## D-134 — The System 2/5 make-up air unit: 13 °C cap and a zero-capacity coil (#422)
+
+**Code.** Table 8.4.4.7.-B (NECB 2020) and 8.4.5.7.-B (NECB 2025) describe
+System 2 as a four-pipe and System 5 as a two-pipe fan coil, constant volume,
+and Note (2) allows their ventilation from a common system. Neither table
+nor note states the ventilation air's temperature.
+
+**What is built.** `fan_coils.py` adds a constant-volume make-up air unit
+with an outdoor-air mixer, a heating coil, a cooling coil and a
+SetpointManager:SingleZoneReheat. The `necb_mau` sizing block writes the
+setpoint's minimum as 13.1 °C and its maximum as 13.0 °C, as the legacy
+`hvac_system_2_and_5.rb` does.
+
+**Finding.** The #422 sweep reported the inverted pair and a gas heating
+coil sized to 0 W (`COIL HEATING GAS 1 0KBTU/HR`). An annual run of
+`mau-fc4-gas-gasboiler-scrollchiller` (Toronto CWEC 2020) shows both are
+benign:
+
+| 16 Jan | outdoor | mixed air | unit supply |
+| --- | --- | --- | --- |
+| 03:00 | −8.0 °C | 15.3 °C | 15.6 °C |
+| 08:00 | −12.4 °C | 18.3 °C | 18.6 °C |
+| 16:00 | −8.9 °C | 18.8 °C | 19.1 °C |
+
+The unit takes about 8% outdoor air, so its mixed air stays above the
+13 °C cap and its heating coil correctly sizes to zero. The inverted pair
+behaves as a fixed 13 °C cap: it cools ventilation air in summer and passes
+mixed air in winter. Writing it 13.0/13.1 would move results by about 0.1 K.
+
+**Ruling.** Keep the behaviour. The comments that called the pair
+"inverted, preserved for parity" now say what it does.
+
+**Not settled.** The zone sizing accounts for the unit as a dedicated
+outdoor-air system supplying neutral 20 °C air (`NeutralSupplyAir`,
+20/20.1 °C), while it delivers about 13 °C in summer and 15–19 °C in winter.
+Modelling a true 100% outdoor-air unit at neutral supply would change the
+System 2 and 5 references and needs its own study (#424 lists the two-pipe
+rows it affects).
 
 - Who/when: phylroy ruled option (a), 2026-12-29; recorded by Copilot. No
   runtime output changes.

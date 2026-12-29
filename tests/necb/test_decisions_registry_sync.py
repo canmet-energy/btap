@@ -73,7 +73,7 @@ NATIVE_STRUCTURED_IDS = (
     "D-104", "D-105", "D-106", "D-107", "D-108", "D-110", "D-111", "D-114", "D-115",
     "D-116", "D-117", "D-118", "D-119", "D-120", "D-121", "D-122", "D-123",
     "D-124", "D-125", "D-127", "D-128", "D-129", "D-130", "D-131",
-    "D-132", "D-133",
+    "D-132", "D-133", "D-134",
 )
 STRUCTURED_IDS = MIGRATED_IDS + NATIVE_STRUCTURED_IDS
 #: Phase D decisions moved from `unverified` to the structured form; the other
@@ -187,6 +187,7 @@ STRUCTURED_RUNTIME_SHA256 = {
     "D-131": "7adc08599f1a2880423f9a38ca1f0e887919bffc439268f21895afd6a4818eaa",
     "D-132": "ef2cd21e4e2bc1628d0508055f306a09b499677108ddd5d714c65fdf1ff36c21",
     "D-133": "4562684952377501f58a7d8eeaa32bce14c7e954c5553ff3cd1cd9a83f61a7d2",
+    "D-134": "81e7127954360b475008e37c85439ee34316e2c0d2d88124f261fb9359fa73e1",
 }
 #: Each structured decision's requirement keys in AUTHORED order, as the
 #: sources record them. Phase C's 23 had them in legacy front matter; Phase
@@ -403,6 +404,7 @@ STRUCTURED_KEYS = {
     "D-131": ("system_5_two_pipe_changeover",),
     "D-132": ("cooling_design_conditions",),
     "D-133": ("reference_hot_water_reset",),
+    "D-134": ("system_2_5_make_up_air_unit",),
 }
 #: Each structured requirement as the sources record it: its label, then its
 #: NECB 2020 and NECB 2025 citations in authored order. A requirement the
@@ -478,6 +480,11 @@ STRUCTURED_REQUIREMENTS = {
         "Reference heating plant hot-water supply temperature reset",
         ("8.4.4.9.(6)(h)",),
         ("8.4.5.9.(6)(h)",),
+    ),
+    "system_2_5_make_up_air_unit": (
+        "Ventilation air unit serving the System 2 and System 5 fan coils",
+        ("Table 8.4.4.7.-B",),
+        ("Table 8.4.5.7.-B",),
     ),
     "condensing_proposal_moves_no_reference": (
         "Reference heating for a proposed condensing gas boiler",
@@ -1918,11 +1925,12 @@ class TestTheCommittedProvisionView(unittest.TestCase):
     #: changeover) each add one governing both; D-131 also carries one
     #: related ASHRAE 90.1 record. D-132 (#420 monthly cooling design days)
     #: adds one governing both and one related ASHRAE Handbook record.
-    #: D-133 (#422 reference hot-water reset) adds one governing both.
-    STRUCTURED, ESTABLISHED, HELD, INCLUDED, OMITTED = 91, 0, 3, 94, 38
-    SOURCE_ROWS = 294
-    GOVERNING_ROWS = 291
-    REQUIREMENTS = 154
+    #: D-133 (#422 reference hot-water reset) and D-134 (#422 System 2/5
+    #: make-up air unit) each add one governing both.
+    STRUCTURED, ESTABLISHED, HELD, INCLUDED, OMITTED = 92, 0, 3, 95, 38
+    SOURCE_ROWS = 296
+    GOVERNING_ROWS = 293
+    REQUIREMENTS = 155
 
     @classmethod
     def setUpClass(cls):
