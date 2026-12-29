@@ -466,6 +466,14 @@ DETERMINATION_SCENARIOS = [
     # same SHW plant, so the added tank energy grows proposed and target
     # alike and the ratio dips. Combined reference cooling unmet hours stay
     # at D-129's 13.75; the #417-only 10.0 does not survive the merge.
+    #
+    # 105.6 -> 108.2 after D-132 (#420) adds the May-September monthly 0.4%
+    # cooling design days. Cooling unmet hours fall as intended: reference
+    # 13.75 -> 8.25, proposed 1.25 -> 0.0, and the proposed no longer needs
+    # the capacity iteration (Zone 1 had been bumped to 1.375; the September
+    # day now sizes it). Larger VAV airflow costs the proposed more reheat
+    # (gas +10.6%) and fan energy (+10%), site +3.6%, against reference +1.1%,
+    # so proposed/target rises.
     {"id": "determination-03-18-vav-hw-subset-reheat-annual",
      "lane": "parity", "kind": "cli", "replaces": [],
      "argv": ["<CORPUS>/18-vav-hw-subset-reheat.osm",
@@ -487,9 +495,9 @@ DETERMINATION_SCENARIOS = [
          {"op": "json_equals", "file": "report.json",
           "path": "reference.unmet_occupied_hours.heating", "value": 0.0},
          {"op": "json_equals", "file": "report.json",
-           "path": "reference.unmet_occupied_hours.cooling", "value": 13.75},
+           "path": "reference.unmet_occupied_hours.cooling", "value": 8.25},
          {"op": "json_equals", "file": "report.json",
-           "path": "proposed.unmet_occupied_hours.cooling", "value": 1.25},
+           "path": "proposed.unmet_occupied_hours.cooling", "value": 0.0},
          # Per block, because an aggregate can hide four drifting blocks.
          {"op": "json_equals", "file": "report.json",
           "path": "reference.zone_unmet_occupied_hours.THERMAL ZONE 5.heating",
@@ -499,7 +507,7 @@ DETERMINATION_SCENARIOS = [
           "value": 0.0},
          # And the verdict is about the PROPOSED building.
          {"op": "json_equals", "file": "report.json",
-          "path": "percent_of_target", "value": 105.6},
+          "path": "percent_of_target", "value": 108.2},
          {"op": "json_equals", "file": "report.json", "path": "compliant",
           "value": False},
      ]},
