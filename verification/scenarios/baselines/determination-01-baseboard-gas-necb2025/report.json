@@ -7,13 +7,13 @@
  "proposed": {
   "mechanical_cooling": false,
   "clean_run": true,
-  "total_site_kwh": 126997.2,
+  "total_site_kwh": 127022.2,
   "electricity_kwh": 40158.3,
-  "natural_gas_kwh": 86838.9,
+  "natural_gas_kwh": 86863.9,
   "district_heating_kwh": 0.0,
   "district_cooling_kwh": 0.0,
   "end_uses_kwh": {
-   "heating": 72252.8,
+   "heating": 72277.8,
    "cooling": 0.0,
    "fans": 0.0,
    "pumps": 1072.2,
@@ -22,69 +22,69 @@
    "water_systems": 14586.1
   },
   "floor_area_m2": 800.0,
-  "eui_kwh_per_m2": 158.7,
+  "eui_kwh_per_m2": 158.8,
   "unmet_occupied_hours": {
    "heating": 47.0,
-   "cooling": 1954.25
+   "cooling": 1953.5
   },
   "zone_unmet_occupied_hours": {
    "THERMAL ZONE 1": {
     "heating": 0.25,
-    "cooling": 1819.75
+    "cooling": 1819.25
    },
    "THERMAL ZONE 2": {
     "heating": 1.25,
-    "cooling": 1622.25
+    "cooling": 1622.0
    },
    "THERMAL ZONE 3": {
     "heating": 1.5,
-    "cooling": 1318.5
+    "cooling": 1318.25
    },
    "THERMAL ZONE 4": {
     "heating": 1.0,
-    "cooling": 1666.0
+    "cooling": 1665.75
    },
    "THERMAL ZONE 5": {
     "heating": 47.0,
     "cooling": 1121.5
    }
   },
-  "ghg_kg_co2e": 18390.4
+  "ghg_kg_co2e": 18395.0
  },
  "reference": {
   "clean_run": true,
-  "total_site_kwh": 132141.7,
-  "electricity_kwh": 53558.3,
-  "natural_gas_kwh": 78583.3,
+  "total_site_kwh": 132525.0,
+  "electricity_kwh": 54588.9,
+  "natural_gas_kwh": 77936.1,
   "district_heating_kwh": 0.0,
   "district_cooling_kwh": 0.0,
   "end_uses_kwh": {
-   "heating": 63983.3,
+   "heating": 63336.1,
    "cooling": 0.0,
-   "fans": 20927.8,
+   "fans": 21961.1,
    "pumps": 52.8,
    "interior_lighting": 9411.1,
    "interior_equipment": 22311.1,
    "water_systems": 14600.0
   },
   "floor_area_m2": 800.0,
-  "eui_kwh_per_m2": 165.2,
+  "eui_kwh_per_m2": 165.7,
   "unmet_occupied_hours": {
    "heating": 0.0,
-   "cooling": 1999.25
+   "cooling": 2003.5
   },
   "zone_unmet_occupied_hours": {
    "THERMAL ZONE 1": {
     "heating": 0.0,
-    "cooling": 1787.0
+    "cooling": 1791.25
    },
    "THERMAL ZONE 2": {
     "heating": 0.0,
-    "cooling": 1554.5
+    "cooling": 1558.25
    },
    "THERMAL ZONE 3": {
     "heating": 0.0,
-    "cooling": 1254.5
+    "cooling": 1254.75
    },
    "THERMAL ZONE 4": {
     "heating": 0.0,
@@ -92,10 +92,10 @@
    },
    "THERMAL ZONE 5": {
     "heating": 0.0,
-    "cooling": 1221.25
+    "cooling": 1226.5
    }
   },
-  "ghg_kg_co2e": 17638.9
+  "ghg_kg_co2e": 17578.9
  },
  "conditioned_blocks": {
   "heating": [
@@ -108,7 +108,7 @@
   "cooling": []
  },
  "capacity_iterations": [],
- "percent_of_target": 96.1,
+ "percent_of_target": 95.8,
  "tier": 1,
  "annual": true,
  "ahj_applied": [
@@ -148,7 +148,7 @@
     "article": "8.4.5.9.(3); 8.4.2.10.(2)",
     "target": "Thermal Zone 1",
     "detail": "zone dispatch: the rooftop air terminal runs before the baseboard",
-    "entry_index": 51
+    "entry_index": 52
    },
    {
     "id": "AHJ-15",
@@ -157,7 +157,7 @@
     "article": "8.4.5.9.(3); 8.4.2.10.(2)",
     "target": "Thermal Zone 2",
     "detail": "zone dispatch: the rooftop air terminal runs before the baseboard",
-    "entry_index": 57
+    "entry_index": 58
    },
    {
     "id": "AHJ-15",
@@ -166,7 +166,7 @@
     "article": "8.4.5.9.(3); 8.4.2.10.(2)",
     "target": "Thermal Zone 3",
     "detail": "zone dispatch: the rooftop air terminal runs before the baseboard",
-    "entry_index": 63
+    "entry_index": 64
    },
    {
     "id": "AHJ-15",
@@ -175,7 +175,7 @@
     "article": "8.4.5.9.(3); 8.4.2.10.(2)",
     "target": "Thermal Zone 4",
     "detail": "zone dispatch: the rooftop air terminal runs before the baseboard",
-    "entry_index": 69
+    "entry_index": 70
    },
    {
     "id": "AHJ-15",
@@ -184,7 +184,7 @@
     "article": "8.4.5.9.(3); 8.4.2.10.(2)",
     "target": "Thermal Zone 5",
     "detail": "zone dispatch: the rooftop air terminal runs before the baseboard",
-    "entry_index": 75
+    "entry_index": 76
    },
    {
     "id": "AHJ-14",
@@ -193,7 +193,7 @@
     "article": "NECB 2025 Table 5.2.12.1.-N; 8.4.6.2.",
     "target": "Primary Boiler",
     "detail": "boiler efficiency applied",
-    "entry_index": 266
+    "entry_index": 267
    },
    {
     "id": "AHJ-14",
@@ -202,7 +202,7 @@
     "article": "NECB 2025 Table 5.2.12.1.-O; 8.4.6.3.",
     "target": "CoilHeatingGasMultiStage_gas",
     "detail": "staged gas heating efficiency applied to every stage",
-    "entry_index": 278
+    "entry_index": 279
    },
    {
     "id": "AHJ-14",
@@ -211,7 +211,7 @@
     "article": "NECB 2025 Table 5.2.12.1.-O; 8.4.6.3.",
     "target": "CoilHeatingGasMultiStage_gas 1",
     "detail": "staged gas heating efficiency applied to every stage",
-    "entry_index": 279
+    "entry_index": 280
    },
    {
     "id": "AHJ-14",
@@ -220,7 +220,7 @@
     "article": "NECB 2025 Table 5.2.12.1.-O; 8.4.6.3.",
     "target": "CoilHeatingGasMultiStage_gas 2",
     "detail": "staged gas heating efficiency applied to every stage",
-    "entry_index": 280
+    "entry_index": 281
    },
    {
     "id": "AHJ-14",
@@ -229,7 +229,7 @@
     "article": "NECB 2025 Table 5.2.12.1.-O; 8.4.6.3.",
     "target": "CoilHeatingGasMultiStage_gas 3",
     "detail": "staged gas heating efficiency applied to every stage",
-    "entry_index": 281
+    "entry_index": 282
    },
    {
     "id": "AHJ-14",
@@ -238,12 +238,12 @@
     "article": "NECB 2025 Table 5.2.12.1.-O; 8.4.6.3.",
     "target": "CoilHeatingGasMultiStage_gas 4",
     "detail": "staged gas heating efficiency applied to every stage",
-    "entry_index": 282
+    "entry_index": 283
    }
   ]
  },
  "ghg": {
-  "percent_of_ghg_target": 104.3,
+  "percent_of_ghg_target": 104.6,
   "level": null
  },
  "compliant": true,

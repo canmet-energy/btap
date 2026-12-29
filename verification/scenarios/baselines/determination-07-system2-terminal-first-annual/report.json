@@ -7,34 +7,34 @@
  "proposed": {
   "mechanical_cooling": true,
   "clean_run": true,
-  "total_site_kwh": 174602.8,
-  "electricity_kwh": 62761.1,
-  "natural_gas_kwh": 111841.7,
+  "total_site_kwh": 180650.0,
+  "electricity_kwh": 65552.8,
+  "natural_gas_kwh": 115097.2,
   "district_heating_kwh": 0.0,
   "district_cooling_kwh": 0.0,
   "end_uses_kwh": {
-   "heating": 111841.7,
-   "cooling": 8744.4,
-   "fans": 7372.2,
-   "pumps": 7394.4,
+   "heating": 115097.2,
+   "cooling": 9969.4,
+   "fans": 8130.6,
+   "pumps": 8208.3,
    "interior_lighting": 16775.0,
    "interior_equipment": 22311.1,
    "water_systems": 0.0
   },
   "floor_area_m2": 800.0,
-  "eui_kwh_per_m2": 218.3,
+  "eui_kwh_per_m2": 225.8,
   "unmet_occupied_hours": {
    "heating": 0.0,
-   "cooling": 1.25
+   "cooling": 0.0
   },
   "zone_unmet_occupied_hours": {
    "THERMAL ZONE 1": {
     "heating": 0.0,
-    "cooling": 0.5
+    "cooling": 0.0
    },
    "THERMAL ZONE 2": {
     "heating": 0.0,
-    "cooling": 0.25
+    "cooling": 0.0
    },
    "THERMAL ZONE 3": {
     "heating": 0.0,
@@ -42,7 +42,7 @@
    },
    "THERMAL ZONE 4": {
     "heating": 0.0,
-    "cooling": 0.5
+    "cooling": 0.0
    },
    "THERMAL ZONE 5": {
     "heating": 0.0,
@@ -52,34 +52,34 @@
  },
  "reference": {
   "clean_run": true,
-  "total_site_kwh": 310533.3,
-  "electricity_kwh": 148894.4,
-  "natural_gas_kwh": 161641.7,
+  "total_site_kwh": 315886.1,
+  "electricity_kwh": 154416.7,
+  "natural_gas_kwh": 161469.4,
   "district_heating_kwh": 0.0,
   "district_cooling_kwh": 0.0,
   "end_uses_kwh": {
-   "heating": 161641.7,
-   "cooling": 14613.9,
-   "fans": 79888.9,
-   "pumps": 14675.0,
+   "heating": 161469.4,
+   "cooling": 15116.7,
+   "fans": 83319.4,
+   "pumps": 15830.6,
    "interior_lighting": 9411.1,
    "interior_equipment": 22311.1,
    "water_systems": 0.0
   },
   "floor_area_m2": 800.0,
-  "eui_kwh_per_m2": 388.2,
+  "eui_kwh_per_m2": 394.9,
   "unmet_occupied_hours": {
-   "heating": 81.75,
-   "cooling": 15.5
+   "heating": 82.25,
+   "cooling": 4.5
   },
   "zone_unmet_occupied_hours": {
    "THERMAL ZONE 1": {
     "heating": 0.0,
-    "cooling": 2.0
+    "cooling": 0.0
    },
    "THERMAL ZONE 2": {
     "heating": 0.0,
-    "cooling": 7.5
+    "cooling": 2.25
    },
    "THERMAL ZONE 3": {
     "heating": 0.0,
@@ -87,11 +87,11 @@
    },
    "THERMAL ZONE 4": {
     "heating": 0.0,
-    "cooling": 4.25
+    "cooling": 0.5
    },
    "THERMAL ZONE 5": {
-    "heating": 81.75,
-    "cooling": 2.5
+    "heating": 82.25,
+    "cooling": 1.75
    }
   }
  },
@@ -115,15 +115,6 @@
   {
    "iteration": 1,
    "bumped": {
-    "proposed": {
-     "mode": "zonal",
-     "zones": {
-      "THERMAL ZONE 1": {
-       "cooling_sizing_factor": 1.375
-      }
-     },
-     "cooling_sizing_factor": 1.375
-    },
     "reference": {
      "mode": "zonal",
      "zones": {
@@ -137,11 +128,11 @@
    "unmet_after": {
     "proposed": {
      "heating": 0.0,
-     "cooling": 1.25
+     "cooling": 0.0
     },
     "reference": {
-     "heating": 119.5,
-     "cooling": 17.25
+     "heating": 118.0,
+     "cooling": 6.5
     }
    }
   },
@@ -152,25 +143,25 @@
      "mode": "zonal",
      "zones": {
       "THERMAL ZONE 5": {
-       "heating_sizing_factor": 1.804
+       "heating_sizing_factor": 1.788
       }
      },
-     "heating_sizing_factor": 1.804
+     "heating_sizing_factor": 1.788
     }
    },
    "unmet_after": {
     "proposed": {
      "heating": 0.0,
-     "cooling": 1.25
+     "cooling": 0.0
     },
     "reference": {
-     "heating": 81.75,
-     "cooling": 15.5
+     "heating": 82.25,
+     "cooling": 4.5
     }
    }
   }
  ],
- "percent_of_target": 56.2,
+ "percent_of_target": 57.2,
  "tier": 2,
  "annual": true,
  "ahj_applied": [
@@ -226,7 +217,7 @@
     "article": "8.4.4.9.(3); 8.4.2.10.(2)",
     "target": "Thermal Zone 1,Thermal Zone 2,Thermal Zone 3,Thermal Zone 4,Thermal Zone 5",
     "detail": "zone dispatch: the make-up-air terminal runs before the fan coil",
-    "entry_index": 83
+    "entry_index": 84
    },
    {
     "id": "AHJ-14",
@@ -235,7 +226,7 @@
     "article": "NECB 2020 Table 5.2.12.1.-O; 8.4.5.3.",
     "target": "Coil Heating Gas 1",
     "detail": "gas heating coil efficiency applied",
-    "entry_index": 286
+    "entry_index": 287
    },
    {
     "id": "AHJ-14",
@@ -244,7 +235,7 @@
     "article": "NECB 2020 Table 5.2.12.1.-O; 8.4.5.3.",
     "target": "Coil Heating Gas 1 0kBtu/hr 0.95 AFUE",
     "detail": "gas heating coil efficiency applied",
-    "entry_index": 316
+    "entry_index": 315
    },
    {
     "id": "AHJ-14",
@@ -253,7 +244,7 @@
     "article": "NECB 2020 Table 5.2.12.1.-N; 8.4.5.2.",
     "target": "Primary Boiler",
     "detail": "boiler efficiency applied",
-    "entry_index": 330
+    "entry_index": 329
    },
    {
     "id": "AHJ-7",
@@ -262,7 +253,7 @@
     "article": "Table 8.4.5.5.-C",
     "target": "Primary Chiller WaterCooled Scroll",
     "detail": "published water-cooled chiller EIR_FT coefficients are NOT used literally \u2014 corrected coefficients applied as an alternative solution",
-    "entry_index": 333
+    "entry_index": 332
    },
    {
     "id": "AHJ-7",
@@ -271,7 +262,7 @@
     "article": "Table 8.4.5.5.-C",
     "target": "Secondary Chiller WaterCooled Scroll",
     "detail": "published water-cooled chiller EIR_FT coefficients are NOT used literally \u2014 corrected coefficients applied as an alternative solution",
-    "entry_index": 336
+    "entry_index": 335
    },
    {
     "id": "AHJ-22",
@@ -280,7 +271,7 @@
     "article": "8.4.5.6.(1)",
     "target": "Cooling Tower Single Speed 1",
     "detail": "prescribed cooling-tower capacity equations are NOT installed \u2014 the engine Merkel effectiveness-NTU model is retained as an alternative solution",
-    "entry_index": 338
+    "entry_index": 337
    },
    {
     "id": "AHJ-14",
@@ -289,7 +280,7 @@
     "article": "NECB 2020 Table 5.2.12.1.-O; 8.4.5.3.",
     "target": "Coil Heating Gas 1 0kBtu/hr 0.95 AFUE 0kBtu/hr 0.95 AFUE",
     "detail": "gas heating coil efficiency applied",
-    "entry_index": 340
+    "entry_index": 339
    }
   ]
  },
