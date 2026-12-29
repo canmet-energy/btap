@@ -55,7 +55,9 @@ determination is split by OWNERSHIP, not by convenience:
   manifest names (`"path": "btap.codes.necb.path"`), exactly as `behaviours`
   are resolved.
 - **`necb/path.py`** — NECB's `CodePath`: `validate` (on-ramp, space-type
-  pre-flight), `climate` (Table C-1 HDD), `prepare_annual`/`consume_annual`
+  pre-flight), `climate` (Table C-1 HDD), `consume_sizing` (electing the
+  control zone of a shared unit the on-ramp built, D-101),
+  `prepare_annual`/`consume_annual`
   (the heat-pump election variables around the pipeline's EnergyPlus call),
   `determine` (reference build → sizing → 8.4.1.2 verdicts → GHG → costing →
   EUI supplement), `abort` (the failure-flush citation, 8.4.2.1),

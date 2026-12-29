@@ -5262,12 +5262,12 @@
         "necb2020",
         "necb2025"
       ],
-      "summary": "Table 8.4.x.7.-B makes System 5 a two-pipe fan coil, which serves heating or cooling but not both at once, and the Code gives no changeover rule. The reference surrogate kept separate hot-water and chilled-water loops with only the coils scheduled by fixed dates; the hot-water pump kept circulating through unavailable coils in summer and every two-pipe annual run ended in a runaway-plant Fatal. The two-pipe system now gets dedicated plant loops, and one outdoor-temperature signal makes exactly one of them, and its coils, available at a time: cooling at or above 22.5 degC, heating at or below 14.1 degC, at least 4 h in a mode before switching. The 15 degF deadband and 4 h follow 2021 IECC C403.4.3.2, a related code and not NECB authority; holding a mode for 4 h, where the IECC only requires controls that allow it, is a modelling choice. The values live in the necb_mau sizing block. The D-39 cooling-only variant has no heating side and is not switched; its cooling stays available all year. This closes AHJ-18.",
+      "summary": "Table 8.4.x.7.-B makes System 5 a two-pipe fan coil, which serves heating or cooling but not both at once, and the Code gives no changeover rule. The catalogue's two-pipe build (the mau-fc2 rows, which build the System 5 reference and proposed buildings alike) kept separate hot-water and chilled-water loops with only the coils scheduled by fixed dates; the hot-water pump kept circulating through unavailable coils in summer and every two-pipe annual run ended in a runaway-plant Fatal. The two-pipe system now gets dedicated plant loops, and one outdoor-temperature signal makes exactly one of them, and its coils, available at a time: cooling at or above 22.5 degC, heating at or below 14.1 degC, at least 4 h in a mode before switching. The 15 degF deadband and 4 h follow 2021 IECC C403.4.3.2, a related code and not NECB authority; holding a mode for 4 h, where the IECC only requires controls that allow it, is this build's design choice. The values live in the necb_mau sizing block. The D-39 cooling-only variant has no heating side and is not switched; its cooling stays available all year. This closes AHJ-18.",
       "requirements": [
         {
           "id": "system_5_two_pipe_changeover",
           "label": "Heating and cooling changeover of the System 5 two-pipe fan coil",
-          "decided": "The two-pipe reference serves one mode at a time on dedicated plant loops; an outdoor-temperature changeover with a deadband and a minimum time in mode selects the mode, and the loop not selected, its pump and its coils are off.",
+          "decided": "A two-pipe fan-coil system serves one mode at a time on dedicated plant loops; an outdoor-temperature changeover with a deadband and a minimum time in mode selects the mode, and the loop not selected, its pump and its coils are off.",
           "sources": [
             {
               "code": "iecc",
@@ -5348,7 +5348,7 @@
         "necb2020",
         "necb2025"
       ],
-      "summary": "The reference hot-water loop resets from 82 degC at -16 degC outdoors to 60 degC at 0 degC, exactly as 8.4.x.9.(6)(h) prescribes, and its hydronic terminals are sized at the 82 degC design water. On mild mornings they deliver about two-thirds of their design output, and the #422 annual sweep traced most hydronic heating unmet hours to setback recovery in that window. The reset stays: it is the Code's own text, sizing at the design water temperature is ordinary practice, and the Code does not ask for terminals sized at the mild-weather temperature, which would oversize the reference. Remaining unmet hours are left to the 8.4.1.2.(5) capacity iteration. Ruled by phylroy.",
+      "summary": "The reference hot-water loop resets from 82 degC at -16 degC outdoors to 60 degC at 0 degC, exactly as 8.4.x.9.(6)(h) prescribes, and its hydronic terminals are sized at the 82 degC design water. On mild mornings they deliver about two-thirds of their design output, and the #422 annual sweep traced most hydronic heating unmet hours to setback recovery in that window. The reset stays: it is the Code's own text, sizing at the design water temperature is ordinary practice, and the Code does not ask for terminals sized at the mild-weather temperature, which would oversize the reference. Remaining unmet hours are left to the 8.4.1.2.(5) capacity iteration. The same reset is also the catalogue's default for every hot-water loop built without a performance-profile setpoint, so a proposed built from the catalogue gets it too unless a profile overrides it. Ruled by phylroy.",
       "requirements": [
         {
           "id": "reference_hot_water_reset",

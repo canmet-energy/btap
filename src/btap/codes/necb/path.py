@@ -87,7 +87,8 @@ def validate(run):
     proposed = run.proposed
     with audit.with_building("input model"):
         if opts["necb_loads"]:
-            _apply_necb_loads(proposed, ruleset, opts["necb_loads"], audit)
+            run.state["onramp_shared"] = _apply_necb_loads(
+                proposed, ruleset, opts["necb_loads"], audit)
         # After the on-ramp (it may have added thermostats to bare geometry):
         # the input must be a simulate-able building before any transform.
         pipeline._validate_input_model(proposed, audit, building=opts["building"])
@@ -307,6 +308,44 @@ def _prepare_proposed_thermal_bridging(model, ruleset, selection, audit):
             inputs={"psi_set": "custom" if isinstance(psi_set, dict) else psi_set},
             article="3.1.1.7.(1)", ruling="D-123")
         thermal_bridging._derate(model, psi_set=psi_set, audit=audit)
+
+
+def consume_sizing(run):
+    """Phase 3 (after the proposed sizing run): finish authoring the shared
+    units the on-ramp built (D-101).
+
+    A catalogue row that STATES it is shared is built as one unit over the
+    zones, following its first zone provisionally. When the tool generated
+    the proposed's HVAC it is the author, so it carries out the election the
+    build asks for: the zone with the largest design heating load. A shared
+    unit in the user's own model is never touched — `only=` limits the
+    election to the loops this run's on-ramp built — because moving a
+    submitted thermostat is the babysitting CLAUDE.md rules out (#238).
+
+    No control zone makes one thermostat serve dissimilar zones (D-101
+    measured 377 h heating unmet before and 564 h cooling after), so each
+    elected unit is also SHOUTED with the likely 8.4.1.2 consequence."""
+    from btap.modeling.hvac import control_zones
+
+    built = run.state.get("onramp_shared")
+    if not built:
+        return
+    audit = run.audit
+    elected = control_zones.elect_control_zones(
+        run.proposed, audit=audit, only=set(built["loops"]))
+    loops = {loop.nameString(): loop for loop in run.proposed.getAirLoopHVACs()}
+    for name, zone in sorted(elected.items()):
+        served = len(loops[name].thermalZones())
+        audit.warn(
+            "hvac",
+            f"ONE SHARED UNIT SERVES {served} ZONES FROM ONE THERMOSTAT — the "
+            f"on-ramp built '{built['system']}' shared, as the catalogue row "
+            f"states, and elected '{zone}' (largest design heating load) as its "
+            f"control zone; the zones it does not follow are likely to go "
+            f"unmet and fail 8.4.1.2. For one unit per thermal block choose a "
+            f"per-zone row, or model the HVAC in the input",
+            target=name, inputs={"zones_served": served, "control_zone": zone},
+            article="8.4.1.2.", ruling="D-101")
 
 
 def prepare_annual(run):
@@ -1001,8 +1040,20 @@ def _eui_compliance(model, *, ruleset, weather, hdd, run_dir, simulate,
     try:
         with audit.with_building("input model"):
             proposed = compliance._load_model(model, audit=audit)
-            if necb_loads:
-                _apply_necb_loads(proposed, ruleset, necb_loads, audit)
+            shared = (_apply_necb_loads(proposed, ruleset, necb_loads, audit)
+                      if necb_loads else None)
+            if shared:
+                # This path runs no sizing run, so there are no design loads
+                # to elect a control zone from (consume_sizing, D-101).
+                for name in shared["loops"]:
+                    audit.warn(
+                        "hvac",
+                        f"CONTROL ZONE NOT ELECTED — the on-ramp built "
+                        f"'{shared['system']}' as one shared unit, and the "
+                        f"archetype-EUI path runs no sizing run to elect its "
+                        f"control zone from, so it follows its first zone; "
+                        f"the zones it does not follow are likely to go unmet",
+                        target=name, ruling="D-101")
             pipeline._validate_input_model(proposed, audit,
                                            building=None,
                                            require_storeys=False)
@@ -1179,7 +1230,11 @@ def _eui_compliance(model, *, ruleset, weather, hdd, run_dir, simulate,
 def _apply_necb_loads(proposed, ruleset, options, audit):
     """The bare-geometry on-ramp: NECB space types -> loads -> lighting ->
     SHW -> (optionally) an HVAC system, all on the proposed clone with the
-    shared audit."""
+    shared audit.
+
+    Returns ``{'system': name, 'loops': [air loop names]}`` for the shared
+    units the on-ramp built with their control zone still provisional, which
+    ``consume_sizing`` elects once the proposed is sized; None otherwise."""
     import btap.modeling as modeling
     from btap._compat import sorted_by_name
     from btap.codes.necb import lighting, loads
@@ -1199,6 +1254,7 @@ def _apply_necb_loads(proposed, ruleset, options, audit):
     if shw_fuel:
         shw_demand._apply_shw(proposed, ruleset, fuel=shw_fuel, audit=audit)
     hvac_system = options.get("hvac_system")
+    shared = []
     if hvac_system:
         config = onramp_hvac_config(hvac_system)
         result = modeling.build_system(
@@ -1224,6 +1280,9 @@ def _apply_necb_loads(proposed, ruleset, options, audit):
         audit.info("hvac",
                    f"proposed HVAC built from the catalog: '{hvac_system}'",
                    inputs={k: v for k, v in inputs.items() if v is not None})
+        from btap.modeling.hvac import control_zones
+        shared = [loop.nameString() for loop in getattr(result, "air_loops", [])
+                  if control_zones.is_marked(loop)]
     audit.decision(
         "compliance",
         "NECB space-use gems applied to the proposed (bare-geometry on-ramp)",
@@ -1232,6 +1291,9 @@ def _apply_necb_loads(proposed, ruleset, options, audit):
                 "shw_fuel": shw_fuel or "none",
                 "hvac_system": hvac_system or "model as given"},
         article="8.4.3.2.")
+    if shared:
+        return {"system": hvac_system, "loops": shared}
+    return None
 
 
 def onramp_hvac_config(system_name):
