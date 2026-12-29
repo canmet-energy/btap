@@ -7,8 +7,8 @@
     "limit_h": 100.0,
     "step": 1.25,
     "rounds": 3,
-    "source_revision": "1570a6722ca397cf2c00b64b172096f3e0737dfe",
-    "generated_utc": "2026-12-29T14:04:38+00:00"
+    "source_revision": "e1ca4328f2c3622c67bab417ff0ff2cccc54caf0",
+    "generated_utc": "2026-12-29T21:45:03+00:00"
   },
   "systems": [
     {
@@ -21,7 +21,9 @@
       "raw_unmet_heat_occ_h": 42.75,
       "raw_unmet_cool_occ_h": 0.0,
       "unmet_heat_occ_h": 42.75,
-      "unmet_cool_occ_h": 0.0
+      "unmet_cool_occ_h": 0.0,
+      "over_limit": false,
+      "known_cause": null
     },
     {
       "id": "bb-hwbb-awhp-elecbu",
@@ -33,7 +35,9 @@
       "raw_unmet_heat_occ_h": 50.5,
       "raw_unmet_cool_occ_h": 0.0,
       "unmet_heat_occ_h": 50.5,
-      "unmet_cool_occ_h": 0.0
+      "unmet_cool_occ_h": 0.0,
+      "over_limit": false,
+      "known_cause": null
     },
     {
       "id": "bb-hwbb-awhp-elecbu-lift",
@@ -45,7 +49,9 @@
       "raw_unmet_heat_occ_h": 47.0,
       "raw_unmet_cool_occ_h": 0.0,
       "unmet_heat_occ_h": 47.0,
-      "unmet_cool_occ_h": 0.0
+      "unmet_cool_occ_h": 0.0,
+      "over_limit": false,
+      "known_cause": null
     },
     {
       "id": "bb-hwbb-awhp-gasbu",
@@ -57,7 +63,9 @@
       "raw_unmet_heat_occ_h": 50.5,
       "raw_unmet_cool_occ_h": 0.0,
       "unmet_heat_occ_h": 50.5,
-      "unmet_cool_occ_h": 0.0
+      "unmet_cool_occ_h": 0.0,
+      "over_limit": false,
+      "known_cause": null
     },
     {
       "id": "bb-hwbb-awhp-gasbu-lift",
@@ -69,7 +77,9 @@
       "raw_unmet_heat_occ_h": 47.0,
       "raw_unmet_cool_occ_h": 0.0,
       "unmet_heat_occ_h": 47.0,
-      "unmet_cool_occ_h": 0.0
+      "unmet_cool_occ_h": 0.0,
+      "over_limit": false,
+      "known_cause": null
     },
     {
       "id": "bb-hwbb-condgasboiler",
@@ -81,7 +91,9 @@
       "raw_unmet_heat_occ_h": 43.25,
       "raw_unmet_cool_occ_h": 0.0,
       "unmet_heat_occ_h": 43.25,
-      "unmet_cool_occ_h": 0.0
+      "unmet_cool_occ_h": 0.0,
+      "over_limit": false,
+      "known_cause": null
     },
     {
       "id": "bb-hwbb-district",
@@ -93,7 +105,9 @@
       "raw_unmet_heat_occ_h": 47.5,
       "raw_unmet_cool_occ_h": 0.0,
       "unmet_heat_occ_h": 47.5,
-      "unmet_cool_occ_h": 0.0
+      "unmet_cool_occ_h": 0.0,
+      "over_limit": false,
+      "known_cause": null
     },
     {
       "id": "bb-hwbb-gasboiler",
@@ -105,7 +119,9 @@
       "raw_unmet_heat_occ_h": 46.75,
       "raw_unmet_cool_occ_h": 0.0,
       "unmet_heat_occ_h": 46.75,
-      "unmet_cool_occ_h": 0.0
+      "unmet_cool_occ_h": 0.0,
+      "over_limit": false,
+      "known_cause": null
     },
     {
       "id": "crah-acscrollchiller",
@@ -117,7 +133,9 @@
       "raw_unmet_heat_occ_h": 0.0,
       "raw_unmet_cool_occ_h": 0.0,
       "unmet_heat_occ_h": 0.0,
-      "unmet_cool_occ_h": 0.0
+      "unmet_cool_occ_h": 0.0,
+      "over_limit": false,
+      "known_cause": null
     },
     {
       "id": "cvrh-ashp-elecrh-elecbb",
@@ -129,7 +147,9 @@
       "raw_unmet_heat_occ_h": 52.5,
       "raw_unmet_cool_occ_h": 0.0,
       "unmet_heat_occ_h": 52.5,
-      "unmet_cool_occ_h": 0.0
+      "unmet_cool_occ_h": 0.0,
+      "over_limit": false,
+      "known_cause": null
     },
     {
       "id": "cvrh-ashp-elecrh-hwbb-gasboiler",
@@ -141,7 +161,9 @@
       "raw_unmet_heat_occ_h": 67.0,
       "raw_unmet_cool_occ_h": 0.0,
       "unmet_heat_occ_h": 67.0,
-      "unmet_cool_occ_h": 0.0
+      "unmet_cool_occ_h": 0.0,
+      "over_limit": false,
+      "known_cause": null
     },
     {
       "id": "cvrh-ashp-gasrh-elecbb",
@@ -153,7 +175,9 @@
       "raw_unmet_heat_occ_h": 52.5,
       "raw_unmet_cool_occ_h": 0.0,
       "unmet_heat_occ_h": 52.5,
-      "unmet_cool_occ_h": 0.0
+      "unmet_cool_occ_h": 0.0,
+      "over_limit": false,
+      "known_cause": null
     },
     {
       "id": "cvrh-ashp-gasrh-hwbb-gasboiler",
@@ -165,7 +189,9 @@
       "raw_unmet_heat_occ_h": 67.0,
       "raw_unmet_cool_occ_h": 0.0,
       "unmet_heat_occ_h": 67.0,
-      "unmet_cool_occ_h": 0.0
+      "unmet_cool_occ_h": 0.0,
+      "over_limit": false,
+      "known_cause": null
     },
     {
       "id": "cvrh-hw-gasboiler",
@@ -174,10 +200,12 @@
       "severe": 0,
       "fatal": 0,
       "capacity_rounds": 0,
-      "raw_unmet_heat_occ_h": 48.5,
+      "raw_unmet_heat_occ_h": 48.0,
       "raw_unmet_cool_occ_h": 0.0,
-      "unmet_heat_occ_h": 48.5,
-      "unmet_cool_occ_h": 0.0
+      "unmet_heat_occ_h": 48.0,
+      "unmet_cool_occ_h": 0.0,
+      "over_limit": false,
+      "known_cause": null
     },
     {
       "id": "ddvav-gas-dx",
@@ -189,7 +217,9 @@
       "raw_unmet_heat_occ_h": 45.75,
       "raw_unmet_cool_occ_h": 0.0,
       "unmet_heat_occ_h": 45.75,
-      "unmet_cool_occ_h": 0.0
+      "unmet_cool_occ_h": 0.0,
+      "over_limit": false,
+      "known_cause": null
     },
     {
       "id": "ddvav-hw-gasboiler-scrollchiller",
@@ -201,7 +231,9 @@
       "raw_unmet_heat_occ_h": 46.0,
       "raw_unmet_cool_occ_h": 0.0,
       "unmet_heat_occ_h": 46.0,
-      "unmet_cool_occ_h": 0.0
+      "unmet_cool_occ_h": 0.0,
+      "over_limit": false,
+      "known_cause": null
     },
     {
       "id": "doas-acb-elec-elecbb-acscrollchiller",
@@ -213,7 +245,9 @@
       "raw_unmet_heat_occ_h": 48.5,
       "raw_unmet_cool_occ_h": 15.0,
       "unmet_heat_occ_h": 48.5,
-      "unmet_cool_occ_h": 15.0
+      "unmet_cool_occ_h": 15.0,
+      "over_limit": false,
+      "known_cause": null
     },
     {
       "id": "doas-elec",
@@ -225,7 +259,9 @@
       "raw_unmet_heat_occ_h": 0.0,
       "raw_unmet_cool_occ_h": 0.0,
       "unmet_heat_occ_h": 0.0,
-      "unmet_cool_occ_h": 0.0
+      "unmet_cool_occ_h": 0.0,
+      "over_limit": false,
+      "known_cause": null
     },
     {
       "id": "doas-fc4-ashp-elecsupp-awhp-elecboiler",
@@ -237,7 +273,9 @@
       "raw_unmet_heat_occ_h": 43.75,
       "raw_unmet_cool_occ_h": 0.0,
       "unmet_heat_occ_h": 43.75,
-      "unmet_cool_occ_h": 0.0
+      "unmet_cool_occ_h": 0.0,
+      "over_limit": false,
+      "known_cause": null
     },
     {
       "id": "doas-fc4-elec-district-acscrollchiller",
@@ -249,7 +287,9 @@
       "raw_unmet_heat_occ_h": 58.25,
       "raw_unmet_cool_occ_h": 0.0,
       "unmet_heat_occ_h": 58.25,
-      "unmet_cool_occ_h": 0.0
+      "unmet_cool_occ_h": 0.0,
+      "over_limit": false,
+      "known_cause": null
     },
     {
       "id": "doas-fc4-elec-district-districtchw",
@@ -261,7 +301,9 @@
       "raw_unmet_heat_occ_h": 58.25,
       "raw_unmet_cool_occ_h": 0.0,
       "unmet_heat_occ_h": 58.25,
-      "unmet_cool_occ_h": 0.0
+      "unmet_cool_occ_h": 0.0,
+      "over_limit": false,
+      "known_cause": null
     },
     {
       "id": "doas-fc4-elec-district-scrollchiller",
@@ -273,7 +315,9 @@
       "raw_unmet_heat_occ_h": 58.25,
       "raw_unmet_cool_occ_h": 0.0,
       "unmet_heat_occ_h": 58.25,
-      "unmet_cool_occ_h": 0.0
+      "unmet_cool_occ_h": 0.0,
+      "over_limit": false,
+      "known_cause": null
     },
     {
       "id": "doas-fc4-elec-gasboiler-acscrollchiller",
@@ -285,7 +329,9 @@
       "raw_unmet_heat_occ_h": 58.25,
       "raw_unmet_cool_occ_h": 0.0,
       "unmet_heat_occ_h": 58.25,
-      "unmet_cool_occ_h": 0.0
+      "unmet_cool_occ_h": 0.0,
+      "over_limit": false,
+      "known_cause": null
     },
     {
       "id": "doas-fc4-elec-gasboiler-districtchw",
@@ -297,7 +343,9 @@
       "raw_unmet_heat_occ_h": 58.25,
       "raw_unmet_cool_occ_h": 0.0,
       "unmet_heat_occ_h": 58.25,
-      "unmet_cool_occ_h": 0.0
+      "unmet_cool_occ_h": 0.0,
+      "over_limit": false,
+      "known_cause": null
     },
     {
       "id": "doas-fc4-elec-gasboiler-scrollchiller",
@@ -309,7 +357,9 @@
       "raw_unmet_heat_occ_h": 58.25,
       "raw_unmet_cool_occ_h": 0.0,
       "unmet_heat_occ_h": 58.25,
-      "unmet_cool_occ_h": 0.0
+      "unmet_cool_occ_h": 0.0,
+      "over_limit": false,
+      "known_cause": null
     },
     {
       "id": "doas-fc4-hw-chw-awhp-elecboiler",
@@ -321,7 +371,9 @@
       "raw_unmet_heat_occ_h": 44.5,
       "raw_unmet_cool_occ_h": 0.0,
       "unmet_heat_occ_h": 44.5,
-      "unmet_cool_occ_h": 0.0
+      "unmet_cool_occ_h": 0.0,
+      "over_limit": false,
+      "known_cause": null
     },
     {
       "id": "doas-fc4-hw-chw-gshp-elecboiler",
@@ -333,7 +385,9 @@
       "raw_unmet_heat_occ_h": 43.0,
       "raw_unmet_cool_occ_h": 0.0,
       "unmet_heat_occ_h": 43.0,
-      "unmet_cool_occ_h": 0.0
+      "unmet_cool_occ_h": 0.0,
+      "over_limit": false,
+      "known_cause": null
     },
     {
       "id": "doas-pcb-elec-elecbb-acscrollchiller",
@@ -345,7 +399,9 @@
       "raw_unmet_heat_occ_h": 48.5,
       "raw_unmet_cool_occ_h": 16.75,
       "unmet_heat_occ_h": 48.5,
-      "unmet_cool_occ_h": 16.75
+      "unmet_cool_occ_h": 16.75,
+      "over_limit": false,
+      "known_cause": null
     },
     {
       "id": "doas-ptac-ashp-elecsupp-elecbb",
@@ -357,7 +413,9 @@
       "raw_unmet_heat_occ_h": 48.5,
       "raw_unmet_cool_occ_h": 0.0,
       "unmet_heat_occ_h": 48.5,
-      "unmet_cool_occ_h": 0.0
+      "unmet_cool_occ_h": 0.0,
+      "over_limit": false,
+      "known_cause": null
     },
     {
       "id": "doas-ptac-ccashp-elecsupp-elecbb",
@@ -369,7 +427,9 @@
       "raw_unmet_heat_occ_h": 48.5,
       "raw_unmet_cool_occ_h": 0.0,
       "unmet_heat_occ_h": 48.5,
-      "unmet_cool_occ_h": 0.0
+      "unmet_cool_occ_h": 0.0,
+      "over_limit": false,
+      "known_cause": null
     },
     {
       "id": "doas-pthp-ashp-elecsupp",
@@ -381,7 +441,9 @@
       "raw_unmet_heat_occ_h": 46.5,
       "raw_unmet_cool_occ_h": 0.0,
       "unmet_heat_occ_h": 46.5,
-      "unmet_cool_occ_h": 0.0
+      "unmet_cool_occ_h": 0.0,
+      "over_limit": false,
+      "known_cause": null
     },
     {
       "id": "doas-untempered",
@@ -393,7 +455,9 @@
       "raw_unmet_heat_occ_h": 0.0,
       "raw_unmet_cool_occ_h": 0.0,
       "unmet_heat_occ_h": 0.0,
-      "unmet_cool_occ_h": 0.0
+      "unmet_cool_occ_h": 0.0,
+      "over_limit": false,
+      "known_cause": null
     },
     {
       "id": "doas-vrf-ashp-elecsupp",
@@ -405,7 +469,9 @@
       "raw_unmet_heat_occ_h": 48.0,
       "raw_unmet_cool_occ_h": 10.0,
       "unmet_heat_occ_h": 48.0,
-      "unmet_cool_occ_h": 10.0
+      "unmet_cool_occ_h": 10.0,
+      "over_limit": false,
+      "known_cause": null
     },
     {
       "id": "doas-vrf-ccashp-elecsupp",
@@ -417,7 +483,9 @@
       "raw_unmet_heat_occ_h": 48.0,
       "raw_unmet_cool_occ_h": 10.0,
       "unmet_heat_occ_h": 48.0,
-      "unmet_cool_occ_h": 10.0
+      "unmet_cool_occ_h": 10.0,
+      "over_limit": false,
+      "known_cause": null
     },
     {
       "id": "doas-vrf-elec",
@@ -429,7 +497,9 @@
       "raw_unmet_heat_occ_h": 56.25,
       "raw_unmet_cool_occ_h": 9.5,
       "unmet_heat_occ_h": 56.25,
-      "unmet_cool_occ_h": 9.5
+      "unmet_cool_occ_h": 9.5,
+      "over_limit": false,
+      "known_cause": null
     },
     {
       "id": "doas-wshp-elec-gasboiler-fluidcooler",
@@ -441,7 +511,9 @@
       "raw_unmet_heat_occ_h": 48.25,
       "raw_unmet_cool_occ_h": 0.0,
       "unmet_heat_occ_h": 48.25,
-      "unmet_cool_occ_h": 0.0
+      "unmet_cool_occ_h": 0.0,
+      "over_limit": false,
+      "known_cause": null
     },
     {
       "id": "doas-wshp-elec-gasboiler-tower",
@@ -453,7 +525,9 @@
       "raw_unmet_heat_occ_h": 48.25,
       "raw_unmet_cool_occ_h": 0.0,
       "unmet_heat_occ_h": 48.25,
-      "unmet_cool_occ_h": 0.0
+      "unmet_cool_occ_h": 0.0,
+      "over_limit": false,
+      "known_cause": null
     },
     {
       "id": "doas-wshp-elec-groundloop",
@@ -465,7 +539,9 @@
       "raw_unmet_heat_occ_h": 47.75,
       "raw_unmet_cool_occ_h": 0.0,
       "unmet_heat_occ_h": 47.75,
-      "unmet_cool_occ_h": 0.0
+      "unmet_cool_occ_h": 0.0,
+      "over_limit": false,
+      "known_cause": null
     },
     {
       "id": "evap",
@@ -477,7 +553,9 @@
       "raw_unmet_heat_occ_h": 0.0,
       "raw_unmet_cool_occ_h": 162.75,
       "unmet_heat_occ_h": 0.0,
-      "unmet_cool_occ_h": 120.25
+      "unmet_cool_occ_h": 120.25,
+      "over_limit": false,
+      "known_cause": null
     },
     {
       "id": "evap-elecbb",
@@ -489,7 +567,9 @@
       "raw_unmet_heat_occ_h": 167.25,
       "raw_unmet_cool_occ_h": 138.75,
       "unmet_heat_occ_h": 167.75,
-      "unmet_cool_occ_h": 122.25
+      "unmet_cool_occ_h": 122.25,
+      "over_limit": false,
+      "known_cause": null
     },
     {
       "id": "furnace-gas",
@@ -501,7 +581,9 @@
       "raw_unmet_heat_occ_h": 0.0,
       "raw_unmet_cool_occ_h": 0.0,
       "unmet_heat_occ_h": 0.0,
-      "unmet_cool_occ_h": 0.0
+      "unmet_cool_occ_h": 0.0,
+      "over_limit": false,
+      "known_cause": null
     },
     {
       "id": "furnace-gas-dx-nooa-shared",
@@ -510,10 +592,12 @@
       "severe": 0,
       "fatal": 0,
       "capacity_rounds": 3,
-      "raw_unmet_heat_occ_h": 1867.5,
-      "raw_unmet_cool_occ_h": 1072.25,
-      "unmet_heat_occ_h": 611.5,
-      "unmet_cool_occ_h": 451.0
+      "raw_unmet_heat_occ_h": 236.75,
+      "raw_unmet_cool_occ_h": 1936.75,
+      "unmet_heat_occ_h": 59.75,
+      "unmet_cool_occ_h": 1372.25,
+      "over_limit": true,
+      "known_cause": "one shared unit, one thermostat for dissimilar zones (D-101)"
     },
     {
       "id": "hv-elec",
@@ -525,7 +609,9 @@
       "raw_unmet_heat_occ_h": 0.0,
       "raw_unmet_cool_occ_h": 0.0,
       "unmet_heat_occ_h": 0.0,
-      "unmet_cool_occ_h": 0.0
+      "unmet_cool_occ_h": 0.0,
+      "over_limit": false,
+      "known_cause": null
     },
     {
       "id": "hv-hw-100oa-gasboiler-shared",
@@ -534,22 +620,26 @@
       "severe": 0,
       "fatal": 0,
       "capacity_rounds": 3,
-      "raw_unmet_heat_occ_h": 2266.0,
+      "raw_unmet_heat_occ_h": 310.75,
       "raw_unmet_cool_occ_h": 0.0,
-      "unmet_heat_occ_h": 1207.75,
-      "unmet_cool_occ_h": 0.0
+      "unmet_heat_occ_h": 153.0,
+      "unmet_cool_occ_h": 0.0,
+      "over_limit": true,
+      "known_cause": "one shared unit, one thermostat for dissimilar zones (D-101)"
     },
     {
       "id": "hv-hw-gasboiler-shared",
-      "status": "simulation_error",
+      "status": "ok",
       "raw_status": "ok",
-      "severe": 2,
+      "severe": 0,
       "fatal": 0,
       "capacity_rounds": 3,
-      "raw_unmet_heat_occ_h": 1928.5,
+      "raw_unmet_heat_occ_h": 259.25,
       "raw_unmet_cool_occ_h": 0.0,
-      "unmet_heat_occ_h": 725.75,
-      "unmet_cool_occ_h": 0.0
+      "unmet_heat_occ_h": 89.0,
+      "unmet_cool_occ_h": 0.0,
+      "over_limit": false,
+      "known_cause": null
     },
     {
       "id": "mau-fc2-gas-chw-gasboiler-centrifchiller",
@@ -561,7 +651,9 @@
       "raw_unmet_heat_occ_h": 847.0,
       "raw_unmet_cool_occ_h": 451.0,
       "unmet_heat_occ_h": 1137.75,
-      "unmet_cool_occ_h": 450.0
+      "unmet_cool_occ_h": 450.0,
+      "over_limit": true,
+      "known_cause": "two-pipe: one mode at a time (D-131)"
     },
     {
       "id": "mau-fc2-gas-chw-gasboiler-recipchiller",
@@ -573,7 +665,9 @@
       "raw_unmet_heat_occ_h": 847.0,
       "raw_unmet_cool_occ_h": 451.0,
       "unmet_heat_occ_h": 1137.75,
-      "unmet_cool_occ_h": 450.0
+      "unmet_cool_occ_h": 450.0,
+      "over_limit": true,
+      "known_cause": "two-pipe: one mode at a time (D-131)"
     },
     {
       "id": "mau-fc2-gas-chw-gasboiler-screwchiller",
@@ -585,7 +679,9 @@
       "raw_unmet_heat_occ_h": 847.0,
       "raw_unmet_cool_occ_h": 451.0,
       "unmet_heat_occ_h": 1137.75,
-      "unmet_cool_occ_h": 450.0
+      "unmet_cool_occ_h": 450.0,
+      "over_limit": true,
+      "known_cause": "two-pipe: one mode at a time (D-131)"
     },
     {
       "id": "mau-fc2-gas-chw-gasboiler-scrollchiller",
@@ -597,7 +693,9 @@
       "raw_unmet_heat_occ_h": 847.0,
       "raw_unmet_cool_occ_h": 451.0,
       "unmet_heat_occ_h": 1137.75,
-      "unmet_cool_occ_h": 450.0
+      "unmet_cool_occ_h": 450.0,
+      "over_limit": true,
+      "known_cause": "two-pipe: one mode at a time (D-131)"
     },
     {
       "id": "mau-fc2-gas-gasboiler-centrifchiller",
@@ -609,7 +707,9 @@
       "raw_unmet_heat_occ_h": 845.25,
       "raw_unmet_cool_occ_h": 451.5,
       "unmet_heat_occ_h": 1137.75,
-      "unmet_cool_occ_h": 450.0
+      "unmet_cool_occ_h": 450.0,
+      "over_limit": true,
+      "known_cause": "two-pipe: one mode at a time (D-131)"
     },
     {
       "id": "mau-fc2-gas-gasboiler-recipchiller",
@@ -621,7 +721,9 @@
       "raw_unmet_heat_occ_h": 845.25,
       "raw_unmet_cool_occ_h": 451.5,
       "unmet_heat_occ_h": 1137.75,
-      "unmet_cool_occ_h": 450.0
+      "unmet_cool_occ_h": 450.0,
+      "over_limit": true,
+      "known_cause": "two-pipe: one mode at a time (D-131)"
     },
     {
       "id": "mau-fc2-gas-gasboiler-screwchiller",
@@ -633,7 +735,9 @@
       "raw_unmet_heat_occ_h": 845.25,
       "raw_unmet_cool_occ_h": 451.5,
       "unmet_heat_occ_h": 1137.75,
-      "unmet_cool_occ_h": 450.0
+      "unmet_cool_occ_h": 450.0,
+      "over_limit": true,
+      "known_cause": "two-pipe: one mode at a time (D-131)"
     },
     {
       "id": "mau-fc2-gas-gasboiler-scrollchiller",
@@ -645,7 +749,9 @@
       "raw_unmet_heat_occ_h": 845.25,
       "raw_unmet_cool_occ_h": 451.5,
       "unmet_heat_occ_h": 1137.75,
-      "unmet_cool_occ_h": 450.0
+      "unmet_cool_occ_h": 450.0,
+      "over_limit": true,
+      "known_cause": "two-pipe: one mode at a time (D-131)"
     },
     {
       "id": "mau-fc4-elec-awhp-elecbu-scrollchiller",
@@ -657,7 +763,9 @@
       "raw_unmet_heat_occ_h": 62.0,
       "raw_unmet_cool_occ_h": 0.0,
       "unmet_heat_occ_h": 62.0,
-      "unmet_cool_occ_h": 0.0
+      "unmet_cool_occ_h": 0.0,
+      "over_limit": false,
+      "known_cause": null
     },
     {
       "id": "mau-fc4-gas-awhp-gasbu-scrollchiller",
@@ -669,7 +777,9 @@
       "raw_unmet_heat_occ_h": 62.0,
       "raw_unmet_cool_occ_h": 0.0,
       "unmet_heat_occ_h": 62.0,
-      "unmet_cool_occ_h": 0.0
+      "unmet_cool_occ_h": 0.0,
+      "over_limit": false,
+      "known_cause": null
     },
     {
       "id": "mau-fc4-gas-chw-gasboiler-centrifchiller",
@@ -681,7 +791,9 @@
       "raw_unmet_heat_occ_h": 79.75,
       "raw_unmet_cool_occ_h": 0.0,
       "unmet_heat_occ_h": 79.75,
-      "unmet_cool_occ_h": 0.0
+      "unmet_cool_occ_h": 0.0,
+      "over_limit": false,
+      "known_cause": null
     },
     {
       "id": "mau-fc4-gas-chw-gasboiler-recipchiller",
@@ -693,7 +805,9 @@
       "raw_unmet_heat_occ_h": 79.75,
       "raw_unmet_cool_occ_h": 0.0,
       "unmet_heat_occ_h": 79.75,
-      "unmet_cool_occ_h": 0.0
+      "unmet_cool_occ_h": 0.0,
+      "over_limit": false,
+      "known_cause": null
     },
     {
       "id": "mau-fc4-gas-chw-gasboiler-screwchiller",
@@ -705,7 +819,9 @@
       "raw_unmet_heat_occ_h": 79.75,
       "raw_unmet_cool_occ_h": 0.0,
       "unmet_heat_occ_h": 79.75,
-      "unmet_cool_occ_h": 0.0
+      "unmet_cool_occ_h": 0.0,
+      "over_limit": false,
+      "known_cause": null
     },
     {
       "id": "mau-fc4-gas-chw-gasboiler-scrollchiller",
@@ -717,7 +833,9 @@
       "raw_unmet_heat_occ_h": 79.75,
       "raw_unmet_cool_occ_h": 0.0,
       "unmet_heat_occ_h": 79.75,
-      "unmet_cool_occ_h": 0.0
+      "unmet_cool_occ_h": 0.0,
+      "over_limit": false,
+      "known_cause": null
     },
     {
       "id": "mau-fc4-gas-condgasboiler-scrollchiller",
@@ -729,7 +847,9 @@
       "raw_unmet_heat_occ_h": 57.0,
       "raw_unmet_cool_occ_h": 0.0,
       "unmet_heat_occ_h": 57.0,
-      "unmet_cool_occ_h": 0.0
+      "unmet_cool_occ_h": 0.0,
+      "over_limit": false,
+      "known_cause": null
     },
     {
       "id": "mau-fc4-gas-gasboiler-centrifchiller",
@@ -741,7 +861,9 @@
       "raw_unmet_heat_occ_h": 79.75,
       "raw_unmet_cool_occ_h": 0.0,
       "unmet_heat_occ_h": 79.75,
-      "unmet_cool_occ_h": 0.0
+      "unmet_cool_occ_h": 0.0,
+      "over_limit": false,
+      "known_cause": null
     },
     {
       "id": "mau-fc4-gas-gasboiler-recipchiller",
@@ -753,7 +875,9 @@
       "raw_unmet_heat_occ_h": 79.75,
       "raw_unmet_cool_occ_h": 0.0,
       "unmet_heat_occ_h": 79.75,
-      "unmet_cool_occ_h": 0.0
+      "unmet_cool_occ_h": 0.0,
+      "over_limit": false,
+      "known_cause": null
     },
     {
       "id": "mau-fc4-gas-gasboiler-screwchiller",
@@ -765,7 +889,9 @@
       "raw_unmet_heat_occ_h": 79.75,
       "raw_unmet_cool_occ_h": 0.0,
       "unmet_heat_occ_h": 79.75,
-      "unmet_cool_occ_h": 0.0
+      "unmet_cool_occ_h": 0.0,
+      "over_limit": false,
+      "known_cause": null
     },
     {
       "id": "mau-fc4-gas-gasboiler-scrollchiller",
@@ -777,7 +903,9 @@
       "raw_unmet_heat_occ_h": 79.75,
       "raw_unmet_cool_occ_h": 0.0,
       "unmet_heat_occ_h": 79.75,
-      "unmet_cool_occ_h": 0.0
+      "unmet_cool_occ_h": 0.0,
+      "over_limit": false,
+      "known_cause": null
     },
     {
       "id": "mau-ptac-elec-elecbb",
@@ -789,7 +917,9 @@
       "raw_unmet_heat_occ_h": 47.25,
       "raw_unmet_cool_occ_h": 0.0,
       "unmet_heat_occ_h": 47.25,
-      "unmet_cool_occ_h": 0.0
+      "unmet_cool_occ_h": 0.0,
+      "over_limit": false,
+      "known_cause": null
     },
     {
       "id": "mau-ptac-elec-hwbb-gasboiler",
@@ -801,7 +931,9 @@
       "raw_unmet_heat_occ_h": 52.75,
       "raw_unmet_cool_occ_h": 0.0,
       "unmet_heat_occ_h": 52.75,
-      "unmet_cool_occ_h": 0.0
+      "unmet_cool_occ_h": 0.0,
+      "over_limit": false,
+      "known_cause": null
     },
     {
       "id": "mau-ptac-hw-elecbb-gasboiler",
@@ -813,7 +945,9 @@
       "raw_unmet_heat_occ_h": 47.25,
       "raw_unmet_cool_occ_h": 0.0,
       "unmet_heat_occ_h": 47.25,
-      "unmet_cool_occ_h": 0.0
+      "unmet_cool_occ_h": 0.0,
+      "over_limit": false,
+      "known_cause": null
     },
     {
       "id": "mau-ptac-hw-hwbb-gasboiler",
@@ -825,7 +959,9 @@
       "raw_unmet_heat_occ_h": 52.75,
       "raw_unmet_cool_occ_h": 0.0,
       "unmet_heat_occ_h": 52.75,
-      "unmet_cool_occ_h": 0.0
+      "unmet_cool_occ_h": 0.0,
+      "over_limit": false,
+      "known_cause": null
     },
     {
       "id": "mau-ptac-hw-hwptac-gasboiler",
@@ -837,7 +973,9 @@
       "raw_unmet_heat_occ_h": 54.25,
       "raw_unmet_cool_occ_h": 0.0,
       "unmet_heat_occ_h": 54.25,
-      "unmet_cool_occ_h": 0.0
+      "unmet_cool_occ_h": 0.0,
+      "over_limit": false,
+      "known_cause": null
     },
     {
       "id": "psz-ashp-elecsupp-elecbb",
@@ -846,10 +984,12 @@
       "severe": 0,
       "fatal": 0,
       "capacity_rounds": 3,
-      "raw_unmet_heat_occ_h": 554.75,
-      "raw_unmet_cool_occ_h": 950.0,
-      "unmet_heat_occ_h": 548.5,
-      "unmet_cool_occ_h": 337.0
+      "raw_unmet_heat_occ_h": 13.25,
+      "raw_unmet_cool_occ_h": 1726.75,
+      "unmet_heat_occ_h": 0.0,
+      "unmet_cool_occ_h": 1083.0,
+      "over_limit": true,
+      "known_cause": "one shared unit, one thermostat for dissimilar zones (D-101)"
     },
     {
       "id": "psz-ashp-elecsupp-hwbb-gasboiler",
@@ -858,10 +998,12 @@
       "severe": 0,
       "fatal": 0,
       "capacity_rounds": 3,
-      "raw_unmet_heat_occ_h": 582.0,
-      "raw_unmet_cool_occ_h": 950.0,
-      "unmet_heat_occ_h": 595.5,
-      "unmet_cool_occ_h": 337.0
+      "raw_unmet_heat_occ_h": 49.0,
+      "raw_unmet_cool_occ_h": 1726.75,
+      "unmet_heat_occ_h": 38.5,
+      "unmet_cool_occ_h": 1082.75,
+      "over_limit": true,
+      "known_cause": "one shared unit, one thermostat for dissimilar zones (D-101)"
     },
     {
       "id": "psz-ashp-elecsupp-perzone",
@@ -873,7 +1015,9 @@
       "raw_unmet_heat_occ_h": 50.25,
       "raw_unmet_cool_occ_h": 0.0,
       "unmet_heat_occ_h": 50.25,
-      "unmet_cool_occ_h": 0.0
+      "unmet_cool_occ_h": 0.0,
+      "over_limit": false,
+      "known_cause": null
     },
     {
       "id": "psz-ashp-gassupp-elecbb",
@@ -882,10 +1026,12 @@
       "severe": 0,
       "fatal": 0,
       "capacity_rounds": 3,
-      "raw_unmet_heat_occ_h": 554.75,
-      "raw_unmet_cool_occ_h": 950.0,
-      "unmet_heat_occ_h": 548.5,
-      "unmet_cool_occ_h": 337.0
+      "raw_unmet_heat_occ_h": 13.25,
+      "raw_unmet_cool_occ_h": 1726.75,
+      "unmet_heat_occ_h": 0.0,
+      "unmet_cool_occ_h": 1083.0,
+      "over_limit": true,
+      "known_cause": "one shared unit, one thermostat for dissimilar zones (D-101)"
     },
     {
       "id": "psz-ashp-gassupp-hwbb-gasboiler",
@@ -894,10 +1040,12 @@
       "severe": 0,
       "fatal": 0,
       "capacity_rounds": 3,
-      "raw_unmet_heat_occ_h": 582.0,
-      "raw_unmet_cool_occ_h": 950.0,
-      "unmet_heat_occ_h": 595.5,
-      "unmet_cool_occ_h": 337.0
+      "raw_unmet_heat_occ_h": 49.0,
+      "raw_unmet_cool_occ_h": 1726.75,
+      "unmet_heat_occ_h": 38.5,
+      "unmet_cool_occ_h": 1082.75,
+      "over_limit": true,
+      "known_cause": "one shared unit, one thermostat for dissimilar zones (D-101)"
     },
     {
       "id": "psz-elec-elecbb",
@@ -909,7 +1057,9 @@
       "raw_unmet_heat_occ_h": 0.0,
       "raw_unmet_cool_occ_h": 0.0,
       "unmet_heat_occ_h": 0.0,
-      "unmet_cool_occ_h": 0.0
+      "unmet_cool_occ_h": 0.0,
+      "over_limit": false,
+      "known_cause": null
     },
     {
       "id": "psz-elec-elecbb-perzone",
@@ -921,7 +1071,9 @@
       "raw_unmet_heat_occ_h": 0.0,
       "raw_unmet_cool_occ_h": 0.0,
       "unmet_heat_occ_h": 0.0,
-      "unmet_cool_occ_h": 0.0
+      "unmet_cool_occ_h": 0.0,
+      "over_limit": false,
+      "known_cause": null
     },
     {
       "id": "psz-elec-hwbb-gasboiler",
@@ -933,7 +1085,9 @@
       "raw_unmet_heat_occ_h": 0.0,
       "raw_unmet_cool_occ_h": 0.0,
       "unmet_heat_occ_h": 0.0,
-      "unmet_cool_occ_h": 0.0
+      "unmet_cool_occ_h": 0.0,
+      "over_limit": false,
+      "known_cause": null
     },
     {
       "id": "psz-elec-perzone",
@@ -945,7 +1099,9 @@
       "raw_unmet_heat_occ_h": 0.0,
       "raw_unmet_cool_occ_h": 0.0,
       "unmet_heat_occ_h": 0.0,
-      "unmet_cool_occ_h": 0.0
+      "unmet_cool_occ_h": 0.0,
+      "over_limit": false,
+      "known_cause": null
     },
     {
       "id": "psz-gas-100oa-perzone",
@@ -957,7 +1113,9 @@
       "raw_unmet_heat_occ_h": 3.25,
       "raw_unmet_cool_occ_h": 1.0,
       "unmet_heat_occ_h": 3.25,
-      "unmet_cool_occ_h": 1.0
+      "unmet_cool_occ_h": 1.0,
+      "over_limit": false,
+      "known_cause": null
     },
     {
       "id": "psz-gas-elecbb",
@@ -969,7 +1127,9 @@
       "raw_unmet_heat_occ_h": 0.0,
       "raw_unmet_cool_occ_h": 0.0,
       "unmet_heat_occ_h": 0.0,
-      "unmet_cool_occ_h": 0.0
+      "unmet_cool_occ_h": 0.0,
+      "over_limit": false,
+      "known_cause": null
     },
     {
       "id": "psz-gas-hwbb-gasboiler",
@@ -981,7 +1141,9 @@
       "raw_unmet_heat_occ_h": 0.0,
       "raw_unmet_cool_occ_h": 0.0,
       "unmet_heat_occ_h": 0.0,
-      "unmet_cool_occ_h": 0.0
+      "unmet_cool_occ_h": 0.0,
+      "over_limit": false,
+      "known_cause": null
     },
     {
       "id": "psz-gas-perzone",
@@ -993,7 +1155,9 @@
       "raw_unmet_heat_occ_h": 0.0,
       "raw_unmet_cool_occ_h": 0.0,
       "unmet_heat_occ_h": 0.0,
-      "unmet_cool_occ_h": 0.0
+      "unmet_cool_occ_h": 0.0,
+      "over_limit": false,
+      "known_cause": null
     },
     {
       "id": "psz-hw-gasboiler-perzone",
@@ -1005,7 +1169,9 @@
       "raw_unmet_heat_occ_h": 46.0,
       "raw_unmet_cool_occ_h": 0.0,
       "unmet_heat_occ_h": 46.0,
-      "unmet_cool_occ_h": 0.0
+      "unmet_cool_occ_h": 0.0,
+      "over_limit": false,
+      "known_cause": null
     },
     {
       "id": "psz-hw-hwbb-awhp-gasbu",
@@ -1014,10 +1180,12 @@
       "severe": 0,
       "fatal": 0,
       "capacity_rounds": 3,
-      "raw_unmet_heat_occ_h": 519.5,
-      "raw_unmet_cool_occ_h": 953.0,
-      "unmet_heat_occ_h": 501.25,
-      "unmet_cool_occ_h": 414.5
+      "raw_unmet_heat_occ_h": 49.25,
+      "raw_unmet_cool_occ_h": 1652.5,
+      "unmet_heat_occ_h": 43.0,
+      "unmet_cool_occ_h": 1075.5,
+      "over_limit": true,
+      "known_cause": "one shared unit, one thermostat for dissimilar zones (D-101)"
     },
     {
       "id": "psz-hw-hwbb-gasboiler",
@@ -1026,10 +1194,12 @@
       "severe": 2,
       "fatal": 0,
       "capacity_rounds": 1,
-      "raw_unmet_heat_occ_h": 519.5,
-      "raw_unmet_cool_occ_h": 953.0,
-      "unmet_heat_occ_h": 522.25,
-      "unmet_cool_occ_h": 791.75
+      "raw_unmet_heat_occ_h": 48.75,
+      "raw_unmet_cool_occ_h": 1652.5,
+      "unmet_heat_occ_h": 56.0,
+      "unmet_cool_occ_h": 1536.5,
+      "over_limit": true,
+      "known_cause": "one shared unit, one thermostat for dissimilar zones (D-101)"
     },
     {
       "id": "ptac-elecbb",
@@ -1041,7 +1211,9 @@
       "raw_unmet_heat_occ_h": 12.0,
       "raw_unmet_cool_occ_h": 0.0,
       "unmet_heat_occ_h": 12.0,
-      "unmet_cool_occ_h": 0.0
+      "unmet_cool_occ_h": 0.0,
+      "over_limit": false,
+      "known_cause": null
     },
     {
       "id": "ptac-hwbb-gasboiler",
@@ -1053,7 +1225,9 @@
       "raw_unmet_heat_occ_h": 44.25,
       "raw_unmet_cool_occ_h": 0.0,
       "unmet_heat_occ_h": 44.25,
-      "unmet_cool_occ_h": 0.0
+      "unmet_cool_occ_h": 0.0,
+      "over_limit": false,
+      "known_cause": null
     },
     {
       "id": "ptac-hwptac-gasboiler",
@@ -1065,7 +1239,9 @@
       "raw_unmet_heat_occ_h": 48.75,
       "raw_unmet_cool_occ_h": 0.0,
       "unmet_heat_occ_h": 48.75,
-      "unmet_cool_occ_h": 0.0
+      "unmet_cool_occ_h": 0.0,
+      "over_limit": false,
+      "known_cause": null
     },
     {
       "id": "pthp",
@@ -1077,7 +1253,9 @@
       "raw_unmet_heat_occ_h": 44.75,
       "raw_unmet_cool_occ_h": 0.0,
       "unmet_heat_occ_h": 44.75,
-      "unmet_cool_occ_h": 0.0
+      "unmet_cool_occ_h": 0.0,
+      "over_limit": false,
+      "known_cause": null
     },
     {
       "id": "pvav-elec-pfp",
@@ -1089,7 +1267,9 @@
       "raw_unmet_heat_occ_h": 2.5,
       "raw_unmet_cool_occ_h": 0.0,
       "unmet_heat_occ_h": 2.5,
-      "unmet_cool_occ_h": 0.0
+      "unmet_cool_occ_h": 0.0,
+      "over_limit": false,
+      "known_cause": null
     },
     {
       "id": "pvav-hw-gasboiler",
@@ -1101,7 +1281,9 @@
       "raw_unmet_heat_occ_h": 82.5,
       "raw_unmet_cool_occ_h": 0.0,
       "unmet_heat_occ_h": 82.5,
-      "unmet_cool_occ_h": 0.0
+      "unmet_cool_occ_h": 0.0,
+      "over_limit": false,
+      "known_cause": null
     },
     {
       "id": "pvav-hw-hwbb-awhp-elecbu",
@@ -1113,7 +1295,9 @@
       "raw_unmet_heat_occ_h": 65.5,
       "raw_unmet_cool_occ_h": 0.0,
       "unmet_heat_occ_h": 65.5,
-      "unmet_cool_occ_h": 0.0
+      "unmet_cool_occ_h": 0.0,
+      "over_limit": false,
+      "known_cause": null
     },
     {
       "id": "pvav-hw-hwbb-awhp-gasbu",
@@ -1125,7 +1309,9 @@
       "raw_unmet_heat_occ_h": 65.5,
       "raw_unmet_cool_occ_h": 0.0,
       "unmet_heat_occ_h": 65.5,
-      "unmet_cool_occ_h": 0.0
+      "unmet_cool_occ_h": 0.0,
+      "over_limit": false,
+      "known_cause": null
     },
     {
       "id": "pvav-hw-hwbb-gasboiler",
@@ -1137,7 +1323,9 @@
       "raw_unmet_heat_occ_h": 65.5,
       "raw_unmet_cool_occ_h": 0.0,
       "unmet_heat_occ_h": 65.5,
-      "unmet_cool_occ_h": 0.0
+      "unmet_cool_occ_h": 0.0,
+      "over_limit": false,
+      "known_cause": null
     },
     {
       "id": "pvav-hw-hwbb-hrv-gasboiler",
@@ -1149,7 +1337,9 @@
       "raw_unmet_heat_occ_h": 65.5,
       "raw_unmet_cool_occ_h": 0.0,
       "unmet_heat_occ_h": 65.5,
-      "unmet_cool_occ_h": 0.0
+      "unmet_cool_occ_h": 0.0,
+      "over_limit": false,
+      "known_cause": null
     },
     {
       "id": "splitac-dx-elecbb-nooa",
@@ -1161,7 +1351,9 @@
       "raw_unmet_heat_occ_h": 43.0,
       "raw_unmet_cool_occ_h": 0.0,
       "unmet_heat_occ_h": 43.0,
-      "unmet_cool_occ_h": 0.0
+      "unmet_cool_occ_h": 0.0,
+      "over_limit": false,
+      "known_cause": null
     },
     {
       "id": "uh-elec",
@@ -1173,7 +1365,9 @@
       "raw_unmet_heat_occ_h": 42.75,
       "raw_unmet_cool_occ_h": 0.0,
       "unmet_heat_occ_h": 42.75,
-      "unmet_cool_occ_h": 0.0
+      "unmet_cool_occ_h": 0.0,
+      "over_limit": false,
+      "known_cause": null
     },
     {
       "id": "uh-gas",
@@ -1185,7 +1379,9 @@
       "raw_unmet_heat_occ_h": 42.75,
       "raw_unmet_cool_occ_h": 0.0,
       "unmet_heat_occ_h": 42.75,
-      "unmet_cool_occ_h": 0.0
+      "unmet_cool_occ_h": 0.0,
+      "over_limit": false,
+      "known_cause": null
     },
     {
       "id": "uh-hw-awhp-elecbu",
@@ -1197,7 +1393,9 @@
       "raw_unmet_heat_occ_h": 57.75,
       "raw_unmet_cool_occ_h": 0.0,
       "unmet_heat_occ_h": 57.75,
-      "unmet_cool_occ_h": 0.0
+      "unmet_cool_occ_h": 0.0,
+      "over_limit": false,
+      "known_cause": null
     },
     {
       "id": "uh-hw-awhp-gasbu",
@@ -1209,7 +1407,9 @@
       "raw_unmet_heat_occ_h": 57.75,
       "raw_unmet_cool_occ_h": 0.0,
       "unmet_heat_occ_h": 57.75,
-      "unmet_cool_occ_h": 0.0
+      "unmet_cool_occ_h": 0.0,
+      "over_limit": false,
+      "known_cause": null
     },
     {
       "id": "uh-hw-gasboiler",
@@ -1221,7 +1421,9 @@
       "raw_unmet_heat_occ_h": 49.0,
       "raw_unmet_cool_occ_h": 0.0,
       "unmet_heat_occ_h": 49.0,
-      "unmet_cool_occ_h": 0.0
+      "unmet_cool_occ_h": 0.0,
+      "over_limit": false,
+      "known_cause": null
     },
     {
       "id": "vav-elec-elecbb-centrifchiller",
@@ -1233,7 +1435,9 @@
       "raw_unmet_heat_occ_h": 39.5,
       "raw_unmet_cool_occ_h": 0.0,
       "unmet_heat_occ_h": 39.5,
-      "unmet_cool_occ_h": 0.0
+      "unmet_cool_occ_h": 0.0,
+      "over_limit": false,
+      "known_cause": null
     },
     {
       "id": "vav-elec-elecbb-recipchiller",
@@ -1245,7 +1449,9 @@
       "raw_unmet_heat_occ_h": 39.5,
       "raw_unmet_cool_occ_h": 0.0,
       "unmet_heat_occ_h": 39.5,
-      "unmet_cool_occ_h": 0.0
+      "unmet_cool_occ_h": 0.0,
+      "over_limit": false,
+      "known_cause": null
     },
     {
       "id": "vav-elec-elecbb-screwchiller",
@@ -1257,7 +1463,9 @@
       "raw_unmet_heat_occ_h": 39.5,
       "raw_unmet_cool_occ_h": 0.0,
       "unmet_heat_occ_h": 39.5,
-      "unmet_cool_occ_h": 0.0
+      "unmet_cool_occ_h": 0.0,
+      "over_limit": false,
+      "known_cause": null
     },
     {
       "id": "vav-elec-elecbb-scrollchiller",
@@ -1269,7 +1477,9 @@
       "raw_unmet_heat_occ_h": 39.5,
       "raw_unmet_cool_occ_h": 0.0,
       "unmet_heat_occ_h": 39.5,
-      "unmet_cool_occ_h": 0.0
+      "unmet_cool_occ_h": 0.0,
+      "over_limit": false,
+      "known_cause": null
     },
     {
       "id": "vav-elec-hwbb-gasboiler-centrifchiller",
@@ -1281,7 +1491,9 @@
       "raw_unmet_heat_occ_h": 65.5,
       "raw_unmet_cool_occ_h": 0.0,
       "unmet_heat_occ_h": 65.5,
-      "unmet_cool_occ_h": 0.0
+      "unmet_cool_occ_h": 0.0,
+      "over_limit": false,
+      "known_cause": null
     },
     {
       "id": "vav-elec-hwbb-gasboiler-recipchiller",
@@ -1293,7 +1505,9 @@
       "raw_unmet_heat_occ_h": 65.5,
       "raw_unmet_cool_occ_h": 0.0,
       "unmet_heat_occ_h": 65.5,
-      "unmet_cool_occ_h": 0.0
+      "unmet_cool_occ_h": 0.0,
+      "over_limit": false,
+      "known_cause": null
     },
     {
       "id": "vav-elec-hwbb-gasboiler-screwchiller",
@@ -1305,7 +1519,9 @@
       "raw_unmet_heat_occ_h": 65.5,
       "raw_unmet_cool_occ_h": 0.0,
       "unmet_heat_occ_h": 65.5,
-      "unmet_cool_occ_h": 0.0
+      "unmet_cool_occ_h": 0.0,
+      "over_limit": false,
+      "known_cause": null
     },
     {
       "id": "vav-elec-hwbb-gasboiler-scrollchiller",
@@ -1317,7 +1533,9 @@
       "raw_unmet_heat_occ_h": 65.5,
       "raw_unmet_cool_occ_h": 0.0,
       "unmet_heat_occ_h": 65.5,
-      "unmet_cool_occ_h": 0.0
+      "unmet_cool_occ_h": 0.0,
+      "over_limit": false,
+      "known_cause": null
     },
     {
       "id": "vav-elec-pfp-scrollchiller",
@@ -1329,7 +1547,9 @@
       "raw_unmet_heat_occ_h": 0.25,
       "raw_unmet_cool_occ_h": 0.0,
       "unmet_heat_occ_h": 0.25,
-      "unmet_cool_occ_h": 0.0
+      "unmet_cool_occ_h": 0.0,
+      "over_limit": false,
+      "known_cause": null
     },
     {
       "id": "vav-hw-elecbb-gasboiler-centrifchiller",
@@ -1341,7 +1561,9 @@
       "raw_unmet_heat_occ_h": 39.5,
       "raw_unmet_cool_occ_h": 0.0,
       "unmet_heat_occ_h": 39.5,
-      "unmet_cool_occ_h": 0.0
+      "unmet_cool_occ_h": 0.0,
+      "over_limit": false,
+      "known_cause": null
     },
     {
       "id": "vav-hw-elecbb-gasboiler-recipchiller",
@@ -1353,7 +1575,9 @@
       "raw_unmet_heat_occ_h": 39.5,
       "raw_unmet_cool_occ_h": 0.0,
       "unmet_heat_occ_h": 39.5,
-      "unmet_cool_occ_h": 0.0
+      "unmet_cool_occ_h": 0.0,
+      "over_limit": false,
+      "known_cause": null
     },
     {
       "id": "vav-hw-elecbb-gasboiler-screwchiller",
@@ -1365,7 +1589,9 @@
       "raw_unmet_heat_occ_h": 39.5,
       "raw_unmet_cool_occ_h": 0.0,
       "unmet_heat_occ_h": 39.5,
-      "unmet_cool_occ_h": 0.0
+      "unmet_cool_occ_h": 0.0,
+      "over_limit": false,
+      "known_cause": null
     },
     {
       "id": "vav-hw-elecbb-gasboiler-scrollchiller",
@@ -1377,7 +1603,9 @@
       "raw_unmet_heat_occ_h": 39.5,
       "raw_unmet_cool_occ_h": 0.0,
       "unmet_heat_occ_h": 39.5,
-      "unmet_cool_occ_h": 0.0
+      "unmet_cool_occ_h": 0.0,
+      "over_limit": false,
+      "known_cause": null
     },
     {
       "id": "vav-hw-gasboiler-scrollchiller",
@@ -1389,7 +1617,9 @@
       "raw_unmet_heat_occ_h": 82.5,
       "raw_unmet_cool_occ_h": 0.0,
       "unmet_heat_occ_h": 82.5,
-      "unmet_cool_occ_h": 0.0
+      "unmet_cool_occ_h": 0.0,
+      "over_limit": false,
+      "known_cause": null
     },
     {
       "id": "vav-hw-hwbb-awhp-elecbu-scrollchiller",
@@ -1401,7 +1631,9 @@
       "raw_unmet_heat_occ_h": 65.5,
       "raw_unmet_cool_occ_h": 0.0,
       "unmet_heat_occ_h": 65.5,
-      "unmet_cool_occ_h": 0.0
+      "unmet_cool_occ_h": 0.0,
+      "over_limit": false,
+      "known_cause": null
     },
     {
       "id": "vav-hw-hwbb-awhp-gasbu-scrollchiller",
@@ -1413,7 +1645,9 @@
       "raw_unmet_heat_occ_h": 65.5,
       "raw_unmet_cool_occ_h": 0.0,
       "unmet_heat_occ_h": 65.5,
-      "unmet_cool_occ_h": 0.0
+      "unmet_cool_occ_h": 0.0,
+      "over_limit": false,
+      "known_cause": null
     },
     {
       "id": "vav-hw-hwbb-condgasboiler-scrollchiller",
@@ -1425,7 +1659,9 @@
       "raw_unmet_heat_occ_h": 46.0,
       "raw_unmet_cool_occ_h": 0.0,
       "unmet_heat_occ_h": 46.0,
-      "unmet_cool_occ_h": 0.0
+      "unmet_cool_occ_h": 0.0,
+      "over_limit": false,
+      "known_cause": null
     },
     {
       "id": "vav-hw-hwbb-erv-gasboiler-scrollchiller",
@@ -1437,7 +1673,9 @@
       "raw_unmet_heat_occ_h": 65.5,
       "raw_unmet_cool_occ_h": 0.0,
       "unmet_heat_occ_h": 65.5,
-      "unmet_cool_occ_h": 0.0
+      "unmet_cool_occ_h": 0.0,
+      "over_limit": false,
+      "known_cause": null
     },
     {
       "id": "vav-hw-hwbb-gasboiler-centrifchiller",
@@ -1449,7 +1687,9 @@
       "raw_unmet_heat_occ_h": 65.5,
       "raw_unmet_cool_occ_h": 0.0,
       "unmet_heat_occ_h": 65.5,
-      "unmet_cool_occ_h": 0.0
+      "unmet_cool_occ_h": 0.0,
+      "over_limit": false,
+      "known_cause": null
     },
     {
       "id": "vav-hw-hwbb-gasboiler-recipchiller",
@@ -1461,7 +1701,9 @@
       "raw_unmet_heat_occ_h": 65.5,
       "raw_unmet_cool_occ_h": 0.0,
       "unmet_heat_occ_h": 65.5,
-      "unmet_cool_occ_h": 0.0
+      "unmet_cool_occ_h": 0.0,
+      "over_limit": false,
+      "known_cause": null
     },
     {
       "id": "vav-hw-hwbb-gasboiler-screwchiller",
@@ -1473,7 +1715,9 @@
       "raw_unmet_heat_occ_h": 65.5,
       "raw_unmet_cool_occ_h": 0.0,
       "unmet_heat_occ_h": 65.5,
-      "unmet_cool_occ_h": 0.0
+      "unmet_cool_occ_h": 0.0,
+      "over_limit": false,
+      "known_cause": null
     },
     {
       "id": "vav-hw-hwbb-gasboiler-scrollchiller",
@@ -1485,7 +1729,9 @@
       "raw_unmet_heat_occ_h": 65.5,
       "raw_unmet_cool_occ_h": 0.0,
       "unmet_heat_occ_h": 65.5,
-      "unmet_cool_occ_h": 0.0
+      "unmet_cool_occ_h": 0.0,
+      "over_limit": false,
+      "known_cause": null
     },
     {
       "id": "vrf",
@@ -1497,7 +1743,9 @@
       "raw_unmet_heat_occ_h": 245.75,
       "raw_unmet_cool_occ_h": 7.0,
       "unmet_heat_occ_h": 95.5,
-      "unmet_cool_occ_h": 8.75
+      "unmet_cool_occ_h": 8.75,
+      "over_limit": false,
+      "known_cause": null
     },
     {
       "id": "windowac-elecbb",
@@ -1509,7 +1757,9 @@
       "raw_unmet_heat_occ_h": 12.0,
       "raw_unmet_cool_occ_h": 0.0,
       "unmet_heat_occ_h": 12.0,
-      "unmet_cool_occ_h": 0.0
+      "unmet_cool_occ_h": 0.0,
+      "over_limit": false,
+      "known_cause": null
     },
     {
       "id": "wshp-gasboiler",
@@ -1521,7 +1771,9 @@
       "raw_unmet_heat_occ_h": 46.5,
       "raw_unmet_cool_occ_h": 0.0,
       "unmet_heat_occ_h": 46.5,
-      "unmet_cool_occ_h": 0.0
+      "unmet_cool_occ_h": 0.0,
+      "over_limit": false,
+      "known_cause": null
     },
     {
       "id": "zone-erv",
@@ -1533,7 +1785,9 @@
       "raw_unmet_heat_occ_h": 0.0,
       "raw_unmet_cool_occ_h": 0.0,
       "unmet_heat_occ_h": 0.0,
-      "unmet_cool_occ_h": 0.0
+      "unmet_cool_occ_h": 0.0,
+      "over_limit": false,
+      "known_cause": null
     }
   ]
 }
