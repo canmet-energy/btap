@@ -11124,14 +11124,34 @@ with no deadband. It does this through high- and low-temperature turn-off
 availability managers on one shared loop. Its NECB path instead used fixed
 dates, marked "@todo derive seasons from weather file".
 
-The deadband and the minimum time in mode follow ANSI/ASHRAE/IES Standard
-90.1-2019, 6.5.2.2.2 (two-pipe changeover systems): a deadband of at least
-15 °F (8.3 K) between changeover points, and at least 4 h in one mode before
-changing over. 90.1 is a RELATED standard here, recorded as such in the
-sources above. NECB does not incorporate it for this purpose, so it is not
-governing, and it was quoted from the standard rather than checked through
-the MCP, which does not carry 90.1. The chosen band, 14.1 to 22.5 °C, is
-8.4 K wide (just over 15 °F) and centred on the legacy 18.3 °C lockout.
+The deadband and the minimum time in mode follow the 2021 International
+Energy Conservation Code, C403.4.3.2 (two-pipe changeover system), read from
+the ICC text (verified 2026-12-29). It requires a system that can operate with
+a deadband of at least 15 °F (8.3 K) of outdoor-air temperature between
+changeover from one mode to the other; controls that ALLOW operation in one
+mode for at least 4 h before changing over; and heating and cooling supply
+temperatures at the changeover point no more than 30 °F apart. Washington's
+WAC 51-11C-40343 carries the same numbers. The IECC is a RELATED code here,
+recorded as such in the sources above: NECB does not incorporate it, so it
+governs nothing, and the MCP does not carry it.
+
+ANSI/ASHRAE/IES Standard 90.1 carries the parallel two-pipe changeover
+provision. This record originally cited it as 90.1-2019 6.5.2.2.2, quoted
+rather than read; neither the MCP (which carries ASHRAE 62.1 only) nor a
+public copy could confirm the clause number or wording, so the citation was
+replaced by the IECC section that could be read (phylroy, 2026-12-29).
+
+Three choices follow from that text, and are this ruling's, not the IECC's:
+
+- The chosen band, 14.1 to 22.5 °C, is 8.4 K wide (just over 15 °F) and
+  centred on the legacy 18.3 °C lockout.
+- The IECC requires controls that allow 4 h in a mode; the reference FORCES
+  at least 4 h, because a reference system needs one deterministic control
+  sequence and the evidence below shows the hold reduces unmet hours.
+- The 30 °F supply-temperature limit does not apply to this surrogate. Its
+  heating and cooling sides are separate dedicated loops, each holding its own
+  supply temperature, so no circuit swings between hot and chilled water at
+  changeover.
 
 **Evidence (annual, `mau-fc2-gas-gasboiler-scrollchiller`, Toronto CWEC2020).**
 

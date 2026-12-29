@@ -184,7 +184,7 @@ STRUCTURED_RUNTIME_SHA256 = {
     "D-128": "877965d9a8604d25f18e9528d394e589dea2fe5f331f99c631b83456e41c596e",
     "D-129": "567e3c35be207cbcb274bc4e58ee5e32a691191573dd4bb21d8dfa964dcdd063",
     "D-130": "0bf137f240b027d481d28db6ffde5e801371e29d0feb796492641a384422a8fd",
-    "D-131": "7adc08599f1a2880423f9a38ca1f0e887919bffc439268f21895afd6a4818eaa",
+    "D-131": "9e773608c63dec4554b28bb8c6da179025c5ecd29952417d497d37abdfe14e75",
     "D-132": "ef2cd21e4e2bc1628d0508055f306a09b499677108ddd5d714c65fdf1ff36c21",
     "D-133": "4562684952377501f58a7d8eeaa32bce14c7e954c5553ff3cd1cd9a83f61a7d2",
     "D-134": "81e7127954360b475008e37c85439ee34316e2c0d2d88124f261fb9359fa73e1",
@@ -1233,13 +1233,13 @@ SHARED_KEY_USERS = {
 }
 #: Non-governing records cannot fit the two-edition governing tuple above.
 RELATED_SOURCES = {
-    # D-131: the deadband and minimum time in mode follow ASHRAE 90.1, which
+    # D-131: the deadband and minimum time in mode follow the 2021 IECC, which
     # informs the ruling and governs no edition.
     "system_5_two_pipe_changeover": [{
-        "code": "ashrae-90.1",
-        "edition": "2019",
+        "code": "iecc",
+        "edition": "2021",
         "role": "related",
-        "references": ["6.5.2.2.2"],
+        "references": ["C403.4.3.2"],
     }],
     # D-132: the monthly design days are published in the ASHRAE Handbook,
     # which informs the ruling and governs no edition.
@@ -1860,14 +1860,14 @@ class TestAStructuredDecisionBesideTheCommittedTree(unittest.TestCase):
 
     def test_only_its_external_record_is_disclosed(self):
         """The committed tree's only unvalidated sources are D-131's related
-        ASHRAE 90.1 record and D-132's related ASHRAE Handbook record, the related NECB 2020 record is validated, and
+        IECC record and D-132's related ASHRAE Handbook record, the related NECB 2020 record is validated, and
         each external standard is named on both branches."""
         template = ("decisions: note — {} articles[{!r}] cites {} "
                     "({}), which no registered provision index validates; it "
                     "is carried as authored and establishes no edition")
         notes = [
             template.format("D-131", "system_5_two_pipe_changeover",
-                            "ashrae-90.1 2019", "related"),
+                            "iecc 2021", "related"),
             template.format("D-132", "cooling_design_conditions",
                             "ashrae-handbook-fundamentals 2021", "related"),
             template.format(self.new_id, self.KEY, "ashrae-62.1 2016",
@@ -1923,7 +1923,7 @@ class TestTheCommittedProvisionView(unittest.TestCase):
     #: and D-129 (#413 reference HVAC rulings) add one each, governing both.
     #: D-130 (#413 heat-pump supplemental setpoint) and D-131 (#422 two-pipe
     #: changeover) each add one governing both; D-131 also carries one
-    #: related ASHRAE 90.1 record. D-132 (#420 monthly cooling design days)
+    #: related IECC record. D-132 (#420 monthly cooling design days)
     #: adds one governing both and one related ASHRAE Handbook record.
     #: D-133 (#422 reference hot-water reset) and D-134 (#422 System 2/5
     #: make-up air unit) each add one governing both.
@@ -2343,7 +2343,7 @@ class TestTheCommittedProvisionView(unittest.TestCase):
                         [source["edition"] for source in block["sources"]],
                     )
                     # Only NECB records may govern; another standard rides
-                    # along as a non-governing record (D-131's ASHRAE 90.1).
+                    # along as a non-governing record (D-131's IECC).
                     self.assertTrue(
                         all(
                             (source["code"] == "necb"
