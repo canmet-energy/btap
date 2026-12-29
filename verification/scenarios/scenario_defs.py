@@ -1156,6 +1156,10 @@ EDITION_SCENARIOS = [
     # Ontario grid the reference's GHG falls 18.7 -> 17.6 t, so the proposed
     # is 104.3% of the GHG target and earns no GHG level. Energy tier 1 and
     # the compliant determination are unchanged (95.6 -> 96.1% of target).
+    # D-132 (#420) sizes the reference units on the warm-season monthly
+    # cooling days: reference fans 20.9 -> 22.0 MWh displace gas heating
+    # 64.0 -> 63.3 MWh, so the reference's GHG falls again and the proposed
+    # is 104.6% of the GHG target. Energy 96.1 -> 95.8% of target, tier 1.
     {"id": f"determination-01-baseboard-gas-{NECB2025_EDITION}",
      "lane": "parity", "kind": "api", "replaces": [],
      "api_call": {"code": NECB2025_EDITION, "simulate": "annual",
@@ -1184,7 +1188,7 @@ EDITION_SCENARIOS = [
          {"op": "json_equals", "file": "report.json", "path": "ghg.level",
           "value": None},
          {"op": "json_equals", "file": "report.json",
-          "path": "ghg.percent_of_ghg_target", "value": 104.3},
+          "path": "ghg.percent_of_ghg_target", "value": 104.6},
          {"op": "audit_entry", "step": "compliance", "level": "decision",
           "action": "proposed does not exceed the building energy target",
           "article": "8.4.1.2.(2)", "count": 1},
