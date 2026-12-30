@@ -197,6 +197,11 @@ def attach_weather(model, *, epw, ddy, audit=None):
                 inputs={"design_days_kept_heating": kept_heating,
                         "design_days_kept_cooling": kept_cooling},
                 ruling="D-25")
+        # #434: disclosure only — zero-solar cooling days and summer
+        # design-day schedule profiles that understate cooling. Silent on a
+        # clean model, so it adds nothing to an ordinary audit trail.
+        from btap.simulation.design_days import diagnose_design_days
+        diagnose_design_days(model, audit)
     return model
 
 

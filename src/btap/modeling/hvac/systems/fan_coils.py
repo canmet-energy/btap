@@ -21,7 +21,7 @@ import openstudio
 
 from btap._fan_coil_sizing import mark_fan_coil_for_mode_specific_sizing
 from btap.modeling.hvac import naming
-from btap.modeling.hvac.components import coils, schedules
+from btap.modeling.hvac.components import coils, schedules, supply_air
 from btap.modeling.hvac.systems.base_system import BaseSystem
 
 #: `fan_coil_type` when the row leaves it out.
@@ -315,12 +315,7 @@ class FanCoils(BaseSystem):
         self.attach_oa_system(model, oa_system, supply_inlet_node)
 
         spm = openstudio.model.SetpointManagerSingleZoneReheat(model)
-        if self.sizing.get('setpoint_manager_single_zone_reheat_supply_temp_min') is not None:
-            spm.setMinimumSupplyAirTemperature(
-                self.sizing['setpoint_manager_single_zone_reheat_supply_temp_min'])
-        if self.sizing.get('setpoint_manager_single_zone_reheat_supply_temp_max') is not None:
-            spm.setMaximumSupplyAirTemperature(
-                self.sizing['setpoint_manager_single_zone_reheat_supply_temp_max'])
+        supply_air.apply_single_zone_reheat_limits(spm, air_loop, self.sizing)
         spm.addToNode(air_loop.supplyOutletNode())
 
         # --- zones: sizing, fan coils, diffusers ---

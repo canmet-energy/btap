@@ -7,8 +7,8 @@
     "limit_h": 100.0,
     "step": 1.25,
     "rounds": 3,
-    "source_revision": "3b1d2f7e0d6c5dce460bada1dc7898d3794935fd",
-    "generated_utc": "2026-12-30T15:36:40+00:00"
+    "source_revision": "791e200b4d1f59f45d40a2fc93d6bc171fd9e257",
+    "generated_utc": "2026-12-30T18:32:25+00:00"
   },
   "systems": [
     {

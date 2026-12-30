@@ -183,6 +183,7 @@ audit are drained and archived — see `docs/README.md`.
 - **D-133** — The reference keeps the Code's 82/60 °C hot-water reset with terminals sized at 82 °C _(runtime_unwired)_
 - **D-134** — The System 2 and 5 make-up air unit keeps its 13 °C cap and its zero-capacity heating coil _(runtime_unwired)_
 - **D-135** — Unmet hours are counted at a 1.0 °C reporting tolerance unless the model or the user says otherwise _(runtime)_
+- **D-136** — Catalogue single-zone reheat setpoints default to equipment-backed supply limits: 13 °C minimum, 50 or 43 °C maximum _(runtime_unwired)_
 
 <!-- TOC END -->
 
@@ -11400,3 +11401,93 @@ change.
 The tolerance is applied in `btap/_reporting_tolerance.py`, at the top level
 of `btap`, so `btap.simulation` and `btap.modeling` can share it without
 importing the code layer.
+
+<a id="d-136"></a>
+
+## D-136 — Equipment-backed supply limits for catalogue single-zone reheat setpoints (#433)
+
+**Code.** Sentence 8.4.3.1.(2) (NECB 2020 and NECB 2025) requires the
+proposed energy model to be consistent with the building's specifications,
+including HVAC system types, capacities and controls. Neither edition states
+a supply-air temperature range for a single-zone reheat control.
+
+**What was built.** The catalogue's furnace and packaged single-zone
+builders, and the furnace air loop inside `splitac-dx-elecbb-nooa`, create a
+`SetpointManagerSingleZoneReheat` and write its limits only from the
+`setpoint_manager_single_zone_reheat_supply_temp_min`/`_max` sizing keys. The
+14 rows built with no sizing block kept the SDK constructor's −99/99 °C:
+`cvrh-hw-gasboiler`, `furnace-gas`, `furnace-gas-dx-nooa-shared`, `hv-elec`,
+`hv-hw-100oa-gasboiler-shared`, `hv-hw-gasboiler-shared`,
+`psz-elec-elecbb-perzone`, `psz-elec-perzone`, `psz-gas-100oa-perzone`,
+`psz-gas-perzone`, `psz-hw-gasboiler-perzone`, `psz-hw-hwbb-awhp-gasbu`,
+`psz-hw-hwbb-gasboiler` and `splitac-dx-elecbb-nooa`.
+
+**Owner's rule.** Catalogue systems also build PROPOSED buildings, so a
+default must rest on the design merit of the equipment on the loop. A
+reference-system pair (the 13/43 °C the `necb_psz` sizing block and
+`components/ecm_air.py` write) is not, by itself, a reason.
+
+**Measurement.** Every row was run annually on the shared fixture (Toronto
+CWEC 2020, built as `scripts/necb_annual_sweep.py` builds it) with (a) the
+−99/99 °C default, (b) 13/43 °C and (c) an equipment pair. Supply is the
+hourly supply-outlet temperature over all loops of the row; site energy is
+GJ/yr for (a)/(b)/(c); unmet is occupied heating/cooling hours, identical in
+all three variants.
+
+| Row | (a) supply min/max °C | (a) h < 13 °C | (b) supply min/max °C | site GJ a/b/c | unmet h |
+| --- | --- | --- | --- | --- | --- |
+| `cvrh-hw-gasboiler` | 17.6 / 38.9 | 0 | 17.6 / 38.9 | 779 / 779 / 779 | 0/0 |
+| `furnace-gas` | 11.3 / 46.2 | 63 | 13.0 / 46.2 | 618 / 618 / 618 | 0/0 |
+| `furnace-gas-dx-nooa-shared` | 18.4 / 36.3 | 0 | 18.4 / 36.3 | 489 / 489 / 489 | 53/1180 |
+| `hv-elec` | 11.3 / 46.2 | 63 | 13.0 / 46.2 | 475 / 475 / 475 | 0/0 |
+| `hv-hw-100oa-gasboiler-shared` | 14.6 / 36.2 | 0 | 14.7 / 36.2 | 2116 / 2117 / 2117 | 109/0 |
+| `hv-hw-gasboiler-shared` | 17.6 / 38.9 | 0 | 17.6 / 38.9 | 775 / 775 / 775 | 68/0 |
+| `psz-elec-elecbb-perzone` | 11.4 / 36.6 | 63 | 13.0 / 36.6 | 506 / 506 / 506 | 0/0 |
+| `psz-elec-perzone` | 11.4 / 36.6 | 63 | 13.0 / 36.6 | 506 / 506 / 506 | 0/0 |
+| `psz-gas-100oa-perzone` | 8.8 / 36.6 | 186 | 13.0 / 36.6 | 2467 / 2468 / 2468 | 0/0 |
+| `psz-gas-perzone` | 11.4 / 36.6 | 63 | 13.0 / 36.6 | 658 / 658 / 658 | 0/0 |
+| `psz-hw-gasboiler-perzone` | 11.4 / 36.6 | 63 | 13.0 / 36.6 | 812 / 812 / 812 | 0/0 |
+| `psz-hw-hwbb-awhp-gasbu` | 17.7 / 31.2 | 0 | 17.7 / 31.2 | 366 / 366 / 366 | 0/967 |
+| `psz-hw-hwbb-gasboiler` | 17.7 / 31.2 | 0 | 17.7 / 31.2 | 907 / 907 / 907 | 0/968 |
+| `splitac-dx-elecbb-nooa` | 15.2 / 35.2 | 0 | 15.2 / 35.2 | 379 / 379 / 379 | 0/0 |
+
+No run in any variant had a Severe or Fatal error, and autosized capacities
+did not change. The requested setpoint peaked at 46.2 °C (furnace rows) and
+at or below 39 °C elsewhere, so a 50 °C maximum never binds on this fixture;
+43 °C would clip the furnace rows for 2–8 h. The minimum is what matters:
+at −99 °C the supply fell to 8.8–11.4 °C for up to 186 h, which is
+untempered mixed air in heating-only rows and DX cooling in cold weather.
+The unmet hours above are properties of the rows (shared-zone control and
+undersized cooling), not of the limits.
+
+**Ruling.** A builder whose sizing block does not name a limit writes, through
+`btap.modeling.hvac.components.supply_air.apply_single_zone_reheat_limits`:
+
+- minimum **13 °C**, whatever the equipment, the conventional lower bound of
+  a single-zone supply that is not a dedicated dehumidifying unit;
+- maximum **50 °C** when a gas, electric or hot-water coil on a loop designed
+  for 82 °C water or hotter heats the supply;
+- maximum **43 °C** otherwise: DX-only rows, and hot-water coils on the
+  60 °C heat-pump loop, whose water cannot raise air much above the low 40s.
+
+The maximum is derived from the coils and plant loop actually on the air
+loop, not from the row id. A limit the sizing block names wins, each side on
+its own, so the `necb_psz` (13/43 °C) and `necb_mau` (13.1/13.0 °C, D-134)
+blocks are unchanged.
+
+**50 °C is a design assumption.** It rests on typical residential and light
+commercial furnace temperature-rise ranges (about 17–36 K above return air,
+so roughly 38–56 °C leaving air from a 20 °C return) rather than a verified
+manufacturer or standard figure. It is above every requested setpoint
+measured here, so it changes nothing on this fixture; a building whose
+equipment specifies its own discharge limit should name it in the sizing
+block.
+
+**Proposed buildings.** These rows build proposed buildings (on-ramp,
+samples such as `07-furnace-forced-air`, or a user's `build_system` call).
+The proposed is modelled with the limits its equipment supports. The
+reference systems take their limits from the `necb_psz` sizing block as
+before.
+
+- Who/when: phylroy ruled option B, 2026-12-30; implemented by Copilot.
+  Behaviour changes only on the 14 rows listed above.

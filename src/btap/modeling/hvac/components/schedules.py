@@ -24,6 +24,64 @@ def constant_ruleset(model, name, value):
     return sch
 
 
+def schedule_handles(model):
+    """Handles of every schedule (including day schedules) now in ``model``,
+    to pass to :func:`stabilize_type_limits` after a build."""
+    return {str(s.handle()) for s in _all_schedules(model)}
+
+
+def stabilize_type_limits(model, existing):
+    """Point each schedule created since ``existing`` (from
+    :func:`schedule_handles`) at one stable ScheduleTypeLimits.
+
+    When a schedule without limits is attached, the SDK reuses the first
+    compatible ScheduleTypeLimits in the model's handle order. A model that
+    already has several identical ones (the shared fixture carries
+    'Temperature 1' and 'Temperature 2') therefore gets a different one on
+    each build (#382). Among limits with the same unit type, numeric type
+    and bounds, the one with the smallest name is used instead. Only the
+    reference changes, never the limits, so nothing simulates differently.
+    Schedules that were already in the model are left alone.
+
+    :return: number of schedules re-pointed
+    """
+    groups = {}
+    for limits in model.getScheduleTypeLimitss():
+        groups.setdefault(_limits_key(limits), []).append(limits)
+    canonical = {key: min(found, key=lambda limits: limits.nameString())
+                 for key, found in groups.items()}
+    changed = 0
+    for schedule in _all_schedules(model):
+        if str(schedule.handle()) in existing:
+            continue
+        current = schedule.scheduleTypeLimits()
+        if not current.is_initialized():
+            continue
+        current = current.get()
+        chosen = canonical[_limits_key(current)]
+        if chosen.handle() == current.handle():
+            continue
+        # Set the pointer directly: the limits are field-for-field identical,
+        # and setScheduleTypeLimits re-checks every user against the type
+        # registry, which throws for users it does not know (the district
+        # objects' capacity fraction schedule).
+        index = schedule.iddObject().getFieldIndex('Schedule Type Limits Name')
+        if index.is_initialized() and schedule.setPointer(index.get(), chosen.handle()):
+            changed += 1
+    return changed
+
+
+def _all_schedules(model):
+    return list(model.getSchedules()) + list(model.getScheduleDays())
+
+
+def _limits_key(limits):
+    def value(optional):
+        return optional.get() if optional.is_initialized() else None
+    return (limits.unitType(), value(limits.numericType()),
+            value(limits.lowerLimitValue()), value(limits.upperLimitValue()))
+
+
 def always_off(model):
     """Always-off on/off schedule (0 all year).
 

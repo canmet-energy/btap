@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import math
+import re
 
 from btap._compat import opt
 from btap._fan_coil_sizing import (  # noqa: F401
@@ -44,7 +45,86 @@ def apply_workspace_contracts(model, workspace):
     if names:
         _apply_fan_coil_sizing_contract(model, workspace, names)
     _apply_reference_daylighting_scope(model, workspace)
+    stabilize_workspace_order(workspace)
     return len(names)
+
+
+def stabilize_workspace_order(workspace):
+    """Remove handle-order artifacts from a translated workspace (#382).
+
+    The ForwardTranslator lists a SpaceList's spaces in the model's internal
+    handle order, which a ``Model.clone()`` randomizes, so the list is sorted
+    by space name; its membership is unchanged. It also turns every limits
+    object whose unit type EnergyPlus lacks (ClothingInsulation) into a blank
+    ``Any Number``; when the model carries its own blank ``Any Number`` the
+    one translated second is renamed to its UUID, and which one that is
+    follows handle order. Blank limits carry no limits at all, so every
+    duplicate is merged into one, preferring a real name.
+    """
+    import openstudio
+
+    for space_list in workspace.getObjectsByType(
+        openstudio.IddObjectType("SpaceList")
+    ):
+        _sort_extensible_targets(space_list)
+
+    blanks = [
+        limits for limits in workspace.getObjectsByType(
+            openstudio.IddObjectType("ScheduleTypeLimits")
+        )
+        if not any(
+            _string(limits, index) for index in range(1, limits.numFields())
+        )
+    ]
+    if len(blanks) < 2:
+        return
+    blanks.sort(key=lambda obj: (_is_uuid_name(obj.nameString()),
+                                 obj.nameString()))
+    keep = blanks[0]
+    for duplicate in blanks[1:]:
+        for source in duplicate.sources():
+            for index in source.getSourceIndices(duplicate.handle()):
+                if not source.setPointer(index, keep.handle()):
+                    raise RuntimeError(
+                        f"could not repoint {source.iddObject().name()} "
+                        f"{source.nameString()} to {keep.nameString()}"
+                    )
+        if not workspace.removeObject(duplicate.handle()):
+            raise RuntimeError(
+                f"could not remove duplicate ScheduleTypeLimits "
+                f"{duplicate.nameString()}"
+            )
+
+
+def _sort_extensible_targets(obj):
+    start = obj.iddObject().numFields()
+    targets = []
+    for index in range(start, obj.numFields()):
+        target = obj.getTarget(index)
+        if not target.is_initialized():
+            return
+        targets.append(target.get())
+    ordered = sorted(targets, key=lambda target: target.nameString())
+    for index, target in zip(range(start, obj.numFields()), ordered):
+        if not obj.setPointer(index, target.handle()):
+            raise RuntimeError(
+                f"could not reorder {obj.iddObject().name()} {obj.nameString()}"
+            )
+
+
+def _string(obj, index):
+    value = obj.getString(index)
+    return value.get() if value.is_initialized() else ""
+
+
+_UUID_NAME = re.compile(
+    r"^\{[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\}$",
+    re.IGNORECASE,
+)
+
+
+def _is_uuid_name(name):
+    return bool(_UUID_NAME.match(name))
 
 
 def _apply_fan_coil_sizing_contract(model, workspace, names):

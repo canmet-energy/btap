@@ -6,6 +6,7 @@ import importlib
 from dataclasses import dataclass, field
 
 from btap.modeling.hvac import catalog, performance, plants, sizing_verified, teardown, validation
+from btap.modeling.hvac.components import schedules
 
 # family -> (systems module basename, class name). Resolved LAZILY at build
 # time so an unported system module never blocks importing this module or
@@ -799,6 +800,7 @@ def build_system(model, system_name, zones, control_zone=None, remove_existing=F
     if night_cycle is not None and night_cycle not in ('StayOff', 'CycleOnAny', 'CycleOnAnyZoneFansOnly'):
         raise ValueError('night_cycle must be StayOff, CycleOnAny, or CycleOnAnyZoneFansOnly')
 
+    old_schedule_handles = schedules.schedule_handles(model)
     old_equipment_handles = {
         str(equipment.handle())
         for zone in zones for equipment in zone.equipment()
@@ -811,6 +813,7 @@ def build_system(model, system_name, zones, control_zone=None, remove_existing=F
                            exclude_plants=exclude_plants,
                            performance_profile=performance_profile,
                            hw_plant=hw_plant, chw_plant=chw_plant)
+    schedules.stabilize_type_limits(model, old_schedule_handles)
     if (availability_schedule is None and night_cycle is None
             and plant_loop_availability_schedule is None
             and zone_equipment_availability_schedule is None):
