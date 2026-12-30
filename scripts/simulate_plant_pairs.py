@@ -783,8 +783,9 @@ def main():
     ap.add_argument("--check", action="store_true",
                     help="re-derive and DIFF against the committed verdict "
                          "without writing it")
-    ap.add_argument("--jobs", type=int, default=2,
-                    help="local build workers (at most 4: a shared host)")
+    ap.add_argument("--jobs", type=int, default=None,
+                    help="local build workers (default: sized from the free "
+                         "CPUs and memory, or BTAP_SWEEP_WORKERS)")
     ap.add_argument("--transfers", type=int, default=DEFAULT_TRANSFERS,
                     help="concurrent HTTP uploads/result fetches (network I/O "
                          f"only; 1 = the old serial behaviour, at most {MAX_TRANSFERS})")
@@ -826,8 +827,11 @@ def main():
 
     if args.env_file:
         _load_env_file(args.env_file)
-    if not 1 <= args.jobs <= 4:
-        sys.exit("--jobs must be between 1 and 4 on this shared host")
+    if args.jobs is None:
+        from scripts._simulation_batch import BUILD_WORKER_GB, default_workers
+        args.jobs = default_workers(BUILD_WORKER_GB)
+    if args.jobs < 1:
+        sys.exit("--jobs must be at least 1")
     if not 1 <= args.transfers <= MAX_TRANSFERS:
         sys.exit(f"--transfers must be between 1 and {MAX_TRANSFERS}")
     if not 1 <= args.batch <= MAX_BATCH:

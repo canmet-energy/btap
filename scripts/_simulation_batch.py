@@ -7,11 +7,57 @@ import re
 BATCH_BACKENDS = ("auto", "local", "remote")
 SWEEP_BACKENDS = ("local", "remote")
 SWEEP_WORKERS = 4
+#: Measured: a pair-build worker (SDK, fixture, one build) holds ~0.4 GB.
+BUILD_WORKER_GB = 0.5
+#: An annual-run worker adds one EnergyPlus process to the build.
+ANNUAL_WORKER_GB = 1.5
+WORKERS_ENV = "BTAP_SWEEP_WORKERS"
 HBIX_CONFIG = ("HBIX_SIM_ENDPOINT", "HBIX_API_KEY")
 FREEZE_BACKEND_HELP = (
     "auto uses HBIX when HBIX_SIM_ENDPOINT and HBIX_API_KEY are exported")
 SWEEP_BACKEND_HELP = (
     "local runs serially; remote submits to HBIX with bounded concurrency")
+
+
+def _usable_cpus():
+    try:
+        return len(os.sched_getaffinity(0))
+    except AttributeError:
+        return os.cpu_count() or 1
+
+
+def _available_gb():
+    try:
+        with open("/proc/meminfo", encoding="utf-8") as meminfo:
+            for line in meminfo:
+                if line.startswith("MemAvailable:"):
+                    return int(line.split()[1]) / 1_048_576.0
+    except (OSError, ValueError, IndexError):
+        pass
+    return None
+
+
+def default_workers(gb_per_worker):
+    """Local worker processes this machine can take NOW.
+
+    The CPUs this process may use, less the 1-minute load average (work
+    already running, including other agents'), and no more than 80% of the
+    memory currently available at `gb_per_worker` each. `BTAP_SWEEP_WORKERS`
+    overrides it. Never below 1."""
+    override = os.environ.get(WORKERS_ENV, "").strip()
+    if override:
+        try:
+            return max(int(override), 1)
+        except ValueError as error:
+            raise ValueError(f"{WORKERS_ENV} must be an integer") from error
+    cpus = _usable_cpus()
+    try:
+        cpus -= round(os.getloadavg()[0])
+    except (AttributeError, OSError):
+        pass
+    available = _available_gb()
+    by_memory = int(0.8 * available / gb_per_worker) if available is not None else cpus
+    return max(min(cpus, by_memory), 1)
 
 
 def select_backend(requested):

@@ -123,6 +123,28 @@ class TestTemperedWaterCoilDesign(unittest.TestCase):
                     self.assertAlmostEqual(
                         t_min, zone.sizingZone().zoneCoolingDesignSupplyAirTemperature())
 
+    @staticmethod
+    def _humidity_ceilings(model):
+        out = []
+        for manager in model.getSetpointManagerScheduleds():
+            if manager.controlVariable() == 'MaximumHumidityRatio':
+                out.append(manager.schedule().to_ScheduleConstant().get().value())
+        return out
+
+    def test_a_CRAH_humidity_ceiling_on_tempered_water_is_one_the_water_can_reach(self):
+        from btap.modeling.hvac.systems import water_coil_design as wcd
+
+        model = _build('crah-acscrollchiller', TEMPERED)
+        t_min, _ = self._bounds(model)
+        ceilings = self._humidity_ceilings(model)
+        self.assertTrue(ceilings)
+        pressure = wcd.standard_pressure(model.site().get().elevation())
+        for value in ceilings:
+            self.assertAlmostEqual(wcd.saturation_humidity_ratio(t_min, pressure), value)
+
+    def test_the_SAME_CRAH_row_on_ordinary_chilled_water_keeps_its_ceiling(self):
+        self.assertEqual([0.009], self._humidity_ceilings(_build('crah-acscrollchiller')))
+
     def test_the_SAME_VAV_row_on_ordinary_chilled_water_keeps_its_13_C_design(self):
         model = _build('vav-hw-gasboiler-scrollchiller')
         for loop in model.getAirLoopHVACs():

@@ -46,8 +46,8 @@ Usage::
     python3 scripts/restamp_runtime_basis.py --note "#NNN: what changed"
     python3 scripts/restamp_runtime_basis.py --record           # after a seal
 
-`--jobs` (default 4, at most 4 on this shared host) builds in parallel; each
-worker loads the fixture once. No EnergyPlus run and no network.
+`--jobs` (default: sized from the free CPUs and memory, or
+BTAP_SWEEP_WORKERS) builds in parallel; each worker loads the fixture once. No EnergyPlus run and no network.
 """
 from __future__ import annotations
 
@@ -89,8 +89,6 @@ NORMALIZATION = 1
 #: from. When one moves, the verdict no longer covers the tree: re-sweep.
 INPUT_FIELDS = ("catalogue_sha256", "plants_sha256", "selection_sha256",
                 "fixture_sha256", "epw_sha256", "ddy_sha256")
-MAX_JOBS = 4
-
 
 # ---- the fingerprint ---------------------------------------------------------
 
@@ -378,11 +376,15 @@ def main(argv=None):
     mode.add_argument("--record", action="store_true",
                       help="record the build digests for the committed verdict "
                            "(after a fresh seal; needs a clean tree on the stamped basis)")
-    ap.add_argument("--jobs", type=int, default=MAX_JOBS,
-                    help=f"build workers (1 to {MAX_JOBS}: a shared host)")
+    ap.add_argument("--jobs", type=int, default=None,
+                    help="build workers (default: sized from the free CPUs and "
+                         "memory, or BTAP_SWEEP_WORKERS)")
     args = ap.parse_args(argv)
-    if not 1 <= args.jobs <= MAX_JOBS:
-        sys.exit(f"--jobs must be between 1 and {MAX_JOBS} on this shared host")
+    if args.jobs is None:
+        from scripts._simulation_batch import BUILD_WORKER_GB, default_workers
+        args.jobs = default_workers(BUILD_WORKER_GB)
+    if args.jobs < 1:
+        sys.exit("--jobs must be at least 1")
 
     status = json.loads(PAIRS.STATUS.read_text(encoding="utf-8"))
     if args.record:
