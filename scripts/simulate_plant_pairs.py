@@ -763,14 +763,16 @@ def compare_local(pair_id, keep):
 
 
 def _load_env_file(path):
-    """`KEY=VALUE` lines into os.environ, never echoing a value."""
+    """`KEY=VALUE` lines into os.environ, never echoing a value. The named
+    file WINS over the environment: a stale exported key otherwise shadowed
+    a refreshed one in the file and every request came back 403."""
     for line in pathlib.Path(path).read_text(encoding="utf-8").splitlines():
         line = line.strip()
         if not line or line.startswith("#") or "=" not in line:
             continue
         key, value = line.split("=", 1)
         key = key.strip().removeprefix("export ").strip()
-        os.environ.setdefault(key, value.strip().strip("'\""))
+        os.environ[key] = value.strip().strip("'\"")
 
 
 def main():
@@ -804,8 +806,8 @@ def main():
                          "IDF digest and verdict, then exit")
     ap.add_argument("--env-file", metavar="PATH", default=None,
                     help="read HBIX_* variables from a KEY=VALUE file (e.g. "
-                         ".env) without exporting them to a shell; values "
-                         "already in the environment win")
+                         ".env) without exporting them to a shell; the "
+                         "file's values override the environment's")
     ap.add_argument("--export-verified", action="store_true",
                     help="derive the shipped sizing-verified pair list from the "
                          "COMMITTED verdict (no simulation), then exit")
