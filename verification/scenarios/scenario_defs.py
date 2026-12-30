@@ -988,6 +988,12 @@ SYSTEM_25_SCENARIOS = [
     # stays tier 2 (56.2 -> 57.2% of target).
     # D-135 (#391) counts unmet hours at a 1.0 C reporting tolerance instead
     # of 0.2 C: reference heating 82.25 -> 75.5 h, cooling 4.5 -> 0.0 h.
+    # D-138 (#430) makes the reference make-up-air unit 100% outdoor air,
+    # sized to the ventilation requirement, with a warmest-zone 13-20 C reset.
+    # It moves no more air than ventilation needs, so reference site energy
+    # falls and the proposed's share of target rises 57.2 -> 81.0%: tier
+    # 2 -> 1, still compliant. Reference unmet hours move 75.5 / 0.0 ->
+    # 53.25 / 3.0 h. The AHJ conditions and the clean run are unchanged.
     {"id": "determination-07-system2-terminal-first-annual",
      "lane": "parity", "kind": "api", "replaces": [],
      "api_call": {"code": "necb2020", "simulate": "annual", "hdd": 3890,
@@ -1014,14 +1020,14 @@ SYSTEM_25_SCENARIOS = [
           "value": True},
          {"op": "json_equals", "file": "report.json",
           "path": "reference.unmet_occupied_hours",
-          "value": {"heating": 75.5, "cooling": 0.0}},
+          "value": {"heating": 53.25, "cooling": 3.0}},
          {"op": "json_equals", "file": "report.json",
           "path": "compliance_determination", "value": "conditional"},
          {"op": "json_equals", "file": "report.json",
           "path": "compliance_determination_reason.ahj_ids",
           "value": ["AHJ-7", "AHJ-14", "AHJ-22", "AHJ-26"]},
          {"op": "json_equals", "file": "report.json", "path": "tier",
-          "value": 2},
+          "value": 1},
          {"op": "observation_equals", "key": "compliant", "value": True},
      ]},
 ]
