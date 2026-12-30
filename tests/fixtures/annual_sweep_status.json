@@ -7,8 +7,8 @@
     "limit_h": 100.0,
     "step": 1.25,
     "rounds": 3,
-    "source_revision": "e1ca4328f2c3622c67bab417ff0ff2cccc54caf0",
-    "generated_utc": "2026-12-29T21:45:03+00:00"
+    "source_revision": "9bf208b039b5a7ddb1a26b3ea85d5124e6c69fe8",
+    "generated_utc": "2026-12-30T13:58:21+00:00"
   },
   "systems": [
     {
@@ -1264,10 +1264,10 @@
       "severe": 0,
       "fatal": 0,
       "capacity_rounds": 0,
-      "raw_unmet_heat_occ_h": 2.5,
-      "raw_unmet_cool_occ_h": 0.0,
-      "unmet_heat_occ_h": 2.5,
-      "unmet_cool_occ_h": 0.0,
+      "raw_unmet_heat_occ_h": 7.25,
+      "raw_unmet_cool_occ_h": 1.25,
+      "unmet_heat_occ_h": 7.25,
+      "unmet_cool_occ_h": 1.25,
       "over_limit": false,
       "known_cause": null
     },
@@ -1278,9 +1278,9 @@
       "severe": 0,
       "fatal": 0,
       "capacity_rounds": 0,
-      "raw_unmet_heat_occ_h": 82.5,
+      "raw_unmet_heat_occ_h": 82.75,
       "raw_unmet_cool_occ_h": 0.0,
-      "unmet_heat_occ_h": 82.5,
+      "unmet_heat_occ_h": 82.75,
       "unmet_cool_occ_h": 0.0,
       "over_limit": false,
       "known_cause": null
@@ -1544,10 +1544,10 @@
       "severe": 0,
       "fatal": 0,
       "capacity_rounds": 0,
-      "raw_unmet_heat_occ_h": 0.25,
-      "raw_unmet_cool_occ_h": 0.0,
-      "unmet_heat_occ_h": 0.25,
-      "unmet_cool_occ_h": 0.0,
+      "raw_unmet_heat_occ_h": 7.25,
+      "raw_unmet_cool_occ_h": 1.25,
+      "unmet_heat_occ_h": 7.25,
+      "unmet_cool_occ_h": 1.25,
       "over_limit": false,
       "known_cause": null
     },
@@ -1614,9 +1614,9 @@
       "severe": 0,
       "fatal": 0,
       "capacity_rounds": 0,
-      "raw_unmet_heat_occ_h": 82.5,
+      "raw_unmet_heat_occ_h": 82.75,
       "raw_unmet_cool_occ_h": 0.0,
-      "unmet_heat_occ_h": 82.5,
+      "unmet_heat_occ_h": 82.75,
       "unmet_cool_occ_h": 0.0,
       "over_limit": false,
       "known_cause": null
