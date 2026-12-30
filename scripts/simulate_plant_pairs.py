@@ -765,14 +765,19 @@ def compare_local(pair_id, keep):
 def _load_env_file(path):
     """`KEY=VALUE` lines into os.environ, never echoing a value. The named
     file WINS over the environment: a stale exported key otherwise shadowed
-    a refreshed one in the file and every request came back 403."""
+    a refreshed one in the file and every request came back 403. `$VAR` and
+    `${VAR}` expand as `source` would, in file order, so a value derived
+    from an earlier line (HBIX_SIM_ENDPOINT from HBIX_MCP_BASE_URL) works."""
     for line in pathlib.Path(path).read_text(encoding="utf-8").splitlines():
         line = line.strip()
         if not line or line.startswith("#") or "=" not in line:
             continue
         key, value = line.split("=", 1)
         key = key.strip().removeprefix("export ").strip()
-        os.environ[key] = value.strip().strip("'\"")
+        value = value.strip()
+        quoted_literal = len(value) >= 2 and value[0] == value[-1] == "'"
+        value = value.strip("'\"")
+        os.environ[key] = value if quoted_literal else os.path.expandvars(value)
 
 
 def main():

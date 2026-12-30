@@ -892,8 +892,10 @@ def _score_air_loop(row, group, matched, against):
 def _score_259(row, group, zonal, heat, matched, against):
     """The scoring the #259 rows need, returned as a score delta.
 
-    - 100% outdoor air (`all_outdoor_air`): scored on the rows that state it,
-      against classify's `loop_full_outdoor_air`. Without it each row TIED its
+    - 100% outdoor air (`row_facts.full_outdoor_air`): scored on the rows
+      that state `all_outdoor_air` and, since D-138, on the fan-coil rows
+      whose make-up air unit is built that way, against classify's
+      `loop_full_outdoor_air`. Without it each row TIED its
       mixed-air twin and the legacy-name tiebreak gave every 100%-OA building
       to the twin.
     - A ventilation-only DOAS (`heating_type: 'None'`, `cooling: False`):
@@ -911,7 +913,7 @@ def _score_259(row, group, zonal, heat, matched, against):
       make-up air row, which adds a loop the building does not have.
     """
     score = 0.0
-    if row.get('all_outdoor_air') and 'loop_full_outdoor_air' in group:
+    if row_facts.full_outdoor_air(row) and 'loop_full_outdoor_air' in group:
         if group['loop_full_outdoor_air'] is True:
             score += 2.5
             matched.append('the loop runs on 100% outdoor air and so does this row')

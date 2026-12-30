@@ -108,6 +108,31 @@ def composite_shape(row, _depth=0):
     return frozenset(families), frozenset(zonal)
 
 
+
+_MAU_FULL_OA_FLAGS = ('all_outdoor_air_in_cooling', 'all_outdoor_air_in_heating')
+
+
+def mau_full_outdoor_air(sizing):
+    """D-138: a fan-coil make-up air unit runs on 100% outdoor air unless its
+    sizing block sets either flag false. The builder and `btap.stock.identify`
+    both read this, so the identifier cannot drift from what is built."""
+    return all((sizing or {}).get(flag) is not False for flag in _MAU_FULL_OA_FLAGS)
+
+
+def full_outdoor_air(row):
+    """Does this row's air loop run on 100% outdoor air? A row that states
+    `all_outdoor_air`, or a fan-coil row whose make-up air unit is 100%
+    outdoor air by D-138. `sizing` may be a block name (an unresolved row) or
+    the block itself (a resolved one)."""
+    if row.get('all_outdoor_air'):
+        return True
+    if row.get('family') != 'fan_coils':
+        return False
+    sizing = row.get('sizing')
+    if isinstance(sizing, str):
+        sizing = catalog.sizing_blocks()[sizing]
+    return mau_full_outdoor_air(sizing)
+
 def row_heating_media(row, _depth=0):
     """The set of MEDIA a row's air-handler heating would use.
 

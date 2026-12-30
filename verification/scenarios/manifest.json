@@ -2,7 +2,7 @@
  "version": 2,
  "spec_sha256": "f7d5cb76db9e77c526024a6545047ba19f6517332372b39242c64682168be76c",
  "provenance": {
-  "commit": "a5a39f037cd638a3dcf5c4c0b4c628e3c6bd2cf4",
+  "commit": "e936ab99643ef0f1421139470b75c13101882880",
   "dirty": false,
   "openstudio_cli": "3.11.0+241b8abb4d",
   "producer": {
@@ -81,9 +81,9 @@
    "last_cross_language_run_url": "https://github.com/canmet-energy/btap/actions/runs/33544573991",
    "seal_transition_reason": "Ruby product retired by D-84 after the final Ruby/Leg A attestation",
    "baseline_sha256": {
-    "audit.json": "70b75aa24ddb5a80155ccea699155fa0b379f24bb6e8d5171b792b0a9bb89eaa",
-    "audit.txt": "d39e32638f4c981b68e528ba197b14dc9e159013097c7147b401f13ef4e70431",
-    "report.json": "0bc8367cedd8693ec1ddc7b868a1f9d35a848e05e79db33d47142136d807a99f",
+    "audit.json": "0093f32aec1452d594c97e244040cd282786a46e3c30b753ee7efe4ae91d65cf",
+    "audit.txt": "fbe6f8d13eaaf8e7d6dd20567b0fe5cc51212a3c0598431c41bf92a2568955fb",
+    "report.json": "4312ee7d51d7cc1b03c7040c7c37e9c345bcccd3f88c22543a9b03775e922912",
     "stderr.txt": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
     "stdout.txt": "545b976268e7b28e1fdb8afb813cb9a367633539ba1b04134b7442c2152cff07"
    },
@@ -101,7 +101,7 @@
     },
     "openstudio_cli": "3.11.0+241b8abb4d",
     "source": {
-     "commit": "a5a39f037cd638a3dcf5c4c0b4c628e3c6bd2cf4",
+     "commit": "e936ab99643ef0f1421139470b75c13101882880",
      "dirty": false
     },
     "backend": "remote",
@@ -147,9 +147,9 @@
    "last_cross_language_run_url": "https://github.com/canmet-energy/btap/actions/runs/33544573991",
    "seal_transition_reason": "Ruby product retired by D-84 after the final Ruby/Leg A attestation",
    "baseline_sha256": {
-    "audit.json": "64bacebc9b058579fc2ced1337e92cdac4e2746fb752ebfd0c96e12a7d007b2e",
-    "audit.txt": "42178356ad460eb0648645e11d05bea212758c01104283e5444e456a6daa8e0e",
-    "report.json": "cec4d6a9e88515ac638933b02a1327334af6c55cbc63f7331b616934309c7f58",
+    "audit.json": "9412186abf31d823bee7ee2ee241521a0ce4b6297020dc8d46f0f57c5742d610",
+    "audit.txt": "9c464483253a945d50c3bba2ae2fae1c63032e9b4d4663d7994def4e48bdfb7c",
+    "report.json": "be13d0a78d1c2294e0dff6381365d3031be99677fd8a093f65a7663943051761",
     "stderr.txt": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
     "stdout.txt": "8d49a959b5e3b24bff5eb366f116d310fa5dc2db37632299b250dd257bba4431"
    },
@@ -167,7 +167,7 @@
     },
     "openstudio_cli": "3.11.0+241b8abb4d",
     "source": {
-     "commit": "a5a39f037cd638a3dcf5c4c0b4c628e3c6bd2cf4",
+     "commit": "e936ab99643ef0f1421139470b75c13101882880",
      "dirty": false
     },
     "backend": "remote",
@@ -213,9 +213,9 @@
    "last_cross_language_run_url": "https://github.com/canmet-energy/btap/actions/runs/33544573991",
    "seal_transition_reason": "Ruby product retired by D-84 after the final Ruby/Leg A attestation",
    "baseline_sha256": {
-    "audit.json": "f0fd7709fe73e57aec00e2bd129bd3a2ab4eb9c01adf2d725fec7628bf763836",
-    "audit.txt": "095afeb08dd9826e183eb8576773592b567439ca764ebef9dac15c8f6987eaee",
-    "report.json": "f763bc5f3dd036ea821454bd5536be877c58a9fda7e7d84c206e0a4eaee7c4e4",
+    "audit.json": "40ce55794ef0f147bab7060d8060283cd38779df9a50142002a612e16433a1d6",
+    "audit.txt": "a245e62524448a69847fbe36d3b9b377375ad630dc15abac2b8831019329efaa",
+    "report.json": "86255ac3101ae9bf027f258c870d41b4af82f778ac0a8bc5b369f48649bb074c",
     "stderr.txt": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
     "stdout.txt": "216d4502d95ab566cdea05b9454c36a5037bc13423a33cd977aec12f036b480f"
    },
@@ -233,7 +233,7 @@
     },
     "openstudio_cli": "3.11.0+241b8abb4d",
     "source": {
-     "commit": "a5a39f037cd638a3dcf5c4c0b4c628e3c6bd2cf4",
+     "commit": "e936ab99643ef0f1421139470b75c13101882880",
      "dirty": false
     },
     "backend": "remote",
@@ -279,9 +279,9 @@
    "last_cross_language_run_url": "https://github.com/canmet-energy/btap/actions/runs/33544573991",
    "seal_transition_reason": "Ruby product retired by D-84 after the final Ruby/Leg A attestation",
    "baseline_sha256": {
-    "audit.json": "7fd8d345a33ce0a040b609bd672d85d71c4211a297e71c5e4e46c85a344180a8",
-    "audit.txt": "f45022b742f28a628afa3469bae787e98209eaa8251fd16bdf3a1b775aa3b75e",
-    "report.json": "259f9cadadb74841b6935e1438590f8c7836291938ddff5b9ab750f5fdf810ca",
+    "audit.json": "1544bce62389f39e33e61251ed4c6abd7a4ef4421601b941b3f1458fab932a14",
+    "audit.txt": "dc0f271925161dcee989744ec5f936fb68ab1ed154833a478065d559f9ceea2e",
+    "report.json": "660ae0ffc92e67d91634b3c9a691b55c12e1528c7b0af5342d9de518c17a2dea",
     "stderr.txt": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
     "stdout.txt": "ac7e923f76d4c903471a6587c3699704098afadf5abadad6d2ea3a02575710fd"
    },
@@ -299,7 +299,7 @@
     },
     "openstudio_cli": "3.11.0+241b8abb4d",
     "source": {
-     "commit": "a5a39f037cd638a3dcf5c4c0b4c628e3c6bd2cf4",
+     "commit": "e936ab99643ef0f1421139470b75c13101882880",
      "dirty": false
     },
     "backend": "remote",
@@ -345,9 +345,9 @@
    "last_cross_language_run_url": "https://github.com/canmet-energy/btap/actions/runs/33544573991",
    "seal_transition_reason": "Ruby product retired by D-84 after the final Ruby/Leg A attestation",
    "baseline_sha256": {
-    "audit.json": "2390c910319edc8506220fffdec2a3698999f65e754911bf59c1ecd616592777",
-    "audit.txt": "ba140418ced3ec7b2ba022a247eb1a8738faef09d205805766d07cfb5af738b8",
-    "report.json": "b0886253a79450a4c4c702233733cfa17f71c3b80d7eac804b2efbb2bd410fc0",
+    "audit.json": "2106afb90839c6a238725be58355b949cc3bc7b1e6e9786bbe4ab6e4a8fbecc2",
+    "audit.txt": "5b8d985c4df01511cab4b1b07ea0387ce45c663e4f1ae87b7ad38d99595cf324",
+    "report.json": "3b30e49a26480e360a97ccedee3ebc6cd1a536261051cb9fa9fb071fbf687b09",
     "stderr.txt": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
     "stdout.txt": "7449eec1241e3ce155ba0da8b2d2e9ba397c1ab7378349ce6cba14cadcbef7bf"
    },
@@ -365,7 +365,7 @@
     },
     "openstudio_cli": "3.11.0+241b8abb4d",
     "source": {
-     "commit": "a5a39f037cd638a3dcf5c4c0b4c628e3c6bd2cf4",
+     "commit": "e936ab99643ef0f1421139470b75c13101882880",
      "dirty": false
     },
     "backend": "remote",
@@ -411,9 +411,9 @@
    "last_cross_language_run_url": "https://github.com/canmet-energy/btap/actions/runs/33544573991",
    "seal_transition_reason": "Ruby product retired by D-84 after the final Ruby/Leg A attestation",
    "baseline_sha256": {
-    "audit.json": "4790494e73519eba3e77bc7096723a71af45f3b992b3f905a58a9f77a3fd5526",
-    "audit.txt": "2b27a02adac7e8ec20ab86df4525cbcf04cbc6536f7c2ab0e433b618aed1f4b5",
-    "report.json": "0bc8367cedd8693ec1ddc7b868a1f9d35a848e05e79db33d47142136d807a99f",
+    "audit.json": "6c35ea9cbd3f4be7a93ec3808d5a5dca4e4152aea56dd04e9be591a82e62e675",
+    "audit.txt": "b09156878841ab3f04734400494ec4eb902a358238e3cc5d2cba86766a369017",
+    "report.json": "4312ee7d51d7cc1b03c7040c7c37e9c345bcccd3f88c22543a9b03775e922912",
     "stderr.txt": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
     "stdout.txt": "545b976268e7b28e1fdb8afb813cb9a367633539ba1b04134b7442c2152cff07"
    },
@@ -431,7 +431,7 @@
     },
     "openstudio_cli": "3.11.0+241b8abb4d",
     "source": {
-     "commit": "a5a39f037cd638a3dcf5c4c0b4c628e3c6bd2cf4",
+     "commit": "e936ab99643ef0f1421139470b75c13101882880",
      "dirty": false
     },
     "backend": "remote",
@@ -477,9 +477,9 @@
    "last_cross_language_run_url": "https://github.com/canmet-energy/btap/actions/runs/33544573991",
    "seal_transition_reason": "Ruby product retired by D-84 after the final Ruby/Leg A attestation",
    "baseline_sha256": {
-    "audit.json": "18ba4defb514711eaaedb5568b7002990239491ec6255a16549080e651cc5e4e",
-    "audit.txt": "b2aab00c6bbe0be57b1d54a9ccd2ec3b29eb46071ff84e288baa372ecd7bf3e3",
-    "report.json": "0bc8367cedd8693ec1ddc7b868a1f9d35a848e05e79db33d47142136d807a99f",
+    "audit.json": "c4ea0746023a49742e15559a9e464891db579abdaebd51cf8b5bf6a500d0e8d9",
+    "audit.txt": "285719a851fd9510280b6686ce2d514e50a29c329b9fa8ff43c6c7ee372f9f6c",
+    "report.json": "4312ee7d51d7cc1b03c7040c7c37e9c345bcccd3f88c22543a9b03775e922912",
     "stderr.txt": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
     "stdout.txt": "545b976268e7b28e1fdb8afb813cb9a367633539ba1b04134b7442c2152cff07"
    },
@@ -497,7 +497,7 @@
     },
     "openstudio_cli": "3.11.0+241b8abb4d",
     "source": {
-     "commit": "a5a39f037cd638a3dcf5c4c0b4c628e3c6bd2cf4",
+     "commit": "e936ab99643ef0f1421139470b75c13101882880",
      "dirty": false
     },
     "backend": "remote",
@@ -543,9 +543,9 @@
    "last_cross_language_run_url": "https://github.com/canmet-energy/btap/actions/runs/33544573991",
    "seal_transition_reason": "Ruby product retired by D-84 after the final Ruby/Leg A attestation",
    "baseline_sha256": {
-    "audit.json": "e395fd001f46245628451bcf9c062e7fe75a48290fe8e61197a4b5deb4e8873f",
-    "audit.txt": "5aaf52c65984ef4ddc6940bba17334d8dea8cc8973c503277618cb592aac303d",
-    "report.json": "ced29e3bbf6b0e83d93f0d7d1e02ba705aebc1c3f546d989fa3f6e5d73a8722b",
+    "audit.json": "194757dbdd711980d4ec95af95ff60326caa303d4002e2c0b0da8118e6efeec7",
+    "audit.txt": "33ef3cd5359957d544ce773f7bcc800293f7ed276297889c3fcab01dfec167ce",
+    "report.json": "0212b61d24cc10a63cfc956effe8edc9dc3175b2175e2fe2965aae5a7c145a7d",
     "stderr.txt": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
     "stdout.txt": "22a71293b3ace9495bbdcf8e332a66dbbf3d50010550a26920a67e1752dbb64d"
    },
@@ -563,7 +563,7 @@
     },
     "openstudio_cli": "3.11.0+241b8abb4d",
     "source": {
-     "commit": "a5a39f037cd638a3dcf5c4c0b4c628e3c6bd2cf4",
+     "commit": "e936ab99643ef0f1421139470b75c13101882880",
      "dirty": false
     },
     "backend": "remote",
@@ -609,9 +609,9 @@
    "last_cross_language_run_url": "https://github.com/canmet-energy/btap/actions/runs/33544573991",
    "seal_transition_reason": "Ruby product retired by D-84 after the final Ruby/Leg A attestation",
    "baseline_sha256": {
-    "audit.json": "66988c2b81b7dd793cdc5f1d74da7b3b5499f4fc184290620ac4fcd0f0d26a2a",
-    "audit.txt": "4c2164f9e9cebb73c2c672149346f64fe717fbc1cc7b1f78475c1639e42817b0",
-    "report.json": "7eb031c3ced13e793ae0775f4e9ce2ceb0dc5ed79551c1bc22cd1a3c2f37a04f",
+    "audit.json": "f2c49bfb23fa7fbcc253d400c1af22147086fcdaba666b8c4cff427d23b2d992",
+    "audit.txt": "0dbe2cb8b28792216830956e104b5cfae186ae69166c090a144e363d58355bc8",
+    "report.json": "00132dfb58331b290dd70ee8bc013f486ed37dcd7720cfd261c22b9746c45a12",
     "stderr.txt": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
     "stdout.txt": "49f6840729f3923a056497c39d725236375af93d862aec5a1a515a42ba8d3da2"
    },
@@ -629,7 +629,7 @@
     },
     "openstudio_cli": "3.11.0+241b8abb4d",
     "source": {
-     "commit": "a5a39f037cd638a3dcf5c4c0b4c628e3c6bd2cf4",
+     "commit": "e936ab99643ef0f1421139470b75c13101882880",
      "dirty": false
     },
     "backend": "remote",
@@ -675,9 +675,9 @@
    "last_cross_language_run_url": "https://github.com/canmet-energy/btap/actions/runs/33544573991",
    "seal_transition_reason": "Ruby product retired by D-84 after the final Ruby/Leg A attestation",
    "baseline_sha256": {
-    "audit.json": "0e7c95f4c127492b87a72d88deb00fa2f48e5651f58c05e04f8f111654217980",
-    "audit.txt": "f12ecae371c78841c15fc623a2f53050d6be4286f9124ba18641ae946d64cbab",
-    "report.json": "dc3566d577cfdc1f8938f8aec245c98e5dde01d727930b941b8209e5ecea13eb",
+    "audit.json": "1e19bc3c93c9d5d7c7fcf2788b3e3b2ea907fd6e1086070d3d30fd00404d2161",
+    "audit.txt": "db24854276a72407044bdf01bdf78f7b776e3e3c057a8ae8b26ff99c8ecdb248",
+    "report.json": "d312d3eabe529f1320eb2855d3e345ffcdc39df86abcff8011f3cf02fb6715b8",
     "stderr.txt": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
     "stdout.txt": "47134c556c59eb1660b958ab765ef4428a857128f5d7a02334e6677a675c85dd"
    },
@@ -695,7 +695,7 @@
     },
     "openstudio_cli": "3.11.0+241b8abb4d",
     "source": {
-     "commit": "a5a39f037cd638a3dcf5c4c0b4c628e3c6bd2cf4",
+     "commit": "e936ab99643ef0f1421139470b75c13101882880",
      "dirty": false
     },
     "backend": "remote",
@@ -741,9 +741,9 @@
    "last_cross_language_run_url": "https://github.com/canmet-energy/btap/actions/runs/33544573991",
    "seal_transition_reason": "Ruby product retired by D-84 after the final Ruby/Leg A attestation",
    "baseline_sha256": {
-    "audit.json": "c9f42f826a0e6eef0e34e229f380bbe70a5d7cc9fbb1ea11fc2e916991ca1120",
-    "audit.txt": "eca61458e43b87eb1e51bb1957a5a713f70961f7a5bfa0554091a6b52141b6b8",
-    "report.json": "a9050684c9535b80f367f4efd51c910051a21b56d1e5d8598642d7eb780d84ce",
+    "audit.json": "867a587464010122d84b91e137c7bc211648bac0cfc4dd736528a6c722aac44e",
+    "audit.txt": "e97e4ed102886e002e3b5ee002c414d3c6ed407fcb01768a30753179b3b609e5",
+    "report.json": "3796cb6d6f7e1e72a6f23af44aa4ebc44eaabe3c031dbffc3e075e42c9c62493",
     "stderr.txt": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
     "stdout.txt": "eca167dfc1f919cac24d10c6759829bd3b09e4e8258bf9a59d5d5b76d210b38c"
    },
@@ -761,7 +761,7 @@
     },
     "openstudio_cli": "3.11.0+241b8abb4d",
     "source": {
-     "commit": "a5a39f037cd638a3dcf5c4c0b4c628e3c6bd2cf4",
+     "commit": "e936ab99643ef0f1421139470b75c13101882880",
      "dirty": false
     },
     "backend": "remote",
@@ -807,9 +807,9 @@
    "last_cross_language_run_url": "https://github.com/canmet-energy/btap/actions/runs/33544573991",
    "seal_transition_reason": "Ruby product retired by D-84 after the final Ruby/Leg A attestation",
    "baseline_sha256": {
-    "audit.json": "598c99e7713d44c964a478820c7429339e5396a0c8f8828bbbad46a7168f0360",
-    "audit.txt": "529a7c18480f5c9f771e91e9d4623000e7f72d9910a518e26735ce465be39cd6",
-    "report.json": "a9050684c9535b80f367f4efd51c910051a21b56d1e5d8598642d7eb780d84ce",
+    "audit.json": "b494fac6445b2d3ee56e591bf59bf03b84114c0cfe19b4dbe481f56b99999b06",
+    "audit.txt": "54fa17bb6c08a1cbebdc4566a046b554ca63aeff2138dcb7846ec9637d336e4a",
+    "report.json": "3796cb6d6f7e1e72a6f23af44aa4ebc44eaabe3c031dbffc3e075e42c9c62493",
     "stderr.txt": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
     "stdout.txt": "eca167dfc1f919cac24d10c6759829bd3b09e4e8258bf9a59d5d5b76d210b38c"
    },
@@ -827,7 +827,7 @@
     },
     "openstudio_cli": "3.11.0+241b8abb4d",
     "source": {
-     "commit": "a5a39f037cd638a3dcf5c4c0b4c628e3c6bd2cf4",
+     "commit": "e936ab99643ef0f1421139470b75c13101882880",
      "dirty": false
     },
     "backend": "remote",
@@ -873,9 +873,9 @@
    "last_cross_language_run_url": "https://github.com/canmet-energy/btap/actions/runs/33544573991",
    "seal_transition_reason": "Ruby product retired by D-84 after the final Ruby/Leg A attestation",
    "baseline_sha256": {
-    "audit.json": "ecc5909c5e4bc3d9a671a83158433eea8fa402db81ed0fd21df06c00edc401fa",
-    "audit.txt": "2774f3b40125249c14356810f398af03ea5e756686db4e68c6e35e0b11b9ec8c",
-    "report.json": "259f9cadadb74841b6935e1438590f8c7836291938ddff5b9ab750f5fdf810ca",
+    "audit.json": "bfa9fc0e39c54802a5f1a382335bd0ad123a481e343a7762c6d8bd40235d44bc",
+    "audit.txt": "1e324000c8f03565cbf7e086a75cc7afdea1718aeb494b447c7912b7e9968102",
+    "report.json": "660ae0ffc92e67d91634b3c9a691b55c12e1528c7b0af5342d9de518c17a2dea",
     "stderr.txt": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
     "stdout.txt": "ac7e923f76d4c903471a6587c3699704098afadf5abadad6d2ea3a02575710fd"
    },
@@ -893,7 +893,7 @@
     },
     "openstudio_cli": "3.11.0+241b8abb4d",
     "source": {
-     "commit": "a5a39f037cd638a3dcf5c4c0b4c628e3c6bd2cf4",
+     "commit": "e936ab99643ef0f1421139470b75c13101882880",
      "dirty": false
     },
     "backend": "remote",
@@ -939,9 +939,9 @@
    "last_cross_language_run_url": "https://github.com/canmet-energy/btap/actions/runs/33544573991",
    "seal_transition_reason": "Ruby product retired by D-84 after the final Ruby/Leg A attestation",
    "baseline_sha256": {
-    "audit.json": "c61ef637584799ce15fe1e6b2b55f051b9123f2f4b336f7e173508815ca4db4e",
-    "audit.txt": "ef4b17950411888c23979d9898f4cf3d975e267942e9da0f5212fc78ecb86405",
-    "report.json": "0bc8367cedd8693ec1ddc7b868a1f9d35a848e05e79db33d47142136d807a99f",
+    "audit.json": "284eaf13d2a55f6997658e8923d274e3834997e34a8421e6a87cf37f4c769301",
+    "audit.txt": "f975415083eef16d2c574f01375e2f547b08fb78cd1f79ba280a451730f86220",
+    "report.json": "4312ee7d51d7cc1b03c7040c7c37e9c345bcccd3f88c22543a9b03775e922912",
     "stderr.txt": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
     "stdout.txt": "545b976268e7b28e1fdb8afb813cb9a367633539ba1b04134b7442c2152cff07"
    },
@@ -959,7 +959,7 @@
     },
     "openstudio_cli": "3.11.0+241b8abb4d",
     "source": {
-     "commit": "a5a39f037cd638a3dcf5c4c0b4c628e3c6bd2cf4",
+     "commit": "e936ab99643ef0f1421139470b75c13101882880",
      "dirty": false
     },
     "backend": "remote",
@@ -1005,9 +1005,9 @@
    "last_cross_language_run_url": "https://github.com/canmet-energy/btap/actions/runs/33544573991",
    "seal_transition_reason": "Ruby product retired by D-84 after the final Ruby/Leg A attestation",
    "baseline_sha256": {
-    "audit.json": "65f1517106856fcd4bd039947db87a4b8c0d70ad15cbb1efdef1e86a0464055f",
-    "audit.txt": "28f355870b531f4bc678a23be81be7c76702b29d3297a0289982153d6867e42b",
-    "report.json": "91e70ae68cae5089b34b4e79bf88b4147b970f3acfea361652f348d980327129",
+    "audit.json": "94946200b67f18990be2ba7de252129c977ae13d51a62a7a5257aafed26aa0dd",
+    "audit.txt": "4e1675240693d0168c12ed7d2b132dfb7338f2fee02838ab6cc5b0e31b9eaeab",
+    "report.json": "3e44f1bc9edb8fdc6fac51e99a2b4a3e762c9e36fc71611bda319e8ed1eb3874",
     "stderr.txt": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
     "stdout.txt": "c019f231cf182549ea7cb68fa22dbcaf790238edb3f962d20832543e0f8af230"
    },
@@ -1025,7 +1025,7 @@
     },
     "openstudio_cli": "3.11.0+241b8abb4d",
     "source": {
-     "commit": "a5a39f037cd638a3dcf5c4c0b4c628e3c6bd2cf4",
+     "commit": "e936ab99643ef0f1421139470b75c13101882880",
      "dirty": false
     },
     "backend": "remote",
@@ -1071,9 +1071,9 @@
    "last_cross_language_run_url": "https://github.com/canmet-energy/btap/actions/runs/33544573991",
    "seal_transition_reason": "Ruby product retired by D-84 after the final Ruby/Leg A attestation",
    "baseline_sha256": {
-    "audit.json": "901be39c6b3fec886bfdd828af6d5632bb42d1fbdbe89acad3fe7dcafe15ed3b",
-    "audit.txt": "f7a1d34573111374a79008f0cd5a878cc313d173a3fa776b9af68219d5e2fe0e",
-    "report.json": "12229993500d8cb63e125c268aa8215dd424fda46759df30e50ac98cd2d9604c",
+    "audit.json": "5fb9b7d05298cc215a73eab071baf8fa3a04a872ef4a2dfdf0b4561a3faa53eb",
+    "audit.txt": "8eb83c055aed9ea5bea627453c74ff6fd1c0722990db061aa2d052339fea76ca",
+    "report.json": "685fe001d3baa780e97b53d320de998428c12040062767d16f8e5a8413c4dfc3",
     "stderr.txt": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
     "stdout.txt": "f61b9a388bff7241d25b838b37a0bef934b3cda27b08ccaeb08e89b143a9c14e"
    },
@@ -1091,7 +1091,7 @@
     },
     "openstudio_cli": "3.11.0+241b8abb4d",
     "source": {
-     "commit": "a5a39f037cd638a3dcf5c4c0b4c628e3c6bd2cf4",
+     "commit": "e936ab99643ef0f1421139470b75c13101882880",
      "dirty": false
     },
     "backend": "remote",
@@ -1132,9 +1132,9 @@
    },
    "seal": "python-only:first frozen at DF-17 \u2014 authored after the Ruby product retired; no cross-language attestation exists for this scenario",
    "baseline_sha256": {
-    "audit.json": "9c08bb3a4291042d96eb91535034320f16efcc5eb47c2c23cb7c1db487684068",
-    "audit.txt": "f13fba17bef69e2ecd117fe1a442f76af52955db2cd2b10d551591fa06d75351",
-    "report.json": "58bcf3797399f3d127ddcb48c7ce376e6555bb65c6968e3923bd177571337113",
+    "audit.json": "a80d256d58b8ccadbf69d1fbd53a42bbcd8582f86f2945343a00e0bed18aded1",
+    "audit.txt": "53f41bc0fc625975fa226bca80fb526246a92c2ab6eb072c39b28a6b3a5456b9",
+    "report.json": "fdb3650f05093ae896252d5f7fbacf819fe88ef445f76e5ea5bffec5961f6cc3",
     "stderr.txt": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
     "stdout.txt": "37d78500b42c96a224f32e047f703ae83256b2623da22c0b8b499def1fd71d8f"
    },
@@ -1152,7 +1152,7 @@
     },
     "openstudio_cli": "3.11.0+241b8abb4d",
     "source": {
-     "commit": "a5a39f037cd638a3dcf5c4c0b4c628e3c6bd2cf4",
+     "commit": "e936ab99643ef0f1421139470b75c13101882880",
      "dirty": false
     },
     "backend": "remote",
@@ -1193,9 +1193,9 @@
    },
    "seal": "python-only:first frozen at DF-17 \u2014 authored after the Ruby product retired; no cross-language attestation exists for this scenario",
    "baseline_sha256": {
-    "audit.json": "a7530c985e932471d1bec3b902b3e0bd6ad734cbb85ff851bc10908944f98f99",
-    "audit.txt": "8a8e5bc31fc2c3927e3fab942d1201625acf5878a07576dc669dd85f9b087f0b",
-    "report.json": "58bcf3797399f3d127ddcb48c7ce376e6555bb65c6968e3923bd177571337113",
+    "audit.json": "1bbc2397722d1803c12d364d30ce2bdeba44b7353796668853d32160162c321a",
+    "audit.txt": "eff89b2b98fed7201df0d65c9b0b2002e9c892dd1d4e1d9ae55d72efa6e3f462",
+    "report.json": "fdb3650f05093ae896252d5f7fbacf819fe88ef445f76e5ea5bffec5961f6cc3",
     "stderr.txt": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
     "stdout.txt": "37d78500b42c96a224f32e047f703ae83256b2623da22c0b8b499def1fd71d8f"
    },
@@ -1213,7 +1213,7 @@
     },
     "openstudio_cli": "3.11.0+241b8abb4d",
     "source": {
-     "commit": "a5a39f037cd638a3dcf5c4c0b4c628e3c6bd2cf4",
+     "commit": "e936ab99643ef0f1421139470b75c13101882880",
      "dirty": false
     },
     "backend": "remote",
@@ -1254,9 +1254,9 @@
    },
    "seal": "python-only:first frozen as a guard-7 corpus addition \u2014 authored after the Ruby product retired; no cross-language attestation exists for this sample",
    "baseline_sha256": {
-    "audit.json": "c887aa2a82e610a017bc71e826e141a557a49008b708dfa6c95f110e7917a3ab",
-    "audit.txt": "b5af6c24c37803c41cfed8d2cd089df50c9ad57fa2ddeab65a0a9ace6ce72afc",
-    "report.json": "965aa2c9ac6ed067357bc736924f4522bd1c1fe8525dfb6db64e1fc95bad93ab",
+    "audit.json": "0ec9d2ca5774ba18ae78685a0a0a56fdf09907f04e77a5e040bf31af785270a9",
+    "audit.txt": "c093367ece85e0b8b3d4dd4a659b23c264346c0773625b9c8e2ef0f62a2a05ad",
+    "report.json": "17e148feee9b0cbe757f530ce081668a2db582c38ff8ab6774f951ee52ef79e1",
     "stderr.txt": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
     "stdout.txt": "7a0be8a272923efd06ed325c036306b001dfc41750730719f46c03ae4f45bbf2"
    },
@@ -1274,7 +1274,7 @@
     },
     "openstudio_cli": "3.11.0+241b8abb4d",
     "source": {
-     "commit": "a5a39f037cd638a3dcf5c4c0b4c628e3c6bd2cf4",
+     "commit": "e936ab99643ef0f1421139470b75c13101882880",
      "dirty": false
     },
     "backend": "remote",
@@ -1315,9 +1315,9 @@
    },
    "seal": "python-only:first frozen as a guard-7 corpus addition \u2014 authored after the Ruby product retired; no cross-language attestation exists for this sample",
    "baseline_sha256": {
-    "audit.json": "9b136844db78b6925c7c15de98bc4aa0c6bf0d25f0699e3bf477fd1ed30a4f25",
-    "audit.txt": "7b8e7d4f36f5389cce91600603d425cbf8ea273be84b3e277d248a17e40ad031",
-    "report.json": "a98cbc3cdbc673914334fd56c357d29b76920a0db896b2287b691dd28ed9a485",
+    "audit.json": "820a460f2a95b8d3847d0ba706f2d6ae907c1f882511cd3dca4572890fbe34e8",
+    "audit.txt": "ed30e6eab34102b8d3bb5f18082e2d348da4f0b45538a60c4b5a4865c5e68b9d",
+    "report.json": "7bedb742083992da9971f85e75208d88a960e129ca66ddad8b404d73e6398b95",
     "stderr.txt": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
     "stdout.txt": "537ebadf4bb2a10d026ecd73fb3851b7ec8b4dafc0fbd5e13310e6e308c72120"
    },
@@ -1335,7 +1335,7 @@
     },
     "openstudio_cli": "3.11.0+241b8abb4d",
     "source": {
-     "commit": "a5a39f037cd638a3dcf5c4c0b4c628e3c6bd2cf4",
+     "commit": "e936ab99643ef0f1421139470b75c13101882880",
      "dirty": false
     },
     "backend": "remote",
@@ -1376,9 +1376,9 @@
    },
    "seal": "python-only:first frozen to cover the whole-foundation method branch \u2014 no sample carried a method other than simple Ground, so the corpus never selected the no-applier path and two silent-verdict defects shipped through it; authored after the Ruby product retired, so no cross-language attestation exists for this sample",
    "baseline_sha256": {
-    "audit.json": "e239ce8383bbf6be9f8c00cc92a098d051335e42e39da9345d97701f3a6ce04c",
-    "audit.txt": "907f6f59ab656f7b4c048650d85c48d1f8a3bb859ca3e709ed84ff9cbf4b6898",
-    "report.json": "784ce8e3ee8cecf6cf7802a3a696d64fa28fbfe2cddf8f74734b6c1baf463535",
+    "audit.json": "eaabe9f946f8dba60a7ae3e63cc1c37beb785a3c35f258eee499f50c5bb25300",
+    "audit.txt": "db2f3ae89899ac721312b7b160f869c5045371041c1fcc0439006a43945a37b7",
+    "report.json": "87e8711ebb15b0a275bbfe75fef5cab0e6e50801ef09910984c11dcfa72028d2",
     "stderr.txt": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
     "stdout.txt": "749763964dfddcb51d510266bb6671597d311e98b221b94ef7189e00feeeb5ea"
    },
@@ -1396,7 +1396,7 @@
     },
     "openstudio_cli": "3.11.0+241b8abb4d",
     "source": {
-     "commit": "a5a39f037cd638a3dcf5c4c0b4c628e3c6bd2cf4",
+     "commit": "e936ab99643ef0f1421139470b75c13101882880",
      "dirty": false
     },
     "backend": "remote",
@@ -1437,9 +1437,9 @@
    },
    "seal": "python-only:first frozen to cover the whole-foundation method branch \u2014 no sample carried a method other than simple Ground, so the corpus never selected the no-applier path and two silent-verdict defects shipped through it; authored after the Ruby product retired, so no cross-language attestation exists for this sample",
    "baseline_sha256": {
-    "audit.json": "9f82e8a0eff7aee2994e65b653e03ce27e9ee9b6c0b95bcc9fb1585de9002a4f",
-    "audit.txt": "09d513f33764b57e4674c8f13a046163fd21f0e176c7440a230af215cba4e310",
-    "report.json": "2bb7731532de4d273ffc4641600f107a747c6065c9e0163cea3b20342fc5d875",
+    "audit.json": "b859db236f43bdf3e0e54969df6282c5faa8a5d1d2869f13d4832ab56adb97c1",
+    "audit.txt": "0ee355b621ed3f62c050adcec792434a9c323bf2b13881c84ef0a35b5cdb7daf",
+    "report.json": "1d9c18b9eeee08092255daab657554e1346f28d92557cc566bdf0d40c19b1f14",
     "stderr.txt": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
     "stdout.txt": "5e16a2612651e361c802802685cf5f23c4f9cd5fe31c7904ae43a1d574d418df"
    },
@@ -1457,7 +1457,7 @@
     },
     "openstudio_cli": "3.11.0+241b8abb4d",
     "source": {
-     "commit": "a5a39f037cd638a3dcf5c4c0b4c628e3c6bd2cf4",
+     "commit": "e936ab99643ef0f1421139470b75c13101882880",
      "dirty": false
     },
     "backend": "remote",
@@ -1505,9 +1505,9 @@
    "last_cross_language_run_url": "https://github.com/canmet-energy/btap/actions/runs/33544573991",
    "seal_transition_reason": "Ruby product retired by D-84 after the final Ruby/Leg A attestation",
    "baseline_sha256": {
-    "audit.json": "c24958f5430e77d68f07a103cf37c76eddb1636a606568018f564e5244a3ed47",
-    "audit.txt": "d4b46a30268d300251721cfaed991c1d41f0ad6d1d70344dd628e502fd979747",
-    "report.json": "cd2f6b336bacc0334adcee6ad0a067b56e71c51f844e5683826e3ca16107a6ff",
+    "audit.json": "5b7c7367a095137f013d858f3d814d7836a13d6e4cdfd0e6c7e2235bd1d9559f",
+    "audit.txt": "c85991b98e354f4a6d9e65748cbedc53e918af53e405f59e8b7e2a3fde76e239",
+    "report.json": "5691ee850cfc937133d42bc19d2cae38eef3f386e1a80de35e1d4f725faf1d69",
     "stderr.txt": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
     "stdout.txt": "b2bbec6007ac03fcff2c9b36ba049272ebf1f513ec91056a1256c362a89b8b56"
    },
@@ -1525,7 +1525,7 @@
     },
     "openstudio_cli": "3.11.0+241b8abb4d",
     "source": {
-     "commit": "a5a39f037cd638a3dcf5c4c0b4c628e3c6bd2cf4",
+     "commit": "e936ab99643ef0f1421139470b75c13101882880",
      "dirty": false
     },
     "backend": "remote",
@@ -1573,9 +1573,9 @@
    "last_cross_language_run_url": "https://github.com/canmet-energy/btap/actions/runs/33544573991",
    "seal_transition_reason": "Ruby product retired by D-84 after the final Ruby/Leg A attestation",
    "baseline_sha256": {
-    "audit.json": "a3529e4be1332cda6601cc89edb77a1045dbb1ecaaabdd28430c7775c2a66fb1",
-    "audit.txt": "15d10db6406207dcfa8e1a0a5c9e406c16bbc78985639c1352e4c18eabbba943",
-    "report.json": "99099a1d7749afaf33c0c6f34120fa33e973e2033b17d68763f59f155b4a4bc7",
+    "audit.json": "a6c7d6ff07a470229d7dd909420499a290850744881d037d556f5037357c9fad",
+    "audit.txt": "0e10c131d80b59c71d7c0ca50b3b315629f3cd1f3c4f296043375e2372d31427",
+    "report.json": "207a305c2ac422b897e10dfc371f3c8444b81a442659a535b633d1a983cc938f",
     "stderr.txt": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
     "stdout.txt": "ee4daf70f2a5269fc45bb9358ebc79152d5671a9cfa4e12901d77c1e4f39a36e"
    },
@@ -1593,17 +1593,17 @@
     },
     "openstudio_cli": "3.11.0+241b8abb4d",
     "source": {
-     "commit": "a5a39f037cd638a3dcf5c4c0b4c628e3c6bd2cf4",
+     "commit": "e936ab99643ef0f1421139470b75c13101882880",
      "dirty": false
     },
     "backend": "remote",
     "remote_runs": [
      {
       "endpoint_host": "3ucoopudrb.execute-api.ca-central-1.amazonaws.com",
-      "job_id": "0359c7a9-81aa-4198-b6dd-6f0c78640b97",
-      "phase_id": "4c619d58-b5bb-46fc-b1b6-476ccb3abbd9",
+      "job_id": "b3c2f319-563e-47a2-9494-535a7a81a82d",
+      "phase_id": "b938f6ad-ccaa-4135-b7d1-c60ef0e9cc13",
       "attempt": 0,
-      "batch_job_id": "43efa9d3-6926-4c7f-a4f3-fc2ef3e62b80",
+      "batch_job_id": "68f75a92-33d6-4aa5-93ff-2265b0e839ed",
       "energyplus": "25.2.0-cf7368216c",
       "container_digest": "sha256:2a6b8b42dab908459d9a4bf86fa264b759c2215e8ea289698122b1b25f794f67",
       "platform": "Linux-6.1.188-233.393.amzn2023.x86_64-x86_64-with-glibc2.41",
@@ -1611,10 +1611,10 @@
      },
      {
       "endpoint_host": "3ucoopudrb.execute-api.ca-central-1.amazonaws.com",
-      "job_id": "00916b44-8358-4465-a3f4-b632d7d78201",
-      "phase_id": "f5a9e028-00db-4d40-8460-6353fe49ed80",
+      "job_id": "e504a6e0-fb89-4f8e-9988-fee97a037c3f",
+      "phase_id": "304c9ec8-e5e9-403d-8736-50f32e2a77fa",
       "attempt": 0,
-      "batch_job_id": "470a0cee-191b-4b9e-a7aa-c6d8fdf694ff",
+      "batch_job_id": "ee53dbe3-9c1e-4ddd-a1e3-6b13ae697524",
       "energyplus": "25.2.0-cf7368216c",
       "container_digest": "sha256:2a6b8b42dab908459d9a4bf86fa264b759c2215e8ea289698122b1b25f794f67",
       "platform": "Linux-6.1.188-233.393.amzn2023.x86_64-x86_64-with-glibc2.41",
@@ -1664,9 +1664,9 @@
    "last_cross_language_run_url": "https://github.com/canmet-energy/btap/actions/runs/33544573991",
    "seal_transition_reason": "Ruby product retired by D-84 after the final Ruby/Leg A attestation",
    "baseline_sha256": {
-    "audit.json": "b93a45e379148629b3a321a3912da5dfcfab0e858a0961aff9a12bce59bfe80e",
-    "audit.txt": "3171cab02a100557894648972491e2fcad5f63f95299f988a62449254f12a896",
-    "report.json": "bce978a859e5214651ac5e8c17178ef69cac673b21544013c1ea52f84e153073",
+    "audit.json": "b8e509d24f8593f216d26cdedf6959064643cb9c3f5bd0e6eaa7c7d7b6c1efdd",
+    "audit.txt": "e796fdf20b39eb278be7ec4421da9e0ce99c3a6ba21fcfe992b7e8fd94aa64ef",
+    "report.json": "07c972c8fe3aa6ad268a6562a782f156476f4424b22a04080a421d61ce40842e",
     "stderr.txt": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
     "stdout.txt": "590838603b87a2cc0f96da2776287efbca1552f4b119861e322db046599575fd"
    },
@@ -1684,17 +1684,17 @@
     },
     "openstudio_cli": "3.11.0+241b8abb4d",
     "source": {
-     "commit": "a5a39f037cd638a3dcf5c4c0b4c628e3c6bd2cf4",
+     "commit": "e936ab99643ef0f1421139470b75c13101882880",
      "dirty": false
     },
     "backend": "remote",
     "remote_runs": [
      {
       "endpoint_host": "3ucoopudrb.execute-api.ca-central-1.amazonaws.com",
-      "job_id": "7d43e798-fe07-4f9f-b711-4caab5bfd6ea",
-      "phase_id": "eb78e7b9-d99b-48ee-81b2-9ac8c2b12d90",
+      "job_id": "240b84f5-23fc-43e8-86d7-2a166b72f7db",
+      "phase_id": "1b6f7696-6b30-49c0-b175-ca77a494817f",
       "attempt": 0,
-      "batch_job_id": "b80aa697-2ea0-4ab6-8049-e0d80f0e364e",
+      "batch_job_id": "476c8497-f394-45fc-9aff-0ac4e13909c5",
       "energyplus": "25.2.0-cf7368216c",
       "container_digest": "sha256:2a6b8b42dab908459d9a4bf86fa264b759c2215e8ea289698122b1b25f794f67",
       "platform": "Linux-6.1.188-233.393.amzn2023.x86_64-x86_64-with-glibc2.41",
@@ -1702,10 +1702,10 @@
      },
      {
       "endpoint_host": "3ucoopudrb.execute-api.ca-central-1.amazonaws.com",
-      "job_id": "a59872dd-9a8f-4d9d-872c-c14cd08c8c1f",
-      "phase_id": "a9c9be95-ca13-4bb5-a2aa-55c1f6c81785",
+      "job_id": "961ca842-ed80-42ec-aa81-b203415b0b50",
+      "phase_id": "0607a332-929c-4869-a7b7-b964a51ef4fe",
       "attempt": 0,
-      "batch_job_id": "d165c3e5-ac61-48be-901b-48ea926af4bc",
+      "batch_job_id": "e3110d02-85b0-4aee-9ff5-46cb371a00ab",
       "energyplus": "25.2.0-cf7368216c",
       "container_digest": "sha256:2a6b8b42dab908459d9a4bf86fa264b759c2215e8ea289698122b1b25f794f67",
       "platform": "Linux-6.1.188-233.393.amzn2023.x86_64-x86_64-with-glibc2.41",
@@ -1755,9 +1755,9 @@
    "last_cross_language_run_url": "https://github.com/canmet-energy/btap/actions/runs/33544573991",
    "seal_transition_reason": "Ruby product retired by D-84 after the final Ruby/Leg A attestation",
    "baseline_sha256": {
-    "audit.json": "92e92ee13ebae78ccfe48e285636c94abf0bf811e63d54bb5d8e6062e2b256db",
-    "audit.txt": "2a8d1f504273c15069e057775e9f4efffe0f69725072f9954618c1671a0adb9b",
-    "report.json": "c01a3b74230b1d4f08f3ea57107314a0bf5f18b73e405fba251bfb02e1d4fd50",
+    "audit.json": "dee63c447dce5ab7993b3e88ef27ecfe778a992a485baa94b68c4c41323f4da2",
+    "audit.txt": "818af0982887156cb5c0cfb4534aa98de8a8f03de487343a288b7aa2ed48bed3",
+    "report.json": "8fd6c7dda202505b7a96d1cbffe441237ba90db30ca96f624f5903d5c6ff6136",
     "stderr.txt": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
     "stdout.txt": "55d4489dc944cb3bd8d01b13a76aec7e50dc51a927c8e2b100dd493b122d00d0"
    },
@@ -1775,17 +1775,17 @@
     },
     "openstudio_cli": "3.11.0+241b8abb4d",
     "source": {
-     "commit": "a5a39f037cd638a3dcf5c4c0b4c628e3c6bd2cf4",
+     "commit": "e936ab99643ef0f1421139470b75c13101882880",
      "dirty": false
     },
     "backend": "remote",
     "remote_runs": [
      {
       "endpoint_host": "3ucoopudrb.execute-api.ca-central-1.amazonaws.com",
-      "job_id": "f74259ab-8f8a-4c12-bfdd-646943be91cd",
-      "phase_id": "4ac06b57-9827-4438-a505-0255f04b7f83",
+      "job_id": "5249c705-edcf-40d7-bcfe-d0dd121759a7",
+      "phase_id": "cf8c45db-bfe5-43b1-b97a-664af413a9d3",
       "attempt": 0,
-      "batch_job_id": "a10e74b3-0652-43b0-9cb8-dadd935c77cd",
+      "batch_job_id": "bb230d94-4ba0-40e8-a6f0-80094ad14ba4",
       "energyplus": "25.2.0-cf7368216c",
       "container_digest": "sha256:2a6b8b42dab908459d9a4bf86fa264b759c2215e8ea289698122b1b25f794f67",
       "platform": "Linux-6.1.188-233.393.amzn2023.x86_64-x86_64-with-glibc2.41",
@@ -1793,10 +1793,10 @@
      },
      {
       "endpoint_host": "3ucoopudrb.execute-api.ca-central-1.amazonaws.com",
-      "job_id": "68674cff-3295-4219-b02b-93a5592bb4fe",
-      "phase_id": "c64364cc-fb1d-4c28-9379-556a5fcb6170",
+      "job_id": "db6f799a-d47f-4b7f-92d8-227314fdc20b",
+      "phase_id": "d303a5cb-8f1f-4d63-8ee8-e2ceb6d585c8",
       "attempt": 0,
-      "batch_job_id": "1cd3c8b9-a803-4382-9092-331e11b0131b",
+      "batch_job_id": "8b7da8fc-bbf5-4210-a44d-60c23627e93f",
       "energyplus": "25.2.0-cf7368216c",
       "container_digest": "sha256:2a6b8b42dab908459d9a4bf86fa264b759c2215e8ea289698122b1b25f794f67",
       "platform": "Linux-6.1.188-233.393.amzn2023.x86_64-x86_64-with-glibc2.41",
@@ -1861,9 +1861,9 @@
    "last_cross_language_run_url": "https://github.com/canmet-energy/btap/actions/runs/33544573991",
    "seal_transition_reason": "Ruby product retired by D-84 after the final Ruby/Leg A attestation",
    "baseline_sha256": {
-    "audit.json": "0eab39fab09c6f01f4f312fab0f9e6c93532f79bb27c084a28c6f5bd53ea061e",
-    "audit.txt": "8c1e5f922db57c324e9795b34fd9709a16f19d50fd3f909484a0283f5fcaad3d",
-    "report.json": "8b2e9ca8ad3d4697c728634a12427068d65742642b89b49f2a7bccf0c494cd10",
+    "audit.json": "1db08dfc4e669bb5e9109a71db2cf2db417f27a2f94255d38006b5ab59fb3571",
+    "audit.txt": "cbf079389bcda1a2df71bc93cc73548375da9aeef9b5d109bd7491d4ca03f9dc",
+    "report.json": "b146914529c716e3c41e0f717e780cd1ac8d1fc7f4f87b01d0d689ecf5686cf7",
     "stderr.txt": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
     "stdout.txt": "6e2e503cf4c9997083ff7d5fed56a44816a8b28fc057f615ec5cb41e4fc19378"
    },
@@ -1881,17 +1881,17 @@
     },
     "openstudio_cli": "3.11.0+241b8abb4d",
     "source": {
-     "commit": "a5a39f037cd638a3dcf5c4c0b4c628e3c6bd2cf4",
+     "commit": "e936ab99643ef0f1421139470b75c13101882880",
      "dirty": false
     },
     "backend": "remote",
     "remote_runs": [
      {
       "endpoint_host": "3ucoopudrb.execute-api.ca-central-1.amazonaws.com",
-      "job_id": "32d6e930-7445-4f8a-ab44-a6ad9e6b2c13",
-      "phase_id": "7d6a9e8d-97ca-4f26-9af9-ff9ec6e60a9f",
+      "job_id": "a106f4fa-2ac7-4a31-83b1-f097858228b0",
+      "phase_id": "30e5397c-9fec-4bb4-978e-9eb31fc22f07",
       "attempt": 0,
-      "batch_job_id": "b88ad940-2181-4c60-9cdd-ca8f89185314",
+      "batch_job_id": "27ce5c29-60a4-4530-b2ad-dec104cc25b1",
       "energyplus": "25.2.0-cf7368216c",
       "container_digest": "sha256:2a6b8b42dab908459d9a4bf86fa264b759c2215e8ea289698122b1b25f794f67",
       "platform": "Linux-6.1.188-233.393.amzn2023.x86_64-x86_64-with-glibc2.41",
@@ -1899,10 +1899,10 @@
      },
      {
       "endpoint_host": "3ucoopudrb.execute-api.ca-central-1.amazonaws.com",
-      "job_id": "a3233c35-abf1-453e-b4a8-06e81af7c7c5",
-      "phase_id": "658ef118-a0da-494a-9924-9e680aeecf20",
+      "job_id": "0da5828e-a2fc-4f7b-ae21-75a262be8c1b",
+      "phase_id": "144bd744-b286-4b7c-a808-7d47cdcbfb5c",
       "attempt": 0,
-      "batch_job_id": "36f91859-15f3-4eeb-a908-605c2cfa6205",
+      "batch_job_id": "e2089a13-adae-4b73-80d3-1a6ddfd26f49",
       "energyplus": "25.2.0-cf7368216c",
       "container_digest": "sha256:2a6b8b42dab908459d9a4bf86fa264b759c2215e8ea289698122b1b25f794f67",
       "platform": "Linux-6.1.188-233.393.amzn2023.x86_64-x86_64-with-glibc2.41",
@@ -1910,10 +1910,10 @@
      },
      {
       "endpoint_host": "3ucoopudrb.execute-api.ca-central-1.amazonaws.com",
-      "job_id": "aa884308-a80b-48eb-914a-e061f78a4c92",
-      "phase_id": "4653dab9-d969-4bd1-bc89-6beedc09a49a",
+      "job_id": "ebba64cb-db64-410a-895c-502f09c80095",
+      "phase_id": "e42d56de-855b-481f-8160-8c0741a94f28",
       "attempt": 0,
-      "batch_job_id": "2f8fe09b-d80b-4abe-9fa7-57e462e53a95",
+      "batch_job_id": "1e047738-a05c-4eb6-b864-7db82d454a96",
       "energyplus": "25.2.0-cf7368216c",
       "container_digest": "sha256:2a6b8b42dab908459d9a4bf86fa264b759c2215e8ea289698122b1b25f794f67",
       "platform": "Linux-6.1.188-233.393.amzn2023.x86_64-x86_64-with-glibc2.41",
@@ -1921,10 +1921,10 @@
      },
      {
       "endpoint_host": "3ucoopudrb.execute-api.ca-central-1.amazonaws.com",
-      "job_id": "fe60cee7-5e59-4eb4-b433-99fe02341b6c",
-      "phase_id": "f169d5db-4141-4f00-b891-70c479564907",
+      "job_id": "b99d4f1e-d5ae-42f7-8715-2932262e55b4",
+      "phase_id": "7061c89b-0c6a-4277-a28e-e8046de21188",
       "attempt": 0,
-      "batch_job_id": "aaab5b30-fef8-446d-8758-55350a5847b6",
+      "batch_job_id": "97d1f2bf-e1f1-4132-8b8a-18c35654cdae",
       "energyplus": "25.2.0-cf7368216c",
       "container_digest": "sha256:2a6b8b42dab908459d9a4bf86fa264b759c2215e8ea289698122b1b25f794f67",
       "platform": "Linux-6.1.188-233.393.amzn2023.x86_64-x86_64-with-glibc2.41",
@@ -1989,9 +1989,9 @@
    "last_cross_language_run_url": "https://github.com/canmet-energy/btap/actions/runs/33544573991",
    "seal_transition_reason": "Ruby product retired by D-84 after the final Ruby/Leg A attestation",
    "baseline_sha256": {
-    "audit.json": "f72d00b21b8b2544fa416f5585fff8893d534f14be476edd4e90411bf0e67f14",
-    "audit.txt": "d5e1b91578a4c3bdcbb193d1701ec991c40596f7e1d1ba8521d2560ea754d703",
-    "report.json": "ec53afdb763b29ceac74952ddf8a94f7fff5ed3f2862605f93800a6cd0519935",
+    "audit.json": "02e6d5b3e0be5c178ed9e90fc056d47e192ba39f81222549fe0a6ad0ab1092a3",
+    "audit.txt": "b585dc4e20ed1870124bae3d5efeae809f0330c96d4f948e96f09f1357a76902",
+    "report.json": "7cebae22304cf76a30a2ac5a3e43d96f67143391d3ac3312aa0521017560f2b8",
     "stderr.txt": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
     "stdout.txt": "e251a8aa84d5e894c7b64c29a375cee5037fa356e01dcb014e6b63ef1f843838"
    },
@@ -2009,17 +2009,17 @@
     },
     "openstudio_cli": "3.11.0+241b8abb4d",
     "source": {
-     "commit": "a5a39f037cd638a3dcf5c4c0b4c628e3c6bd2cf4",
+     "commit": "e936ab99643ef0f1421139470b75c13101882880",
      "dirty": false
     },
     "backend": "remote",
     "remote_runs": [
      {
       "endpoint_host": "3ucoopudrb.execute-api.ca-central-1.amazonaws.com",
-      "job_id": "b71ed4b0-d60b-4807-a675-c8be77922deb",
-      "phase_id": "7c21748d-af7a-4146-98c7-abd7a4b5fbcc",
+      "job_id": "2c70eb29-be6d-4a9f-814e-7a427c2f3686",
+      "phase_id": "c6d7609a-ef34-4f1b-bbed-4e40d39977c2",
       "attempt": 0,
-      "batch_job_id": "e9f8019e-0b6d-43c2-b125-20356ee85f30",
+      "batch_job_id": "75e978eb-935b-4dbe-a1f9-3d86c53b854d",
       "energyplus": "25.2.0-cf7368216c",
       "container_digest": "sha256:2a6b8b42dab908459d9a4bf86fa264b759c2215e8ea289698122b1b25f794f67",
       "platform": "Linux-6.1.188-233.393.amzn2023.x86_64-x86_64-with-glibc2.41",
@@ -2027,10 +2027,10 @@
      },
      {
       "endpoint_host": "3ucoopudrb.execute-api.ca-central-1.amazonaws.com",
-      "job_id": "30847ee2-e436-45fb-a780-a11c048bd315",
-      "phase_id": "2b56f0bd-bdac-4e6c-a4e6-f5e7f56ae7b3",
+      "job_id": "50a205d8-f99a-4098-a104-19fd15844626",
+      "phase_id": "58232951-fd82-40af-bc39-ddda89ed3a6d",
       "attempt": 0,
-      "batch_job_id": "3a399a0c-9ba0-4f39-b994-4821f4b2e922",
+      "batch_job_id": "9c1bdc85-f397-4048-91f1-4b094d5b1b80",
       "energyplus": "25.2.0-cf7368216c",
       "container_digest": "sha256:2a6b8b42dab908459d9a4bf86fa264b759c2215e8ea289698122b1b25f794f67",
       "platform": "Linux-6.1.188-233.393.amzn2023.x86_64-x86_64-with-glibc2.41",
@@ -2038,10 +2038,10 @@
      },
      {
       "endpoint_host": "3ucoopudrb.execute-api.ca-central-1.amazonaws.com",
-      "job_id": "2ae8486b-e09d-498e-ad92-f52ea226e381",
-      "phase_id": "505b5196-14d3-442f-acd1-edeb303e77a3",
+      "job_id": "d3e03512-6878-41aa-99eb-12ed9889c067",
+      "phase_id": "f43cb230-1ecc-4ac2-95f5-f73dc75f6f27",
       "attempt": 0,
-      "batch_job_id": "d6fb1258-5c32-4936-b18a-c27bbe456f62",
+      "batch_job_id": "1ea5efe7-0766-446b-b96d-6bf5511667e4",
       "energyplus": "25.2.0-cf7368216c",
       "container_digest": "sha256:2a6b8b42dab908459d9a4bf86fa264b759c2215e8ea289698122b1b25f794f67",
       "platform": "Linux-6.1.188-233.393.amzn2023.x86_64-x86_64-with-glibc2.41",
@@ -2049,10 +2049,10 @@
      },
      {
       "endpoint_host": "3ucoopudrb.execute-api.ca-central-1.amazonaws.com",
-      "job_id": "d0695460-5433-4d9f-a44f-435b408cdcee",
-      "phase_id": "03f810e5-cf01-4834-a4c2-ed9cb4cce727",
+      "job_id": "6651db64-0ee3-4013-a6e9-6bf70e45325a",
+      "phase_id": "7b85a224-823d-406e-a9ed-ddc1427bfd71",
       "attempt": 0,
-      "batch_job_id": "32fdf693-24a7-4ed6-bb61-320ae22f9a28",
+      "batch_job_id": "91fc8c8d-3273-402c-9ee0-e9ab2a757d90",
       "energyplus": "25.2.0-cf7368216c",
       "container_digest": "sha256:2a6b8b42dab908459d9a4bf86fa264b759c2215e8ea289698122b1b25f794f67",
       "platform": "Linux-6.1.188-233.393.amzn2023.x86_64-x86_64-with-glibc2.41",
@@ -2097,9 +2097,9 @@
    },
    "seal": "python-only:first frozen at D-89 step 3 (R-O-a) \u2014 authored after the Ruby product retired; no cross-language attestation exists for this scenario",
    "baseline_sha256": {
-    "audit.json": "599d1a71471552f510065fd682d757f717e0a4522d1210a80871813d8d0150da",
-    "audit.txt": "08fb33c9cb994019d23854ed182bbbde6bd37ae18156c6ee9e6ff7b0e72450fe",
-    "report.json": "98a27f064c8f484158193b2e1cd88e11e4ed0388b3871e70e28425ec187a6cfc",
+    "audit.json": "69b4057f70d9bb8ce00812aed06c51da0b56c5b9836e1be44b766d939cb90f03",
+    "audit.txt": "c1c63f14d4c19328e3c49a3449e3fa94d496471d3e8faa3cc4211020c073eac1",
+    "report.json": "852f7d243f8c4a954377a5fc2a7aa74c46c908f35142f3a5278e4dd1c7c9078d",
     "stderr.txt": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
     "stdout.txt": "044c5200c6b59055b146aed056d20ad88b4bc217fbbf3efe7df6c4b3e4166661"
    },
@@ -2117,17 +2117,17 @@
     },
     "openstudio_cli": "3.11.0+241b8abb4d",
     "source": {
-     "commit": "a5a39f037cd638a3dcf5c4c0b4c628e3c6bd2cf4",
+     "commit": "e936ab99643ef0f1421139470b75c13101882880",
      "dirty": false
     },
     "backend": "remote",
     "remote_runs": [
      {
       "endpoint_host": "3ucoopudrb.execute-api.ca-central-1.amazonaws.com",
-      "job_id": "bd1961a9-8933-4d19-8abf-e635a6e22640",
-      "phase_id": "11b9b375-7a9d-4cc0-8cdf-d080dbad0ce7",
+      "job_id": "2fa8f26a-2d5b-423d-bb54-d036ab2296fe",
+      "phase_id": "f40f5fce-3045-449f-acc0-f67f484bd1b1",
       "attempt": 0,
-      "batch_job_id": "62c700d1-9334-40f8-95fa-48d7159f9c86",
+      "batch_job_id": "256ef0ec-5b44-4d94-a20c-a0b28f26c64d",
       "energyplus": "25.2.0-cf7368216c",
       "container_digest": "sha256:2a6b8b42dab908459d9a4bf86fa264b759c2215e8ea289698122b1b25f794f67",
       "platform": "Linux-6.1.188-233.393.amzn2023.x86_64-x86_64-with-glibc2.41",
@@ -2135,10 +2135,10 @@
      },
      {
       "endpoint_host": "3ucoopudrb.execute-api.ca-central-1.amazonaws.com",
-      "job_id": "48ac5aad-2e9e-40a8-b510-57083c73b206",
-      "phase_id": "bdafe626-d227-477d-bc42-5e9d5179e43a",
+      "job_id": "9d51fb99-d461-4e68-ac01-8a1f9f45a662",
+      "phase_id": "e5600a88-edc0-4170-b49c-61285ec6fe01",
       "attempt": 0,
-      "batch_job_id": "5c29ba6b-58fc-4b09-9dcb-76c6124b810a",
+      "batch_job_id": "9f1bcad0-9e16-407c-8c9c-51cd1cc850e8",
       "energyplus": "25.2.0-cf7368216c",
       "container_digest": "sha256:2a6b8b42dab908459d9a4bf86fa264b759c2215e8ea289698122b1b25f794f67",
       "platform": "Linux-6.1.188-233.393.amzn2023.x86_64-x86_64-with-glibc2.41",
@@ -2198,9 +2198,9 @@
     }
    ],
    "baseline_sha256": {
-    "audit.json": "88b2f7c9188bba7757c2f46ab30021c03fa2df8b5b36a74cd34287be35c216dd",
-    "audit.txt": "3d58b8420bb9dbfd65130a7464d933d2cb6fb0ff04cc281a10cd66e36ca9a88f",
-    "report.json": "956653ec8f7067274004fa3f7c79aa637b2afc987dc475e0a34d79d3cc15a635",
+    "audit.json": "613ab8a27f138e30e07791ead5b45aba1e04d48039d46d140979e90396225851",
+    "audit.txt": "67e806dfb1a2f505f8ef9617715d5c4b9ec9976b788ec3c1a517f6f6588e9b6f",
+    "report.json": "67e5fb7243a8543cc9ae129ec3d272f40015e5beb0aff6b9bdb2bb16e7a71d69",
     "stderr.txt": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
     "stdout.txt": "956efe2b92312e91ebdadc0858a3243bd8de3536df1aae753a2d9c4850f41c4f"
    },
@@ -2218,17 +2218,17 @@
     },
     "openstudio_cli": "3.11.0+241b8abb4d",
     "source": {
-     "commit": "a5a39f037cd638a3dcf5c4c0b4c628e3c6bd2cf4",
+     "commit": "e936ab99643ef0f1421139470b75c13101882880",
      "dirty": false
     },
     "backend": "remote",
     "remote_runs": [
      {
       "endpoint_host": "3ucoopudrb.execute-api.ca-central-1.amazonaws.com",
-      "job_id": "c7d9223f-ca19-4fab-926a-53b8b939279c",
-      "phase_id": "49156a35-5f8c-4399-a5b7-13ab58af3269",
+      "job_id": "3d8ba864-18c0-40b2-90a5-1a997250c31f",
+      "phase_id": "616a44c9-4417-4346-aaf6-1fb5b30b5ff5",
       "attempt": 0,
-      "batch_job_id": "4f650902-165d-400d-aa2d-cfef1fd1cf60",
+      "batch_job_id": "5f5e798c-1193-45da-ba50-db1f9b06cb3a",
       "energyplus": "25.2.0-cf7368216c",
       "container_digest": "sha256:2a6b8b42dab908459d9a4bf86fa264b759c2215e8ea289698122b1b25f794f67",
       "platform": "Linux-6.1.188-233.393.amzn2023.x86_64-x86_64-with-glibc2.41",
@@ -2236,10 +2236,10 @@
      },
      {
       "endpoint_host": "3ucoopudrb.execute-api.ca-central-1.amazonaws.com",
-      "job_id": "236e4a4c-bd7f-41a3-b854-a066855538c3",
-      "phase_id": "86a2aacd-8484-4c05-a9e1-adfea3acd56f",
+      "job_id": "71947b98-cc69-40ea-ae6d-c98e73382d85",
+      "phase_id": "949ad897-8bce-4c98-8579-34ebf8459262",
       "attempt": 0,
-      "batch_job_id": "22fd993c-0fbf-4b67-8934-6853fbdd75f5",
+      "batch_job_id": "ebb902b6-9e87-46d8-8c3e-fb48ced213ad",
       "energyplus": "25.2.0-cf7368216c",
       "container_digest": "sha256:2a6b8b42dab908459d9a4bf86fa264b759c2215e8ea289698122b1b25f794f67",
       "platform": "Linux-6.1.188-233.393.amzn2023.x86_64-x86_64-with-glibc2.41",
@@ -2247,10 +2247,10 @@
      },
      {
       "endpoint_host": "3ucoopudrb.execute-api.ca-central-1.amazonaws.com",
-      "job_id": "388cdf29-8d0b-4c90-a7c3-402ed9eaada0",
-      "phase_id": "53e2d742-be4e-4c45-8a56-97caeb06a8f9",
+      "job_id": "f22b0723-630c-48a6-9be9-c93c3ee2289c",
+      "phase_id": "91d107a8-ccea-4977-a720-c91449f6eb74",
       "attempt": 0,
-      "batch_job_id": "a79e2b41-1787-418f-a36a-de127ec4cd86",
+      "batch_job_id": "f4b6dd3a-ca8b-4b80-8e62-a81a53a934af",
       "energyplus": "25.2.0-cf7368216c",
       "container_digest": "sha256:2a6b8b42dab908459d9a4bf86fa264b759c2215e8ea289698122b1b25f794f67",
       "platform": "Linux-6.1.188-233.393.amzn2023.x86_64-x86_64-with-glibc2.41",
@@ -2258,10 +2258,10 @@
      },
      {
       "endpoint_host": "3ucoopudrb.execute-api.ca-central-1.amazonaws.com",
-      "job_id": "173d0670-a24c-454a-8244-66bcbeaa0e1e",
-      "phase_id": "63851396-2e2b-4999-8954-22d6105bee8e",
+      "job_id": "37ac972d-3765-4655-9337-74ae5f50bd0e",
+      "phase_id": "719daae0-3592-4d29-a65e-5b8969ea3d05",
       "attempt": 0,
-      "batch_job_id": "36752516-4f0a-41fb-9029-a6190f8ef424",
+      "batch_job_id": "a5bb04fd-f789-4c1b-80eb-329587d718eb",
       "energyplus": "25.2.0-cf7368216c",
       "container_digest": "sha256:2a6b8b42dab908459d9a4bf86fa264b759c2215e8ea289698122b1b25f794f67",
       "platform": "Linux-6.1.188-233.393.amzn2023.x86_64-x86_64-with-glibc2.41",
@@ -2306,9 +2306,9 @@
    },
    "seal": "python-only:first frozen at DF-17 \u2014 authored after the Ruby product retired; no cross-language attestation exists for this scenario",
    "baseline_sha256": {
-    "audit.json": "9d9c048a7883ab5cff57ec23d3006d0207a1a6a4e506b9dd722853bce026bc22",
-    "audit.txt": "7ce9c870623ce7666463444d1f9e83b55c3a3e36e71ffbd8bf5cec32b70c2962",
-    "report.json": "bb1e84f9f1bb625e1cf31abfec79ff578ac146ea75ccdd7f3cb530b83d6e4433",
+    "audit.json": "c16087f8b2739b724c95fed947b793623cc3ceeba016d4072ac3864c66054317",
+    "audit.txt": "8e0644330aa8cbccaa8190b61d98824cded654c29fbfafc495b1fc1e4731634f",
+    "report.json": "20f118c016018f1a4fcbd5db0b7eaad3dc2c05aa7df997908f737f8fc424416f",
     "stderr.txt": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
     "stdout.txt": "044c5200c6b59055b146aed056d20ad88b4bc217fbbf3efe7df6c4b3e4166661"
    },
@@ -2326,17 +2326,17 @@
     },
     "openstudio_cli": "3.11.0+241b8abb4d",
     "source": {
-     "commit": "a5a39f037cd638a3dcf5c4c0b4c628e3c6bd2cf4",
+     "commit": "e936ab99643ef0f1421139470b75c13101882880",
      "dirty": false
     },
     "backend": "remote",
     "remote_runs": [
      {
       "endpoint_host": "3ucoopudrb.execute-api.ca-central-1.amazonaws.com",
-      "job_id": "8951b276-15a8-4879-a1e7-11a623fe2964",
-      "phase_id": "54af758c-83cb-4831-a0d9-cf4a8ed7689b",
+      "job_id": "490cc66c-c15d-4af5-962b-a176228d7644",
+      "phase_id": "a64a46e0-ad1e-4259-b000-693500106f97",
       "attempt": 0,
-      "batch_job_id": "c9135ade-94f8-4974-b283-700aa7dc90f0",
+      "batch_job_id": "953b534a-c224-4d8b-a247-a7b59fb49341",
       "energyplus": "25.2.0-cf7368216c",
       "container_digest": "sha256:2a6b8b42dab908459d9a4bf86fa264b759c2215e8ea289698122b1b25f794f67",
       "platform": "Linux-6.1.188-233.393.amzn2023.x86_64-x86_64-with-glibc2.41",
@@ -2344,10 +2344,10 @@
      },
      {
       "endpoint_host": "3ucoopudrb.execute-api.ca-central-1.amazonaws.com",
-      "job_id": "09d00053-7658-4a47-ae1c-f8d9c877081c",
-      "phase_id": "15731021-44f7-4f4f-a31e-ca377afb6a78",
+      "job_id": "3dd3da28-21d0-4b6d-9743-e88cb52a5e7d",
+      "phase_id": "c25141f2-85be-43ea-a7a1-a1032b43bf10",
       "attempt": 0,
-      "batch_job_id": "6aeeb39e-a6af-447a-98c7-fac0499b9b0c",
+      "batch_job_id": "29341d94-b898-43c5-9996-aa0e2a238bd6",
       "energyplus": "25.2.0-cf7368216c",
       "container_digest": "sha256:2a6b8b42dab908459d9a4bf86fa264b759c2215e8ea289698122b1b25f794f67",
       "platform": "Linux-6.1.188-233.393.amzn2023.x86_64-x86_64-with-glibc2.41",
@@ -2392,9 +2392,9 @@
    },
    "seal": "python-only:first frozen at DF-17 \u2014 authored after the Ruby product retired; no cross-language attestation exists for this scenario",
    "baseline_sha256": {
-    "audit.json": "70ba31fa6bb4f02d7a42aa260abdce2cd8b87230bcc63cc49b65f5e846e79459",
-    "audit.txt": "9ad9cb281cac15d9c122ddc01505137d991bcc853ba5799e2beba3573e3c147e",
-    "report.json": "d8d6bcd65b4cede3fd7b51478fac0ec65568a3d9326ee17179565c5a935b895e",
+    "audit.json": "a3bf1da67c112fdc8d0a4b60d6fe8e6a0b0893309cd25a08448ac769375a15fa",
+    "audit.txt": "3147dd4f2a83f518e1a578bb3268aebefa82a3d74da23b074e5791fa0e5287a6",
+    "report.json": "fb61fdda8e67be5f8c8527f6462b682a3d6e69b263852b9a33cc651c437b601a",
     "stderr.txt": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
     "stdout.txt": "463c68d37e9976e71706b49ecdc5d6b17e1c65d5e9606993290ae5f78ae0b808"
    },
@@ -2412,17 +2412,17 @@
     },
     "openstudio_cli": "3.11.0+241b8abb4d",
     "source": {
-     "commit": "a5a39f037cd638a3dcf5c4c0b4c628e3c6bd2cf4",
+     "commit": "e936ab99643ef0f1421139470b75c13101882880",
      "dirty": false
     },
     "backend": "remote",
     "remote_runs": [
      {
       "endpoint_host": "3ucoopudrb.execute-api.ca-central-1.amazonaws.com",
-      "job_id": "87447aa8-665f-4ff7-a7e9-29efd6a67bd4",
-      "phase_id": "b24b7b54-95cf-469c-b588-4cd4f4ae1b48",
+      "job_id": "d6ca64ac-0834-4862-85b0-648a75f9b4c8",
+      "phase_id": "c638c02a-9723-4302-9288-7725e59ce895",
       "attempt": 0,
-      "batch_job_id": "1cc16018-477e-45d6-a688-57358f343bbb",
+      "batch_job_id": "a94bd47d-be15-4b57-90be-f87b791039b2",
       "energyplus": "25.2.0-cf7368216c",
       "container_digest": "sha256:2a6b8b42dab908459d9a4bf86fa264b759c2215e8ea289698122b1b25f794f67",
       "platform": "Linux-6.1.188-233.393.amzn2023.x86_64-x86_64-with-glibc2.41",
@@ -2430,10 +2430,10 @@
      },
      {
       "endpoint_host": "3ucoopudrb.execute-api.ca-central-1.amazonaws.com",
-      "job_id": "ac611646-0e61-45bc-8c4f-69a98e5794fd",
-      "phase_id": "39ae4ea9-6cab-4bd7-b519-08859c71558e",
+      "job_id": "50ad5691-6b4d-4e76-9219-2585c4ec0b16",
+      "phase_id": "e2abc48a-5967-418e-9fc3-f09a4f8db5c3",
       "attempt": 0,
-      "batch_job_id": "e15a4cfd-5403-42bb-b233-d50cad37fe3e",
+      "batch_job_id": "15149e55-5e80-4bf5-b206-f66c6afcd641",
       "energyplus": "25.2.0-cf7368216c",
       "container_digest": "sha256:2a6b8b42dab908459d9a4bf86fa264b759c2215e8ea289698122b1b25f794f67",
       "platform": "Linux-6.1.188-233.393.amzn2023.x86_64-x86_64-with-glibc2.41",
@@ -2493,9 +2493,9 @@
     }
    ],
    "baseline_sha256": {
-    "audit.json": "165533381762b55b15448bad790aba459e017162724cd485dfbd1b79553b8e68",
-    "audit.txt": "90c38f92772a607b95da4ecf3b8b03c0690a038308bbca45c7c1c51adb8d879d",
-    "report.json": "ad43f50b861040d7188e574ce01663f91fe148d80f15a1e2c49beeb47393d292",
+    "audit.json": "de0cd4221b7377cbc59a659e5fb0e5da18c24e6714dcff9abd8b3a955a67512a",
+    "audit.txt": "39b7cdb526674e9940d3a40e69f48c033d6953a9dd818db629de23e5a1817a35",
+    "report.json": "9c19bc2f5d5ea19b588d9aba9eaf2e22645e02a014c8e799ece3e7ee6a363379",
     "stderr.txt": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
     "stdout.txt": "9b1b533e513396efda4c848c530bfeac55a27fefddd3a8fd11d98e7e2977c5b6"
    },
@@ -2513,17 +2513,17 @@
     },
     "openstudio_cli": "3.11.0+241b8abb4d",
     "source": {
-     "commit": "a5a39f037cd638a3dcf5c4c0b4c628e3c6bd2cf4",
+     "commit": "e936ab99643ef0f1421139470b75c13101882880",
      "dirty": false
     },
     "backend": "remote",
     "remote_runs": [
      {
       "endpoint_host": "3ucoopudrb.execute-api.ca-central-1.amazonaws.com",
-      "job_id": "ce848cb9-8cbc-48a3-832c-0cc03955f9b7",
-      "phase_id": "5d8d9b93-2d88-4378-9f58-20a4ecb9356c",
+      "job_id": "64bc1945-abcb-4461-82fc-712615f49ff1",
+      "phase_id": "43dfbefc-8ebb-4746-8e33-48e945940afc",
       "attempt": 0,
-      "batch_job_id": "a5727a10-85a3-4764-801c-412efa7e1cc1",
+      "batch_job_id": "e4d6e79d-6448-47c0-a339-4eac0920efb5",
       "energyplus": "25.2.0-cf7368216c",
       "container_digest": "sha256:2a6b8b42dab908459d9a4bf86fa264b759c2215e8ea289698122b1b25f794f67",
       "platform": "Linux-6.1.188-233.393.amzn2023.x86_64-x86_64-with-glibc2.41",
@@ -2531,10 +2531,10 @@
      },
      {
       "endpoint_host": "3ucoopudrb.execute-api.ca-central-1.amazonaws.com",
-      "job_id": "686ba66e-b79b-489f-a2ef-b2d957b60d56",
-      "phase_id": "950716d9-ca2a-4b16-93c7-41d457156f77",
+      "job_id": "46fd8f57-28d6-480e-9504-73cb44783af9",
+      "phase_id": "eb13e958-6b04-4899-acb3-7d0d2646ad20",
       "attempt": 0,
-      "batch_job_id": "4b9518ec-c636-4484-ae6a-691055972c10",
+      "batch_job_id": "19d7c6f5-4ab5-4b47-b9a6-3e65fce4af54",
       "energyplus": "25.2.0-cf7368216c",
       "container_digest": "sha256:2a6b8b42dab908459d9a4bf86fa264b759c2215e8ea289698122b1b25f794f67",
       "platform": "Linux-6.1.188-233.393.amzn2023.x86_64-x86_64-with-glibc2.41",
@@ -2542,10 +2542,10 @@
      },
      {
       "endpoint_host": "3ucoopudrb.execute-api.ca-central-1.amazonaws.com",
-      "job_id": "1997320d-1567-4741-aaec-305f3f868881",
-      "phase_id": "a7e509ce-43bf-4f4e-b888-1444940db3c9",
+      "job_id": "dea9da8e-9697-4a50-ac88-de6f4a5713d0",
+      "phase_id": "d727f4d0-0774-4b02-8262-5abbaaaf484b",
       "attempt": 0,
-      "batch_job_id": "abf970eb-c98a-4657-b775-836db3bbb168",
+      "batch_job_id": "e152a658-16ed-43de-bc0c-02fdb76318bd",
       "energyplus": "25.2.0-cf7368216c",
       "container_digest": "sha256:2a6b8b42dab908459d9a4bf86fa264b759c2215e8ea289698122b1b25f794f67",
       "platform": "Linux-6.1.188-233.393.amzn2023.x86_64-x86_64-with-glibc2.41",
@@ -2553,10 +2553,10 @@
      },
      {
       "endpoint_host": "3ucoopudrb.execute-api.ca-central-1.amazonaws.com",
-      "job_id": "dabb7151-50c9-46c1-8c96-59b4eea44c6b",
-      "phase_id": "2c067130-6fc9-44ce-ae80-836854721fdc",
+      "job_id": "83fea903-5b89-4cf2-8e76-dc9dd82fcfad",
+      "phase_id": "5963aa6d-08cc-4a69-b367-de061648a06a",
       "attempt": 0,
-      "batch_job_id": "5d5d1251-adab-4658-8384-dcb2a61fe830",
+      "batch_job_id": "58d9ca63-c22b-4bd8-8597-63a21da5c613",
       "energyplus": "25.2.0-cf7368216c",
       "container_digest": "sha256:2a6b8b42dab908459d9a4bf86fa264b759c2215e8ea289698122b1b25f794f67",
       "platform": "Linux-6.1.188-233.393.amzn2023.x86_64-x86_64-with-glibc2.41",
@@ -2616,9 +2616,9 @@
     }
    ],
    "baseline_sha256": {
-    "audit.json": "f70e03c26901fa564f65c683b8203bffe91e4802ba86845ce0fa1ee27f0dd7ca",
-    "audit.txt": "cd4bc38002b0c68d1c4b9d91569fd69739ad5339f8b93b8fc1f844dabdf543c5",
-    "report.json": "11c3540b9c2c82aef78fbde30099cd35190c3551c91c644f3570d04df70dc652",
+    "audit.json": "fdc537dbe4720095e6ca1cb18690082dc5503416e3b98d11652a0638a8ddb211",
+    "audit.txt": "b0863b21eb295e7c092e71bed17ce30dc6088d20533b63437abd1f33dbe86989",
+    "report.json": "71e16e0c661c12c0175e88d257b7789b01be62be4b74a2de06486627d820587c",
     "stderr.txt": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
     "stdout.txt": "cc21a74d58018b7858aee85b53055acf39986c65bedd45599045953f5a787b8a"
    },
@@ -2636,17 +2636,17 @@
     },
     "openstudio_cli": "3.11.0+241b8abb4d",
     "source": {
-     "commit": "a5a39f037cd638a3dcf5c4c0b4c628e3c6bd2cf4",
+     "commit": "e936ab99643ef0f1421139470b75c13101882880",
      "dirty": false
     },
     "backend": "remote",
     "remote_runs": [
      {
       "endpoint_host": "3ucoopudrb.execute-api.ca-central-1.amazonaws.com",
-      "job_id": "e44ce36a-f5ce-43fa-bbed-30a177270004",
-      "phase_id": "5060ee19-48db-43ec-af12-f430a5e329c0",
+      "job_id": "ecb47690-4c4f-42eb-aedd-e61a7c64ca32",
+      "phase_id": "60446627-4b7d-4972-9efd-c8cbdf67af82",
       "attempt": 0,
-      "batch_job_id": "cd643cb6-20c4-47df-8d08-39d742ba2e85",
+      "batch_job_id": "1b116dee-d22c-4706-b594-0379450bb7fc",
       "energyplus": "25.2.0-cf7368216c",
       "container_digest": "sha256:2a6b8b42dab908459d9a4bf86fa264b759c2215e8ea289698122b1b25f794f67",
       "platform": "Linux-6.1.188-233.393.amzn2023.x86_64-x86_64-with-glibc2.41",
@@ -2654,10 +2654,10 @@
      },
      {
       "endpoint_host": "3ucoopudrb.execute-api.ca-central-1.amazonaws.com",
-      "job_id": "6bd8283c-168a-4548-8b48-6fa7c5f1d7e8",
-      "phase_id": "56ed6ff0-79f8-4452-8ee0-31653cd627fd",
+      "job_id": "6a5d9494-a074-448d-b3c0-43d3bab6e8d2",
+      "phase_id": "908db6bc-974e-4305-b401-30a0a0a67fb1",
       "attempt": 0,
-      "batch_job_id": "3ebd999b-5b2c-4042-b244-461184bcb0db",
+      "batch_job_id": "681974a7-c322-40bb-a61f-1fb38324bc06",
       "energyplus": "25.2.0-cf7368216c",
       "container_digest": "sha256:2a6b8b42dab908459d9a4bf86fa264b759c2215e8ea289698122b1b25f794f67",
       "platform": "Linux-6.1.188-233.393.amzn2023.x86_64-x86_64-with-glibc2.41",
@@ -2665,10 +2665,10 @@
      },
      {
       "endpoint_host": "3ucoopudrb.execute-api.ca-central-1.amazonaws.com",
-      "job_id": "48b948a7-666f-4b48-9b34-1b68223ba2a9",
-      "phase_id": "31ff9cbf-74ab-4129-bb8e-43bb0480fe45",
+      "job_id": "dc200bf9-421c-42be-9a26-815f79e57c16",
+      "phase_id": "081a1073-0ee4-4623-83da-faceadd811e4",
       "attempt": 0,
-      "batch_job_id": "98654cc9-37f9-4624-af9f-2dca06fdcd17",
+      "batch_job_id": "5b16a8bb-216e-48fa-b383-56a989514ea4",
       "energyplus": "25.2.0-cf7368216c",
       "container_digest": "sha256:2a6b8b42dab908459d9a4bf86fa264b759c2215e8ea289698122b1b25f794f67",
       "platform": "Linux-6.1.188-233.393.amzn2023.x86_64-x86_64-with-glibc2.41",
@@ -2676,10 +2676,10 @@
      },
      {
       "endpoint_host": "3ucoopudrb.execute-api.ca-central-1.amazonaws.com",
-      "job_id": "0546a4e1-b1d7-49e9-86fd-e486bd9b2111",
-      "phase_id": "898564cf-d920-4a63-abd4-8d89d58412cf",
+      "job_id": "8a236e20-b005-4f83-85c5-ff186fca80a4",
+      "phase_id": "ad22d103-1b5e-47d2-86f0-2dfc6c661e83",
       "attempt": 0,
-      "batch_job_id": "5e5630e7-aa1d-4688-a78d-e8f029cebebe",
+      "batch_job_id": "ab9d29c2-819d-4520-82a2-9c8400716a50",
       "energyplus": "25.2.0-cf7368216c",
       "container_digest": "sha256:2a6b8b42dab908459d9a4bf86fa264b759c2215e8ea289698122b1b25f794f67",
       "platform": "Linux-6.1.188-233.393.amzn2023.x86_64-x86_64-with-glibc2.41",
@@ -2739,9 +2739,9 @@
     }
    ],
    "baseline_sha256": {
-    "audit.json": "454184159ca90fba02f5d444d4acfc915b99033402fdbc9e79126ae824707f38",
-    "audit.txt": "87e234f30799a0b940d4619a235e749f3c168fdee7aca1d9e74501834f3dae60",
-    "report.json": "e0807731a00459f044759745c6b93ec28807fb54e2649a29207629bfaa5d5924",
+    "audit.json": "2521d70c07fbe787c12764b3c024bba3f85e359227c5799800340d6271213df9",
+    "audit.txt": "ca28c3aa488a532b256744356d8e05a6c897d1c92105c77ad63d17bd69f91f7d",
+    "report.json": "461b24ccdab84ecf06c4ed5aaa1fe3e9bef537cc16e745a09fa6488f6a77d4e1",
     "stderr.txt": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
     "stdout.txt": "e4d43e5857b465181f7de5d91ad9a458ae342c8ecdeba3e4199cd58b05470bb2"
    },
@@ -2759,17 +2759,17 @@
     },
     "openstudio_cli": "3.11.0+241b8abb4d",
     "source": {
-     "commit": "a5a39f037cd638a3dcf5c4c0b4c628e3c6bd2cf4",
+     "commit": "e936ab99643ef0f1421139470b75c13101882880",
      "dirty": false
     },
     "backend": "remote",
     "remote_runs": [
      {
       "endpoint_host": "3ucoopudrb.execute-api.ca-central-1.amazonaws.com",
-      "job_id": "89854c77-baad-483c-a9dc-4fa161c546df",
-      "phase_id": "aa7a01bc-daf6-4d16-9d0b-f05ac4fbdab8",
+      "job_id": "60d9742a-1432-4784-82d3-348341e90c7d",
+      "phase_id": "deb1ef63-ec86-428b-993f-b8a28d688dad",
       "attempt": 0,
-      "batch_job_id": "4fbc6d7d-a421-43a9-a641-01a18888ad00",
+      "batch_job_id": "4adb61f8-1c0c-4fca-acb3-a5fa4a600bd1",
       "energyplus": "25.2.0-cf7368216c",
       "container_digest": "sha256:2a6b8b42dab908459d9a4bf86fa264b759c2215e8ea289698122b1b25f794f67",
       "platform": "Linux-6.1.188-233.393.amzn2023.x86_64-x86_64-with-glibc2.41",
@@ -2777,10 +2777,10 @@
      },
      {
       "endpoint_host": "3ucoopudrb.execute-api.ca-central-1.amazonaws.com",
-      "job_id": "b684e1d5-b647-47d6-8c5f-735aee50d43e",
-      "phase_id": "78c70e22-e78f-4f72-a43a-24f0bb3aa293",
+      "job_id": "aeee1b5b-228f-4a81-85bd-679911d24924",
+      "phase_id": "a0369ee6-233d-425c-b06a-79fdf0d1a989",
       "attempt": 0,
-      "batch_job_id": "df07e759-4fc2-409b-9b8c-53316a449fce",
+      "batch_job_id": "39ebb674-18c6-4f34-b29c-e39eed5273d8",
       "energyplus": "25.2.0-cf7368216c",
       "container_digest": "sha256:2a6b8b42dab908459d9a4bf86fa264b759c2215e8ea289698122b1b25f794f67",
       "platform": "Linux-6.1.188-233.393.amzn2023.x86_64-x86_64-with-glibc2.41",
@@ -2788,10 +2788,10 @@
      },
      {
       "endpoint_host": "3ucoopudrb.execute-api.ca-central-1.amazonaws.com",
-      "job_id": "390ddb45-e7e2-475f-809c-72082825df53",
-      "phase_id": "72f01ae3-6062-4c49-9e37-082bc5f4f22c",
+      "job_id": "aeefb999-00d7-404c-aa52-b520964e911e",
+      "phase_id": "4a46f00c-37d4-4b10-855d-c2bdacd4ac37",
       "attempt": 0,
-      "batch_job_id": "924a7266-b7ca-4a8c-a5bc-92e40fd48d6d",
+      "batch_job_id": "3335c467-40c1-491d-b7d2-47a047263e4d",
       "energyplus": "25.2.0-cf7368216c",
       "container_digest": "sha256:2a6b8b42dab908459d9a4bf86fa264b759c2215e8ea289698122b1b25f794f67",
       "platform": "Linux-6.1.188-233.393.amzn2023.x86_64-x86_64-with-glibc2.41",
@@ -2799,10 +2799,10 @@
      },
      {
       "endpoint_host": "3ucoopudrb.execute-api.ca-central-1.amazonaws.com",
-      "job_id": "2a592770-5058-4088-8b26-ddf1c051d4c1",
-      "phase_id": "d479a223-c722-4c57-9c91-7808cb39c2d7",
+      "job_id": "024ad4f2-db22-4c3d-b239-9cc00a869d15",
+      "phase_id": "b8a4907d-6eeb-4bb8-817e-132c36c0a31d",
       "attempt": 0,
-      "batch_job_id": "8ac9a2d5-120b-4dba-b60d-887978fb03ce",
+      "batch_job_id": "e8eadfb3-d086-4f2c-9f06-7f4579f78acd",
       "energyplus": "25.2.0-cf7368216c",
       "container_digest": "sha256:2a6b8b42dab908459d9a4bf86fa264b759c2215e8ea289698122b1b25f794f67",
       "platform": "Linux-6.1.188-233.393.amzn2023.x86_64-x86_64-with-glibc2.41",
@@ -2847,9 +2847,9 @@
    },
    "seal": "python-only:first frozen to cover the whole-foundation method branch \u2014 no sample carried a method other than simple Ground, so the corpus never selected the no-applier path and two silent-verdict defects shipped through it; authored after the Ruby product retired, so no cross-language attestation exists for this sample",
    "baseline_sha256": {
-    "audit.json": "3c812fa68f59a6871c3cc5313d55ad0d5a4de9c0157dd4dcfa6193f348cc0aad",
-    "audit.txt": "827d04e8c098372f6090f6ade023c30b4e0687c3cb3eef71f476a06352e98e71",
-    "report.json": "d3cc180837414f3ce6f7973e6c72c402e1e54b8926ec357c66ba95de3ef0b2d8",
+    "audit.json": "19fdb27ee5f6bf5eb9ce1e71ff06ef2b981a9477ff67e3453d20eaa60ab625e4",
+    "audit.txt": "790811055914d1a96c63920d3b67c7933f7f737c99726b4c3dad192c5a069ce3",
+    "report.json": "aa1bb970419fc18e87deae8bb0ceb533a4107a9c08e9ac140ac0bfb1785087eb",
     "stderr.txt": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
     "stdout.txt": "0b5ec403391183f5e34342863c819bae65bd4cd5ff4cd0b12bcb600e3d67956b"
    },
@@ -2867,7 +2867,7 @@
     },
     "openstudio_cli": "3.11.0+241b8abb4d",
     "source": {
-     "commit": "a5a39f037cd638a3dcf5c4c0b4c628e3c6bd2cf4",
+     "commit": "e936ab99643ef0f1421139470b75c13101882880",
      "dirty": false
     },
     "backend": "remote",
@@ -2907,9 +2907,9 @@
    "last_cross_language_run_url": "https://github.com/canmet-energy/btap/actions/runs/33544573991",
    "seal_transition_reason": "Ruby product retired by D-84 after the final Ruby/Leg A attestation",
    "baseline_sha256": {
-    "audit.json": "f8ada2d38f717092aec0f991bfb8bcc2c88e2a66eff9c96e5bdb249bf95da12e",
-    "audit.txt": "9bad648fa3011eb9a12506f8a427a177e0ca945b2201ed96ea533852b0a37701",
-    "report.json": "e27209e6881187a3a0faae4d7e80d842206fca7a558675fd8d130fab8df3589a"
+    "audit.json": "95c25d1c2adb2b31abe28c618cea53a76903770eb3f1e62d336402d21db26e2f",
+    "audit.txt": "ce6a4115dacc4a9138eb09da8c34140bd351780c7be4f01649f4e9a35e0a02c5",
+    "report.json": "056288ad01c1eb1744c4cfbfcd595f332ba3c52047a820b7dfe63645581551c2"
    },
    "produced_by": {
     "producer": {
@@ -2925,7 +2925,7 @@
     },
     "openstudio_cli": "3.11.0+241b8abb4d",
     "source": {
-     "commit": "a5a39f037cd638a3dcf5c4c0b4c628e3c6bd2cf4",
+     "commit": "e936ab99643ef0f1421139470b75c13101882880",
      "dirty": false
     },
     "backend": "remote",
@@ -2973,7 +2973,7 @@
     },
     "openstudio_cli": "3.11.0+241b8abb4d",
     "source": {
-     "commit": "a5a39f037cd638a3dcf5c4c0b4c628e3c6bd2cf4",
+     "commit": "e936ab99643ef0f1421139470b75c13101882880",
      "dirty": false
     },
     "backend": "remote",
@@ -3021,7 +3021,7 @@
     },
     "openstudio_cli": "3.11.0+241b8abb4d",
     "source": {
-     "commit": "a5a39f037cd638a3dcf5c4c0b4c628e3c6bd2cf4",
+     "commit": "e936ab99643ef0f1421139470b75c13101882880",
      "dirty": false
     },
     "backend": "remote",
@@ -3070,7 +3070,7 @@
     },
     "openstudio_cli": "3.11.0+241b8abb4d",
     "source": {
-     "commit": "a5a39f037cd638a3dcf5c4c0b4c628e3c6bd2cf4",
+     "commit": "e936ab99643ef0f1421139470b75c13101882880",
      "dirty": false
     },
     "backend": "remote",
@@ -3120,7 +3120,7 @@
     },
     "openstudio_cli": "3.11.0+241b8abb4d",
     "source": {
-     "commit": "a5a39f037cd638a3dcf5c4c0b4c628e3c6bd2cf4",
+     "commit": "e936ab99643ef0f1421139470b75c13101882880",
      "dirty": false
     },
     "backend": "remote",
@@ -3176,7 +3176,7 @@
     },
     "openstudio_cli": "3.11.0+241b8abb4d",
     "source": {
-     "commit": "a5a39f037cd638a3dcf5c4c0b4c628e3c6bd2cf4",
+     "commit": "e936ab99643ef0f1421139470b75c13101882880",
      "dirty": false
     },
     "backend": "remote",
@@ -3234,7 +3234,7 @@
     },
     "openstudio_cli": "3.11.0+241b8abb4d",
     "source": {
-     "commit": "a5a39f037cd638a3dcf5c4c0b4c628e3c6bd2cf4",
+     "commit": "e936ab99643ef0f1421139470b75c13101882880",
      "dirty": false
     },
     "backend": "remote",
@@ -3292,7 +3292,7 @@
     },
     "openstudio_cli": "3.11.0+241b8abb4d",
     "source": {
-     "commit": "a5a39f037cd638a3dcf5c4c0b4c628e3c6bd2cf4",
+     "commit": "e936ab99643ef0f1421139470b75c13101882880",
      "dirty": false
     },
     "backend": "remote",
@@ -3378,7 +3378,7 @@
     },
     "openstudio_cli": "3.11.0+241b8abb4d",
     "source": {
-     "commit": "a5a39f037cd638a3dcf5c4c0b4c628e3c6bd2cf4",
+     "commit": "e936ab99643ef0f1421139470b75c13101882880",
      "dirty": false
     },
     "backend": "remote",
@@ -3447,7 +3447,7 @@
     },
     "openstudio_cli": "3.11.0+241b8abb4d",
     "source": {
-     "commit": "a5a39f037cd638a3dcf5c4c0b4c628e3c6bd2cf4",
+     "commit": "e936ab99643ef0f1421139470b75c13101882880",
      "dirty": false
     }
    }
@@ -3512,7 +3512,7 @@
     },
     "openstudio_cli": "3.11.0+241b8abb4d",
     "source": {
-     "commit": "a5a39f037cd638a3dcf5c4c0b4c628e3c6bd2cf4",
+     "commit": "e936ab99643ef0f1421139470b75c13101882880",
      "dirty": false
     },
     "backend": "remote",
@@ -3550,7 +3550,7 @@
     },
     "openstudio_cli": "3.11.0+241b8abb4d",
     "source": {
-     "commit": "a5a39f037cd638a3dcf5c4c0b4c628e3c6bd2cf4",
+     "commit": "e936ab99643ef0f1421139470b75c13101882880",
      "dirty": false
     },
     "backend": "remote",
@@ -3588,7 +3588,7 @@
     },
     "openstudio_cli": "3.11.0+241b8abb4d",
     "source": {
-     "commit": "a5a39f037cd638a3dcf5c4c0b4c628e3c6bd2cf4",
+     "commit": "e936ab99643ef0f1421139470b75c13101882880",
      "dirty": false
     },
     "backend": "remote",
@@ -3695,9 +3695,9 @@
     }
    ],
    "baseline_sha256": {
-    "audit.json": "8a233b3f701c40ca794f9df91bb6bb50a429b5f1f68ae724dee810ed76a61eb8",
-    "audit.txt": "a86630adb3f36a27c90b3354418b30e9ef6a80f86ee6dfa5bca8383f8090196f",
-    "report.json": "b9a69efd038f28aab8d24c2058e71508e07738156cf51811a4bf56eb49234600",
+    "audit.json": "065741f10308c2700ea137dcb3b2a350c690daaa77ca5e5294f4bebd565517bb",
+    "audit.txt": "8d5072a4f97746d8c16b9ff8ddd6321aafe1767f1bbbc106c85739e2cc2cba14",
+    "report.json": "11a892d8ea7bd3d035c9fd3b79164b3a778924a63f87ea7f95340c14e0b9db97",
     "stderr.txt": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
     "stdout.txt": "f2b8d75ffede5b2baa2e322d3373796abf7ca55adc0a6a5ce865fdb8744c2ce7"
    },
@@ -3715,17 +3715,17 @@
     },
     "openstudio_cli": "3.11.0+241b8abb4d",
     "source": {
-     "commit": "a5a39f037cd638a3dcf5c4c0b4c628e3c6bd2cf4",
+     "commit": "e936ab99643ef0f1421139470b75c13101882880",
      "dirty": false
     },
     "backend": "remote",
     "remote_runs": [
      {
       "endpoint_host": "3ucoopudrb.execute-api.ca-central-1.amazonaws.com",
-      "job_id": "9fcb5543-5b9a-4364-b6ca-a9440a0064c5",
-      "phase_id": "02349714-e464-4bcb-9c51-afde90e193f2",
+      "job_id": "33d6e8bb-4f23-4188-9325-127170ff785b",
+      "phase_id": "87bc0f44-083f-4b33-bb50-cdeff10d8974",
       "attempt": 0,
-      "batch_job_id": "c637ac1f-0d5d-4908-a911-6bda6e14662f",
+      "batch_job_id": "eaf67712-fd1a-4f1b-bfb2-674912bafc31",
       "energyplus": "25.2.0-cf7368216c",
       "container_digest": "sha256:2a6b8b42dab908459d9a4bf86fa264b759c2215e8ea289698122b1b25f794f67",
       "platform": "Linux-6.1.188-233.393.amzn2023.x86_64-x86_64-with-glibc2.41",
@@ -3733,10 +3733,10 @@
      },
      {
       "endpoint_host": "3ucoopudrb.execute-api.ca-central-1.amazonaws.com",
-      "job_id": "965a79ec-b831-4ab2-b655-38dda3b309a4",
-      "phase_id": "effc7029-4ada-4a11-906b-8e0bde65d51e",
+      "job_id": "a789ca23-84a7-4422-99b6-832ac924a2a6",
+      "phase_id": "3f712de8-ae21-48d9-a4ac-e06e8fafa748",
       "attempt": 0,
-      "batch_job_id": "5cf38807-196c-41ae-9e6e-66da96b5dd8b",
+      "batch_job_id": "72a1402b-57b7-4ee2-87d3-a6f5065db564",
       "energyplus": "25.2.0-cf7368216c",
       "container_digest": "sha256:2a6b8b42dab908459d9a4bf86fa264b759c2215e8ea289698122b1b25f794f67",
       "platform": "Linux-6.1.188-233.393.amzn2023.x86_64-x86_64-with-glibc2.41",
@@ -3744,10 +3744,10 @@
      },
      {
       "endpoint_host": "3ucoopudrb.execute-api.ca-central-1.amazonaws.com",
-      "job_id": "a1c905d4-fa46-44f6-9afe-88e48c5dfbff",
-      "phase_id": "54954e71-cbc3-40f2-83da-7f8d1c8fb40e",
+      "job_id": "f8da5d6b-9e78-44e8-b3c3-6ec8ebf81b06",
+      "phase_id": "364cdd6f-f1c8-45a3-bbb0-bffd451a44d0",
       "attempt": 0,
-      "batch_job_id": "5be8dad3-72aa-405a-8918-1270f1596519",
+      "batch_job_id": "9318529a-cbce-42bc-8d43-93e3065bf990",
       "energyplus": "25.2.0-cf7368216c",
       "container_digest": "sha256:2a6b8b42dab908459d9a4bf86fa264b759c2215e8ea289698122b1b25f794f67",
       "platform": "Linux-6.1.188-233.393.amzn2023.x86_64-x86_64-with-glibc2.41",
@@ -3755,10 +3755,10 @@
      },
      {
       "endpoint_host": "3ucoopudrb.execute-api.ca-central-1.amazonaws.com",
-      "job_id": "1deeb8f2-323e-470b-827c-ab590087392f",
-      "phase_id": "f5d79d28-00e5-4084-aab0-bfe73bc02ecb",
+      "job_id": "a42ba96a-c687-47b8-b2e2-7f05d8cfe1d1",
+      "phase_id": "d38acf0b-0e66-4711-b8d5-0569a3d08679",
       "attempt": 0,
-      "batch_job_id": "e418e019-84ef-4fdd-96c5-8355f41ccd3e",
+      "batch_job_id": "71a03b29-40ea-4df6-8b39-68d345821ebd",
       "energyplus": "25.2.0-cf7368216c",
       "container_digest": "sha256:2a6b8b42dab908459d9a4bf86fa264b759c2215e8ea289698122b1b25f794f67",
       "platform": "Linux-6.1.188-233.393.amzn2023.x86_64-x86_64-with-glibc2.41",
@@ -3830,9 +3830,9 @@
     }
    ],
    "baseline_sha256": {
-    "audit.json": "fa9025444ed446fe6576562a4911cb4efada6d1d2741a006ad218fa03d268025",
-    "audit.txt": "46c693800876292300c75bea2dcc153c66b637f6d5e61368a8e8ffb84f594174",
-    "report.json": "6df5151ea48b4da65ebf8a3bc646a8270406689a1448987a04d34e1c944de7b3",
+    "audit.json": "fdf28db4880997fc3ba5a3cd09b773ec5a0d1ceb182265679535ec54a4abc7d5",
+    "audit.txt": "3f45be54296eff9f61cf9aeb2f416f1701a4141eef89f8becba3c50fb7b3191e",
+    "report.json": "62b09d18d67c7adfbf74c973a6c83b05e72768002b63c727a335f3010aefcb74",
     "stderr.txt": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
     "stdout.txt": "33aba72a7ffc42144fdaa667e500a27196e89620e10a98bf79559b07fc97ee8a"
    },
@@ -3850,17 +3850,17 @@
     },
     "openstudio_cli": "3.11.0+241b8abb4d",
     "source": {
-     "commit": "a5a39f037cd638a3dcf5c4c0b4c628e3c6bd2cf4",
+     "commit": "e936ab99643ef0f1421139470b75c13101882880",
      "dirty": false
     },
     "backend": "remote",
     "remote_runs": [
      {
       "endpoint_host": "3ucoopudrb.execute-api.ca-central-1.amazonaws.com",
-      "job_id": "93ab87bc-8ee4-4610-80b1-88c3999cd25a",
-      "phase_id": "4fc02cf6-84e2-443c-a498-d906ccb82182",
+      "job_id": "76439e42-2136-4518-b1c8-623adb94fd80",
+      "phase_id": "8b69f69a-82df-4a05-8c21-8c053b43841a",
       "attempt": 0,
-      "batch_job_id": "4baccb3c-04fc-4111-b089-2ac5932f34b8",
+      "batch_job_id": "9fe9515c-1080-4bf9-a5d2-e7810c1a85c1",
       "energyplus": "25.2.0-cf7368216c",
       "container_digest": "sha256:2a6b8b42dab908459d9a4bf86fa264b759c2215e8ea289698122b1b25f794f67",
       "platform": "Linux-6.1.188-233.393.amzn2023.x86_64-x86_64-with-glibc2.41",
@@ -3868,10 +3868,10 @@
      },
      {
       "endpoint_host": "3ucoopudrb.execute-api.ca-central-1.amazonaws.com",
-      "job_id": "35430cc7-f057-46c2-ba55-b18fd7cc3831",
-      "phase_id": "ffdb981d-fd0a-4c48-a0bb-a55e2ba39da7",
+      "job_id": "03a574ce-ffb7-4a29-9407-5b9a9e554427",
+      "phase_id": "1d97271d-59c6-46c4-a79c-1c77a2491bd1",
       "attempt": 0,
-      "batch_job_id": "74e58a96-60fc-4cf5-b489-aba589d1d2d8",
+      "batch_job_id": "a334e8ff-8c9c-4b0a-be0d-29c8f635c70b",
       "energyplus": "25.2.0-cf7368216c",
       "container_digest": "sha256:2a6b8b42dab908459d9a4bf86fa264b759c2215e8ea289698122b1b25f794f67",
       "platform": "Linux-6.1.188-233.393.amzn2023.x86_64-x86_64-with-glibc2.41",
@@ -3879,10 +3879,10 @@
      },
      {
       "endpoint_host": "3ucoopudrb.execute-api.ca-central-1.amazonaws.com",
-      "job_id": "2d77ef38-0087-4188-bb6c-750c7091a86a",
-      "phase_id": "9d503638-d170-4de2-b52b-214630d2c58b",
+      "job_id": "542ac283-4c9d-44ff-b91c-5ad0c7c3da8e",
+      "phase_id": "d16e6039-e463-4d2a-b1d8-bb9fbdf3e37a",
       "attempt": 0,
-      "batch_job_id": "8e5e4ae1-d3cb-4171-9592-05e5275acb48",
+      "batch_job_id": "0c348460-842e-4ee8-a725-3db8184e7798",
       "energyplus": "25.2.0-cf7368216c",
       "container_digest": "sha256:2a6b8b42dab908459d9a4bf86fa264b759c2215e8ea289698122b1b25f794f67",
       "platform": "Linux-6.1.188-233.393.amzn2023.x86_64-x86_64-with-glibc2.41",
@@ -3890,10 +3890,10 @@
      },
      {
       "endpoint_host": "3ucoopudrb.execute-api.ca-central-1.amazonaws.com",
-      "job_id": "5ee0c909-c5da-4bb5-9615-8fbf2a2f2ca4",
-      "phase_id": "23ceae4e-c7fa-49a5-a77e-8e35177d97d9",
+      "job_id": "a577be42-e7c2-495b-a6b7-2494212422d0",
+      "phase_id": "a8a93115-1568-48af-a549-d8c7ae2fe08b",
       "attempt": 0,
-      "batch_job_id": "0b7b61ac-ba04-40dd-8b34-60f3dc263724",
+      "batch_job_id": "e0839f14-cbb0-4eb6-9b04-d77b6749defe",
       "energyplus": "25.2.0-cf7368216c",
       "container_digest": "sha256:2a6b8b42dab908459d9a4bf86fa264b759c2215e8ea289698122b1b25f794f67",
       "platform": "Linux-6.1.188-233.393.amzn2023.x86_64-x86_64-with-glibc2.41",
@@ -3968,9 +3968,9 @@
     }
    ],
    "baseline_sha256": {
-    "audit.json": "d1d60d8383b3df3cbca86a4616a671fa2f507db966e95ddae33c0fce49913dd5",
-    "audit.txt": "ee865623f8012945ccd79a2dc2e92a9a11b36fae59c73e618cfcfea8c554096f",
-    "report.json": "41db92dc1cb561502252ab0fcb924780d6eb8b722fb22f060c4d5cae36007d16",
+    "audit.json": "a41a28672c4616c79d54ee61abf425a4d0bb18dcd0e788cf279cafe8d8746ddf",
+    "audit.txt": "cc926289b75b974a6d2110593bf953e3389ba81addde4aa6a399e261723bb8a4",
+    "report.json": "ecf7d60268b76b8da9c84d6de1ff7712c3aff25caabfc11f11e44e0cf4eeef5e",
     "stderr.txt": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
     "stdout.txt": "7abdf46312f24057b3ba0c4e796fc4fb55f6712ac691ca0b02e72aaa585d356d"
    },
@@ -3988,17 +3988,17 @@
     },
     "openstudio_cli": "3.11.0+241b8abb4d",
     "source": {
-     "commit": "a5a39f037cd638a3dcf5c4c0b4c628e3c6bd2cf4",
+     "commit": "e936ab99643ef0f1421139470b75c13101882880",
      "dirty": false
     },
     "backend": "remote",
     "remote_runs": [
      {
       "endpoint_host": "3ucoopudrb.execute-api.ca-central-1.amazonaws.com",
-      "job_id": "c192dfb9-d04e-4548-bfab-bf96570d2ae9",
-      "phase_id": "4b3e3da7-e894-48f4-903b-be649792e3b5",
+      "job_id": "845e11d4-69b7-422c-84c4-95b04e61c9ef",
+      "phase_id": "5d65d404-0ac1-4831-9cce-c9f26b4ac3ce",
       "attempt": 0,
-      "batch_job_id": "46c1dac3-df2b-4cc7-bac6-82512911f0f6",
+      "batch_job_id": "b88308f1-5259-40ae-9c32-bf41958277aa",
       "energyplus": "25.2.0-cf7368216c",
       "container_digest": "sha256:2a6b8b42dab908459d9a4bf86fa264b759c2215e8ea289698122b1b25f794f67",
       "platform": "Linux-6.1.188-233.393.amzn2023.x86_64-x86_64-with-glibc2.41",
@@ -4006,10 +4006,10 @@
      },
      {
       "endpoint_host": "3ucoopudrb.execute-api.ca-central-1.amazonaws.com",
-      "job_id": "b5dec141-fe5b-4b8c-86af-2c03ecf53403",
-      "phase_id": "baca200f-3a3c-4436-89c7-6a02606c903a",
+      "job_id": "63b3f209-75c5-4f0c-b19d-c393c9a95eb7",
+      "phase_id": "ba05d870-8231-40bc-b947-5f3445a58f32",
       "attempt": 0,
-      "batch_job_id": "bed94589-78a5-4f9b-96d1-37d2a18a5999",
+      "batch_job_id": "d1e5dc68-79ab-4ccc-99c4-782805817b08",
       "energyplus": "25.2.0-cf7368216c",
       "container_digest": "sha256:2a6b8b42dab908459d9a4bf86fa264b759c2215e8ea289698122b1b25f794f67",
       "platform": "Linux-6.1.188-233.393.amzn2023.x86_64-x86_64-with-glibc2.41",
@@ -4017,10 +4017,10 @@
      },
      {
       "endpoint_host": "3ucoopudrb.execute-api.ca-central-1.amazonaws.com",
-      "job_id": "805d5e4c-c10f-4a41-b5f1-d083baff3136",
-      "phase_id": "35d0aa20-0e25-4ef0-abdd-5525696a1a30",
+      "job_id": "801b0545-e925-4aa8-9a22-f33cd03b1640",
+      "phase_id": "0ef23c7e-def5-4f55-9b7f-68f3c8e51f9d",
       "attempt": 0,
-      "batch_job_id": "47e9bc9e-34ee-43ad-9bfe-49fd5bb8b5f7",
+      "batch_job_id": "1c13b710-ac7c-48a9-bdec-f2a702f70cb4",
       "energyplus": "25.2.0-cf7368216c",
       "container_digest": "sha256:2a6b8b42dab908459d9a4bf86fa264b759c2215e8ea289698122b1b25f794f67",
       "platform": "Linux-6.1.188-233.393.amzn2023.x86_64-x86_64-with-glibc2.41",
@@ -4028,10 +4028,10 @@
      },
      {
       "endpoint_host": "3ucoopudrb.execute-api.ca-central-1.amazonaws.com",
-      "job_id": "f9dc83c6-aceb-4eaa-b9af-68777c52889b",
-      "phase_id": "cfdd6d68-ed45-4985-93b0-350fed3b3e56",
+      "job_id": "c76d6089-de31-4356-9487-12ee0a837ec7",
+      "phase_id": "1be40528-318f-45bb-8567-cd8b60a9ecd4",
       "attempt": 0,
-      "batch_job_id": "240ab2b4-eb7c-404f-a4ab-dba7c53394a6",
+      "batch_job_id": "e53f8299-9dae-425a-ba7c-20d3c24da6f9",
       "energyplus": "25.2.0-cf7368216c",
       "container_digest": "sha256:2a6b8b42dab908459d9a4bf86fa264b759c2215e8ea289698122b1b25f794f67",
       "platform": "Linux-6.1.188-233.393.amzn2023.x86_64-x86_64-with-glibc2.41",
@@ -4039,10 +4039,10 @@
      },
      {
       "endpoint_host": "3ucoopudrb.execute-api.ca-central-1.amazonaws.com",
-      "job_id": "0bd67421-a938-45d3-a208-fe24c0fb1d8d",
-      "phase_id": "87c8d7ae-54ec-4afb-a096-cb50d685f08d",
+      "job_id": "5aab9f5d-b519-4dc7-9a0e-4c3baf2f88e8",
+      "phase_id": "aa3312bc-d8b5-487f-8ce5-52322eef5b96",
       "attempt": 0,
-      "batch_job_id": "bf7d30e7-2b14-4154-ad62-4dccf4fe5804",
+      "batch_job_id": "b31a9690-6893-4d4c-8536-d2cbae81d9ad",
       "energyplus": "25.2.0-cf7368216c",
       "container_digest": "sha256:2a6b8b42dab908459d9a4bf86fa264b759c2215e8ea289698122b1b25f794f67",
       "platform": "Linux-6.1.188-233.393.amzn2023.x86_64-x86_64-with-glibc2.41",
@@ -4127,9 +4127,9 @@
     }
    ],
    "baseline_sha256": {
-    "audit.json": "4c2950f65f526e00ef1362af87281f772941c0cffd04c1f00c06027d2710edad",
-    "audit.txt": "d73de6602684179ea2fe7b1b16f7f78bb87622927ad48c011def906d01b595ad",
-    "report.json": "42de4fdb5c1d1b6af50a2a2d1e5bcadb0e5c1971b884c539408afde9cb7e3424",
+    "audit.json": "90543903dc0578713720013c284bd38f7591a8111c6df1e996c34da91e6a04ae",
+    "audit.txt": "cc774eeb9e083b8b925a7c85f27e258f8836e9778ee13140ebbc576fc77fb2d4",
+    "report.json": "9dad4d6dcb2657d64c143ba9e9962a6c90081ebb9a6f3f538282cd96642d1532",
     "stderr.txt": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
     "stdout.txt": "89d9bb36e6457a2e2cd6b7e209a50b3699559ac91b2afa49e3d5187076031478"
    },
@@ -4147,17 +4147,17 @@
     },
     "openstudio_cli": "3.11.0+241b8abb4d",
     "source": {
-     "commit": "a5a39f037cd638a3dcf5c4c0b4c628e3c6bd2cf4",
+     "commit": "e936ab99643ef0f1421139470b75c13101882880",
      "dirty": false
     },
     "backend": "remote",
     "remote_runs": [
      {
       "endpoint_host": "3ucoopudrb.execute-api.ca-central-1.amazonaws.com",
-      "job_id": "1ddf1006-fdd2-4a10-a661-c00fdc1761b9",
-      "phase_id": "5f7eb9c3-bb75-4efa-92da-32a790948a92",
+      "job_id": "8a343aaf-dcec-432e-9dfd-6a0d19273f65",
+      "phase_id": "bd8ffcc0-64a4-42f6-a9be-6f811ff1ffb7",
       "attempt": 0,
-      "batch_job_id": "5770bdc7-449f-48b0-9247-2fc4b481cf12",
+      "batch_job_id": "5901fffb-6f31-4eb8-9279-3da69287b2e4",
       "energyplus": "25.2.0-cf7368216c",
       "container_digest": "sha256:2a6b8b42dab908459d9a4bf86fa264b759c2215e8ea289698122b1b25f794f67",
       "platform": "Linux-6.1.188-233.393.amzn2023.x86_64-x86_64-with-glibc2.41",
@@ -4165,10 +4165,10 @@
      },
      {
       "endpoint_host": "3ucoopudrb.execute-api.ca-central-1.amazonaws.com",
-      "job_id": "b951ff34-24eb-4f76-94ad-dfcdce0fa677",
-      "phase_id": "f58fe8a0-1d4a-49db-88e9-409ec0788864",
+      "job_id": "4aecff85-9802-4103-b09e-fd505bebe714",
+      "phase_id": "f0667f4b-e4e7-4cbe-863f-961b10d772b5",
       "attempt": 0,
-      "batch_job_id": "f5657ab5-eb37-4182-8b90-0e9832cf0e4f",
+      "batch_job_id": "46bbbff5-712d-4d6d-9eaa-cb4e084df784",
       "energyplus": "25.2.0-cf7368216c",
       "container_digest": "sha256:2a6b8b42dab908459d9a4bf86fa264b759c2215e8ea289698122b1b25f794f67",
       "platform": "Linux-6.1.188-233.393.amzn2023.x86_64-x86_64-with-glibc2.41",
@@ -4176,10 +4176,10 @@
      },
      {
       "endpoint_host": "3ucoopudrb.execute-api.ca-central-1.amazonaws.com",
-      "job_id": "97f346c1-c936-4b75-a08c-52696739296f",
-      "phase_id": "0e75fff2-0a4d-426c-b4a5-d10e96161bf3",
+      "job_id": "80dbb1dc-bf70-48eb-988c-5c976d5256da",
+      "phase_id": "ec5fcdec-bfad-4596-aefe-ff881432a347",
       "attempt": 0,
-      "batch_job_id": "07cac7de-620a-4c39-9a7e-f7798aacbb23",
+      "batch_job_id": "a50ffe68-c64d-4620-918b-4fd4cdbc840f",
       "energyplus": "25.2.0-cf7368216c",
       "container_digest": "sha256:2a6b8b42dab908459d9a4bf86fa264b759c2215e8ea289698122b1b25f794f67",
       "platform": "Linux-6.1.188-233.393.amzn2023.x86_64-x86_64-with-glibc2.41",
@@ -4187,10 +4187,10 @@
      },
      {
       "endpoint_host": "3ucoopudrb.execute-api.ca-central-1.amazonaws.com",
-      "job_id": "2ece0a94-2dbe-4467-aa84-bb8005854966",
-      "phase_id": "02b7b22f-e4d2-4de0-8076-65c528d26678",
+      "job_id": "23626c36-8eba-4d1c-8e4b-0a1117371dc0",
+      "phase_id": "c7881c44-cd76-41b3-bcdf-6e38641c0541",
       "attempt": 0,
-      "batch_job_id": "f2bb507f-6754-403f-9a46-6b9d3127402c",
+      "batch_job_id": "421acdea-5b7f-4300-a533-f470dabbf582",
       "energyplus": "25.2.0-cf7368216c",
       "container_digest": "sha256:2a6b8b42dab908459d9a4bf86fa264b759c2215e8ea289698122b1b25f794f67",
       "platform": "Linux-6.1.188-233.393.amzn2023.x86_64-x86_64-with-glibc2.41",
@@ -4297,9 +4297,9 @@
     }
    ],
    "baseline_sha256": {
-    "audit.json": "d8b8629bb0fdbed6a2e616a44f5547e8f430b43bf3d5acaefb35b5be0f4c594c",
-    "audit.txt": "d4afdbb0328f31f7271229ccd0c737ffbb6960ee5d0afb03b35c18734e02a0b7",
-    "report.json": "39d49384c46386245a776f91639d15ad9cf331b52a563bacf332e8127a30772a"
+    "audit.json": "a6aecff80ccf37852beea34b78b74aec149a5781197501965064777f1b9d03fd",
+    "audit.txt": "039db8d4ad22917fd55b12e3a71eb55a83ed30acb640c7b6493b5f50d9f4fbb8",
+    "report.json": "e14c1e40dfeef35d2aec014ec696be495f61be0c7ebe3f22ad1fcd87058d4843"
    },
    "produced_by": {
     "producer": {
@@ -4315,17 +4315,17 @@
     },
     "openstudio_cli": "3.11.0+241b8abb4d",
     "source": {
-     "commit": "a5a39f037cd638a3dcf5c4c0b4c628e3c6bd2cf4",
+     "commit": "e936ab99643ef0f1421139470b75c13101882880",
      "dirty": false
     },
     "backend": "remote",
     "remote_runs": [
      {
       "endpoint_host": "3ucoopudrb.execute-api.ca-central-1.amazonaws.com",
-      "job_id": "2d74987f-263f-4ab6-a94d-d6d331f552ae",
-      "phase_id": "7d456885-c172-4358-9b31-f450f12e459a",
+      "job_id": "adb936d0-b38c-4244-8adb-8e5e9a1cc62e",
+      "phase_id": "9c54b3ef-3c52-467c-9497-00e092d9ac53",
       "attempt": 0,
-      "batch_job_id": "0d748e83-10bb-4cff-b36b-11c7c3db91b7",
+      "batch_job_id": "d57556c9-dd78-4e5f-a1b2-86a1a17534c4",
       "energyplus": "25.2.0-cf7368216c",
       "container_digest": "sha256:2a6b8b42dab908459d9a4bf86fa264b759c2215e8ea289698122b1b25f794f67",
       "platform": "Linux-6.1.188-233.393.amzn2023.x86_64-x86_64-with-glibc2.41",
@@ -4333,10 +4333,10 @@
      },
      {
       "endpoint_host": "3ucoopudrb.execute-api.ca-central-1.amazonaws.com",
-      "job_id": "802bce8a-1ee3-41a4-ba06-56d253a04696",
-      "phase_id": "d496c96e-760c-46ad-920a-3c2ad0c909d1",
+      "job_id": "d74e520e-296a-428a-b428-c51a01b9d76a",
+      "phase_id": "7f44fc01-0616-40b6-82a0-00e209226ff1",
       "attempt": 0,
-      "batch_job_id": "9118902d-9dd6-4a44-9b96-770f41f69617",
+      "batch_job_id": "e18407c9-a228-47ba-905e-59460db3e802",
       "energyplus": "25.2.0-cf7368216c",
       "container_digest": "sha256:2a6b8b42dab908459d9a4bf86fa264b759c2215e8ea289698122b1b25f794f67",
       "platform": "Linux-6.1.188-233.393.amzn2023.x86_64-x86_64-with-glibc2.41",
@@ -4344,10 +4344,10 @@
      },
      {
       "endpoint_host": "3ucoopudrb.execute-api.ca-central-1.amazonaws.com",
-      "job_id": "a394f672-0cc5-4667-8350-49683b561fa1",
-      "phase_id": "462c524b-997b-4f75-92dd-7dc344455e71",
+      "job_id": "1a74c889-f373-406c-bb86-4d29016c4962",
+      "phase_id": "6c279d4d-486a-40f1-b0e1-c90a8f560850",
       "attempt": 0,
-      "batch_job_id": "ca6dbbde-711f-47bf-91b1-c229689071b6",
+      "batch_job_id": "189e204f-40d3-4e87-8616-67a52c4df8c7",
       "energyplus": "25.2.0-cf7368216c",
       "container_digest": "sha256:2a6b8b42dab908459d9a4bf86fa264b759c2215e8ea289698122b1b25f794f67",
       "platform": "Linux-6.1.188-233.393.amzn2023.x86_64-x86_64-with-glibc2.41",
@@ -4355,10 +4355,10 @@
      },
      {
       "endpoint_host": "3ucoopudrb.execute-api.ca-central-1.amazonaws.com",
-      "job_id": "adfcbbd1-19d3-4200-876c-08eb1d8687fb",
-      "phase_id": "cb9109e5-8b50-4dbb-978a-c7f16c87e2cb",
+      "job_id": "dd5f1ac2-667c-4b7e-9877-af352e731337",
+      "phase_id": "77d31e09-42f6-42d6-a909-891de9543864",
       "attempt": 0,
-      "batch_job_id": "b1fc8efe-fae7-45d1-9b0e-80892265ced2",
+      "batch_job_id": "0a184b92-285a-4324-8ad1-40bed95c036c",
       "energyplus": "25.2.0-cf7368216c",
       "container_digest": "sha256:2a6b8b42dab908459d9a4bf86fa264b759c2215e8ea289698122b1b25f794f67",
       "platform": "Linux-6.1.188-233.393.amzn2023.x86_64-x86_64-with-glibc2.41",
@@ -4420,9 +4420,9 @@
     }
    ],
    "baseline_sha256": {
-    "audit.json": "af271b9857330ed68316a18d9e7536332f5dbad0fd1e7b1dbdce901d7e93f5f3",
-    "audit.txt": "b902ce6f6b26e275e1aa8dcea780d7f070257d4b5e0d1d69d5c3a87bb4e81b16",
-    "report.json": "45db47675fd625cfd3029c144a7959f4a3095a49980c95befe230977cef1ee49",
+    "audit.json": "7bb9c9118cc0500704c5e2d243c49156b09ec78d21f59aa6cc04743d573fa74a",
+    "audit.txt": "794849331cc5de197e809d01a00af0350baafe6a52c7fde9b44551cbc0a55e34",
+    "report.json": "9ea78e76d92bd78790d205b5406c8d9f6046e54ca3483cdd1466919a34376f98",
     "stderr.txt": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
     "stdout.txt": "1b11c46e8d7dde09c7734ea8020211562c007aaf5920587b8fbd16dde4a73bdf"
    },
@@ -4440,7 +4440,7 @@
     },
     "openstudio_cli": "3.11.0+241b8abb4d",
     "source": {
-     "commit": "a5a39f037cd638a3dcf5c4c0b4c628e3c6bd2cf4",
+     "commit": "e936ab99643ef0f1421139470b75c13101882880",
      "dirty": false
     },
     "backend": "remote",
@@ -4499,9 +4499,9 @@
     }
    ],
    "baseline_sha256": {
-    "audit.json": "c62fcaf14ae9bc3106aec0556325666aa7d77e1948b59fba5d5c40f4db3b106c",
-    "audit.txt": "18ca82ffa161b111d5206bfaaf053e3ee4fca9ae879445e8303d0732962d2f98",
-    "report.json": "15f158623f4497f464926c554f571b31b5e045c9f29a7a22379a7456b6109359",
+    "audit.json": "a1b0a0d0f9a0f21ff8093b89fb52bef206400f1f53b07fc5b8ddd91db52d0b12",
+    "audit.txt": "cdb1b6441dfa747ec9a7dfb75f9edc80f8b83fa49b561d23d0b9946933d0042b",
+    "report.json": "485e55205f417f75a702e518c962230e9eb1f8d42604d746ee1ef23fad6a671d",
     "stderr.txt": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
     "stdout.txt": "d2af02b810b119c1f41fc60c9c7552f011bbfd66b668ebb8f449f39540e1dede"
    },
@@ -4519,7 +4519,7 @@
     },
     "openstudio_cli": "3.11.0+241b8abb4d",
     "source": {
-     "commit": "a5a39f037cd638a3dcf5c4c0b4c628e3c6bd2cf4",
+     "commit": "e936ab99643ef0f1421139470b75c13101882880",
      "dirty": false
     },
     "backend": "remote",
@@ -4662,9 +4662,9 @@
     }
    ],
    "baseline_sha256": {
-    "audit.json": "be75acd5d9933ad1059b4b08e53cbc5100372912ec9753d501416e21af947666",
-    "audit.txt": "79523f91b76b9b604a6fd60726886bbe2becc64b8535d1b78565aa4568bd4bbb",
-    "report.json": "46ac27326175d1d063cb7fd8d0424b276a59cc9ac58ec49d2841a3dbb76be300"
+    "audit.json": "5170b476f9f1518efde46c76f7e94d74c5af68b90c451514ef12e1b8c3ee0877",
+    "audit.txt": "9540fabc627f9e504e41a4576f57c9e2dc3136053bff97661274141c36b4c1ce",
+    "report.json": "906da25e2422a9c7cbb33c8114527d25551bca40627ea3fc0a68cdef4bb03653"
    },
    "produced_by": {
     "producer": {
@@ -4680,17 +4680,17 @@
     },
     "openstudio_cli": "3.11.0+241b8abb4d",
     "source": {
-     "commit": "a5a39f037cd638a3dcf5c4c0b4c628e3c6bd2cf4",
+     "commit": "e936ab99643ef0f1421139470b75c13101882880",
      "dirty": false
     },
     "backend": "remote",
     "remote_runs": [
      {
       "endpoint_host": "3ucoopudrb.execute-api.ca-central-1.amazonaws.com",
-      "job_id": "31f7b40e-6db7-4ac3-889f-29b806a0ba23",
-      "phase_id": "b1e8ba51-2fe0-4e7f-9574-3ec41bd86f27",
+      "job_id": "d9894382-d8c4-4af0-85b0-af706ec2afa9",
+      "phase_id": "93405db8-ea1b-4914-8643-66a3639d5e72",
       "attempt": 0,
-      "batch_job_id": "f87aa15f-72f7-4cee-9a7c-50b71073266a",
+      "batch_job_id": "1bf9b397-b709-451a-8890-32549d60e7d7",
       "energyplus": "25.2.0-cf7368216c",
       "container_digest": "sha256:2a6b8b42dab908459d9a4bf86fa264b759c2215e8ea289698122b1b25f794f67",
       "platform": "Linux-6.1.188-233.393.amzn2023.x86_64-x86_64-with-glibc2.41",
@@ -4698,10 +4698,10 @@
      },
      {
       "endpoint_host": "3ucoopudrb.execute-api.ca-central-1.amazonaws.com",
-      "job_id": "33e13022-942b-42e4-8db7-0921cc699834",
-      "phase_id": "642162a4-46ec-4990-bc57-db9c37e6a6e1",
+      "job_id": "b2dc4215-0f66-4554-8be4-c34adc3f22d7",
+      "phase_id": "9fecbbac-b77f-4cc4-9b81-154d91a8dad8",
       "attempt": 0,
-      "batch_job_id": "5078f0cf-c66b-4b5f-ac5c-594cb54fc858",
+      "batch_job_id": "af134d74-91aa-48e3-9ac7-4332c33c456a",
       "energyplus": "25.2.0-cf7368216c",
       "container_digest": "sha256:2a6b8b42dab908459d9a4bf86fa264b759c2215e8ea289698122b1b25f794f67",
       "platform": "Linux-6.1.188-233.393.amzn2023.x86_64-x86_64-with-glibc2.41",
@@ -4709,10 +4709,10 @@
      },
      {
       "endpoint_host": "3ucoopudrb.execute-api.ca-central-1.amazonaws.com",
-      "job_id": "847a8b75-03ce-476c-9893-1914f8bb1f3b",
-      "phase_id": "fa4a645d-434d-4ef0-a63c-ea89aa40a5fb",
+      "job_id": "3143dc25-490e-4f74-bf05-53bd25b2db43",
+      "phase_id": "0b7ed2b4-3001-42e9-b4c3-e125c44c29cb",
       "attempt": 0,
-      "batch_job_id": "970a6099-6b30-44c0-bc54-1ab3c13e4f39",
+      "batch_job_id": "9719beb2-8be7-496d-b8c1-436e32db2f5b",
       "energyplus": "25.2.0-cf7368216c",
       "container_digest": "sha256:2a6b8b42dab908459d9a4bf86fa264b759c2215e8ea289698122b1b25f794f67",
       "platform": "Linux-6.1.188-233.393.amzn2023.x86_64-x86_64-with-glibc2.41",
@@ -4720,10 +4720,10 @@
      },
      {
       "endpoint_host": "3ucoopudrb.execute-api.ca-central-1.amazonaws.com",
-      "job_id": "e7dfad11-65cf-4c65-be69-a83411d1b95e",
-      "phase_id": "0863a23a-b31a-4061-be5b-fa976353def7",
+      "job_id": "146cf1ee-fabe-4bbf-811d-7e4009737b61",
+      "phase_id": "159b9bdd-b07d-4969-8838-ad91d36d9fba",
       "attempt": 0,
-      "batch_job_id": "4c5bc16b-af20-477b-9eac-a9bc742bb93a",
+      "batch_job_id": "d8e030c8-255d-4436-af23-1b1c29c8c256",
       "energyplus": "25.2.0-cf7368216c",
       "container_digest": "sha256:2a6b8b42dab908459d9a4bf86fa264b759c2215e8ea289698122b1b25f794f67",
       "platform": "Linux-6.1.188-233.393.amzn2023.x86_64-x86_64-with-glibc2.41",
@@ -4847,17 +4847,17 @@
     },
     "openstudio_cli": "3.11.0+241b8abb4d",
     "source": {
-     "commit": "a5a39f037cd638a3dcf5c4c0b4c628e3c6bd2cf4",
+     "commit": "e936ab99643ef0f1421139470b75c13101882880",
      "dirty": false
     },
     "backend": "remote",
     "remote_runs": [
      {
       "endpoint_host": "3ucoopudrb.execute-api.ca-central-1.amazonaws.com",
-      "job_id": "6ef3dfe4-746e-41c0-bfcc-314db173e032",
-      "phase_id": "2d61a75e-f7df-42f8-b6ad-139c324d669c",
+      "job_id": "72dff554-e990-4e5d-aa6b-01f0de494b45",
+      "phase_id": "91bf4f43-c009-4bbb-9fad-530c2a2c99dd",
       "attempt": 0,
-      "batch_job_id": "08cc42a4-dda5-4a0f-8a08-a5112314069d",
+      "batch_job_id": "41e2d7a6-f7ca-4dd9-b920-6ca3ac2a89e8",
       "energyplus": "25.2.0-cf7368216c",
       "container_digest": "sha256:2a6b8b42dab908459d9a4bf86fa264b759c2215e8ea289698122b1b25f794f67",
       "platform": "Linux-6.1.188-233.393.amzn2023.x86_64-x86_64-with-glibc2.41",
@@ -4919,9 +4919,9 @@
     }
    ],
    "baseline_sha256": {
-    "audit.json": "9e53057162416c76a1ca34aeb53f4f68756b74d75590fb5d8661decb7e926f10",
-    "audit.txt": "274f7a0472d4afd1148a3bbbd7d4ba7824530403c4b5948524f21f955e4b80cd",
-    "report.json": "2adfa35333590da521f7224c1befbed5412ae6e6c81b41f586985873e4f540a2",
+    "audit.json": "2d876e6f23718912ec3a21185412ec5051cd17c4e216586017cde7b59e095448",
+    "audit.txt": "bc005157f829579c2a29401be12b10dea75474a234c9a89aacc9e98a3d602735",
+    "report.json": "a6a6423d8403a2451d692f33374ff99adfe7bb674f58975343264fc01bf3a0e0",
     "stderr.txt": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
     "stdout.txt": "a9436364d9985e60f810d4478553c258df4f7550964f7af7a0a9663ff3576b26"
    },
@@ -4939,17 +4939,17 @@
     },
     "openstudio_cli": "3.11.0+241b8abb4d",
     "source": {
-     "commit": "a5a39f037cd638a3dcf5c4c0b4c628e3c6bd2cf4",
+     "commit": "e936ab99643ef0f1421139470b75c13101882880",
      "dirty": false
     },
     "backend": "remote",
     "remote_runs": [
      {
       "endpoint_host": "3ucoopudrb.execute-api.ca-central-1.amazonaws.com",
-      "job_id": "02fbdc1e-53ed-4481-b5e5-7fdc1bb59214",
-      "phase_id": "88c9af48-980d-4600-aa0c-465efd819a18",
+      "job_id": "77cf4326-3705-46d1-aea6-8a4070a08605",
+      "phase_id": "507069b1-e468-4649-ad33-dfb784853300",
       "attempt": 0,
-      "batch_job_id": "fdd7695f-80d6-4c30-961c-8266fb94a63f",
+      "batch_job_id": "456136c6-62f8-4758-82db-d2e12763d1fd",
       "energyplus": "25.2.0-cf7368216c",
       "container_digest": "sha256:2a6b8b42dab908459d9a4bf86fa264b759c2215e8ea289698122b1b25f794f67",
       "platform": "Linux-6.1.188-233.393.amzn2023.x86_64-x86_64-with-glibc2.41",
@@ -4957,10 +4957,10 @@
      },
      {
       "endpoint_host": "3ucoopudrb.execute-api.ca-central-1.amazonaws.com",
-      "job_id": "5ae65255-67be-422b-b018-bdae1b733610",
-      "phase_id": "e0760db2-37a2-4175-90b2-ccbc48c9c912",
+      "job_id": "289f190f-78d1-43db-8753-1f8dcb9f3e90",
+      "phase_id": "90413730-3c95-4e0f-8e28-fa32ef3b6a7a",
       "attempt": 0,
-      "batch_job_id": "0eb0e4f9-4f82-44f3-8081-03853c74975a",
+      "batch_job_id": "3988865c-acb7-47bc-8176-3136882391fc",
       "energyplus": "25.2.0-cf7368216c",
       "container_digest": "sha256:2a6b8b42dab908459d9a4bf86fa264b759c2215e8ea289698122b1b25f794f67",
       "platform": "Linux-6.1.188-233.393.amzn2023.x86_64-x86_64-with-glibc2.41",
@@ -5059,9 +5059,9 @@
     }
    ],
    "baseline_sha256": {
-    "audit.json": "d5f0488a60b3781c1bb9298f0e566b1007d75016e5710c114ad7531727fa86f7",
-    "audit.txt": "bc418dde72332f7183984ef7b90e2141fe08fe3a2a3408634db9980eda69ec7b",
-    "report.json": "8849589070f6509223a766f7b847c26ebfea10cafb1e2b69eac808f081eddb51"
+    "audit.json": "2a76b834ddea61a44a91465b3475a4765abd393e78eb72346010fcac18b76ba9",
+    "audit.txt": "4ebe4ca25b0726e8926d760d1cbd3c6a533601e2a1dfc00f5bd483ee53f2bb09",
+    "report.json": "227de1ee171a0c681e809485543252ddaba676283c658fd098fee0e4046ff665"
    },
    "produced_by": {
     "producer": {
@@ -5077,17 +5077,17 @@
     },
     "openstudio_cli": "3.11.0+241b8abb4d",
     "source": {
-     "commit": "a5a39f037cd638a3dcf5c4c0b4c628e3c6bd2cf4",
+     "commit": "e936ab99643ef0f1421139470b75c13101882880",
      "dirty": false
     },
     "backend": "remote",
     "remote_runs": [
      {
       "endpoint_host": "3ucoopudrb.execute-api.ca-central-1.amazonaws.com",
-      "job_id": "bc44a118-b0ad-4732-b07f-5a54b503de61",
-      "phase_id": "96d16185-ae0b-4aa3-baaa-1bae50271f92",
+      "job_id": "cdf97b3a-a72b-4c32-bcb6-894d9154e0fc",
+      "phase_id": "7dcb84f8-4f67-442d-b1bd-c98ee7566f0c",
       "attempt": 0,
-      "batch_job_id": "8cc95949-b38c-4fa8-9e43-fec484439518",
+      "batch_job_id": "b569f9f0-1aec-45b7-a537-25bc0128597b",
       "energyplus": "25.2.0-cf7368216c",
       "container_digest": "sha256:2a6b8b42dab908459d9a4bf86fa264b759c2215e8ea289698122b1b25f794f67",
       "platform": "Linux-6.1.188-233.393.amzn2023.x86_64-x86_64-with-glibc2.41",
@@ -5095,10 +5095,10 @@
      },
      {
       "endpoint_host": "3ucoopudrb.execute-api.ca-central-1.amazonaws.com",
-      "job_id": "2f5cf59b-b570-49b0-9816-37b03f495cbc",
-      "phase_id": "062d3d0a-381b-4d72-bfe4-fdef7ba2beeb",
+      "job_id": "5bdb9efc-7bbf-458d-bc06-7174eaa6e046",
+      "phase_id": "6e6c0cad-5161-43c7-9741-d4a93e35974a",
       "attempt": 0,
-      "batch_job_id": "6660e635-e214-4841-b45e-093d4bac73d7",
+      "batch_job_id": "2d424aa5-1c5b-404a-973f-76daaa56ff9a",
       "energyplus": "25.2.0-cf7368216c",
       "container_digest": "sha256:2a6b8b42dab908459d9a4bf86fa264b759c2215e8ea289698122b1b25f794f67",
       "platform": "Linux-6.1.188-233.393.amzn2023.x86_64-x86_64-with-glibc2.41",
@@ -5204,8 +5204,8 @@
      "file": "report.json",
      "path": "reference.unmet_occupied_hours",
      "value": {
-      "heating": 75.5,
-      "cooling": 0.0
+      "heating": 53.25,
+      "cooling": 3.0
      }
     },
     {
@@ -5229,7 +5229,7 @@
      "op": "json_equals",
      "file": "report.json",
      "path": "tier",
-     "value": 2
+     "value": 1
     },
     {
      "op": "observation_equals",
@@ -5238,9 +5238,9 @@
     }
    ],
    "baseline_sha256": {
-    "audit.json": "44091c55f1b63de2908cdafea0453bd854127da9d33a8dc9f2f75212431ea68d",
-    "audit.txt": "30a5392082b3fc6abdc0111740b829b899d34e9aa139e34b1c31fd3949bb5192",
-    "report.json": "ca362504b6a9f8679f024a837226858d37293822b2243bcb990edd3b297a0b3a"
+    "audit.json": "bbc3cc4900779561448b7a0fa0ca43fe1d0d729569e8e3c68f2bf819b4de739e",
+    "audit.txt": "6cbe36cbdb2260942ad96ad29e134a773459e8146d3c4bb953852b593af38054",
+    "report.json": "199646e4d3e187bc8911e248ed2aa1674214534998e489c1529f474e09caf113"
    },
    "produced_by": {
     "producer": {
@@ -5256,17 +5256,17 @@
     },
     "openstudio_cli": "3.11.0+241b8abb4d",
     "source": {
-     "commit": "a5a39f037cd638a3dcf5c4c0b4c628e3c6bd2cf4",
+     "commit": "e936ab99643ef0f1421139470b75c13101882880",
      "dirty": false
     },
     "backend": "remote",
     "remote_runs": [
      {
       "endpoint_host": "3ucoopudrb.execute-api.ca-central-1.amazonaws.com",
-      "job_id": "8d0cbfff-0cd5-4a04-b173-e24efd590958",
-      "phase_id": "6f6de200-f581-4d2f-8fbc-5490fb7d95c3",
+      "job_id": "1f004a51-3cad-4dcc-884c-3d8e64166ef2",
+      "phase_id": "114d658c-f6bf-46ec-8bbd-5c868f9b91fa",
       "attempt": 0,
-      "batch_job_id": "4dd40ad7-41e8-4b8c-af1a-49ffa39cd411",
+      "batch_job_id": "3f2e2470-5fff-41ee-8ac2-9c5f79b9cd0c",
       "energyplus": "25.2.0-cf7368216c",
       "container_digest": "sha256:2a6b8b42dab908459d9a4bf86fa264b759c2215e8ea289698122b1b25f794f67",
       "platform": "Linux-6.1.188-233.393.amzn2023.x86_64-x86_64-with-glibc2.41",
@@ -5274,10 +5274,10 @@
      },
      {
       "endpoint_host": "3ucoopudrb.execute-api.ca-central-1.amazonaws.com",
-      "job_id": "8bcda69d-bbf2-4a77-8a37-ee504e151edd",
-      "phase_id": "4764ce7f-aaee-45ca-91c6-0ff45eadcc3e",
+      "job_id": "bb3c5776-0f41-45ad-9ccd-621be614ac2d",
+      "phase_id": "4094e1bc-e96e-4973-86ff-362b2d247aee",
       "attempt": 0,
-      "batch_job_id": "eb1ef853-1f1b-4dd3-b89e-564014742c22",
+      "batch_job_id": "7c5dcfb9-e7c2-40ba-8f3e-88a85b108b96",
       "energyplus": "25.2.0-cf7368216c",
       "container_digest": "sha256:2a6b8b42dab908459d9a4bf86fa264b759c2215e8ea289698122b1b25f794f67",
       "platform": "Linux-6.1.188-233.393.amzn2023.x86_64-x86_64-with-glibc2.41",
@@ -5285,10 +5285,10 @@
      },
      {
       "endpoint_host": "3ucoopudrb.execute-api.ca-central-1.amazonaws.com",
-      "job_id": "0aa9d235-37e9-4374-88ff-40d9f30ff8b6",
-      "phase_id": "28629798-949e-4404-b24e-b2b78162ee18",
+      "job_id": "15187857-7c0a-4f79-b40d-5b2e24d7bcaf",
+      "phase_id": "e7e733ce-077f-48bd-b5db-17c06558f82c",
       "attempt": 0,
-      "batch_job_id": "064606cc-77a9-4dae-9b77-5afb2f26c91e",
+      "batch_job_id": "11747e1f-c913-4d7d-8cfc-7f8150a0ee93",
       "energyplus": "25.2.0-cf7368216c",
       "container_digest": "sha256:2a6b8b42dab908459d9a4bf86fa264b759c2215e8ea289698122b1b25f794f67",
       "platform": "Linux-6.1.188-233.393.amzn2023.x86_64-x86_64-with-glibc2.41",
@@ -5296,10 +5296,10 @@
      },
      {
       "endpoint_host": "3ucoopudrb.execute-api.ca-central-1.amazonaws.com",
-      "job_id": "76e90e02-11d2-4c52-885d-e593001647ef",
-      "phase_id": "5641bb8c-6fe3-4717-9e20-e2ff79832ac3",
+      "job_id": "5b30c2df-be4e-4c51-92e9-ce7aeeb3f1f8",
+      "phase_id": "f8eba0e0-705e-4455-8934-b9eeb84453bf",
       "attempt": 0,
-      "batch_job_id": "7f25eebb-060b-4ad9-be04-0fde28e70e8f",
+      "batch_job_id": "1cd5445c-cd5b-4991-b6b0-f313bb881d63",
       "energyplus": "25.2.0-cf7368216c",
       "container_digest": "sha256:2a6b8b42dab908459d9a4bf86fa264b759c2215e8ea289698122b1b25f794f67",
       "platform": "Linux-6.1.188-233.393.amzn2023.x86_64-x86_64-with-glibc2.41",
@@ -5379,9 +5379,9 @@
     }
    ],
    "baseline_sha256": {
-    "audit.json": "95da5377ae810b414d2073494b6702bb0350d672af68607fa68ef377c174c9c2",
-    "audit.txt": "69c4e894e0d2fdd896ee2a843464de9dcb7981be9de143b6ce8ce2a4a4ac428b",
-    "report.json": "6909e460a749b1148814e47b4b5b817e7ea3840bbe0dc585951445d3f7a39f3d",
+    "audit.json": "161dd3b093b690477679551d03b66ca1e788b702b299cbfdd8373cb4210b0a47",
+    "audit.txt": "5f17fa0406f86b814d30e50cd5b380e3217f8d3b2a88d6441cf122f19bacb647",
+    "report.json": "8a18201be94ea73cd79944f83ccf2b7739ed5d80f136a58a71a9a2e1e7ac8525",
     "stderr.txt": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
     "stdout.txt": "00d3e5364fdf6c693e00e70e80689dc104fabd5641cf84426f2eb9ec3aeaf939"
    },
@@ -5399,17 +5399,17 @@
     },
     "openstudio_cli": "3.11.0+241b8abb4d",
     "source": {
-     "commit": "a5a39f037cd638a3dcf5c4c0b4c628e3c6bd2cf4",
+     "commit": "e936ab99643ef0f1421139470b75c13101882880",
      "dirty": false
     },
     "backend": "remote",
     "remote_runs": [
      {
       "endpoint_host": "3ucoopudrb.execute-api.ca-central-1.amazonaws.com",
-      "job_id": "27cfd44c-9554-4fe4-b28e-2ce785ee088f",
-      "phase_id": "c953cb05-684e-4541-b5ab-8ba013c67d28",
+      "job_id": "97a6475f-1e44-4bc5-b16a-58e89684e36b",
+      "phase_id": "80554eb0-b4da-4723-a0ca-79cc0c7382b1",
       "attempt": 0,
-      "batch_job_id": "ae27310d-c5b5-4e1e-a487-0780f25a37c3",
+      "batch_job_id": "0d47a063-be36-493d-9078-eafc98ebbebe",
       "energyplus": "25.2.0-cf7368216c",
       "container_digest": "sha256:2a6b8b42dab908459d9a4bf86fa264b759c2215e8ea289698122b1b25f794f67",
       "platform": "Linux-6.1.188-233.393.amzn2023.x86_64-x86_64-with-glibc2.41",
@@ -5417,10 +5417,10 @@
      },
      {
       "endpoint_host": "3ucoopudrb.execute-api.ca-central-1.amazonaws.com",
-      "job_id": "31816fa5-829c-4cf1-ae5f-33823f2dcb15",
-      "phase_id": "42a29d84-7739-45df-ad66-666111512bb0",
+      "job_id": "b8364a42-9bac-48de-962e-0a19ab6f4be0",
+      "phase_id": "f9f7f1b6-27c7-4927-be71-2926b3517cff",
       "attempt": 0,
-      "batch_job_id": "9d7711e0-3526-497c-b1c6-83b80fea6670",
+      "batch_job_id": "c533cc61-62a1-44c9-a894-362f372c63cc",
       "energyplus": "25.2.0-cf7368216c",
       "container_digest": "sha256:2a6b8b42dab908459d9a4bf86fa264b759c2215e8ea289698122b1b25f794f67",
       "platform": "Linux-6.1.188-233.393.amzn2023.x86_64-x86_64-with-glibc2.41",

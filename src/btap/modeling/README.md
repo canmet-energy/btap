@@ -150,7 +150,7 @@ whether one unit serves one zone or several
 | Category | System types |
 |---|---|
 | Central ducted systems | packaged single-zone rooftop unit (PSZ-AC / PSZ-HP), packaged VAV and VAV with reheat, dual-duct VAV, CAV reheat, forced-air gas furnace, H&V unit, split AC, direct evaporative cooler |
-| Zone terminals + outdoor-air unit | named terminal first: chilled beams, fan coils (two- or four-pipe) with a DOAS or a central air handler, packaged terminal and water-loop heat pumps, PTACs with a DOAS or a make-up air unit, VRF heat recovery |
+| Zone terminals + outdoor-air unit | named terminal first: chilled beams, fan coils (two- or four-pipe) with a DOAS or a make-up air unit, packaged terminal and water-loop heat pumps, PTACs with a DOAS or a make-up air unit, VRF heat recovery |
 | Zone equipment only | PTAC, PTHP, window AC, VRF heat recovery, water-loop heat pumps |
 | Heating only / Ventilation only / Process | baseboards, unit heaters / DOAS, zone ERVs / computer-room air handler |
 

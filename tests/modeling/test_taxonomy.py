@@ -238,12 +238,13 @@ class TestNamesMatchTheBuild(unittest.TestCase):
         from btap.modeling.hvac import catalog
         return taxonomy.display(catalog.resolve(row_id))
 
-    def test_the_fan_coil_air_handler_is_not_a_make_up_air_unit(self):
-        # sizing.json `necb_mau`: all_outdoor_air false -> a mixed-air handler
+    def test_the_fan_coil_ventilation_unit_is_a_make_up_air_unit(self):
+        # D-138: fan_coils.py runs the `necb_mau` unit on 100% outdoor air
         name = self.by_id("mau-fc4-gas-gasboiler-scrollchiller")
-        self.assertNotIn("make-up air", name.lower())
-        self.assertIn("central air handler", name)
-        # only MAU + PTAC is 100% outdoor air (sized on VentilationRequirement)
+        self.assertIn("make-up air unit", name)
+        self.assertNotIn("central air handler", name)
+        self.assertEqual("dedicated", taxonomy.facets(
+            catalog.resolve("mau-fc2-gas-gasboiler-scrollchiller"))["outdoor_air"])
         self.assertIn("make-up air unit", self.by_id("mau-ptac-elec-elecbb"))
 
     def test_a_modelled_ground_loop_says_so(self):

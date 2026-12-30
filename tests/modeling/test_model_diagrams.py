@@ -4,6 +4,7 @@ OpenStudio-App-style loop diagrams the catalog draws, for ANY model — plus the
 self-contained icon defs + CSS a host document needs. SDK-only (no CLI).
 """
 
+import json
 import unittest
 
 import btap.modeling as modeling
@@ -12,9 +13,7 @@ from tests.support import load_fixture, needs_sdk
 
 @needs_sdk
 class TestModelDiagrams(unittest.TestCase):
-    def built_model(self):
-        """Build a hydronic boiler system on the fixture so there is a real hot-water
-        loop (pump -> boiler supply, baseboard demand) to diagram."""
+    def built_model(self, system='Baseboard gas boiler'):
         import openstudio
 
         from btap._compat import sorted_by_name
@@ -27,7 +26,7 @@ class TestModelDiagrams(unittest.TestCase):
             z.setThermostatSetpointDualSetpoint(
                 openstudio.model.ThermostatSetpointDualSetpoint(model))
         zones = sorted_by_name(model.getThermalZones())
-        modeling.build_system(model, 'Baseboard gas boiler', zones)
+        modeling.build_system(model, system, zones)
         return model
 
     def test_model_hvac_diagrams_returns_loops_with_svg(self):
@@ -43,6 +42,20 @@ class TestModelDiagrams(unittest.TestCase):
         self.assertIn('Baseboard (hydronic)', all_svg, 'demand branch lists served baseboards')
         # a boiler cell references the embedded boiler icon (resolves against icon_defs)
         self.assertIn('<use href="#icon-', all_svg, 'cells reference embedded OS App icons')
+
+    def test_diagrams_render_from_a_detached_topology_snapshot(self):
+        from btap.modeling.hvac import catalog_report, catalog_topology
+
+        model = self.built_model('mau-fc4-gas-gasboiler-scrollchiller')
+        snapshot = json.loads(json.dumps(catalog_topology.extract(model)))
+        del model
+        air_svg = ''.join(map(catalog_report.loop_diagram_svg, snapshot['air_loops']))
+        plant_svg = ''.join(map(catalog_report.loop_diagram_svg, snapshot['plant_loops']))
+        zone_svg = catalog_report.zone_equipment_svg(snapshot['zone_equipment'])
+
+        self.assertIn('Gas heating coil', air_svg)
+        self.assertIn('Fan-coil coil', plant_svg)
+        self.assertIn('fan coil', zone_svg)
 
     def test_air_loop_label_names_its_served_zone(self):
         """A single-zone (PSZ) air handler's loop label names the zone it serves, so a

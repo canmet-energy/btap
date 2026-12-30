@@ -45,10 +45,72 @@ class TestFanCoils(unittest.TestCase):
         self.assertEqual(2, len(model.getChillerElectricEIRs()))
         self.assertEqual(1, len(model.getCoolingTowerSingleSpeeds()))
 
-        # MAU SPM preserved legacy min/max (13.1 / 13.0 inverted)
+        self.assert_full_outdoor_air_mau(model, result.air_loops[0])
+
+    def assert_full_outdoor_air_mau(self, model, air_loop):
+        # D-138: 100% outdoor air, sized on the ventilation requirement, with
+        # the supply reset by load between 13 and 20 degC
+        controller = air_loop.airLoopHVACOutdoorAirSystem().get().getControllerOutdoorAir()
+        always_on = model.alwaysOnDiscreteSchedule().handle()
+        self.assertEqual(always_on, controller.minimumFractionofOutdoorAirSchedule().get().handle())
+        self.assertEqual(always_on, controller.maximumFractionofOutdoorAirSchedule().get().handle())
+        sizing = air_loop.sizingSystem()
+        self.assertEqual('VentilationRequirement', sizing.typeofLoadtoSizeOn())
+        self.assertTrue(sizing.allOutdoorAirinCooling())
+        self.assertTrue(sizing.allOutdoorAirinHeating())
+        self.assertAlmostEqual(20.0, sizing.centralHeatingDesignSupplyAirTemperature(), delta=1e-6)
+        self.assertEqual(0, len(model.getSetpointManagerSingleZoneReheats()))
+        managers = [m.to_SetpointManagerWarmest().get()
+                    for m in air_loop.supplyOutletNode().setpointManagers()]
+        self.assertEqual(1, len(managers))
+        self.assertEqual('MaximumTemperature', managers[0].strategy())
+        self.assertAlmostEqual(13.0, managers[0].minimumSetpointTemperature(), delta=1e-6)
+        self.assertAlmostEqual(20.0, managers[0].maximumSetpointTemperature(), delta=1e-6)
+
+    def test_tpfc_mau_is_full_outdoor_air_too(self):
+        import btap.modeling as modeling
+        from btap._compat import sorted_by_name
+
+        model = load_fixture()
+        result = modeling.build_system(model, TPFC_DX, sorted_by_name(model.getThermalZones()))
+        self.assert_full_outdoor_air_mau(model, result.air_loops[0])
+
+    def test_explicit_sizing_values_win(self):
+        # D-138 keeps a sizing block in charge: an all-outdoor-air flag set
+        # false mixes return air, and naming only the single-zone-reheat
+        # limits keeps that manager
+        import btap.modeling as modeling
+        from btap._compat import sorted_by_name
+        from btap.modeling.hvac import catalog
+
+        sizing = dict(catalog.resolve(FPFC_DX)['sizing'])
+        for key in ('setpoint_manager_warmest_supply_temp_min',
+                    'setpoint_manager_warmest_supply_temp_max'):
+            sizing.pop(key)
+        sizing.update({'all_outdoor_air_in_cooling': False, 'all_outdoor_air_in_heating': False,
+                       'type_of_load_to_size_on': 'Sensible',
+                       'setpoint_manager_single_zone_reheat_supply_temp_min': 13.1,
+                       'setpoint_manager_single_zone_reheat_supply_temp_max': 13.0})
+        model = load_fixture()
+        result = modeling.build_system(model, FPFC_DX, sorted_by_name(model.getThermalZones()),
+                                       config={'sizing': sizing})
+        air_loop = result.air_loops[0]
+        controller = air_loop.airLoopHVACOutdoorAirSystem().get().getControllerOutdoorAir()
+        self.assertFalse(controller.minimumFractionofOutdoorAirSchedule().is_initialized())
+        self.assertEqual('Sensible', air_loop.sizingSystem().typeofLoadtoSizeOn())
+        self.assertFalse(air_loop.sizingSystem().allOutdoorAirinHeating())
+        self.assertEqual(0, len(model.getSetpointManagerWarmests()))
         spm = model.getSetpointManagerSingleZoneReheats()[0]
         self.assertAlmostEqual(13.1, spm.minimumSupplyAirTemperature(), delta=1e-6)
         self.assertAlmostEqual(13.0, spm.maximumSupplyAirTemperature(), delta=1e-6)
+
+        sizing = dict(catalog.resolve(FPFC_DX)['sizing'],
+                      setpoint_manager_warmest_supply_temp_max=18.0)
+        model = load_fixture()
+        modeling.build_system(model, FPFC_DX, sorted_by_name(model.getThermalZones()),
+                              config={'sizing': sizing})
+        self.assertAlmostEqual(18.0, model.getSetpointManagerWarmests()[0]
+                               .maximumSetpointTemperature(), delta=1e-6)
 
     def test_tpfc_changes_over_on_outdoor_temperature(self):
         # D-131: the coils, the MAU DX coil and both plants follow ONE
