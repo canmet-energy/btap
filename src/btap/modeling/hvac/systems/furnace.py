@@ -29,7 +29,7 @@ import openstudio
 
 from btap._compat import sorted_by_name
 from btap.modeling.hvac import equipment_class
-from btap.modeling.hvac.components import coils
+from btap.modeling.hvac.components import coils, supply_air
 from btap.modeling.hvac.systems.base_system import BaseSystem
 
 
@@ -131,6 +131,7 @@ class Furnace(BaseSystem):
 
         spm = openstudio.model.SetpointManagerSingleZoneReheat(model)
         spm.setControlZone(control_zone)
+        supply_air.apply_single_zone_reheat_limits(spm, air_loop, self.sizing)
         spm.addToNode(air_loop.supplyOutletNode())
 
         # `reheat` gives each zone a CONSTANT-VOLUME REHEAT terminal instead of

@@ -73,7 +73,7 @@ NATIVE_STRUCTURED_IDS = (
     "D-104", "D-105", "D-106", "D-107", "D-108", "D-110", "D-111", "D-114", "D-115",
     "D-116", "D-117", "D-118", "D-119", "D-120", "D-121", "D-122", "D-123",
     "D-124", "D-125", "D-127", "D-128", "D-129", "D-130", "D-131",
-    "D-132", "D-133", "D-134", "D-135",
+    "D-132", "D-133", "D-134", "D-135", "D-136",
 )
 STRUCTURED_IDS = MIGRATED_IDS + NATIVE_STRUCTURED_IDS
 #: Phase D decisions moved from `unverified` to the structured form; the other
@@ -189,6 +189,7 @@ STRUCTURED_RUNTIME_SHA256 = {
     "D-133": "eebd9103b66a79c65a6c584377d10ba87fd2d6a172f8c890953abc2c35c3431d",
     "D-134": "81e7127954360b475008e37c85439ee34316e2c0d2d88124f261fb9359fa73e1",
     "D-135": "791518d5d87a0a49ae900788dfc1731dafeede3461b5f2f733f9b7cda9f9c0fc",
+    "D-136": "d1eadeafbc1503f876a11ea4be6652c0c3c6cb783b86db05d148e845972cc57c",
 }
 #: Each structured decision's requirement keys in AUTHORED order, as the
 #: sources record them. Phase C's 23 had them in legacy front matter; Phase
@@ -407,6 +408,7 @@ STRUCTURED_KEYS = {
     "D-133": ("reference_hot_water_reset",),
     "D-134": ("system_2_5_make_up_air_unit",),
     "D-135": ("unmet_hours_tolerance",),
+    "D-136": ("catalogue_single_zone_reheat_limits",),
 }
 #: Each structured requirement as the sources record it: its label, then its
 #: NECB 2020 and NECB 2025 citations in authored order. A requirement the
@@ -492,6 +494,12 @@ STRUCTURED_REQUIREMENTS = {
         "How far from setpoint a zone must be for an hour to count as unmet",
         ("8.4.1.2.(3)", "8.4.1.2.(4)", "8.4.1.2.(5)", "8.4.3.7.(1)"),
         ("8.4.1.2.(3)", "8.4.1.2.(4)", "8.4.1.2.(5)", "8.4.3.7.(1)"),
+    ),
+    "catalogue_single_zone_reheat_limits": (
+        "Supply-air temperature limits of a single-zone reheat control the "
+        "proposed specifications do not state",
+        ("8.4.3.1.(2)",),
+        ("8.4.3.1.(2)",),
     ),
     "condensing_proposal_moves_no_reference": (
         "Reference heating for a proposed condensing gas boiler",
@@ -1934,11 +1942,12 @@ class TestTheCommittedProvisionView(unittest.TestCase):
     #: adds one governing both and one related ASHRAE Handbook record.
     #: D-133 (#422 reference hot-water reset) and D-134 (#422 System 2/5
     #: make-up air unit) each add one governing both, as does D-135 (#391
-    #: unmet-hours tolerance).
-    STRUCTURED, ESTABLISHED, HELD, INCLUDED, OMITTED = 93, 0, 3, 96, 38
-    SOURCE_ROWS = 298
-    GOVERNING_ROWS = 295
-    REQUIREMENTS = 156
+    #: unmet-hours tolerance) and D-136 (#433 catalogue single-zone reheat
+    #: supply limits).
+    STRUCTURED, ESTABLISHED, HELD, INCLUDED, OMITTED = 94, 0, 3, 97, 38
+    SOURCE_ROWS = 300
+    GOVERNING_ROWS = 297
+    REQUIREMENTS = 157
 
     @classmethod
     def setUpClass(cls):
