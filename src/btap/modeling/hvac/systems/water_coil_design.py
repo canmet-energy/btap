@@ -81,7 +81,11 @@ rows, the make-up-air unit). Each rewrite is disclosed with a
 On an air loop the supply-air SETPOINT is the coil's operating target as
 well as its design one; every value of a scheduled temperature setpoint at
 the loop's supply outlet that is colder than the bound is raised to it, on a
-copy of the schedule, because the original may serve other loops.
+copy of the schedule, because the original may serve other loops. A
+scheduled MAXIMUM humidity-ratio setpoint at the coil's outlet or the loop's
+supply outlet (the CRAH's) is raised, the same way, to saturation at that
+bound: a humidity-controlling coil controller shuts the water off when the
+water is not colder than the ceiling's dew point.
 """
 
 from __future__ import annotations
@@ -268,8 +272,9 @@ def _bound_zone_sizing(zone, t_min, w_min, exit_c, why):
             "sizes from it is resized too."), stacklevel=4)
 
 
-def _clamped_copy(model, schedule, t_min):
-    """A copy of `schedule` with every value below `t_min` raised to it.
+def _clamped_copy(model, schedule, floor, label):
+    """A copy of `schedule` with every value below `floor` raised to it,
+    named with `label`.
 
     Only constant and ruleset schedules reach here (`schedule_values` reads no
     other kind). Every cast goes through `opt`: an empty crash-family optional
@@ -280,7 +285,7 @@ def _clamped_copy(model, schedule, t_min):
         copy = opt(constant.clone(model).to_ScheduleConstant())
         if copy is None:
             raise RuntimeError(f'could not copy schedule {schedule.nameString()!r}')
-        copy.setValue(max(copy.value(), t_min))
+        copy.setValue(max(copy.value(), floor))
     else:
         ruleset = opt(schedule.to_ScheduleRuleset())
         copy = opt(ruleset.clone(model).to_ScheduleRuleset()) if ruleset is not None else None
@@ -289,9 +294,9 @@ def _clamped_copy(model, schedule, t_min):
                 f'schedule {schedule.nameString()!r} is neither constant nor ruleset')
         for day in _day_schedules(copy):
             for time, value in zip(day.times(), day.values()):
-                if value < t_min:
-                    day.addValue(time, t_min)
-    copy.setName(f'{schedule.nameString()} (no colder than {t_min:g} C, tempered chilled water)')
+                if value < floor:
+                    day.addValue(time, floor)
+    copy.setName(f'{schedule.nameString()} ({label}, tempered chilled water)')
     return copy
 
 
@@ -311,7 +316,54 @@ def _raise_supply_setpoints(model, air_loop, t_min):
             # of the year is unreachable for that part.
             if values is None or min(values) >= t_min:
                 continue
-            scheduled.setSchedule(_clamped_copy(model, old, t_min))
+            scheduled.setSchedule(_clamped_copy(model, old, t_min, f'no colder than {t_min:g} C'))
+            if old.directUseCount() == 0:
+                old.remove()
+            raised.append(scheduled.nameString())
+    return raised
+
+
+def _raise_humidity_ceilings(model, air_loop, coil, w_ceiling):
+    """Raise every scheduled MAXIMUM humidity-ratio setpoint at the coil's air
+    outlet or the loop's supply outlet to at least `w_ceiling`.
+
+    A `Controller:WaterCoil` controlling TemperatureAndHumidityRatio turns
+    to the humidity setpoint whenever the air is wetter than it, and needs
+    the entering water colder than that setpoint's dew point. When it is not,
+    the controller does not run the coil at full flow: it shuts the water
+    off. Measured on the CRAH with a 0.009 kg/kg ceiling (12.5 C dew point)
+    on 15 C water: in July the coil was off for 265 hours with 26-27 C air
+    entering it, every one of them wetter than the ceiling, and on in every
+    hour drier than it. A ceiling at saturation at the entering water itself
+    still left 32 unmet hours; at saturation at the design leaving water,
+    the bound the temperature setpoint already uses, there were none."""
+    from btap._compat import opt
+    nodes = list(air_loop.supplyOutletNodes())
+    outlet = opt(coil.airOutletModelObject())
+    node = opt(outlet.to_Node()) if outlet is not None else None
+    if node is not None:
+        nodes.append(node)
+    raised, seen = [], set()
+    for node in nodes:
+        for manager in node.setpointManagers():
+            scheduled = opt(manager.to_SetpointManagerScheduled())
+            if scheduled is None or scheduled.controlVariable() != 'MaximumHumidityRatio':
+                continue
+            if str(scheduled.handle()) in seen:
+                continue
+            seen.add(str(scheduled.handle()))
+            old = scheduled.schedule()
+            values = schedule_values(old)
+            if values is None or min(values) >= w_ceiling:
+                continue
+            copy = _clamped_copy(model, old, w_ceiling, f'no drier than {w_ceiling:.5f} kg/kg')
+            # The CRAH authors its ceiling with a Temperature type limit, which
+            # the constructor accepts and `setSchedule` refuses.
+            if not scheduled.setSchedule(copy):
+                copy.resetScheduleTypeLimits()
+                if not scheduled.setSchedule(copy):
+                    raise RuntimeError(
+                        f'could not raise the humidity ceiling of {scheduled.nameString()!r}')
             if old.directUseCount() == 0:
                 old.remove()
             raised.append(scheduled.nameString())
@@ -345,6 +397,17 @@ def bound_to_chilled_water(model, chw_loop, coils):
         if not air_loop.is_initialized():
             continue
         air_loop = air_loop.get()
+        w_ceiling = saturation_humidity_ratio(t_min, _site_pressure(model))
+        dried = _raise_humidity_ceilings(model, air_loop, coil, w_ceiling)
+        if dried:
+            warnings.warn(TemperedWaterDesignWarning(
+                f"air loop '{air_loop.nameString()}': maximum humidity-ratio "
+                f"setpoint(s) {', '.join(dried)} raised to no drier than "
+                f"{w_ceiling:.5f} kg/kg (saturation at {t_min:g} C) on a "
+                f"{exit_c:g} C chilled-water loop: a drier ceiling shuts the "
+                "coil's water off."), stacklevel=2)
+            changed.append((coil.nameString(),
+                            f'humidity setpoint {", ".join(dried)}'))
         system = air_loop.sizingSystem()
         if (system.centralCoolingDesignSupplyAirHumidityRatio() >= w_min
                 and system.centralCoolingDesignSupplyAirTemperature() >= t_min):
