@@ -27,6 +27,10 @@
    "heating": 0.0,
    "cooling": 0.0
   },
+  "unmet_tolerance_c": {
+   "heating": 1.0,
+   "cooling": 1.0
+  },
   "zone_unmet_occupied_hours": {
    "THERMAL ZONE 1": {
     "heating": 0.0,
@@ -52,25 +56,29 @@
  },
  "reference": {
   "clean_run": true,
-  "total_site_kwh": 315886.1,
-  "electricity_kwh": 154416.7,
-  "natural_gas_kwh": 161469.4,
+  "total_site_kwh": 312816.7,
+  "electricity_kwh": 151983.3,
+  "natural_gas_kwh": 160833.3,
   "district_heating_kwh": 0.0,
   "district_cooling_kwh": 0.0,
   "end_uses_kwh": {
-   "heating": 161469.4,
-   "cooling": 15116.7,
-   "fans": 83319.4,
-   "pumps": 15830.6,
+   "heating": 160833.3,
+   "cooling": 14813.9,
+   "fans": 81483.3,
+   "pumps": 15627.8,
    "interior_lighting": 9411.1,
    "interior_equipment": 22311.1,
    "water_systems": 0.0
   },
   "floor_area_m2": 800.0,
-  "eui_kwh_per_m2": 394.9,
+  "eui_kwh_per_m2": 391.0,
   "unmet_occupied_hours": {
-   "heating": 82.25,
-   "cooling": 4.5
+   "heating": 75.5,
+   "cooling": 0.0
+  },
+  "unmet_tolerance_c": {
+   "heating": 1.0,
+   "cooling": 1.0
   },
   "zone_unmet_occupied_hours": {
    "THERMAL ZONE 1": {
@@ -79,7 +87,7 @@
    },
    "THERMAL ZONE 2": {
     "heating": 0.0,
-    "cooling": 2.25
+    "cooling": 0.0
    },
    "THERMAL ZONE 3": {
     "heating": 0.0,
@@ -87,11 +95,11 @@
    },
    "THERMAL ZONE 4": {
     "heating": 0.0,
-    "cooling": 0.5
+    "cooling": 0.0
    },
    "THERMAL ZONE 5": {
-    "heating": 82.25,
-    "cooling": 1.75
+    "heating": 75.5,
+    "cooling": 0.0
    }
   }
  },
@@ -111,57 +119,8 @@
    "Thermal Zone 5"
   ]
  },
- "capacity_iterations": [
-  {
-   "iteration": 1,
-   "bumped": {
-    "reference": {
-     "mode": "zonal",
-     "zones": {
-      "THERMAL ZONE 5": {
-       "heating_sizing_factor": 1.563
-      }
-     },
-     "heating_sizing_factor": 1.563
-    }
-   },
-   "unmet_after": {
-    "proposed": {
-     "heating": 0.0,
-     "cooling": 0.0
-    },
-    "reference": {
-     "heating": 118.0,
-     "cooling": 6.5
-    }
-   }
-  },
-  {
-   "iteration": 2,
-   "bumped": {
-    "reference": {
-     "mode": "zonal",
-     "zones": {
-      "THERMAL ZONE 5": {
-       "heating_sizing_factor": 1.788
-      }
-     },
-     "heating_sizing_factor": 1.788
-    }
-   },
-   "unmet_after": {
-    "proposed": {
-     "heating": 0.0,
-     "cooling": 0.0
-    },
-    "reference": {
-     "heating": 82.25,
-     "cooling": 4.5
-    }
-   }
-  }
- ],
- "percent_of_target": 57.2,
+ "capacity_iterations": [],
+ "percent_of_target": 57.7,
  "tier": 2,
  "annual": true,
  "ahj_applied": [
@@ -175,7 +134,7 @@
    "id": "AHJ-14",
    "status": "referral",
    "title": "which part-load class a reference boiler or furnace takes",
-   "count": 4
+   "count": 2
   },
   {
    "id": "AHJ-22",
@@ -205,7 +164,7 @@
   "ahj_register": "docs/NECB_AHJ_QUESTIONS.md",
   "ahj_must_approve": [
    "AHJ-7 (alternative-solution): three published chiller EIR_FT rows are arithmetically wrong \u2014 an ALTERNATIVE SOLUTION, which the text DECIDES and this tool does not meet \u2014 accepting it means accepting an explicitly identified non-conforming substitution. Applies to: Primary Chiller WaterCooled Scroll, Secondary Chiller WaterCooled Scroll \u2014 each of the 2 choices above makes this same departure; the conditions list carries what was established at each one",
-   "AHJ-14 (referral): which part-load class a reference boiler or furnace takes \u2014 an INTERPRETATION the acceptable-solution text does not settle. Applies to: Coil Heating Gas 1, Coil Heating Gas 1 0kBtu/hr 0.95 AFUE, Primary Boiler, Coil Heating Gas 1 0kBtu/hr 0.95 AFUE 0kBtu/hr 0.95 AFUE \u2014 each of the 4 choices above makes this same unresolved election; the conditions list carries what was established at each one",
+   "AHJ-14 (referral): which part-load class a reference boiler or furnace takes \u2014 an INTERPRETATION the acceptable-solution text does not settle. Applies to: Primary Boiler, Coil Heating Gas 1 \u2014 each of the 2 choices above makes this same unresolved election; the conditions list carries what was established at each one",
    "AHJ-22 (alternative-solution): cooling-tower capacity equations replaced by the engine Merkel model \u2014 an ALTERNATIVE SOLUTION, which the text DECIDES and this tool does not meet \u2014 accepting it means accepting an explicitly identified non-conforming substitution. Applies to: Cooling Tower Single Speed 1 \u2014 prescribed cooling-tower capacity equations are NOT installed \u2014 the engine Merkel effectiveness-NTU model is retained as an alternative solution",
    "AHJ-26 (referral): dispatch priority between a make-up-air terminal and a fan coil \u2014 an INTERPRETATION the acceptable-solution text does not settle. Applies to: Thermal Zone 1,Thermal Zone 2,Thermal Zone 3,Thermal Zone 4,Thermal Zone 5 \u2014 zone dispatch: the make-up-air terminal runs before the fan coil"
   ],
@@ -217,25 +176,7 @@
     "article": "8.4.4.9.(3); 8.4.2.10.(2)",
     "target": "Thermal Zone 1,Thermal Zone 2,Thermal Zone 3,Thermal Zone 4,Thermal Zone 5",
     "detail": "zone dispatch: the make-up-air terminal runs before the fan coil",
-    "entry_index": 84
-   },
-   {
-    "id": "AHJ-14",
-    "status": "referral",
-    "title": "which part-load class a reference boiler or furnace takes",
-    "article": "NECB 2020 Table 5.2.12.1.-O; 8.4.5.3.",
-    "target": "Coil Heating Gas 1",
-    "detail": "gas heating coil efficiency applied",
-    "entry_index": 287
-   },
-   {
-    "id": "AHJ-14",
-    "status": "referral",
-    "title": "which part-load class a reference boiler or furnace takes",
-    "article": "NECB 2020 Table 5.2.12.1.-O; 8.4.5.3.",
-    "target": "Coil Heating Gas 1 0kBtu/hr 0.95 AFUE",
-    "detail": "gas heating coil efficiency applied",
-    "entry_index": 315
+    "entry_index": 85
    },
    {
     "id": "AHJ-14",
@@ -244,7 +185,7 @@
     "article": "NECB 2020 Table 5.2.12.1.-N; 8.4.5.2.",
     "target": "Primary Boiler",
     "detail": "boiler efficiency applied",
-    "entry_index": 329
+    "entry_index": 278
    },
    {
     "id": "AHJ-7",
@@ -253,7 +194,7 @@
     "article": "Table 8.4.5.5.-C",
     "target": "Primary Chiller WaterCooled Scroll",
     "detail": "published water-cooled chiller EIR_FT coefficients are NOT used literally \u2014 corrected coefficients applied as an alternative solution",
-    "entry_index": 332
+    "entry_index": 281
    },
    {
     "id": "AHJ-7",
@@ -262,7 +203,7 @@
     "article": "Table 8.4.5.5.-C",
     "target": "Secondary Chiller WaterCooled Scroll",
     "detail": "published water-cooled chiller EIR_FT coefficients are NOT used literally \u2014 corrected coefficients applied as an alternative solution",
-    "entry_index": 335
+    "entry_index": 284
    },
    {
     "id": "AHJ-22",
@@ -271,16 +212,16 @@
     "article": "8.4.5.6.(1)",
     "target": "Cooling Tower Single Speed 1",
     "detail": "prescribed cooling-tower capacity equations are NOT installed \u2014 the engine Merkel effectiveness-NTU model is retained as an alternative solution",
-    "entry_index": 337
+    "entry_index": 286
    },
    {
     "id": "AHJ-14",
     "status": "referral",
     "title": "which part-load class a reference boiler or furnace takes",
     "article": "NECB 2020 Table 5.2.12.1.-O; 8.4.5.3.",
-    "target": "Coil Heating Gas 1 0kBtu/hr 0.95 AFUE 0kBtu/hr 0.95 AFUE",
+    "target": "Coil Heating Gas 1",
     "detail": "gas heating coil efficiency applied",
-    "entry_index": 339
+    "entry_index": 288
    }
   ]
  },
@@ -341,13 +282,7 @@
   "published water-cooled chiller EIR_FT coefficients are NOT used literally \u2014 corrected coefficients applied as an alternative solution",
   "published water-cooled chiller EIR_FT coefficients are NOT used literally \u2014 corrected coefficients applied as an alternative solution",
   "prescribed cooling-tower capacity equations are NOT installed \u2014 the engine Merkel effectiveness-NTU model is retained as an alternative solution",
-  "published water-cooled chiller EIR_FT coefficients are NOT used literally \u2014 corrected coefficients applied as an alternative solution",
-  "published water-cooled chiller EIR_FT coefficients are NOT used literally \u2014 corrected coefficients applied as an alternative solution",
-  "prescribed cooling-tower capacity equations are NOT installed \u2014 the engine Merkel effectiveness-NTU model is retained as an alternative solution",
-  "published water-cooled chiller EIR_FT coefficients are NOT used literally \u2014 corrected coefficients applied as an alternative solution",
-  "published water-cooled chiller EIR_FT coefficients are NOT used literally \u2014 corrected coefficients applied as an alternative solution",
-  "prescribed cooling-tower capacity equations are NOT installed \u2014 the engine Merkel effectiveness-NTU model is retained as an alternative solution",
-  "INFORMATIONAL AND CONDITIONAL: 4 register question(s) requiring approval by the authority having jurisdiction were raised by this run's modelling choices, so the verdict below is NOT a Code-compliance determination. AHJ-26 (referral); AHJ-14 (referral); AHJ-14 (referral); AHJ-14 (referral); AHJ-7 (alternative-solution); AHJ-7 (alternative-solution); AHJ-22 (alternative-solution); AHJ-14 (referral)",
+  "INFORMATIONAL AND CONDITIONAL: 4 register question(s) requiring approval by the authority having jurisdiction were raised by this run's modelling choices, so the verdict below is NOT a Code-compliance determination. AHJ-26 (referral); AHJ-14 (referral); AHJ-7 (alternative-solution); AHJ-7 (alternative-solution); AHJ-22 (alternative-solution); AHJ-14 (referral)",
   "Determination of Compliance \u2014 partial. Applied: The pipeline computes the (2) annual-energy verdict (proposed vs reference building). On the reference-building path, the (3)/(4) verdicts read each building\u2019s zone unmet_occupied_hours rows per thermal block, counting only the blocks conditioned for each mode under the D-115 presence facts (D-116): (3) holds each heated block of each building to 100 h, and (4) holds each cooled block of the proposed to +10% of the reference building\u2019s cooled-block hours, taken as the largest cooled-block count. (4) is vacuous when the proposed building has no mechanical cooling or no cooled block. A run without a presence record or without a row for a conditioned block falls back to the Facility rows with a warning. The sentence-(5) capacity auto-iteration raises the Sizing:Zone factors of each failing conditioned block, secant-targeted from that zone\u2019s own (factor, unmet-hours) history across rounds, with a global SizingParameters fallback when it cannot, and hard-sized-equipment stall detection.. Gaps: On the reference-building path, a run without per-thermal-block rows or a presence record is compared on each building\u2019s Facility row, which counts blocks not conditioned for the mode, so a cooled thermal block over its own limit can pass; the run warns when it does. Under (4), the reference building\u2019s cooled-block hour count is the largest single cooled-block total, a lower bound on the hours at least one cooled block is unmet, because the SystemSummary reports per-block totals and not their union; this errs toward a smaller allowance.",
   "Calculation Methods \u2014 partial. Applied: the energy model accounts for the annual energy use of what the model contains. Gaps: elevators/escalators ((1)(j)) and other loads absent from the model are not added by the pipeline"
  ]

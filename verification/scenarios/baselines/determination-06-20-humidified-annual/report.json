@@ -27,6 +27,10 @@
    "heating": 0.0,
    "cooling": 0.0
   },
+  "unmet_tolerance_c": {
+   "heating": 1.0,
+   "cooling": 1.0
+  },
   "zone_unmet_occupied_hours": {
    "THERMAL ZONE 1": {
     "heating": 0.0,
@@ -70,24 +74,28 @@
   "eui_kwh_per_m2": 209.1,
   "unmet_occupied_hours": {
    "heating": 0.0,
-   "cooling": 8.25
+   "cooling": 0.0
+  },
+  "unmet_tolerance_c": {
+   "heating": 1.0,
+   "cooling": 1.0
   },
   "zone_unmet_occupied_hours": {
    "THERMAL ZONE 1": {
     "heating": 0.0,
-    "cooling": 1.25
+    "cooling": 0.0
    },
    "THERMAL ZONE 2": {
     "heating": 0.0,
-    "cooling": 3.0
+    "cooling": 0.0
    },
    "THERMAL ZONE 3": {
     "heating": 0.0,
-    "cooling": 1.25
+    "cooling": 0.0
    },
    "THERMAL ZONE 4": {
     "heating": 0.0,
-    "cooling": 2.75
+    "cooling": 0.0
    },
    "THERMAL ZONE 5": {
     "heating": 0.0,
@@ -160,7 +168,7 @@
     "article": "8.4.4.9.(3); 8.4.2.10.(2)",
     "target": "Thermal Zone 1",
     "detail": "zone dispatch: the rooftop air terminal runs before the baseboard",
-    "entry_index": 36
+    "entry_index": 37
    },
    {
     "id": "AHJ-15",
@@ -169,7 +177,7 @@
     "article": "8.4.4.9.(3); 8.4.2.10.(2)",
     "target": "Thermal Zone 2",
     "detail": "zone dispatch: the rooftop air terminal runs before the baseboard",
-    "entry_index": 43
+    "entry_index": 44
    },
    {
     "id": "AHJ-15",
@@ -178,7 +186,7 @@
     "article": "8.4.4.9.(3); 8.4.2.10.(2)",
     "target": "Thermal Zone 3",
     "detail": "zone dispatch: the rooftop air terminal runs before the baseboard",
-    "entry_index": 50
+    "entry_index": 51
    },
    {
     "id": "AHJ-15",
@@ -187,7 +195,7 @@
     "article": "8.4.4.9.(3); 8.4.2.10.(2)",
     "target": "Thermal Zone 4",
     "detail": "zone dispatch: the rooftop air terminal runs before the baseboard",
-    "entry_index": 57
+    "entry_index": 58
    },
    {
     "id": "AHJ-15",
@@ -196,7 +204,7 @@
     "article": "8.4.4.9.(3); 8.4.2.10.(2)",
     "target": "Thermal Zone 5",
     "detail": "zone dispatch: the rooftop air terminal runs before the baseboard",
-    "entry_index": 64
+    "entry_index": 65
    },
    {
     "id": "AHJ-12",
@@ -205,7 +213,7 @@
     "article": "Table 8.4.4.7.-B Note (1)",
     "target": "psz-gas-hwbb-gasboiler | Thermal Zone 1",
     "detail": "reference humidification rebuilt on the proposed energy source",
-    "entry_index": 65
+    "entry_index": 66
    },
    {
     "id": "AHJ-12",
@@ -214,7 +222,7 @@
     "article": "Table 8.4.4.7.-B Note (1)",
     "target": "psz-gas-hwbb-gasboiler | Thermal Zone 2",
     "detail": "the proposed humidification on this thermal block has NO determinable humidity control (no zone humidistat survives and the proposed used no scheduled minimum-humidity setpoint) \u2014 an uncontrolled humidifier is INERT, so none is rebuilt",
-    "entry_index": 66
+    "entry_index": 67
    },
    {
     "id": "AHJ-12",
@@ -223,7 +231,7 @@
     "article": "Table 8.4.4.7.-B Note (1)",
     "target": "psz-gas-hwbb-gasboiler | Thermal Zone 3",
     "detail": "the proposed humidification on this thermal block has NO determinable humidity control (no zone humidistat survives and the proposed used no scheduled minimum-humidity setpoint) \u2014 an uncontrolled humidifier is INERT, so none is rebuilt",
-    "entry_index": 67
+    "entry_index": 68
    },
    {
     "id": "AHJ-12",
@@ -232,7 +240,7 @@
     "article": "Table 8.4.4.7.-B Note (1)",
     "target": "psz-gas-hwbb-gasboiler | Thermal Zone 4",
     "detail": "the proposed humidification on this thermal block has NO determinable humidity control (no zone humidistat survives and the proposed used no scheduled minimum-humidity setpoint) \u2014 an uncontrolled humidifier is INERT, so none is rebuilt",
-    "entry_index": 68
+    "entry_index": 69
    },
    {
     "id": "AHJ-12",
@@ -241,7 +249,7 @@
     "article": "Table 8.4.4.7.-B Note (1)",
     "target": "psz-gas-hwbb-gasboiler | Thermal Zone 5",
     "detail": "the proposed humidification on this thermal block has NO determinable humidity control (no zone humidistat survives and the proposed used no scheduled minimum-humidity setpoint) \u2014 an uncontrolled humidifier is INERT, so none is rebuilt",
-    "entry_index": 69
+    "entry_index": 70
    },
    {
     "id": "AHJ-14",
@@ -250,7 +258,7 @@
     "article": "NECB 2020 Table 5.2.12.1.-N; 8.4.5.2.",
     "target": "Primary Boiler",
     "detail": "boiler efficiency applied",
-    "entry_index": 249
+    "entry_index": 250
    },
    {
     "id": "AHJ-14",
@@ -259,7 +267,7 @@
     "article": "NECB 2020 Table 5.2.12.1.-O; 8.4.5.3.",
     "target": "CoilHeatingGasMultiStage_gas",
     "detail": "staged gas heating efficiency applied to every stage",
-    "entry_index": 275
+    "entry_index": 276
    },
    {
     "id": "AHJ-14",
@@ -268,7 +276,7 @@
     "article": "NECB 2020 Table 5.2.12.1.-O; 8.4.5.3.",
     "target": "CoilHeatingGasMultiStage_gas 1",
     "detail": "staged gas heating efficiency applied to every stage",
-    "entry_index": 276
+    "entry_index": 277
    },
    {
     "id": "AHJ-14",
@@ -277,7 +285,7 @@
     "article": "NECB 2020 Table 5.2.12.1.-O; 8.4.5.3.",
     "target": "CoilHeatingGasMultiStage_gas 2",
     "detail": "staged gas heating efficiency applied to every stage",
-    "entry_index": 277
+    "entry_index": 278
    },
    {
     "id": "AHJ-14",
@@ -286,7 +294,7 @@
     "article": "NECB 2020 Table 5.2.12.1.-O; 8.4.5.3.",
     "target": "CoilHeatingGasMultiStage_gas 3",
     "detail": "staged gas heating efficiency applied to every stage",
-    "entry_index": 278
+    "entry_index": 279
    },
    {
     "id": "AHJ-14",
@@ -295,7 +303,7 @@
     "article": "NECB 2020 Table 5.2.12.1.-O; 8.4.5.3.",
     "target": "CoilHeatingGasMultiStage_gas 4",
     "detail": "staged gas heating efficiency applied to every stage",
-    "entry_index": 279
+    "entry_index": 280
    }
   ]
  },

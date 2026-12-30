@@ -27,6 +27,10 @@
    "heating": 0.0,
    "cooling": 0.0
   },
+  "unmet_tolerance_c": {
+   "heating": 1.0,
+   "cooling": 1.0
+  },
   "zone_unmet_occupied_hours": {
    "THERMAL ZONE 1": {
     "heating": 0.0,
@@ -71,6 +75,10 @@
   "unmet_occupied_hours": {
    "heating": 0.0,
    "cooling": 0.0
+  },
+  "unmet_tolerance_c": {
+   "heating": 1.0,
+   "cooling": 1.0
   },
   "zone_unmet_occupied_hours": {
    "THERMAL ZONE 1": {
