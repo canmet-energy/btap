@@ -260,6 +260,23 @@ class TestTheEnvFile(unittest.TestCase):
                 SWEEP._load_env_file(env_file)
                 self.assertEqual("fresh", os.environ["SWEEP_TEST_KEY"])
 
+    def test_a_value_derived_from_an_earlier_line_expands(self):
+        import os
+        from unittest import mock
+
+        with tempfile.TemporaryDirectory() as tmp:
+            env_file = pathlib.Path(tmp) / ".env"
+            env_file.write_text(
+                "SWEEP_TEST_BASE=https://example.test/prod\n"
+                'SWEEP_TEST_ENDPOINT="${SWEEP_TEST_BASE}/simulation/api"\n'
+                "SWEEP_TEST_LITERAL='${SWEEP_TEST_BASE}'\n",
+                encoding="utf-8")
+            with mock.patch.dict(os.environ, {}):
+                SWEEP._load_env_file(env_file)
+                self.assertEqual("https://example.test/prod/simulation/api",
+                                 os.environ["SWEEP_TEST_ENDPOINT"])
+                self.assertEqual("${SWEEP_TEST_BASE}", os.environ["SWEEP_TEST_LITERAL"])
+
 
 if __name__ == "__main__":
     unittest.main()
