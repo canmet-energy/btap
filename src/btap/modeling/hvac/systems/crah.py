@@ -89,6 +89,14 @@ class Crah(BaseSystem):
         always_on = model.alwaysOnDiscreteSchedule()
 
         air_loop = openstudio.model.AirLoopHVAC(model)
+        if not self.config.get('ventilation', False):
+            # #392: the SDK constructs Sizing:System as 100% outdoor air, so a
+            # recirculating CRAH sized its coil on outdoor design air. Default
+            # to return-air sizing, as the no-outdoor-air furnace does; a
+            # sizing block that names the flags still wins below.
+            sizing = air_loop.sizingSystem()
+            sizing.setAllOutdoorAirinCooling(False)
+            sizing.setAllOutdoorAirinHeating(False)
         self.apply_system_sizing(air_loop)
 
         fan = openstudio.model.FanConstantVolume(model, always_on)
