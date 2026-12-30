@@ -628,6 +628,13 @@ def energy(ctx):
               Html.fmt(unmet_r.get("heating"), unit="h")],
              ["Cooling", Html.fmt(unmet_p.get("cooling"), unit="h"),
               Html.fmt(unmet_r.get("cooling"), unit="h")]])
+        tolerance = proposed.get("unmet_tolerance_c") or {}
+        if tolerance.get("heating") is not None:
+            body += ("<p>An hour counts as unmet when the zone is more than "
+                     f"{esc(ruby_str(tolerance['heating']))} °C below its heating "
+                     f"setpoint or {esc(ruby_str(tolerance.get('cooling')))} °C "
+                     "above its cooling setpoint (EnergyPlus reporting "
+                     "tolerance; D-135).</p>")
 
     iterations = report.get("capacity_iterations")
     if iterations:

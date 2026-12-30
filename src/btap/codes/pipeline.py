@@ -184,7 +184,8 @@ def run(model, *, code="necb2020", weather=None, building=None,
         necb_loads=None, reference_daylighting=True,
         path="reference", archetypes_map=None,
         process_loads_kwh=0.0, eui_supplement=None,
-        report_html=False, report_options=None, audit=None):
+        report_html=False, report_options=None, audit=None,
+        unmet_tolerance=None):
     """The determination lifecycle. The public entry point (with the
     documented signature) is
     :func:`btap.codes.compliance.performance_compliance`; the phases below
@@ -197,6 +198,10 @@ def run(model, *, code="necb2020", weather=None, building=None,
         raise ValueError(
             "ancillary_policy must be 'auto' or 'strict', "
             f"got {ancillary_policy!r}")
+    if unmet_tolerance is not None:
+        from btap import _reporting_tolerance
+
+        unmet_tolerance = _reporting_tolerance.validate(unmet_tolerance)
     ruleset = resolve(code)
     code_path = ruleset.path()
     if str(path) != "reference":
@@ -213,7 +218,8 @@ def run(model, *, code="necb2020", weather=None, building=None,
             province_state=province_state, costs_csv=costs_csv,
             necb_loads=necb_loads, thermal_bridging=thermal_bridging,
             report_html=report_html,
-            report_options=report_options, audit=audit)
+            report_options=report_options, audit=audit,
+            unmet_tolerance=unmet_tolerance)
     audit = audit if audit is not None else AuditLog()
     os.makedirs(run_dir, exist_ok=True)
     # The run context: options + the mutable state the phases hand each
@@ -232,7 +238,8 @@ def run(model, *, code="necb2020", weather=None, building=None,
             "capacity_step": capacity_step, "necb_loads": necb_loads,
             "reference_daylighting": reference_daylighting,
             "eui_supplement": eui_supplement, "report_html": report_html,
-            "report_options": report_options}
+            "report_options": report_options,
+            "unmet_tolerance": unmet_tolerance}
     state = _Run(opts=opts, report={}, audit=audit, hdd=hdd, ruleset=ruleset,
                  path=code_path)
     try:

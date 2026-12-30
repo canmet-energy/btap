@@ -27,6 +27,10 @@
    "heating": 0.0,
    "cooling": 0.0
   },
+  "unmet_tolerance_c": {
+   "heating": 1.0,
+   "cooling": 1.0
+  },
   "zone_unmet_occupied_hours": {
    "THERMAL ZONE 1": {
     "heating": 0.0,
@@ -70,24 +74,28 @@
   "eui_kwh_per_m2": 205.0,
   "unmet_occupied_hours": {
    "heating": 0.0,
-   "cooling": 8.25
+   "cooling": 0.0
+  },
+  "unmet_tolerance_c": {
+   "heating": 1.0,
+   "cooling": 1.0
   },
   "zone_unmet_occupied_hours": {
    "THERMAL ZONE 1": {
     "heating": 0.0,
-    "cooling": 1.25
+    "cooling": 0.0
    },
    "THERMAL ZONE 2": {
     "heating": 0.0,
-    "cooling": 3.0
+    "cooling": 0.0
    },
    "THERMAL ZONE 3": {
     "heating": 0.0,
-    "cooling": 1.25
+    "cooling": 0.0
    },
    "THERMAL ZONE 4": {
     "heating": 0.0,
-    "cooling": 2.75
+    "cooling": 0.0
    },
    "THERMAL ZONE 5": {
     "heating": 0.0,
@@ -160,7 +168,7 @@
     "article": "8.4.4.9.(5)",
     "target": "Thermal Zone 1,Thermal Zone 2,Thermal Zone 3,Thermal Zone 4,Thermal Zone 5",
     "detail": "UNRESOLVED: the heating equipment serving this group uses MORE THAN ONE ENERGY TYPE. 8.4.4.9.(5) requires the reference heating capacities to follow the proposed energy-type allocation, and this tool does NOT compute or enforce that allocation \u2014 it elects ONE energy type for the group. Whether the reference happens to match the proposed allocation is therefore NOT VERIFIED here, in either direction, and a passing annual result is not evidence that it does",
-    "entry_index": 23
+    "entry_index": 24
    },
    {
     "id": "AHJ-14",
@@ -169,7 +177,7 @@
     "article": "NECB 2020 Table 5.2.12.1.-N; 8.4.5.2.",
     "target": "Primary Boiler",
     "detail": "boiler efficiency applied",
-    "entry_index": 244
+    "entry_index": 245
    },
    {
     "id": "AHJ-14",
@@ -178,7 +186,7 @@
     "article": "NECB 2020 Table 5.2.12.1.-O; 8.4.5.3.",
     "target": "CoilHeatingGasMultiStage_gas",
     "detail": "staged gas heating efficiency applied to every stage",
-    "entry_index": 270
+    "entry_index": 271
    },
    {
     "id": "AHJ-14",
@@ -187,7 +195,7 @@
     "article": "NECB 2020 Table 5.2.12.1.-O; 8.4.5.3.",
     "target": "CoilHeatingGasMultiStage_gas 1",
     "detail": "staged gas heating efficiency applied to every stage",
-    "entry_index": 271
+    "entry_index": 272
    },
    {
     "id": "AHJ-14",
@@ -196,7 +204,7 @@
     "article": "NECB 2020 Table 5.2.12.1.-O; 8.4.5.3.",
     "target": "CoilHeatingGasMultiStage_gas 2",
     "detail": "staged gas heating efficiency applied to every stage",
-    "entry_index": 272
+    "entry_index": 273
    },
    {
     "id": "AHJ-14",
@@ -205,7 +213,7 @@
     "article": "NECB 2020 Table 5.2.12.1.-O; 8.4.5.3.",
     "target": "CoilHeatingGasMultiStage_gas 3",
     "detail": "staged gas heating efficiency applied to every stage",
-    "entry_index": 273
+    "entry_index": 274
    },
    {
     "id": "AHJ-14",
@@ -214,7 +222,7 @@
     "article": "NECB 2020 Table 5.2.12.1.-O; 8.4.5.3.",
     "target": "CoilHeatingGasMultiStage_gas 4",
     "detail": "staged gas heating efficiency applied to every stage",
-    "entry_index": 274
+    "entry_index": 275
    },
    {
     "id": "AHJ-16",
@@ -223,7 +231,7 @@
     "article": "8.4.4.14.(1)-(3)",
     "target": "Hot Water Loop",
     "detail": "Hot Water Loop: 8.4.4.14.(1)-(3) NOT applied \u2014 the one overlapping proposed hot_water loop shares 3 of this reference loop's 5 thermal blocks and serves 3 in all \u2014 a partial overlap is not a correspondence. The pump keeps the modelling default, which is not a Code value; 5.2.6.3 still caps it",
-    "entry_index": 275
+    "entry_index": 276
    }
   ]
  },

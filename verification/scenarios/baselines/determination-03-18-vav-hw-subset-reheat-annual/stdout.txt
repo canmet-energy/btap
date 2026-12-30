@@ -14,7 +14,7 @@
 Proposed            177,550          221.9        800.0
 Reference           164,025          205.0        800.0
 Margin              -13,525   8.2% OVER target
-Unmet hours  heating 0.0 / 0.0 h    cooling 0.0 / 8.3 h
+Unmet hours  heating 0.0 / 0.0 h    cooling 0.0 / 0.0 h    (tolerance 1.0 C)
 ------------------------------------------------------------------
 
   *** NOT A CODE-COMPLIANT DETERMINATION ***

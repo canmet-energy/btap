@@ -1,5 +1,19 @@
 [
  {
+  "step": "compliance",
+  "target": "proposed and reference",
+  "action": "unmet-hours tolerance: heating 1 C, cooling 1 C (BTAP default); proposed and reference use the same",
+  "inputs": {
+   "heating_c": 1.0,
+   "cooling_c": 1.0,
+   "source": "BTAP default"
+  },
+  "article": "8.4.1.2.(3)-(5); 8.4.3.7.(1)",
+  "ruling": "D-135",
+  "building": "input model",
+  "level": "decision"
+ },
+ {
   "step": "loads",
   "action": "NECB space types assigned",
   "inputs": {
@@ -795,7 +809,11 @@
    "clean_run": true,
    "total_site_kwh": 180650,
    "unmet_heating_h": 0.0,
-   "unmet_cooling_h": 0.0
+   "unmet_cooling_h": 0.0,
+   "unmet_tolerance_c": {
+    "heating": 1.0,
+    "cooling": 1.0
+   }
   },
   "building": "proposed building",
   "level": "info"
@@ -4505,911 +4523,14 @@
    "run_period": "full year",
    "clean_run": true,
    "total_site_kwh": 312817,
-   "unmet_heating_h": 156.75,
-   "unmet_cooling_h": 15.5
-  },
-  "building": "reference building",
-  "level": "info"
- },
- {
-  "step": "compliance",
-  "action": "capacity increase 1: reference \u2014 sizing factor(s) raised on 1 failing thermal block(s), secant-targeted from the previous run(s) \u2014 building re-sized and re-run",
-  "inputs": {
-   "building": "reference",
-   "step": 1.25,
-   "iteration": 1,
-   "mode": "zonal",
-   "heating_sizing_factor": 1.563,
-   "zones_bumped": 1,
-   "zones": {
-    "THERMAL ZONE 5": {
-     "heating_sizing_factor": 1.563
-    }
+   "unmet_heating_h": 75.5,
+   "unmet_cooling_h": 0.0,
+   "unmet_tolerance_c": {
+    "heating": 1.0,
+    "cooling": 1.0
    }
   },
-  "article": "8.4.1.2.(5)",
-  "ruling": "D-43",
   "building": "reference building",
-  "level": "decision"
- },
- {
-  "step": "efficiency",
-  "action": "plant capacities the efficiency pass derived from sizing released to autosize for the re-sizing run \u2014 the next pass re-stages them from the newly sized design capacities; input capacities are kept",
-  "inputs": {
-   "boilers": 2,
-   "chillers": 2,
-   "towers": 0
-  },
-  "article": "8.4.4.9.(6)(a); 8.4.4.10.(6); 8.4.1.2.(5)",
-  "ruling": "D-90",
-  "building": "reference building",
-  "level": "info"
- },
- {
-  "step": "efficiency",
-  "target": "Primary Boiler",
-  "action": "boiler efficiency applied",
-  "inputs": {
-   "fuel": "Gas",
-   "capacity_kw": 87.7,
-   "design_capacity_kw": 87.7,
-   "capacity_source": "autosized",
-   "part_load_curve_class": "non_condensing",
-   "class_source": "row",
-   "curve": "BOILER-PLF-NONCONDENSING",
-   "form": "TableLookup"
-  },
-  "value": "thermal efficiency 0.9 (0.9 AFUE), part-load curve BOILER-PLF-NONCONDENSING",
-  "article": "NECB 2020 Table 5.2.12.1.-N; 8.4.5.2.",
-  "ruling": "D-89 D-90",
-  "ahj": "AHJ-14",
-  "evidence": "Article 8.4.5.2. states FHeatPLC as a fuel-INPUT ratio (Table 8.4.5.2.-A, row 'Non-condensing'), so the EnergyPlus part-load field carries the transform PLF = PLR / FHeatPLC(PLR); represented as a Table:Lookup on PLR 0 (node value 0), 0.00001 to 0.0001 step 0.00001, 0.0001 to 0.001 step 0.0001, 0.001 to 0.05 step 0.001, 0.05 to 0.10 step 0.005, 0.10 to 1.00 step 0.01 (169 nodes) with Linear interpolation and Constant extrapolation \u2014 max relative error 0.1994 % against the exact requirement (sampled at PLR step 0.00001); a node at PLR 0 carries the Code equation down to zero load; the efficiency curve is evaluated on the EnteringBoiler temperature",
-  "building": "reference building",
-  "level": "decision"
- },
- {
-  "step": "efficiency",
-  "target": "Secondary Boiler",
-  "action": "boiler efficiency applied",
-  "inputs": {
-   "fuel": "Gas",
-   "capacity_kw": 0.0,
-   "design_capacity_kw": 87.7,
-   "capacity_source": "autosized",
-   "part_load_curve_class": "non_condensing",
-   "class_source": "row",
-   "curve": "BOILER-PLF-NONCONDENSING",
-   "form": "TableLookup"
-  },
-  "value": "thermal efficiency 0.9 (0.9 AFUE), part-load curve BOILER-PLF-NONCONDENSING",
-  "article": "NECB 2020 Table 5.2.12.1.-N; 8.4.5.2.",
-  "ruling": "D-89 D-90",
-  "evidence": "Article 8.4.5.2. states FHeatPLC as a fuel-INPUT ratio (Table 8.4.5.2.-A, row 'Non-condensing'), so the EnergyPlus part-load field carries the transform PLF = PLR / FHeatPLC(PLR); represented as a Table:Lookup on PLR 0 (node value 0), 0.00001 to 0.0001 step 0.00001, 0.0001 to 0.001 step 0.0001, 0.001 to 0.05 step 0.001, 0.05 to 0.10 step 0.005, 0.10 to 1.00 step 0.01 (169 nodes) with Linear interpolation and Constant extrapolation \u2014 max relative error 0.1994 % against the exact requirement (sampled at PLR step 0.00001); a node at PLR 0 carries the Code equation down to zero load; the efficiency curve is evaluated on the EnteringBoiler temperature",
-  "building": "reference building",
-  "level": "decision"
- },
- {
-  "step": "efficiency",
-  "target": "Primary Chiller WaterCooled Scroll",
-  "action": "chiller on a water-side economizer loop takes constant evaporator flow and tracks its own leaving setpoint",
-  "inputs": {
-   "flow_mode": "NotModulated",
-   "stood_down_design_flow_m3_s": null
-  },
-  "value": "constant-speed primary flow through each running chiller; a stood-down chiller carries a negligible design flow so it cannot bypass uncooled water",
-  "article": "8.4.4.10.(6)(d)",
-  "ruling": "D-56",
-  "building": "reference building",
-  "level": "decision"
- },
- {
-  "step": "efficiency",
-  "target": "Primary Chiller WaterCooled Scroll",
-  "action": "published water-cooled chiller EIR_FT coefficients are NOT used literally \u2014 corrected coefficients applied as an alternative solution",
-  "inputs": {
-   "eirft_curve": "WaterCooled_Scroll_EIRFT",
-   "printed_table_defect": "misplaced decimal coefficient"
-  },
-  "article": "Table 8.4.5.5.-C",
-  "ruling": "D-03",
-  "ahj": "AHJ-7",
-  "building": "reference building",
-  "level": "warning"
- },
- {
-  "step": "efficiency",
-  "target": "Primary Chiller WaterCooled Scroll",
-  "action": "chiller efficiency applied",
-  "inputs": {
-   "cooling_type": "WaterCooled",
-   "compressor": "Scroll",
-   "tons": 31.5,
-   "design_capacity_kw": 110.9,
-   "capacity_source": "autosized"
-  },
-  "value": "COP 4.51 (0.78 kW/ton), curves WaterCooled_Scroll_CAPFT/WaterCooled_Scroll_EIRFT/WaterCooled_Scroll_EIRFPLR",
-  "article": "NECB 2020 Table 5.2.12.1 (chillers)",
-  "ruling": "D-90",
-  "building": "reference building",
-  "level": "decision"
- },
- {
-  "step": "efficiency",
-  "target": "Secondary Chiller WaterCooled Scroll",
-  "action": "chiller on a water-side economizer loop takes constant evaporator flow and tracks its own leaving setpoint",
-  "inputs": {
-   "flow_mode": "NotModulated",
-   "stood_down_design_flow_m3_s": 1e-06
-  },
-  "value": "constant-speed primary flow through each running chiller; a stood-down chiller carries a negligible design flow so it cannot bypass uncooled water",
-  "article": "8.4.4.10.(6)(d)",
-  "ruling": "D-56",
-  "building": "reference building",
-  "level": "decision"
- },
- {
-  "step": "efficiency",
-  "target": "Secondary Chiller WaterCooled Scroll",
-  "action": "published water-cooled chiller EIR_FT coefficients are NOT used literally \u2014 corrected coefficients applied as an alternative solution",
-  "inputs": {
-   "eirft_curve": "WaterCooled_Scroll_EIRFT",
-   "printed_table_defect": "misplaced decimal coefficient"
-  },
-  "article": "Table 8.4.5.5.-C",
-  "ruling": "D-03",
-  "ahj": "AHJ-7",
-  "building": "reference building",
-  "level": "warning"
- },
- {
-  "step": "efficiency",
-  "target": "Secondary Chiller WaterCooled Scroll",
-  "action": "chiller efficiency applied",
-  "inputs": {
-   "cooling_type": "WaterCooled",
-   "compressor": "Scroll",
-   "tons": 0.0,
-   "design_capacity_kw": 0.0,
-   "capacity_source": "autosized"
-  },
-  "value": "COP 4.51 (0.78 kW/ton), curves WaterCooled_Scroll_CAPFT/WaterCooled_Scroll_EIRFT/WaterCooled_Scroll_EIRFPLR",
-  "article": "NECB 2020 Table 5.2.12.1 (chillers)",
-  "ruling": "D-90",
-  "building": "reference building",
-  "level": "decision"
- },
- {
-  "step": "efficiency",
-  "target": "Cooling Tower Single Speed 1",
-  "action": "prescribed cooling-tower capacity equations are NOT installed \u2014 the engine Merkel effectiveness-NTU model is retained as an alternative solution",
-  "inputs": {
-   "engine_model": "CoolingTowerSingleSpeed Merkel effectiveness-NTU",
-   "prescribed_equations_installed": false
-  },
-  "article": "8.4.5.6.(1)",
-  "ruling": "D-07",
-  "ahj": "AHJ-22",
-  "building": "reference building",
-  "level": "warning"
- },
- {
-  "step": "efficiency",
-  "target": "Cooling Tower Single Speed 1",
-  "action": "cooling tower cells set from heat rejection",
-  "inputs": {
-   "tower_cap_kw": 135.4,
-   "chillers_on_loop": 2
-  },
-  "value": "1 cell(s)",
-  "article": "8.4.4.11.(2)",
-  "ruling": "D-26",
-  "building": "reference building",
-  "level": "decision"
- },
- {
-  "step": "efficiency",
-  "target": "Coil Heating Gas 1 0kBtu/hr 0.95 AFUE",
-  "action": "gas heating coil efficiency applied",
-  "inputs": {
-   "capacity_kw": 0.0,
-   "part_load_curve_class": "atmospheric",
-   "class_source": "row",
-   "curve": "FURNACE-PLF-ATMOSPHERIC",
-   "form": "TableLookup"
-  },
-  "value": "burner efficiency 0.95 (0.95 AFUE), part-load curve FURNACE-PLF-ATMOSPHERIC",
-  "article": "NECB 2020 Table 5.2.12.1.-O; 8.4.5.3.",
-  "ruling": "D-89",
-  "ahj": "AHJ-14",
-  "evidence": "Article 8.4.5.3. states FHeatPLC as a fuel-INPUT ratio (Table 8.4.5.3, row 'Atmospheric'), so the EnergyPlus part-load field carries the transform PLF = PLR / FHeatPLC(PLR); represented as a Table:Lookup on PLR 0.055 to 0.10 step 0.005, 0.10 to 1.00 step 0.01 (100 nodes) with Linear interpolation and Constant extrapolation \u2014 max relative error 0.0330 % against the exact requirement (sampled at PLR step 0.00001); below the first node (PLR 0.055) the table's Constant extrapolation holds the factor, an under-count bounded by the Code's standby term FHeatPLC(0) x rated fuel; the first node's value lies above the engine's 0.7 floor on the coil part-load fraction, so the engine never clamps",
-  "building": "reference building",
-  "level": "decision"
- },
- {
-  "step": "efficiency",
-  "target": "Pump Variable Speed 2",
-  "action": "pump power intensity transferred from the proposed system",
-  "inputs": {
-   "proposed_pumps": 1,
-   "combined_electrical_w": 626.1,
-   "distribution_flow_l_s": 2.45,
-   "distribution_flow_source": "autosized",
-   "proposed_w_per_l_s": 255.49,
-   "reference_flow_l_s": 4.4
-  },
-  "value": "255.49 W/(L/s) over the distribution flow (counted once, not the sum of pump flows); head 179352 Pa at a declared 78.0% pump / 90.0% modelling split",
-  "article": "8.4.4.14.(3)",
-  "ruling": "D-93",
-  "building": "reference building",
-  "level": "decision"
- },
- {
-  "step": "efficiency",
-  "target": "Chilled Water Loop",
-  "action": "combined pump power within the Table 5.2.6.3 maximum",
-  "inputs": {
-   "combined_w": 1125,
-   "cap_w": 1552,
-   "w_per_kw": 14.0,
-   "thermal_kw": 110.9,
-   "system_type": "Cooling"
-  },
-  "article": "5.2.6.3.(1)",
-  "ruling": "D-38",
-  "building": "reference building",
-  "level": "info"
- },
- {
-  "step": "efficiency",
-  "target": "Pump Variable Speed 2",
-  "action": "chilled-water reference variable-flow pump rides its curve, meters the Table floor and shuts off at idle",
-  "inputs": {
-   "table_coefficients": [
-    0.227143,
-    1.178929,
-    -0.41071,
-    0.47,
-    0.68
-   ],
-   "coefficients": [
-    0.0,
-    2.116498,
-    -1.604419,
-    0.483283
-   ],
-   "minimum_flow_fraction": 0.0,
-   "floor_flow_fraction": 0.47,
-   "floor_power_fraction": 0.68,
-   "idle_flow_fraction": 0.01,
-   "metered_floor_power_w": 764.728,
-   "loop": "Chilled Water Loop",
-   "off_when_loop_demand_is_zero": true
-  },
-  "value": "cubic through the origin matching the Table at D=0.47 and at rated flow; for requested flow from 1% up to D, supplemental electricity raises the pump's metered power to the E=0.68 floor without changing flow; below 1% (an idle trickle) no floor is added; Intermittent, no minimum flow",
-  "article": "8.4.4.14.(4)-(5); Table 8.4.4.14.",
-  "ruling": "D-11",
-  "building": "reference building",
-  "level": "decision"
- },
- {
-  "step": "efficiency",
-  "target": "Pump Variable Speed 3",
-  "action": "pump power intensity transferred from the proposed system",
-  "inputs": {
-   "proposed_pumps": 1,
-   "combined_electrical_w": 1492.4,
-   "distribution_flow_l_s": 5.84,
-   "distribution_flow_source": "autosized",
-   "proposed_w_per_l_s": 255.49,
-   "reference_flow_l_s": 9.83
-  },
-  "value": "255.49 W/(L/s) over the distribution flow (counted once, not the sum of pump flows); head 179352 Pa at a declared 78.0% pump / 90.0% modelling split",
-  "article": "8.4.4.14.(3)",
-  "ruling": "D-93",
-  "building": "reference building",
-  "level": "decision"
- },
- {
-  "step": "efficiency",
-  "target": "Condenser Water Loop",
-  "action": "combined pump power exceeds Table 5.2.6.3 \u2014 clamped to the maximum (min-wins over the pump-power transfer)",
-  "inputs": {
-   "before_w": 2510,
-   "cap_w": 1625,
-   "w_per_kw": 12.0,
-   "thermal_kw": 135.4,
-   "system_type": "Heat rejection",
-   "scale": 0.647
-  },
-  "value": "2510 W -> 1625 W",
-  "article": "5.2.6.3.(1); 8.4.4.1.(2)",
-  "ruling": "D-38",
-  "building": "reference building",
-  "level": "decision"
- },
- {
-  "step": "efficiency",
-  "target": "Pump Variable Speed 3",
-  "action": "condenser reference variable-flow pump rides its curve, meters the Table floor and shuts off at idle",
-  "inputs": {
-   "table_coefficients": [
-    0.227143,
-    1.178929,
-    -0.41071,
-    0.47,
-    0.68
-   ],
-   "coefficients": [
-    0.0,
-    2.116498,
-    -1.604419,
-    0.483283
-   ],
-   "minimum_flow_fraction": 0.0,
-   "floor_flow_fraction": 0.47,
-   "floor_power_fraction": 0.68,
-   "idle_flow_fraction": 0.01,
-   "metered_floor_power_w": 1105.047,
-   "loop": "Condenser Water Loop",
-   "off_when_loop_demand_is_zero": true
-  },
-  "value": "cubic through the origin matching the Table at D=0.47 and at rated flow; for requested flow from 1% up to D, supplemental electricity raises the pump's metered power to the E=0.68 floor without changing flow; below 1% (an idle trickle) no floor is added; Intermittent, no minimum flow",
-  "article": "8.4.4.14.(4)-(5); Table 8.4.4.14.",
-  "ruling": "D-11",
-  "building": "reference building",
-  "level": "decision"
- },
- {
-  "step": "efficiency",
-  "target": "Pump Variable Speed 1",
-  "action": "pump power intensity transferred from the proposed system",
-  "inputs": {
-   "proposed_pumps": 1,
-   "combined_electrical_w": 534.5,
-   "distribution_flow_l_s": 2.09,
-   "distribution_flow_source": "autosized",
-   "proposed_w_per_l_s": 255.49,
-   "reference_flow_l_s": 1.33
-  },
-  "value": "255.49 W/(L/s) over the distribution flow (counted once, not the sum of pump flows); head 179352 Pa at a declared 78.0% pump / 90.0% modelling split",
-  "article": "8.4.4.14.(3)",
-  "ruling": "D-93",
-  "building": "reference building",
-  "level": "decision"
- },
- {
-  "step": "efficiency",
-  "target": "Hot Water Loop",
-  "action": "combined pump power within the Table 5.2.6.3 maximum",
-  "inputs": {
-   "combined_w": 340,
-   "cap_w": 394,
-   "w_per_kw": 4.5,
-   "thermal_kw": 87.7,
-   "system_type": "Heating"
-  },
-  "article": "5.2.6.3.(1)",
-  "ruling": "D-38",
-  "building": "reference building",
-  "level": "info"
- },
- {
-  "step": "efficiency",
-  "target": "Pump Variable Speed 1",
-  "action": "hot-water reference variable-flow pump rides its curve, meters the Table floor and shuts off at idle",
-  "inputs": {
-   "table_coefficients": [
-    0.227143,
-    1.178929,
-    -0.41071,
-    0.47,
-    0.68
-   ],
-   "coefficients": [
-    0.0,
-    2.116498,
-    -1.604419,
-    0.483283
-   ],
-   "minimum_flow_fraction": 0.0,
-   "floor_flow_fraction": 0.47,
-   "floor_power_fraction": 0.68,
-   "idle_flow_fraction": 0.01,
-   "metered_floor_power_w": 231.326,
-   "loop": "Hot Water Loop",
-   "off_when_loop_demand_is_zero": true
-  },
-  "value": "cubic through the origin matching the Table at D=0.47 and at rated flow; for requested flow from 1% up to D, supplemental electricity raises the pump's metered power to the E=0.68 floor without changing flow; below 1% (an idle trickle) no floor is added; Intermittent, no minimum flow",
-  "article": "8.4.4.14.(4)-(5); Table 8.4.4.14.",
-  "ruling": "D-11",
-  "building": "reference building",
-  "level": "decision"
- },
- {
-  "step": "efficiency",
-  "action": "NECB efficiency pass complete",
-  "inputs": {
-   "code": "necb2020",
-   "edition": "2020",
-   "boilers": 2,
-   "chillers": 2,
-   "dx_cooling": 0,
-   "dx_cooling_staged": 0,
-   "dx_heating": 0,
-   "dx_heating_staged": 0,
-   "gas_coils": 1,
-   "gas_coils_staged": 0
-  },
-  "building": "reference building",
-  "level": "info"
- },
- {
-  "step": "compliance",
-  "target": "reference_annual_iter1",
-  "action": "annual EnergyPlus run complete",
-  "inputs": {
-   "run_period": "full year",
-   "clean_run": true,
-   "total_site_kwh": 314578,
-   "unmet_heating_h": 118.0,
-   "unmet_cooling_h": 6.5
-  },
-  "building": "reference building",
-  "level": "info"
- },
- {
-  "step": "compliance",
-  "action": "capacity increase 2: reference \u2014 sizing factor(s) raised on 1 failing thermal block(s), secant-targeted from the previous run(s) \u2014 building re-sized and re-run",
-  "inputs": {
-   "building": "reference",
-   "step": 1.25,
-   "iteration": 2,
-   "mode": "zonal",
-   "heating_sizing_factor": 1.788,
-   "zones_bumped": 1,
-   "zones": {
-    "THERMAL ZONE 5": {
-     "heating_sizing_factor": 1.788
-    }
-   }
-  },
-  "article": "8.4.1.2.(5)",
-  "ruling": "D-43",
-  "building": "reference building",
-  "level": "decision"
- },
- {
-  "step": "efficiency",
-  "action": "plant capacities the efficiency pass derived from sizing released to autosize for the re-sizing run \u2014 the next pass re-stages them from the newly sized design capacities; input capacities are kept",
-  "inputs": {
-   "boilers": 2,
-   "chillers": 2,
-   "towers": 0
-  },
-  "article": "8.4.4.9.(6)(a); 8.4.4.10.(6); 8.4.1.2.(5)",
-  "ruling": "D-90",
-  "building": "reference building",
-  "level": "info"
- },
- {
-  "step": "efficiency",
-  "target": "Primary Boiler",
-  "action": "boiler efficiency applied",
-  "inputs": {
-   "fuel": "Gas",
-   "capacity_kw": 88.4,
-   "design_capacity_kw": 88.4,
-   "capacity_source": "autosized",
-   "part_load_curve_class": "non_condensing",
-   "class_source": "row",
-   "curve": "BOILER-PLF-NONCONDENSING",
-   "form": "TableLookup"
-  },
-  "value": "thermal efficiency 0.9 (0.9 Thermal Eff), part-load curve BOILER-PLF-NONCONDENSING",
-  "article": "NECB 2020 Table 5.2.12.1.-N; 8.4.5.2.",
-  "ruling": "D-89 D-90",
-  "ahj": "AHJ-14",
-  "evidence": "Article 8.4.5.2. states FHeatPLC as a fuel-INPUT ratio (Table 8.4.5.2.-A, row 'Non-condensing'), so the EnergyPlus part-load field carries the transform PLF = PLR / FHeatPLC(PLR); represented as a Table:Lookup on PLR 0 (node value 0), 0.00001 to 0.0001 step 0.00001, 0.0001 to 0.001 step 0.0001, 0.001 to 0.05 step 0.001, 0.05 to 0.10 step 0.005, 0.10 to 1.00 step 0.01 (169 nodes) with Linear interpolation and Constant extrapolation \u2014 max relative error 0.1994 % against the exact requirement (sampled at PLR step 0.00001); a node at PLR 0 carries the Code equation down to zero load; the efficiency curve is evaluated on the EnteringBoiler temperature",
-  "building": "reference building",
-  "level": "decision"
- },
- {
-  "step": "efficiency",
-  "target": "Secondary Boiler",
-  "action": "boiler efficiency applied",
-  "inputs": {
-   "fuel": "Gas",
-   "capacity_kw": 0.0,
-   "design_capacity_kw": 88.4,
-   "capacity_source": "autosized",
-   "part_load_curve_class": "non_condensing",
-   "class_source": "row",
-   "curve": "BOILER-PLF-NONCONDENSING",
-   "form": "TableLookup"
-  },
-  "value": "thermal efficiency 0.9 (0.9 AFUE), part-load curve BOILER-PLF-NONCONDENSING",
-  "article": "NECB 2020 Table 5.2.12.1.-N; 8.4.5.2.",
-  "ruling": "D-89 D-90",
-  "evidence": "Article 8.4.5.2. states FHeatPLC as a fuel-INPUT ratio (Table 8.4.5.2.-A, row 'Non-condensing'), so the EnergyPlus part-load field carries the transform PLF = PLR / FHeatPLC(PLR); represented as a Table:Lookup on PLR 0 (node value 0), 0.00001 to 0.0001 step 0.00001, 0.0001 to 0.001 step 0.0001, 0.001 to 0.05 step 0.001, 0.05 to 0.10 step 0.005, 0.10 to 1.00 step 0.01 (169 nodes) with Linear interpolation and Constant extrapolation \u2014 max relative error 0.1994 % against the exact requirement (sampled at PLR step 0.00001); a node at PLR 0 carries the Code equation down to zero load; the efficiency curve is evaluated on the EnteringBoiler temperature",
-  "building": "reference building",
-  "level": "decision"
- },
- {
-  "step": "efficiency",
-  "target": "Primary Chiller WaterCooled Scroll",
-  "action": "chiller on a water-side economizer loop takes constant evaporator flow and tracks its own leaving setpoint",
-  "inputs": {
-   "flow_mode": "NotModulated",
-   "stood_down_design_flow_m3_s": null
-  },
-  "value": "constant-speed primary flow through each running chiller; a stood-down chiller carries a negligible design flow so it cannot bypass uncooled water",
-  "article": "8.4.4.10.(6)(d)",
-  "ruling": "D-56",
-  "building": "reference building",
-  "level": "decision"
- },
- {
-  "step": "efficiency",
-  "target": "Primary Chiller WaterCooled Scroll",
-  "action": "published water-cooled chiller EIR_FT coefficients are NOT used literally \u2014 corrected coefficients applied as an alternative solution",
-  "inputs": {
-   "eirft_curve": "WaterCooled_Scroll_EIRFT",
-   "printed_table_defect": "misplaced decimal coefficient"
-  },
-  "article": "Table 8.4.5.5.-C",
-  "ruling": "D-03",
-  "ahj": "AHJ-7",
-  "building": "reference building",
-  "level": "warning"
- },
- {
-  "step": "efficiency",
-  "target": "Primary Chiller WaterCooled Scroll",
-  "action": "chiller efficiency applied",
-  "inputs": {
-   "cooling_type": "WaterCooled",
-   "compressor": "Scroll",
-   "tons": 31.7,
-   "design_capacity_kw": 111.4,
-   "capacity_source": "autosized"
-  },
-  "value": "COP 4.51 (0.78 kW/ton), curves WaterCooled_Scroll_CAPFT/WaterCooled_Scroll_EIRFT/WaterCooled_Scroll_EIRFPLR",
-  "article": "NECB 2020 Table 5.2.12.1 (chillers)",
-  "ruling": "D-90",
-  "building": "reference building",
-  "level": "decision"
- },
- {
-  "step": "efficiency",
-  "target": "Secondary Chiller WaterCooled Scroll",
-  "action": "chiller on a water-side economizer loop takes constant evaporator flow and tracks its own leaving setpoint",
-  "inputs": {
-   "flow_mode": "NotModulated",
-   "stood_down_design_flow_m3_s": 1e-06
-  },
-  "value": "constant-speed primary flow through each running chiller; a stood-down chiller carries a negligible design flow so it cannot bypass uncooled water",
-  "article": "8.4.4.10.(6)(d)",
-  "ruling": "D-56",
-  "building": "reference building",
-  "level": "decision"
- },
- {
-  "step": "efficiency",
-  "target": "Secondary Chiller WaterCooled Scroll",
-  "action": "published water-cooled chiller EIR_FT coefficients are NOT used literally \u2014 corrected coefficients applied as an alternative solution",
-  "inputs": {
-   "eirft_curve": "WaterCooled_Scroll_EIRFT",
-   "printed_table_defect": "misplaced decimal coefficient"
-  },
-  "article": "Table 8.4.5.5.-C",
-  "ruling": "D-03",
-  "ahj": "AHJ-7",
-  "building": "reference building",
-  "level": "warning"
- },
- {
-  "step": "efficiency",
-  "target": "Secondary Chiller WaterCooled Scroll",
-  "action": "chiller efficiency applied",
-  "inputs": {
-   "cooling_type": "WaterCooled",
-   "compressor": "Scroll",
-   "tons": 0.0,
-   "design_capacity_kw": 0.0,
-   "capacity_source": "autosized"
-  },
-  "value": "COP 4.51 (0.78 kW/ton), curves WaterCooled_Scroll_CAPFT/WaterCooled_Scroll_EIRFT/WaterCooled_Scroll_EIRFPLR",
-  "article": "NECB 2020 Table 5.2.12.1 (chillers)",
-  "ruling": "D-90",
-  "building": "reference building",
-  "level": "decision"
- },
- {
-  "step": "efficiency",
-  "target": "Cooling Tower Single Speed 1",
-  "action": "prescribed cooling-tower capacity equations are NOT installed \u2014 the engine Merkel effectiveness-NTU model is retained as an alternative solution",
-  "inputs": {
-   "engine_model": "CoolingTowerSingleSpeed Merkel effectiveness-NTU",
-   "prescribed_equations_installed": false
-  },
-  "article": "8.4.5.6.(1)",
-  "ruling": "D-07",
-  "ahj": "AHJ-22",
-  "building": "reference building",
-  "level": "warning"
- },
- {
-  "step": "efficiency",
-  "target": "Cooling Tower Single Speed 1",
-  "action": "cooling tower cells set from heat rejection",
-  "inputs": {
-   "tower_cap_kw": 136.1,
-   "chillers_on_loop": 2
-  },
-  "value": "1 cell(s)",
-  "article": "8.4.4.11.(2)",
-  "ruling": "D-26",
-  "building": "reference building",
-  "level": "decision"
- },
- {
-  "step": "efficiency",
-  "target": "Coil Heating Gas 1 0kBtu/hr 0.95 AFUE 0kBtu/hr 0.95 AFUE",
-  "action": "gas heating coil efficiency applied",
-  "inputs": {
-   "capacity_kw": 0.0,
-   "part_load_curve_class": "atmospheric",
-   "class_source": "row",
-   "curve": "FURNACE-PLF-ATMOSPHERIC",
-   "form": "TableLookup"
-  },
-  "value": "burner efficiency 0.95 (0.95 AFUE), part-load curve FURNACE-PLF-ATMOSPHERIC",
-  "article": "NECB 2020 Table 5.2.12.1.-O; 8.4.5.3.",
-  "ruling": "D-89",
-  "ahj": "AHJ-14",
-  "evidence": "Article 8.4.5.3. states FHeatPLC as a fuel-INPUT ratio (Table 8.4.5.3, row 'Atmospheric'), so the EnergyPlus part-load field carries the transform PLF = PLR / FHeatPLC(PLR); represented as a Table:Lookup on PLR 0.055 to 0.10 step 0.005, 0.10 to 1.00 step 0.01 (100 nodes) with Linear interpolation and Constant extrapolation \u2014 max relative error 0.0330 % against the exact requirement (sampled at PLR step 0.00001); below the first node (PLR 0.055) the table's Constant extrapolation holds the factor, an under-count bounded by the Code's standby term FHeatPLC(0) x rated fuel; the first node's value lies above the engine's 0.7 floor on the coil part-load fraction, so the engine never clamps",
-  "building": "reference building",
-  "level": "decision"
- },
- {
-  "step": "efficiency",
-  "target": "Pump Variable Speed 2",
-  "action": "pump power intensity transferred from the proposed system",
-  "inputs": {
-   "proposed_pumps": 1,
-   "combined_electrical_w": 626.1,
-   "distribution_flow_l_s": 2.45,
-   "distribution_flow_source": "autosized",
-   "proposed_w_per_l_s": 255.49,
-   "reference_flow_l_s": 4.43
-  },
-  "value": "255.49 W/(L/s) over the distribution flow (counted once, not the sum of pump flows); head 179352 Pa at a declared 78.0% pump / 90.0% modelling split",
-  "article": "8.4.4.14.(3)",
-  "ruling": "D-93",
-  "building": "reference building",
-  "level": "decision"
- },
- {
-  "step": "efficiency",
-  "target": "Chilled Water Loop",
-  "action": "combined pump power within the Table 5.2.6.3 maximum",
-  "inputs": {
-   "combined_w": 1131,
-   "cap_w": 1560,
-   "w_per_kw": 14.0,
-   "thermal_kw": 111.4,
-   "system_type": "Cooling"
-  },
-  "article": "5.2.6.3.(1)",
-  "ruling": "D-38",
-  "building": "reference building",
-  "level": "info"
- },
- {
-  "step": "efficiency",
-  "target": "Pump Variable Speed 2",
-  "action": "chilled-water reference variable-flow pump rides its curve, meters the Table floor and shuts off at idle",
-  "inputs": {
-   "table_coefficients": [
-    0.227143,
-    1.178929,
-    -0.41071,
-    0.47,
-    0.68
-   ],
-   "coefficients": [
-    0.0,
-    2.116498,
-    -1.604419,
-    0.483283
-   ],
-   "minimum_flow_fraction": 0.0,
-   "floor_flow_fraction": 0.47,
-   "floor_power_fraction": 0.68,
-   "idle_flow_fraction": 0.01,
-   "metered_floor_power_w": 768.762,
-   "loop": "Chilled Water Loop",
-   "off_when_loop_demand_is_zero": true
-  },
-  "value": "cubic through the origin matching the Table at D=0.47 and at rated flow; for requested flow from 1% up to D, supplemental electricity raises the pump's metered power to the E=0.68 floor without changing flow; below 1% (an idle trickle) no floor is added; Intermittent, no minimum flow",
-  "article": "8.4.4.14.(4)-(5); Table 8.4.4.14.",
-  "ruling": "D-11",
-  "building": "reference building",
-  "level": "decision"
- },
- {
-  "step": "efficiency",
-  "target": "Pump Variable Speed 3",
-  "action": "pump power intensity transferred from the proposed system",
-  "inputs": {
-   "proposed_pumps": 1,
-   "combined_electrical_w": 1492.4,
-   "distribution_flow_l_s": 5.84,
-   "distribution_flow_source": "autosized",
-   "proposed_w_per_l_s": 255.49,
-   "reference_flow_l_s": 9.88
-  },
-  "value": "255.49 W/(L/s) over the distribution flow (counted once, not the sum of pump flows); head 179352 Pa at a declared 78.0% pump / 90.0% modelling split",
-  "article": "8.4.4.14.(3)",
-  "ruling": "D-93",
-  "building": "reference building",
-  "level": "decision"
- },
- {
-  "step": "efficiency",
-  "target": "Condenser Water Loop",
-  "action": "combined pump power exceeds Table 5.2.6.3 \u2014 clamped to the maximum (min-wins over the pump-power transfer)",
-  "inputs": {
-   "before_w": 2524,
-   "cap_w": 1634,
-   "w_per_kw": 12.0,
-   "thermal_kw": 136.1,
-   "system_type": "Heat rejection",
-   "scale": 0.647
-  },
-  "value": "2524 W -> 1634 W",
-  "article": "5.2.6.3.(1); 8.4.4.1.(2)",
-  "ruling": "D-38",
-  "building": "reference building",
-  "level": "decision"
- },
- {
-  "step": "efficiency",
-  "target": "Pump Variable Speed 3",
-  "action": "condenser reference variable-flow pump rides its curve, meters the Table floor and shuts off at idle",
-  "inputs": {
-   "table_coefficients": [
-    0.227143,
-    1.178929,
-    -0.41071,
-    0.47,
-    0.68
-   ],
-   "coefficients": [
-    0.0,
-    2.116498,
-    -1.604419,
-    0.483283
-   ],
-   "minimum_flow_fraction": 0.0,
-   "floor_flow_fraction": 0.47,
-   "floor_power_fraction": 0.68,
-   "idle_flow_fraction": 0.01,
-   "metered_floor_power_w": 1110.876,
-   "loop": "Condenser Water Loop",
-   "off_when_loop_demand_is_zero": true
-  },
-  "value": "cubic through the origin matching the Table at D=0.47 and at rated flow; for requested flow from 1% up to D, supplemental electricity raises the pump's metered power to the E=0.68 floor without changing flow; below 1% (an idle trickle) no floor is added; Intermittent, no minimum flow",
-  "article": "8.4.4.14.(4)-(5); Table 8.4.4.14.",
-  "ruling": "D-11",
-  "building": "reference building",
-  "level": "decision"
- },
- {
-  "step": "efficiency",
-  "target": "Pump Variable Speed 1",
-  "action": "pump power intensity transferred from the proposed system",
-  "inputs": {
-   "proposed_pumps": 1,
-   "combined_electrical_w": 534.5,
-   "distribution_flow_l_s": 2.09,
-   "distribution_flow_source": "autosized",
-   "proposed_w_per_l_s": 255.49,
-   "reference_flow_l_s": 1.34
-  },
-  "value": "255.49 W/(L/s) over the distribution flow (counted once, not the sum of pump flows); head 179352 Pa at a declared 78.0% pump / 90.0% modelling split",
-  "article": "8.4.4.14.(3)",
-  "ruling": "D-93",
-  "building": "reference building",
-  "level": "decision"
- },
- {
-  "step": "efficiency",
-  "target": "Hot Water Loop",
-  "action": "combined pump power within the Table 5.2.6.3 maximum",
-  "inputs": {
-   "combined_w": 343,
-   "cap_w": 398,
-   "w_per_kw": 4.5,
-   "thermal_kw": 88.4,
-   "system_type": "Heating"
-  },
-  "article": "5.2.6.3.(1)",
-  "ruling": "D-38",
-  "building": "reference building",
-  "level": "info"
- },
- {
-  "step": "efficiency",
-  "target": "Pump Variable Speed 1",
-  "action": "hot-water reference variable-flow pump rides its curve, meters the Table floor and shuts off at idle",
-  "inputs": {
-   "table_coefficients": [
-    0.227143,
-    1.178929,
-    -0.41071,
-    0.47,
-    0.68
-   ],
-   "coefficients": [
-    0.0,
-    2.116498,
-    -1.604419,
-    0.483283
-   ],
-   "minimum_flow_fraction": 0.0,
-   "floor_flow_fraction": 0.47,
-   "floor_power_fraction": 0.68,
-   "idle_flow_fraction": 0.01,
-   "metered_floor_power_w": 233.156,
-   "loop": "Hot Water Loop",
-   "off_when_loop_demand_is_zero": true
-  },
-  "value": "cubic through the origin matching the Table at D=0.47 and at rated flow; for requested flow from 1% up to D, supplemental electricity raises the pump's metered power to the E=0.68 floor without changing flow; below 1% (an idle trickle) no floor is added; Intermittent, no minimum flow",
-  "article": "8.4.4.14.(4)-(5); Table 8.4.4.14.",
-  "ruling": "D-11",
-  "building": "reference building",
-  "level": "decision"
- },
- {
-  "step": "efficiency",
-  "action": "NECB efficiency pass complete",
-  "inputs": {
-   "code": "necb2020",
-   "edition": "2020",
-   "boilers": 2,
-   "chillers": 2,
-   "dx_cooling": 0,
-   "dx_cooling_staged": 0,
-   "dx_heating": 0,
-   "dx_heating_staged": 0,
-   "gas_coils": 1,
-   "gas_coils_staged": 0
-  },
-  "building": "reference building",
-  "level": "info"
- },
- {
-  "step": "compliance",
-  "target": "reference_annual_iter2",
-  "action": "annual EnergyPlus run complete",
-  "inputs": {
-   "run_period": "full year",
-   "clean_run": true,
-   "total_site_kwh": 315886,
-   "unmet_heating_h": 82.25,
-   "unmet_cooling_h": 4.5
-  },
-  "building": "reference building",
-  "level": "info"
- },
- {
-  "step": "compliance",
-  "action": "capacity iteration converged after 2 increase(s) \u2014 unmet-hours loads are met",
-  "inputs": {
-   "iterations": 2
-  },
-  "article": "8.4.1.2.(5)",
   "level": "info"
  },
  {
@@ -5417,9 +4538,9 @@
   "action": "proposed does not exceed the building energy target",
   "inputs": {
    "proposed_kwh": 180650.0,
-   "reference_building_energy_target_kwh": 315886.1
+   "reference_building_energy_target_kwh": 312816.7
   },
-  "value": "margin 135236.1 kWh (42.8%)",
+  "value": "margin 132166.7 kWh (42.3%)",
   "article": "8.4.1.2.(2)",
   "level": "decision"
  },
@@ -5427,8 +4548,8 @@
   "step": "compliance",
   "action": "energy performance Tier 2 achieved",
   "inputs": {
-   "percent_of_target": 57.2,
-   "improvement_percent": 42.8
+   "percent_of_target": 57.7,
+   "improvement_percent": 42.3
   },
   "article": "10.1.2.1. (Table verified identical 2020/2025)",
   "level": "decision"
@@ -5462,7 +4583,7 @@
   "action": "unmet heating hours within 100 h for both buildings",
   "inputs": {
    "proposed_h": 0.0,
-   "reference_h": 82.25,
+   "reference_h": 75.5,
    "limit_h": 100,
    "basis": "worst heated block",
    "failing_blocks": null
@@ -5477,13 +4598,13 @@
    "basis": "per cooled block",
    "cooling_reference_basis": "building",
    "proposed_h": 0.0,
-   "reference_h": 2.25,
+   "reference_h": 0.0,
    "limits_h": {
-    "THERMAL ZONE 1": 2.5,
-    "THERMAL ZONE 2": 2.5,
-    "THERMAL ZONE 3": 2.5,
-    "THERMAL ZONE 4": 2.5,
-    "THERMAL ZONE 5": 2.5
+    "THERMAL ZONE 1": 0.0,
+    "THERMAL ZONE 2": 0.0,
+    "THERMAL ZONE 3": 0.0,
+    "THERMAL ZONE 4": 0.0,
+    "THERMAL ZONE 5": 0.0
    },
    "failing_blocks": null
   },
@@ -5493,8 +4614,8 @@
  },
  {
   "step": "compliance",
-  "target": "Coil Heating Gas 1, Coil Heating Gas 1 0kBtu/hr 0.95 AFUE, Coil Heating Gas 1 0kBtu/hr 0.95 AFUE 0kBtu/hr 0.95 AFUE, Cooling Tower Single Speed 1, Primary Boiler, Primary Chiller WaterCooled Scroll, Secondary Chiller WaterCooled Scroll, Thermal Zone 1,Thermal Zone 2,Thermal Zone 3,Thermal Zone 4,Thermal Zone 5",
-  "action": "INFORMATIONAL AND CONDITIONAL: 4 register question(s) requiring approval by the authority having jurisdiction were raised by this run's modelling choices, so the verdict below is NOT a Code-compliance determination. AHJ-26 (referral); AHJ-14 (referral); AHJ-14 (referral); AHJ-14 (referral); AHJ-7 (alternative-solution); AHJ-7 (alternative-solution); AHJ-22 (alternative-solution); AHJ-14 (referral)",
+  "target": "Coil Heating Gas 1, Cooling Tower Single Speed 1, Primary Boiler, Primary Chiller WaterCooled Scroll, Secondary Chiller WaterCooled Scroll, Thermal Zone 1,Thermal Zone 2,Thermal Zone 3,Thermal Zone 4,Thermal Zone 5",
+  "action": "INFORMATIONAL AND CONDITIONAL: 4 register question(s) requiring approval by the authority having jurisdiction were raised by this run's modelling choices, so the verdict below is NOT a Code-compliance determination. AHJ-26 (referral); AHJ-14 (referral); AHJ-7 (alternative-solution); AHJ-7 (alternative-solution); AHJ-22 (alternative-solution); AHJ-14 (referral)",
   "inputs": {
    "ahj_ids": [
     "AHJ-7",
@@ -5513,7 +4634,7 @@
   "action": "Determination of Compliance \u2014 partial. Applied: The pipeline computes the (2) annual-energy verdict (proposed vs reference building). On the reference-building path, the (3)/(4) verdicts read each building\u2019s zone unmet_occupied_hours rows per thermal block, counting only the blocks conditioned for each mode under the D-115 presence facts (D-116): (3) holds each heated block of each building to 100 h, and (4) holds each cooled block of the proposed to +10% of the reference building\u2019s cooled-block hours, taken as the largest cooled-block count. (4) is vacuous when the proposed building has no mechanical cooling or no cooled block. A run without a presence record or without a row for a conditioned block falls back to the Facility rows with a warning. The sentence-(5) capacity auto-iteration raises the Sizing:Zone factors of each failing conditioned block, secant-targeted from that zone\u2019s own (factor, unmet-hours) history across rounds, with a global SizingParameters fallback when it cannot, and hard-sized-equipment stall detection.. Gaps: On the reference-building path, a run without per-thermal-block rows or a presence record is compared on each building\u2019s Facility row, which counts blocks not conditioned for the mode, so a cooled thermal block over its own limit can pass; the run warns when it does. Under (4), the reference building\u2019s cooled-block hour count is the largest single cooled-block total, a lower bound on the hours at least one cooled block is unmet, because the SystemSummary reports per-block totals and not their union; this errs toward a smaller allowance.",
   "inputs": {
    "status": "partial",
-   "decisions_citing": 13,
+   "decisions_citing": 9,
    "code": [
     "src/btap/codes/compliance.py#_evaluate",
     "src/btap/codes/compliance.py#_evaluate_unmet"

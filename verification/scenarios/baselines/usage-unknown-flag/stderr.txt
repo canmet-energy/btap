@@ -59,6 +59,10 @@ options:
                         reference. Valid F-factor methods are preserved but
                         currently yield NO determination (exit 6) because BTAP
                         has no validated NECB factor translation
+  --unmet-tolerance C   unmet-hours reporting tolerance in deltaC (0-10) for
+                        heating and cooling, used by both proposed and
+                        reference. Default: the model's own value, else 1.0
+                        (D-135)
   --thermal-bridging SET
                         thermal-bridge PSI set for the reference (and NECB
                         2025 proposed) model; default 'regular (BETBG)'. Use

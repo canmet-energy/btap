@@ -14,6 +14,7 @@ from __future__ import annotations
 
 from pathlib import Path
 
+from btap import _reporting_tolerance
 from btap._compat import opt, ruby_round
 
 _default_backend = None
@@ -228,6 +229,9 @@ def run_energyplus(model, run_dir, *, sizing_only=False, run_period=None, backen
         rp.setBeginDayOfMonth(run_period["begin_day"])
         rp.setEndMonth(run_period["end_month"])
         rp.setEndDayOfMonth(run_period["end_day"])
+    # D-135 (#391): a field the model leaves at EnergyPlus's 0.2 C default
+    # runs at BTAP's 1.0 C; a value the model writes is kept.
+    _reporting_tolerance.apply(model)
     model.save(openstudio.path(str(run_dir / "in.osm")), True)
     # in.osw kept for run-dir artifact parity with the Ruby gem (side-by-side
     # debugging of Leg-B corpus runs); the Python Local backend itself reads

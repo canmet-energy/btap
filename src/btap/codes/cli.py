@@ -316,6 +316,12 @@ def build_parser():
                              "the reference. Valid F-factor methods are preserved "
                              "but currently yield NO determination (exit 6) because "
                              "BTAP has no validated NECB factor translation")
+    p.add_argument("--unmet-tolerance", type=_unmet_tolerance, metavar="C",
+                   dest="unmet_tolerance",
+                   help="unmet-hours reporting tolerance in deltaC (0-10) for "
+                        "heating and cooling, used by both proposed and "
+                        "reference. Default: the model's own value, else "
+                        "1.0 (D-135)")
     p.add_argument(
         "--thermal-bridging", choices=["none", *BUILT_IN_PSI_SETS],
         default=DEFAULT_PSI_SET, metavar="SET",
@@ -374,7 +380,7 @@ def _collect(o, namespace):
                 "ancillary_template", "ancillary_policy",
                 "simulate", "quick", "backend", "report_html", "json", "quiet",
                 "space_type", "space_type_map", "costs_csv", "ground_model",
-                "thermal_bridging"):
+                "thermal_bridging", "unmet_tolerance"):
         if ns.get(key) is not None:
             o[key] = ns[key]
     if o["thermal_bridging"] == "none":
@@ -509,7 +515,19 @@ def compliance_kwargs(o):
         kw["necb_loads"] = loads
     if o.get("ground_model"):
         kw["ground_model"] = o["ground_model"]
+    if o.get("unmet_tolerance") is not None:
+        kw["unmet_tolerance"] = o["unmet_tolerance"]
     return model_argument(o), kw
+
+
+def _unmet_tolerance(text):
+    """argparse type for --unmet-tolerance: deltaC in the IDD's 0-10."""
+    from btap import _reporting_tolerance
+
+    try:
+        return _reporting_tolerance.validate(text)
+    except ValueError as error:
+        raise argparse.ArgumentTypeError(str(error)) from None
 
 
 def _ancillary_spaces(path):
@@ -767,9 +785,17 @@ def unmet_line(p_sec, r_sec):
 
     r_unmet = r_sec.get("unmet_occupied_hours") or {}
     p_unmet = p_sec.get("unmet_occupied_hours") or {}
-    return "%-12s heating %s / %s h    cooling %s / %s h" % (
+    line = "%-12s heating %s / %s h    cooling %s / %s h" % (
         "Unmet hours", num(ph), num(r_unmet.get("heating")),
         num(p_unmet.get("cooling")), num(r_unmet.get("cooling")))
+    tolerance = p_sec.get("unmet_tolerance_c") or {}
+    if tolerance.get("heating") is not None:
+        if tolerance["heating"] == tolerance.get("cooling"):
+            line += f"    (tolerance {ruby_str(tolerance['heating'])} C)"
+        else:
+            line += (f"    (tolerance heating {ruby_str(tolerance['heating'])} C, "
+                     f"cooling {ruby_str(tolerance.get('cooling'))} C)")
+    return line
 
 
 def _wrap_condition(text, width=62, indent=6):

@@ -24,8 +24,12 @@
   "floor_area_m2": 800.0,
   "eui_kwh_per_m2": 5.5,
   "unmet_occupied_hours": {
-   "heating": 0.5,
+   "heating": 0.0,
    "cooling": 0.0
+  },
+  "unmet_tolerance_c": {
+   "heating": 1.0,
+   "cooling": 1.0
   },
   "zone_unmet_occupied_hours": {
    "THERMAL ZONE 1": {
@@ -45,7 +49,7 @@
     "cooling": 0.0
    },
    "THERMAL ZONE 5": {
-    "heating": 0.5,
+    "heating": 0.0,
     "cooling": 0.0
    }
   }
@@ -71,6 +75,10 @@
   "unmet_occupied_hours": {
    "heating": 0.0,
    "cooling": 0.0
+  },
+  "unmet_tolerance_c": {
+   "heating": 1.0,
+   "cooling": 1.0
   },
   "zone_unmet_occupied_hours": {
    "THERMAL ZONE 1": {

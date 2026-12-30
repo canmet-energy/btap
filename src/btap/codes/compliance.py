@@ -29,6 +29,7 @@ import os
 from dataclasses import dataclass
 from pathlib import Path
 
+from btap import _reporting_tolerance
 from btap._compat import opt, ruby_round
 from btap.codes import resolve
 from btap.codes._thermal_bridging_options import DEFAULT_PSI_SET
@@ -68,7 +69,8 @@ def performance_compliance(model, *, code="necb2020", weather=None, building=Non
                            necb_loads=None, reference_daylighting=True,
                            path="reference", archetypes_map=None,
                            process_loads_kwh=0.0, eui_supplement=None,
-                           report_html=False, report_options=None, audit=None):
+                           report_html=False, report_options=None, audit=None,
+                           unmet_tolerance=None):
     """Run the NECB Part 8 performance path (or, with path='eui', the NECB
     2025 8.4.4 archetype-EUI path — no reference building).
 
@@ -105,6 +107,10 @@ def performance_compliance(model, *, code="necb2020", weather=None, building=Non
     :param eui_supplement: 2025 reference-path runs only — {'archetypes':
         (required), 'run_normalized': bool, 'process_loads_kwh': float}
     :param report_html: write run_dir/compliance_report.html
+    :param unmet_tolerance: the unmet-hours reporting tolerance in deltaC
+        (0-10), written to the proposed for heating and cooling and inherited
+        by the reference. None (default) keeps a tolerance the model writes
+        and uses 1.0 C for a field it leaves at the EnergyPlus default (D-135)
     :return: ComplianceResult; .compliant is None unless simulate='annual'
         with a full-year run period"""
     # The lifecycle is btap.codes.pipeline's; this module keeps the public
@@ -127,7 +133,8 @@ def performance_compliance(model, *, code="necb2020", weather=None, building=Non
         reference_daylighting=reference_daylighting, path=path,
         archetypes_map=archetypes_map, process_loads_kwh=process_loads_kwh,
         eui_supplement=eui_supplement, report_html=report_html,
-        report_options=report_options, audit=audit)
+        report_options=report_options, audit=audit,
+        unmet_tolerance=unmet_tolerance)
 
 
 # 1. load the input model, then run the code family's own input gates
@@ -162,6 +169,7 @@ def _run_annual(model, dir, run_period, section, audit=None):
     section["clean_run"] = runner.is_clean_run(run_dir)
     section.update(runner.energy_results(model))
     section["unmet_occupied_hours"] = runner.unmet_occupied_hours(model)
+    section["unmet_tolerance_c"] = _reporting_tolerance.effective(model)
     section["zone_unmet_occupied_hours"] = runner.zone_unmet_occupied_hours(model)
     section["run_dir"] = run_dir
     # The audit narrative must show every simulation, not just the reference
@@ -185,7 +193,8 @@ def _run_annual(model, dir, run_period, section, audit=None):
                     "total_site_kwh": (ruby_round(total, 0)
                                        if total is not None else None),
                     "unmet_heating_h": unmet.get("heating"),
-                    "unmet_cooling_h": unmet.get("cooling")})
+                    "unmet_cooling_h": unmet.get("cooling"),
+                    "unmet_tolerance_c": section["unmet_tolerance_c"]})
 
 
 def _evaluate(report, ruleset, run_period, audit):

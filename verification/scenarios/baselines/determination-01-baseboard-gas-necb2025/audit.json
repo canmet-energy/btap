@@ -1,6 +1,20 @@
 [
  {
   "step": "compliance",
+  "target": "proposed and reference",
+  "action": "unmet-hours tolerance: heating 1 C, cooling 1 C (BTAP default); proposed and reference use the same",
+  "inputs": {
+   "heating_c": 1.0,
+   "cooling_c": 1.0,
+   "source": "BTAP default"
+  },
+  "article": "8.4.1.2.(3)-(5); 8.4.3.7.(1)",
+  "ruling": "D-135",
+  "building": "input model",
+  "level": "decision"
+ },
+ {
+  "step": "compliance",
   "action": "input model loaded and structurally simulate-able",
   "inputs": {
    "spaces": 5,
@@ -341,8 +355,12 @@
    "run_period": "full year",
    "clean_run": true,
    "total_site_kwh": 127022,
-   "unmet_heating_h": 47.0,
-   "unmet_cooling_h": 1953.5
+   "unmet_heating_h": 2.5,
+   "unmet_cooling_h": 1819.0,
+   "unmet_tolerance_c": {
+    "heating": 1.0,
+    "cooling": 1.0
+   }
   },
   "building": "proposed building",
   "level": "info"
@@ -4293,7 +4311,11 @@
    "clean_run": true,
    "total_site_kwh": 132525,
    "unmet_heating_h": 0.0,
-   "unmet_cooling_h": 2003.5
+   "unmet_cooling_h": 1846.75,
+   "unmet_tolerance_c": {
+    "heating": 1.0,
+    "cooling": 1.0
+   }
   },
   "building": "reference building",
   "level": "info"
@@ -4341,7 +4363,7 @@
   "step": "compliance",
   "action": "unmet heating hours within 100 h for both buildings",
   "inputs": {
-   "proposed_h": 47.0,
+   "proposed_h": 2.5,
    "reference_h": 0.0,
    "limit_h": 100,
    "basis": "worst heated block",
@@ -4391,7 +4413,7 @@
   "action": "Determination of Compliance \u2014 partial. Applied: The pipeline computes the (2) annual-energy verdict against the 8.4.4 EUI target or the 8.4.5 reference building. On the 8.4.5 reference-building path, the (3)/(4)(b) verdicts read each building\u2019s zone unmet_occupied_hours rows per thermal block, counting only the blocks conditioned for each mode under the D-115 presence facts (D-116): (3) holds each heated block of each building to 100 h, and (4)(b) holds each cooled block of the proposed to the same block of the reference plus +10% or 20 h, whichever is greater. (4)(b) is vacuous when the proposed building has no mechanical cooling or no cooled block. A run without a presence record or without a row for a conditioned block falls back to the Facility rows with a warning. On the 8.4.4 archetype-EUI path, the (3)/(4)(a) verdicts read the proposed zone rows per thermal block, do not read the Facility union, and scope cooling only to blocks with mechanical cooling. On the reference path, the sentence-(5) capacity auto-iteration raises the Sizing:Zone factors of each failing conditioned block, secant-targeted from that zone\u2019s own (factor, unmet-hours) history across rounds, with a global SizingParameters fallback when it cannot, and hard-sized-equipment stall detection. On the archetype-EUI path, sentence (5) is NOT applied: iterating the capacities of the user\u2019s own design is a different act from iterating a reference\u2019s and its mechanics are unadjudicated, so a failure is reported NOT COMPLIANT with a warning naming (5).. Gaps: On the 8.4.5 reference-building path, a run without per-thermal-block rows or a presence record is compared on each building\u2019s Facility row, which counts blocks not conditioned for the mode, so a cooled thermal block over its own limit can pass; the run warns when it does; sentence (5)\u2019s incremental capacity increase is applied on the 8.4.5 reference path only, while on the 8.4.4 archetype-EUI path it is not applied and the run says so (AHJ-21).",
   "inputs": {
    "status": "partial",
-   "decisions_citing": 8,
+   "decisions_citing": 9,
    "code": [
     "src/btap/codes/compliance.py#_evaluate",
     "src/btap/codes/compliance.py#_evaluate_unmet",

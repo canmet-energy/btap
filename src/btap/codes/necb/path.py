@@ -77,6 +77,37 @@ _UPSTREAM_COOLING_PATTERN = re.compile(r"Chiller|DistrictCooling")
 # --------------------------------------------------------------------------
 
 
+def apply_unmet_tolerance(proposed, value, audit):
+    """The unmet-hours reporting tolerance, on the PROPOSED before anything is
+    cloned from it, so the reference runs with the same one (D-135, #391).
+
+    8.4.1.2.(3)-(5) count the hours a thermal block's loads are not met but do
+    not say how far from setpoint an hour must be to count; EnergyPlus's
+    default is 0.2 C. BTAP's default is 1.0 C, the 8.4.3.7 throttling range;
+    a value the model writes, or `value` passed explicitly, wins."""
+    from btap import _reporting_tolerance
+
+    written = _reporting_tolerance.authored(proposed)
+    effective = _reporting_tolerance.apply(proposed, value)
+    if value is not None:
+        source = "explicit (unmet_tolerance)"
+    elif all(written.values()):
+        source = "the input model"
+    elif any(written.values()):
+        source = "the input model, BTAP default for the rest"
+    else:
+        source = "BTAP default"
+    audit.decision("compliance",
+                   f"unmet-hours tolerance: heating {effective['heating']:g} C, "
+                   f"cooling {effective['cooling']:g} C ({source}); "
+                   "proposed and reference use the same",
+                   target="proposed and reference",
+                   inputs={"heating_c": effective["heating"],
+                           "cooling_c": effective["cooling"], "source": source},
+                   article="8.4.1.2.(3)-(5); 8.4.3.7.(1)", ruling="D-135")
+    return effective
+
+
 def validate(run):
     """Phase 1 (family half): the bare-geometry on-ramp, the simulate-ability
     gate and the NECB space-type pre-flight, then the run's opening
@@ -86,6 +117,7 @@ def validate(run):
     ruleset = run.ruleset
     proposed = run.proposed
     with audit.with_building("input model"):
+        apply_unmet_tolerance(proposed, opts.get("unmet_tolerance"), audit)
         if opts["necb_loads"]:
             run.state["onramp_shared"] = _apply_necb_loads(
                 proposed, ruleset, opts["necb_loads"], audit)
@@ -463,7 +495,8 @@ def abort(audit, error):
 def alternate_path(model, name, *, ruleset, weather, hdd, run_dir, simulate,
                    run_period, archetypes_map, process_loads_kwh, costing,
                    city, province_state, costs_csv, necb_loads, report_html,
-                   report_options, audit, thermal_bridging=None, building=None):
+                   report_options, audit, thermal_bridging=None, building=None,
+                   unmet_tolerance=None):
     """The NECB 2025 8.4.4 archetype-EUI path — the one NECB compliance path
     whose phase sequence is not the reference-building lifecycle (no
     reference is generated or simulated, and the input gate differs)."""
@@ -500,7 +533,8 @@ def alternate_path(model, name, *, ruleset, weather, hdd, run_dir, simulate,
                            costs_csv=costs_csv, necb_loads=necb_loads,
                            report_html=report_html,
                            report_options=report_options, audit=audit,
-                           thermal_bridging=thermal_bridging)
+                           thermal_bridging=thermal_bridging,
+                           unmet_tolerance=unmet_tolerance)
 
 
 # 5. reference building: HVAC, envelope, lighting (+ photocontrols) and SHW
@@ -1018,7 +1052,7 @@ def _eui_compliance(model, *, ruleset, weather, hdd, run_dir, simulate,
                     run_period, archetypes_map, process_loads_kwh, costing,
                     city, province_state, costs_csv, necb_loads,
                     report_html=False, report_options=None, audit=None,
-                    thermal_bridging=None):
+                    thermal_bridging=None, unmet_tolerance=None):
     """The NECB 2025 8.4.4 archetype-EUI path: the building energy target
     comes from Table 8.4.4.1 (BET = sum(A_i x EUI_i) + PL) — NO reference
     building is generated or simulated. The proposed is CHECKED against the
@@ -1040,6 +1074,7 @@ def _eui_compliance(model, *, ruleset, weather, hdd, run_dir, simulate,
     try:
         with audit.with_building("input model"):
             proposed = compliance._load_model(model, audit=audit)
+            apply_unmet_tolerance(proposed, unmet_tolerance, audit)
             shared = (_apply_necb_loads(proposed, ruleset, necb_loads, audit)
                       if necb_loads else None)
             if shared:
