@@ -29,7 +29,7 @@ from btap.codes.necb import hvac
 from btap.codes.necb.hvac import efficiency
 from btap.simulation import runner
 from tests.necb.hvac_helpers import attach_weather, load_fixture, sorted_zones
-from tests.support import needs_engine, needs_sdk
+from tests.support import add_identical_temperature_limits, needs_engine, needs_sdk
 
 # The shared DDY carries many design days; an unfiltered hourly series is mostly
 # design-day hours, which are not the weather the criterion is about.
@@ -298,6 +298,21 @@ class TestNecbWaterEconomizer(unittest.TestCase):
         managers = [m for m in result.model.getEnergyManagementSystemProgramCallingManagers()
                     if m.nameString() == 'BTAP_NECB_WSE_Gate_Manager']
         self.assertEqual(['BeginTimestepBeforePredictor'], [m.callingPoint() for m in managers])
+
+    # #382: two builds of this reference referenced 'Temperature 1' and then
+    # 'Temperature 2' from the WSE setpoint schedules, because the SDK took
+    # whichever identical limits came first in handle order.
+    def test_repeat_builds_use_the_same_temperature_limits(self):
+        wse = ('WSE HX Setpoint', 'WSE Chiller Setpoint', 'WSE Condenser Setpoint')
+        for _ in range(2):
+            model = self.sys2_proposed()
+            expected = add_identical_temperature_limits(model)
+            result, _ = self.reference(model, 'Data centre')
+            found = {}
+            for name in wse:
+                limits = result.model.getScheduleByName(name).get().scheduleTypeLimits()
+                found[name] = limits.get().nameString() if limits.is_initialized() else None
+            self.assertEqual(dict.fromkeys(wse, expected), found)
 
     def test_economizer_loop_chillers_take_constant_flow_and_the_stood_down_one_none(self):
         result, _ = self.sys2_reference()

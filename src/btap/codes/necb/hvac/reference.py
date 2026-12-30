@@ -2945,6 +2945,7 @@ def _reference_hvac(model, ruleset, building=None, audit=None, proposed_annual=N
 
     audit = audit if audit is not None else AuditLog()
     reference = _clone_model(model)
+    proposed_schedules = _schedules.schedule_handles(reference)
     plan = _select_reference_plan(
         reference, ruleset, building, audit, proposed_annual,
         ancillary_policy=ancillary_policy)
@@ -3435,6 +3436,7 @@ def _reference_hvac(model, ruleset, building=None, audit=None, proposed_annual=N
     # D-90: hand back a model ready to size — the pass above read the proposed's
     # sizing through the clone, so its plant capacities and pump powers are released
     _efficiency.prepare_for_resizing(reference, audit=audit, code=ruleset.id)
+    _schedules.stabilize_type_limits(reference, proposed_schedules)
 
     selection_result.target_limitations = target_limitations
     return selection_result

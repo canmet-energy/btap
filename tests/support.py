@@ -120,6 +120,28 @@ def load_fixture():
     return load_cached(FIXTURE_OSM)
 
 
+def add_identical_temperature_limits(model, count=12):
+    """Add ``count`` temperature ScheduleTypeLimits identical to the fixture's
+    'Temperature 1' and 'Temperature 2', then name all of them so the one the
+    SDK reaches first sorts LAST (#382). The SDK reuses the first compatible
+    limits in that order, so a build that does not choose by name lands on a
+    later-sorting one. Returns the name a stable choice must pick."""
+    import openstudio
+    for _ in range(count):
+        limits = openstudio.model.ScheduleTypeLimits(model)
+        limits.setUnitType('Temperature')
+        limits.setNumericType('Continuous')
+    identical = [limits for limits in model.getScheduleTypeLimitss()
+                 if limits.unitType() == 'Temperature'
+                 and limits.numericType().is_initialized()
+                 and limits.numericType().get() == 'Continuous'
+                 and not limits.lowerLimitValue().is_initialized()
+                 and not limits.upperLimitValue().is_initialized()]
+    for position, limits in enumerate(identical):
+        limits.setName(f'Temperature {len(identical) - position:02d}')
+    return 'Temperature 01'
+
+
 def tbd_available() -> bool:
     """Is the pinned py-tbd engine importable (and not opted out)?"""
     if os.environ.get("OPENSTUDIO_ENVELOPE_DISABLE_TBD") == "1":
