@@ -396,7 +396,9 @@ def main():
 
     ap = argparse.ArgumentParser()
     ap.add_argument("--id", action="append")
-    ap.add_argument("--workers", type=int, default=8)
+    ap.add_argument("--workers", type=int, default=None,
+                    help="default: sized from the free CPUs and memory, or "
+                         "BTAP_SWEEP_WORKERS")
     ap.add_argument("--out", help="run directory (default: a temporary one)")
     mode = ap.add_mutually_exclusive_group()
     mode.add_argument("--check", action="store_true",
@@ -405,6 +407,11 @@ def main():
     mode.add_argument("--record", action="store_true",
                       help="re-run every system and write the committed verdict")
     args = ap.parse_args()
+    if args.workers is None:
+        import sys
+        sys.path.insert(0, str(REPO))
+        from scripts._simulation_batch import ANNUAL_WORKER_GB, default_workers
+        args.workers = default_workers(ANNUAL_WORKER_GB)
     if (args.check or args.record) and args.id:
         ap.error("--check and --record run the whole catalogue; drop --id")
     catalogue = json.loads((REPO / "tests/fixtures/system_simulation_status.json")
