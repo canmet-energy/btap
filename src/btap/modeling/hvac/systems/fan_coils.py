@@ -27,7 +27,7 @@ import math
 import openstudio
 
 from btap._fan_coil_sizing import mark_fan_coil_for_mode_specific_sizing
-from btap.modeling.hvac import naming
+from btap.modeling.hvac import naming, row_facts
 from btap.modeling.hvac.components import coils, schedules, supply_air
 from btap.modeling.hvac.systems.base_system import BaseSystem
 
@@ -360,8 +360,7 @@ class FanCoils(BaseSystem):
 
     def _full_outdoor_air(self):
         """D-138: 100% outdoor air unless the sizing block says otherwise."""
-        return all(self.sizing.get(flag) is not False
-                   for flag in ('all_outdoor_air_in_cooling', 'all_outdoor_air_in_heating'))
+        return row_facts.mau_full_outdoor_air(self.sizing)
 
     def _supply_manager(self, model, air_loop):
         """D-138: the Warmest load reset, unless the sizing block names only

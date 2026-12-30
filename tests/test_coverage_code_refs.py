@@ -118,7 +118,10 @@ def test_manifest_inventory_and_every_code_ref_resolves():
     #
     # #413 / D-130 adds the heat-pump supplemental-heater setpoint pointer in
     # both editions' Systems 1-5 supply-air row.
-    assert len(refs) == 347
+    #
+    # #430 / D-138 adds the System 2/5 make-up-air-unit audit to three rows in
+    # both editions: 8.4.x.9.(3) and the two 8.4.x.18 supply-air rows.
+    assert len(refs) == 353
     assert all(not re.match(r"^btap-[^/]+/lib/", ref) for ref in refs)
 
     for manifest, articles in manifests:
