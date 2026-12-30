@@ -184,6 +184,7 @@ audit are drained and archived — see `docs/README.md`.
 - **D-134** — The System 2 and 5 make-up air unit keeps its 13 °C cap and its zero-capacity heating coil _(runtime_unwired)_
 - **D-135** — Unmet hours are counted at a 1.0 °C reporting tolerance unless the model or the user says otherwise _(runtime)_
 - **D-136** — Catalogue single-zone reheat setpoints default to equipment-backed supply limits: 13 °C minimum, 50 or 43 °C maximum _(runtime_unwired)_
+- **D-137** — Catalogue condensing gas boilers run variable flow on the 60/40 °C loop; no outdoor reset _(runtime_unwired)_
 
 <!-- TOC END -->
 
@@ -11291,10 +11292,11 @@ writes it on EVERY catalogue hot-water loop built without a
 performance-profile setpoint, so a proposed built from the catalogue — by the
 on-ramp, the sample generator or a user's `build_system` call — gets the same
 82/60 °C reset and the same mild-morning derating. A performance profile's
-`setpoint_temperature` replaces it. Whether 82/60 °C is the right DEFAULT for
-a proposed, particularly behind a condensing boiler, whose efficiency
-depends on low return water, is a design question this ruling does not
-settle.
+`setpoint_temperature` replaces it. The condensing gas-boiler plant is such a
+case: its profile declares a constant 60/40 °C design (D-120), so the reset
+never reaches the condensing rows; D-137 settles how those boilers run.
+Whether 82/60 °C is the right DEFAULT for other proposed loops is a design
+question this ruling does not settle.
 
 **Where.** `plant_loops.py` builds the reset as the boiler loop's default;
 `tests/necb/test_hvac_necb_2025.py` checks the built reference of both
@@ -11491,3 +11493,93 @@ before.
 
 - Who/when: phylroy ruled option B, 2026-12-30; implemented by Copilot.
   Behaviour changes only on the 14 rows listed above.
+
+<a id="d-137"></a>
+
+## D-137 — Catalogue condensing boilers run variable flow; no outdoor reset (#429)
+
+**Code.** Sentence 8.4.3.1.(2) (NECB 2020 and NECB 2025) requires the
+proposed energy model to be consistent with the building's specifications,
+including HVAC system types, capacities and controls. Neither edition states
+how a proposed condensing boiler's flow is controlled.
+
+**Finding.** #429 assumed the catalogue's condensing rows sat on D-133's
+82/60 °C reset. They do not. The `hw-gas-boiler-condensing` plant declares
+the `condensing_low_temperature` hot-water profile (D-120): a constant 60 °C
+supply with a 20 K design difference, so terminals and coils are sized on
+60/40 °C water. D-133's reset reaches only loops built without a profile
+setpoint. The rows are `bb-hwbb-condgasboiler`,
+`vav-hw-hwbb-condgasboiler-scrollchiller` and
+`mau-fc4-gas-condgasboiler-scrollchiller`.
+
+The boilers still barely condensed. They were left at the SDK default,
+`ConstantFlow`. A constant-flow boiler draws its design flow whenever it
+fires, the surplus returns through the demand-side bypass, and the mixed
+return held at 53–58 °C (heat-weighted), above the flue dew point for most
+of the season. The condensing curve (D-120, evaluated on the entering water)
+does respond to return temperature, so that return gave a seasonal
+efficiency of only 0.88.
+
+**Owner's rule.** Catalogue systems also build PROPOSED buildings, so a
+default must rest on the design merit of the equipment. A condensing
+installation is piped for low return water, which a constant-flow boiler on
+a bypassed loop does not have.
+
+**Measurement.** Each row ran annually on the shared fixture (Toronto CWEC
+2020, built as `scripts/necb_annual_sweep.py` builds it, with each boiler's
+own 0.94 efficiency and condensing curve kept). Gas is heating gas relative
+to the as-built row; unmet is occupied heating hours. No run had a Severe or
+Fatal error.
+
+| Row | Variant | Unmet heating h | Gas | Seasonal efficiency |
+| --- | --- | --- | --- | --- |
+| `bb-hwbb` | as built: 60 °C constant, constant flow | 0 | 214.1 GJ | 0.880 |
+| `bb-hwbb` | 82/60 °C reset | 4 | 0 % | 0.875 |
+| `bb-hwbb` | 70/50 °C reset | 11.5 | −0.9 % | — |
+| `bb-hwbb` | 60 → 45 °C reset | 16.75 | −2.5 % | 0.901 |
+| `bb-hwbb` | **variable flow** | **0** | **−8.3 %** | **0.973** |
+| `vav-hw-hwbb` | as built | 0 | 425.5 GJ | 0.877 |
+| `vav-hw-hwbb` | 60 → 45 °C reset | 0 | −2.2 % | — |
+| `vav-hw-hwbb` | **variable flow** | **0** | **−7.2 %** | **0.974** |
+| `mau-fc4` | as built | 0 | 675.5 GJ | 0.883 |
+| `mau-fc4` | 82/60 °C reset | 8.5 | +0.3 % | — |
+| `mau-fc4` | 70/50 °C reset | 33.25 | −1.4 % | — |
+| `mau-fc4` | 60 → 45 °C reset | 27.5 | −3.0 % | 0.910 |
+| `mau-fc4` | 60 → 40 °C reset | 40 | −3.6 % | — |
+| `mau-fc4` | **variable flow** | **0** | **−8.0 %** | **0.967** |
+
+With variable flow the heat-weighted return fell to 19.5 °C (`bb-hwbb`) and
+23.4 °C (`mau-fc4`), and pump energy fell too (`vav-hw-hwbb` 40 → 34 GJ).
+
+**The 0.97 is an upper bound.** EnergyPlus sized the convective baseboards
+for 60/40 °C water, so throttled water leaves them near room temperature;
+the condensing table also holds its edge value below 26.7 °C (80 °F). A real
+installation's return will sit somewhat higher and its efficiency somewhat
+lower. The direction and the absence of any comfort cost are what the
+ruling rests on.
+
+**Ruling.**
+
+- The catalogue's condensing boilers (`_condense` in `plant_loops.py`, both
+  boilers of the plant) run `LeavingSetpointModulated`. The 60/40 °C
+  constant design of D-120 stays. Flow mode follows `boiler_type`, which is
+  already part of the plant's reuse identity, so no identity key is added.
+  Conventional boilers keep `ConstantFlow`.
+- An outdoor reset is rejected: a 60 → 45 °C reset cost 17 (`bb-hwbb`) and
+  28 (`mau-fc4`) more unmet heating hours, and on top of variable flow it
+  saved under 1 % more gas (196.41 → 196.26 GJ and 621.60 → 621.57 GJ). A
+  performance profile cannot express a reset either.
+- `scripts/necb_annual_sweep.py` keeps a typed catalogue boiler's own
+  efficiency, curve, curve variable and flow mode through the NECB efficiency
+  pass (`own_boiler_performance`), as `own_fan_curves` does for fans. Without
+  it the pass wrote the reference's 0.90 non-condensing boiler into these
+  proposed-style builds: seasonal efficiency about 0.6–0.7 and 29–47 % more
+  gas. Boilers with no declared type keep the pass's values as before.
+
+**What moves.** The three condensing rows, and the 343 plant pairs that use
+the condensing plant: their build digests and the runtime basis change, so
+sizing-verified pairs need a re-seal. No frozen scenario or shipped sample
+uses this plant. The NECB reference is unchanged: D-133's 82/60 °C reset and
+`efficiency.py`'s reference boiler rules still apply there.
+
+- Who/when: phylroy ruled option A, 2026-12-30; implemented by Copilot.

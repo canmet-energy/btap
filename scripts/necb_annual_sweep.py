@@ -19,8 +19,9 @@ Per system:
   Heating-only, cooling-only and ventilation-only rows get an unreachable
   setpoint on the side they do not serve.
 - A sizing run, NECB 2020 minimum efficiencies on the sized equipment
-  (each VAV fan keeps its own part-load curve, below), and
-  an annual run.
+  (each VAV fan keeps its own part-load curve, and a typed catalogue boiler,
+  the condensing plant's, its own efficiency, curve and flow mode, below),
+  and an annual run.
 - The 8.4.1.2.(5) rule, applied to this one building: any zone over
   `LIMIT_H` occupied unmet heating or cooling hours has its zone sizing
   factor raised by `STEP` and the system is rebuilt, resized and rerun, at
@@ -273,7 +274,7 @@ def run_once(system_id, work, zone_factors, pair=None):
     # sizing run (D-101, #424); the sweep builds the same way, so it does too.
     import btap.modeling as modeling
     row["shared_units"] = len(modeling.elect_control_zones(model, audit=audit))
-    with own_fan_curves(model):
+    with own_fan_curves(model), own_boiler_performance(model):
         hvac.efficiency.apply(model, code=CODE, audit=audit)
     row["efficiency_decisions"] = sum(
         1 for e in audit.entries if e.get("step") == "efficiency"
@@ -322,6 +323,43 @@ def own_fan_curves(model):
             for name, value in saved.get(str(fan.handle()), {}).items():
                 if value is not None:
                     getattr(fan, "set" + name[0].upper() + name[1:])(value)
+
+
+#: The boiler fields a catalogue plant DECLARES for a typed boiler (D-120,
+#: D-137) and the NECB efficiency pass overwrites with the reference's.
+_BOILER_FIELDS = ("nominalThermalEfficiency", "efficiencyCurveTemperatureEvaluationVariable",
+                  "normalizedBoilerEfficiencyCurve", "boilerFlowMode")
+
+
+@contextlib.contextmanager
+def own_boiler_performance(model):
+    """Keep a typed catalogue boiler's own performance across the NECB
+    efficiency pass (#429), as `own_fan_curves` does for fans.
+
+    The pass gives every boiler the edition's minimum efficiency, its part-load
+    curve and constant flow: the REFERENCE's boiler. A condensing plant
+    (`btap_boiler_type`) declares its own 0.94 efficiency, return-temperature
+    curve and variable flow; under the pass it ran a seasonal efficiency of
+    about 0.6 and 29-47 % more gas. A boiler with no declared type keeps the
+    pass's values, as before: the catalogue states no performance for it."""
+    from btap.modeling.hvac.systems.plant_loops import BOILER_TYPE_FEATURE
+
+    def typed(boiler):
+        if not boiler.hasAdditionalProperties():
+            return False
+        feature = boiler.additionalProperties().getFeatureAsString(BOILER_TYPE_FEATURE)
+        return feature.is_initialized() and bool(feature.get())
+
+    saved = {str(b.handle()): {name: _optional_value(getattr(b, name)())
+                               for name in _BOILER_FIELDS}
+             for b in model.getBoilerHotWaters() if typed(b)}
+    try:
+        yield
+    finally:
+        for boiler in model.getBoilerHotWaters():
+            for name, value in saved.get(str(boiler.handle()), {}).items():
+                if value is not None:
+                    getattr(boiler, "set" + name[0].upper() + name[1:])(value)
 
 
 def _optional_value(value):

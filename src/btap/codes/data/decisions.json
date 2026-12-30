@@ -5485,6 +5485,41 @@
           ]
         }
       ]
+    },
+    {
+      "id": "D-137",
+      "title": "Catalogue condensing gas boilers run variable flow on the 60/40 °C loop; no outdoor reset",
+      "kind": "runtime_unwired",
+      "editions": [
+        "necb2020",
+        "necb2025"
+      ],
+      "summary": "Issue #429 asked whether the 82/60 degC reset is the right default behind a condensing boiler. The premise was wrong: the condensing plant already declares a constant 60 degC supply with a 20 K design difference (D-120), so the reset never reaches it. Its boilers still barely condensed because they ran ConstantFlow: a constant-flow boiler draws its design flow whenever it fires and the surplus returns through the demand bypass, which held the heat-weighted return at 53-58 degC. Catalogue systems also build PROPOSED buildings, so the plant now models what a condensing installation does: its boilers run LeavingSetpointModulated (variable flow), measured at 7-8 % less heating gas and no change in unmet hours on all three condensing rows in Toronto. An outdoor reset to 40-45 degC was rejected: 17-28 more unmet hours for 0-1 % more saving. The annual sweep now keeps a typed catalogue boiler's own efficiency, curve and flow mode through the NECB efficiency pass, as it does fan curves. The reference is unchanged (D-133). Ruled by phylroy.",
+      "requirements": [
+        {
+          "id": "catalogue_condensing_boiler_flow",
+          "label": "Flow control of a proposed condensing gas boiler the specifications do not state",
+          "decided": "Where the system description specifies a condensing gas boiler but not its flow control, the boiler is modelled with variable flow on its 60/40 degC design loop, which is how condensing installations keep the return water cold enough to condense.",
+          "sources": [
+            {
+              "code": "necb",
+              "edition": "2020",
+              "role": "governing",
+              "references": [
+                "8.4.3.1.(2)"
+              ]
+            },
+            {
+              "code": "necb",
+              "edition": "2025",
+              "role": "governing",
+              "references": [
+                "8.4.3.1.(2)"
+              ]
+            }
+          ]
+        }
+      ]
     }
   ]
 }

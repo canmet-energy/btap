@@ -584,13 +584,19 @@ def _condense(model, boiler):
     """Make `boiler` the D-120 condensing boiler: the ENERGY STAR minimum
     thermal efficiency, rated at the 80 F DOE test inlet, and an efficiency
     that follows part-load ratio AND the entering (return) water temperature
-    (NECB 2025 Table 8.4.6.2, Condensing)."""
+    (NECB 2025 Table 8.4.6.2, Condensing).
+
+    It runs variable flow (D-137). A ``ConstantFlow`` boiler draws its design
+    flow whenever it fires and the surplus returns through the demand bypass,
+    which held the return at 53-58 C on the 60 C loop, mostly above the flue
+    dew point, so the boiler barely condensed."""
     from btap.modeling.hvac.components import curves as curves_mod
     curve = curves_mod.build(model, CONDENSING_BOILER_CURVE)
     boiler.setNominalThermalEfficiency(
         curves_mod.data()[CONDENSING_BOILER_CURVE]['rated_thermal_efficiency'])
     boiler.setEfficiencyCurveTemperatureEvaluationVariable('EnteringBoiler')
     boiler.setNormalizedBoilerEfficiencyCurve(curve)
+    boiler.setBoilerFlowMode('LeavingSetpointModulated')
     boiler.additionalProperties().setFeature(BOILER_TYPE_FEATURE, 'condensing')
 
 
@@ -1160,8 +1166,9 @@ def hot_water(model, fuel='NaturalGas', backup_fuel=None, reuse=True, source='bo
     :param boiler_type: for ``source='boiler'`` only — None (the conventional
         plant) or ``'condensing'`` (D-120: both boilers rated at the ENERGY
         STAR minimum, with an efficiency that follows part load AND return
-        water temperature). Part of the reuse identity, so a condensing plant
-        and a conventional plant are never shared.
+        water temperature, run variable flow under D-137). Part of the reuse
+        identity, so a condensing plant and a conventional plant are never
+        shared; the flow mode follows the type and adds no identity of its own.
     :return: openstudio.model.PlantLoop
     """
     if source not in HOT_WATER_SOURCES:

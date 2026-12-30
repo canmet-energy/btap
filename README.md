@@ -425,7 +425,7 @@ usefully, for each partial article's specific gap.
 ## Decisions and assumptions
 
 Where the code needs interpreting, the interpretation is written down rather than
-buried in the source. **135 decisions** are recorded in
+buried in the source. **136 decisions** are recorded in
 **[necb_decisions.md](docs/necb_decisions.md)** — 79 of them
 active at runtime, tagging the audit entries they govern.
 
@@ -436,7 +436,7 @@ energy is represented.
 
 The HTML report's **"Decisions and assumptions applied"** appendix lists the ones
 that actually fired in *your* run — so a reviewer sees the judgement calls that
-affected this building, not all 135.
+affected this building, not all 136.
 
 ---
 

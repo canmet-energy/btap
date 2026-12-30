@@ -156,5 +156,42 @@ class TestTheFanCurve(unittest.TestCase):
         self.assertEqual(built, {f.nameString(): curve(f) for f in fans})
 
 
+@needs_sdk
+class TestTheBoilerPerformance(unittest.TestCase):
+    def test_a_condensing_boiler_keeps_its_own_performance_through_the_NECB_efficiency_pass(self):
+        """The pass writes the REFERENCE's boiler: under it the condensing rows
+        ran a seasonal efficiency of about 0.6 (#429, D-137)."""
+        from btap.audit import AuditLog
+        from btap.codes.necb import hvac
+
+        def performance(model):
+            return {b.nameString().split(" ")[0]: (
+                b.nominalThermalEfficiency(),
+                b.normalizedBoilerEfficiencyCurve().get().nameString()
+                if b.normalizedBoilerEfficiencyCurve().is_initialized() else None,
+                b.boilerFlowMode()) for b in model.getBoilerHotWaters()}
+
+        def sized(row):
+            model = sweep.prepare(row, AuditLog())[0]
+            for boiler in model.getBoilerHotWaters():
+                boiler.setNominalCapacity(50000.0)
+            return model
+
+        condensing = sized("bb-hwbb-condgasboiler")
+        built = performance(condensing)
+        with sweep.own_boiler_performance(condensing):
+            hvac.efficiency.apply(condensing, code=sweep.CODE, audit=AuditLog())
+            self.assertNotEqual(built, performance(condensing),
+                                "the pass no longer writes a boiler; drop own_boiler_performance")
+        self.assertEqual(built, performance(condensing))
+
+        conventional = sized("bb-hwbb-gasboiler")
+        with sweep.own_boiler_performance(conventional):
+            hvac.efficiency.apply(conventional, code=sweep.CODE, audit=AuditLog())
+        passed = performance(conventional)
+        self.assertTrue(all(curve for _eff, curve, _mode in passed.values()),
+                        "a boiler with no declared type keeps the pass's curve")
+
+
 if __name__ == "__main__":
     unittest.main()
