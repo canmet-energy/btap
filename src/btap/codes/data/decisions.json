@@ -5409,6 +5409,47 @@
           ]
         }
       ]
+    },
+    {
+      "id": "D-135",
+      "title": "Unmet hours are counted at a 1.0 °C reporting tolerance unless the model or the user says otherwise",
+      "kind": "runtime",
+      "editions": [
+        "necb2020",
+        "necb2025"
+      ],
+      "summary": "NECB 8.4.1.2.(3) to (5) limit the hours a thermal block's heating or cooling loads are not met, but do not say how far from setpoint a zone must be for an hour to count. EnergyPlus counts at 0.2 degC unless OutputControl:ReportingTolerances says otherwise. BTAP uses 1.0 degC for heating and cooling, matching the +1 degC throttling range that 8.4.3.7.(1) prescribes when the proposed specifications give none. Models BTAP creates carry 1.0 degC; every BTAP simulation fills 1.0 degC into a field the model leaves at the EnergyPlus default; a tolerance the model writes is kept. A compliance run applies the value to the proposed before the reference is cloned from it, so both use the same; unmet_tolerance= and --unmet-tolerance set it explicitly. The value is audited and reported beside the unmet hours. Ruled by phylroy (#391).",
+      "requirements": [
+        {
+          "id": "unmet_hours_tolerance",
+          "label": "How far from setpoint a zone must be for an hour to count as unmet",
+          "decided": "An hour counts as unmet when the zone is more than 1.0 degC from its heating or cooling setpoint, unless the model or the user sets another tolerance; proposed and reference use the same value.",
+          "sources": [
+            {
+              "code": "necb",
+              "edition": "2020",
+              "role": "governing",
+              "references": [
+                "8.4.1.2.(3)",
+                "8.4.1.2.(4)",
+                "8.4.1.2.(5)",
+                "8.4.3.7.(1)"
+              ]
+            },
+            {
+              "code": "necb",
+              "edition": "2025",
+              "role": "governing",
+              "references": [
+                "8.4.1.2.(3)",
+                "8.4.1.2.(4)",
+                "8.4.1.2.(5)",
+                "8.4.3.7.(1)"
+              ]
+            }
+          ]
+        }
+      ]
     }
   ]
 }

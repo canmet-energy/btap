@@ -80,7 +80,7 @@ def create(*, shape, model=None, audit=None, **params):
     from btap.modeling.geometry import wizards
 
     audit = audit or AuditLog()
-    model = model or openstudio.model.Model()
+    model = model or _new_model()
     shape = str(shape).lower()
     if shape not in SHAPES:
         raise ValueError(f"unknown shape '{shape}' ({', '.join(SHAPES)})")
@@ -178,13 +178,11 @@ def create_from_footprint(*, geojson=None, points=None, height_m=None, storeys=N
     member of SHAPES. The audit entry carries full provenance (`source=`),
     and `core_perimeter` degrades to `single` with a warning when the outline
     cannot carry a core."""
-    import openstudio
-
     from btap._compat import ruby_round
     from btap.modeling.geometry import footprint as fp
 
     audit = audit or AuditLog()
-    model = model or openstudio.model.Model()
+    model = model or _new_model()
     source = source or {}
     if geojson is not None and points is not None:
         raise ValueError("pass either geojson= or points=, not both")
@@ -343,7 +341,7 @@ def bar(*, space_type_ratios, model=None, length=50.0, width=20.0,
     from btap.modeling.geometry import bar as bar_engine
 
     audit = audit or AuditLog()
-    model = model or openstudio.model.Model()
+    model = model or _new_model()
     if not space_type_ratios:
         raise ValueError("space_type_ratios must not be empty")
 
@@ -823,6 +821,17 @@ def hvac_icon_defs():
 
 
 # --- Facade plumbing (ports of the Ruby module helpers) --------------------
+
+def _new_model():
+    """A new model as BTAP creates one: unmet-hours tolerances 1.0 C (D-135)."""
+    import openstudio
+
+    from btap import _reporting_tolerance
+
+    model = openstudio.model.Model()
+    _reporting_tolerance.apply(model)
+    return model
+
 
 def _normalize_storey_aliases(params, shape):
     """Rewrites the canonical storey names to the spellings the shape's

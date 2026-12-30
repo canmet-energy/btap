@@ -1637,11 +1637,11 @@
         }
       ],
       "extractor": "scripts/fetch_necb_provisions.py",
-      "retrieved": "2026-12-02",
+      "retrieved": "2026-12-30",
       "method": "generated",
       "source_verification": "archived",
       "note": "The retained provisions.result.json is the exact bounded set of authorized MCP tool results. source_artifacts is the canonical two-input descriptor and also pins coverage/articles_8_4.json, which supplies Section 8.4 structure and table-note identities without duplicating that cache.",
-      "result_sha256": "985887d633508d7aed2c2947501c79437bbeed009e912ecadebe60fef1a54631"
+      "result_sha256": "dbd0a5ce483e713d6597e5e9896990528ac6202b4e76c8bfe543b466187267c9"
     },
     "tables/legacy_space_type_translations.json": {
       "source": "oracle:f01da13a6b89e45761d1ede481fedb1c1aeb6ea0",

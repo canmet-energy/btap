@@ -30,7 +30,7 @@ btap-compliance my-building.osm --epw toronto.epw
 Proposed              2,725            3.4        800.0
 Reference             3,025            3.8        800.0
 Margin                300.0   9.9% under target   Tier 1
-Unmet hours  heating 0.8 / 24.8 h    cooling 13.5 / 0.0 h
+Unmet hours  heating 0.8 / 24.8 h    cooling 13.5 / 0.0 h    (tolerance 1.0 C)
 ------------------------------------------------------------------
 
   VERDICT: COMPLIANT   (NECB 2020, Division B, Article 8.4.1.2)
@@ -134,6 +134,12 @@ such as `--thermal-bridging "efficient (BETBG)"`. If your NECB 2025 model
 already includes bridge losses, `--thermal-bridging none` avoids counting them
 twice, but it also disables the reference adjustment. See the
 [thermal bridging guide](src/README.md#thermal-bridging).
+
+**Unmet hours:** an hour counts as unmet when a zone is more than 1.0 °C from
+its heating or cooling setpoint, the +1 °C range of Article 8.4.3.7. A
+tolerance written in your model's `OutputControl:ReportingTolerances` is kept;
+`--unmet-tolerance C` sets another for both the proposed and the reference
+(D-135). Models created with BTAP carry 1.0 °C.
 
 **Expect it to take 40–90 minutes.** A determination is four EnergyPlus
 simulations — proposed sizing, proposed annual, reference sizing, reference
@@ -419,8 +425,8 @@ usefully, for each partial article's specific gap.
 ## Decisions and assumptions
 
 Where the code needs interpreting, the interpretation is written down rather than
-buried in the source. **133 decisions** are recorded in
-**[necb_decisions.md](docs/necb_decisions.md)** — 78 of them
+buried in the source. **134 decisions** are recorded in
+**[necb_decisions.md](docs/necb_decisions.md)** — 79 of them
 active at runtime, tagging the audit entries they govern.
 
 A decision records what the code says, how we read it, what we rejected, and why.
@@ -430,7 +436,7 @@ energy is represented.
 
 The HTML report's **"Decisions and assumptions applied"** appendix lists the ones
 that actually fired in *your* run — so a reviewer sees the judgement calls that
-affected this building, not all 133.
+affected this building, not all 134.
 
 ---
 

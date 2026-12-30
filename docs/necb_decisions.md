@@ -182,6 +182,7 @@ audit are drained and archived — see `docs/README.md`.
 - **D-132** — Cooling sizing adds the DDY's warm-season monthly 0.4% design days _(runtime)_
 - **D-133** — The reference keeps the Code's 82/60 °C hot-water reset with terminals sized at 82 °C _(runtime_unwired)_
 - **D-134** — The System 2 and 5 make-up air unit keeps its 13 °C cap and its zero-capacity heating coil _(runtime_unwired)_
+- **D-135** — Unmet hours are counted at a 1.0 °C reporting tolerance unless the model or the user says otherwise _(runtime)_
 
 <!-- TOC END -->
 
@@ -11351,3 +11352,51 @@ equally.
 
 - Who/when: phylroy ruled option (a), 2026-12-29; recorded by Copilot. No
   runtime output changes.
+
+<a id="d-135"></a>
+
+## D-135 — Unmet hours at a 1.0 °C reporting tolerance (#391)
+
+**Code.** Sentences 8.4.1.2.(3) and (4) limit the hours in which a thermal
+block's heating or cooling loads are not met to 100 in a simulated year, and
+(5) lets the reference's capacity be increased until they are. None of them
+says how far from setpoint a zone must be before an hour counts. Sentence
+8.4.3.7.(1) (Space Temperature Control) prescribes a "+1 °C" throttling range
+when the proposed building's specifications give none.
+
+**What EnergyPlus does.** `OutputControl:ReportingTolerances` sets the
+tolerance for heating and cooling separately, 0–10 °C, and defaults both to
+0.2 °C. A zone hour 0.3 °C below its heating setpoint is "not met" at the
+default, although the thermostat it models has a wider deadband than that.
+Before this decision every BTAP run used the default, and it is not part of
+what a submitter writes in a model: it decides which hours are counted, not
+how the building operates.
+
+**Ruling.** phylroy, #391:
+
+1. The default is **1.0 °C** for heating and cooling, the 8.4.3.7.(1) range.
+2. **Models BTAP creates carry it.** `btap.modeling.create`,
+   `create_from_footprint` and `bar` write 1.0 °C into a new model. A user who
+   wants another value changes it explicitly.
+3. **Every BTAP simulation fills it.** `runner.run_energyplus` writes 1.0 °C
+   into any field the model still leaves at the EnergyPlus default. A value
+   the model writes is kept, including 0.2 °C written explicitly.
+4. **Compliance applies it to the proposed, before the reference exists.**
+   The reference is a clone of the proposed, so both are counted at the same
+   tolerance. `performance_compliance(unmet_tolerance=C)` and
+   `btap-compliance --unmet-tolerance C` override both fields; the value is
+   validated against the IDD's 0–10 °C before any work starts.
+5. **It is disclosed.** The run's audit trail records the heating and cooling
+   tolerances and where they came from (explicit, the input model, or the BTAP
+   default), citing this decision. Each annual section of `report.json`
+   carries `unmet_tolerance_c`, and the CLI and HTML report print it beside
+   the unmet hours.
+
+**Effect.** Hours within 1 °C of setpoint no longer count, so unmet hours
+fall and fewer reference capacity iterations (8.4.1.2.(5), D-116) are needed.
+The frozen scenarios and the annual sweep's verdict were re-recorded with this
+change.
+
+The tolerance is applied in `btap/_reporting_tolerance.py`, at the top level
+of `btap`, so `btap.simulation` and `btap.modeling` can share it without
+importing the code layer.
