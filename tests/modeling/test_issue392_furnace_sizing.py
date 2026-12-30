@@ -70,6 +70,40 @@ class TestIssue392FurnaceSizing(unittest.TestCase):
                 self.assertEqual(heating, sizing.allOutdoorAirinHeating())
                 self.assertEqual(0, len(model.getAirLoopHVACOutdoorAirSystems()))
 
+    def test_no_catalogue_air_loop_WITHOUT_outdoor_air_is_sized_as_all_outdoor_air(self):
+        """The SDK constructs Sizing:System as 100% outdoor air, so every
+        family that builds no outdoor-air system must say otherwise; the CRAH
+        did not, and sized its coil on outdoor design air (#392)."""
+        import json
+
+        from tests.support import REPO_ROOT
+
+        rows = [r['id'] for r in json.loads(
+            (REPO_ROOT / 'tests/fixtures/system_simulation_status.json')
+            .read_text(encoding='utf-8'))['systems']]
+        recirculating = set()
+        for row_id in rows:
+            model = load_fixture()
+            modeling.build_system(model, row_id, _zones(model))
+            for loop in model.getAirLoopHVACs():
+                if loop.airLoopHVACOutdoorAirSystem().is_initialized():
+                    continue
+                recirculating.add(row_id)
+                sizing = loop.sizingSystem()
+                with self.subTest(row=row_id, loop=loop.nameString()):
+                    self.assertFalse(sizing.allOutdoorAirinCooling())
+                    self.assertFalse(sizing.allOutdoorAirinHeating())
+        self.assertIn('crah-acscrollchiller', recirculating)
+
+    def test_a_CRAH_sizing_block_that_names_the_flags_still_wins(self):
+        model = load_fixture()
+        result = modeling.build_system(
+            model, 'crah-acscrollchiller', _zones(model),
+            config={'sizing': {'all_outdoor_air_in_cooling': True}})
+        (loop,) = result.air_loops
+        self.assertTrue(loop.sizingSystem().allOutdoorAirinCooling())
+        self.assertFalse(loop.sizingSystem().allOutdoorAirinHeating())
+
     def test_explicit_control_zone_is_preserved(self):
         model = load_fixture()
         zones = _zones(model)
