@@ -125,3 +125,32 @@ class TestBuildOrderIndependence(unittest.TestCase):
 
 if __name__ == '__main__':
     unittest.main()
+
+
+@unittest.skipUnless(HAVE_SDK, 'OpenStudio SDK not importable')
+class TestBuiltSchedulesShareOneTemperatureLimits(unittest.TestCase):
+    """#382: with several identical temperature ScheduleTypeLimits in the
+    model, the SDK attached whichever came first in handle order, so the
+    same build referenced 'Temperature 1' on one run and 'Temperature 2' on
+    the next. Every schedule a build creates now uses the first by name."""
+
+    def test_new_temperature_schedules_use_the_first_named_identical_limits(self):
+        from btap import modeling
+        from btap._compat import sorted_by_name
+        from tests.support import add_identical_temperature_limits, load_fixture
+
+        for _ in range(2):
+            model = load_fixture()
+            expected = add_identical_temperature_limits(model)
+            before = {str(s.handle()) for s in model.getSchedules()}
+            modeling.build_system(model, 'vav-hw-hwbb-gasboiler-scrollchiller',
+                                  sorted_by_name(model.getThermalZones()))
+            found = {}
+            for schedule in model.getSchedules():
+                limits = schedule.scheduleTypeLimits()
+                if (str(schedule.handle()) not in before and limits.is_initialized()
+                        and limits.get().unitType() == 'Temperature'):
+                    found[schedule.nameString()] = limits.get().nameString()
+            self.assertIn('CHW Temp', found)
+            self.assertIn('Supply Air Temp', found)
+            self.assertEqual({name: expected for name in found}, found)
