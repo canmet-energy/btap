@@ -474,6 +474,10 @@ DETERMINATION_SCENARIOS = [
     # day now sizes it). Larger VAV airflow costs the proposed more reheat
     # (gas +10.6%) and fan energy (+10%), site +3.6%, against reference +1.1%,
     # so proposed/target rises.
+    #
+    # D-135 (#391) counts unmet hours at a 1.0 C reporting tolerance instead
+    # of EnergyPlus's 0.2 C: reference cooling unmet 8.25 -> 0.0 h. No energy
+    # moves (it changes the count, not the operation): still 108.2%.
     {"id": "determination-03-18-vav-hw-subset-reheat-annual",
      "lane": "parity", "kind": "cli", "replaces": [],
      "argv": ["<CORPUS>/18-vav-hw-subset-reheat.osm",
@@ -495,7 +499,7 @@ DETERMINATION_SCENARIOS = [
          {"op": "json_equals", "file": "report.json",
           "path": "reference.unmet_occupied_hours.heating", "value": 0.0},
          {"op": "json_equals", "file": "report.json",
-           "path": "reference.unmet_occupied_hours.cooling", "value": 8.25},
+           "path": "reference.unmet_occupied_hours.cooling", "value": 0.0},
          {"op": "json_equals", "file": "report.json",
            "path": "proposed.unmet_occupied_hours.cooling", "value": 0.0},
          # Per block, because an aggregate can hide four drifting blocks.
@@ -982,6 +986,8 @@ SYSTEM_25_SCENARIOS = [
     # reference cooling unmet falls 15.5 -> 4.5 h, heating moves 81.75 ->
     # 82.25 h, the proposed's 1.25 h cooling unmet clears, and the proposed
     # stays tier 2 (56.2 -> 57.2% of target).
+    # D-135 (#391) counts unmet hours at a 1.0 C reporting tolerance instead
+    # of 0.2 C: reference heating 82.25 -> 75.5 h, cooling 4.5 -> 0.0 h.
     {"id": "determination-07-system2-terminal-first-annual",
      "lane": "parity", "kind": "api", "replaces": [],
      "api_call": {"code": "necb2020", "simulate": "annual", "hdd": 3890,
@@ -1008,7 +1014,7 @@ SYSTEM_25_SCENARIOS = [
           "value": True},
          {"op": "json_equals", "file": "report.json",
           "path": "reference.unmet_occupied_hours",
-          "value": {"heating": 82.25, "cooling": 4.5}},
+          "value": {"heating": 75.5, "cooling": 0.0}},
          {"op": "json_equals", "file": "report.json",
           "path": "compliance_determination", "value": "conditional"},
          {"op": "json_equals", "file": "report.json",
