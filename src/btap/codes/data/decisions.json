@@ -5450,6 +5450,41 @@
           ]
         }
       ]
+    },
+    {
+      "id": "D-136",
+      "title": "Catalogue single-zone reheat setpoints default to equipment-backed supply limits: 13 °C minimum, 50 or 43 °C maximum",
+      "kind": "runtime_unwired",
+      "editions": [
+        "necb2020",
+        "necb2025"
+      ],
+      "summary": "Fourteen catalogue rows built their SetpointManager:SingleZoneReheat with no sizing block and so kept the OpenStudio SDK default of -99/99 degC. Catalogue systems also build PROPOSED buildings, so a default must rest on the design merit of the equipment on the loop, not on a reference-system convention. A builder whose sizing block names no limit now writes a 13 degC minimum and a maximum of 50 degC where a gas, electric or 82 degC hot-water coil heats the supply, else 43 degC (DX-only rows and hot-water coils on the 60 degC heat-pump loop). A value the sizing block names still wins. 50 degC is a design assumption from typical furnace temperature-rise ranges. Measured annually in Toronto, the maximum never binds and the minimum binds 0 to 186 h a year with no change in unmet hours or Severe errors. Ruled by phylroy (#433).",
+      "requirements": [
+        {
+          "id": "catalogue_single_zone_reheat_limits",
+          "label": "Supply-air temperature limits of a single-zone reheat control the proposed specifications do not state",
+          "decided": "Where the system description leaves the single-zone reheat supply limits unset, the minimum is 13 degC and the maximum is what the heating equipment on the loop can supply by design: 50 degC for gas, electric and high-temperature hot-water coils, 43 degC otherwise.",
+          "sources": [
+            {
+              "code": "necb",
+              "edition": "2020",
+              "role": "governing",
+              "references": [
+                "8.4.3.1.(2)"
+              ]
+            },
+            {
+              "code": "necb",
+              "edition": "2025",
+              "role": "governing",
+              "references": [
+                "8.4.3.1.(2)"
+              ]
+            }
+          ]
+        }
+      ]
     }
   ]
 }

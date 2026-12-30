@@ -16,7 +16,7 @@ from __future__ import annotations
 import openstudio
 
 from btap.modeling.hvac import equipment_class, naming
-from btap.modeling.hvac.components import coils, schedules
+from btap.modeling.hvac.components import coils, schedules, supply_air
 from btap.modeling.hvac.systems import baseboards
 from btap.modeling.hvac.systems.base_system import BaseSystem
 
@@ -197,12 +197,7 @@ class PSZ(BaseSystem):
         # Single-zone reheat setpoint manager tracking the control zone.
         spm = openstudio.model.SetpointManagerSingleZoneReheat(model)
         spm.setControlZone(control_zone)
-        if sizing.get('setpoint_manager_single_zone_reheat_supply_temp_min') is not None:
-            spm.setMinimumSupplyAirTemperature(
-                sizing['setpoint_manager_single_zone_reheat_supply_temp_min'])
-        if sizing.get('setpoint_manager_single_zone_reheat_supply_temp_max') is not None:
-            spm.setMaximumSupplyAirTemperature(
-                sizing['setpoint_manager_single_zone_reheat_supply_temp_max'])
+        supply_air.apply_single_zone_reheat_limits(spm, air_loop, sizing)
         spm.addToNode(air_loop.supplyOutletNode())
 
         # --- zones: sizing, baseboards, diffusers ---
