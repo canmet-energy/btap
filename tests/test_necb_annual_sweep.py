@@ -131,5 +131,30 @@ class TestTheOneOffOptions(unittest.TestCase):
                     sweep.main()
 
 
+@needs_sdk
+class TestTheFanCurve(unittest.TestCase):
+    def test_a_VAV_fan_keeps_its_own_curve_through_the_NECB_efficiency_pass(self):
+        """8.4.x.17's curve models the REFERENCE's fans; under it the PFP rows
+        ran ~10 K of fan heat at minimum flow (#426)."""
+        from btap.audit import AuditLog
+        from btap.codes.necb import hvac
+
+        def curve(fan):
+            return (fan.fanPowerMinimumFlowRateInputMethod(), fan.fanPowerMinimumFlowFraction(),
+                    *(getattr(fan, f"fanPowerCoefficient{i}")().get() for i in range(1, 6)))
+
+        model = sweep.prepare("vav-elec-pfp-scrollchiller", AuditLog())[0]
+        fans = model.getFanVariableVolumes()
+        self.assertTrue(fans)
+        for fan in fans:
+            fan.setMaximumFlowRate(5.0)  # sized enough for the curve to be chosen
+        built = {fan.nameString(): curve(fan) for fan in fans}
+        with sweep.own_fan_curves(model):
+            hvac.efficiency.apply(model, code=sweep.CODE, audit=AuditLog())
+            self.assertNotEqual(built, {f.nameString(): curve(f) for f in fans},
+                                "the pass no longer writes a fan curve; drop own_fan_curves")
+        self.assertEqual(built, {f.nameString(): curve(f) for f in fans})
+
+
 if __name__ == "__main__":
     unittest.main()

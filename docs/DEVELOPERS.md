@@ -687,7 +687,10 @@ with `--check --backend local`. The plant-pair sweep
 `scripts/necb_annual_sweep.py` is an annual, not a sizing, check of every
 catalogue system on an NECB 2020 version of the 5-zone fixture. It uses the
 NECB-A thermostats, whose design day carries the night setback, and Kiva
-ground. It applies the 8.4.1.2.(5) capacity increase per zone and reports
+ground. It applies the NECB 2020 minimum equipment efficiencies, but each VAV
+fan keeps its own part-load curve: 8.4.x.17's curve models the reference's
+fans, and under it the fan-powered rows ran about 10 K of fan heat (#426). It
+applies the 8.4.1.2.(5) capacity increase per zone and reports
 unmet hours before and after. `--record` writes the committed verdict,
 `tests/fixtures/annual_sweep_status.json`; `--check` re-runs it, writes
 nothing, and fails when a row's `status` or first-round `raw_status` changes

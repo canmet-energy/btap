@@ -18,7 +18,8 @@ Per system:
 - The system, one unit per zone for single-zone rows (D-101's on-ramp rule).
   Heating-only, cooling-only and ventilation-only rows get an unreachable
   setpoint on the side they do not serve.
-- A sizing run, NECB 2020 minimum efficiencies on the sized equipment, and
+- A sizing run, NECB 2020 minimum efficiencies on the sized equipment
+  (each VAV fan keeps its own part-load curve, below), and
   an annual run.
 - The 8.4.1.2.(5) rule, applied to this one building: any zone over
   `LIMIT_H` occupied unmet heating or cooling hours has its zone sizing
@@ -63,6 +64,7 @@ Results go to `<out>/results.json`, one row per system.
 from __future__ import annotations
 
 import argparse
+import contextlib
 import json
 import re
 import sqlite3
@@ -271,7 +273,8 @@ def run_once(system_id, work, zone_factors, pair=None):
     # sizing run (D-101, #424); the sweep builds the same way, so it does too.
     import btap.modeling as modeling
     row["shared_units"] = len(modeling.elect_control_zones(model, audit=audit))
-    hvac.efficiency.apply(model, code=CODE, audit=audit)
+    with own_fan_curves(model):
+        hvac.efficiency.apply(model, code=CODE, audit=audit)
     row["efficiency_decisions"] = sum(
         1 for e in audit.entries if e.get("step") == "efficiency"
         and e.get("level") == "decision")
@@ -291,6 +294,40 @@ def run_once(system_id, work, zone_factors, pair=None):
     row["status"] = ("ok" if row.get("completed") and not row["severe"]
                      and not row["fatal"] else "simulation_error")
     return row
+
+
+#: `FanVariableVolume` part-load fields the NECB efficiency pass overwrites
+#: with the 8.4.x.17 REFERENCE fan curve.
+_FAN_CURVE_FIELDS = ("fanPowerMinimumFlowRateInputMethod", "fanPowerMinimumFlowFraction",
+                     *(f"fanPowerCoefficient{i}" for i in range(1, 6)))
+
+
+@contextlib.contextmanager
+def own_fan_curves(model):
+    """Keep each VAV fan's part-load curve across the NECB efficiency pass (#426).
+
+    8.4.x.17 says how to model the REFERENCE building's fans: below a flow
+    fraction D a fan draws E of its rated power (68% below 47% flow, or 50%
+    below 35%). The sweep builds catalogue systems as proposed designs, and a
+    proposed keeps the curve it was built with. Under the reference curve the
+    fan-powered (PFP) rows, whose boxes take 3-8% primary air, ran 9.5-10.7 K
+    of fan heat and about 6x the fan energy; a VAV reheat row ran 7.7x."""
+    saved = {str(f.handle()): {name: _optional_value(getattr(f, name)())
+                               for name in _FAN_CURVE_FIELDS}
+             for f in model.getFanVariableVolumes()}
+    try:
+        yield
+    finally:
+        for fan in model.getFanVariableVolumes():
+            for name, value in saved.get(str(fan.handle()), {}).items():
+                if value is not None:
+                    getattr(fan, "set" + name[0].upper() + name[1:])(value)
+
+
+def _optional_value(value):
+    if hasattr(value, "is_initialized"):
+        return value.get() if value.is_initialized() else None
+    return value
 
 
 def next_factors(row, factors, global_factors):
