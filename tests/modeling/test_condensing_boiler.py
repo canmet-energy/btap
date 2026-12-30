@@ -93,11 +93,20 @@ class TestThePlant(unittest.TestCase):
                 self.assertEqual(2, curve.numVariables())
                 self.assertTrue(curve.to_TableLookup().is_initialized())
 
+    def test_condensing_boilers_run_variable_flow(self):
+        """D-137: constant flow sent the surplus round the demand bypass and
+        held the return at 53-58 C, above the flue dew point."""
+        model = load_fixture()
+        _build(model, CONDENSING)
+        self.assertEqual(['LeavingSetpointModulated'] * 2,
+                         [b.boilerFlowMode() for b in model.getBoilerHotWaters()])
+
     def test_the_conventional_plant_is_unchanged(self):
         model = load_fixture()
         _build(model, CONVENTIONAL)
         for boiler in model.getBoilerHotWaters():
             self.assertFalse(boiler.normalizedBoilerEfficiencyCurve().is_initialized())
+            self.assertEqual('ConstantFlow', boiler.boilerFlowMode())
             self.assertNotIn('btap_boiler_type',
                              boiler.additionalProperties().featureNames())
 
