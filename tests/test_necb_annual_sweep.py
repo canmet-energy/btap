@@ -103,6 +103,33 @@ class TestRealisticSetup(unittest.TestCase):
                     if z.nameString().upper() == "THERMAL ZONE 5")
         self.assertEqual(1.5, core.sizingZone().zoneHeatingSizingFactor().get())
 
+    def test_a_PAIR_builds_its_substituted_plant_not_the_base_rows(self):
+        from btap.audit import AuditLog
+        from tests.necb import plant_pair_support as pps
+
+        base = "psz-gas-hwbb-gasboiler"
+        pair = next(p for p in pps.enumerate_pairs()
+                    if p["id"] == f"{base}|hot_water=hw-awhp-elec-backup")
+        plain = sweep.prepare(base, AuditLog())[0]
+        paired = sweep.prepare(base, AuditLog(), None, pair)[0]
+        self.assertEqual((2, 0), (len(plain.getBoilerHotWaters()),
+                                  len(plain.getHeatPumpPlantLoopEIRHeatings())))
+        self.assertEqual((1, 1), (len(paired.getBoilerHotWaters()),
+                                  len(paired.getHeatPumpPlantLoopEIRHeatings())))
+
+
+class TestTheOneOffOptions(unittest.TestCase):
+    def test_the_gated_modes_refuse_them(self):
+        import sys
+        from unittest import mock
+
+        for extra in (["--pairs"], ["--limit", "3"], ["--rounds", "0"], ["--id", "x"]):
+            for mode in ("--check", "--record"):
+                with self.subTest(mode=mode, extra=extra), \
+                        mock.patch.object(sys, "argv", ["sweep", mode, "--workers", "1", *extra]), \
+                        mock.patch("sys.stderr"), self.assertRaises(SystemExit):
+                    sweep.main()
+
 
 if __name__ == "__main__":
     unittest.main()
