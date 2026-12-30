@@ -4,13 +4,20 @@ coils (FPFC) or two-pipe fan coils (TPFC, via an outdoor-temperature changeover,
 do the conditioning. Hot-water and chilled/condenser-water plant serve the
 fan coils; the MAU cooling coil is DX (NECB curves) or hydronic per config.
 
+The MAU is a 100% outdoor-air unit (D-138): it mixes no return air, it is
+sized on the ventilation requirement (the `necb_mau` sizing block), and it
+resets its supply between 13 and 20 C on the zones' load (SetpointManager:Warmest),
+so it carries the ventilation load the zones' neutral-supply sizing (D-50) leaves
+to it. A sizing block that sets either all-outdoor-air flag false keeps a mixed
+unit, and one that names the single-zone-reheat limits instead of the Warmest
+ones keeps that manager: the block's values win.
+
 Legacy parity notes:
 - The MAU DX cooling coil uses the SEASONAL cooling availability schedule even for
   FPFC (legacy behavior, preserved). On TPFC it follows the changeover instead.
-- The MAU's SetpointManagerSingleZoneReheat has NO explicit control zone (legacy lets
-  OpenStudio pick). Its min/max supply temps are written 13.1/13.0 as in the legacy
-  source and act as a fixed 13 C cap; the MAU heating coil may size to 0 W because
-  the mostly-recirculated mixed air stays above it (D-134).
+- The pinned library's MAU is a MIXED unit sized on the sensible load, with a
+  single-zone-reheat manager written 13.1/13.0 (a fixed 13 C cap) and a heating
+  coil that sized to 0 W (D-134). D-138 departs from it.
 """
 
 from __future__ import annotations
@@ -313,10 +320,9 @@ class FanCoils(BaseSystem):
         # #217: attach through BaseSystem so energy recovery reaches
         # the OA nodes, which only exist once attached.
         self.attach_oa_system(model, oa_system, supply_inlet_node)
-
-        spm = openstudio.model.SetpointManagerSingleZoneReheat(model)
-        supply_air.apply_single_zone_reheat_limits(spm, air_loop, self.sizing)
-        spm.addToNode(air_loop.supplyOutletNode())
+        if self._full_outdoor_air():
+            self.run_on_full_outdoor_air(model, air_loop, oa_system)
+        self._supply_manager(model, air_loop).addToNode(air_loop.supplyOutletNode())
 
         # --- zones: sizing, fan coils, diffusers ---
         for zone in zones:
@@ -351,6 +357,25 @@ class FanCoils(BaseSystem):
                      },
                      suffix=None)
         return [air_loop]
+
+    def _full_outdoor_air(self):
+        """D-138: 100% outdoor air unless the sizing block says otherwise."""
+        return all(self.sizing.get(flag) is not False
+                   for flag in ('all_outdoor_air_in_cooling', 'all_outdoor_air_in_heating'))
+
+    def _supply_manager(self, model, air_loop):
+        """D-138: the Warmest load reset, unless the sizing block names only
+        the single-zone-reheat limits (the legacy realisation)."""
+        sizing = self.sizing
+        single_zone_reheat = any(sizing.get(key) is not None
+                                 for key in (supply_air.MIN_KEY, supply_air.MAX_KEY))
+        warmest = any(sizing.get(key) is not None
+                      for key in (supply_air.WARMEST_MIN_KEY, supply_air.WARMEST_MAX_KEY))
+        if single_zone_reheat and not warmest:
+            spm = openstudio.model.SetpointManagerSingleZoneReheat(model)
+            return supply_air.apply_single_zone_reheat_limits(spm, air_loop, sizing)
+        return supply_air.warmest_reset(
+            model, sizing, name=f"{self.config['sys_abbr']} MAU Supply Air Temp Reset")
 
     def _add_zone_fan_coil(self, model, zone, fan_coil_type, always_on,
                            htg_avail_sch, clg_avail_sch, *, hw_loop, chw_loop):

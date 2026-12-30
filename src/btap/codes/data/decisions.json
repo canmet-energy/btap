@@ -5377,18 +5377,18 @@
     },
     {
       "id": "D-134",
-      "title": "The System 2 and 5 make-up air unit keeps its 13 °C cap and its zero-capacity heating coil",
+      "title": "The System 2 and 5 make-up air unit's 13 °C cap and zero-capacity heating coil are benign; superseded by D-138",
       "kind": "runtime_unwired",
       "editions": [
         "necb2020",
         "necb2025"
       ],
-      "summary": "The make-up air unit built for Systems 2 and 5 has its single-zone reheat setpoint written minimum 13.1 degC, maximum 13.0 degC, and its gas heating coil autosizes to 0 W. Both were reported as defects in the #422 sweep. Measured, they are not: the unit mixes about 8% outdoor air with return air, so on a -12 degC January hour its mixed air is 18.3 degC and its supply 18.6 degC, above the setpoint, and the coil correctly sizes to nothing; the inverted pair acts as a 13 degC cap that cools ventilation air in summer and passes mixed air in winter. Table 8.4.x.7.-B states no ventilation-air temperature. Behaviour is unchanged. The zone fan coils are sized as if the unit supplied neutral 20 degC air, which it does not; a dedicated 100% outdoor-air unit is a separate question. Ruled by phylroy.",
+      "summary": "The make-up air unit built for Systems 2 and 5 has its single-zone reheat setpoint written minimum 13.1 degC, maximum 13.0 degC, and its gas heating coil autosizes to 0 W. Both were reported as defects in the #422 sweep. Measured, they are not: the unit mixes about 8% outdoor air with return air, so on a -12 degC January hour its mixed air is 18.3 degC and its supply 18.6 degC, above the setpoint, and the coil correctly sizes to nothing; the inverted pair acts as a 13 degC cap that cools ventilation air in summer and passes mixed air in winter. Table 8.4.x.7.-B states no ventilation-air temperature. Behaviour was kept. The zone fan coils were sized as if the unit supplied neutral 20 degC air, which it did not; the open question of a dedicated 100% outdoor-air unit was studied in #430 and D-138 replaced the mixed unit. Ruled by phylroy.",
       "requirements": [
         {
           "id": "system_2_5_make_up_air_unit",
           "label": "Ventilation air unit serving the System 2 and System 5 fan coils",
-          "decided": "The make-up air unit mixes outdoor and return air and caps its supply at 13 degC; its heating coil is autosized and may size to zero when the mixed air never falls below the cap.",
+          "decided": "The mixed make-up air unit's 13 degC cap and zero-capacity heating coil were benign, not defects; D-138 later replaced the unit with a 100% outdoor-air one.",
           "sources": [
             {
               "code": "necb",
@@ -5480,6 +5480,70 @@
               "role": "governing",
               "references": [
                 "8.4.3.1.(2)"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "D-138",
+      "title": "The System 2 and 5 make-up air unit runs on 100% outdoor air, sized on the ventilation requirement, with a 13-20 °C load reset",
+      "kind": "runtime",
+      "editions": [
+        "necb2020",
+        "necb2025"
+      ],
+      "summary": "The make-up air unit built with the fan coils of Systems 2 and 5, in the reference and in the catalogue's mau-fc2 and mau-fc4 rows that build proposed buildings, now mixes no return air: it supplies 100% outdoor air at the ventilation requirement, its supply is reset by load between 13 and 20 degC by a SetpointManager:Warmest, and its heating coil is autosized for that air. Before, it mixed about 8% outdoor air into a flow equal to the fan coils' own, capped its supply at 13 degC and sized its heating coil to 0 W. Table 8.4.x.7.-B Note (2) asks for a single ventilation system that meets the outside-air rates, 8.4.x.9.(3) leaves the zone terminal the envelope load, and 8.4.x.18.(3)(a) resets the supply by the block's load. Measured annually in Toronto, site energy falls 27% on the four-pipe gas row and unmet hours fall on every row. The pinned gem's mixed unit is recorded as a finding; the Code wins. A value the sizing block names still wins. Ruled by phylroy (#430); supersedes D-134.",
+      "requirements": [
+        {
+          "id": "system_2_5_ventilation_unit_outdoor_air",
+          "label": "Outdoor air and airflow of the ventilation system serving the System 2 and System 5 fan coils",
+          "decided": "The ventilation system is a make-up air unit on 100% outdoor air whose airflow is the outdoor-air requirement of the blocks it serves; the fan coils carry the space loads.",
+          "sources": [
+            {
+              "code": "necb",
+              "edition": "2020",
+              "role": "governing",
+              "references": [
+                "Table 8.4.4.7.-B Note (2)",
+                "8.4.4.9.(3)",
+                "8.4.4.18.(1)",
+                "8.4.4.18.(2)"
+              ]
+            },
+            {
+              "code": "necb",
+              "edition": "2025",
+              "role": "governing",
+              "references": [
+                "Table 8.4.5.7.-B Note (2)",
+                "8.4.5.9.(3)",
+                "8.4.5.18.(1)",
+                "8.4.5.18.(2)"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "system_2_5_ventilation_unit_supply_reset",
+          "label": "Supply-air temperature control of the System 2 and System 5 ventilation system",
+          "decided": "The make-up air unit's supply is reset by load from 13 degC up to 20 degC, the warmest temperature that satisfies the zone needing the coolest air.",
+          "sources": [
+            {
+              "code": "necb",
+              "edition": "2020",
+              "role": "governing",
+              "references": [
+                "8.4.4.18.(3)"
+              ]
+            },
+            {
+              "code": "necb",
+              "edition": "2025",
+              "role": "governing",
+              "references": [
+                "8.4.5.18.(3)"
               ]
             }
           ]

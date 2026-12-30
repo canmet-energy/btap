@@ -67,13 +67,14 @@ TYPES = {
     "splitac": ("central", "Split-system air conditioner", "Split AC"),
     "evap": ("central", "Direct evaporative cooler", "DEC"),
     # Terminal FIRST: an engineer finds these by the zone terminal (phylroy,
-    # 2026-11-26). The NECB System 2/5 fan-coil unit is a MIXED-air handler
-    # (sizing.json `necb_mau`, all_outdoor_air false), so it is a "central air
-    # handler", not a make-up air unit; only MAU + PTAC is 100% outdoor air.
+    # 2026-11-26). Since D-138 the System 2/5 fan-coil ventilation unit is a
+    # 100% outdoor-air make-up air unit sized on the ventilation requirement
+    # (sizing.json `necb_mau`), as MAU + PTAC is; before it, it mixed return
+    # air and was named a "central air handler".
     "mau-ptac": ("oa_plus_zone", "PTAC + make-up air unit", "PTAC + MAU"),
     "doas-ptac": ("oa_plus_zone", "PTAC + DOAS", "PTAC + DOAS"),
-    "mau-fc4": ("oa_plus_zone", "Fan coils, four-pipe + central air handler", "FPFC + AHU"),
-    "mau-fc2": ("oa_plus_zone", "Fan coils, two-pipe + central air handler", "TPFC + AHU"),
+    "mau-fc4": ("oa_plus_zone", "Fan coils, four-pipe + make-up air unit", "FPFC + MAU"),
+    "mau-fc2": ("oa_plus_zone", "Fan coils, two-pipe + make-up air unit", "TPFC + MAU"),
     "doas-fc4": ("oa_plus_zone", "Fan coils, four-pipe + DOAS", "FPFC + DOAS"),
     "doas-pthp": ("oa_plus_zone", "Heat pumps, packaged terminal + DOAS", "PTHP + DOAS"),
     "doas-wshp": ("oa_plus_zone", "Heat pumps, water-loop + DOAS", "WSHP + DOAS"),
@@ -257,6 +258,17 @@ def _air_handler_oa(c):
     return "dedicated" if c.get("all_outdoor_air") else "mixed"
 
 
+def _fan_coil_mau_oa(c):
+    """FanCoils._full_outdoor_air: the `necb_mau` block runs the MAU on 100%
+    outdoor air (D-138); an explicit false all-outdoor-air flag mixes."""
+    sizing = c.get("sizing")
+    if not isinstance(sizing, dict):    # a block name: `necb_mau` is all-OA
+        return "dedicated"
+    mixed = any(sizing.get(flag) is False for flag in
+                ("all_outdoor_air_in_cooling", "all_outdoor_air_in_heating"))
+    return "mixed" if mixed else "dedicated"
+
+
 def _psz(c):
     heat_type = c.get("heating_coil_type")
     ashp = c.get("heat_source") == "ashp" or heat_type == "DX"   # psz.py: 'DX' alias
@@ -305,9 +317,9 @@ def _fan_coils(c, *, in_composite=False):
         facets.update(
             ahu_heating="none" if cooling_only else _fuel(c.get("mau_heating_coil_type", "Gas")),
             ahu_cooling="dx" if c.get("mau_cooling_type", "DX") == "DX" else "chilled_water",
-            # build_oa_system with `necb_mau` sizing (all_outdoor_air False):
-            # a mixed-air unit, whatever NECB's "MAU" label suggests
-            outdoor_air="mixed")
+            # fan_coils.py runs the unit on 100% outdoor air unless the
+            # sizing block sets an all-outdoor-air flag false (D-138)
+            outdoor_air=_fan_coil_mau_oa(c))
     return facets
 
 

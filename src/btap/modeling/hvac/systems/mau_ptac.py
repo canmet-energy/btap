@@ -9,7 +9,7 @@ from __future__ import annotations
 import openstudio
 
 from btap.modeling.hvac import naming
-from btap.modeling.hvac.components import coils, schedules
+from btap.modeling.hvac.components import coils, schedules, supply_air
 from btap.modeling.hvac.systems import baseboards
 from btap.modeling.hvac.systems.base_system import BaseSystem
 
@@ -75,11 +75,7 @@ class MauPtac(BaseSystem):
         self.attach_oa_system(model, oa_system, supply_inlet_node)
 
         if reference_hp:
-            spm = openstudio.model.SetpointManagerWarmest(model)
-            spm.setName('SAT Warmest Reset Heatpump')
-            spm.setStrategy('MaximumTemperature')
-            spm.setMinimumSetpointTemperature(13.0)
-            spm.setMaximumSetpointTemperature(20.0)
+            spm = supply_air.warmest_reset(model, name='SAT Warmest Reset Heatpump')
         else:
             sat = self.sizing.get('system_supply_air_temperature', 20.0)
             spm = openstudio.model.SetpointManagerScheduled(

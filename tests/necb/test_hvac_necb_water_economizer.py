@@ -103,6 +103,30 @@ class TestNecbWaterEconomizer(unittest.TestCase):
         self.assertEqual(7.0, entry['inputs']['capability_wet_bulb_c'])
         self.assertIsNotNone(hx)
 
+    def test_system_2_make_up_air_unit_is_full_outdoor_air_with_a_load_reset(self):
+        # D-138: Note (2)'s ventilation system is a 100% outdoor-air MAU sized
+        # on the ventilation requirement, its supply reset by load (18.(3)(a))
+        for code, prefix in (('necb2020', '8.4.4'), ('necb2025', '8.4.5')):
+            with self.subTest(code=code):
+                result, audit = self.sys2_reference(code)
+                loops = result.model.getAirLoopHVACs()
+                self.assertEqual(1, len(loops))
+                loop = loops[0]
+                sizing = loop.sizingSystem()
+                self.assertEqual('VentilationRequirement', sizing.typeofLoadtoSizeOn())
+                self.assertTrue(sizing.allOutdoorAirinCooling() and sizing.allOutdoorAirinHeating())
+                controller = loop.airLoopHVACOutdoorAirSystem().get().getControllerOutdoorAir()
+                self.assertEqual(result.model.alwaysOnDiscreteSchedule().handle(),
+                                 controller.minimumFractionofOutdoorAirSchedule().get().handle())
+                warmest = result.model.getSetpointManagerWarmests()
+                self.assertEqual(1, len(warmest))
+                self.assertEqual((13.0, 20.0), (warmest[0].minimumSetpointTemperature(),
+                                                warmest[0].maximumSetpointTemperature()))
+                entries = [e for e in audit.entries if e.get('ruling') == 'D-138']
+                self.assertEqual(['decision'], [e['level'] for e in entries])
+                self.assertEqual(f'Table {prefix}.7.-B Note (2); {prefix}.9.(3); '
+                                 f'{prefix}.18.(1); {prefix}.18.(3)', entries[0]['article'])
+
     # "Capable of ... 100% of the cooling load" is sizing, and the reference never
     # hard-sizes (L-23): sizing factor 1.0 on autosized UA and both design flows.
     def test_economizer_is_sized_for_the_full_design_load_and_never_hard_sized(self):
