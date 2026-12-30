@@ -11,6 +11,9 @@ ones that rest on the heating equipment actually on the loop:
   heating coil at all).
 
 A value the sizing block names wins, side by side.
+
+`warmest_reset` is the load-reset manager of a 100%-outdoor-air make-up air
+unit (D-138), with the same rule: the block's limits win.
 """
 
 from __future__ import annotations
@@ -77,4 +80,32 @@ def apply_single_zone_reheat_limits(spm, air_loop, sizing):
     spm.setMinimumSupplyAirTemperature(MINIMUM_C if minimum is None else minimum)
     spm.setMaximumSupplyAirTemperature(
         equipment_maximum(air_loop) if maximum is None else maximum)
+    return spm
+
+
+#: D-138: a 100%-outdoor-air make-up air unit resets its supply between these
+#: on the zones' load (SetpointManager:Warmest, MaximumTemperature): as warm
+#: as the neutral 20 C the zones are sized to receive, as cold as the
+#: warmest-zone cooling demand needs, down to 13 C. The same reset the
+#: pinned library's System 1 heat-pump make-up air unit uses.
+WARMEST_MIN_KEY = 'setpoint_manager_warmest_supply_temp_min'
+WARMEST_MAX_KEY = 'setpoint_manager_warmest_supply_temp_max'
+WARMEST_MINIMUM_C = 13.0
+WARMEST_MAXIMUM_C = 20.0
+
+
+def warmest_reset(model, sizing=None, *, name=None):
+    """A Warmest supply-temperature reset at the sizing block's limits where
+    it names them, else 13-20 C. The caller places it on a supply outlet."""
+    import openstudio
+
+    sizing = sizing or {}
+    minimum = sizing.get(WARMEST_MIN_KEY)
+    maximum = sizing.get(WARMEST_MAX_KEY)
+    spm = openstudio.model.SetpointManagerWarmest(model)
+    if name:
+        spm.setName(name)
+    spm.setStrategy('MaximumTemperature')
+    spm.setMinimumSetpointTemperature(WARMEST_MINIMUM_C if minimum is None else minimum)
+    spm.setMaximumSetpointTemperature(WARMEST_MAXIMUM_C if maximum is None else maximum)
     return spm

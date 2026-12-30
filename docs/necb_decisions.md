@@ -181,10 +181,11 @@ audit are drained and archived — see `docs/README.md`.
 - **D-131** — The System 5 two-pipe plant changes over on the outdoor temperature, one loop at a time _(runtime)_
 - **D-132** — Cooling sizing adds the DDY's warm-season monthly 0.4% design days _(runtime)_
 - **D-133** — The reference keeps the Code's 82/60 °C hot-water reset with terminals sized at 82 °C _(runtime_unwired)_
-- **D-134** — The System 2 and 5 make-up air unit keeps its 13 °C cap and its zero-capacity heating coil _(runtime_unwired)_
+- **D-134** — The System 2 and 5 make-up air unit's 13 °C cap and zero-capacity heating coil are benign; superseded by D-138 _(runtime_unwired)_
 - **D-135** — Unmet hours are counted at a 1.0 °C reporting tolerance unless the model or the user says otherwise _(runtime)_
 - **D-136** — Catalogue single-zone reheat setpoints default to equipment-backed supply limits: 13 °C minimum, 50 or 43 °C maximum _(runtime_unwired)_
 - **D-137** — Catalogue condensing gas boilers run variable flow on the 60/40 °C loop; no outdoor reset _(runtime_unwired)_
+- **D-138** — The System 2 and 5 make-up air unit runs on 100% outdoor air, sized on the ventilation requirement, with a 13-20 °C load reset _(runtime)_
 
 <!-- TOC END -->
 
@@ -2461,7 +2462,10 @@ system 1. For systems 2 and 5 the unit actually supplies about 13 degC, so
 using a neutral setpoint for SIZING is a deliberate reading of the split rather
 than a description of operation; it is also the only one EnergyPlus solves
 cleanly (a 13 degC setpoint made the fan-coil chilled-water coil's design UA
-solve fail). (b) Reference systems 3, 4, 6 and the ASHP mix outdoor air into
+solve fail). (Since D-138 the systems 2 and 5 unit is also
+100% outdoor air, sized on the ventilation requirement and reset by load
+between 13 and 20 degC, so it supplies 20 degC in the heating season and the
+neutral setpoint now describes that operation too.) (b) Reference systems 3, 4, 6 and the ASHP mix outdoor air into
 the supply stream instead of feeding the zone separately, so they have no
 equivalent accounting: their split is approximated by ordinary mixed-air zone
 sizing with baseboards taking the residual, and every such group gets an audit
@@ -11336,7 +11340,7 @@ The unit takes about 8% outdoor air, so its mixed air stays above the
 behaves as a fixed 13 °C cap: it cools ventilation air in summer and passes
 mixed air in winter. Writing it 13.0/13.1 would move results by about 0.1 K.
 
-**Ruling.** Keep the behaviour. The comments that called the pair
+**Ruling.** Keep the behaviour (since superseded by D-138, below). The comments that called the pair
 "inverted, preserved for parity" now say what it does.
 
 **Not settled.** The zone sizing accounts for the unit as a dedicated
@@ -11353,8 +11357,15 @@ same unit, the same 13 °C cap and the same autosized heating coil. The
 finding and the open neutral-supply study apply to those proposed buildings
 equally.
 
+**Superseded by D-138 (#430).** The neutral-supply study was run. phylroy
+ruled that the unit runs on 100% outdoor air, with airflow equal to the
+ventilation requirement and a 13–20 °C load reset, for the reference and the
+catalogue rows alike. The 13.1/13.0 °C pair and the mixed unit described
+above are no longer built by default. The finding that they were benign
+stands as the record of why the coil sized to 0 W.
+
 - Who/when: phylroy ruled option (a), 2026-12-29; recorded by Copilot. No
-  runtime output changes.
+  runtime output changes. Superseded by D-138, 2026-12-30.
 
 <a id="d-135"></a>
 
@@ -11475,7 +11486,8 @@ undersized cooling), not of the limits.
 The maximum is derived from the coils and plant loop actually on the air
 loop, not from the row id. A limit the sizing block names wins, each side on
 its own, so the `necb_psz` (13/43 °C) and `necb_mau` (13.1/13.0 °C, D-134)
-blocks are unchanged.
+blocks are unchanged. D-138 later replaced the `necb_mau` pair with a
+13–20 °C warmest reset.
 
 **50 °C is a design assumption.** It rests on typical residential and light
 commercial furnace temperature-rise ranges (about 17–36 K above return air,
@@ -11583,3 +11595,138 @@ uses this plant. The NECB reference is unchanged: D-133's 82/60 °C reset and
 `efficiency.py`'s reference boiler rules still apply there.
 
 - Who/when: phylroy ruled option A, 2026-12-30; implemented by Copilot.
+
+<a id="d-138"></a>
+
+## D-138 — The System 2/5 make-up air unit: 100% outdoor air, ventilation airflow, 13–20 °C reset (#430)
+
+**Code.** The NECB 2020 and NECB 2025 text is identical; it was fetched
+through the hbix codes MCP.
+
+- Table 8.4.4.7.-B (2025: 8.4.5.7.-B) describes System 2 as a four-pipe fan
+  coil and System 5 as a two-pipe fan coil. Note (2) on both says "outside
+  air requirements for the thermal blocks served by those systems shall be
+  met by a single ventilation system able to meet all the required outside
+  and exhaust air rates".
+- 8.4.4.9.(3) (2025: 8.4.5.9.(3)) sizes the terminal device on the block's
+  envelope heating load. The terminal and the secondary system together meet
+  the peak.
+- 8.4.4.18.(1) sets the secondary system's airflow as the sum of the block
+  airflows. Sentence (2)(c) includes the block's outdoor-air ventilation rate
+  among them.
+- 8.4.4.18.(3)(a) models Systems 1 to 5 with "a supply air temperature that
+  is reset according to the thermal block's load".
+
+No sentence states a ventilation-air temperature. Read together, the
+sentences describe a ventilation system that carries the outdoor air, while
+the fan coils carry the space loads.
+
+**What was built (D-134).** `fan_coils.py` attached a constant-volume unit
+with an outdoor-air mixer. Its airflow was the fan coils' own: 3.34 m³/s on
+the fixture, at about 10% outdoor air. The `necb_mau` block sized it on the
+sensible load, with a single-zone reheat setpoint pair of 13.1/13.0 °C that
+acted as a 13 °C cap. The heating coil sized to 0 W. Zone sizing accounted
+for the unit as a dedicated outdoor-air system supplying neutral 20 °C air
+(D-50), which it did not do.
+
+**Measurement.** Each row was built as `scripts/necb_annual_sweep.py` builds
+it: the shared five-zone fixture, Toronto CWEC 2020, with the row's own fan
+curves. Variant (a) is the unit as built. Variant (b2) is the ruled unit:
+100% outdoor air at the ventilation requirement, with a 13–20 °C warmest
+reset. Unmet hours are occupied heating/cooling hours.
+
+| Row | Variant | MAU m³/s (OA fraction) | MAU heating coil | MAU DX | Supply °C, median winter/swing/summer | Gas GJ | Fans GJ | Site GJ | Unmet h |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `mau-fc4-gas-gasboiler-scrollchiller` | a | 3.34 (0.10) | 0 kW | 65.7 kW | 19.9 / 19.9 / 13.0 | 867.2 | 76.8 | 1176.6 | 8.5/0 |
+| `mau-fc4-gas-gasboiler-scrollchiller` | b2 | 0.35 (1.0) | 15.8 kW | 8.6 kW | 20.0 / 16.1 / 13.0 | 656.8 | 42.4 | 859.6 | 0/0 |
+| `mau-fc2-gas-gasboiler-scrollchiller` | a | 3.34 (0.10) | 0 kW | 65.7 kW | 19.9 / 21.3 / 13.0 | 616.2 | 76.8 | 895.0 | 790.5/346.5 |
+| `mau-fc2-gas-gasboiler-scrollchiller` | b2 | 0.35 (1.0) | 15.8 kW | 8.6 kW | 20.0 / 16.5 / 13.0 | 649.3 | 42.4 | 849.2 | 50.75/603.5 |
+| `mau-fc4-gas-awhp-gasbu-scrollchiller` | a | 3.34 (0.10) | 0 kW | 65.7 kW | 19.9 / 19.9 / 13.0 | 41.2 | 76.8 | 565.4 | 0/0 |
+| `mau-fc4-gas-awhp-gasbu-scrollchiller` | b2 | 0.35 (1.0) | 15.8 kW | 8.6 kW | 20.0 / 16.1 / 13.0 | 178.1 | 42.4 | 507.5 | 0/0 |
+
+The fan-coil airflow (3.34 m³/s) and fan-coil heating capacity (93.1 kW)
+are the same in both variants. None of the 12 runs had a Severe or Fatal
+error. Warnings fell from 534 to 189 on the four-pipe rows, mostly DX frost
+warnings (507 to 162).
+
+Two other variants were measured and not chosen:
+
+- (b) is 100% outdoor air at a fixed 20 °C. It differs from b2 by under 1%
+  in energy, but it ignores 18.(3)(a).
+- (c) keeps the mixed unit and sizes the fan coils for what the unit
+  actually supplies. It raises site energy by 11% and does not answer
+  Note (2).
+
+**Two-pipe unmet hours are a changeover effect.** On `mau-fc2` the remaining
+unmet hours come from the D-131 two-pipe changeover, not from the unit. In
+the worst zone, 438 h are cooling that is unmet while the plant is in heating
+mode, and 50.5 h are heating that is unmet while it is in cooling mode. They
+are reported separately from the ventilation question (#424).
+
+**Ruling.** b2, for both the NECB System 2/5 reference and the catalogue's
+`mau-fc2` and `mau-fc4` rows. The unit's airflow is the outdoor-air
+requirement, as in the System 1 precedent (`hvac_system_1_single_speed.rb`
+sizes its 100% outdoor-air unit on `VentilationRequirement`).
+
+`FanCoils` calls `BaseSystem.run_on_full_outdoor_air`. That sets the
+controller's minimum and maximum outdoor-air fractions to 1 every hour, sets
+`NoEconomizer`, and sets both all-outdoor-air sizing flags. The `necb_mau`
+block now sizes on `VentilationRequirement` with a 20 °C central heating
+design supply. `supply_air.warmest_reset` adds a SetpointManager:Warmest with
+the MaximumTemperature strategy and limits of 13/20 °C. It is the same
+helper the System 1 heat-pump unit uses. EnergyPlus autosizes the
+uncontrolled diffusers to each zone's outdoor air.
+
+The zone DOAS accounting (NeutralSupplyAir at 20/20.1 °C, D-50) is
+unchanged. It now describes the unit's heating-season supply. The reference
+audits the built unit under this ruling and warns if it is not 100% outdoor
+air with a load reset.
+
+**A value the sizing block names still wins.** Setting either
+all-outdoor-air flag false keeps a mixed unit. Naming only the single-zone
+reheat limits keeps that manager, and the warmest limits can be named too.
+
+**Finding: the pinned gem.** `hvac_system_2_and_5.rb` builds the mixed unit:
+Sensible sizing, all-outdoor-air flags false, and SZRH 13.1/13.0 °C. It is
+evidence of the legacy approach, not an authority. Where it departs from
+Note (2) and 18.(3)(a), the Code wins. The System 2/5 reference therefore
+diverges from the oracle by design. Every parity comparison that moves is
+attributed to this decision.
+
+**Proposed buildings.** The unit is part of the catalogue's `mau-fc2` and
+`mau-fc4` builds, not a reference-only device. On-ramp, samples and a user's
+`build_system` call all get it, so the default has to rest on equipment
+design merit. A make-up air unit is a 100% outdoor-air device by definition.
+At ventilation airflow its fan uses about a tenth of the energy the mixed
+unit's fan used (4.0 against 38.4 GJ). The catalogue's names and facets now call it a make-up air unit
+(`FPFC + MAU`, `TPFC + MAU`, outdoor air "dedicated").
+
+**Cooling-only System 5 (D-39).** A unit with no heating coil
+(`mau_heating_coil_type` None) also becomes 100% outdoor air. It supplies
+untempered outdoor air to unheated zones, which is what a cooling-only
+ventilation unit does.
+
+**Not settled.** The four-pipe fan coils keep their own autosized outdoor-air
+mixer. The legacy realisation does the same. That stream is a second
+ventilation path beside Note (2)'s single system, and it is left for its own
+study.
+
+**Verification impact.** No oracle golden compares HVAC. The Leg C groups
+cover envelope, loads, lighting, service water and costing, so none of them
+moves. The SmallOffice whole-building gate asserts only a clean run and a
+determination. The departure from the gem is therefore recorded here, not
+in a golden. The frozen scenarios move and are attributed to this decision:
+
+- every python-lane scenario that writes the coverage audit moves by the
+  D-138 "how" text and code pointer;
+- the System 2 scenarios (`corpus-sizing-5zone-data-processing-system2` and
+  `api-sizing-system2-heating-dominated` in `verify`, and
+  `determination-07-system2-terminal-first-annual` in `parity`) also move
+  by the unit itself.
+
+The catalogue sweeps' input receipts go stale with `sizing.json`, so they
+must be re-recorded.
+
+- Who/when: phylroy ruled option 1 (b2, airflow = outdoor-air requirement),
+  2026-12-30; implemented by Copilot. This decision supersedes D-134's
+  "behaviour unchanged".

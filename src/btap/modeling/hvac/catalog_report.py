@@ -968,9 +968,9 @@ TYPE_BLURB = {
                 'each zone.',
     'doas-ptac': 'A dedicated outdoor air system ventilates; a packaged terminal air '
                  'conditioner cools each zone.',
-    'mau-fc4': 'A central air handler (mixed air, not 100% outdoor air) ventilates; four-pipe fan coils heat and cool each zone '
+    'mau-fc4': 'A 100% outdoor-air make-up air unit ventilates; four-pipe fan coils heat and cool each zone '
                'from a boiler and chiller plant.',
-    'mau-fc2': 'A central air handler (mixed air, not 100% outdoor air) ventilates; two-pipe fan coils heat or cool each zone by '
+    'mau-fc2': 'A 100% outdoor-air make-up air unit ventilates; two-pipe fan coils heat or cool each zone by '
                'season.',
     'doas-fc4': 'A dedicated outdoor air system ventilates; four-pipe fan coils heat and cool '
                 'each zone.',

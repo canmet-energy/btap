@@ -3348,6 +3348,8 @@ def _reference_hvac(model, ruleset, building=None, audit=None, proposed_annual=N
         _apply_fan_rules(result.air_loops, assignment.reference_system, rules_data, audit)
         _apply_system6_supply_air_controls(result.air_loops, assignment.reference_system,
                                            rules_data, _subsection(ruleset), audit)
+        _audit_make_up_air_unit(result.air_loops, assignment.reference_system,
+                                _subsection(ruleset), audit)
         _apply_zone_fan_rules(zones, assignment.reference_system, rules_data, audit)
         if assignment.reference_system == 'hp':
             _apply_heat_pump_limits(result.air_loops, rules_data, audit)
@@ -5049,6 +5051,55 @@ def _apply_system6_supply_air_controls(air_loops, reference_system, rules_data,
                        inputs={'minimum_c': low, 'maximum_c': high, 'reheat_terminals': len(reheat)},
                        value=f'{ruby_round(low, 1)}-{ruby_round(high, 1)} degC warmest reset',
                        article=f'{subsection}.18.(4)(a); 5.2.8.9.(1)', ruling='D-128')
+
+
+def _audit_make_up_air_unit(air_loops, reference_system, subsection, audit):
+    """Table 8.4.x.7.-B Note (2), 8.4.x.9.(3), 8.4.x.18.(1) and (3)(a): the
+    System 2/5 ventilation unit, D-138. Note (2) asks for one ventilation
+    system able to meet the outside-air rates, 8.4.x.9.(3) leaves the zone
+    terminal the envelope load, and (3)(a) resets the supply by the block's
+    load. The fan-coil builder realises that as a 100% outdoor-air make-up air
+    unit sized on the ventilation requirement with a 13-20 degC warmest reset;
+    this READS the built loop and reports what it is, so a build that drifted
+    back to a mixed unit is a warning rather than a silent claim."""
+    if reference_system not in (2, 5):
+        return
+    article = (f'Table {subsection}.7.-B Note (2); {subsection}.9.(3); '
+               f'{subsection}.18.(1); {subsection}.18.(3)')
+    for air_loop in _array(air_loops):
+        sizing = air_loop.sizingSystem()
+        oa_system = opt(air_loop.airLoopHVACOutdoorAirSystem())
+        fraction = None
+        if oa_system is not None:
+            schedule = opt(oa_system.getControllerOutdoorAir().minimumFractionofOutdoorAirSchedule())
+            constant = opt(schedule.to_ScheduleConstant()) if schedule is not None else None
+            fraction = constant.value() if constant is not None else None
+        full_outdoor_air = (
+            sizing.typeofLoadtoSizeOn() == 'VentilationRequirement'
+            and sizing.allOutdoorAirinCooling() and sizing.allOutdoorAirinHeating()
+            and fraction is not None and fraction >= 1.0)
+        warmest = [opt(m.to_SetpointManagerWarmest())
+                   for m in air_loop.supplyOutletNode().setpointManagers()]
+        warmest = [m for m in warmest if m is not None]
+        if not (full_outdoor_air and warmest):
+            audit.warn('rules', 'System 2/5 ventilation unit is NOT the 100% outdoor-air make-up air '
+                                'unit with a load reset that D-138 requires',
+                       target=air_loop.nameString(),
+                       inputs={'sizing_basis': sizing.typeofLoadtoSizeOn(),
+                               'full_outdoor_air': bool(full_outdoor_air),
+                               'warmest_reset': bool(warmest)},
+                       article=article, ruling='D-138')
+            continue
+        low = warmest[0].minimumSetpointTemperature()
+        high = warmest[0].maximumSetpointTemperature()
+        audit.decision('rules', 'System 2/5 make-up air unit runs on 100% outdoor air, sized on the '
+                                'ventilation requirement, with its supply reset by load',
+                       target=air_loop.nameString(),
+                       inputs={'sizing_basis': 'VentilationRequirement', 'outdoor_air_fraction': 1.0,
+                               'minimum_c': low, 'maximum_c': high},
+                       value=f'100% outdoor air; {ruby_round(low, 1)}-{ruby_round(high, 1)} degC '
+                             'warmest reset',
+                       article=article, ruling='D-138')
 
 
 def _set_fan_total_efficiency(fan, efficiency):
