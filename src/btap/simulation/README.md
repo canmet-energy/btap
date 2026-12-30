@@ -53,7 +53,11 @@ The result is memoized per process.
 
 The backend-agnostic steps, if you want them individually:
 
-- `attach_weather(model, epw=, ddy=)`
+- `attach_weather(model, epw=, ddy=, audit=None)` — with an `audit`, it also
+  runs `btap.simulation.design_days.diagnose_design_days` (#434), which WARNS
+  about a zero-solar cooling design day or a summer design-day schedule
+  profile that understates cooling. Disclosure only: it never refuses the run
+  or repairs the weather or schedules, and it is silent on a clean model.
 - `run_energyplus(model, dir, sizing_only=False, run_period=None, backend=None)`
 - `is_clean_run(run_out_dir)`
 - `energy_results(model)` — site energy + end-use breakdown (kWh)

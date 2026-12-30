@@ -21,6 +21,15 @@ costs.
   (per-KeyValue sums restricted to `EnvironmentType = 3` — design days
   EXCLUDED; a shared DDY carries dozens and an unfiltered sum silently mixes
   them in). Both exist for the NECB 8.4.4.13.(2)(g) aux-fuel election (D-52).
+- **`design_days.py`** — #434's design-day DISCLOSURE, called by
+  `attach_weather` when it has an audit: zero-solar cooling days (an ASHRAE
+  tau of 0, which E+ turns into no irradiance at all) and summer design-day
+  schedule profiles that understate cooling. Warnings only, never a gate and
+  never a repair. Its criteria are deliberately narrow so the shipped DDY, the
+  fixtures and the sample corpus stay SILENT: a warning on a normal model
+  moves every frozen baseline. Defaulted summer profiles are the NORM (NECB
+  rulesets default to the weekday profile), so "defaulted" alone is not a
+  finding.
 - **`backends.py`** — the `Backend` seam. `Local` runs the OpenStudio CLI.
   `Remote` drives the AWS-Batch service (upload → presigned S3 PUT → submit →
   poll → results) over an injectable `Http`, so the whole backend is
