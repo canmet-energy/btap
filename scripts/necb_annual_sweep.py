@@ -33,6 +33,18 @@ Usage, from the repository root::
     PYTHONPATH=src python3 scripts/necb_annual_sweep.py --out /tmp/sweep
     PYTHONPATH=src python3 scripts/necb_annual_sweep.py --out /tmp/sweep \
         --id vav-hw-hwbb-gasboiler-scrollchiller --workers 1
+    # one-off: every supported plant pair, one round, keep only problem runs
+    PYTHONPATH=src python3 scripts/necb_annual_sweep.py --out /tmp/pairs \
+        --pairs --rounds 0 --keep failures
+
+`--workers` defaults to what the machine can take now (free CPUs less the
+load average, capped by available memory; `BTAP_SWEEP_WORKERS` overrides).
+`--pairs` sweeps the plant-pair substitutions `simulate_plant_pairs.py`
+sizes (2622) instead of the catalogue rows, each built as that sweep builds
+it; `--id` then takes pair ids (`base|plant_kind=plant`). `--rounds` caps
+the capacity-increase rounds, `--keep failures` deletes the run folder of a
+clean row within the limit, and `--limit N` takes the first N. They are for
+one-off runs: `--check` and `--record` refuse them.
 
 `--record` re-runs the whole catalogue and writes the committed verdict,
 `tests/fixtures/annual_sweep_status.json`; `--check` re-runs it and fails
@@ -80,7 +92,7 @@ SEVERE = re.compile(r"\*\*\s+Severe\s+\*\*")
 FATAL = re.compile(r"\*\*\s+Fatal\s+\*\*")
 
 
-def prepare(system_id, audit, zone_factors=None):
+def prepare(system_id, audit, zone_factors=None, pair=None):
     import openstudio
 
     import btap.modeling as modeling
@@ -102,14 +114,28 @@ def prepare(system_id, audit, zone_factors=None):
     hdd = hdd18(model, edition=ruleset.edition)
     reference_envelope(model, code=CODE, hdd=hdd, audit=audit)
     kiva = ground_with_kiva(model)
-    config = onramp_hvac_config(system_id)
-    zones = sorted(model.getThermalZones(), key=lambda z: z.nameString())
-    modeling.build_system(model, system_id, zones, config=config)
-    changeover = restrict_thermostats(model, system_id)
+    with _pair_catalogue(pair):
+        config = onramp_hvac_config(system_id)
+        zones = sorted(model.getThermalZones(), key=lambda z: z.nameString())
+        modeling.build_system(model, system_id, zones, config=config)
+        changeover = restrict_thermostats(model, system_id)
     for zone in model.getThermalZones():
         for side, factor in (zone_factors or {}).get(zone.nameString().upper(), {}).items():
             getattr(zone.sizingZone(), f"setZone{side.title()}SizingFactor")(factor)
     return model, hdd, config, changeover, kiva
+
+
+def _pair_catalogue(pair):
+    """The pair's systems.json for the build, as the plant-pair sizing sweep
+    builds it (`tests/necb/plant_pair_support.py`); a plain row needs none."""
+    import contextlib
+
+    if pair is None:
+        return contextlib.nullcontext()
+    import sys
+    sys.path.insert(0, str(REPO))
+    from tests.necb import plant_pair_support as pps
+    return pps.catalogue(pps.document_with(pair))
 
 
 def ground_with_kiva(model):
@@ -226,14 +252,14 @@ def err_counts(err_path):
             "completed": tail is not None, "first_error": first}
 
 
-def run_once(system_id, work, zone_factors):
+def run_once(system_id, work, zone_factors, pair=None):
     from btap.audit import AuditLog
     from btap.codes.necb import hvac
     from btap.simulation import runner
 
     row = {}
     audit = AuditLog()
-    model, hdd, config, changeover, kiva = prepare(system_id, audit, zone_factors)
+    model, hdd, config, changeover, kiva = prepare(system_id, audit, zone_factors, pair)
     row.update(hdd=hdd, changeover=changeover, per_zone=bool(config),
                air_loops=len(model.getAirLoopHVACs()),
                plant_loops=len(model.getPlantLoops()), kiva_floors=len(kiva))
@@ -308,14 +334,30 @@ def known_cause(row):
     return None
 
 
-def one(system_id, out_root):
+def one(task, out_root, rounds=ROUNDS, keep="all"):
+    """`task` is a catalogue id, or a plant pair dict (`--pairs`)."""
+    import shutil
+
+    pair = task if isinstance(task, dict) else None
+    system_id = pair["base"] if pair else task
+    name = pair["id"] if pair else task
+    row = _one(system_id, out_root, rounds, pair, name)
+    if keep == "failures" and row.get("status") == "ok" and not row.get("over_limit"):
+        shutil.rmtree(Path(out_root) / re.sub(r"[^A-Za-z0-9._-]+", "_", name),
+                      ignore_errors=True)
+    return row
+
+
+def _one(system_id, out_root, rounds, pair, name):
     started = time.time()
-    row = {"id": system_id}
-    work = Path(out_root) / re.sub(r"[^A-Za-z0-9._-]+", "_", system_id)
+    row = {"id": name}
+    if pair:
+        row.update(base=pair["base"], substitution=pair["substitution"])
+    work = Path(out_root) / re.sub(r"[^A-Za-z0-9._-]+", "_", name)
     try:
         factors, history = {}, []
-        for index in range(ROUNDS + 1):
-            result = run_once(system_id, work / f"round{index}", factors)
+        for index in range(rounds + 1):
+            result = run_once(system_id, work / f"round{index}", factors, pair)
             history.append({"factors": factors, "status": result["status"],
                             "severe": result.get("severe"),
                             "unmet_heat_occ_h": result.get("unmet_heat_occ_h"),
@@ -326,7 +368,7 @@ def one(system_id, out_root):
                 row["raw_status"] = result["status"]
                 row["raw_unmet_heat_occ_h"] = result.get("unmet_heat_occ_h")
                 row["raw_unmet_cool_occ_h"] = result.get("unmet_cool_occ_h")
-            if result["status"] != "ok" or index == ROUNDS:
+            if result["status"] != "ok" or index == rounds:
                 break
             raised = next_factors(result, factors, result["global_sizing"])
             if raised is None:
@@ -406,24 +448,50 @@ def main():
                            "against the committed verdict; writes nothing")
     mode.add_argument("--record", action="store_true",
                       help="re-run every system and write the committed verdict")
+    ap.add_argument("--pairs", action="store_true",
+                    help="the supported plant pairs (simulate_plant_pairs.py's "
+                         "set) instead of the catalogue rows")
+    ap.add_argument("--rounds", type=int, default=ROUNDS,
+                    help=f"capacity-increase rounds (default {ROUNDS})")
+    ap.add_argument("--keep", choices=("all", "failures"), default="all",
+                    help="run folders to keep: all, or only rows not clean "
+                         "or over the limit")
+    ap.add_argument("--limit", type=int, help="first N tasks only (smoke)")
     args = ap.parse_args()
     if args.workers is None:
         import sys
         sys.path.insert(0, str(REPO))
         from scripts._simulation_batch import ANNUAL_WORKER_GB, default_workers
         args.workers = default_workers(ANNUAL_WORKER_GB)
-    if (args.check or args.record) and args.id:
-        ap.error("--check and --record run the whole catalogue; drop --id")
-    catalogue = json.loads((REPO / "tests/fixtures/system_simulation_status.json")
-                           .read_text())["systems"]
-    ids = args.id or [r["id"] for r in catalogue]
+    if (args.check or args.record) and (args.id or args.pairs or args.limit
+                                        or args.rounds != ROUNDS):
+        ap.error("--check and --record run the whole catalogue as recorded; "
+                 "drop --id, --pairs, --limit and --rounds")
+    if args.pairs:
+        import importlib.util
+        import sys
+        sys.path.insert(0, str(REPO))
+        spec = importlib.util.spec_from_file_location(
+            "simulate_plant_pairs", REPO / "scripts/simulate_plant_pairs.py")
+        plant_pairs = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(plant_pairs)
+        ids = plant_pairs.pairs_to_size()
+        if args.id:
+            ids = [p for p in ids if p["id"] in args.id]
+    else:
+        catalogue = json.loads((REPO / "tests/fixtures/system_simulation_status.json")
+                               .read_text())["systems"]
+        ids = args.id or [r["id"] for r in catalogue]
+    ids = ids[:args.limit] if args.limit else ids
     out = Path(args.out or tempfile.mkdtemp(prefix="necb-annual-sweep-"))
     out.mkdir(parents=True, exist_ok=True)
     print(f"runs in {out}", flush=True)
     rows = []
     with ProcessPoolExecutor(max_workers=args.workers,
                              mp_context=get_context("spawn")) as pool:
-        for i, row in enumerate(pool.map(one, ids, [str(out / "runs")] * len(ids)), 1):
+        n = len(ids)
+        for i, row in enumerate(pool.map(one, ids, [str(out / "runs")] * n,
+                                          [args.rounds] * n, [args.keep] * n), 1):
             rows.append(row)
             print(f"[{i:3d}/{len(ids)}] {row['status']:16s} {row['seconds']:6.1f}s "
                   f"{row['id']}  heat={row.get('raw_unmet_heat_occ_h')}"

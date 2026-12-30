@@ -698,6 +698,11 @@ known cause (two-pipe changeover, D-131; one shared unit, D-101); the run
 prints any over-limit row without one. The dispatch-only `annual-sweep` CI job runs `--check`. Locally it is a
 heavy job: one annual run per system per round.
 
+For a one-off check beyond the catalogue, `--pairs` runs the 2622 plant-pair
+substitutions annually instead (with `--rounds 0 --keep failures` about
+40 min at 16 workers on a 48-vCPU host). `--check` and `--record` refuse it:
+the pairs have no committed annual verdict.
+
 ## Pinned oracle
 
 `legacy_pin/REF` pins one full `openstudio-standards` SHA. Python-prepared models
