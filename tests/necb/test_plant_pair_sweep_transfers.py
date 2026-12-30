@@ -247,5 +247,19 @@ class TestResultsStreamDuringThePoll(unittest.TestCase):
                         "wait for the last bulk")
 
 
+class TestTheEnvFile(unittest.TestCase):
+    def test_the_named_file_overrides_a_stale_exported_value(self):
+        import os
+        from unittest import mock
+
+        with tempfile.TemporaryDirectory() as tmp:
+            env_file = pathlib.Path(tmp) / ".env"
+            env_file.write_text("# comment\nexport SWEEP_TEST_KEY='fresh'\n",
+                                encoding="utf-8")
+            with mock.patch.dict(os.environ, {"SWEEP_TEST_KEY": "stale"}):
+                SWEEP._load_env_file(env_file)
+                self.assertEqual("fresh", os.environ["SWEEP_TEST_KEY"])
+
+
 if __name__ == "__main__":
     unittest.main()
