@@ -1343,6 +1343,23 @@
  },
  {
   "step": "build",
+  "target": "Condenser Water Loop",
+  "action": "reference cooling-tower fan cycles to hold 29 C leaving water",
+  "inputs": {
+   "towers": [
+    "Cooling Tower Single Speed 1"
+   ],
+   "capacity_control": "FanCycling",
+   "outlet_water_c": 29.0
+  },
+  "value": "FanCycling at 29 C",
+  "article": "8.4.4.11.(6)",
+  "ruling": "D-142",
+  "building": "reference building",
+  "level": "decision"
+ },
+ {
+  "step": "build",
   "target": "Zone HVAC Four Pipe Fan Coil 1,Zone HVAC Four Pipe Fan Coil 2,Zone HVAC Four Pipe Fan Coil 3,Zone HVAC Four Pipe Fan Coil 4,Zone HVAC Four Pipe Fan Coil 5",
   "action": "reference fan-coil water coils use mode-specific design airflow",
   "inputs": {
@@ -1468,17 +1485,18 @@
  {
   "step": "build",
   "target": "Condenser Water Loop",
-  "action": "condenser loop setpoint reset to follow the outdoor wet-bulb so the tower can make the cold water the economizer needs; while economizing it drops to the chilled-water setpoint",
+  "action": "condenser loop setpoint: the tower holds its 29 C design exit temperature by fan cycling, and drops to the chilled-water setpoint only while the plant economizes",
   "inputs": {
    "reference": "OutdoorAirWetBulb",
    "approach_k": 5.0,
-   "minimum_c": 7.0,
-   "maximum_c": 29.0,
-   "while_economizing_c": 7.0
+   "while_economizing_c": 7.0,
+   "otherwise_c": 29.0,
+   "economizes_when": "chilled-water demand, and the outdoor wet bulb plus the approach or the condenser supply is colder than the chilled-water return"
   },
-  "value": "OutdoorAirWetBulb + 5.0 K approach, clamped to 7.0-29.0 C; 7.0 C while economizing",
-  "article": "5.2.2.9.",
-  "ruling": "D-56",
+  "value": "29.0 C by fan cycling; 7.0 C while economizing",
+  "article": "5.2.2.9.(1); 8.4.4.11.(6)",
+  "ruling": "D-56 D-142",
+  "ahj": "AHJ-34",
   "building": "reference building",
   "level": "decision"
  },
@@ -1496,16 +1514,16 @@
    "condenser_setpoint_reset": {
     "reference": "OutdoorAirWetBulb",
     "approach_k": 5.0,
-    "minimum_c": 7.0,
-    "maximum_c": 29.0,
-    "while_economizing_c": 7.0
+    "while_economizing_c": 7.0,
+    "otherwise_c": 29.0,
+    "economizes_when": "chilled-water demand, and the outdoor wet bulb plus the approach or the condenser supply is colder than the chilled-water return"
    },
    "arrangement": "integrated: in series after the chilled-water pump",
    "chillers_on_component_setpoint": [
     "Primary Chiller WaterCooled Scroll",
     "Secondary Chiller WaterCooled Scroll"
    ],
-   "availability": "condenser supply colder than the chilled-water return (previous timestep); while economizing the condenser setpoint drops to the chilled-water setpoint"
+   "availability": "chilled-water demand, and the tower can make water colder than the chilled-water return (previous timestep); while economizing the condenser setpoint drops to the chilled-water setpoint"
   },
   "value": "HeatExchangerFluidToFluid between the condenser and chilled-water loops, sized for the full design cooling load, upstream of the chillers",
   "article": "8.4.4.12. (Table -12 -> 5.2.2.9)",
@@ -2318,7 +2336,7 @@
   "action": "Cooling Tower Systems \u2014 implemented: axial-fan direct-contact tower with 35/29 C water and 24 C wet-bulb design temperatures; fan power at the Table 5.2.12.2 0.013 kW/kW maximum",
   "inputs": {
    "status": "implemented",
-   "decisions_citing": 3,
+   "decisions_citing": 5,
    "code": [
     "src/btap/codes/necb/hvac/efficiency.py#_apply_tower_rules"
    ]
@@ -2332,7 +2350,7 @@
   "action": "Cooling Tower Systems \u2014 implemented: a tower at or below 1750 kW is modeled with one cell",
   "inputs": {
    "status": "implemented",
-   "decisions_citing": 3,
+   "decisions_citing": 5,
    "code": [
     "src/btap/codes/necb/hvac/efficiency.py#_apply_tower_rules"
    ]
@@ -2346,7 +2364,7 @@
   "action": "Cooling Tower Systems \u2014 implemented: cells = capacity / 1750 kW rounded UP (true ceiling)",
   "inputs": {
    "status": "implemented",
-   "decisions_citing": 3,
+   "decisions_citing": 5,
    "code": [
     "src/btap/codes/necb/hvac/efficiency.py#_apply_tower_rules"
    ]
@@ -2360,7 +2378,7 @@
   "action": "Cooling Tower Systems \u2014 implemented: every cooling-tower loop the reference builds is pumped by a constant-speed pump (D-141); a loop retained with a copied proposed system keeps its own pump",
   "inputs": {
    "status": "implemented",
-   "decisions_citing": 3,
+   "decisions_citing": 5,
    "code": [
     "src/btap/codes/necb/hvac/reference.py#_apply_constant_speed_condenser_pumps"
    ]
@@ -2374,7 +2392,7 @@
   "action": "Cooling Tower Systems \u2014 implemented: the constant-speed pump's flow is stated on every post-sizing pass as the tower capacity carried by pure water over a 6 C drop, and released to autosize before each re-sizing run (D-141)",
   "inputs": {
    "status": "implemented",
-   "decisions_citing": 3,
+   "decisions_citing": 5,
    "code": [
     "src/btap/codes/necb/hvac/efficiency.py#_apply_reference_condenser_pumping"
    ]
@@ -2385,24 +2403,25 @@
  },
  {
   "step": "coverage",
-  "action": "Cooling Tower Systems \u2014 partial. Applied: cell fan set to maintain 29 C outlet water. Gaps: cycling control relies on the CoolingTowerSingleSpeed default capacity control rather than an explicit cycling model",
+  "action": "Cooling Tower Systems \u2014 implemented: every cooling-tower loop the reference builds states FanCycling capacity control and holds 29 C leaving water (D-142); on the water-side economizer loop the setpoint drops to the chilled-water setpoint only while the plant economizes, the hours 5.2.2.9.(1) and this sentence cannot both hold (AHJ-34, ruled)",
   "inputs": {
-   "status": "partial",
-   "decisions_citing": 3,
+   "status": "implemented",
+   "decisions_citing": 5,
    "code": [
-    "src/btap/codes/necb/hvac/efficiency.py#_apply_tower_rules"
+    "src/btap/codes/necb/hvac/reference.py#_apply_tower_fan_cycling",
+    "src/btap/codes/necb/hvac/reference.py#_gate_water_economizer"
    ]
   },
   "article": "8.4.4.11.(6)",
   "building": "reference building",
-  "level": "warning"
+  "level": "info"
  },
  {
   "step": "coverage",
   "action": "Cooling Tower Systems \u2014 partial. Applied: tower part-load behaviour comes from the shared Subsection 8.4.6 curve machinery. Gaps: the tower coefficients are not individually verified by the curves probe",
   "inputs": {
    "status": "partial",
-   "decisions_citing": 3,
+   "decisions_citing": 5,
    "code": [
     "src/btap/codes/necb/hvac/efficiency.py#_apply_tower_rules",
     "src/btap/modeling/hvac/components/curves.py#build"
@@ -2414,7 +2433,7 @@
  },
  {
   "step": "coverage",
-  "action": "Cooling with Outside Air (economizers) \u2014 implemented: air economizers (Table -12 -> 5.2.2.8) applied to reference systems 1/3/4/6 + HP with mechanical cooling: DifferentialEnthalpy control, up to 100% OA. DX staging clauses 5.2.2.8.(4)-(5) enforced since D-62: economizer systems' staged cooling gets a stage-count FLOOR so the lowest stage is <= 25% of capacity at >= 70 kW and <= 50% at > 25 kW (economizer_dx_staging rules; sentence (6)'s OA-reduction permission is not exercised - every stage runs at full design supply airflow per D-129). Systems 2/5 get the 5.2.2.9 WATER-side economizer since D-56: a HeatExchangerFluidToFluid between the condenser and chilled-water loops, UA and both design flows autosized at sizing factor 1.0 (sized for the loop's full design cooling load), CoolingSetpointModulated onto the loop design exit temperature, plus the condenser setpoint reset to the outdoor wet-bulb + tower approach without which the tower stays at 29 C and the economizer is inert. The 5.2.2.9 capability is INTEGRATED and measured: 100% of the chilled-water load in every hour at outdoor wet-bulb 7 C or lower, partial share above the band; sentence (1) binds because the reference rejects heat evaporatively, (2) declared inapplicable; air-cooled/purchased chilled water warns (no evaporatively-cooled fluid).",
+  "action": "Cooling with Outside Air (economizers) \u2014 implemented: air economizers (Table -12 -> 5.2.2.8) applied to reference systems 1/3/4/6 + HP with mechanical cooling: DifferentialEnthalpy control, up to 100% OA. DX staging clauses 5.2.2.8.(4)-(5) enforced since D-62: economizer systems' staged cooling gets a stage-count FLOOR so the lowest stage is <= 25% of capacity at >= 70 kW and <= 50% at > 25 kW (economizer_dx_staging rules; sentence (6)'s OA-reduction permission is not exercised - every stage runs at full design supply airflow per D-129). Systems 2/5 get the 5.2.2.9 WATER-side economizer since D-56: a HeatExchangerFluidToFluid between the condenser and chilled-water loops, UA and both design flows autosized at sizing factor 1.0 (sized for the loop's full design cooling load), CoolingSetpointModulated onto the loop design exit temperature, plus a condenser setpoint that drops from 29 C to the chilled-water setpoint while the plant economizes (D-142), without which the economizer is inert. The 5.2.2.9 capability is INTEGRATED and measured: 100% of the chilled-water load in every hour at outdoor wet-bulb 7 C or lower, partial share above the band; sentence (1) binds because the reference rejects heat evaporatively, (2) declared inapplicable; air-cooled/purchased chilled water warns (no evaporatively-cooled fluid).",
   "inputs": {
    "status": "implemented",
    "decisions_citing": 3,
@@ -4589,7 +4608,7 @@
   "inputs": {
    "run_period": "full year",
    "clean_run": true,
-   "total_site_kwh": 180500,
+   "total_site_kwh": 179158,
    "unmet_heating_h": 11.25,
    "unmet_cooling_h": 2.25,
    "unmet_tolerance_c": {
@@ -4605,9 +4624,9 @@
   "action": "proposed EXCEEDS the building energy target",
   "inputs": {
    "proposed_kwh": 180650.0,
-   "reference_building_energy_target_kwh": 180500.0
+   "reference_building_energy_target_kwh": 179158.3
   },
-  "value": "margin -150.0 kWh (-0.1%)",
+  "value": "margin -1491.7 kWh (-0.8%)",
   "article": "8.4.1.2.(2)",
   "level": "decision"
  },
@@ -4615,8 +4634,8 @@
   "step": "compliance",
   "action": "no energy performance tier achieved (over the target)",
   "inputs": {
-   "percent_of_target": 100.1,
-   "improvement_percent": -0.1
+   "percent_of_target": 100.8,
+   "improvement_percent": -0.8
   },
   "article": "10.1.2.1. (Table verified identical 2020/2025)",
   "level": "decision"
