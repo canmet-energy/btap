@@ -28,4 +28,4 @@ Unmet hours  heating 0.0 / 0.0 h    cooling 8.8 / 12.8 h    (tolerance 1.0 C)
 
   Audit    <RUN_DIR>/audit.txt
   Data     <RUN_DIR>/report.json
-  47 warning(s) recorded - see audit.txt
+  45 warning(s) recorded - see audit.txt

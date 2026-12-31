@@ -599,6 +599,22 @@
   "level": "info"
  },
  {
+  "step": "build",
+  "target": "Condenser Water Loop Constant Speed Pump",
+  "action": "reference condenser pump modeled as constant-speed operation",
+  "inputs": {
+   "loop": "Condenser Water Loop",
+   "replaced": "Pump Variable Speed 3",
+   "pump_type": "PumpConstantSpeed",
+   "control": "Intermittent"
+  },
+  "value": "constant speed; flow stated from the tower capacity after sizing",
+  "article": "8.4.4.11.(4)",
+  "ruling": "D-141",
+  "building": "reference building",
+  "level": "decision"
+ },
+ {
   "step": "selection",
   "target": "Thermal Zone 1",
   "action": "corner thermal blocks assigned to ONE facade group by largest exterior wall area, with an N/E/S/W tie-break \u2014 Note (3) says only that blocks are grouped by facade orientation and supplies neither the metric nor the tie-break, so this assignment is ours",
@@ -1139,6 +1155,25 @@
  },
  {
   "step": "efficiency",
+  "target": "Condenser Water Loop Constant Speed Pump",
+  "action": "reference condenser pump: constant speed at the tower-capacity flow",
+  "inputs": {
+   "loop": "Condenser Water Loop",
+   "pump_type": "PumpConstantSpeed",
+   "tower_capacity_w": 74308.9,
+   "chillers_on_loop": 2,
+   "temperature_difference_k": 6.0,
+   "water_density_kg_m3": 995.0,
+   "water_specific_heat_j_kg_k": 4178.0
+  },
+  "value": "0.002979 m3/s",
+  "article": "8.4.4.11.(4); 8.4.4.11.(5)",
+  "ruling": "D-141",
+  "building": "reference building",
+  "level": "decision"
+ },
+ {
+  "step": "efficiency",
   "target": "Sys6 Return Fan",
   "action": "VAV fan power curve set (airfoil riding fan curve)",
   "inputs": {
@@ -1339,52 +1374,18 @@
  {
   "step": "efficiency",
   "target": "Condenser Water Loop",
-  "action": "combined pump power exceeds Table 5.2.6.3 \u2014 clamped to the maximum (min-wins over the pump-power transfer)",
+  "action": "combined pump power within the Table 5.2.6.3 maximum",
   "inputs": {
-   "before_w": 1471,
+   "combined_w": 761,
    "cap_w": 892,
    "w_per_kw": 12.0,
    "thermal_kw": 74.3,
-   "system_type": "Heat rejection",
-   "scale": 0.606
+   "system_type": "Heat rejection"
   },
-  "value": "1471 W -> 892 W",
-  "article": "5.2.6.3.(1); 8.4.4.1.(2)",
+  "article": "5.2.6.3.(1)",
   "ruling": "D-38",
   "building": "reference building",
-  "level": "decision"
- },
- {
-  "step": "efficiency",
-  "target": "Pump Variable Speed 3",
-  "action": "condenser reference variable-flow pump rides its curve, meters the Table floor and shuts off at idle",
-  "inputs": {
-   "table_coefficients": [
-    0.227143,
-    1.178929,
-    -0.41071,
-    0.47,
-    0.68
-   ],
-   "coefficients": [
-    0.0,
-    2.116498,
-    -1.604419,
-    0.483283
-   ],
-   "minimum_flow_fraction": 0.0,
-   "floor_flow_fraction": 0.47,
-   "floor_power_fraction": 0.68,
-   "idle_flow_fraction": 0.01,
-   "metered_floor_power_w": 606.36,
-   "loop": "Condenser Water Loop",
-   "off_when_loop_demand_is_zero": true
-  },
-  "value": "cubic through the origin matching the Table at D=0.47 and at rated flow; for requested flow from 1% up to D, supplemental electricity raises the pump's metered power to the E=0.68 floor without changing flow; below 1% (an idle trickle) no floor is added; Intermittent, no minimum flow",
-  "article": "8.4.4.14.(4)-(5); Table 8.4.4.14.",
-  "ruling": "D-11",
-  "building": "reference building",
-  "level": "decision"
+  "level": "info"
  },
  {
   "step": "efficiency",
@@ -1465,7 +1466,7 @@
   "action": "General \u2014 reference building basis (prescriptive components, all energy uses) \u2014 host scope: Whole-building modeling basis; the HVAC slice is governed by the articles below. Envelope/lighting/SHW conformance is composed by the umbrella from the sibling domain gems. Sentence (8.4.4.1.(5)), presence or absence of heating and cooling per thermal block, IS applied by the HVAC slice for every reference system (D-115): an unheated proposed block's reference is built without heating and an uncooled one's without cooling; Systems 2 and 5, which cannot be built without cooling, withhold the determination for an uncooled block.",
   "inputs": {
    "status": "host_scope",
-   "decisions_citing": 1,
+   "decisions_citing": 0,
    "code": [
     "src/btap/codes/compliance.py#_build_reference",
     "src/btap/codes/necb/hvac/reference.py#_apply_presence"
@@ -1869,7 +1870,7 @@
   "action": "Cooling Tower Systems \u2014 implemented: axial-fan direct-contact tower with 35/29 C water and 24 C wet-bulb design temperatures; fan power at the Table 5.2.12.2 0.013 kW/kW maximum",
   "inputs": {
    "status": "implemented",
-   "decisions_citing": 1,
+   "decisions_citing": 3,
    "code": [
     "src/btap/codes/necb/hvac/efficiency.py#_apply_tower_rules"
    ]
@@ -1883,7 +1884,7 @@
   "action": "Cooling Tower Systems \u2014 implemented: a tower at or below 1750 kW is modeled with one cell",
   "inputs": {
    "status": "implemented",
-   "decisions_citing": 1,
+   "decisions_citing": 3,
    "code": [
     "src/btap/codes/necb/hvac/efficiency.py#_apply_tower_rules"
    ]
@@ -1897,7 +1898,7 @@
   "action": "Cooling Tower Systems \u2014 implemented: cells = capacity / 1750 kW rounded UP (true ceiling)",
   "inputs": {
    "status": "implemented",
-   "decisions_citing": 1,
+   "decisions_citing": 3,
    "code": [
     "src/btap/codes/necb/hvac/efficiency.py#_apply_tower_rules"
    ]
@@ -1908,38 +1909,38 @@
  },
  {
   "step": "coverage",
-  "action": "Cooling Tower Systems \u2014 partial. Applied: pump modeled with constant-power coefficients. Gaps: the hardware object is variable-speed; the constant-speed pump ruling is pending (T-list)",
+  "action": "Cooling Tower Systems \u2014 implemented: every cooling-tower loop the reference builds is pumped by a constant-speed pump (D-141); a loop retained with a copied proposed system keeps its own pump",
   "inputs": {
-   "status": "partial",
-   "decisions_citing": 1,
+   "status": "implemented",
+   "decisions_citing": 3,
    "code": [
-    "src/btap/codes/necb/hvac/efficiency.py#_apply_pump_rules"
+    "src/btap/codes/necb/hvac/reference.py#_apply_constant_speed_condenser_pumps"
    ]
   },
   "article": "8.4.4.11.(4)",
   "building": "reference building",
-  "level": "warning"
+  "level": "info"
  },
  {
   "step": "coverage",
-  "action": "Cooling Tower Systems \u2014 partial. Applied: pumping flow comes from plant autosizing. Gaps: the sentence\u2019s specific flow-rate criteria are not individually evaluated against the sized value",
+  "action": "Cooling Tower Systems \u2014 implemented: the constant-speed pump's flow is stated on every post-sizing pass as the tower capacity carried by pure water over a 6 C drop, and released to autosize before each re-sizing run (D-141)",
   "inputs": {
-   "status": "partial",
-   "decisions_citing": 1,
+   "status": "implemented",
+   "decisions_citing": 3,
    "code": [
-    "src/btap/codes/necb/hvac/efficiency.py#_apply_pump_rules"
+    "src/btap/codes/necb/hvac/efficiency.py#_apply_reference_condenser_pumping"
    ]
   },
   "article": "8.4.4.11.(5)",
   "building": "reference building",
-  "level": "warning"
+  "level": "info"
  },
  {
   "step": "coverage",
   "action": "Cooling Tower Systems \u2014 partial. Applied: cell fan set to maintain 29 C outlet water. Gaps: cycling control relies on the CoolingTowerSingleSpeed default capacity control rather than an explicit cycling model",
   "inputs": {
    "status": "partial",
-   "decisions_citing": 1,
+   "decisions_citing": 3,
    "code": [
     "src/btap/codes/necb/hvac/efficiency.py#_apply_tower_rules"
    ]
@@ -1953,7 +1954,7 @@
   "action": "Cooling Tower Systems \u2014 partial. Applied: tower part-load behaviour comes from the shared Subsection 8.4.6 curve machinery. Gaps: the tower coefficients are not individually verified by the curves probe",
   "inputs": {
    "status": "partial",
-   "decisions_citing": 1,
+   "decisions_citing": 3,
    "code": [
     "src/btap/codes/necb/hvac/efficiency.py#_apply_tower_rules",
     "src/btap/modeling/hvac/components/curves.py#build"
@@ -2015,7 +2016,7 @@
   "action": "Hydronic Pumps \u2014 implemented: Table 8.4.4.14 riding curve ((4)-(5)), applied POST-SIZING. Reference hot-water pumps use an intermittent cubic through the origin with no minimum flow. EMS meters the floor from 1% of rated flow to D without changing flow; no floor is added below 1%. Other HVAC loops retain the Table-D minimum-flow clamp. D-93 transfers pump power only where one-to-one proposed/reference correspondence is established and declines unmatched loops loudly. D-38 then applies the Table 5.2.6.3 combined-pump maximum.",
   "inputs": {
    "status": "implemented",
-   "decisions_citing": 3,
+   "decisions_citing": 2,
    "code": [
     "src/btap/codes/necb/hvac/efficiency.py#_apply_pump_rules"
    ]
@@ -2231,6 +2232,17 @@
    ]
   },
   "article": "8.4.2.10.",
+  "building": "reference building",
+  "level": "info"
+ },
+ {
+  "step": "efficiency",
+  "action": "reference condenser pump flow released to autosize for the re-sizing run \u2014 the next pass re-states it from the newly sized tower capacity",
+  "inputs": {
+   "pumps": 1
+  },
+  "article": "8.4.4.11.(5)",
+  "ruling": "D-141",
   "building": "reference building",
   "level": "info"
  },
@@ -2889,7 +2901,7 @@
   "action": "Reference building basis (envelope meets Section 3.2) \u2014 implemented: reference envelope meets prescriptive Section 3.2 (U-values at the building HDD; FDWR/SRR enforced via 8.4.4.3.(3) scaling)",
   "inputs": {
    "status": "implemented",
-   "decisions_citing": 3,
+   "decisions_citing": 2,
    "code": [
     "src/btap/codes/necb/envelope/reference.py#reference_envelope"
    ]
@@ -3853,6 +3865,25 @@
  },
  {
   "step": "efficiency",
+  "target": "Condenser Water Loop Constant Speed Pump",
+  "action": "reference condenser pump: constant speed at the tower-capacity flow",
+  "inputs": {
+   "loop": "Condenser Water Loop",
+   "pump_type": "PumpConstantSpeed",
+   "tower_capacity_w": 72162.0,
+   "chillers_on_loop": 2,
+   "temperature_difference_k": 6.0,
+   "water_density_kg_m3": 995.0,
+   "water_specific_heat_j_kg_k": 4178.0
+  },
+  "value": "0.002893 m3/s",
+  "article": "8.4.4.11.(4); 8.4.4.11.(5)",
+  "ruling": "D-141",
+  "building": "reference building",
+  "level": "decision"
+ },
+ {
+  "step": "efficiency",
   "target": "Sys6 Return Fan",
   "action": "VAV fan power curve set (airfoil riding fan curve)",
   "inputs": {
@@ -4063,7 +4094,7 @@
  },
  {
   "step": "efficiency",
-  "target": "Pump Variable Speed 3",
+  "target": "Condenser Water Loop Constant Speed Pump",
   "action": "pump power intensity transferred from the proposed system",
   "inputs": {
    "proposed_pumps": 1,
@@ -4084,7 +4115,7 @@
   "target": "Condenser Water Loop",
   "action": "combined pump power within the Table 5.2.6.3 maximum",
   "inputs": {
-   "combined_w": 738,
+   "combined_w": 739,
    "cap_w": 866,
    "w_per_kw": 12.0,
    "thermal_kw": 72.2,
@@ -4094,38 +4125,6 @@
   "ruling": "D-38",
   "building": "reference building",
   "level": "info"
- },
- {
-  "step": "efficiency",
-  "target": "Pump Variable Speed 3",
-  "action": "condenser reference variable-flow pump rides its curve, meters the Table floor and shuts off at idle",
-  "inputs": {
-   "table_coefficients": [
-    0.227143,
-    1.178929,
-    -0.41071,
-    0.47,
-    0.68
-   ],
-   "coefficients": [
-    0.0,
-    2.116498,
-    -1.604419,
-    0.483283
-   ],
-   "minimum_flow_fraction": 0.0,
-   "floor_flow_fraction": 0.47,
-   "floor_power_fraction": 0.68,
-   "idle_flow_fraction": 0.01,
-   "metered_floor_power_w": 502.011,
-   "loop": "Condenser Water Loop",
-   "off_when_loop_demand_is_zero": true
-  },
-  "value": "cubic through the origin matching the Table at D=0.47 and at rated flow; for requested flow from 1% up to D, supplemental electricity raises the pump's metered power to the E=0.68 floor without changing flow; below 1% (an idle trickle) no floor is added; Intermittent, no minimum flow",
-  "article": "8.4.4.14.(4)-(5); Table 8.4.4.14.",
-  "ruling": "D-11",
-  "building": "reference building",
-  "level": "decision"
  },
  {
   "step": "efficiency",
@@ -4382,7 +4381,7 @@
   "inputs": {
    "run_period": "full year",
    "clean_run": true,
-   "total_site_kwh": 272606,
+   "total_site_kwh": 272631,
    "unmet_heating_h": 0.0,
    "unmet_cooling_h": 0.0,
    "unmet_tolerance_c": {
@@ -4398,9 +4397,9 @@
   "action": "proposed does not exceed the building energy target",
   "inputs": {
    "proposed_kwh": 199447.2,
-   "reference_building_energy_target_kwh": 272605.6
+   "reference_building_energy_target_kwh": 272630.6
   },
-  "value": "margin 73158.4 kWh (26.8%)",
+  "value": "margin 73183.4 kWh (26.8%)",
   "article": "8.4.1.2.(2)",
   "level": "decision"
  },

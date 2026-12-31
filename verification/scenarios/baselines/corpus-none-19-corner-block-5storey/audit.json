@@ -578,6 +578,22 @@
   "level": "info"
  },
  {
+  "step": "build",
+  "target": "Condenser Water Loop Constant Speed Pump",
+  "action": "reference condenser pump modeled as constant-speed operation",
+  "inputs": {
+   "loop": "Condenser Water Loop",
+   "replaced": "Pump Variable Speed 3",
+   "pump_type": "PumpConstantSpeed",
+   "control": "Intermittent"
+  },
+  "value": "constant speed; flow stated from the tower capacity after sizing",
+  "article": "8.4.4.11.(4)",
+  "ruling": "D-141",
+  "building": "reference building",
+  "level": "decision"
+ },
+ {
   "step": "selection",
   "target": "Thermal Zone 1",
   "action": "corner thermal blocks assigned to ONE facade group by largest exterior wall area, with an N/E/S/W tie-break \u2014 Note (3) says only that blocks are grouped by facade orientation and supplies neither the metric nor the tie-break, so this assignment is ours",
@@ -1035,6 +1051,15 @@
  },
  {
   "step": "efficiency",
+  "target": "Condenser Water Loop Constant Speed Pump",
+  "action": "constant-speed condenser pump flow NOT SET from 8.4.4.11.(5) \u2014 no readable chiller capacity on its loop; flow left autosized",
+  "article": "8.4.4.11.(5)",
+  "ruling": "D-141",
+  "building": "reference building",
+  "level": "warning"
+ },
+ {
+  "step": "efficiency",
   "action": "Sys6 Return Fan: flow not sized \u2014 8.4.4.17 fan curve selection needs the rated power; run sizing first (curve not applied)",
   "building": "reference building",
   "level": "warning"
@@ -1112,15 +1137,6 @@
   "action": "5.2.6.3 pump-power cap not evaluable \u2014 loop's peak thermal demand unsized",
   "article": "5.2.6.3.(1)",
   "ruling": "D-38",
-  "building": "reference building",
-  "level": "info"
- },
- {
-  "step": "efficiency",
-  "target": "Pump Variable Speed 3",
-  "action": "condenser reference variable-flow pump Table floor deferred \u2014 rated power is not available",
-  "article": "8.4.4.14.(4)-(5)",
-  "ruling": "D-11",
   "building": "reference building",
   "level": "info"
  },
@@ -1577,7 +1593,7 @@
   "action": "Cooling Tower Systems \u2014 implemented: axial-fan direct-contact tower with 35/29 C water and 24 C wet-bulb design temperatures; fan power at the Table 5.2.12.2 0.013 kW/kW maximum",
   "inputs": {
    "status": "implemented",
-   "decisions_citing": 0,
+   "decisions_citing": 2,
    "code": [
     "src/btap/codes/necb/hvac/efficiency.py#_apply_tower_rules"
    ]
@@ -1591,7 +1607,7 @@
   "action": "Cooling Tower Systems \u2014 implemented: a tower at or below 1750 kW is modeled with one cell",
   "inputs": {
    "status": "implemented",
-   "decisions_citing": 0,
+   "decisions_citing": 2,
    "code": [
     "src/btap/codes/necb/hvac/efficiency.py#_apply_tower_rules"
    ]
@@ -1605,7 +1621,7 @@
   "action": "Cooling Tower Systems \u2014 implemented: cells = capacity / 1750 kW rounded UP (true ceiling)",
   "inputs": {
    "status": "implemented",
-   "decisions_citing": 0,
+   "decisions_citing": 2,
    "code": [
     "src/btap/codes/necb/hvac/efficiency.py#_apply_tower_rules"
    ]
@@ -1616,38 +1632,38 @@
  },
  {
   "step": "coverage",
-  "action": "Cooling Tower Systems \u2014 partial. Applied: pump modeled with constant-power coefficients. Gaps: the hardware object is variable-speed; the constant-speed pump ruling is pending (T-list)",
+  "action": "Cooling Tower Systems \u2014 implemented: every cooling-tower loop the reference builds is pumped by a constant-speed pump (D-141); a loop retained with a copied proposed system keeps its own pump",
   "inputs": {
-   "status": "partial",
-   "decisions_citing": 0,
+   "status": "implemented",
+   "decisions_citing": 2,
    "code": [
-    "src/btap/codes/necb/hvac/efficiency.py#_apply_pump_rules"
+    "src/btap/codes/necb/hvac/reference.py#_apply_constant_speed_condenser_pumps"
    ]
   },
   "article": "8.4.4.11.(4)",
   "building": "reference building",
-  "level": "warning"
+  "level": "info"
  },
  {
   "step": "coverage",
-  "action": "Cooling Tower Systems \u2014 partial. Applied: pumping flow comes from plant autosizing. Gaps: the sentence\u2019s specific flow-rate criteria are not individually evaluated against the sized value",
+  "action": "Cooling Tower Systems \u2014 implemented: the constant-speed pump's flow is stated on every post-sizing pass as the tower capacity carried by pure water over a 6 C drop, and released to autosize before each re-sizing run (D-141)",
   "inputs": {
-   "status": "partial",
-   "decisions_citing": 0,
+   "status": "implemented",
+   "decisions_citing": 2,
    "code": [
-    "src/btap/codes/necb/hvac/efficiency.py#_apply_pump_rules"
+    "src/btap/codes/necb/hvac/efficiency.py#_apply_reference_condenser_pumping"
    ]
   },
   "article": "8.4.4.11.(5)",
   "building": "reference building",
-  "level": "warning"
+  "level": "info"
  },
  {
   "step": "coverage",
   "action": "Cooling Tower Systems \u2014 partial. Applied: cell fan set to maintain 29 C outlet water. Gaps: cycling control relies on the CoolingTowerSingleSpeed default capacity control rather than an explicit cycling model",
   "inputs": {
    "status": "partial",
-   "decisions_citing": 0,
+   "decisions_citing": 2,
    "code": [
     "src/btap/codes/necb/hvac/efficiency.py#_apply_tower_rules"
    ]
@@ -1661,7 +1677,7 @@
   "action": "Cooling Tower Systems \u2014 partial. Applied: tower part-load behaviour comes from the shared Subsection 8.4.6 curve machinery. Gaps: the tower coefficients are not individually verified by the curves probe",
   "inputs": {
    "status": "partial",
-   "decisions_citing": 0,
+   "decisions_citing": 2,
    "code": [
     "src/btap/codes/necb/hvac/efficiency.py#_apply_tower_rules",
     "src/btap/modeling/hvac/components/curves.py#build"
@@ -1723,7 +1739,7 @@
   "action": "Hydronic Pumps \u2014 implemented: Table 8.4.4.14 riding curve ((4)-(5)), applied POST-SIZING. Reference hot-water pumps use an intermittent cubic through the origin with no minimum flow. EMS meters the floor from 1% of rated flow to D without changing flow; no floor is added below 1%. Other HVAC loops retain the Table-D minimum-flow clamp. D-93 transfers pump power only where one-to-one proposed/reference correspondence is established and declines unmatched loops loudly. D-38 then applies the Table 5.2.6.3 combined-pump maximum.",
   "inputs": {
    "status": "implemented",
-   "decisions_citing": 3,
+   "decisions_citing": 2,
    "code": [
     "src/btap/codes/necb/hvac/efficiency.py#_apply_pump_rules"
    ]
