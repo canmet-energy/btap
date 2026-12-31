@@ -5130,6 +5130,13 @@ def _apply_system6_supply_air_controls(air_loops, reference_system, rules_data,
                            inputs={'terminals': len(terminals)},
                            article=f'{subsection}.18.(4)(a); 5.2.8.9.(1)',
                            ruling='D-128')
+            audit.info('rules', 'System 6 zone outdoor air may fall a few percent short of a zone\'s '
+                                'requirement in some hours: a terminal sized to exactly its zone\'s '
+                                'outdoor air delivers that flow times the loop\'s outdoor-air fraction, '
+                                'while the loop meets the sum of its zones\' requirements',
+                       target=air_loop.nameString(),
+                       article=f'{subsection}.15.(1); {subsection}.18.(4)(a)',
+                       ruling='D-54 D-128')
         if not reheat:
             audit.info('rules', 'System 6 without reheat terminals keeps the constant '
                                 f'{ruby_round(low, 1)} degC supply air: 5.2.8.9.(1) resets the '

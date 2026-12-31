@@ -245,6 +245,32 @@ class TestNecbStaging(unittest.TestCase):
         self.assertFalse(any('FLOORED' in e['action'] for e in audit.entries),
                          'no outdoor-air floor remains once every stage is full flow')
 
+    # D-129 (#446): above about 10 air changes per hour a staged unit's
+    # constant-fan heat can hold its zone above the cooling setpoint, because
+    # EnergyPlus ignores zone loads under 5 W. It is disclosed, not corrected.
+    def test_a_staged_unit_above_ten_air_changes_per_hour_is_disclosed(self):
+        model, _ = self.build(GAS_PSZ)
+        unitary = model.getAirLoopHVACUnitarySystems()[0]
+        zone = unitary.controllingZoneorThermostatLocation().get()
+        volume = sum(space.volume() for space in zone.spaces())
+        coil = coils.multispeed(unitary.coolingCoil())
+        for i, s in enumerate(coil.stages()):
+            s.setGrossRatedTotalCoolingCapacity(100_000.0 * (i + 1) / len(coil.stages()))
+
+        def warnings_at(ach):
+            unitary.setSupplyAirFlowRateDuringCoolingOperation(ach * volume / 3600.0)
+            audit = AuditLog()
+            efficiency.apply_staging(model, self.rules(), 'necb2020', audit)
+            return [e for e in audit.entries
+                    if e['level'] == 'warning' and 'air changes per hour' in e['action']]
+
+        self.assertEqual([], warnings_at(9.0))
+        flagged = warnings_at(28.5)
+        self.assertEqual(1, len(flagged))
+        self.assertEqual('D-129', flagged[0]['ruling'])
+        self.assertEqual(zone.nameString(), flagged[0]['inputs']['zone'])
+        self.assertEqual('28.5 ACH', flagged[0]['value'])
+
     @needs_engine
     def test_staged_capacities_size_to_equal_increments_and_efficiencies_bin_on_the_total(self):
         model, _ = self.build(GAS_PSZ, weather=True)

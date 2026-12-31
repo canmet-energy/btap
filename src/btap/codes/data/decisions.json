@@ -5141,18 +5141,18 @@
     },
     {
       "id": "D-128",
-      "title": "System 6 resets its supply air from 13 °C up to 22 °C, and every VAV terminal holds its zone's outdoor air",
+      "title": "System 6 resets its supply air from 13 °C up to 20 °C, and every VAV terminal holds its zone's outdoor air",
       "kind": "runtime",
       "editions": [
         "necb2020",
         "necb2025"
       ],
-      "summary": "The reference System 6 previously supplied a constant 13 °C with a fixed 30% terminal minimum. In zones with high ventilation, that minimum delivered less than the zone's required outdoor air at part load, and the heat-recovery ventilator ran unbalanced. NECB requires the 13 °C default supply-air temperature to be reset in accordance with Article 5.2.8.9, which raises cool supply air on reheat systems to the highest temperature that satisfies the zone needing the coolest air. On a reheat loop the reference now applies a warmest-zone reset with a 13 °C floor and a 22 °C ceiling, which BTAP adopts because 5.2.8.9 names none. Every System 6 VAV terminal now raises its minimum to its zone's current outdoor-air requirement. In #413's Barracks January run, unmet hours were zero and the VAV outdoor-air deficit fell from about two thirds to under three percent.",
+      "summary": "The reference System 6 previously supplied a constant 13 °C with a fixed 30% terminal minimum. In zones with high ventilation, that minimum delivered less than the zone's required outdoor air at part load, and the heat-recovery ventilator ran unbalanced. NECB requires the 13 °C default supply-air temperature to be reset in accordance with Article 5.2.8.9, which raises cool supply air on reheat systems to the highest temperature that satisfies the zone needing the coolest air. On a reheat loop the reference now applies a warmest-zone reset with a 13 °C floor and a 20 °C ceiling, which BTAP adopts because 5.2.8.9 names none; the ceiling sits below the occupied heating setpoint, because air at that setpoint is neutral and only made the loop hunt. Every System 6 VAV terminal now raises its minimum to its zone's current outdoor-air requirement. In #413's Barracks January run, unmet hours were zero and the VAV outdoor-air deficit fell from about two thirds to under three percent.",
       "requirements": [
         {
           "id": "system6_supply_air_reset",
           "label": "System 6 supply-air temperature reset and terminal outdoor-air minimum",
-          "decided": "A System 6 reheat loop resets supply air from 13 °C to at most 22 °C to satisfy its warmest zone, and each VAV terminal never delivers less than its zone's outdoor-air requirement.",
+          "decided": "A System 6 reheat loop resets supply air from 13 °C to at most 20 °C to satisfy its warmest zone, and each VAV terminal never delivers less than its zone's outdoor-air requirement.",
           "sources": [
             {
               "code": "necb",

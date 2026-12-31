@@ -612,8 +612,8 @@
     "system_6": {
       "article": "8.4.4.18.(4)",
       "supply_air_temp_c": 13,
-      "supply_air_temp_reset_max_c": 22,
-      "supply_air_temp_reset_note": "5.2.8.9.(1) warmest reset from the 13 C default; 5.2.8.9 names no ceiling, BTAP adopts 22 C (D-128): Table -B gives zone heating to baseboards, so the central air is not raised past the occupied heating setpoint. Every VAV terminal also controls for outdoor air (D-128).",
+      "supply_air_temp_reset_max_c": 20,
+      "supply_air_temp_reset_note": "5.2.8.9.(1) warmest reset from the 13 C default; 5.2.8.9 names no ceiling, BTAP adopts 20 C (D-128): Table -B gives zone heating to baseboards, so the central air stays below the occupied heating setpoint; air AT that setpoint is neutral and only flips the zones between heating and cooling (#444). Every VAV terminal also controls for outdoor air (D-128).",
       "supply_pa": 1000,
       "supply_efficiency": 0.55,
       "return_pa": 250,
@@ -1274,7 +1274,7 @@
         "article": "8.4.4.18.(4)",
         "title": "Supply Air Systems (airflow rates, fan specs)",
         "status": "implemented",
-        "how": "system 6 fan specs applied: supply 1000 Pa at 55% + return 250 Pa at 30%, 13 C default SAT with a 13-22 C warmest reset per 5.2.8.9.(1) on reheat systems, VAV terminals controlling for each zone's outdoor air (D-128)",
+        "how": "system 6 fan specs applied: supply 1000 Pa at 55% + return 250 Pa at 30%, 13 C default SAT with a 13-20 C warmest reset per 5.2.8.9.(1) on reheat systems, VAV terminals controlling for each zone's outdoor air (D-128)",
         "code": [
           "src/btap/codes/necb/hvac/reference.py#_apply_fan_rules",
           "src/btap/codes/necb/hvac/reference.py#_apply_system6_supply_air_controls"
