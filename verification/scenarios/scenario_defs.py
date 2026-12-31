@@ -994,6 +994,13 @@ SYSTEM_25_SCENARIOS = [
     # falls and the proposed's share of target rises 57.2 -> 81.0%: tier
     # 2 -> 1, still compliant. Reference unmet hours move 75.5 / 0.0 ->
     # 53.25 / 3.0 h. The AHJ conditions and the clean run are unchanged.
+    # D-139 (#437) stops the fan coils taking their own outdoor air beside
+    # that unit, which ventilated every zone twice. Reference site energy
+    # falls 222958 -> 179514 kWh and the unchanged proposed lands at 100.6%
+    # of target: it NO LONGER COMPLIES (exit 1, no tier). That is the honest
+    # consequence of a leaner reference, so the pins follow it. The scenario
+    # still witnesses what it exists for: the D-111 order and AHJ-26 in the
+    # conditions, with reference unmet hours of 11.25 / 2.25 h.
     {"id": "determination-07-system2-terminal-first-annual",
      "lane": "parity", "kind": "api", "replaces": [],
      "api_call": {"code": "necb2020", "simulate": "annual", "hdd": 3890,
@@ -1004,7 +1011,7 @@ SYSTEM_25_SCENARIOS = [
                       space: ["Space Function", "Office enclosed > 25 m2"]
                       for space in _SEED_SPACES}},
                   "building": _SYSTEM_25_FAILURE_BUILDING},
-     "env": {}, "expect_exit": 0, "timeout_s": 5400,
+     "env": {}, "expect_exit": 1, "timeout_s": 5400,
      "files": CORPUS_FILES, "text_files": CORPUS_TEXT, "streams": {},
      "seal": SYSTEM_25_SEAL,
      "fragments": {"reference_annual/run/eplusout.err": {
@@ -1020,15 +1027,15 @@ SYSTEM_25_SCENARIOS = [
           "value": True},
          {"op": "json_equals", "file": "report.json",
           "path": "reference.unmet_occupied_hours",
-          "value": {"heating": 53.25, "cooling": 3.0}},
+          "value": {"heating": 11.25, "cooling": 2.25}},
          {"op": "json_equals", "file": "report.json",
           "path": "compliance_determination", "value": "conditional"},
          {"op": "json_equals", "file": "report.json",
           "path": "compliance_determination_reason.ahj_ids",
           "value": ["AHJ-7", "AHJ-14", "AHJ-22", "AHJ-26"]},
          {"op": "json_equals", "file": "report.json", "path": "tier",
-          "value": 1},
-         {"op": "observation_equals", "key": "compliant", "value": True},
+          "value": None},
+         {"op": "observation_equals", "key": "compliant", "value": False},
      ]},
 ]
 
