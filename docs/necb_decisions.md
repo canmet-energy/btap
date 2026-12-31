@@ -11789,6 +11789,15 @@ was already over the 100 h limit, so the change exposes the changeover
 deficit rather than causing it. That deficit is #439. Keeping a known double
 ventilation to hide it would trade one defect for another.
 
+The recorded annual sweep (`tests/fixtures/annual_sweep_status.json`) runs
+the 8.4.1.2.(5) capacity rounds as well, so its figures differ from the
+probe's:
+- the eight two-pipe rows move from about 50 / 658 h to 22 / 953 h;
+- the four-pipe and doas-fc4 rows from 0 to 0.25 h heating.
+
+No other row moves, and the count over the limit stays at 15, all with a
+known cause.
+
 **Gem.** The pinned library's `add_sys2_FPFC_sys5_TPFC`
 (`hvac_system_2_and_5.rb`, revision `f01da13a`) creates each
 `ZoneHVACFourPipeFanCoil` and adds it to the zone without setting its
