@@ -175,7 +175,7 @@
     "article": "NECB 2020 Table 5.2.12.1.-N; 8.4.5.2.",
     "target": "Primary Boiler",
     "detail": "boiler efficiency applied",
-    "entry_index": 256
+    "entry_index": 260
    },
    {
     "id": "AHJ-7",
@@ -184,7 +184,7 @@
     "article": "Table 8.4.5.5.-C",
     "target": "Primary Chiller WaterCooled Scroll",
     "detail": "published water-cooled chiller EIR_FT coefficients are NOT used literally \u2014 corrected coefficients applied as an alternative solution",
-    "entry_index": 258
+    "entry_index": 262
    },
    {
     "id": "AHJ-7",
@@ -193,7 +193,7 @@
     "article": "Table 8.4.5.5.-C",
     "target": "Secondary Chiller WaterCooled Scroll",
     "detail": "published water-cooled chiller EIR_FT coefficients are NOT used literally \u2014 corrected coefficients applied as an alternative solution",
-    "entry_index": 260
+    "entry_index": 264
    },
    {
     "id": "AHJ-22",
@@ -202,7 +202,7 @@
     "article": "8.4.5.6.(1)",
     "target": "Cooling Tower Single Speed 1",
     "detail": "prescribed cooling-tower capacity equations are NOT installed \u2014 the engine Merkel effectiveness-NTU model is retained as an alternative solution",
-    "entry_index": 263
+    "entry_index": 267
    }
   ]
  },

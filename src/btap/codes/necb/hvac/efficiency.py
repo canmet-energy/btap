@@ -22,7 +22,7 @@ from datetime import date, datetime
 
 import openstudio
 
-from btap._compat import NullAudit, ruby_round, sorted_by_name
+from btap._compat import NullAudit, opt, ruby_round, sorted_by_name
 from btap.codes import resolve
 from btap.codes.necb import code_id, rulesdata
 from btap.codes.necb.hvac import _vrf_efficiency
@@ -230,6 +230,48 @@ def _apply_stage_flow_ratios(unitary, prefix, audit):
                    inputs={'stages': stages, 'stage_airflow_ratio': 1.0},
                    article=f'Table {prefix}.7.-B; {prefix}.13.(2)(a); {prefix}.10.(8); {prefix}.9.(7)',
                    ruling='D-46 D-129')
+    _audit_high_air_change_rate(unitary, prefix, audit)
+
+
+#: Air changes per hour above which a staged unit's constant-fan heat can hold
+#: its zone above the cooling setpoint (D-129, #446).
+HIGH_AIR_CHANGE_RATE_ACH = 10.0
+
+
+def _audit_high_air_change_rate(unitary, prefix, audit):
+    """Disclose a staged unit whose design airflow is a very high air-change
+    rate for its zone (D-129, #446).
+
+    EnergyPlus's AirLoopHVAC:UnitarySystem ignores a zone load smaller than
+    a hard-coded 5 W. With the constant fan of D-129 still running, the fan's
+    heat then lifts the zone above its cooling setpoint within one timestep,
+    and the next prediction recovers slowly. The effect needs fan heat per
+    kelvin far above the zone air's capacitance per timestep, which in
+    practice means more than about 10 air changes per hour. It is reported,
+    not corrected: no input reaches the 5 W cutoff."""
+    zone = opt(unitary.controllingZoneorThermostatLocation())
+    flow = optional_f(unitary.supplyAirFlowRateDuringCoolingOperation())
+    if not flow and unitary.model().sqlFile().is_initialized():
+        flow = optional_f(unitary.autosizedSupplyAirFlowRateDuringCoolingOperation())
+    if zone is None or not flow:
+        return
+    volume = sum(space.volume() for space in zone.spaces())
+    if volume <= 0:
+        return
+    ach = flow * 3600.0 / volume
+    if ach <= HIGH_AIR_CHANGE_RATE_ACH:
+        return
+    audit.warn('efficiency', f'staged unit supplies {ruby_round(ach, 1)} air changes per hour, above '
+                             f'{ruby_round(HIGH_AIR_CHANGE_RATE_ACH, 0)}: at very low cooling loads '
+                             'EnergyPlus ignores loads under 5 W while the constant fan keeps adding '
+                             'heat, so the zone can sit above its cooling setpoint and report unmet hours',
+               target=unitary.nameString(),
+               inputs={'zone': zone.nameString(), 'design_supply_m3_s': ruby_round(flow, 4),
+                       'zone_volume_m3': ruby_round(volume, 1),
+                       'threshold_ach': HIGH_AIR_CHANGE_RATE_ACH},
+               value=f'{ruby_round(ach, 1)} ACH',
+               article=f'Table {prefix}.7.-B; {prefix}.10.(8)',
+               ruling='D-129')
 
 
 def _stage_multispeed_coil(optional_coil, rule, article, label, audit, totals=None,

@@ -103,7 +103,8 @@ class TestNecbMultistoreySys6Reference(unittest.TestCase):
 
     # D-128 (#413): 8.4.x.18.(4)(a) resets the 13 degC supply per 5.2.8.9.(1)
     # (warmest zone, BTAP ceiling 22 degC), and every VAV terminal holds its
-    # zone's outdoor air at part load.
+    # zone's outdoor air at part load, with the per-zone shortfall that leaves
+    # disclosed (#445).
     def test_system_6_resets_supply_air_and_terminals_control_for_outdoor_air(self):
         for code, subsection in (('necb2020', '8.4.4'), ('necb2025', '8.4.5')):
             with self.subTest(code=code):
@@ -134,6 +135,10 @@ class TestNecbMultistoreySys6Reference(unittest.TestCase):
                 self.assertEqual(2 * len(managers), len(cited))
                 self.assertTrue(all(e['article'] == f'{subsection}.18.(4)(a); 5.2.8.9.(1)'
                                     for e in cited))
+
+                disclosed = [e for e in audit.entries if e.get('ruling') == 'D-54 D-128']
+                self.assertEqual(len(managers), len(disclosed))
+                self.assertTrue(all(e['level'] == 'info' for e in disclosed))
 
 
 if __name__ == '__main__':

@@ -10920,7 +10920,7 @@ cites it is not conditional.
 
 <a id="d-128"></a>
 
-## D-128 — System 6 supply-air reset (13–22 °C) and outdoor-air-controlled terminals (#413)
+## D-128 — System 6 supply-air reset (13–22 °C) and outdoor-air-controlled terminals (#413, #444, #445)
 
 **Code.** 8.4.4.18.(4)(a) and 8.4.5.18.(4)(a) give System 6 a "default
 supply air temperature of 13°C, with the supply air temperature reset in
@@ -10987,6 +10987,52 @@ warnings, against none in the baseline.
 The full numbers are in the #413 comments. This is an adopted BTAP
 interpretation, not an AHJ referral.
 
+### Amendment (#444, #445, 2026-12): the 22 °C ceiling stands, and the zone outdoor-air shortfall is disclosed
+
+**A lower ceiling was measured and rejected (phylroy, #444).** On the
+`barracks_2020` reference, 82 of 86 maximum-iteration warnings in an
+October window occurred with the reset at its 22 °C ceiling, which equals
+the occupied heating setpoint: the supply is then thermally neutral and the
+zone and reheat decisions flip between HVAC iterations, amplified by the
+energy recovery. A 20 °C ceiling cut that reference's annual warnings from
+1,064 to 255 (wall time −24%, site energy −0.05%).
+
+That result does not generalise. Barracks' System 6 runs on about 95%
+outdoor air, so its mixed air is cold and the ceiling rarely binds. In a
+low-outdoor-air System 6 the mixed air often sits between 20 °C and 22 °C,
+and a lower ceiling makes the reference cool it and then reheat the zones.
+On the frozen `determination-05-19-corner-block-annual` reference (Toronto,
+NECB 2020), with only the ceiling changed:
+
+| Ceiling | Site energy | Heating | Cooling | Pumps | Max-iteration warnings |
+|---|---:|---:|---:|---:|---:|
+| **22 °C** | 981.5 GJ | 506.8 GJ | 28.6 GJ | 35.3 GJ | 0 |
+| 21 °C | 994.0 GJ (+1.3%) | 510.8 GJ | 33.7 GJ | 38.6 GJ | 0 |
+| 20 °C | 1,053.8 GJ (+7.4%) | 559.0 GJ | 42.7 GJ | 41.0 GJ | 0 |
+
+At 20 °C that scenario's percent of target fell from 73.2 to 68.1. A lower
+ceiling would loosen the target of most System 6 buildings to remove
+warnings that only a high-outdoor-air System 6 shows, so the ceiling stays
+at the occupied heating setpoint, 22 °C. The Barracks warnings
+(255–1,122 a year in its references) are left as a disclosure: they do not
+stop the run or change the verdict.
+
+**Zone outdoor air (phylroy, #445).** With terminal outdoor-air control, a
+terminal whose box is sized to exactly its zone's outdoor air (a densely
+ventilated washroom, for example) delivers at most that flow times the
+loop's outdoor-air fraction. When that fraction drops below about 0.96 the
+zone falls a few percent below its dynamic requirement while the loop as a
+whole meets the sum of its zones. On `barracks_2020` that is 29,324
+zone-hours, all in six washrooms, with a median deficit of 2.5% and a worst
+of 10.3%; the annual washroom outdoor-air volume is 1.55% short and the
+loop is never short. NECB regulates the PEAK outdoor-air rates
+(8.4.4.15.(1) and 8.4.5.15.(1)), which are identical in the proposed and
+the reference, and D-54 keeps the reference on the zone-sum method on
+purpose. The ASHRAE 62.1 ventilation rate procedure would cut the
+zone-hours to about 4,000 but costs about 1% site energy and would amend
+D-54, so the shortfall is instead disclosed: each System 6 loop with VAV
+terminals carries an info entry citing D-54 and this ruling.
+
 <a id="d-129"></a>
 
 ## D-129 — Full design airflow at every stage of a staged reference unit (#413)
@@ -11024,14 +11070,52 @@ full flow always carries the outdoor air. Its info entry is removed.
 
 EnergyPlus still autosizes coil speed capacities at k/N, so the equal
 capacity increments of D-46 and the D-62 economizer stage floor are
-preserved. The cost is about one "air volume flow rate per watt out of
-range" warning per coil and speed-1 stage per cooling design day during
-warmup. At speed 1 the full design flow is large relative to the small
-staged capacity, which is a disclosure and not an error.
+preserved. At speed 1 the full design flow is large relative to the small
+staged capacity, so EnergyPlus reports an "air volume flow rate per watt
+out of range" warning, which is a disclosure and not an error. Its cost is
+corrected in the amendment below: it recurs at every call, not once per
+design day.
 
 This supersedes the airflow realisation in D-46 and the remark in D-62
 that staged flows are floored at the outdoor-air fraction. It is an
 adopted BTAP interpretation, not an AHJ referral.
+
+### Amendment (#444, #446, 2026-12): the warning cost, and very high air-change rates
+
+**The warning cost was understated (#444).** The "air volume flow rate per
+watt out of range" warning is raised on every call of a speed-1 stage, not
+once per coil per design day: 28–76% of recurrences fall in warmup, and an
+annual reference records 21.6 million (`barracks_2020`), 35.6 million
+(`barracks_2005_2014`) and 77.6 million (`barracks_2020_ashp`) of them.
+Each recurrence costs about 2–4 µs. A diagnostic variant that hard-sized
+speed 1 at 0.75 of speed 2 removed the warnings and cut the
+`barracks_2020_ashp` reference's annual wall time by 45%, but it also
+changed the physics (cooling electricity +17%) and breaks the equal
+increments of D-46, so it is not adopted; the cost is disclosed here
+instead. The warning stays noise about this design: constant-volume
+two-stage operation is what Table 8.4.x.7.-B and D-46 describe.
+
+**Very high air-change rates (phylroy, #446).** EnergyPlus's
+`AirLoopHVAC:UnitarySystem` treats a zone load smaller than a hard-coded
+5 W as no load and stops the compressor, while the constant fan of this
+ruling keeps adding its heat. When fan heat per kelvin is far above the
+zone air's capacitance per timestep, one timestep lifts the zone 0.5–0.9 K
+above its cooling setpoint and the next prediction recovers slowly. On the
+#413 `barracks_2020_ashp` reference, two 4.67 m² corridors at 28.5 air
+changes per hour reported 21.75 h and 10.75 h of annual cooling unmet at
+the 1.0 °C tolerance; setting their fans' pressure rise near zero removed
+it. No other of the 72 staged units exceeds 9 air changes per hour, and
+no input reaches the 5 W cutoff.
+
+Setpoint control of every staged unit, a 6-per-hour timestep and a larger
+zone air capacitance were each measured and rejected: the first shifts the
+heating from the baseboards onto the heat pump (electricity +23%, gas −18%),
+the second adds 45% runtime, and the third changes the zone physics. The
+effect is instead disclosed: `efficiency._audit_high_air_change_rate`
+warns, citing this ruling, for each staged unit whose design supply
+airflow exceeds 10 air changes per hour of its control zone. It is an
+EnergyPlus limitation to be reported upstream, not a defect of the input
+model.
 
 <a id="d-130"></a>
 
