@@ -5584,6 +5584,41 @@
           ]
         }
       ]
+    },
+    {
+      "id": "D-139",
+      "title": "Zone fan coils take no outdoor air when an air loop with an outdoor-air intake already ventilates their zone",
+      "kind": "runtime",
+      "editions": [
+        "necb2020",
+        "necb2025"
+      ],
+      "summary": "A zone fan coil built beside a ventilation system takes no outdoor air (Maximum Outdoor Air Flow Rate 0). The ventilation system is the System 2/5 make-up air unit, in the reference and in the catalogue's mau-fc2 and mau-fc4 rows, or the DOAS of a doas-fc4 composite. Before, each fan coil autosized its own outdoor air to the zone's full requirement beside the unit's, so every zone was ventilated twice. Table 8.4.x.7.-B Note (2) asks for a single ventilation system. Measured annually in Toronto, zone mechanical ventilation halves and site energy falls 12-21%. A fan coil whose zone no such loop serves keeps its autosized outdoor air, because it has no other ventilation. The pinned gem's double ventilation is recorded as a finding; the Code wins. Ruled by phylroy (#437).",
+      "requirements": [
+        {
+          "id": "system_2_5_single_ventilation_system",
+          "label": "Ventilation path of the zones served by the System 2 and System 5 fan coils",
+          "decided": "The make-up air unit is the zones' single ventilation system; the zone fan coils take no outdoor air of their own.",
+          "sources": [
+            {
+              "code": "necb",
+              "edition": "2020",
+              "role": "governing",
+              "references": [
+                "Table 8.4.4.7.-B Note (2)"
+              ]
+            },
+            {
+              "code": "necb",
+              "edition": "2025",
+              "role": "governing",
+              "references": [
+                "Table 8.4.5.7.-B Note (2)"
+              ]
+            }
+          ]
+        }
+      ]
     }
   ]
 }

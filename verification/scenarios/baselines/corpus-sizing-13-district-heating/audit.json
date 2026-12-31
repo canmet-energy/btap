@@ -1199,7 +1199,7 @@
    "floor_flow_fraction": 0.47,
    "floor_power_fraction": 0.68,
    "idle_flow_fraction": 0.01,
-   "metered_floor_power_w": 189.536,
+   "metered_floor_power_w": 146.242,
    "loop": "Hot Water Loop",
    "off_when_loop_demand_is_zero": true
   },
@@ -3996,8 +3996,8 @@
   "action": "pump power intensity transferred from the proposed system",
   "inputs": {
    "proposed_pumps": 1,
-   "combined_electrical_w": 278.7,
-   "distribution_flow_l_s": 1.09,
+   "combined_electrical_w": 215.1,
+   "distribution_flow_l_s": 0.84,
    "distribution_flow_source": "autosized",
    "proposed_w_per_l_s": 255.49,
    "reference_flow_l_s": 1.06

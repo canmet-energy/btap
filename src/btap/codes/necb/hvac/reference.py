@@ -5067,6 +5067,7 @@ def _audit_make_up_air_unit(air_loops, reference_system, subsection, audit):
     article = (f'Table {subsection}.7.-B Note (2); {subsection}.9.(3); '
                f'{subsection}.18.(1); {subsection}.18.(3)')
     for air_loop in _array(air_loops):
+        _audit_fan_coil_outdoor_air(air_loop, article, audit)
         sizing = air_loop.sizingSystem()
         oa_system = opt(air_loop.airLoopHVACOutdoorAirSystem())
         fraction = None
@@ -5100,6 +5101,37 @@ def _audit_make_up_air_unit(air_loops, reference_system, subsection, audit):
                        value=f'100% outdoor air; {ruby_round(low, 1)}-{ruby_round(high, 1)} degC '
                              'warmest reset',
                        article=article, ruling='D-138')
+
+
+def _audit_fan_coil_outdoor_air(air_loop, article, audit):
+    """D-139, Table 8.4.x.7.-B Note (2): the make-up air unit is the blocks'
+    single ventilation system, so the zone fan coils it serves take no
+    outdoor air. READS the built fan coils: one left autosized, or set above
+    zero, ventilates its zone a second time and is a warning."""
+    fan_coils = [fc for zone in air_loop.thermalZones()
+                 for fc in (opt(e.to_ZoneHVACFourPipeFanCoil()) for e in zone.equipment())
+                 if fc is not None]
+    if not fan_coils:
+        return
+    ventilating = []
+    for fan_coil in fan_coils:
+        flow = opt(fan_coil.maximumOutdoorAirFlowRate())
+        if flow is None or flow > 0.0:
+            ventilating.append(fan_coil.nameString())
+    if ventilating:
+        audit.warn('rules', 'ZONE FAN COILS TAKE THEIR OWN OUTDOOR AIR beside the System 2/5 '
+                            'make-up air unit, ventilating their zones twice',
+                   target=air_loop.nameString(),
+                   inputs={'fan_coils': len(fan_coils),
+                           'fan_coils_with_outdoor_air': sorted(ventilating)},
+                   article=article, ruling='D-139')
+        return
+    audit.decision('rules', 'zone fan coils take no outdoor air: the make-up air unit is the '
+                            'single ventilation system',
+                   target=air_loop.nameString(),
+                   inputs={'fan_coils': len(fan_coils), 'fan_coil_outdoor_air_m3_s': 0.0},
+                   value='single ventilation system',
+                   article=article, ruling='D-139')
 
 
 def _set_fan_total_efficiency(fan, efficiency):
