@@ -77,6 +77,32 @@
         "from the reference-lighting path; the remaining pointers document",
         "the separate NECB-default schedule mode."
       ]
+    },
+    {
+      "ref": "src/btap/codes/necb/hvac/efficiency.py#_apply_pump_rules",
+      "uses": 2,
+      "article": "8.4.4.11.(4) / 8.4.5.11.(4)",
+      "editions": ["necb2020", "necb2025"],
+      "authority": "D-141 (phylroy, #440)",
+      "reason": [
+        "The Sentence (4) rows pointed at the hydronic pump pass, which only gave",
+        "the variable-speed condenser pump constant-power coefficients. D-141 builds",
+        "a constant-speed pump on every reference cooling-tower loop, so the row now",
+        "names that build step (recorded in the additions ledger)."
+      ]
+    },
+    {
+      "ref": "src/btap/codes/necb/hvac/efficiency.py#_apply_pump_rules",
+      "uses": 2,
+      "article": "8.4.4.11.(5) / 8.4.5.11.(5)",
+      "editions": ["necb2020", "necb2025"],
+      "authority": "D-141 (phylroy, #440)",
+      "reason": [
+        "The Sentence (5) rows pointed at the hydronic pump pass while the flow",
+        "came from plant autosizing. D-141 states the flow from the tower capacity,",
+        "pure water and a 6 C drop in its own post-sizing step, which the row now",
+        "names (recorded in the additions ledger)."
+      ]
     }
   ]
 }

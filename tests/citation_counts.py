@@ -289,7 +289,8 @@ def _data_scope(relative: str) -> str:
 #:
 #: Exact fields added when compound citations were split are listed too:
 #: effectiveness, overshoot, cooling-tower cell count and part-load method,
-#: and the two economizer staging thresholds all reach ``article=``.
+#: and the two economizer staging thresholds all reach ``article=``, as do
+#: D-141's constant-speed condenser pumping and its flow sentence.
 EMITTED_ARTICLE_KEYS = (
     "article",
     "trigger_article",
@@ -300,6 +301,8 @@ EMITTED_ARTICLE_KEYS = (
     "part_load_article",
     "at_or_above_70_kw_article",
     "above_25_below_70_kw_article",
+    "constant_speed_article",
+    "flow_article",
 )
 
 #: Data keys that LOOK like emitted citations but are not read by product

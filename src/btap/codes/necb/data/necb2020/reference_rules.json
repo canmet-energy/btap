@@ -631,7 +631,15 @@
   "cooling_tower": {
     "one_cell_article": "8.4.4.11.(2)",
     "multiple_cells_article": "8.4.4.11.(3)",
-    "part_load_article": "8.4.5.6.(1)"
+    "part_load_article": "8.4.5.6.(1)",
+    "pumping": {
+      "constant_speed_article": "8.4.4.11.(4)",
+      "flow_article": "8.4.4.11.(5)",
+      "temperature_difference_k": 6.0,
+      "water_density_kg_m3": 995.0,
+      "water_specific_heat_j_kg_k": 4178.0,
+      "note": "D-141: every cooling-tower loop the reference BUILDS gets a constant-speed pump (8.4.4.11.(4)) whose flow is stated after sizing from 8.4.4.11.(5): the tower capacity (8.4.4.11.(1)(a), the served chillers' nominal heat rejection, capacity x (1 + 1/COP)) carried by pure water over a 6 C drop. Pure-water properties are taken at 32 C, the mean of the 35/29 C design water temperatures of 8.4.4.11.(1)(b). A loop retained with a copied proposed system is not rebuilt."
+    }
   },
   "hydronic_pumps": {
     "article": "8.4.4.14.(1)-(5)",
@@ -781,6 +789,7 @@
     "sizing_factor": 1.0,
     "condenser_reset_reference": "OutdoorAirWetBulb",
     "condenser_reset_fallback_approach_k": 5.0,
+    "tower_free_convection_off": true,
     "modeling_note": "Table -12 routes reference systems 2 and 5 to 5.2.2.9. Their Table 8.4.4.7.-B row prescribes a WATER-COOLED chiller, so the reference plant rejects heat through an evaporative cooling tower and the economizer chills the chilled water by INDIRECT EVAPORATION - sentence (1), the wet-bulb criterion, is the one that binds; sentence (2) would bind a dry-cooler arrangement the reference never builds. Built as a HeatExchangerFluidToFluid with the condenser loop as source and the chilled-water loop as load, UA and both design flows AUTOSIZED at sizing factor 1.0 so the exchanger is sized for the loop's full design cooling load (the modelled form of 'capable of 100% of the cooling load'), CoolingSetpointModulated onto a setpoint equal to the loop's own design exit temperature. It is INTEGRATED: in series after the chilled-water pump, upstream of the chillers, each of which tracks the same leaving setpoint (component-setpoint dispatch) and trims what the exchanger leaves. It is made available once per timestep when the condenser supply is colder than the chilled-water return, and while it is the condenser setpoint drops to the chilled-water setpoint (#378). The condenser setpoint is ALSO reset to follow the outdoor wet-bulb plus the tower's design approach (floored at the chilled-water setpoint, capped at the condenser design exit temperature): without that reset the tower stays pinned at 29 C, never delivers water colder than the chilled-water return, and the economizer is inert. control_type was chosen on measured evidence, not preference - see D-56."
   },
   "humidification": {
@@ -1102,21 +1111,19 @@
       {
         "article": "8.4.4.11.(4)",
         "title": "Cooling Tower Systems",
-        "status": "partial",
-        "how": "pump modeled with constant-power coefficients",
-        "gaps": "the hardware object is variable-speed; the constant-speed pump ruling is pending (T-list)",
+        "status": "implemented",
+        "how": "every cooling-tower loop the reference builds is pumped by a constant-speed pump (D-141); a loop retained with a copied proposed system keeps its own pump",
         "code": [
-          "src/btap/codes/necb/hvac/efficiency.py#_apply_pump_rules"
+          "src/btap/codes/necb/hvac/reference.py#_apply_constant_speed_condenser_pumps"
         ]
       },
       {
         "article": "8.4.4.11.(5)",
         "title": "Cooling Tower Systems",
-        "status": "partial",
-        "how": "pumping flow comes from plant autosizing",
-        "gaps": "the sentence’s specific flow-rate criteria are not individually evaluated against the sized value",
+        "status": "implemented",
+        "how": "the constant-speed pump's flow is stated on every post-sizing pass as the tower capacity carried by pure water over a 6 C drop, and released to autosize before each re-sizing run (D-141)",
         "code": [
-          "src/btap/codes/necb/hvac/efficiency.py#_apply_pump_rules"
+          "src/btap/codes/necb/hvac/efficiency.py#_apply_reference_condenser_pumping"
         ]
       },
       {

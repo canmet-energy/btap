@@ -3294,6 +3294,7 @@ def _reference_hvac(model, ruleset, building=None, audit=None, proposed_annual=N
             str(fan_coil.handle())
             for fan_coil in reference.getZoneHVACFourPipeFanCoils()
         }
+        existing_loops = {str(plant.handle()) for plant in reference.getPlantLoops()}
         _reset_inherited_zone_outdoor_air_sizing(zones)
         # NOT `replace_system`: the teardown already ran above for the whole
         # closure. Removing again here would destroy a plant another block's
@@ -3301,6 +3302,8 @@ def _reference_hvac(model, ruleset, building=None, audit=None, proposed_annual=N
         result = modeling.build_system(reference, assignment.catalog_name, zones,
                                        config=assignment.config,
                                        exclude_plants=retained_plants)
+        _apply_constant_speed_condenser_pumps(reference, existing_loops,
+                                              rules_data['cooling_tower'], audit)
         if assignment.reference_system in (2, 5):
             built_fan_coils = [
                 fan_coil
@@ -4230,7 +4233,8 @@ def _clear_proposed_capacity_ownership(reference, audit):
     cleared = []
     for component in (list(reference.getBoilerHotWaters())
                       + list(reference.getChillerElectricEIRs())
-                      + list(reference.getCoolingTowerSingleSpeeds())):
+                      + list(reference.getCoolingTowerSingleSpeeds())
+                      + list(reference.getPumpConstantSpeeds())):
         props = component.additionalProperties()
         present = [f for f in _efficiency.OWNERSHIP_FEATURES if props.hasFeature(f)]
         for feature in present:
@@ -4403,6 +4407,57 @@ def _array(x):
 # temperature, and a tower held at 29 C can never deliver water colder than the
 # chilled-water return.
 
+def _apply_constant_speed_condenser_pumps(reference, existing_loops, tower_rule, audit):
+    """D-141: 8.4.4.11.(4) (2025: 8.4.5.11.(4)) — the reference's tower pumping
+    system is modeled as constant-speed operation. Every cooling-tower loop this
+    assignment BUILT (not one retained with a copied proposed system) has its
+    variable-speed supply pump replaced by a constant-speed one carrying the same
+    hydraulic statement; the post-sizing pass then states its flow from (5).
+
+    Measured on determination-07 (#440): the variable pump with no minimum let
+    the economizer starve the condenser loop to a trickle that the tower's free
+    convection froze, 32,222 exchanger iteration warnings per year."""
+    from btap.codes.necb.hvac import efficiency as _necb_efficiency
+
+    spec = tower_rule.get('pumping')
+    if spec is None:
+        return
+    for plant in sorted_by_name(reference.getPlantLoops()):
+        if (str(plant.handle()) in existing_loops
+                or plant.sizingPlant().loopType() != 'Condenser'
+                or not plant.supplyComponents(openstudio.model.CoolingTowerSingleSpeed.iddObjectType())):
+            continue
+        inlet = plant.supplyInletNode().handle()
+        for component in plant.supplyComponents(openstudio.model.PumpVariableSpeed.iddObjectType()):
+            variable = component.to_PumpVariableSpeed().get()
+            source = variable.inletModelObject()
+            if not (source.is_initialized() and source.get().handle() == inlet):
+                continue
+            pump = openstudio.model.PumpConstantSpeed(reference)
+            pump.setRatedPumpHead(variable.ratedPumpHead())
+            pump.setMotorEfficiency(variable.motorEfficiency())
+            pump.setFractionofMotorInefficienciestoFluidStream(
+                variable.fractionofMotorInefficienciestoFluidStream())
+            pump.setDesignPowerSizingMethod(variable.designPowerSizingMethod())
+            pump.setDesignElectricPowerPerUnitFlowRate(variable.designElectricPowerPerUnitFlowRate())
+            pump.setDesignShaftPowerPerUnitFlowRatePerUnitHead(
+                variable.designShaftPowerPerUnitFlowRatePerUnitHead())
+            pump.setPumpControlType('Intermittent')
+            replaced = variable.nameString()
+            variable.remove()
+            pump.addToNode(plant.supplyInletNode())
+            pump.setName(f'{plant.nameString()} Constant Speed Pump')
+            pump.additionalProperties().setFeature(
+                _necb_efficiency.REFERENCE_CONDENSER_PUMP_FEATURE, 'constant_speed')
+            audit.decision('build', 'reference condenser pump modeled as constant-speed operation',
+                           target=pump.nameString(),
+                           inputs={'loop': plant.nameString(), 'replaced': replaced,
+                                   'pump_type': 'PumpConstantSpeed', 'control': 'Intermittent'},
+                           value='constant speed; flow stated from the tower capacity after sizing',
+                           article=spec['constant_speed_article'], ruling='D-141')
+            break
+
+
 def _apply_water_economizer(model, reference_system, code, rules_data, audit):
     prefix = resolve(code).article('reference_subsection')
     article = f'{prefix}.12. (Table -12 -> 5.2.2.9)'
@@ -4481,6 +4536,7 @@ def _build_water_economizer(chw, reference_system, spec, article, audit):
     ).addToNode(hx.supplyOutletModelObject().get().to_Node().get())
 
     chillers = _dispatch_chillers_on_setpoint(chw, setpoint_c)
+    _disable_tower_free_convection(cw, spec, article, audit)
     reset, reset_schedule = _reset_condenser_setpoint(cw, spec, audit, setpoint_c)
     _gate_water_economizer(hx, chw, cw, reset, reset_schedule)
     audit.decision('build', 'water-side economizer built (5.2.2.9: indirect evaporation, capable of 100% of the '
@@ -4505,6 +4561,35 @@ def _build_water_economizer(chw, reference_system, spec, article, audit):
                target=chw.nameString(),
                inputs={'capability_dry_bulb_c': spec['capability_dry_bulb_c']},
                article=article, ruling='D-56')
+
+
+def _disable_tower_free_convection(cw, spec, article, audit):
+    """D-141: no free-convection regime on the economizer loop's tower. While
+    economizing the condenser setpoint drops to the chilled-water setpoint, and
+    with the fan off the tower's free convection kept cooling a low-flow loop
+    below freezing ("water too cold", tower outlet below its minimum, the
+    exchanger's demand-side iteration failing). Measured on determination-07
+    (#440): with this and the constant-speed (5) pump the 34,976 recurring
+    warnings fall to the 27 of the input boilerplate, free cooling unchanged.
+
+    Stamped here and applied by the post-sizing pass: the OpenStudio 3.11
+    translator writes the DESIGN UA as Autosize only while the free-convection
+    UA is itself autosized, so a hard 0 before sizing leaves the design UA
+    blank and EnergyPlus refuses the tower."""
+    from btap.codes.necb.hvac import efficiency as _necb_efficiency
+
+    if not spec.get('tower_free_convection_off'):
+        return
+    for component in sorted_by_name(cw.supplyComponents(openstudio.model.CoolingTowerSingleSpeed.iddObjectType())):
+        tower = component.to_CoolingTowerSingleSpeed().get()
+        tower.additionalProperties().setFeature(_necb_efficiency.NO_FREE_CONVECTION_FEATURE, True)
+        audit.decision('build', 'economizer condenser loop tower: free-convection regime off',
+                       target=tower.nameString(),
+                       inputs={'loop': cw.nameString(),
+                               'free_convection_air_flow_m3_s': 0.0,
+                               'free_convection_ua_w_k': 0.0},
+                       value='fan off means no heat rejection; applied after each sizing run',
+                       article=article, ruling='D-56 D-141')
 
 
 def _node(model_object):

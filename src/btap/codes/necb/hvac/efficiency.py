@@ -106,6 +106,9 @@ def _apply(model, ruleset, audit=None, proposed=None, sizing_follows=False, *,
                    inputs={'staged_chillers': staged}, article='5.2.6.3.(1)', ruling='D-38')
     # after ALL chiller capacities are final — the tower sees the loop SUM
     _apply_tower_rules(model, plant_rules, audit)
+    _apply_tower_free_convection_off(model, audit)
+    _apply_reference_condenser_pumping(model, plant_rules['cooling_tower'], audit,
+                                       sizing_follows=sizing_follows)
     # 8.4.4.9.(7)/8.4.4.10.(8) stage COUNTS first: the multispeed appliers bin
     # by TOP-stage capacity, and the top stage is unchanged by re-staging, but
     # the per-stage values must land on the stages the staging pass leaves behind.
@@ -2356,11 +2359,20 @@ CAPACITY_SOURCE_FEATURE = 'btap_capacity_source'
 CAPACITY_APPLIED_FEATURE = 'btap_capacity_applied_w'
 BASE_NAME_FEATURE = 'btap_base_name'
 TOWER_HARDENED_FEATURE = 'btap_tower_hardened_fields'
+#: D-141: the constant-speed pump the reference builder gives a cooling-tower
+#: loop it builds. Its flow is stated from 8.4.4.11.(5) on every pass and
+#: released to autosize before every re-sizing run.
+REFERENCE_CONDENSER_PUMP_FEATURE = 'btap_necb_reference_condenser_pump'
+#: D-141: the D-56 economizer loop's tower runs with no free-convection regime.
+#: Applied after sizing (design UA hardened first) and released like any other
+#: hardened tower field.
+NO_FREE_CONVECTION_FEATURE = 'btap_necb_tower_no_free_convection'
 #: Every ownership feature, for clone hygiene: a reference built from a model
 #: that already carries them must re-derive ownership from its own sizing.
 OWNERSHIP_FEATURES = (CAPACITY_BASIS_FEATURE, CAPACITY_SOURCE_FEATURE,
                       CAPACITY_APPLIED_FEATURE, BASE_NAME_FEATURE,
-                      TOWER_HARDENED_FEATURE)
+                      TOWER_HARDENED_FEATURE, REFERENCE_CONDENSER_PUMP_FEATURE,
+                      NO_FREE_CONVECTION_FEATURE)
 
 
 def _same_capacity(a, b):
@@ -2980,6 +2992,100 @@ def _apply_chiller(chiller, tables, plant, audit, sizing_follows=False):
                           article=article, ruling='D-90')
 
 
+def _tower_heat_rejection(loop):
+    """8.4.4.11.(1)(a) (2025: 8.4.5.11.(1)(a)): the tower's capacity is the
+    nominal heat rejection of the chillers it serves — each chiller's capacity
+    plus its compressor work, cap x (1 + 1/COP).
+
+    :return: (heat rejection W, chillers on the loop's demand side)"""
+    chillers = [c.to_ChillerElectricEIR().get() for c in loop.demandComponents()
+                if c.to_ChillerElectricEIR().is_initialized()]
+    tower_cap = 0.0
+    for ch in chillers:
+        cap = optional_f(ch.referenceCapacity()) or optional_f(ch.autosizedReferenceCapacity())
+        tower_cap += 0.0 if cap is None else cap * (1.0 + 1.0 / ch.referenceCOP())
+    return tower_cap, chillers
+
+
+def _apply_tower_free_convection_off(model, audit):
+    """D-141: zero the free-convection regime of a tower the reference stamped
+    (the D-56 economizer loop's). The design UA is hardened from sizing first —
+    the OpenStudio translator writes it as Autosize only while the
+    free-convection UA is autosized — and every field set here is recorded as
+    hardened so prepare_for_resizing hands the tower back to autosize."""
+    for tower in sorted_by_name(model.getCoolingTowerSingleSpeeds()):
+        if not tower.additionalProperties().hasFeature(NO_FREE_CONVECTION_FEATURE):
+            continue
+        hardened = _hardened_tower_fields(tower)
+        if tower.isUFactorTimesAreaValueatDesignAirFlowRateAutosized():
+            design_ua = optional_f(tower.autosizedUFactorTimesAreaValueatDesignAirFlowRate())
+            if design_ua is None:
+                continue
+            tower.setUFactorTimesAreaValueatDesignAirFlowRate(design_ua)
+            hardened.add('autosizeUFactorTimesAreaValueatDesignAirFlowRate')
+        for is_autosized, setter, release in (
+                ('isAirFlowRateinFreeConvectionRegimeAutosized', 'setAirFlowRateinFreeConvectionRegime',
+                 'autosizeAirFlowRateinFreeConvectionRegime'),
+                ('isUFactorTimesAreaValueatFreeConvectionAirFlowRateAutosized',
+                 'setUFactorTimesAreaValueatFreeConvectionAirFlowRate',
+                 'autosizeUFactorTimesAreaValueatFreeConvectionAirFlowRate')):
+            if getattr(tower, is_autosized)():
+                hardened.add(release)
+            getattr(tower, setter)(0.0)
+        tower.additionalProperties().setFeature(TOWER_HARDENED_FEATURE, ';'.join(sorted(hardened)))
+        audit.info('efficiency', 'economizer condenser loop tower free-convection regime set to zero after sizing',
+                   target=tower.nameString(),
+                   inputs={'design_ua_w_k': ruby_round(tower.uFactorTimesAreaValueatDesignAirFlowRate().get(), 1)},
+                   ruling='D-141')
+
+
+def _apply_reference_condenser_pumping(model, tower_rule, audit, sizing_follows=False):
+    """D-141: 8.4.4.11.(4)-(5) (2025: 8.4.5.11.(4)-(5)). The reference builder
+    gives each cooling-tower loop it builds a CONSTANT-SPEED pump and stamps it;
+    this pass states that pump's flow from sentence (5) — the tower's capacity
+    carried by pure water over a 6 C drop — instead of the loop's autosized
+    flow, which on a loop carrying the D-56 economizer also sums the exchanger's
+    design flow (1.81x the (5) flow on determination-07).
+
+    Recomputed on EVERY pass from the chillers' current capacities, so a
+    chiller restaging or an 8.4.1.2.(5) capacity increase refreshes it, and
+    prepare_for_resizing hands it back to autosize before each sizing run."""
+    spec = tower_rule.get('pumping')
+    if spec is None:
+        return
+    rho = spec['water_density_kg_m3']
+    cp = spec['water_specific_heat_j_kg_k']
+    delta_t = spec['temperature_difference_k']
+    for pump in sorted_by_name(model.getPumpConstantSpeeds()):
+        if not pump.additionalProperties().hasFeature(REFERENCE_CONDENSER_PUMP_FEATURE):
+            continue
+        loop_ = pump.plantLoop()
+        if not loop_.is_initialized():
+            continue
+        tower_w, chillers = _tower_heat_rejection(loop_.get())
+        if tower_w <= 0.0:
+            pump.autosizeRatedFlowRate()
+            if not sizing_follows:
+                audit.warn('efficiency', f"constant-speed condenser pump flow NOT SET from {spec['flow_article']} — "
+                                         'no readable chiller capacity on its loop; flow left autosized',
+                           target=pump.nameString(), article=spec['flow_article'], ruling='D-141')
+            continue
+        flow = tower_w / (rho * cp * delta_t)
+        pump.setRatedFlowRate(flow)
+        audit.decision('efficiency', 'reference condenser pump: constant speed at the tower-capacity flow',
+                       target=pump.nameString(),
+                       inputs={'loop': loop_.get().nameString(),
+                               'pump_type': 'PumpConstantSpeed',
+                               'tower_capacity_w': ruby_round(tower_w, 1),
+                               'chillers_on_loop': len(chillers),
+                               'temperature_difference_k': delta_t,
+                               'water_density_kg_m3': rho,
+                               'water_specific_heat_j_kg_k': cp},
+                       value=f'{ruby_round(flow, 6)} m3/s',
+                       article=f"{spec['constant_speed_article']}; {spec['flow_article']}",
+                       ruling='D-141')
+
+
 def _apply_tower_rules(model, rules, audit):
     """Legacy tower rules: cells per 1750 kW of heat rejection; fan at the
     Table 5.2.12.2 maximum. Runs as its OWN pass after every chiller
@@ -3008,12 +3114,7 @@ def _apply_tower_rules(model, rules, audit):
             ruling='D-07',
             ahj='AHJ-22',
         )
-        chillers = [c.to_ChillerElectricEIR().get() for c in loop.demandComponents()
-                    if c.to_ChillerElectricEIR().is_initialized()]
-        tower_cap = 0.0
-        for ch in chillers:
-            cap = optional_f(ch.referenceCapacity()) or optional_f(ch.autosizedReferenceCapacity())
-            tower_cap += 0.0 if cap is None else cap * (1.0 + 1.0 / ch.referenceCOP())
+        tower_cap, chillers = _tower_heat_rejection(loop)
         if tower_cap <= 0.0:
             audit.warn('efficiency',
                        'condenser loop has a tower but no readable chiller capacity — tower rules not applied',
@@ -3576,6 +3677,18 @@ def prepare_for_resizing(model, audit=None, code='necb2020'):
                    inputs={'pumps': len(pumps)}, article=f'{prefix}.14.(1)-(3)', ruling='D-11 D-27')
 
     released = {'boilers': 0, 'chillers': 0, 'towers': 0}
+    # D-141: the (5) flow follows the chillers' capacities, which this re-sizing
+    # run may change, so it is handed back to autosize and re-stated after it.
+    condenser_pumps = 0
+    for pump in model.getPumpConstantSpeeds():
+        if (pump.additionalProperties().hasFeature(REFERENCE_CONDENSER_PUMP_FEATURE)
+                and not pump.isRatedFlowRateAutosized()):
+            pump.autosizeRatedFlowRate()
+            condenser_pumps += 1
+    if condenser_pumps:
+        audit.info('efficiency', 'reference condenser pump flow released to autosize for the re-sizing run — '
+                                 'the next pass re-states it from the newly sized tower capacity',
+                   inputs={'pumps': condenser_pumps}, article=f'{prefix}.11.(5)', ruling='D-141')
     for boiler in model.getBoilerHotWaters():
         released['boilers'] += _release_capacity(boiler, 'autosizeNominalCapacity')
     for chiller in model.getChillerElectricEIRs():

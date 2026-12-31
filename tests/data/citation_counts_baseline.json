@@ -40,6 +40,9 @@
     "8.4.4.10": {
       "cited": 7
     },
+    "8.4.4.11": {
+      "cited": 1
+    },
     "8.4.4.12": {
       "warn": 1
     },
@@ -145,6 +148,9 @@
       "cited": 7,
       "warn": 1
     },
+    "8.4.5.11": {
+      "cited": 1
+    },
     "8.4.5.12": {
       "warn": 1
     },
@@ -232,6 +238,7 @@
     "Re-baselined 2026-12-23 for #422 / D-131. The System 5 two-pipe outdoor-temperature changeover decision adds one cited Table 8.4.x.7.-B site per edition (8.4.4.7 and 8.4.5.7 cited 10 -> 11; 324 -> 326). No prior citation is removed.",
     "Re-baselined 2026-12-29 for #424 / D-101. When the on-ramp builds a catalogue row that states it is shared, `consume_sizing` elects its control zone after the proposed sizing run and SHOUTS one warning per unit citing 8.4.1.2. (one thermostat cannot hold dissimilar zones, so the zones it does not follow are likely to go unmet). That is one new warn site per edition (8.4.1.2 warn 10 -> 11; 326 -> 328), visible in both because path.py is shared. No prior citation is removed.",
     "Re-baselined 2026-12-30 for #391 / D-135. The NECB path's unmet-hours tolerance decision cites 8.4.1.2.(3)-(5) and 8.4.3.7.(1) once per edition (8.4.1.2 cited 17 -> 18; 8.4.3.7 new at 1; 328 -> 332 in total). No prior citation is removed.",
-    "Re-baselined 2026-12-31 for #439 / D-140. The System 5 two-pipe idle-override decision (`reference.py#_disclose_two_pipe_changeover`) cites `Table 8.4.x.7.-B; 8.4.1.2.(3)` once per edition, so 8.4.1.2 goes cited 18 -> 19 and 8.4.4.7 / 8.4.5.7 cited 11 -> 12 in each edition (332 -> 336 in total). No prior citation is removed."
+    "Re-baselined 2026-12-31 for #439 / D-140. The System 5 two-pipe idle-override decision (`reference.py#_disclose_two_pipe_changeover`) cites `Table 8.4.x.7.-B; 8.4.1.2.(3)` once per edition, so 8.4.1.2 goes cited 18 -> 19 and 8.4.4.7 / 8.4.5.7 cited 11 -> 12 in each edition (332 -> 336 in total). No prior citation is removed.",
+    "Re-baselined for #440 / D-141. The post-sizing pass's reference condenser-pump decision and the resizing release cite the cooling-tower article's Sentences (4) and (5) through `reference_subsection` and the edition's `cooling_tower.pumping` data, so 2020/8.4.4.11 and 2025/8.4.5.11 each gain one cited site (332 -> 334). Nothing is lost."
   ]
 }
