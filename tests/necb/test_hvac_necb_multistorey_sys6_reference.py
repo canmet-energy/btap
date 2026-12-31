@@ -102,9 +102,9 @@ class TestNecbMultistoreySys6Reference(unittest.TestCase):
                     {'fans': {'system_6': spec}}, AuditLog())
 
     # D-128 (#413): 8.4.x.18.(4)(a) resets the 13 degC supply per 5.2.8.9.(1)
-    # (warmest zone, BTAP ceiling 20 degC, below the 22 degC heating setpoint:
-    # #444), and every VAV terminal holds its zone's outdoor air at part load,
-    # with the per-zone shortfall that leaves disclosed (#445).
+    # (warmest zone, BTAP ceiling 22 degC), and every VAV terminal holds its
+    # zone's outdoor air at part load, with the per-zone shortfall that leaves
+    # disclosed (#445).
     def test_system_6_resets_supply_air_and_terminals_control_for_outdoor_air(self):
         for code, subsection in (('necb2020', '8.4.4'), ('necb2025', '8.4.5')):
             with self.subTest(code=code):
@@ -123,7 +123,7 @@ class TestNecbMultistoreySys6Reference(unittest.TestCase):
                 for manager in managers:
                     self.assertEqual('MaximumTemperature', manager.strategy())
                     self.assertAlmostEqual(13.0, manager.minimumSetpointTemperature())
-                    self.assertAlmostEqual(20.0, manager.maximumSetpointTemperature())
+                    self.assertAlmostEqual(22.0, manager.maximumSetpointTemperature())
                     node = manager.setpointNode().get()
                     temperature = [m for m in node.setpointManagers()
                                    if m.controlVariable() == 'Temperature']

@@ -250,8 +250,9 @@ def _audit_high_air_change_rate(unitary, prefix, audit):
     practice means more than about 10 air changes per hour. It is reported,
     not corrected: no input reaches the 5 W cutoff."""
     zone = opt(unitary.controllingZoneorThermostatLocation())
-    flow = (optional_f(unitary.supplyAirFlowRateDuringCoolingOperation())
-            or optional_f(unitary.autosizedSupplyAirFlowRateDuringCoolingOperation()))
+    flow = optional_f(unitary.supplyAirFlowRateDuringCoolingOperation())
+    if not flow and unitary.model().sqlFile().is_initialized():
+        flow = optional_f(unitary.autosizedSupplyAirFlowRateDuringCoolingOperation())
     if zone is None or not flow:
         return
     volume = sum(space.volume() for space in zone.spaces())
