@@ -14,9 +14,9 @@
     "epw_sha256": "b062d77fec9ae2cba62909507bab80c83572a2cb2aa9d92e0000d0cb6b2ac4bc",
     "ddy": "CAN_ON_Toronto.Intl.AP.716240_CWEC2020.ddy",
     "ddy_sha256": "39a3a0bbcf759b36d2545d1348afa47f9bbbd74dce02f478cc68052634c75238",
-    "source_revision": "885657602b6ef3ff0d87a8a02479b465f4e7f68d",
+    "source_revision": "00284f238693c3f5d9ea64f119566d2b02cef2e1",
     "source_dirty": false,
-    "generated_utc": "2026-12-31T17:33:24+00:00"
+    "generated_utc": "2026-12-31T18:12:50+00:00"
   },
   "systems": [
     {
@@ -188,7 +188,7 @@
       "severe": 0,
       "fatal": 0,
       "completed": true,
-      "seconds": 1.2
+      "seconds": 1.1
     },
     {
       "id": "cvrh-ashp-elecrh-elecbb",
@@ -226,7 +226,7 @@
       "severe": 0,
       "fatal": 0,
       "completed": true,
-      "seconds": 1.1
+      "seconds": 1.2
     },
     {
       "id": "cvrh-ashp-gasrh-elecbb",
@@ -283,7 +283,7 @@
       "severe": 0,
       "fatal": 0,
       "completed": true,
-      "seconds": 1.2
+      "seconds": 1.1
     },
     {
       "id": "ddvav-gas-dx",
@@ -302,7 +302,7 @@
       "severe": 0,
       "fatal": 0,
       "completed": true,
-      "seconds": 1.1
+      "seconds": 1.2
     },
     {
       "id": "ddvav-hw-gasboiler-scrollchiller",
@@ -340,7 +340,7 @@
       "severe": 0,
       "fatal": 0,
       "completed": true,
-      "seconds": 1.4
+      "seconds": 1.3
     },
     {
       "id": "doas-elec",
@@ -378,7 +378,7 @@
       "severe": 0,
       "fatal": 0,
       "completed": true,
-      "seconds": 1.3
+      "seconds": 1.4
     },
     {
       "id": "doas-fc4-elec-district-acscrollchiller",
@@ -399,7 +399,7 @@
       "severe": 0,
       "fatal": 0,
       "completed": true,
-      "seconds": 1.4
+      "seconds": 1.5
     },
     {
       "id": "doas-fc4-elec-district-districtchw",
@@ -441,7 +441,7 @@
       "severe": 0,
       "fatal": 0,
       "completed": true,
-      "seconds": 1.6
+      "seconds": 1.5
     },
     {
       "id": "doas-fc4-elec-gasboiler-acscrollchiller",
@@ -483,7 +483,7 @@
       "severe": 0,
       "fatal": 0,
       "completed": true,
-      "seconds": 1.5
+      "seconds": 1.4
     },
     {
       "id": "doas-fc4-elec-gasboiler-scrollchiller",
@@ -504,7 +504,7 @@
       "severe": 0,
       "fatal": 0,
       "completed": true,
-      "seconds": 1.6
+      "seconds": 1.5
     },
     {
       "id": "doas-fc4-hw-chw-awhp-elecboiler",
@@ -561,7 +561,7 @@
       "severe": 0,
       "fatal": 0,
       "completed": true,
-      "seconds": 1.4
+      "seconds": 1.5
     },
     {
       "id": "doas-ptac-ashp-elecsupp-elecbb",
@@ -799,7 +799,7 @@
       "severe": 0,
       "fatal": 0,
       "completed": true,
-      "seconds": 1.3
+      "seconds": 1.4
     },
     {
       "id": "furnace-gas",
@@ -932,7 +932,7 @@
       "severe": 0,
       "fatal": 0,
       "completed": true,
-      "seconds": 1.6
+      "seconds": 1.5
     },
     {
       "id": "mau-fc2-gas-chw-gasboiler-screwchiller",
@@ -970,7 +970,7 @@
       "severe": 0,
       "fatal": 0,
       "completed": true,
-      "seconds": 1.6
+      "seconds": 1.5
     },
     {
       "id": "mau-fc2-gas-gasboiler-centrifchiller",
@@ -1008,7 +1008,7 @@
       "severe": 0,
       "fatal": 0,
       "completed": true,
-      "seconds": 1.5
+      "seconds": 1.6
     },
     {
       "id": "mau-fc2-gas-gasboiler-screwchiller",
@@ -1122,7 +1122,7 @@
       "severe": 0,
       "fatal": 0,
       "completed": true,
-      "seconds": 1.5
+      "seconds": 1.6
     },
     {
       "id": "mau-fc4-gas-chw-gasboiler-screwchiller",
@@ -1160,7 +1160,7 @@
       "severe": 0,
       "fatal": 0,
       "completed": true,
-      "seconds": 1.5
+      "seconds": 1.6
     },
     {
       "id": "mau-fc4-gas-condgasboiler-scrollchiller",
@@ -1217,7 +1217,7 @@
       "severe": 0,
       "fatal": 0,
       "completed": true,
-      "seconds": 1.5
+      "seconds": 1.6
     },
     {
       "id": "mau-fc4-gas-gasboiler-screwchiller",
@@ -1388,7 +1388,7 @@
       "severe": 0,
       "fatal": 0,
       "completed": true,
-      "seconds": 1.4
+      "seconds": 1.3
     },
     {
       "id": "psz-ashp-elecsupp-perzone",
@@ -1407,7 +1407,7 @@
       "severe": 0,
       "fatal": 0,
       "completed": true,
-      "seconds": 1.4
+      "seconds": 1.3
     },
     {
       "id": "psz-ashp-gassupp-elecbb",
@@ -1673,7 +1673,7 @@
       "severe": 0,
       "fatal": 0,
       "completed": true,
-      "seconds": 1.2
+      "seconds": 1.1
     },
     {
       "id": "ptac-hwbb-gasboiler",
@@ -1692,7 +1692,7 @@
       "severe": 0,
       "fatal": 0,
       "completed": true,
-      "seconds": 1.3
+      "seconds": 1.2
     },
     {
       "id": "ptac-hwptac-gasboiler",
@@ -1711,7 +1711,7 @@
       "severe": 0,
       "fatal": 0,
       "completed": true,
-      "seconds": 1.2
+      "seconds": 1.3
     },
     {
       "id": "pthp",
@@ -1730,7 +1730,7 @@
       "severe": 0,
       "fatal": 0,
       "completed": true,
-      "seconds": 1.2
+      "seconds": 1.3
     },
     {
       "id": "pvav-elec-pfp",
@@ -1749,7 +1749,7 @@
       "severe": 0,
       "fatal": 0,
       "completed": true,
-      "seconds": 1.1
+      "seconds": 1.2
     },
     {
       "id": "pvav-hw-gasboiler",
@@ -1806,7 +1806,7 @@
       "severe": 0,
       "fatal": 0,
       "completed": true,
-      "seconds": 1.2
+      "seconds": 1.3
     },
     {
       "id": "pvav-hw-hwbb-gasboiler",
@@ -1825,7 +1825,7 @@
       "severe": 0,
       "fatal": 0,
       "completed": true,
-      "seconds": 1.3
+      "seconds": 1.2
     },
     {
       "id": "pvav-hw-hwbb-hrv-gasboiler",
@@ -1903,7 +1903,7 @@
       "severe": 0,
       "fatal": 0,
       "completed": true,
-      "seconds": 1.1
+      "seconds": 1.0
     },
     {
       "id": "uh-hw-awhp-elecbu",
@@ -1979,7 +1979,7 @@
       "severe": 0,
       "fatal": 0,
       "completed": true,
-      "seconds": 1.3
+      "seconds": 1.4
     },
     {
       "id": "vav-elec-elecbb-recipchiller",
@@ -2017,7 +2017,7 @@
       "severe": 0,
       "fatal": 0,
       "completed": true,
-      "seconds": 1.3
+      "seconds": 1.4
     },
     {
       "id": "vav-elec-elecbb-scrollchiller",
@@ -2055,7 +2055,7 @@
       "severe": 0,
       "fatal": 0,
       "completed": true,
-      "seconds": 1.4
+      "seconds": 1.3
     },
     {
       "id": "vav-elec-hwbb-gasboiler-recipchiller",
@@ -2112,7 +2112,7 @@
       "severe": 0,
       "fatal": 0,
       "completed": true,
-      "seconds": 1.4
+      "seconds": 1.3
     },
     {
       "id": "vav-elec-pfp-scrollchiller",
@@ -2302,7 +2302,7 @@
       "severe": 0,
       "fatal": 0,
       "completed": true,
-      "seconds": 1.6
+      "seconds": 1.5
     },
     {
       "id": "vav-hw-hwbb-gasboiler-centrifchiller",
@@ -2340,7 +2340,7 @@
       "severe": 0,
       "fatal": 0,
       "completed": true,
-      "seconds": 1.4
+      "seconds": 1.5
     },
     {
       "id": "vav-hw-hwbb-gasboiler-screwchiller",
@@ -2359,7 +2359,7 @@
       "severe": 0,
       "fatal": 0,
       "completed": true,
-      "seconds": 1.4
+      "seconds": 1.5
     },
     {
       "id": "vav-hw-hwbb-gasboiler-scrollchiller",
@@ -2435,7 +2435,7 @@
       "severe": 0,
       "fatal": 0,
       "completed": true,
-      "seconds": 1.3
+      "seconds": 1.4
     },
     {
       "id": "zone-erv",
