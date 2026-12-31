@@ -74,7 +74,7 @@ NATIVE_STRUCTURED_IDS = (
     "D-116", "D-117", "D-118", "D-119", "D-120", "D-121", "D-122", "D-123",
     "D-124", "D-125", "D-127", "D-128", "D-129", "D-130", "D-131",
     "D-132", "D-133", "D-134", "D-135", "D-136", "D-137", "D-138", "D-139",
-    "D-140", "D-141",
+    "D-140", "D-141", "D-142",
 )
 STRUCTURED_IDS = MIGRATED_IDS + NATIVE_STRUCTURED_IDS
 #: Phase D decisions moved from `unverified` to the structured form; the other
@@ -140,7 +140,7 @@ STRUCTURED_RUNTIME_SHA256 = {
     "D-53": "d90cc1dff26f16ebf6f2674febfc86de496e2d0bb5a00567f0316d3b48db0eba",
     "D-54": "fab7db18575726291ebe8909298cabcc50199ea6718e1e865c7b2f3213dc4d6b",
     "D-55": "16821c6af91a1f57e8b6ed249371c9584ae1c49088bd53c90d68dc5da0bd10d1",
-    "D-56": "a3c6bb01218bc5460e0d125c28ec96f0b167de0f6bc006d721f95263498dba79",
+    "D-56": "f1789d7aa6c7a65bb929f00dcb463e74268bacb42b57372f5cb431bb1fe7a745",
     "D-57": "9aa89dd9b6f154800c5458b15442030ca5dc0c138bf94df932280fce2d7676da",
     "D-58": "ce427b6aec78543c7a26655f1884a15802a1419b43fc224546da56738a458cec",
     "D-59": "93a0410d254b202c2cf3e567b9bcb234401c0cbb91b14f74f912610123e90ddb",
@@ -196,6 +196,7 @@ STRUCTURED_RUNTIME_SHA256 = {
     "D-139": "e8e5cd8c895fcf518f561393a17f5ff7cb91d0627edf0b8626734425ed9e02f7",
     "D-140": "3045bf58d172f921d05d20aae3fe13b4ea06121879ee116df355c18cf61fd764",
     "D-141": "ef2edb27bc2f84b9f1fff8d636852354154cc739bcf6d417e6f908ce2869e7aa",
+    "D-142": "63191da6d8d7cba2e5ae5c2fc6679eaa9b570b1a5ec35331e5b2b6258cac8e06",
 }
 #: Each structured decision's requirement keys in AUTHORED order, as the
 #: sources record them. Phase C's 23 had them in legacy front matter; Phase
@@ -423,6 +424,7 @@ STRUCTURED_KEYS = {
     "D-139": ("system_2_5_single_ventilation_system",),
     "D-140": ("system_5_two_pipe_idle_override",),
     "D-141": ("economizer_tower_regime", "reference_condenser_pumping"),
+    "D-142": ("economizer_condenser_setpoint", "reference_tower_fan_control"),
 }
 #: Each structured requirement as the sources record it: its label, then its
 #: NECB 2020 and NECB 2025 citations in authored order. A requirement the
@@ -1279,6 +1281,16 @@ STRUCTURED_REQUIREMENTS = {
         ("5.2.2.9.(1)", "8.4.4.12"),
         ("5.2.2.9.(1)", "8.4.5.12"),
     ),
+    "reference_tower_fan_control": (
+        "Fan control of the reference building's cooling-tower cells",
+        ("8.4.4.11.(6)",),
+        ("8.4.5.11.(6)",),
+    ),
+    "economizer_condenser_setpoint": (
+        "Condenser setpoint on the reference's water-side economizer loop",
+        ("5.2.2.9.(1)", "8.4.4.11.(6)", "8.4.4.12"),
+        ("5.2.2.9.(1)", "8.4.5.11.(6)", "8.4.5.12"),
+    ),
 }
 #: The requirement keys several migrated decisions share, and who shares
 #: them. Each is ONE requirement with one label and one mapping.
@@ -2004,10 +2016,12 @@ class TestTheCommittedProvisionView(unittest.TestCase):
     #: D-140 (#439 two-pipe changeover idle override) adds one governing both.
     #: D-141 (#440 constant-speed reference condenser pumping and the
     #: economizer tower's free-convection regime) adds two, each governing both.
-    STRUCTURED, ESTABLISHED, HELD, INCLUDED, OMITTED = 99, 0, 3, 102, 38
-    SOURCE_ROWS = 314
-    GOVERNING_ROWS = 311
-    REQUIREMENTS = 164
+    #: D-142 (#443 29 C tower fan cycling and the economizer-loop condenser
+    #: setpoint) adds two, each governing both.
+    STRUCTURED, ESTABLISHED, HELD, INCLUDED, OMITTED = 100, 0, 3, 103, 38
+    SOURCE_ROWS = 318
+    GOVERNING_ROWS = 315
+    REQUIREMENTS = 166
 
     @classmethod
     def setUpClass(cls):

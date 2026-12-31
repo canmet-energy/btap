@@ -30,7 +30,7 @@ there rather than silently dropped from the comparison.
 | File | Identical | Renumbered | Changed | Added | Removed |
 |---|---|---|---|---|---|
 | envelope (`envelope_rules.json`) | 75 | 2 | 0 | 0 | 0 |
-| hvac (`reference_rules.json`) | 445 | 34 | 1 | 1 | 0 |
+| hvac (`reference_rules.json`) | 447 | 35 | 1 | 1 | 0 |
 | hvac_efficiencies (`efficiencies.json`) | 2709 | 24 | 114 | 438 | 48 |
 | lighting (`lighting_rules.json`) | 6 | 0 | 0 | 0 | 0 |
 | loads (`loads_rules.json`) | 0 | 1 | 0 | 0 | 0 |
@@ -43,7 +43,7 @@ there rather than silently dropped from the comparison.
 | tables/schedules (`tables/schedules.json`) | 7473 | 0 | 0 | 0 | 0 |
 | tables/space_types (`tables/space_types.json`) | 24024 | 0 | 0 | 0 | 0 |
 | tables/table_c1 (`tables/table_c1.json`) | 8827 | 0 | 0 | 0 | 0 |
-| **Total** | **48046** | **62** | **120** | **439** | **48** |
+| **Total** | **48048** | **63** | **120** | **439** | **48** |
 
 ## necb2020 → necb2025
 
@@ -60,7 +60,7 @@ there rather than silently dropped from the comparison.
 </details>
 
 <details>
-<summary><b>hvac</b> (`reference_rules.json`) — 481 leaves: 445 identical, 34 renumbered, 1 changed, 1 added, 0 removed (click to expand)</summary>
+<summary><b>hvac</b> (`reference_rules.json`) — 484 leaves: 447 identical, 35 renumbered, 1 changed, 1 added, 0 removed (click to expand)</summary>
 
 #### Renumbered
 
@@ -68,6 +68,7 @@ there rather than silently dropped from the comparison.
 |---|---|---|---|
 | `cooling_plant.article` | 8.4.4.10.(6) | `cooling_plant.article` | 8.4.5.10.(6) |
 | `cooling_plant.chiller_eirft_table` | Table 8.4.5.5.-C | `cooling_plant.chiller_eirft_table` | Table 8.4.6.5.-C |
+| `cooling_tower.fan_control.article` | 8.4.4.11.(6) | `cooling_tower.fan_control.article` | 8.4.5.11.(6) |
 | `cooling_tower.multiple_cells_article` | 8.4.4.11.(3) | `cooling_tower.multiple_cells_article` | 8.4.5.11.(3) |
 | `cooling_tower.one_cell_article` | 8.4.4.11.(2) | `cooling_tower.one_cell_article` | 8.4.5.11.(2) |
 | `cooling_tower.part_load_article` | 8.4.5.6.(1) | `cooling_tower.part_load_article` | 8.4.6.6.(1) |

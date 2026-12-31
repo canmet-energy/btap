@@ -306,6 +306,15 @@
         "necb2020",
         "necb2025"
       ]
+    },
+    {
+      "id": "AHJ-34",
+      "title": "the 29 °C tower setpoint while the water-side economizer runs",
+      "status": "ruled",
+      "editions": [
+        "necb2020",
+        "necb2025"
+      ]
     }
   ]
 }

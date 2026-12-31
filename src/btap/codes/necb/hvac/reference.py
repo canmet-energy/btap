@@ -3304,6 +3304,7 @@ def _reference_hvac(model, ruleset, building=None, audit=None, proposed_annual=N
                                        exclude_plants=retained_plants)
         _apply_constant_speed_condenser_pumps(reference, existing_loops,
                                               rules_data['cooling_tower'], audit)
+        _apply_tower_fan_cycling(reference, existing_loops, rules_data['cooling_tower'], audit)
         if assignment.reference_system in (2, 5):
             built_fan_coils = [
                 fan_coil
@@ -4460,6 +4461,64 @@ def _apply_constant_speed_condenser_pumps(reference, existing_loops, tower_rule,
             break
 
 
+def _apply_tower_fan_cycling(reference, existing_loops, tower_rule, audit):
+    """D-142: 8.4.4.11.(6) (2025: 8.4.5.11.(6)) — each reference tower cell's
+    fan cycles to hold 29 C leaving water. Every cooling-tower loop this
+    assignment BUILT gets FanCycling capacity control stated rather than
+    inherited from the SDK default, and its supply-outlet setpoint is checked
+    against 29 C. A loop retained with a copied proposed system keeps its own
+    control. On a loop that carries the D-56 water-side economizer the setpoint
+    later drops to the chilled-water setpoint while the plant economizes, and
+    only then (`_reset_condenser_setpoint`)."""
+    spec = tower_rule.get('fan_control')
+    if spec is None:
+        return
+    for plant in sorted_by_name(reference.getPlantLoops()):
+        if str(plant.handle()) in existing_loops or plant.sizingPlant().loopType() != 'Condenser':
+            continue
+        towers = [opt(c.to_CoolingTowerSingleSpeed()) for c in plant.supplyComponents(
+            openstudio.model.CoolingTowerSingleSpeed.iddObjectType())]
+        towers = [t for t in towers if t is not None]
+        if not towers:
+            continue
+        held = _scheduled_setpoint_c(plant.supplyOutletNode())
+        for tower in towers:
+            tower.setCapacityControl(spec['capacity_control'])
+        if held is None or abs(held - spec['outlet_water_c']) > 1e-6:
+            audit.warn('build', f"reference cooling-tower loop does NOT hold {spec['outlet_water_c']:g} C "
+                                'leaving water: its supply-outlet setpoint is not a constant at that value',
+                       target=plant.nameString(),
+                       inputs={'setpoint_c': held, 'required_c': spec['outlet_water_c']},
+                       article=spec['article'], ruling='D-142')
+            continue
+        audit.decision('build', 'reference cooling-tower fan cycles to hold 29 C leaving water',
+                       target=plant.nameString(),
+                       inputs={'towers': [t.nameString() for t in towers],
+                               'capacity_control': spec['capacity_control'],
+                               'outlet_water_c': held},
+                       value=f"{spec['capacity_control']} at {held:g} C",
+                       article=spec['article'], ruling='D-142')
+
+
+def _scheduled_setpoint_c(node):
+    """The constant value a node's single scheduled setpoint manager holds, or None."""
+    managers = list(node.setpointManagers())
+    if len(managers) != 1:
+        return None
+    scheduled = opt(managers[0].to_SetpointManagerScheduled())
+    if scheduled is None:
+        return None
+    schedule = scheduled.schedule()
+    constant = opt(schedule.to_ScheduleConstant())
+    if constant is not None:
+        return constant.value()
+    ruleset = opt(schedule.to_ScheduleRuleset())
+    if ruleset is None or len(ruleset.scheduleRules()):
+        return None
+    values = set(ruleset.defaultDaySchedule().values())
+    return values.pop() if len(values) == 1 else None
+
+
 def _apply_water_economizer(model, reference_system, code, rules_data, audit):
     prefix = resolve(code).article('reference_subsection')
     article = f'{prefix}.12. (Table -12 -> 5.2.2.9)'
@@ -4472,7 +4531,7 @@ def _apply_water_economizer(model, reference_system, code, rules_data, audit):
         return
 
     for chw in loops:
-        _build_water_economizer(chw, reference_system, spec, article, audit)
+        _build_water_economizer(chw, reference_system, spec, article, prefix, audit)
 
 
 def _chilled_water_loops(model):
@@ -4491,7 +4550,7 @@ def _condenser_loop_for(chw):
     return None
 
 
-def _build_water_economizer(chw, reference_system, spec, article, audit):
+def _build_water_economizer(chw, reference_system, spec, article, prefix, audit):
     if len(chw.supplyComponents(openstudio.model.HeatExchangerFluidToFluid.iddObjectType())):
         audit.info('build', 'water-side economizer already present on this chilled-water loop — plant shared with '
                             'another reference system group', target=chw.nameString(),
@@ -4539,7 +4598,7 @@ def _build_water_economizer(chw, reference_system, spec, article, audit):
 
     chillers = _dispatch_chillers_on_setpoint(chw, setpoint_c)
     _disable_tower_free_convection(cw, spec, article, audit)
-    reset, reset_schedule = _reset_condenser_setpoint(cw, spec, audit, setpoint_c)
+    reset, reset_schedule = _reset_condenser_setpoint(cw, spec, audit, setpoint_c, prefix)
     _gate_water_economizer(hx, chw, cw, reset, reset_schedule)
     audit.decision('build', 'water-side economizer built (5.2.2.9: indirect evaporation, capable of 100% of the '
                             'cooling load at outdoor wet-bulb 7 C or lower)',
@@ -4551,9 +4610,10 @@ def _build_water_economizer(chw, reference_system, spec, article, audit):
                            'condenser_setpoint_reset': reset,
                            'arrangement': 'integrated: in series after the chilled-water pump',
                            'chillers_on_component_setpoint': chillers,
-                           'availability': 'condenser supply colder than the chilled-water return '
-                                           '(previous timestep); while economizing the condenser '
-                                           'setpoint drops to the chilled-water setpoint'},
+                           'availability': 'chilled-water demand, and the tower can make water colder '
+                                           'than the chilled-water return (previous timestep); while '
+                                           'economizing the condenser setpoint drops to the '
+                                           'chilled-water setpoint'},
                    value='HeatExchangerFluidToFluid between the condenser and chilled-water loops, sized for '
                          'the full design cooling load, upstream of the chillers',
                    article=article, ruling='D-56')
@@ -4640,20 +4700,25 @@ def _gate_water_economizer(hx, chw, cw, reset, reset_schedule):
     """Once per timestep, decide whether the plant is economizing and set both
     the exchanger's availability and the condenser setpoint from that.
 
-    Economizing means the previous timestep's condenser supply was colder than
-    the chilled-water return, the exchanger's own cooling test. Evaluated here
-    rather than inside the plant iteration because an exchanger that is merely
-    available requests a trial condenser flow on every first HVAC iteration
-    (EnergyPlus issue 4959); in series that trial perturbs loop flow after the
-    air-side coils are solved, and a coil then reported less heat to the water
-    than its node flow and temperatures carried, about 9 MWh a year the
-    chillers had to remove (#378).
+    The plant economizes when the chilled-water loop had a cooling demand in
+    the previous timestep AND the tower can make water colder than the
+    chilled-water return: either the outdoor wet bulb plus the tower's design
+    approach is below the return, or the condenser supply already is.
+    Evaluated here rather than inside the plant iteration because an exchanger
+    that is merely available requests a trial condenser flow on every first
+    HVAC iteration (EnergyPlus issue 4959); in series that trial perturbs loop
+    flow after the air-side coils are solved, and a coil then reported less
+    heat to the water than its node flow and temperatures carried, about
+    9 MWh a year the chillers had to remove (#378).
 
     While economizing, the condenser setpoint drops to the chilled-water
     setpoint so the tower makes the coldest water that buys free cooling.
-    Otherwise it follows the outdoor wet-bulb plus the tower's approach, so the
-    single-speed tower is not run at full fan all summer against a target it
-    cannot reach. The setpoint is a scheduled value the program writes: a node
+    Otherwise it is the condenser design exit temperature, 29 C, which the
+    tower holds by fan cycling as 8.4.x.11.(6) requires (D-142). The demand
+    term matters: tested on the condenser temperature alone, the gate latched
+    on, because a loop held at 7 C stays colder than the return, and the tower
+    fan held 7 C through 5,392 hours of no load a year on determination-07
+    (#443). The setpoint is a scheduled value the program writes: a node
     setpoint written by EMS is overwritten by any setpoint manager on the node
     on the next HVAC iteration."""
     model = hx.model()
@@ -4671,20 +4736,24 @@ def _gate_water_economizer(hx, chw, cw, reset, reset_schedule):
     outdoor = em.EnergyManagementSystemSensor(model, _RESET_REFERENCE_VARIABLES[reset['reference']])
     outdoor.setName('BTAP_NECB_WSE_Outdoor_T')
     outdoor.setKeyName('Environment')
+    demand = em.EnergyManagementSystemSensor(model, 'Plant Supply Side Cooling Demand Rate')
+    demand.setName('BTAP_NECB_WSE_Chilled_Demand')
+    demand.setKeyName(chw.nameString())
     available = em.EnergyManagementSystemActuator(schedule, 'Schedule:Constant', 'Schedule Value')
     available.setName('BTAP_NECB_WSE_Available')
     setpoint = em.EnergyManagementSystemActuator(reset_schedule, 'Schedule:Constant', 'Schedule Value')
     setpoint.setName('BTAP_NECB_WSE_Condenser_Setpoint')
     program = em.EnergyManagementSystemProgram(model)
     program.setName('BTAP_NECB_WSE_Gate')
+    can_economize = (f"(({outdoor.nameString()} + {reset['approach_k']:.12g} < {chilled.nameString()}) "
+                     f'|| ({condenser.nameString()} < {chilled.nameString()}))')
     program.setLines([
-        f'IF {condenser.nameString()} < {chilled.nameString()}',
+        f'IF {can_economize} && ({demand.nameString()} > 0)',
         f'SET {available.nameString()} = 1',
-        f"SET {setpoint.nameString()} = {reset['minimum_c']:.12g}",
+        f"SET {setpoint.nameString()} = {reset['while_economizing_c']:.12g}",
         'ELSE',
         f'SET {available.nameString()} = 0',
-        f"SET {setpoint.nameString()} = @Min (@Max ({outdoor.nameString()} + {reset['approach_k']:.12g}) "
-        f"{reset['minimum_c']:.12g}) {reset['maximum_c']:.12g}",
+        f"SET {setpoint.nameString()} = {reset['otherwise_c']:.12g}",
         'ENDIF',
     ])
     manager = em.EnergyManagementSystemProgramCallingManager(model)
@@ -4699,14 +4768,16 @@ _RESET_REFERENCE_VARIABLES = {
 }
 
 
-def _reset_condenser_setpoint(cw, spec, audit, minimum):
-    """Without this the economizer cannot operate at all: the tower is pinned at the
-    condenser loop's 29 C design exit temperature by plant_loops.py, so the source
-    fluid is never colder than the chilled-water return. Reset it to follow the
-    outdoor WET BULB (the quantity an evaporative tower actually tracks) plus the
-    tower's own design approach, floored at the chilled-water setpoint — colder than
-    that buys no free cooling for a loop held at 7 C — and capped at the original
-    design exit temperature so nothing gets warmer than the builder intended.
+def _reset_condenser_setpoint(cw, spec, audit, minimum, prefix):
+    """Without this the economizer cannot operate at all: a tower held at the
+    condenser loop's 29 C design exit temperature never makes water colder than
+    the chilled-water return. The setpoint stays at 29 C, held by fan cycling
+    as 8.4.x.11.(6) requires, except while the plant economizes, when it drops
+    to the chilled-water setpoint so the tower makes the coldest water that
+    buys free cooling. That exception is the only hours 5.2.2.9.(1) and
+    sentence (6) cannot both hold (D-142, AHJ-34). The outdoor WET BULB plus
+    the tower's design approach, the quantity an evaporative tower tracks,
+    predicts when the tower can beat the return.
 
     The setpoint manager follows a constant schedule that the economizer gate
     rewrites every timestep (see _gate_water_economizer); the schedule starts
@@ -4730,15 +4801,14 @@ def _reset_condenser_setpoint(cw, spec, audit, minimum):
     manager.setName(f'{cw.nameString()} Economizer Reset')
     manager.addToNode(cw.supplyOutletNode())
     reset = {'reference': spec['condenser_reset_reference'], 'approach_k': approach,
-             'minimum_c': minimum, 'maximum_c': maximum,
-             'while_economizing_c': minimum}
-    audit.decision('build', 'condenser loop setpoint reset to follow the outdoor wet-bulb so the tower can make '
-                            'the cold water the economizer needs; while economizing it drops to the '
-                            'chilled-water setpoint',
+             'while_economizing_c': minimum, 'otherwise_c': maximum,
+             'economizes_when': 'chilled-water demand, and the outdoor wet bulb plus the approach or '
+                                'the condenser supply is colder than the chilled-water return'}
+    audit.decision('build', 'condenser loop setpoint: the tower holds its 29 C design exit temperature by fan '
+                            'cycling, and drops to the chilled-water setpoint only while the plant economizes',
                    target=cw.nameString(), inputs=reset,
-                   value=f"{spec['condenser_reset_reference']} + {approach} K approach, "
-                         f'clamped to {minimum}-{maximum} C; {minimum} C while economizing',
-                   article='5.2.2.9.', ruling='D-56')
+                   value=f'{maximum} C by fan cycling; {minimum} C while economizing',
+                   article=f'5.2.2.9.(1); {prefix}.11.(6)', ruling='D-56 D-142', ahj='AHJ-34')
     return reset, schedule
 
 
