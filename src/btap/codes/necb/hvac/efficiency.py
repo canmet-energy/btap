@@ -2992,7 +2992,7 @@ def _apply_chiller(chiller, tables, plant, audit, sizing_follows=False):
                           article=article, ruling='D-90')
 
 
-def _tower_heat_rejection(loop):
+def _tower_capacity_w(loop):
     """8.4.4.11.(1)(a) (2025: 8.4.5.11.(1)(a)): the tower's capacity is the
     nominal heat rejection of the chillers it serves — each chiller's capacity
     plus its compressor work, cap x (1 + 1/COP).
@@ -3062,7 +3062,7 @@ def _apply_reference_condenser_pumping(model, tower_rule, audit, sizing_follows=
         loop_ = pump.plantLoop()
         if not loop_.is_initialized():
             continue
-        tower_w, chillers = _tower_heat_rejection(loop_.get())
+        tower_w, chillers = _tower_capacity_w(loop_.get())
         if tower_w <= 0.0:
             pump.autosizeRatedFlowRate()
             if not sizing_follows:
@@ -3114,7 +3114,7 @@ def _apply_tower_rules(model, rules, audit):
             ruling='D-07',
             ahj='AHJ-22',
         )
-        tower_cap, chillers = _tower_heat_rejection(loop)
+        tower_cap, chillers = _tower_capacity_w(loop)
         if tower_cap <= 0.0:
             audit.warn('efficiency',
                        'condenser loop has a tower but no readable chiller capacity — tower rules not applied',

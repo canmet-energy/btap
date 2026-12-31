@@ -4429,7 +4429,9 @@ def _apply_constant_speed_condenser_pumps(reference, existing_loops, tower_rule,
             continue
         inlet = plant.supplyInletNode().handle()
         for component in plant.supplyComponents(openstudio.model.PumpVariableSpeed.iddObjectType()):
-            variable = component.to_PumpVariableSpeed().get()
+            variable = opt(component.to_PumpVariableSpeed())
+            if variable is None:
+                continue
             source = variable.inletModelObject()
             if not (source.is_initialized() and source.get().handle() == inlet):
                 continue
@@ -4581,7 +4583,9 @@ def _disable_tower_free_convection(cw, spec, article, audit):
     if not spec.get('tower_free_convection_off'):
         return
     for component in sorted_by_name(cw.supplyComponents(openstudio.model.CoolingTowerSingleSpeed.iddObjectType())):
-        tower = component.to_CoolingTowerSingleSpeed().get()
+        tower = opt(component.to_CoolingTowerSingleSpeed())
+        if tower is None:
+            continue
         tower.additionalProperties().setFeature(_necb_efficiency.NO_FREE_CONVECTION_FEATURE, True)
         audit.decision('build', 'economizer condenser loop tower: free-convection regime off',
                        target=tower.nameString(),

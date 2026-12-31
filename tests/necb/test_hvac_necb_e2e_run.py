@@ -228,7 +228,11 @@ class TestNecbE2ERun(unittest.TestCase):
         self.assertEqual({'Primary Chiller', 'Secondary Chiller'}, set(chillers))
         self.assertAlmostEqual(0.001, chillers['Secondary Chiller'].referenceCapacity().get())
         self.assertIn('reference', result.report['capacity_iterations'][0]['bumped'])
-        condenser_pump = next(p for p in reference.getPumpVariableSpeeds()
+        # D-141: the reference condenser loop pumps at constant speed
+        # (8.4.4.11.(4)); the D-38 cap binds whichever pump type carries it.
+        self.assertFalse([p for p in reference.getPumpVariableSpeeds()
+                          if p.plantLoop().get().sizingPlant().loopType() == 'Condenser'])
+        condenser_pump = next(p for p in reference.getPumpConstantSpeeds()
                               if p.plantLoop().get().sizingPlant().loopType() == 'Condenser')
         cap_entries = [e for e in result.audit.entries
                        if e.get('ruling') == 'D-38' and e.get('target') == 'Condenser Water Loop'
@@ -239,7 +243,7 @@ class TestNecbE2ERun(unittest.TestCase):
                 db = self.dir / stage / 'run' / 'eplusout.sql'
                 with sqlite3.connect(f'{db.as_uri()}?mode=ro', uri=True) as con:
                     watts, = con.execute(
-                        "SELECT Value FROM ComponentSizes WHERE CompType = 'Pump:VariableSpeed' "
+                        "SELECT Value FROM ComponentSizes WHERE CompType = 'Pump:ConstantSpeed' "
                         "AND CompName = ? AND Description = 'Design Power Consumption'",
                         (condenser_pump.nameString().upper(),)).fetchone()
                 cap_w = entry['inputs']['cap_w']
