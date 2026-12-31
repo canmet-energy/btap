@@ -8,13 +8,18 @@ The MAU is a 100% outdoor-air unit (D-138): it mixes no return air, it is
 sized on the ventilation requirement (the `necb_mau` sizing block), and it
 resets its supply between 13 and 20 C on the zones' load (SetpointManager:Warmest),
 so it carries the ventilation load the zones' neutral-supply sizing (D-50) leaves
-to it. A sizing block that sets either all-outdoor-air flag false keeps a mixed
+to it. It is the zones' ONLY ventilation path (D-139): a fan coil whose zone an
+air loop with an outdoor-air intake already ventilates — this unit, or a
+composite's DOAS — takes no outdoor air of its own. A sizing block that sets either all-outdoor-air flag false keeps a mixed
 unit, and one that names the single-zone-reheat limits instead of the Warmest
 ones keeps that manager: the block's values win.
 
 Legacy parity notes:
 - The MAU DX cooling coil uses the SEASONAL cooling availability schedule even for
   FPFC (legacy behavior, preserved). On TPFC it follows the changeover instead.
+- The pinned library autosizes each fan coil's outdoor air to the zone's full
+  requirement beside the unit's, ventilating every zone twice (D-139). D-139
+  departs from it.
 - The pinned library's MAU is a MIXED unit sized on the sensible load, with a
   single-zone-reheat manager written 13.1/13.0 (a fixed 13 C cap) and a heating
   coil that sized to 0 W (D-134). D-138 departs from it.
@@ -38,6 +43,15 @@ DEFAULT_FAN_COIL_TYPE = 'FPFC'
 CHANGEOVER_KEY = 'two_pipe_changeover'
 CHANGEOVER_FIELDS = ('heating_at_or_below_c', 'cooling_at_or_above_c',
                      'minimum_mode_hours', 'outdoor_averaging_hours')
+
+
+def ventilated_by_air_loop(zone):
+    """D-139: does an air loop with an outdoor-air intake already serve this
+    zone? Then that loop ventilates it, and a fan coil added beside it takes
+    no outdoor air. A zone no such loop serves keeps the fan coil's autosized
+    outdoor air: it has no other ventilation."""
+    return any(loop.airLoopHVACOutdoorAirSystem().is_initialized()
+               for loop in zone.airLoopHVACs())
 
 
 def is_two_pipe(fan_coil_type):
@@ -285,7 +299,8 @@ class FanCoils(BaseSystem):
                 self.apply_zone_sizing(zone)
                 self._add_zone_fan_coil(model, zone, fan_coil_type, always_on,
                                         htg_avail_sch, clg_avail_sch,
-                                        hw_loop=hw_loop, chw_loop=chw_loop)
+                                        hw_loop=hw_loop, chw_loop=chw_loop,
+                                        ventilated=ventilated_by_air_loop(zone))
             return []
 
         # --- make-up air unit ---
@@ -329,7 +344,8 @@ class FanCoils(BaseSystem):
             self.apply_zone_sizing(zone)
             fan_coil = self._add_zone_fan_coil(model, zone, fan_coil_type, always_on,
                                                htg_avail_sch, clg_avail_sch,
-                                               hw_loop=hw_loop, chw_loop=chw_loop)
+                                               hw_loop=hw_loop, chw_loop=chw_loop,
+                                               ventilated=True)
             diffuser = openstudio.model.AirTerminalSingleDuctUncontrolled(model, always_on)
             air_loop.addBranchForZone(zone, diffuser.to_StraightComponent())
             # D-111: the make-up-air terminal first, the fan coil after it.
@@ -377,7 +393,8 @@ class FanCoils(BaseSystem):
             model, sizing, name=f"{self.config['sys_abbr']} MAU Supply Air Temp Reset")
 
     def _add_zone_fan_coil(self, model, zone, fan_coil_type, always_on,
-                           htg_avail_sch, clg_avail_sch, *, hw_loop, chw_loop):
+                           htg_avail_sch, clg_avail_sch, *, hw_loop, chw_loop,
+                           ventilated):
         fc_fan = openstudio.model.FanConstantVolume(model, always_on)
         if hw_loop is None:  # D-39 cooling-only: zero-capacity always-off placeholder
             fc_htg_coil = openstudio.model.CoilHeatingElectric(
@@ -397,6 +414,9 @@ class FanCoils(BaseSystem):
 
         fan_coil = openstudio.model.ZoneHVACFourPipeFanCoil(
             model, always_on, fc_fan, fc_clg_coil, fc_htg_coil)
+        if ventilated:
+            # D-139 (Table 8.4.x.7.-B Note (2)): one ventilation system.
+            fan_coil.setMaximumOutdoorAirFlowRate(0.0)
         fan_coil.addToThermalZone(zone)
         # D-110: a fan coil this builder AUTHORS carries the mode-specific
         # sizing contract, so its cooling coil rates at the cooling airflow;

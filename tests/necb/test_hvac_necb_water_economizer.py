@@ -127,6 +127,30 @@ class TestNecbWaterEconomizer(unittest.TestCase):
                 self.assertEqual(f'Table {prefix}.7.-B Note (2); {prefix}.9.(3); '
                                  f'{prefix}.18.(1); {prefix}.18.(3)', entries[0]['article'])
 
+    def test_system_2_fan_coils_take_no_outdoor_air_beside_the_make_up_air_unit(self):
+        # D-139: Note (2)'s single ventilation system; a fan coil that kept its
+        # own outdoor air would ventilate its zone a second time
+        from btap.audit import AuditLog
+        from btap.codes.necb.hvac import reference
+
+        result, audit = self.sys2_reference()
+        fan_coils = result.model.getZoneHVACFourPipeFanCoils()
+        self.assertTrue(fan_coils)
+        self.assertEqual([0.0] * len(fan_coils),
+                         [fc.maximumOutdoorAirFlowRate().get() for fc in fan_coils])
+        entries = [e for e in audit.entries if e.get('ruling') == 'D-139']
+        self.assertEqual(['decision'], [e['level'] for e in entries])
+        self.assertEqual(len(fan_coils), entries[0]['inputs']['fan_coils'])
+
+        fan_coils[0].autosizeMaximumOutdoorAirFlowRate()
+        drifted = AuditLog()
+        loop = result.model.getAirLoopHVACs()[0]
+        reference._audit_fan_coil_outdoor_air(loop, entries[0]['article'], drifted)
+        self.assertEqual(['warning'], [e['level'] for e in drifted.entries])
+        self.assertIn('TAKE THEIR OWN OUTDOOR AIR', drifted.entries[0]['action'])
+        self.assertEqual([fan_coils[0].nameString()],
+                         drifted.entries[0]['inputs']['fan_coils_with_outdoor_air'])
+
     # "Capable of ... 100% of the cooling load" is sizing, and the reference never
     # hard-sizes (L-23): sizing factor 1.0 on autosized UA and both design flows.
     def test_economizer_is_sized_for_the_full_design_load_and_never_hard_sized(self):

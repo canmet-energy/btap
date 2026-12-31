@@ -33,8 +33,8 @@
       "warn": 1
     },
     "article": {
-      "cited": 21,
-      "warn": 22
+      "cited": 22,
+      "warn": 23
     },
     "caps['article']": {
       "cited": 1
@@ -403,6 +403,7 @@
     "Re-baselined 2026-12-18 for #406 / D-125. The strict-majority selection warning adds one call at `f\"{_selection_article_base(selection)}.(1)\"`, increasing its warning count from 1 to 2 and the dynamic total from 142 to 143. This is the new conditional target-selection disclosure; no prior citation is removed.",
     "Re-baselined 2026-12-23 for #413 / D-127, D-128 and D-129. Foreign dynamic sites rise 143 -> 147 (the System 6 fan-article expression and the D-127 heat-pump Note (3) expression) and static foreign sites on 8.4.4.7.(1), 4.2.1.6.(1)(b) and 3.1.1.7.(1) rise. Nothing previously counted is removed.",
     "Re-baselined 2026-12-23 for #413 / D-130. The staged heat pump's supplemental-heater setpoint decision cites `f'{subsection}.18.(3)(a)'`, adding one dynamic cited site (147 -> 148). Nothing previously counted is removed.",
-    "Re-baselined 2026-12-30 for #430 / D-138. The System 2/5 make-up air unit audit cites the bound name `article` (`Table {subsection}.7.-B Note (2); {subsection}.9.(3); {subsection}.18.(1); {subsection}.18.(3)`) once as a decision and once as a warning, so the dynamic `article` key rises cited 20 -> 21 and warn 21 -> 22 (148 -> 150). Nothing previously counted is removed."
+    "Re-baselined 2026-12-30 for #430 / D-138. The System 2/5 make-up air unit audit cites the bound name `article` (`Table {subsection}.7.-B Note (2); {subsection}.9.(3); {subsection}.18.(1); {subsection}.18.(3)`) once as a decision and once as a warning, so the dynamic `article` key rises cited 20 -> 21 and warn 21 -> 22 (148 -> 150). Nothing previously counted is removed.",
+    "Re-baselined 2026-12-31 for #437 / D-139. The zone fan-coil outdoor-air audit (`_audit_fan_coil_outdoor_air`) cites the same bound `article` once as a decision and once as a warning, so the dynamic `article` key rises cited 21 -> 22 and warn 22 -> 23 (150 -> 152). Nothing previously counted is removed."
   ]
 }

@@ -425,8 +425,8 @@ usefully, for each partial article's specific gap.
 ## Decisions and assumptions
 
 Where the code needs interpreting, the interpretation is written down rather than
-buried in the source. **137 decisions** are recorded in
-**[necb_decisions.md](docs/necb_decisions.md)** — 80 of them
+buried in the source. **138 decisions** are recorded in
+**[necb_decisions.md](docs/necb_decisions.md)** — 81 of them
 active at runtime, tagging the audit entries they govern.
 
 A decision records what the code says, how we read it, what we rejected, and why.

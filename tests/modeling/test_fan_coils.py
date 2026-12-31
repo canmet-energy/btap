@@ -112,6 +112,36 @@ class TestFanCoils(unittest.TestCase):
         self.assertAlmostEqual(18.0, model.getSetpointManagerWarmests()[0]
                                .maximumSetpointTemperature(), delta=1e-6)
 
+    def test_fan_coils_take_no_outdoor_air_beside_a_ventilation_loop(self):
+        # D-139 (Table 8.4.x.7.-B Note (2)): the MAU, or a composite's DOAS,
+        # is the single ventilation system; autosized, each fan coil took the
+        # zone's full requirement again and ventilated it twice
+        import btap.modeling as modeling
+        from btap._compat import sorted_by_name
+
+        for row in (FPFC_DX, TPFC_DX, 'doas-fc4-elec-gasboiler-scrollchiller'):
+            with self.subTest(row=row):
+                model = load_fixture()
+                modeling.build_system(model, row, sorted_by_name(model.getThermalZones()))
+                fan_coils = model.getZoneHVACFourPipeFanCoils()
+                self.assertEqual(len(model.getThermalZones()), len(fan_coils))
+                self.assertEqual([0.0] * len(fan_coils),
+                                 [fc.maximumOutdoorAirFlowRate().get() for fc in fan_coils])
+
+    def test_fan_coils_with_no_ventilation_loop_keep_their_outdoor_air(self):
+        # D-139: with no loop to ventilate the zone, the fan coil is its only
+        # ventilation, so its outdoor air stays autosized
+        import btap.modeling as modeling
+        from btap._compat import sorted_by_name
+
+        model = load_fixture()
+        modeling.build_system(model, FPFC_DX, sorted_by_name(model.getThermalZones()),
+                              config={'mau': False})
+        self.assertEqual(0, len(model.getAirLoopHVACs()))
+        fan_coils = model.getZoneHVACFourPipeFanCoils()
+        self.assertTrue(fan_coils)
+        self.assertTrue(all(fc.isMaximumOutdoorAirFlowRateAutosized() for fc in fan_coils))
+
     def test_tpfc_changes_over_on_outdoor_temperature(self):
         # D-131: the coils, the MAU DX coil and both plants follow ONE
         # EMS-driven outdoor-temperature mode, not fixed dates.

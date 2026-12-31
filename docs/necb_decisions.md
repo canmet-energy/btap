@@ -186,6 +186,7 @@ audit are drained and archived — see `docs/README.md`.
 - **D-136** — Catalogue single-zone reheat setpoints default to equipment-backed supply limits: 13 °C minimum, 50 or 43 °C maximum _(runtime_unwired)_
 - **D-137** — Catalogue condensing gas boilers run variable flow on the 60/40 °C loop; no outdoor reset _(runtime_unwired)_
 - **D-138** — The System 2 and 5 make-up air unit runs on 100% outdoor air, sized on the ventilation requirement, with a 13-20 °C load reset _(runtime)_
+- **D-139** — Zone fan coils take no outdoor air when an air loop with an outdoor-air intake already ventilates their zone _(runtime)_
 
 <!-- TOC END -->
 
@@ -11706,10 +11707,10 @@ unit's fan used (4.0 against 38.4 GJ). The catalogue's names and facets now call
 untempered outdoor air to unheated zones, which is what a cooling-only
 ventilation unit does.
 
-**Not settled.** The four-pipe fan coils keep their own autosized outdoor-air
-mixer. The legacy realisation does the same. That stream is a second
-ventilation path beside Note (2)'s single system, and it is left for its own
-study.
+**Settled by D-139 (#437).** The fan coils kept their own autosized
+outdoor-air mixer, as the legacy realisation does. That was a second
+ventilation path beside Note (2)'s single system. D-139 sets it to zero
+wherever the make-up air unit or a DOAS ventilates the zone.
 
 **Verification impact.** No oracle golden compares HVAC. The Leg C groups
 cover envelope, loads, lighting, service water and costing, so none of them
@@ -11730,3 +11731,75 @@ must be re-recorded.
 - Who/when: phylroy ruled option 1 (b2, airflow = outdoor-air requirement),
   2026-12-30; implemented by Copilot. This decision supersedes D-134's
   "behaviour unchanged".
+
+<a id="d-139"></a>
+
+## D-139 — Zone fan coils take no outdoor air beside a ventilation system (#437)
+
+**Code.** The NECB 2020 and NECB 2025 text is identical. Table 8.4.4.7.-B
+(2025: 8.4.5.7.-B) Note (2), which applies to Systems 1, 2 and 5, says
+"outside air requirements for the thermal blocks served by those systems
+shall be met by a single ventilation system able to meet all the required
+outside and exhaust air rates". D-138 made that system the 100%
+outdoor-air make-up air unit, sized on the ventilation requirement.
+
+**Defect.** Every zone fan coil the builder authored kept the SDK default, an
+autosized Maximum Outdoor Air Flow Rate. EnergyPlus sizes it to the zone's
+full outdoor-air requirement, so on the five-zone fixture the fan coils took
+0.345 m³/s, the same as the unit. Every zone was ventilated twice, and
+the boiler and the fan coils were sized for and heated that second stream.
+The six doas-fc4 composites build the same fan coils behind a DOAS and
+doubled their ventilation in the same way.
+
+**Measured.** Annual Toronto, built as `scripts/necb_annual_sweep.py` builds
+each row; the fan coils' outdoor air is autosized, then set to 0. Every run
+was clean.
+
+| Row | Site energy GJ | Fan-coil heating / chiller kW | Unmet heating / cooling h |
+|---|---|---|---|
+| mau-fc4-gas-gasboiler-scrollchiller | 1719 → 1355 (−21%) | 93 / 51 → 76 / 44 | 0 / 0 → 0.25 / 0 |
+| mau-fc4-gas-awhp-gasbu-scrollchiller | 1015 → 897 (−12%) | 93 / 51 → 76 / 44 | 0 / 0 → 0 / 0 |
+| doas-fc4-elec-gasboiler-scrollchiller | 1670 → 1316 (−21%) | 93 / 51 → 76 / 44 | 0 / 0 → 0.25 / 0 |
+| mau-fc2-gas-gasboiler-scrollchiller | 1698 → 1336 (−21%) | 93 / 51 → 76 / 44 | 50.75 / 603.5 → 22 / 863 |
+
+Zone mechanical ventilation halves on every row, from 26.3 to 13.1 million
+kg per year. The unit's own airflow and outdoor air do not change.
+
+**Ruling.** phylroy (#437), option 1 of the three measured. A fan coil takes no
+outdoor air whenever an air loop with an outdoor-air intake already serves
+its zone. That is always true behind the make-up air unit, and in a
+composite whose DOAS part has been built. The rule is
+`fan_coils.ventilated_by_air_loop`, and it holds for the reference and for
+the catalogue rows, which also build proposed buildings. One ventilation
+path is the design the Code describes and the one an engineer would build. A
+second, unmetered stream of untreated outdoor air through every fan coil is
+not a design choice anyone makes on purpose. The sibling families already
+do this. The MAU + PTAC row and the DOAS + PTHP row zero their zone unit's
+outdoor air, and the ECM fan coils behind a DOAS take 1e-6 m³/s.
+
+A fan-coil build with no ventilation loop keeps the autosized outdoor air,
+because the fan coil is then the zone's only ventilation. Setting it to zero
+would leave the zone unventilated, which is a worse defect than the one
+fixed here.
+
+**The two-pipe consequence.** On the two-pipe row, cooling unmet hours rise
+from 603.5 to 863. In swing-season hours the D-131 changeover holds the plant
+in heating mode, and the second outdoor-air stream was free cooling. The row
+was already over the 100 h limit, so the change exposes the changeover
+deficit rather than causing it. That deficit is #439. Keeping a known double
+ventilation to hide it would trade one defect for another.
+
+**Gem.** The pinned library's `add_sys2_FPFC_sys5_TPFC`
+(`hvac_system_2_and_5.rb`, revision `f01da13a`) creates each
+`ZoneHVACFourPipeFanCoil` and adds it to the zone without setting its
+outdoor air. It ventilates twice in the same way. This is recorded as a
+finding; the Code wins.
+
+**Audit.** `reference.py#_audit_fan_coil_outdoor_air` reads the built fan
+coils on each System 2/5 make-up air unit's zones. If every fan coil takes
+none, it records a decision. If any fan coil is left autosized or above zero,
+it SHOUTS a warning naming them.
+
+**Verification impact.** No oracle golden compares HVAC, so no parity
+comparison moves. The frozen scenarios that build a System 2/5 reference or
+a fan-coil catalogue row move, and they are attributed here.
