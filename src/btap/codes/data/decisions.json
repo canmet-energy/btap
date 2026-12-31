@@ -5619,6 +5619,68 @@
           ]
         }
       ]
+    },
+    {
+      "id": "D-141",
+      "title": "Reference cooling-tower loops are pumped at constant speed at the sentence (5) flow, and the economizer loop's tower has no free-convection regime",
+      "kind": "runtime",
+      "editions": [
+        "necb2020",
+        "necb2025"
+      ],
+      "summary": "Every condenser loop with a cooling tower that the reference builds now has a constant-speed pump, as Article 8.4.x.11 Sentence (4) requires. After each sizing run, its flow is set from the tower capacity, carried by pure water over a 6 C drop, as Sentence (5) requires. Before any re-sizing run the flow returns to autosize, so it always follows the latest tower capacity. On the condenser loop that carries the D-56 water-side economizer, the tower's free-convection regime is set to zero after sizing. Before, a variable-speed pump with no minimum flow trickled water through a tower that kept cooling with its fan off. The water became too cold and the exchanger's solver failed about 32,000 times a year. Measured annually on determination-07, warnings fall from 34,976 to 27 and the reference rises 986 kWh, 0.5%. Chiller energy, free cooling and unmet hours do not change. The pinned gem pumps at variable speed because a constant pump once froze its loop; switching free convection off avoids that. Ruled by phylroy (#440).",
+      "requirements": [
+        {
+          "id": "economizer_tower_regime",
+          "label": "Cooling-tower operation on the reference's water-side economizer loop",
+          "decided": "The tower on the economizer's condenser loop rejects heat only with its fan running; its free-convection regime is zero.",
+          "sources": [
+            {
+              "code": "necb",
+              "edition": "2020",
+              "role": "governing",
+              "references": [
+                "5.2.2.9.(1)",
+                "8.4.4.12"
+              ]
+            },
+            {
+              "code": "necb",
+              "edition": "2025",
+              "role": "governing",
+              "references": [
+                "5.2.2.9.(1)",
+                "8.4.5.12"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "reference_condenser_pumping",
+          "label": "Pumping of the reference building's cooling-tower system",
+          "decided": "Every reference cooling-tower loop has a constant-speed pump whose flow carries the tower capacity in pure water over a 6 C drop, re-stated after every sizing run.",
+          "sources": [
+            {
+              "code": "necb",
+              "edition": "2020",
+              "role": "governing",
+              "references": [
+                "8.4.4.11.(4)",
+                "8.4.4.11.(5)"
+              ]
+            },
+            {
+              "code": "necb",
+              "edition": "2025",
+              "role": "governing",
+              "references": [
+                "8.4.5.11.(4)",
+                "8.4.5.11.(5)"
+              ]
+            }
+          ]
+        }
+      ]
     }
   ]
 }

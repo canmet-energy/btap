@@ -383,6 +383,110 @@ class TestNecbWaterEconomizer(unittest.TestCase):
         self.assertTrue(chillers['Primary Chiller'].isReferenceChilledWaterFlowRateAutosized())
         self.assertEqual(2, len([e for e in self.d56(audit) if 'constant evaporator flow' in e['action']]))
 
+    # ---- D-141: 8.4.x.11.(4)-(5) constant-speed tower pumping ----
+
+    @staticmethod
+    def condenser_loop(model):
+        return next(loop for loop in model.getPlantLoops()
+                    if loop.nameString() == 'Condenser Water Loop')
+
+    def sys6_reference(self, code='necb2020'):
+        """a 3-storey water-cooled VAV office selects reference System 6 (no economizer)"""
+        model = load_fixture()
+        modeling.build_system(model, 'MZ BU RTU Hot Water Heating Coil Scroll Chiller and Hot Water Baseboard',
+                              sorted_zones(model))
+        result, audit = self.reference(model, 'Office - open plan', code=code, storeys=3)
+        self.assertEqual([6], sorted({a.reference_system for a in result.assignments}), 'precondition')
+        return result, audit
+
+    def test_every_reference_tower_loop_is_pumped_at_constant_speed(self):
+        for code, prefix in (('necb2020', '8.4.4'), ('necb2025', '8.4.5')):
+            for build in (self.sys2_reference, self.sys6_reference):
+                with self.subTest(code=code, system=build.__name__):
+                    result, audit = build(code)
+                    cw = self.condenser_loop(result.model)
+                    pumps = efficiency._applicable_pumps(cw)
+                    self.assertEqual(['OS_Pump_ConstantSpeed'],
+                                     [p.iddObjectType().valueName() for p in pumps])
+                    self.assertEqual('Intermittent', pumps[0].pumpControlType())
+                    self.assertTrue(pumps[0].additionalProperties().hasFeature(
+                        efficiency.REFERENCE_CONDENSER_PUMP_FEATURE))
+                    entry = next(e for e in audit.entries
+                                 if e['action'] == 'reference condenser pump modeled as constant-speed operation')
+                    self.assertEqual((f'{prefix}.11.(4)', 'D-141'), (entry['article'], entry['ruling']))
+
+    @needs_engine
+    def test_only_the_economizer_loop_tower_loses_free_convection_after_sizing(self):
+        result, audit = self.sys2_reference()
+        model = attach_weather(result.model)
+        tower = self.condenser_loop(model).supplyComponents(
+            openstudio.model.CoolingTowerSingleSpeed.iddObjectType())[0].to_CoolingTowerSingleSpeed().get()
+        self.assertTrue(any(e['action'] == 'economizer condenser loop tower: free-convection regime off'
+                            and e.get('ruling') == 'D-56 D-141' for e in audit.entries))
+        # the OpenStudio translator writes the design UA as Autosize only while
+        # the free-convection UA is autosized, so the sizing run must see both
+        self.assertTrue(tower.isUFactorTimesAreaValueatFreeConvectionAirFlowRateAutosized())
+        with tempfile.TemporaryDirectory() as tmp:
+            sizing = runner.run_energyplus(model, str(Path(tmp) / 'sizing'), sizing_only=True)
+            self.assertTrue(runner.is_clean_run(sizing))
+            hvac.apply_efficiencies(model, code='necb2020', audit=AuditLog())
+            self.assertEqual(0.0, tower.airFlowRateinFreeConvectionRegime().get())
+            self.assertEqual(0.0, tower.uFactorTimesAreaValueatFreeConvectionAirFlowRate().get())
+            self.assertAlmostEqual(tower.autosizedUFactorTimesAreaValueatDesignAirFlowRate().get(),
+                                   tower.uFactorTimesAreaValueatDesignAirFlowRate().get(), delta=1e-6)
+            out = runner.run_energyplus(
+                model, str(Path(tmp) / 'annual'), sizing_only=False,
+                run_period={'begin_month': 1, 'begin_day': 1, 'end_month': 1, 'end_day': 7})
+            self.assertTrue(runner.is_clean_run(out), 'the zeroed tower is accepted by EnergyPlus')
+        hvac.prepare_for_resizing(model, audit=AuditLog())
+        self.assertTrue(tower.isUFactorTimesAreaValueatDesignAirFlowRateAutosized())
+        self.assertTrue(tower.isUFactorTimesAreaValueatFreeConvectionAirFlowRateAutosized())
+        self.assertTrue(tower.isAirFlowRateinFreeConvectionRegimeAutosized())
+
+    def test_a_tower_without_the_economizer_is_not_stamped(self):
+        result, _ = self.sys6_reference()
+        tower = result.model.getCoolingTowerSingleSpeeds()[0]
+        self.assertFalse(tower.additionalProperties().hasFeature(efficiency.NO_FREE_CONVECTION_FEATURE))
+        result, _ = self.sys2_reference()
+        tower = result.model.getCoolingTowerSingleSpeeds()[0]
+        self.assertTrue(tower.additionalProperties().hasFeature(efficiency.NO_FREE_CONVECTION_FEATURE))
+
+    def test_the_post_sizing_pass_states_the_sentence_5_flow_and_resizing_releases_it(self):
+        for code, prefix in (('necb2020', '8.4.4'), ('necb2025', '8.4.5')):
+            with self.subTest(code=code):
+                result, _ = self.sys2_reference(code)
+                model = result.model
+                pump = efficiency._applicable_pumps(self.condenser_loop(model))[0]
+                self.assertTrue(pump.isRatedFlowRateAutosized(), 'the reference is handed back ready to size')
+                for capacity_w in (100_000.0, 250_000.0):
+                    for chiller in model.getChillerElectricEIRs():
+                        chiller.setReferenceCapacity(capacity_w)
+                    audit = AuditLog()
+                    hvac.apply_efficiencies(model, code=code, audit=audit)
+                    rejection = sum(c.referenceCapacity().get() * (1.0 + 1.0 / c.referenceCOP())
+                                    for c in model.getChillerElectricEIRs())
+                    self.assertAlmostEqual(rejection / (995.0 * 4178.0 * 6.0), pump.ratedFlowRate().get(),
+                                           delta=1e-9, msg='(5): tower capacity, pure water, 6 C drop')
+                    entry = next(e for e in audit.entries if e.get('ruling') == 'D-141'
+                                 and e.get('target') == pump.nameString())
+                    self.assertEqual(f'{prefix}.11.(4); {prefix}.11.(5)', entry['article'])
+                    self.assertEqual(6.0, entry['inputs']['temperature_difference_k'])
+                    audit = AuditLog()
+                    hvac.prepare_for_resizing(model, audit=audit, code=code)
+                    self.assertTrue(pump.isRatedFlowRateAutosized(),
+                                    'a re-sizing round recomputes the flow, never freezes a stale one')
+                    self.assertTrue(any(e.get('ruling') == 'D-141' for e in audit.entries))
+
+    def test_a_catalogue_built_tower_loop_keeps_its_variable_pump(self):
+        model = load_fixture()
+        modeling.build_system(model, 'MZ BU RTU Hot Water Heating Coil Scroll Chiller and Hot Water Baseboard',
+                              sorted_zones(model))
+        for chiller in model.getChillerElectricEIRs():
+            chiller.setReferenceCapacity(100_000.0)
+        hvac.apply_efficiencies(model, code='necb2020', audit=AuditLog())
+        pumps = efficiency._applicable_pumps(self.condenser_loop(model))
+        self.assertEqual(['OS_Pump_VariableSpeed'], [p.iddObjectType().valueName() for p in pumps])
+
     # ---- the capability gate: EnergyPlus must actually free-cool ----
 
     # 5.2.2.9.(1) verified as CAPABILITY on the plant the pipeline simulates:

@@ -142,6 +142,18 @@
    "uses": 6,
    "authority": "D-138 (phylroy, #430)",
    "reason": "Both editions' terminal/secondary heating split and the two Supply Air Systems rows (airflow sum and supply-air reset) name the System 2/5 make-up air unit's 100% outdoor-air, ventilation-sized, load-reset audit."
+  },
+  {
+   "ref": "src/btap/codes/necb/hvac/reference.py#_apply_constant_speed_condenser_pumps",
+   "uses": 2,
+   "authority": "D-141 (phylroy, #440)",
+   "reason": "Both editions' 8.4.x.11.(4) row names the build step that pumps every reference cooling-tower loop at constant speed."
+  },
+  {
+   "ref": "src/btap/codes/necb/hvac/efficiency.py#_apply_reference_condenser_pumping",
+   "uses": 2,
+   "authority": "D-141 (phylroy, #440)",
+   "reason": "Both editions' 8.4.x.11.(5) row names the post-sizing step that states the constant-speed pump's flow from the tower capacity, pure water and a 6 C drop."
   }
  ]
 }

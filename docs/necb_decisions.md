@@ -187,6 +187,7 @@ audit are drained and archived — see `docs/README.md`.
 - **D-137** — Catalogue condensing gas boilers run variable flow on the 60/40 °C loop; no outdoor reset _(runtime_unwired)_
 - **D-138** — The System 2 and 5 make-up air unit runs on 100% outdoor air, sized on the ventilation requirement, with a 13-20 °C load reset _(runtime)_
 - **D-139** — Zone fan coils take no outdoor air when an air loop with an outdoor-air intake already ventilates their zone _(runtime)_
+- **D-141** — Reference cooling-tower loops are pumped at constant speed at the sentence (5) flow, and the economizer loop's tower has no free-convection regime _(runtime)_
 
 <!-- TOC END -->
 
@@ -3297,6 +3298,17 @@ cooled fluid to economize with and are warned rather than silently skipped.
   therefore requires the whole band's load to be at least 99 % free-cooled, no
   unmet demand, and full carriage in every hour whose condenser water reaches
   the setpoint.
+
+### Condenser pumping and the tower's free-convection regime (#440)
+
+- **Ruling/when:** phylroy (#440); see [D-141](#d-141).
+- The economizer loop's tower trickled water through its free-convection
+  regime behind a variable-speed pump with no minimum. The water froze and the
+  exchanger's demand-side flow failed to converge about 32,000 times a year on
+  determination-07. [D-141](#d-141) pumps every reference cooling-tower loop
+  at constant speed at the 8.4.x.11.(5) flow. On this loop only, it also sets
+  the tower's free-convection regime to zero after each sizing run. Chiller
+  energy, free cooling and unmet hours did not change.
 
 ### Which editions this was established against
 
@@ -11812,3 +11824,132 @@ it SHOUTS a warning naming them.
 **Verification impact.** No oracle golden compares HVAC, so no parity
 comparison moves. The frozen scenarios that build a System 2/5 reference or
 a fan-coil catalogue row move, and they are attributed here.
+
+<a id="d-141"></a>
+
+## D-141 — Constant-speed reference condenser pumping at the Sentence (5) flow, and no free convection on the economizer tower (#440)
+
+**Code.** The NECB 2020 and NECB 2025 text is identical apart from the article
+number (8.4.4.11 and 8.4.5.11, *Cooling Tower Systems*). Sentence (4) says that
+"the pumping system shall be modeled as constant speed operation". Sentence (5)
+says that the design water flow is "based on the cooling tower capacity, … pure
+water … and a 6°C temperature drop". Both sentences govern the reference
+building only. Before this change the repository marked both sentences
+`partial`. The reference condenser pump was the catalogue's variable-speed
+pump, and its flow was autosized from the chillers' condenser flows.
+
+**Defect.** The D-56 water-side economizer runs its heat exchanger at low load
+through most of the heating season. The variable-speed condenser pump has no
+minimum flow, so it trickled water through the tower. The single-speed tower
+kept rejecting heat in its free-convection regime with the fan off, and the
+water fell below the tower's minimum outlet and the glycol property range.
+EnergyPlus then failed to converge the exchanger's demand-side flow. On
+determination-07 one year raised:
+
+| Warning | Count |
+|---|---|
+| `HeatExchanger:FluidToFluid` iteration limit (demand-side flow) | 32,222 |
+| Cooling tower outlet below its minimum | 1,123 |
+| Water too cold (specific heat and density) | ~1,500 |
+| Condenser loop below its lower temperature limit | 20 |
+| `SimHVAC` maximum iterations | 64 |
+| **Total** | **34,976** |
+
+There were 0 Severe and no Fatal.
+
+**Measured.** Annual Toronto, determination-07 (System 2, two water-cooled
+chillers, D-56 economizer). Each variant edits the reference IDF that
+`performance_compliance` simulates, except the last row, which is this
+decision as implemented. The proposed building is 180,650 kWh in every row.
+
+| Variant | Warnings (HX iteration) | Reference site kWh | Pumps / heat rejection / cooling kWh | Percent of target |
+|---|---|---|---|---|
+| Before | 34,976 (32,222) | 179,514 | 7,578 / 2,753 / 4,353 | 100.63 |
+| Pump minimum 0.3, free convection off | 28 (0) | 180,169 | 7,875 / 3,106 / 4,353 | 100.27 |
+| Constant pump, autosized flow | 14,419 (14,391) | 181,167 | 9,197 / 2,781 / 4,353 | 99.71 |
+| Constant pump, autosized flow, free convection off | 27 (0) | 181,528 | 9,197 / 3,144 / 4,353 | 99.52 |
+| Constant pump at the (5) flow, free convection off | 27 (0) | 178,283 | 6,017 / 3,097 / 4,333 | 101.33 |
+| The same, tower design water flow also at the (5) flow | 27 (0) | 177,186 | 6,017 / 1,947 / 4,389 | 101.95 |
+| **As implemented** | **27 (0)** | **180,500** | **8,158 / 3,169 / 4,336** | **100.08** |
+
+The 27 remaining warnings are input boilerplate that every run has. Occupied
+unmet hours are 11.25 heating and 2.25 cooling in every row. Chiller
+electricity moves by less than 0.5%, and the economizer's share of the
+in-band load stays at 0.99 or above. The warnings were therefore numerical
+noise for chiller, free-cooling and comfort results. What moves energy is the
+pump and the tower fan.
+
+The autosized constant-speed flow is 1.81 times the Sentence (5) flow, because
+it adds both chillers' condenser flows. That flow is not the one the Code
+describes. The implemented row differs from the (5)-flow edit because the
+pump is now in place when the post-sizing pass runs. At the lower flow the
+pump draws 693 W, within the 811 W Table 5.2.6.3 cap ([D-38](#d-38)), so the
+cap no longer scales its head. The IDF edit kept the head the cap had scaled
+for the larger autosized flow.
+
+Determination-05 (System 6, two water-cooled chillers, no water economizer)
+as implemented: 272,631 kWh against 272,606 before (+25 kWh, pumps
++25 kWh), 32 warnings before and after, 0 Severe, 0 unmet hours, percent of
+target 73.2 unchanged.
+
+**Ruling.** phylroy (#440), option 2 of the measured options.
+
+1. Every condenser loop with a cooling tower that the reference builds
+   (Systems 2, 5 and 6 with water-cooled chillers) has a `PumpConstantSpeed`
+   at its supply inlet. It keeps the builder's head and motor data, and its
+   control is Intermittent. A loop retained with a copied proposed system
+   keeps the proposed's pump. Catalogue and proposed builds are not changed.
+2. After every sizing run, the post-sizing efficiency pass sets the pump's
+   rated flow to the tower's heat rejection, Σ capacity × (1 + 1/COP) of the
+   loop's chillers (8.4.x.11.(1)(a)). It divides that by pure water at 32 °C
+   (995 kg/m³, 4178 J/(kg·K)) and the 6 K drop. 32 °C is the mean of the
+   35/29 °C Sentence (1)(b) temperatures. Before a re-sizing run
+   (8.4.1.2.(5), [D-90](#d-90)), `prepare_for_resizing` returns the flow to
+   autosize, so the next pass re-states it from the new tower capacity rather
+   than keeping a stale value.
+3. On the condenser loop that carries the D-56 economizer, the tower's
+   free-convection air flow and UA are set to zero after each sizing run.
+   Its fan-on design UA is fixed from that sizing run, and all three are
+   returned to autosize before a re-sizing run. With a constant pump the
+   loop otherwise still froze: 14,391 iteration warnings remained. Free
+   convection is left alone on towers without an economizer, because they
+   hold 29 °C and never approach the too-cold range. On determination-05,
+   switching it off as well only added about 310 kWh of fan energy.
+
+**The tower's design water flow stays autosized.** Sentence (5) sets the
+pumping flow. It does not set the tower's rated water flow, which Sentence
+(1) sizes from the heat rejection at 35/29 °C. Fixing the tower's flow at the
+(5) value as well reduced its fan-on capacity at the economizer's 7 °C target.
+Heat rejection fell by 1.2 MWh, chiller energy rose, and the economizer
+carried less of the load (share 0.993 against 0.998).
+
+**Why the free-convection fields are set after sizing.** In OpenStudio 3.11
+the forward translator writes the tower's design UA as `Autosize` only if the
+free-convection UA is also autosized. A zero free-convection UA set at build
+time therefore wrote a blank design UA. EnergyPlus then stopped the sizing run
+with "Free convection UA must be less than the design tower UA". The build
+stamps the tower, and the efficiency pass applies the zero once the design UA
+is known.
+
+**The pinned gem.** `openstudio-standards` at `legacy_pin/REF` builds the NECB
+condenser loop with `PumpVariableSpeed`. Its comment says that a constant-speed
+pump caused a "Plant temperatures are getting far too cold" Fatal on
+LargeOffice in Montreal. That is the same freezing mechanism as here. This
+decision removes its cause, the free-convection regime, rather than departing
+from Sentence (4). With both settings no run raised a too-cold warning or a
+Fatal. The gem's variable-speed pump is recorded as a finding; the Code wins.
+
+**Open, not decided here.** Sentence (6) asks for the tower fan to cycle to
+hold 29 °C leaving water. The reference realises it with a 29 °C setpoint and
+a cycling single-speed fan. On the economizer loop, D-56 resets that setpoint
+to the wet bulb plus the approach, clamped to 7-29 °C. Whether that reset is
+consistent with Sentence (6) remains a separate question.
+
+- **Files:** `src/btap/codes/necb/hvac/reference.py`
+  (`_apply_constant_speed_condenser_pumps`, `_disable_tower_free_convection`);
+  `src/btap/codes/necb/hvac/efficiency.py`
+  (`_apply_reference_condenser_pumping`, `_apply_tower_free_convection_off`,
+  `prepare_for_resizing`); both editions' `reference_rules.json`
+  (`cooling_tower.pumping`, `water_economizer.tower_free_convection_off`,
+  8.4.x.11.(4)-(5) coverage now `implemented`).
+- **Who/when:** Copilot, ruled by phylroy (#440).
