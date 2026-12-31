@@ -187,6 +187,7 @@ audit are drained and archived — see `docs/README.md`.
 - **D-137** — Catalogue condensing gas boilers run variable flow on the 60/40 °C loop; no outdoor reset _(runtime_unwired)_
 - **D-138** — The System 2 and 5 make-up air unit runs on 100% outdoor air, sized on the ventilation requirement, with a 13-20 °C load reset _(runtime)_
 - **D-139** — Zone fan coils take no outdoor air when an air loop with an outdoor-air intake already ventilates their zone _(runtime)_
+- **D-140** — The System 5 two-pipe plant also changes over when the zones call for only the other mode _(runtime)_
 
 <!-- TOC END -->
 
@@ -11207,6 +11208,14 @@ that needs heat in cooling mode gets none. That is inherent to two-pipe service
 and is not hidden here. The thresholds are a modelling choice and not NECB
 text.
 
+**Amended by D-140 (#439).** The outdoor-temperature rule and the 4 h
+minimum time in a mode stand. After D-138 and D-139 the plant was measured
+holding heating mode while no zone needed heat and the perimeter zones
+needed cooling, so the changeover now also follows the zones' calls when
+they call for only the other mode (`idle_override` and
+`idle_call_threshold_w` in the same sizing block). See D-140 for the rule,
+the measurements and the off switch.
+
 <a id="d-132"></a>
 
 ## D-132 — Warm-season monthly cooling design days (#420)
@@ -11812,3 +11821,110 @@ it SHOUTS a warning naming them.
 **Verification impact.** No oracle golden compares HVAC, so no parity
 comparison moves. The frozen scenarios that build a System 2/5 reference or
 a fan-coil catalogue row move, and they are attributed here.
+
+<a id="d-140"></a>
+
+## D-140 — Idle override on the System 5 two-pipe changeover (#439)
+
+**Code.** Table 8.4.x.7.-B makes System 5 a "Two-pipe fan-coil",
+constant-volume, cooled by a water-cooled chiller. Neither NECB 2020 nor
+NECB 2025 says when a two-pipe system changes over [searched the hbix codes
+MCP for two-pipe and changeover in both editions; no hits]. Sentence
+8.4.1.2.(3) limits unmet heating hours to 100 for each thermal block, in the
+proposed and the reference, and 8.4.1.2.(4) bounds cooling unmet hours (NECB
+2020: the proposed no more than 10% above the reference; NECB 2025: 100 h
+under 8.4.4, or 10% or 20 h above the reference under 8.4.5). A changeover
+that leaves the zones uncooled while no zone needs heat works against both.
+
+**Defect (#439).** After D-138 and D-139 the recorded annual sweep showed
+every `mau-fc2-*` row at about 22 h heating and 953 h cooling unmet. Measured
+on `mau-fc2-gas-gasboiler-scrollchiller` (annual, Toronto, one run, before
+capacity rounds): 856 of the 863 cooling-unmet hours occur with the plant in
+HEATING mode, in every month, in the perimeter zones (south 688 h, east 518,
+west 415, north 219, core 52; zone temperatures median 26-27 °C, peak
+34-36 °C). In 598.5 of those 856 hours no zone needed heat: every zone's
+predicted load to its heating setpoint was below 100 W. The plant held
+heating because the outdoor temperature sat between 14.1 and 22.5 °C, or
+below 14.1 °C on a sunny day. The other 257.5 h were genuinely simultaneous,
+which a two-pipe system cannot serve. Letting the make-up air unit's
+cooling coil cool regardless of the changeover recovered only 24 h: the unit
+is sized on ventilation (D-138).
+
+**Ruling (phylroy, #439), option 1 of those measured.** Keep the D-131
+outdoor-temperature rule and its 4 h minimum time in a mode, and add an idle
+override.
+
+- Each timestep the changeover program sums, over the zones the plant's fan
+  coils serve, the positive and negative parts of "Zone Predicted Sensible
+  Load to Setpoint Heat Transfer Rate", times the zone multiplier: Qh, the
+  load to the heating setpoint, and Qc, the load to the cooling setpoint.
+- In heating mode the plant changes to cooling when the outdoor rule says so
+  OR when Qh is below `idle_call_threshold_w` (100 W) and Qc above it. In
+  cooling mode it changes to heating in the mirror case. Either way, only
+  after `minimum_mode_hours` in the current mode.
+- The fields live in `sizing.json` under `necb_mau.two_pipe_changeover`:
+  `idle_override` (true or false) and `idle_call_threshold_w` (a positive
+  finite number, required when the override is on). `FanCoils` preflight
+  refuses anything else, as it does for the D-131 fields. A sizing block with
+  `idle_override` false keeps D-131's outdoor rule alone.
+- Teardown removes the per-zone load sensors and the two load globals with
+  the rest of the changeover.
+- The reference records one more decision per heated System 5 block, citing
+  this ruling with the override's values.
+
+The 100 W threshold is a dead zone, not a design load: it stops a zone a few
+watts off its setpoint from counting as a call.
+
+**Scope.** Like D-131, this is part of the catalogue's two-pipe build, so it
+applies to the System 5 reference and to every proposed building built from
+a `mau-fc2` row. It is chosen on design merit. A two-pipe controller that
+keeps hot water in the coils while every zone is above its heating setpoint
+and the perimeter overheats is not one an engineer would commission;
+demand-based changeover with a minimum time in mode is the ordinary practice.
+
+**Measured.** Annual Toronto, built as `scripts/necb_annual_sweep.py` builds
+each row. Every run had no Severe and no Fatal.
+
+One run, before capacity rounds, `mau-fc2-gas-gasboiler-scrollchiller`:
+
+| changeover | unmet heating / cooling h | mode switches | site GJ |
+| --- | --- | --- | --- |
+| D-131 (14.1 / 22.5 °C, 4 h) | 22.0 / 863.0 | 78 | 667.8 |
+| MAU cooling coil free of the changeover | 22.3 / 839.5 | — | — |
+| outdoor 10 / 18.3 °C, 4 h | 81.8 / 494.3 | 36 | — |
+| outdoor 12 / 16 °C, 4 h | 57.5 / 434.8 | 102 | — |
+| zone demand only, 4 h | 184 / 269.5 | 360 | — |
+| zone demand only, 1 h | 131.3 / 88.3 | 406 | — |
+| **idle override, 4 h** | **22.0 / 396.8** | 302 | 672.3 |
+| idle override, 2 h | 16.5 / 337.3 | 354 | — |
+| idle override, 1 h | 13.0 / 314.8 | 400 | — |
+
+Retuning the outdoor thresholds trades heating unmet hours for cooling ones.
+Demand-only changeover loses the outdoor rule's protection of heating. The
+idle override keeps heating unchanged and halves cooling.
+
+With the sweep's 8.4.1.2.(5) capacity rounds, as the recorded fixture runs:
+
+| row | D-131 heat / cool h | D-140 heat / cool h | site GJ |
+| --- | --- | --- | --- |
+| mau-fc2-gas-gasboiler-scrollchiller | 21.75 / 953.25 | 22.0 / 430.0 | 685.7 |
+| mau-fc2-gas-chw-gasboiler-scrollchiller | 22.5 / 953.25 | 22.75 / 430.0 | 687.8 |
+
+**Not settled.** About 430 cooling hours remain. Some 241 of them are
+genuinely simultaneous (a zone needs heat while another needs cooling),
+which no two-pipe plant can serve; the rest are held by the 4 h minimum. A
+shorter minimum (2 h: 366 h) was measured and not chosen; the 4 h hold of
+D-131 stands.
+
+**Gem.** The pinned library's `add_sys2_FPFC_sys5_TPFC`
+(`hvac_system_2_and_5.rb`, revision `f01da13a`) schedules the two-pipe coils
+with `create_heating_cooling_on_off_availability_schedule`: heating
+1 January to 30 June and 1 November to 31 December, cooling 1 July to
+31 October, marked "@todo derive seasons from weather file". Its make-up air
+unit's cooling coil follows the same cooling schedule. Neither the outdoor
+temperature nor the zones' loads enter. This is recorded as a finding; D-131
+and this ruling depart from it.
+
+**Verification impact.** No frozen scenario selects a System 5 reference or
+builds a `mau-fc2` row, so none moves. The annual catalogue sweep's eight
+`mau-fc2` rows move as above; their gated clean-run status does not.

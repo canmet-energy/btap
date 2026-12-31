@@ -74,6 +74,7 @@ NATIVE_STRUCTURED_IDS = (
     "D-116", "D-117", "D-118", "D-119", "D-120", "D-121", "D-122", "D-123",
     "D-124", "D-125", "D-127", "D-128", "D-129", "D-130", "D-131",
     "D-132", "D-133", "D-134", "D-135", "D-136", "D-137", "D-138", "D-139",
+    "D-140",
 )
 STRUCTURED_IDS = MIGRATED_IDS + NATIVE_STRUCTURED_IDS
 #: Phase D decisions moved from `unverified` to the structured form; the other
@@ -193,6 +194,7 @@ STRUCTURED_RUNTIME_SHA256 = {
     "D-137": "4095f6ecec6177b80b42eaa3766a719daedaecb57c1702cd74c2c81d15718cd8",
     "D-138": "256a74f011874f20c016d75032ed684dd22d47ee80c40ada80ef4b76c9a5ffa5",
     "D-139": "e8e5cd8c895fcf518f561393a17f5ff7cb91d0627edf0b8626734425ed9e02f7",
+    "D-140": "3045bf58d172f921d05d20aae3fe13b4ea06121879ee116df355c18cf61fd764",
 }
 #: Each structured decision's requirement keys in AUTHORED order, as the
 #: sources record them. Phase C's 23 had them in legacy front matter; Phase
@@ -418,6 +420,7 @@ STRUCTURED_KEYS = {
         "system_2_5_ventilation_unit_supply_reset",
     ),
     "D-139": ("system_2_5_single_ventilation_system",),
+    "D-140": ("system_5_two_pipe_idle_override",),
 }
 #: Each structured requirement as the sources record it: its label, then its
 #: NECB 2020 and NECB 2025 citations in authored order. A requirement the
@@ -504,6 +507,12 @@ STRUCTURED_REQUIREMENTS = {
         "System 2 and System 5 fan coils",
         ("Table 8.4.4.7.-B Note (2)", "8.4.4.9.(3)", "8.4.4.18.(1)", "8.4.4.18.(2)"),
         ("Table 8.4.5.7.-B Note (2)", "8.4.5.9.(3)", "8.4.5.18.(1)", "8.4.5.18.(2)"),
+    ),
+    "system_5_two_pipe_idle_override": (
+        "Changeover of the System 5 two-pipe fan coil when the zones call "
+        "for only the other mode",
+        ("8.4.1.2.(3)", "Table 8.4.4.7.-B"),
+        ("8.4.1.2.(3)", "Table 8.4.5.7.-B"),
     ),
     "system_2_5_single_ventilation_system": (
         "Ventilation path of the zones served by the System 2 and System 5 "
@@ -1980,10 +1989,11 @@ class TestTheCommittedProvisionView(unittest.TestCase):
     #: D-138 (#430 System 2/5 100% outdoor-air make-up air unit) adds two
     #: requirements, each governing both. D-139 (#437 zone fan coils take no
     #: outdoor air beside the ventilation unit) adds one governing both.
-    STRUCTURED, ESTABLISHED, HELD, INCLUDED, OMITTED = 97, 0, 3, 100, 38
-    SOURCE_ROWS = 308
-    GOVERNING_ROWS = 305
-    REQUIREMENTS = 161
+    #: D-140 (#439 two-pipe changeover idle override) adds one governing both.
+    STRUCTURED, ESTABLISHED, HELD, INCLUDED, OMITTED = 98, 0, 3, 101, 38
+    SOURCE_ROWS = 310
+    GOVERNING_ROWS = 307
+    REQUIREMENTS = 162
 
     @classmethod
     def setUpClass(cls):

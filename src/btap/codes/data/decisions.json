@@ -5619,6 +5619,43 @@
           ]
         }
       ]
+    },
+    {
+      "id": "D-140",
+      "title": "The System 5 two-pipe plant also changes over when the zones call for only the other mode",
+      "kind": "runtime",
+      "editions": [
+        "necb2020",
+        "necb2025"
+      ],
+      "summary": "D-131 changes the two-pipe plant's mode on the outdoor temperature alone, with a 4 h minimum in a mode. In swing-season and sunny winter hours this held the plant in heating mode while no zone needed heat and the perimeter zones needed cooling; 599 of the 856 cooling-unmet hours on mau-fc2-gas-gasboiler-scrollchiller (annual, Toronto) were of that kind. The changeover now also moves to cooling when the served zones' summed predicted sensible load to the heating setpoint is below 100 W and their cooling load is above it, and back to heating in the mirror case, whatever the outdoor temperature. The outdoor-temperature rule and the 4 h minimum stay. Cooling unmet hours fall from 953 to 430 in the recorded sweep and heating unmet stays at 22 h. The override and its threshold live in the necb_mau sizing block (idle_override, idle_call_threshold_w); false turns it off. It applies to every two-pipe build, the System 5 reference and the catalogue's mau-fc2 rows alike. The pinned gem switches on fixed dates; that is recorded as a finding. Ruled by phylroy (#439).",
+      "requirements": [
+        {
+          "id": "system_5_two_pipe_idle_override",
+          "label": "Changeover of the System 5 two-pipe fan coil when the zones call for only the other mode",
+          "decided": "The two-pipe plant keeps the outdoor-temperature changeover and its minimum time in mode, and also changes over when the zones it serves call for only the mode it is not in.",
+          "sources": [
+            {
+              "code": "necb",
+              "edition": "2020",
+              "role": "governing",
+              "references": [
+                "8.4.1.2.(3)",
+                "Table 8.4.4.7.-B"
+              ]
+            },
+            {
+              "code": "necb",
+              "edition": "2025",
+              "role": "governing",
+              "references": [
+                "8.4.1.2.(3)",
+                "Table 8.4.5.7.-B"
+              ]
+            }
+          ]
+        }
+      ]
     }
   ]
 }
