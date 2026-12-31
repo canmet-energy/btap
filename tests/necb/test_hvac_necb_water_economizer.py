@@ -179,9 +179,11 @@ class TestNecbWaterEconomizer(unittest.TestCase):
         self.assertAlmostEqual(chw.sizingPlant().designLoopExitTemperature(),
                                day.values()[0], delta=1e-9)
 
-    # Without this the economizer is inert: the builder pins the condenser loop at 29 C,
-    # so the source is never colder than the chilled-water return.
-    def test_condenser_setpoint_follows_the_wet_bulb_and_drops_while_economizing(self):
+    # Without the drop while economizing the economizer is inert: a tower held at
+    # 29 C is never colder than the chilled-water return. Outside economizing it
+    # holds 29 C by fan cycling (8.4.4.11.(6), D-142), and it economizes only with
+    # a chilled-water demand, or the gate latches on with no load (#443).
+    def test_condenser_holds_29c_and_drops_only_while_economizing_with_demand(self):
         result, audit = self.sys2_reference()
         cw = next(loop for loop in result.model.getPlantLoops()
                   if loop.nameString() == 'Condenser Water Loop')
@@ -198,30 +200,51 @@ class TestNecbWaterEconomizer(unittest.TestCase):
         lines = next(p for p in result.model.getEnergyManagementSystemPrograms()
                      if p.nameString() == 'BTAP_NECB_WSE_Gate').lines()
         lines = [line.strip() for line in lines]
-        sensors = {s.nameString(): s.outputVariableOrMeterName()
+        sensors = {s.nameString(): (s.keyName(), s.outputVariableOrMeterName())
                    for s in result.model.getEnergyManagementSystemSensors()}
-        self.assertEqual('Site Outdoor Air Wetbulb Temperature', sensors['BTAP_NECB_WSE_Outdoor_T'],
+        self.assertEqual(('Environment', 'Site Outdoor Air Wetbulb Temperature'),
+                         sensors['BTAP_NECB_WSE_Outdoor_T'],
                          'an evaporative tower tracks the wet bulb, not the dry bulb')
+        self.assertEqual((chw.nameString(), 'Plant Supply Side Cooling Demand Rate'),
+                         sensors['BTAP_NECB_WSE_Chilled_Demand'])
         low = f'{chw.sizingPlant().designLoopExitTemperature():.12g}'
         high = f'{cw.sizingPlant().designLoopExitTemperature():.12g}'
+        self.assertEqual('29', high)
         approach = next(t for t in cw.supplyComponents(
             openstudio.model.CoolingTowerSingleSpeed.iddObjectType())
         ).to_CoolingTowerSingleSpeed().get().designApproachTemperature().get()
         self.assertEqual([
-            'IF BTAP_NECB_WSE_Condenser_Supply_T < BTAP_NECB_WSE_Chilled_Return_T',
+            f'IF ((BTAP_NECB_WSE_Outdoor_T + {approach:.12g} < BTAP_NECB_WSE_Chilled_Return_T) '
+            '|| (BTAP_NECB_WSE_Condenser_Supply_T < BTAP_NECB_WSE_Chilled_Return_T)) '
+            '&& (BTAP_NECB_WSE_Chilled_Demand > 0)',
             'SET BTAP_NECB_WSE_Available = 1',
             f'SET BTAP_NECB_WSE_Condenser_Setpoint = {low}',
             'ELSE',
             'SET BTAP_NECB_WSE_Available = 0',
-            f'SET BTAP_NECB_WSE_Condenser_Setpoint = @Min (@Max (BTAP_NECB_WSE_Outdoor_T + '
-            f'{approach:.12g}) {low}) {high}',
+            f'SET BTAP_NECB_WSE_Condenser_Setpoint = {high}',
             'ENDIF',
-        ], lines, 'the chilled-water setpoint while economizing (#378), else wet bulb + tower approach')
+        ], lines, 'the chilled-water setpoint while economizing (#378), else 29 C (D-142)')
 
         entry = next((e for e in self.d56(audit)
-                      if 'condenser loop setpoint reset' in e['action']), None)
+                      if 'condenser loop setpoint' in e['action']), None)
         self.assertIsNotNone(entry)
-        self.assertEqual('5.2.2.9.', entry['article'])
+        self.assertEqual('5.2.2.9.(1); 8.4.4.11.(6)', entry['article'])
+        self.assertEqual('D-56 D-142', entry['ruling'])
+        self.assertEqual('AHJ-34', entry['ahj'])
+
+    # 8.4.x.11.(6): stated on every tower loop the reference builds, not inherited.
+    def test_reference_tower_fan_cycles_to_hold_29c(self):
+        for code, article in (('necb2020', '8.4.4.11.(6)'), ('necb2025', '8.4.5.11.(6)')):
+            result, audit = self.sys2_reference(code=code)
+            towers = result.model.getCoolingTowerSingleSpeeds()
+            self.assertEqual(['FanCycling'], [t.capacityControl() for t in towers])
+            entries = [e for e in audit.entries
+                       if e['action'] == 'reference cooling-tower fan cycles to hold 29 C leaving water']
+            self.assertEqual(['Condenser Water Loop'], [e['target'] for e in entries], code)
+            self.assertEqual((article, 'D-142', 29.0),
+                             (entries[0]['article'], entries[0]['ruling'],
+                              entries[0]['inputs']['outlet_water_c']))
+            self.assertFalse([w for w in audit.warnings if 'does NOT hold' in w['action']])
 
     # Sentence (2) is declared inapplicable, not silently ignored.
     def test_sentence_2_sensible_criterion_is_declared_inapplicable(self):

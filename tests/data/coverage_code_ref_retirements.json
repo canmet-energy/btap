@@ -103,6 +103,20 @@
         "pure water and a 6 C drop in its own post-sizing step, which the row now",
         "names (recorded in the additions ledger)."
       ]
+    },
+    {
+      "ref": "src/btap/codes/necb/hvac/efficiency.py#_apply_tower_rules",
+      "uses": 2,
+      "article": "8.4.4.11.(6) / 8.4.5.11.(6)",
+      "editions": ["necb2020", "necb2025"],
+      "authority": "D-142 (phylroy, #443)",
+      "reason": [
+        "The Sentence (6) rows pointed at the cell and fan-power pass, which never",
+        "set the fan control or the 29 C setpoint. D-142 states FanCycling and checks",
+        "29 C on every tower loop the reference builds, and the economizer gate holds",
+        "29 C outside economizing; the rows now name both (recorded in the additions",
+        "ledger)."
+      ]
     }
   ]
 }

@@ -114,6 +114,7 @@ nonconformity with 8.4.x.9.(6)(e).
 | AHJ-31 | 8.4.x.1.(5) conditioning equipment the classifier does not recognise | tool-gap | necb2020, necb2025 | no |
 | AHJ-32 | 8.4.x.7.(1)-(3) closest type for mixed or insufficiently classified thermal blocks | referral | necb2020, necb2025 | yes, where the category affects system selection |
 | AHJ-33 | interim strict-majority floor-area rule for mixed thermal blocks | referral | necb2020, necb2025 | yes, where incompatible categories select a majority |
+| AHJ-34 | 8.4.x.11.(6) 29 °C tower fan cycling while the 5.2.2.9 water-side economizer runs | ruled | necb2020, necb2025 | no |
 
 ## AHJ-29 — purchased energy behind a heat exchanger in a copied residential block
 
@@ -1701,3 +1702,45 @@ conditional; otherwise the existing AHJ-32 no-determination path applies.
 **To close it.** Confirm or reject the strict-majority interim policy for
 selecting the HVAC category of a mixed thermal block, including its scope and
 the evidence required for a category to be considered predominant.
+
+## AHJ-34 — the 29 °C tower setpoint while the water-side economizer runs
+
+**Article.** NECB 2020 8.4.4.11.(6) and 8.4.4.12; NECB 2025 8.4.5.11.(6) and
+8.4.5.12; 5.2.2.9.(1) in both.
+
+**The question.** Sentence (6) says the fan of each reference cooling-tower
+cell is modelled with cycling control to keep its outlet water at 29 °C.
+Through Article 12, reference systems 2 and 5 must have a 5.2.2.9.(1)
+water-side economizer, which has to be able to carry 100% of the cooling load
+at an outdoor wet bulb of 7 °C or lower. That economizer cools the chilled
+water with tower water. A tower held at 29 °C never makes water colder than
+the chilled-water return, so for as long as the economizer runs both
+requirements cannot hold.
+
+**Status: `ruled`. Does not set a run conditional.** Both requirements are
+mandatory, and they overlap only while the plant economizes. The tool gives
+the economizer its cold water for those hours and holds 29 °C at every other
+time. That is the smallest departure from sentence (6) that still leaves
+5.2.2.9.(1) met, and no authority is needed to choose it. Recorded here so a
+reader who checks the tower setpoint against sentence (6) finds the reason.
+
+**Established by.** phylroy's ruling on #443 (2026-12-31), on the annual
+determination-07 measurement recorded in D-142. Holding 29 °C outside
+economizing keeps 96% of the free cooling. Before #443 the economizer also
+latched on with no load: the tower held 7 °C for 5,392 hours a year.
+
+**Runtime.** cited in `reference.py`: on the condenser-setpoint decision of
+every water-side economizer the reference builds.
+
+**What the tool does meanwhile.** Every cooling-tower loop the reference
+builds states FanCycling control and holds 29 °C. On the economizer loop, an
+EMS program checks once per timestep whether the plant should economize. It
+does when the chilled-water loop had a demand in the previous timestep and
+the outdoor wet bulb plus the tower's design approach, or the condenser
+supply, is colder than the chilled-water return. While economizing, the
+condenser setpoint is the chilled-water setpoint; otherwise it is 29 °C.
+Determination-07 has about 690 such hours a year in which the chiller also
+runs and takes the cold condenser water.
+
+**To close it.** Nothing to close. Revisit only if a later edition reconciles
+the two sentences differently.

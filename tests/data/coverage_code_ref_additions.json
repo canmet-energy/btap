@@ -154,6 +154,18 @@
    "uses": 2,
    "authority": "D-141 (phylroy, #440)",
    "reason": "Both editions' 8.4.x.11.(5) row names the post-sizing step that states the constant-speed pump's flow from the tower capacity, pure water and a 6 C drop."
+  },
+  {
+   "ref": "src/btap/codes/necb/hvac/reference.py#_apply_tower_fan_cycling",
+   "uses": 2,
+   "authority": "D-142 (phylroy, #443)",
+   "reason": "Both editions' 8.4.x.11.(6) row names the step that states FanCycling capacity control and checks the 29 C leaving-water setpoint on every tower loop the reference builds."
+  },
+  {
+   "ref": "src/btap/codes/necb/hvac/reference.py#_gate_water_economizer",
+   "uses": 2,
+   "authority": "D-142 (phylroy, #443)",
+   "reason": "Both editions' 8.4.x.11.(6) row names the economizer gate that holds 29 C on the water-side economizer loop except while the plant economizes (AHJ-34)."
   }
  ]
 }

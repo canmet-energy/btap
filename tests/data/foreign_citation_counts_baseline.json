@@ -176,7 +176,8 @@
       "cited": 6
     },
     "spec['article']": {
-      "cited": 2
+      "cited": 3,
+      "warn": 1
     },
     "srr.get(\"article\")": {
       "cited": 1
@@ -206,6 +207,9 @@
       "warn": 1
     },
     "f'{subsection}.15.(1); {subsection}.18.(4)(a)'": {
+      "cited": 1
+    },
+    "f'5.2.2.9.(1); {prefix}.11.(6)'": {
       "cited": 1
     }
   },
@@ -330,7 +334,7 @@
       "cited": 1
     },
     "5.2.2.9.": {
-      "cited": 2
+      "cited": 1
     },
     "5.2.6.3.(1)": {
       "cited": 4,
@@ -421,6 +425,7 @@
     "Re-baselined 2026-12-30 for #430 / D-138. The System 2/5 make-up air unit audit cites the bound name `article` (`Table {subsection}.7.-B Note (2); {subsection}.9.(3); {subsection}.18.(1); {subsection}.18.(3)`) once as a decision and once as a warning, so the dynamic `article` key rises cited 20 -> 21 and warn 21 -> 22 (148 -> 150). Nothing previously counted is removed.",
     "Re-baselined 2026-12-31 for #437 / D-139. The zone fan-coil outdoor-air audit (`_audit_fan_coil_outdoor_air`) cites the same bound `article` once as a decision and once as a warning, so the dynamic `article` key rises cited 21 -> 22 and warn 22 -> 23 (150 -> 152). Nothing previously counted is removed.",
     "Re-baselined for #440 / D-141. The reference build's constant-speed condenser pump decision cites `spec['constant_speed_article']`, the post-sizing flow decision cites `f\"{spec['constant_speed_article']}; {spec['flow_article']}\"` and its unreadable-capacity warning `spec['flow_article']`, and the economizer tower's free-convection decision cites the economizer's `article` binding. Dynamic sites rise 152 -> 156. Nothing previously counted is removed.",
-    "Re-baselined for #444-#446 / D-128 and D-129. The System 6 zone outdoor-air disclosure (#445) cites `f'{subsection}.15.(1); {subsection}.18.(4)(a)'`, adding one dynamic cited site (156 -> 157). The static 6.2.4.1. site was already cited on main and is now counted. Nothing previously counted is removed."
+    "Re-baselined for #444-#446 / D-128 and D-129. The System 6 zone outdoor-air disclosure (#445) cites `f'{subsection}.15.(1); {subsection}.18.(4)(a)'`, adding one dynamic cited site (156 -> 157). The static 6.2.4.1. site was already cited on main and is now counted. Nothing previously counted is removed.",
+    "Re-baselined for #443 / D-142. The economizer loop's condenser-setpoint decision now cites `f'5.2.2.9.(1); {prefix}.11.(6)'` instead of the static '5.2.2.9.' (static 5.2.2.9. cited 2 -> 1, one new dynamic site). The new tower fan-cycling step cites 8.4.x.11.(6) through `spec['article']` (cited 2 -> 3, plus one warn when a built tower loop does not hold 29 C). Dynamic sites rise 157 -> 158. The removed static site is the same decision, now cited by sentence."
   ]
 }

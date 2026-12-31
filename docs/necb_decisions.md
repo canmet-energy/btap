@@ -189,6 +189,7 @@ audit are drained and archived — see `docs/README.md`.
 - **D-139** — Zone fan coils take no outdoor air when an air loop with an outdoor-air intake already ventilates their zone _(runtime)_
 - **D-140** — The System 5 two-pipe plant also changes over when the zones call for only the other mode _(runtime)_
 - **D-141** — Reference cooling-tower loops are pumped at constant speed at the sentence (5) flow, and the economizer loop's tower has no free-convection regime _(runtime)_
+- **D-142** — Reference cooling towers hold 29 C by fan cycling, and the economizer loop departs from it only while the plant economizes _(runtime)_
 
 <!-- TOC END -->
 
@@ -3310,6 +3311,18 @@ cooled fluid to economize with and are warned rather than silently skipped.
   at constant speed at the 8.4.x.11.(5) flow. On this loop only, it also sets
   the tower's free-convection regime to zero after each sizing run. Chiller
   energy, free cooling and unmet hours did not change.
+
+### The condenser setpoint outside economizing (#443)
+
+- **Ruling/when:** phylroy (#443), 2026-12-31; see [D-142](#d-142).
+- Item 5 of the #378 section is superseded. Outside economizing, the condenser
+  setpoint is no longer the wet bulb plus the approach: it is 29 °C, held by
+  fan cycling as 8.4.x.11.(6) requires. The plant economizes only when the
+  chilled-water loop has a demand and the tower can beat the return. The old
+  gate latched on with no load, and the tower held 7 °C for 5,392 hours a
+  year on determination-07. The reference there falls 0.74%, and free cooling
+  keeps 96% of its total. The "side effect" above, a colder condenser for the
+  chillers in mild weather, now applies only while economizing.
 
 ### Which editions this was established against
 
@@ -12139,11 +12152,11 @@ decision removes its cause, the free-convection regime, rather than departing
 from Sentence (4). With both settings no run raised a too-cold warning or a
 Fatal. The gem's variable-speed pump is recorded as a finding; the Code wins.
 
-**Open, not decided here.** Sentence (6) asks for the tower fan to cycle to
-hold 29 °C leaving water. The reference realises it with a 29 °C setpoint and
-a cycling single-speed fan. On the economizer loop, D-56 resets that setpoint
-to the wet bulb plus the approach, clamped to 7-29 °C. Whether that reset is
-consistent with Sentence (6) remains a separate question.
+**Not decided here; see [D-142](#d-142).** Sentence (6) asks for the tower fan
+to cycle to hold 29 °C leaving water. When this decision was made, D-56 reset
+the economizer loop's setpoint to the wet bulb plus the approach, clamped to
+7-29 °C. D-142 (#443) settled the question: the tower holds 29 °C and departs
+from it only while the plant economizes.
 
 - **Files:** `src/btap/codes/necb/hvac/reference.py`
   (`_apply_constant_speed_condenser_pumps`, `_disable_tower_free_convection`);
@@ -12153,3 +12166,82 @@ consistent with Sentence (6) remains a separate question.
   (`cooling_tower.pumping`, `water_economizer.tower_free_convection_off`,
   8.4.x.11.(4)-(5) coverage now `implemented`).
 - **Who/when:** Copilot, ruled by phylroy (#440).
+
+<a id="d-142"></a>
+
+## D-142 — Reference cooling towers hold 29 °C by fan cycling; the economizer loop departs only while economizing (#443)
+
+**Code.** The NECB 2020 and NECB 2025 text is identical apart from the article
+number (8.4.4.11 and 8.4.5.11, *Cooling Tower Systems*). Sentence (6) says
+that "the fan of each cooling tower cell shall be modeled with cycling control
+to maintain an outlet water temperature of 29°C". Article 12 sends reference
+systems 2 and 5 to 5.2.2.9.(1). That sentence requires a water-side economizer
+capable of 100% of the cooling load at an outdoor wet bulb of 7 °C or lower,
+and the reference's economizer cools its chilled water with tower water.
+
+**Before.** The repository marked Sentence (6) `partial`. The catalogue
+builder holds every condenser loop at 29 °C and the tower inherits the SDK's
+default `FanCycling` control, so the sentence was met by default rather than
+stated. On the economizer loop [D-56](#d-56) instead reset the setpoint at all
+times: the chilled-water setpoint while economizing, otherwise the outdoor wet
+bulb plus the tower's design approach, clamped to 7-29 °C. D-56 never weighed
+Sentence (6), and [D-141](#d-141) left it open.
+
+**What the reference now does.**
+
+1. Every cooling-tower loop the reference builds states `FanCycling` capacity
+   control, and its supply-outlet setpoint is checked to be a constant 29 °C.
+   A loop that does not hold 29 °C is SHOUTED. A loop retained with a copied
+   proposed system keeps its own control.
+2. On the economizer loop, the once-per-timestep EMS gate sets the condenser
+   setpoint to 29 °C unless the plant economizes. While it economizes the
+   setpoint is the chilled-water setpoint, as before.
+3. The plant economizes when the chilled-water loop had a demand in the
+   previous timestep and the tower can make water colder than the
+   chilled-water return. That means the outdoor wet bulb plus the tower's
+   design approach, or the condenser supply, is colder than the return. The
+   old gate used only the condenser supply. Once the setpoint dropped to 7 °C
+   the loop stayed colder than the return, so the gate latched on whether or
+   not there was any load.
+
+**The overlap, ruled.** While the plant economizes, Sentence (6) and
+5.2.2.9.(1) cannot both hold: a tower held at 29 °C never makes water colder
+than the chilled-water return. Both are mandatory, and the overlap is
+confined to those hours. The reference gives the economizer its cold water
+then and holds 29 °C at all other times, the smallest departure that still
+meets 5.2.2.9.(1). [AHJ-34](NECB_AHJ_QUESTIONS.md) records it with status
+`ruled`, so it does not make a run conditional. On determination-07, the
+chiller also runs during about 690 of the economizing hours a year and takes
+the cold condenser water then.
+
+**Evidence [RAN].** Determination-07 (NECB 2020, Toronto, System 2 with
+water-cooled chillers): one annual reference IDF, re-run with only the EMS
+gate changed. All variants: 27 warnings, 0 Severe errors, unmet hours
+11.25 heating and 2.25 cooling.
+
+| gate | site GJ | chiller GJ | tower fan GJ | free cooling GJ | economizing h | chiller + economizing h |
+|---|---|---|---|---|---|---|
+| D-56 wet-bulb reset at all times | 649.80 | 15.61 | 11.41 | 10.15 | 6,208 | 780 |
+| 29 °C when not economizing, old gate | 650.07 | 17.03 | 10.26 | 10.15 | 6,206 | 780 |
+| **adopted: 29 °C, demand-gated** | **644.97** | 17.14 | **5.05** | 9.77 | 1,148 | 693 |
+| demand-gated, wet-bulb predictor only | 644.42 | 17.45 | 4.20 | 8.56 | 952 | 498 |
+| Sentence (6) literally, no economizer | 643.69 | 19.20 | 1.72 | 0 | 0 | 0 |
+
+The reference falls 4.83 GJ (0.74%) and the proposed's percent of target on
+determination-07 moves from 100.1% to about 100.8%. Two findings are recorded
+rather than acted on:
+
+- Even when demand-gated, the economizer saves slightly less chiller energy
+  than its tower fan spends: 644.97 GJ against 643.69 GJ with no economizer.
+  The reason is that a single-speed tower driven toward 7 °C runs at full fan.
+  5.2.2.9.(1) still requires the economizer, so it stays.
+- Requiring only the wet-bulb predictor loses 16% of the free cooling, because
+  the tower's approach at part load is below its design value. The adopted
+  gate keeps the condenser-supply test beside it.
+
+- **Files:** `src/btap/codes/necb/hvac/reference.py`
+  (`_apply_tower_fan_cycling`, `_reset_condenser_setpoint`,
+  `_gate_water_economizer`); both editions' `reference_rules.json`
+  (`cooling_tower.fan_control`, 8.4.x.11.(6) coverage now `implemented`);
+  `docs/NECB_AHJ_QUESTIONS.md` (AHJ-34).
+- **Who/when:** Copilot, ruled by phylroy (#443), 2026-12-31.

@@ -121,7 +121,10 @@ def test_manifest_inventory_and_every_code_ref_resolves():
     #
     # #430 / D-138 adds the System 2/5 make-up-air-unit audit to three rows in
     # both editions: 8.4.x.9.(3) and the two 8.4.x.18 supply-air rows.
-    assert len(refs) == 353
+    #
+    # #443 / D-142 replaces the 8.4.x.11.(6) rows' tower-rules pointer with the
+    # fan-cycling step and the economizer gate in both editions.
+    assert len(refs) == 355
     assert all(not re.match(r"^btap-[^/]+/lib/", ref) for ref in refs)
 
     for manifest, articles in manifests:
