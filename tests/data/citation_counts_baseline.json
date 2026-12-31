@@ -42,7 +42,7 @@
       "warn": 1
     },
     "8.4.4.11": {
-      "cited": 1
+      "cited": 2
     },
     "8.4.4.12": {
       "warn": 1
@@ -153,7 +153,7 @@
       "warn": 2
     },
     "8.4.5.11": {
-      "cited": 1
+      "cited": 2
     },
     "8.4.5.12": {
       "warn": 1
@@ -247,6 +247,7 @@
     "Re-baselined 2026-12-30 for #391 / D-135. The NECB path's unmet-hours tolerance decision cites 8.4.1.2.(3)-(5) and 8.4.3.7.(1) once per edition (8.4.1.2 cited 17 -> 18; 8.4.3.7 new at 1; 328 -> 332 in total). No prior citation is removed.",
     "Re-baselined 2026-12-31 for #439 / D-140. The System 5 two-pipe idle-override decision (`reference.py#_disclose_two_pipe_changeover`) cites `Table 8.4.x.7.-B; 8.4.1.2.(3)` once per edition, so 8.4.1.2 goes cited 18 -> 19 and 8.4.4.7 / 8.4.5.7 cited 11 -> 12 in each edition (332 -> 336 in total). No prior citation is removed.",
     "Re-baselined for #440 / D-141. The post-sizing pass's reference condenser-pump decision and the resizing release cite the cooling-tower article's Sentences (4) and (5) through `reference_subsection` and the edition's `cooling_tower.pumping` data, so 2020/8.4.4.11 and 2025/8.4.5.11 each gain one cited site (332 -> 334). Nothing is lost.",
-    "Re-baselined for #444-#446 / D-128 and D-129. The #445 System 6 outdoor-air disclosure cites 8.4.x.15 and 8.4.x.18 (cited +1 each); the #446 high air-change warning on staged units cites Table 8.4.x.7.-B and 8.4.x.10.(8) (warn +1 each), in both editions (334 -> 342 in total). Nothing previously counted is removed."
+    "Re-baselined for #444-#446 / D-128 and D-129. The #445 System 6 outdoor-air disclosure cites 8.4.x.15 and 8.4.x.18 (cited +1 each); the #446 high air-change warning on staged units cites Table 8.4.x.7.-B and 8.4.x.10.(8) (warn +1 each), in both editions (334 -> 342 in total). Nothing previously counted is removed.",
+    "Re-baselined for #443 / D-142. The economizer loop's condenser-setpoint decision now also cites 8.4.x.11.(6) in both editions (8.4.4.11 and 8.4.5.11 cited 1 -> 2). Totals 346 -> 348. Nothing previously counted is removed."
   ]
 }
