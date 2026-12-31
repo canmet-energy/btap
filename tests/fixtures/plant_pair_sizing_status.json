@@ -21,9 +21,9 @@
   "runtime_basis_sha256": "ad9764e4d60f4457faae4e57f5db15cc4c030bd2358778d235a3d06919b64bcd",
   "withheld_skipped": 0,
   "withheld_reason": "withheld outcomes await adjudication (#267); they are not sized until they are supported",
-  "source_revision": "e3e5f50c27f1cdec1627c99ca335a2c4f5607ef6",
+  "source_revision": "8ec85804c64cab01610d55101e32097d53f3b1fd",
   "source_dirty": false,
-  "generated_utc": "2026-12-31T02:01:12+00:00"
+  "generated_utc": "2026-12-31T17:32:42+00:00"
  },
  "pairs": [
   {
