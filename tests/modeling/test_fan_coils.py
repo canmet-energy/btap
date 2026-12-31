@@ -209,6 +209,59 @@ class TestFanCoils(unittest.TestCase):
         for text in ('>= 19.5', '<= 9.5', '>= 6.0'):
             self.assertIn(text, lines)
 
+    def _changeover_program(self, model):
+        programs = [p for p in model.getEnergyManagementSystemPrograms()
+                    if p.nameString().startswith('BTAP_TwoPipe')
+                    and p.nameString().endswith('_Program')]
+        self.assertEqual(1, len(programs))
+        return [str(line) for line in programs[0].lines()]
+
+    def test_tpfc_changeover_follows_the_zones_when_they_call_for_one_mode(self):
+        # D-140: besides the outdoor rule, the plant leaves heating when the
+        # served zones call for cooling and not heating, and the mirror case.
+        import btap.modeling as modeling
+        from btap._compat import sorted_by_name
+
+        model = load_fixture()
+        zones = sorted_by_name(model.getThermalZones())
+        modeling.build_system(model, TPFC_DX, zones[:3])
+        loads = {s.keyName(): s.nameString() for s in model.getEnergyManagementSystemSensors()
+                 if s.outputVariableOrMeterName()
+                 == 'Zone Predicted Sensible Load to Setpoint Heat Transfer Rate'}
+        self.assertEqual({z.nameString() for z in zones[:3]}, set(loads),
+                         'one load sensor per served zone, none for the others')
+        lines = self._changeover_program(model)
+        text = '\n'.join(lines)
+        for name in loads.values():
+            self.assertIn(name, text)
+        to_cooling = next(line for line in lines if line.startswith('IF (') and '== 1' in line)
+        to_heating = next(line for line in lines if line.startswith('ELSEIF'))
+        self.assertRegex(to_cooling, r'>= 22\.5\) \|\| \(\(\S+_Qh < 100\.0\) && '
+                                     r'\(\S+_Qc > 100\.0\)\)\)')
+        self.assertRegex(to_heating, r'<= 14\.1\) \|\| \(\(\S+_Qc < 100\.0\) && '
+                                     r'\(\S+_Qh > 100\.0\)\)\)')
+        for line in (to_cooling, to_heating):
+            self.assertIn('>= 4.0)', line, 'the minimum time in a mode still applies')
+
+    def test_tpfc_idle_override_can_be_turned_off(self):
+        import btap.modeling as modeling
+        from btap._compat import sorted_by_name
+        from btap.modeling.hvac import catalog
+
+        sizing = catalog.resolve(TPFC_DX)['sizing']
+        sizing['two_pipe_changeover'].update(idle_override=False)
+        del sizing['two_pipe_changeover']['idle_call_threshold_w']
+        model = load_fixture()
+        modeling.build_system(model, TPFC_DX, sorted_by_name(model.getThermalZones()),
+                              config={'sizing': sizing})
+        self.assertEqual(['Site Outdoor Air Drybulb Temperature'],
+                         [s.outputVariableOrMeterName()
+                          for s in model.getEnergyManagementSystemSensors()],
+                         'the outdoor sensor only')
+        text = '\n'.join(self._changeover_program(model))
+        self.assertNotIn('_Qh', text)
+        self.assertNotIn('_Qc', text)
+
     def test_tpfc_refuses_an_incoherent_changeover_before_teardown(self):
         import btap.modeling as modeling
         from btap._compat import sorted_by_name
@@ -280,9 +333,10 @@ class TestFanCoils(unittest.TestCase):
         model = load_fixture()
         zones = sorted_by_name(model.getThermalZones())
         modeling.build_system(model, TPFC_DX, zones)
-        self.assertEqual(15, len(changeover_objects(model)),
-                         '1 sensor, 2 actuators, 4 globals, 2 programs, 2 calling '
-                         'managers, 2 schedules, 2 plant managers')
+        self.assertEqual(17 + len(zones), len(changeover_objects(model)),
+                         '1 outdoor and one load sensor per zone, 2 actuators, '
+                         '6 globals, 2 programs, 2 calling managers, 2 schedules, '
+                         '2 plant managers')
 
         modeling.build_system(model, 'PSZ RTU Electric and DX Coils and Electric Baseboard',
                               zones, remove_existing=True)
@@ -381,7 +435,8 @@ class TestChangeoverParameters(unittest.TestCase):
     """D-131: the changeover is data, checked before anything is built."""
 
     BLOCK = {'heating_at_or_below_c': 14.1, 'cooling_at_or_above_c': 22.5,
-             'minimum_mode_hours': 4.0, 'outdoor_averaging_hours': 0.0}
+             'minimum_mode_hours': 4.0, 'outdoor_averaging_hours': 0.0,
+             'idle_override': True, 'idle_call_threshold_w': 100.0}
 
     def _check(self, **change):
         from btap.modeling.hvac.systems.fan_coils import changeover_parameters
@@ -401,6 +456,17 @@ class TestChangeoverParameters(unittest.TestCase):
                                 ({'outdoor_averaging_hours': -1}, 'negative'),
                                 ({'cooling_at_or_above_c': True}, 'finite number'),
                                 ({'cooling_at_or_above_c': float('nan')}, 'finite number'),
-                                ({'minimum_mode_hours': None}, 'finite number')):
+                                ({'minimum_mode_hours': None}, 'finite number'),
+                                ({'idle_override': None}, 'true or false'),
+                                ({'idle_override': 1}, 'true or false'),
+                                ({'idle_call_threshold_w': 0}, 'positive finite'),
+                                ({'idle_call_threshold_w': None}, 'positive finite'),
+                                ({'idle_call_threshold_w': float('inf')}, 'positive finite')):
             with self.subTest(change), self.assertRaisesRegex(ValueError, message):
                 self._check(**change)
+
+    def test_the_override_off_needs_no_threshold(self):
+        block = dict(self.BLOCK, idle_override=False)
+        del block['idle_call_threshold_w']
+        from btap.modeling.hvac.systems.fan_coils import changeover_parameters
+        self.assertEqual({**block}, changeover_parameters({'two_pipe_changeover': block}))

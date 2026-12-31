@@ -16,8 +16,8 @@
 ------------------------------------------------------------------
                    site kWh      kWh/m2/yr      area m2
 Proposed            199,447          249.3        800.0
-Reference           272,606          340.8        800.0
-Margin               73,158   26.8% under target   Tier 2
+Reference           272,631          340.8        800.0
+Margin               73,183   26.8% under target   Tier 2
 Unmet hours  heating 0.0 / 0.0 h    cooling 0.0 / 0.0 h    (tolerance 1.0 C)
 ------------------------------------------------------------------
 
@@ -72,4 +72,4 @@ Unmet hours  heating 0.0 / 0.0 h    cooling 0.0 / 0.0 h    (tolerance 1.0 C)
 
   Audit    <RUN_DIR>/audit.txt
   Data     <RUN_DIR>/report.json
-  47 warning(s) recorded - see audit.txt
+  45 warning(s) recorded - see audit.txt

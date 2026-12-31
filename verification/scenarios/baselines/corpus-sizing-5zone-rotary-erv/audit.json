@@ -2245,31 +2245,31 @@
  },
  {
   "step": "coverage",
-  "action": "Cooling Tower Systems \u2014 partial. Applied: pump modeled with constant-power coefficients. Gaps: the hardware object is variable-speed; the constant-speed pump ruling is pending (T-list)",
+  "action": "Cooling Tower Systems \u2014 implemented: every cooling-tower loop the reference builds is pumped by a constant-speed pump (D-141); a loop retained with a copied proposed system keeps its own pump",
   "inputs": {
-   "status": "partial",
+   "status": "implemented",
    "decisions_citing": 0,
    "code": [
-    "src/btap/codes/necb/hvac/efficiency.py#_apply_pump_rules"
+    "src/btap/codes/necb/hvac/reference.py#_apply_constant_speed_condenser_pumps"
    ]
   },
   "article": "8.4.4.11.(4)",
   "building": "reference building",
-  "level": "warning"
+  "level": "info"
  },
  {
   "step": "coverage",
-  "action": "Cooling Tower Systems \u2014 partial. Applied: pumping flow comes from plant autosizing. Gaps: the sentence\u2019s specific flow-rate criteria are not individually evaluated against the sized value",
+  "action": "Cooling Tower Systems \u2014 implemented: the constant-speed pump's flow is stated on every post-sizing pass as the tower capacity carried by pure water over a 6 C drop, and released to autosize before each re-sizing run (D-141)",
   "inputs": {
-   "status": "partial",
+   "status": "implemented",
    "decisions_citing": 0,
    "code": [
-    "src/btap/codes/necb/hvac/efficiency.py#_apply_pump_rules"
+    "src/btap/codes/necb/hvac/efficiency.py#_apply_reference_condenser_pumping"
    ]
   },
   "article": "8.4.4.11.(5)",
   "building": "reference building",
-  "level": "warning"
+  "level": "info"
  },
  {
   "step": "coverage",

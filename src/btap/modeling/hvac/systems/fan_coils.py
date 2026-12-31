@@ -1,6 +1,7 @@
 """Fan coils + make-up air unit (port of NECB sys2 FPFC / sys5 TPFC): a constant-volume
 MAU delivers ventilation through uncontrolled diffusers while per-zone four-pipe fan
-coils (FPFC) or two-pipe fan coils (TPFC, via an outdoor-temperature changeover, D-131)
+coils (FPFC) or two-pipe fan coils (TPFC, via an outdoor-temperature changeover, D-131,
+that also follows the zones' calls when only one mode is called for, D-140)
 do the conditioning. Hot-water and chilled/condenser-water plant serve the
 fan coils; the MAU cooling coil is DX (NECB curves) or hydronic per config.
 
@@ -43,6 +44,11 @@ DEFAULT_FAN_COIL_TYPE = 'FPFC'
 CHANGEOVER_KEY = 'two_pipe_changeover'
 CHANGEOVER_FIELDS = ('heating_at_or_below_c', 'cooling_at_or_above_c',
                      'minimum_mode_hours', 'outdoor_averaging_hours')
+#: D-140: the idle override. `idle_override` (true/false) turns it on; the
+#: served zones call for a mode when their summed predicted load to that
+#: setpoint (multipliers included) exceeds `idle_call_threshold_w`.
+IDLE_OVERRIDE_FIELD = 'idle_override'
+IDLE_THRESHOLD_FIELD = 'idle_call_threshold_w'
 
 
 def ventilated_by_air_loop(zone):
@@ -80,7 +86,10 @@ def is_changeover_manager(manager):
 #: so teardown can find the whole set once nothing uses the schedules.
 CHANGEOVER_EMS_FEATURE = 'two_pipe_changeover_ems'
 _CHANGEOVER_EMS_SUFFIXES = ('OAT', 'Heating', 'Cooling', 'Env', 'Avg', 'Hours', 'Mode',
-                            'Init', 'Program', 'Init_Manager', 'Program_Manager')
+                            'Init', 'Program', 'Init_Manager', 'Program_Manager',
+                            'Qh', 'Qc')
+#: D-140: the idle override's per-zone load sensors are `{prefix}_Load{i}`.
+_CHANGEOVER_ZONE_SENSOR = 'Load'
 #: Objects that point at a changeover schedule without USING it.
 _CHANGEOVER_SELF_REFERENCES = ('OS:AdditionalProperties', 'OS:EnergyManagementSystem:Actuator')
 
@@ -89,7 +98,7 @@ def remove_orphaned_changeovers(model):
     """Teardown half of D-131: drop each changeover whose loops and coils are
     gone — its availability managers left without a loop, then, once no
     coil or manager uses either schedule, the schedules and every EMS object
-    of the set (sensor, actuators, globals, programs, calling managers)."""
+    of the set (sensors, actuators, globals, programs, calling managers)."""
     for manager in list(model.getAvailabilityManagerScheduleds()):
         if is_changeover_manager(manager) and not manager.loop().is_initialized():
             manager.remove()
@@ -104,30 +113,36 @@ def remove_orphaned_changeovers(model):
                for schedule in group for source in schedule.sources()):
             continue
         names = {f'{prefix}_{suffix}' for suffix in _CHANGEOVER_EMS_SUFFIXES}
+        zone_sensor = f'{prefix}_{_CHANGEOVER_ZONE_SENSOR}'
         for objects in (model.getEnergyManagementSystemProgramCallingManagers(),
                         model.getEnergyManagementSystemPrograms(),
                         model.getEnergyManagementSystemActuators(),
                         model.getEnergyManagementSystemSensors(),
                         model.getEnergyManagementSystemGlobalVariables()):
             for item in list(objects):
-                if item.nameString() in names:
+                name = item.nameString()
+                if name in names or (name.startswith(zone_sensor)
+                                     and name[len(zone_sensor):].isdigit()):
                     item.remove()
         for schedule in group:
             schedule.remove()
 
 
 def changeover_parameters(sizing):
-    """D-131: the two-pipe changeover from the sizing block, validated.
+    """D-131: the two-pipe changeover from the sizing block, validated,
+    with the D-140 idle override.
 
-    :return: dict of the four `CHANGEOVER_FIELDS`, floats
+    :return: dict of the four `CHANGEOVER_FIELDS` (floats), `idle_override`
+        (bool) and, when it is on, `idle_call_threshold_w` (float)
     :raise ValueError: a field is missing or not a finite number, the
-        deadband is not positive, or a duration is negative
+        deadband is not positive, a duration is negative, `idle_override` is
+        not true/false, or the override is on without a positive threshold
     """
     block = (sizing or {}).get(CHANGEOVER_KEY)
     if not isinstance(block, dict):
         raise ValueError(
             f"a two-pipe (TPFC) fan coil needs '{CHANGEOVER_KEY}' in its sizing block "
-            f'(D-131), with {list(CHANGEOVER_FIELDS)}')
+            f'(D-131), with {list(CHANGEOVER_FIELDS) + [IDLE_OVERRIDE_FIELD]}')
     values = {}
     for field in CHANGEOVER_FIELDS:
         value = block.get(field)
@@ -145,12 +160,26 @@ def changeover_parameters(sizing):
     for field in ('minimum_mode_hours', 'outdoor_averaging_hours'):
         if values[field] < 0:
             raise ValueError(f"'{CHANGEOVER_KEY}.{field}' must not be negative")
+    override = block.get(IDLE_OVERRIDE_FIELD)
+    if not isinstance(override, bool):
+        raise ValueError(
+            f"'{CHANGEOVER_KEY}.{IDLE_OVERRIDE_FIELD}' must be true or false (D-140), "
+            f'not {override!r}')
+    values[IDLE_OVERRIDE_FIELD] = override
+    if override:
+        threshold = block.get(IDLE_THRESHOLD_FIELD)
+        if (isinstance(threshold, bool) or not isinstance(threshold, (int, float))
+                or not math.isfinite(threshold) or threshold <= 0):
+            raise ValueError(
+                f"'{CHANGEOVER_KEY}.{IDLE_THRESHOLD_FIELD}' must be a positive finite "
+                f'number when {IDLE_OVERRIDE_FIELD} is on (D-140), not {threshold!r}')
+        values[IDLE_THRESHOLD_FIELD] = float(threshold)
     return values
 
 
-def two_pipe_changeover(model, name, parameters):
+def two_pipe_changeover(model, name, parameters, zones=()):
     """D-131: one heating/cooling mode for a two-pipe plant, switched on the
-    outdoor dry-bulb.
+    outdoor dry-bulb, and (D-140) on the zones' calls when the plant idles.
 
     Two EMS-actuated availability schedules, one the complement of the other,
     so exactly one is on at any time. Erl keeps the mode between timesteps:
@@ -161,8 +190,17 @@ def two_pipe_changeover(model, name, parameters):
     current mode. Each simulation environment starts in the mode its first
     outdoor temperature is nearer to.
 
+    D-140, when `idle_override` is on: the plant also moves to cooling when
+    the served zones call for cooling and not for heating, and back to
+    heating in the mirror case, whatever the outdoor temperature. The zones
+    call for a mode when their summed predicted sensible load to that
+    setpoint (multipliers included) exceeds `idle_call_threshold_w`. The
+    minimum time in a mode still applies.
+
     :param name: unique per system; the schedules are named after it
     :param parameters: `changeover_parameters` output
+    :param zones: the zones the plant's fan coils serve; the idle override
+        reads their loads
     :return: (cooling_availability, heating_availability) ScheduleConstant pair
     """
     from btap.modeling.hvac.systems.plant_loops import _ems_identifier
@@ -195,8 +233,9 @@ def two_pipe_changeover(model, name, parameters):
             schedule, 'Schedule:Constant', 'Schedule Value')
         actuator.setName(f'{prefix}_{mode}')
         actuators[mode] = actuator
+    idle = bool(parameters.get(IDLE_OVERRIDE_FIELD)) and bool(zones)
     names = {}
-    for var in ('Env', 'Avg', 'Hours', 'Mode'):
+    for var in ('Env', 'Avg', 'Hours', 'Mode') + (('Qh', 'Qc') if idle else ()):
         variable = openstudio.model.EnergyManagementSystemGlobalVariable(
             model, f'{prefix}_{var}')
         names[var] = variable.nameString()
@@ -205,6 +244,29 @@ def two_pipe_changeover(model, name, parameters):
     env, avg, hours, mode = names['Env'], names['Avg'], names['Hours'], names['Mode']
     average = (f'SET {avg} = {avg} + ({oat} - {avg}) * (@Min (ZoneTimeStep / {averaging!r}) 1)'
                if averaging > 0 else f'SET {avg} = {oat}')
+    to_cooling, to_heating = f'({avg} >= {cool!r})', f'({avg} <= {heat!r})'
+    loads = []
+    if idle:
+        qh, qc = names['Qh'], names['Qc']
+        threshold = parameters[IDLE_THRESHOLD_FIELD]
+        loads = [f'SET {qh} = 0', f'SET {qc} = 0']
+        for index, zone in enumerate(zones):
+            # Positive: the zone needs heat to reach its heating setpoint;
+            # negative: it needs cooling to reach its cooling setpoint.
+            load = openstudio.model.EnergyManagementSystemSensor(
+                model, 'Zone Predicted Sensible Load to Setpoint Heat Transfer Rate')
+            load.setName(f'{prefix}_{_CHANGEOVER_ZONE_SENSOR}{index}')
+            load.setKeyName(zone.nameString())
+            term = f'{load.nameString()} * {zone.multiplier()}'
+            loads += [f'IF {load.nameString()} > 0',
+                      f'  SET {qh} = {qh} + {term}',
+                      'ELSE',
+                      f'  SET {qc} = {qc} - {term}',
+                      'ENDIF']
+        to_cooling = (f'({to_cooling} || (({qh} < {threshold!r}) '
+                      f'&& ({qc} > {threshold!r})))')
+        to_heating = (f'({to_heating} || (({qc} < {threshold!r}) '
+                      f'&& ({qh} > {threshold!r})))')
     lines = [
         # Mode 1 is heating, 0 cooling.
         f'IF CurrentEnvironment <> {env}',
@@ -218,11 +280,12 @@ def two_pipe_changeover(model, name, parameters):
         '  ENDIF',
         'ENDIF',
         average,
+        *loads,
         f'SET {hours} = {hours} + ZoneTimeStep',
-        f'IF ({mode} == 1) && ({avg} >= {cool!r}) && ({hours} >= {dwell!r})',
+        f'IF ({mode} == 1) && {to_cooling} && ({hours} >= {dwell!r})',
         f'  SET {mode} = 0',
         f'  SET {hours} = 0',
-        f'ELSEIF ({mode} == 0) && ({avg} <= {heat!r}) && ({hours} >= {dwell!r})',
+        f'ELSEIF ({mode} == 0) && {to_heating} && ({hours} >= {dwell!r})',
         f'  SET {mode} = 1',
         f'  SET {hours} = 0',
         'ENDIF',
@@ -233,7 +296,7 @@ def two_pipe_changeover(model, name, parameters):
     # first zeroes them; the main program then sees a new environment.
     init = openstudio.model.EnergyManagementSystemProgram(model)
     init.setName(f'{prefix}_Init')
-    init.setLines([f'SET {names[var]} = 0' for var in ('Env', 'Avg', 'Hours', 'Mode')])
+    init.setLines([f'SET {variable} = 0' for variable in names.values()])
     program = openstudio.model.EnergyManagementSystemProgram(model)
     program.setName(f'{prefix}_Program')
     program.setLines(lines)
@@ -286,7 +349,7 @@ class FanCoils(BaseSystem):
         elif is_two_pipe(fan_coil_type):
             # D-131: the outdoor temperature, not the date, picks the mode.
             clg_avail_sch, htg_avail_sch = two_pipe_changeover(
-                model, chw_loop.nameString(), changeover_parameters(self.sizing))
+                model, chw_loop.nameString(), changeover_parameters(self.sizing), zones)
             self._changeover_plants(((hw_loop, htg_avail_sch),
                                      (chw_loop, clg_avail_sch)))
         else:
