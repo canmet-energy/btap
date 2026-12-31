@@ -229,7 +229,7 @@
   "inputs": {
    "run_period": "1/1-1/7 (SHORTENED)",
    "clean_run": true,
-   "total_site_kwh": 4378,
+   "total_site_kwh": 3572,
    "unmet_heating_h": 0.0,
    "unmet_cooling_h": 0.0,
    "unmet_tolerance_c": {
@@ -1217,7 +1217,7 @@
    "floor_flow_fraction": 0.47,
    "floor_power_fraction": 0.68,
    "idle_flow_fraction": 0.01,
-   "metered_floor_power_w": 189.536,
+   "metered_floor_power_w": 146.242,
    "loop": "Hot Water Loop",
    "off_when_loop_demand_is_zero": true
   },
@@ -4014,8 +4014,8 @@
   "action": "pump power intensity transferred from the proposed system",
   "inputs": {
    "proposed_pumps": 1,
-   "combined_electrical_w": 278.7,
-   "distribution_flow_l_s": 1.09,
+   "combined_electrical_w": 215.1,
+   "distribution_flow_l_s": 0.84,
    "distribution_flow_source": "autosized",
    "proposed_w_per_l_s": 255.49,
    "reference_flow_l_s": 1.06
@@ -4310,10 +4310,10 @@
   "step": "compliance",
   "action": "proposed EXCEEDS the building energy target",
   "inputs": {
-   "proposed_kwh": 4377.8,
+   "proposed_kwh": 3572.2,
    "reference_building_energy_target_kwh": 3419.4
   },
-  "value": "margin -958.4 kWh (-28.0%)",
+  "value": "margin -152.8 kWh (-4.5%)",
   "article": "8.4.1.2.(2)",
   "level": "decision"
  },
@@ -4321,8 +4321,8 @@
   "step": "compliance",
   "action": "no energy performance tier achieved (over the target)",
   "inputs": {
-   "percent_of_target": 128.0,
-   "improvement_percent": -28.0
+   "percent_of_target": 104.5,
+   "improvement_percent": -4.5
   },
   "article": "10.1.2.1. (Table verified identical 2020/2025)",
   "level": "decision"

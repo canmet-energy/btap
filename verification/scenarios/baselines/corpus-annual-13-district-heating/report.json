@@ -7,22 +7,22 @@
  "proposed": {
   "mechanical_cooling": true,
   "clean_run": true,
-  "total_site_kwh": 4377.8,
+  "total_site_kwh": 3572.2,
   "electricity_kwh": 2038.9,
   "natural_gas_kwh": 319.4,
-  "district_heating_kwh": 2022.2,
+  "district_heating_kwh": 1216.7,
   "district_cooling_kwh": 0.0,
   "end_uses_kwh": {
-   "heating": 3000.0,
-   "cooling": 2.8,
+   "heating": 2194.4,
+   "cooling": 5.6,
    "fans": 202.8,
-   "pumps": 8.3,
+   "pumps": 5.6,
    "interior_lighting": 375.0,
    "interior_equipment": 472.2,
    "water_systems": 319.4
   },
   "floor_area_m2": 800.0,
-  "eui_kwh_per_m2": 5.5,
+  "eui_kwh_per_m2": 4.5,
   "unmet_occupied_hours": {
    "heating": 0.0,
    "cooling": 0.0
@@ -120,7 +120,7 @@
   ]
  },
  "capacity_iterations": [],
- "percent_of_target": 128.0,
+ "percent_of_target": 104.5,
  "tier": null,
  "annual": false,
  "ahj_applied": [
