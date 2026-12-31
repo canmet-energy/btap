@@ -2335,7 +2335,8 @@ def _audit_purchased_absorption(assignment, group, facts, audit, ruleset=None):
 
 def _disclose_two_pipe_changeover(assignment, group, audit, prefix):
     """D-131: the System 5 two-pipe plant serves one mode at a time and
-    changes over on the outdoor temperature; the values are the ones the
+    changes over on the outdoor temperature, and (D-140) on the zones' calls
+    when they call for only the other mode; the values are the ones the
     builder reads from the row's sizing block. The D-39 cooling-only variant
     (heating 'none') has no changeover, so nothing is recorded for it."""
     from btap.modeling.hvac import catalog
@@ -2355,6 +2356,19 @@ def _disclose_two_pipe_changeover(assignment, group, audit, prefix):
                    inputs=changeover,
                    article=f'Table {prefix}.7.-B',
                    ruling='D-131')
+    if changeover[fan_coils.IDLE_OVERRIDE_FIELD]:
+        threshold = changeover[fan_coils.IDLE_THRESHOLD_FIELD]
+        audit.decision('selection',
+                       'System 5 two-pipe plant also changes over when the zones call for '
+                       'only the other mode (summed load to setpoint above '
+                       f'{threshold:g} W, the current mode\'s below it), whatever the '
+                       'outdoor temperature',
+                       target=','.join(group['zones']),
+                       inputs={field: changeover[field] for field in (
+                           fan_coils.IDLE_OVERRIDE_FIELD, fan_coils.IDLE_THRESHOLD_FIELD,
+                           'minimum_mode_hours')},
+                       article=f'Table {prefix}.7.-B; 8.4.1.2.(3)',
+                       ruling='D-140')
 
 
 def _finalize(assignment, group, definitions, selection, facts, audit,

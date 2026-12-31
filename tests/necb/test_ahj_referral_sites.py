@@ -141,6 +141,16 @@ class TestAHJ11SystemFiveHeatingPresence(unittest.TestCase):
         self.assertEqual("Table 8.4.4.7.-B", cited[0]["article"])
         self.assertIn("outdoor", cited[0]["action"])
 
+    def test_a_HEATED_block_records_the_D140_idle_override(self):
+        """D-140: the zones' calls also change the mode over, and the audit
+        carries the override's values."""
+        _assignment, audit = self._assignment(heated=True)
+        cited = [e for e in audit.entries if e.get("ruling") == "D-140"]
+        self.assertEqual(1, len(cited), audit.entries)
+        self.assertEqual({"idle_override": True, "idle_call_threshold_w": 100.0,
+                          "minimum_mode_hours": 4.0}, cited[0]["inputs"])
+        self.assertEqual("Table 8.4.4.7.-B; 8.4.1.2.(3)", cited[0]["article"])
+
     def test_an_UNHEATED_block_has_no_changeover_to_record(self):
         """The cooling-only variant has no heating side to change over to."""
         _assignment, audit = self._assignment(heated=False)
