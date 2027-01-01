@@ -77,6 +77,7 @@ class TestTheLocations(unittest.TestCase):
             self.assertTrue(sweep.verdict_path(name).is_file(), name)
         self.assertEqual("annual_sweep_status.json",
                          sweep.verdict_path(sweep.DEFAULT_LOCATION).name)
+        self.assertTrue(sweep.verdict_path(sweep.DEFAULT_LOCATION, pairs=True).is_file())
         self.assertEqual(["4", "5", "6", "7A", "7B", "8"],
                          sorted(zone for zone, _stem in sweep.LOCATIONS.values()))
 
@@ -156,12 +157,25 @@ class TestTheOneOffOptions(unittest.TestCase):
         import sys
         from unittest import mock
 
-        for extra in (["--pairs"], ["--limit", "3"], ["--rounds", "0"], ["--id", "x"]):
+        for extra in (["--limit", "3"], ["--rounds", "0"], ["--id", "x"],
+                      ["--pairs", "--rounds", "3"]):
             for mode in ("--check", "--record"):
                 with self.subTest(mode=mode, extra=extra), \
                         mock.patch.object(sys, "argv", ["sweep", mode, "--workers", "1", *extra]), \
                         mock.patch("sys.stderr"), self.assertRaises(SystemExit):
                     sweep.main()
+
+
+    def test_a_check_with_no_committed_verdict_refuses_before_running(self):
+        import sys
+        from unittest import mock
+
+        # The pair verdict is recorded at Toronto only.
+        with mock.patch.object(sys, "argv", ["sweep", "--check", "--pairs", "--workers", "1",
+                                             "--location", "yellowknife"]), \
+                mock.patch.object(sweep, "use_location"), \
+                mock.patch("sys.stderr"), self.assertRaises(SystemExit):
+            sweep.main()
 
 
 @needs_sdk

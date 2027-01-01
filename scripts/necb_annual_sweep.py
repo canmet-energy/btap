@@ -35,18 +35,20 @@ Usage, from the repository root::
     PYTHONPATH=src python3 scripts/necb_annual_sweep.py --out /tmp/sweep
     PYTHONPATH=src python3 scripts/necb_annual_sweep.py --out /tmp/sweep \
         --id vav-hw-hwbb-gasboiler-scrollchiller --workers 1
-    # one-off: every supported plant pair, one round, keep only problem runs
+    # every supported plant pair, first round only, keep only problem runs
     PYTHONPATH=src python3 scripts/necb_annual_sweep.py --out /tmp/pairs \
-        --pairs --rounds 0 --keep failures
+        --pairs --check --keep failures
 
 `--workers` defaults to what the machine can take now (free CPUs less the
 load average, capped by available memory; `BTAP_SWEEP_WORKERS` overrides).
 `--pairs` sweeps the plant-pair substitutions `simulate_plant_pairs.py`
 sizes (2622) instead of the catalogue rows, each built as that sweep builds
-it; `--id` then takes pair ids (`base|plant_kind=plant`). `--rounds` caps
+it; `--id` then takes pair ids (`base|plant_kind=plant`). The pairs run
+`PAIR_ROUNDS` (0) capacity rounds unless told otherwise. `--rounds` caps
 the capacity-increase rounds, `--keep failures` deletes the run folder of a
-clean row within the limit, and `--limit N` takes the first N. They are for
-one-off runs: `--check` and `--record` refuse them.
+clean row within the limit, and `--limit N` takes the first N. `--id`,
+`--limit` and a non-default `--rounds` are for one-off runs: `--check` and
+`--record` refuse them.
 
 `--record` re-runs the whole catalogue and writes the committed verdict,
 `tests/fixtures/annual_sweep_status.json`; `--check` re-runs it and fails
@@ -64,6 +66,12 @@ on-ramp does.
 (`LOCATIONS`, #449); Toronto is the default. Each location has its own
 committed verdict (`verdict_path`), and `--check`/`--record` take it. The
 dispatch-only `annual-sweep` CI job runs `--check` at every location.
+
+With `--pairs`, `--check`/`--record` use the pair sweep's own verdict,
+`tests/fixtures/annual_pair_sweep_status.json` for Toronto (#450). The
+`annual-sweep` matrix checks it at Toronto only: the six-location run found
+the same verdict at every location, so the other five would buy nothing for
+about 40 minutes each.
 
 Each EnergyPlus run takes an engine slot where the job limits are on (#314).
 Results go to `<out>/results.json`, one row per system.
@@ -114,6 +122,10 @@ SPACE_MAP = {
 LIMIT_H = 100.0
 STEP = 1.25
 ROUNDS = 3
+#: The pair sweep's capacity rounds. It gates only whether each pair runs a
+#: year cleanly (`GATED`), which the first round decides; a fourfold run of
+#: 2622 pairs would buy unmet hours that are never gated (#450).
+PAIR_ROUNDS = 0
 SEVERE = re.compile(r"\*\*\s+Severe\s+\*\*")
 FATAL = re.compile(r"\*\*\s+Fatal\s+\*\*")
 
@@ -127,11 +139,13 @@ def use_location(name):
     DDY = WEATHER / f"{LOCATIONS[name][1]}.ddy"
 
 
-def verdict_path(name):
-    """Toronto keeps the original verdict file; each other location has its own."""
+def verdict_path(name, pairs=False):
+    """Toronto keeps the original verdict file; each other location has its
+    own. The plant-pair sweep (`pairs`) has its own beside them (#450)."""
+    stem = "annual_pair_sweep_status" if pairs else "annual_sweep_status"
     if name == DEFAULT_LOCATION:
-        return REPO / "tests/fixtures/annual_sweep_status.json"
-    return REPO / f"tests/fixtures/annual_sweep_status_{name}.json"
+        return REPO / f"tests/fixtures/{stem}.json"
+    return REPO / f"tests/fixtures/{stem}_{name}.json"
 
 
 def prepare(system_id, audit, zone_factors=None, pair=None):
@@ -526,7 +540,7 @@ REPORTED = ("severe", "fatal", "capacity_rounds", "raw_unmet_heat_occ_h",
             "over_limit", "known_cause")
 
 
-def verdict(rows):
+def verdict(rows, rounds=ROUNDS):
     import datetime
     import subprocess
 
@@ -537,7 +551,7 @@ def verdict(rows):
             "script": "scripts/necb_annual_sweep.py", "code": CODE,
             "location": os.environ.get("BTAP_SWEEP_LOCATION", DEFAULT_LOCATION),
             "epw": EPW.name, "ddy": DDY.name, "limit_h": LIMIT_H,
-            "step": STEP, "rounds": ROUNDS, "source_revision": revision,
+            "step": STEP, "rounds": rounds, "source_revision": revision,
             "generated_utc": datetime.datetime.now(datetime.timezone.utc)
             .isoformat(timespec="seconds"),
         },
@@ -581,8 +595,9 @@ def main():
     ap.add_argument("--pairs", action="store_true",
                     help="the supported plant pairs (simulate_plant_pairs.py's "
                          "set) instead of the catalogue rows")
-    ap.add_argument("--rounds", type=int, default=ROUNDS,
-                    help=f"capacity-increase rounds (default {ROUNDS})")
+    ap.add_argument("--rounds", type=int, default=None,
+                    help=f"capacity-increase rounds (default {ROUNDS}, "
+                         f"{PAIR_ROUNDS} with --pairs)")
     ap.add_argument("--keep", choices=("all", "failures"), default="all",
                     help="run folders to keep: all, or only rows not clean "
                          "or over the limit")
@@ -592,16 +607,22 @@ def main():
                          "location has its own committed verdict")
     args = ap.parse_args()
     use_location(args.location)
-    verdict_file = verdict_path(args.location)
+    verdict_file = verdict_path(args.location, pairs=args.pairs)
+    default_rounds = PAIR_ROUNDS if args.pairs else ROUNDS
     if args.workers is None:
         import sys
         sys.path.insert(0, str(REPO))
         from scripts._simulation_batch import ANNUAL_WORKER_GB, default_workers
         args.workers = default_workers(ANNUAL_WORKER_GB)
-    if (args.check or args.record) and (args.id or args.pairs or args.limit
-                                        or args.rounds != ROUNDS):
-        ap.error("--check and --record run the whole catalogue as recorded; "
-                 "drop --id, --pairs, --limit and --rounds")
+    if (args.check or args.record) and (args.id or args.limit
+                                        or args.rounds not in (None, default_rounds)):
+        ap.error("--check and --record run the whole catalogue (or every "
+                 "pair) as recorded; drop --id, --limit and --rounds")
+    if args.rounds is None:
+        args.rounds = default_rounds
+    if args.check and not verdict_file.is_file():
+        ap.error(f"no committed verdict to check against: "
+                 f"{verdict_file.relative_to(REPO)} (record it with --record)")
     if args.pairs:
         import importlib.util
         import sys
@@ -641,7 +662,7 @@ def main():
           f"{sum(1 for row in rows if row.get('over_limit'))}, "
           f"of which without a known cause: {len(unexplained)} {unexplained}")
     if args.record:
-        verdict_file.write_text(json.dumps(verdict(rows), indent=2) + "\n")
+        verdict_file.write_text(json.dumps(verdict(rows, args.rounds), indent=2) + "\n")
         print(f"wrote {verdict_file.relative_to(REPO)}")
     if args.check:
         problems = compare(json.loads(verdict_file.read_text()), rows)
