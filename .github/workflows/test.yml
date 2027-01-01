@@ -475,8 +475,14 @@ jobs:
   # clean-run status changes; unmet hours ride along in the artifact and are
   # never gated. Dispatch-only by ruling: a run is a deliberate check, not a
   # cost on every push.
+  # One CWEC 2020 location per NECB climate zone (#449), each diffed against
+  # its own committed verdict; Toronto's is the one the sizing sweeps share.
   annual-sweep:
     if: github.event_name == 'workflow_dispatch'
+    strategy:
+      fail-fast: false
+      matrix:
+        location: [vancouver, toronto, montreal, edmonton, fort-mcmurray, yellowknife]
     runs-on: ${{ vars.CI_RUNNER != '' && format('codebuild-{0}-{1}-{2}', vars.CI_RUNNER, github.run_id, github.run_attempt) || 'ubuntu-latest' }}
     permissions:
       contents: read
@@ -495,11 +501,12 @@ jobs:
           PYTHONPATH="$PWD/src:/usr/local/openstudio-3.11.0/Python" \
           BTAP_ENERGYPLUS=/usr/local/openstudio-3.11.0/EnergyPlus/energyplus \
             /opt/btap-ci/venv/bin/python \
-            scripts/necb_annual_sweep.py --check --workers 16 --out annual-sweep
+            scripts/necb_annual_sweep.py --check --location ${{ matrix.location }} \
+            --workers 16 --out annual-sweep
       - uses: actions/upload-artifact@v6
         if: always()
         with:
-          name: annual-sweep-results
+          name: annual-sweep-results-${{ matrix.location }}
           path: annual-sweep/results.json
           retention-days: 30
 

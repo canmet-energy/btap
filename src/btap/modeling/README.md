@@ -230,6 +230,13 @@ not a central row stacked on a zonal one.
        not add a central ventilation system. Use it only when the project
        design supplies required outdoor air by another means. The HVAC
        taxonomy's `terminal_outdoor_air` facet reflects this override.
+     - `{"terminal_backup": "Electric"}` or `"Hot Water"` on a VRF row
+       (`vrf`, `doas-vrf-elec` and the ECM DOAS + VRF rows) for an autosized
+       supplemental heating coil in each terminal; `"None"` removes it. The
+       standalone rows default to none and the ECM rows to electric. Below the
+       outdoor unit's -25 C cutoff only this coil heats the zone. Hot water
+       needs the row's boiler (`"needs_boiler": True`), which a composite row
+       cannot add per call. The taxonomy's `terminal_backup` facet reflects it.
 
      An unknown or contradictory option is refused before anything is
      built: a key the row's build does not read (a typo, or another

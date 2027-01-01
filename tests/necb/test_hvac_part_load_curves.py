@@ -572,10 +572,14 @@ class TestTheTableCoversEveryPermittedInput(unittest.TestCase):
         apply_boiler(boiler)
         self.assertEqual(0.0, boiler.minimumPartLoadRatio())
         model, boiler = boiler_model(capacity_w=400_000.0)
-        apply_boiler(boiler)
-        self.assertEqual(0.25, boiler.minimumPartLoadRatio(),
-                         "8.4.4.9.(6)(d)'s staged-primary floor is the only "
-                         "minimum the pass sets")
+        audit = apply_boiler(boiler)
+        entry = [e for e in audit.entries if e['action'] == 'boiler efficiency applied'][-1]
+        self.assertEqual(0.25, entry['inputs']['modulating_turndown'])
+        self.assertIn('D-143', entry['ruling'])
+        self.assertEqual('LeavingSetpointModulated', boiler.boilerFlowMode())
+        self.assertEqual(0.0, boiler.minimumPartLoadRatio(),
+                         "D-143: 8.4.4.9.(6)(d)'s 25 % turndown forces heat as "
+                         "an engine minimum, so the pass sets none")
 
     def test_boiler_tables_carry_the_zero_node_and_claim_no_engine_floor(self):
         """Sol's third pass: with a node at (0, 0) the interpolation on the

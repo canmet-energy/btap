@@ -94,6 +94,48 @@ class TestEcmSystems(unittest.TestCase):
         self.assertEqual('sys_1|doas|shr>none|sc>ccashp|sh>ccashp|ssf>cv|zh>vrf|zc>vrf|srf>none|',
                          result.air_loops[0].nameString())
 
+    def test_vrf_terminal_backup_is_an_option_on_both_families(self):
+        """#449: below the outdoor unit's -25 C cutoff only a terminal backup
+        heats, so both VRF families offer none, electric or hot water."""
+        from btap._compat import sorted_by_name
+
+        cases = [('vrf', None, None),
+                 ('vrf', {'terminal_backup': 'Electric'}, 'to_CoilHeatingElectric'),
+                 ('vrf', {'terminal_backup': 'Hot Water', 'needs_boiler': True},
+                  'to_CoilHeatingWater'),
+                 ('doas-vrf-elec', {'terminal_backup': 'Electric'}, 'to_CoilHeatingElectric'),
+                 ('hs13_ashp_vrf', {'terminal_backup': 'None'}, None),
+                 ('hs13_ashp_vrf', {'terminal_backup': 'Hot Water', 'needs_boiler': True},
+                  'to_CoilHeatingWater')]
+        for row, config, cast in cases:
+            with self.subTest(row=row, config=config):
+                model = load_fixture()
+                modeling.build_system(model, row, sorted_by_name(model.getThermalZones()),
+                                      config=config)
+                for terminal in model.getZoneHVACTerminalUnitVariableRefrigerantFlows():
+                    backup = terminal.supplementalHeatingCoil()
+                    self.assertEqual(cast is not None, backup.is_initialized())
+                    if cast:
+                        coil = getattr(backup.get(), cast)()
+                        self.assertTrue(coil.is_initialized())
+                        if cast == 'to_CoilHeatingWater':
+                            self.assertTrue(coil.get().plantLoop().is_initialized())
+                    # a cycling fan never starts a hot-water backup below the
+                    # outdoor unit's cutoff (#449); every other build cycles
+                    mode = terminal.supplyAirFanOperatingModeSchedule()
+                    self.assertEqual(cast == 'to_CoilHeatingWater',
+                                     mode == model.alwaysOnDiscreteSchedule())
+
+    def test_a_hot_water_vrf_backup_without_a_boiler_is_refused(self):
+        from btap._compat import sorted_by_name
+
+        for row in ('vrf', 'doas-vrf-elec'):
+            with self.subTest(row=row):
+                model = load_fixture()
+                with self.assertRaisesRegex(ValueError, 'needs_boiler'):
+                    modeling.build_system(model, row, sorted_by_name(model.getThermalZones()),
+                                          config={'terminal_backup': 'Hot Water'})
+
     def test_hs13_is_hs08_with_single_speed_dx(self):
         from btap._compat import sorted_by_name
 

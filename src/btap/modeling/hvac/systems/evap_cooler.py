@@ -8,7 +8,13 @@ review; they reverse D-66's "EMS NOT replicated" simplification):
 
 - the loop runs on 100% outdoor air (legacy sets the minimum outdoor-air
   fraction schedule to always-on). A recirculating evap loop re-wets its own
-  return air and cannot reach the wet-bulb setpoint;
+  return air and cannot reach the wet-bulb setpoint. #449 keeps that only
+  where it matters: at or above the 21.1 C design supply temperature. Below
+  it the media does no work, and a cooling call on a cold day blew outdoor
+  air at down to -27 C into the zone (180 unmet heating hours in a
+  Yellowknife core zone), so a dry-bulb economizer mixes return air to the
+  supply setpoint instead, never below the ventilation minimum
+  (`add_return_air_mixing`);
 - supply airflow is sized for the supply temperature the cooler can actually
   make, the 70 F (21.1 C) design minimum, at the zone and the system. The
   OpenStudio defaults (14 C zone, 12.8 C system) sized roughly a third of the
@@ -109,6 +115,7 @@ class EvapCooler(BaseSystem):
             # No size_zone_for_unheated_outdoor_air: the loop runs only on a
             # cooling call, so it delivers no outdoor air while the zone heats.
             add_cooling_call_control(model, air_loop, zone)
+            add_return_air_mixing(model, air_loop, oa_system, clg_dsgn_sup_air_temp_c)
             air_loops.append(air_loop)
         return air_loops
 
@@ -154,6 +161,49 @@ def add_cooling_call_control(model, air_loop, zone):
     manager.addProgram(program)
 
     air_loop.additionalProperties().setFeature(COOLING_CALL_FEATURE, prefix)
+    return program
+
+
+#: The mixing objects' name suffixes, under the loop's `_prefix`.
+_MIXING_SUFFIXES = ('FullOA', 'OAT', 'FullOAStatus', 'FullOAProgram', 'FullOAManager')
+
+
+def add_return_air_mixing(model, air_loop, oa_system, full_outdoor_air_c):
+    """Run `air_loop` on 100% outdoor air only at or above `full_outdoor_air_c`
+    (#449); below it a FixedDryBulb economizer mixes return air to the
+    supply setpoint, down to the controller's ventilation minimum.
+
+    An EMS program sets the controller's minimum-fraction schedule to 1 at or
+    above the switch and to 0 below it. The schedule is a fraction of SUPPLY
+    air, so 0 falls back to the autosized minimum outdoor-air flow, the
+    ventilation rate, not to none. Call after `add_cooling_call_control`:
+    the objects share its prefix, so `remove_cooling_call_control` removes
+    them too."""
+    prefix = _prefix(air_loop)
+    schedule = openstudio.model.ScheduleConstant(model)
+    schedule.setName(f'{prefix}_FullOA')
+    schedule.setValue(1.0)
+    controller = oa_system.getControllerOutdoorAir()
+    controller.setMinimumFractionofOutdoorAirSchedule(schedule)
+    controller.setEconomizerControlType('FixedDryBulb')
+
+    sensor = openstudio.model.EnergyManagementSystemSensor(
+        model, 'Site Outdoor Air Drybulb Temperature')
+    sensor.setName(f'{prefix}_OAT')
+    sensor.setKeyName('Environment')
+    actuator = openstudio.model.EnergyManagementSystemActuator(
+        schedule, 'Schedule:Constant', 'Schedule Value')
+    actuator.setName(f'{prefix}_FullOAStatus')
+    program = openstudio.model.EnergyManagementSystemProgram(model)
+    program.setName(f'{prefix}_FullOAProgram')
+    for line in (f'IF {sensor.nameString()} >= {full_outdoor_air_c!r}',
+                 f'SET {actuator.nameString()} = 1', 'ELSE',
+                 f'SET {actuator.nameString()} = 0', 'ENDIF'):
+        program.addLine(line)
+    manager = openstudio.model.EnergyManagementSystemProgramCallingManager(model)
+    manager.setName(f'{prefix}_FullOAManager')
+    manager.setCallingPoint('BeginTimestepBeforePredictor')
+    manager.addProgram(program)
     return program
 
 
@@ -213,7 +263,8 @@ def remove_cooling_call_control(air_loop):
     prefix = stored.get()
     model = air_loop.model()
     names = {f'{prefix}_{suffix}' for suffix in
-             ('Manager', 'Program', 'Status', 'Load', 'Hours', 'Schedule')}
+             ('Manager', 'Program', 'Status', 'Load', 'Hours', 'Schedule',
+              *_MIXING_SUFFIXES)}
     for getter in ('getEnergyManagementSystemProgramCallingManagers',
                    'getEnergyManagementSystemPrograms',
                    'getEnergyManagementSystemActuators',
@@ -226,4 +277,13 @@ def remove_cooling_call_control(air_loop):
         if air_loop.availabilitySchedule().handle() == schedule.handle():
             air_loop.setAvailabilitySchedule(model.alwaysOnDiscreteSchedule())
         schedule.remove()
+    full_oa = _named(model, 'getScheduleConstants', f'{prefix}_FullOA')
+    if full_oa is not None:
+        # a loop that remains goes back to legacy's 100% outdoor air
+        controller = air_loop.airLoopHVACOutdoorAirSystem()
+        if controller.is_initialized():
+            controller = controller.get().getControllerOutdoorAir()
+            controller.setMinimumFractionofOutdoorAirSchedule(model.alwaysOnDiscreteSchedule())
+            controller.setEconomizerControlType('NoEconomizer')
+        full_oa.remove()
     air_loop.additionalProperties().resetFeature(COOLING_CALL_FEATURE)

@@ -623,6 +623,8 @@ boundary; post-R6 freezes do not recreate cross-language evidence.
   every catalogue system through a NECB 2020 year, diffed against
   `tests/fixtures/annual_sweep_status.json`. It gates each row's clean-run
   status; unmet hours ride along in the artifact and are never gated (#422).
+  It is a matrix over six CWEC 2020 locations, one per climate zone, each
+  with its own `annual_sweep_status_<location>.json` (#449).
 - **`main-red`**: an incident lifecycle for `main`. A failed push run opens or
   updates an issue assigned to `vars.MAIN_RED_ASSIGNEE` (else the pusher),
   naming the run and which lane failed; a green push run closes it. D-94's

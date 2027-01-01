@@ -313,7 +313,7 @@ FAMILY_CONFIG_KEYS = {
         'air_eqpt', 'baseboard_type', 'sizing', 'supp_htg_fuel', 'sys_abbr',
         'vent_type'}),
     'ecm_doas_vrf': frozenset({
-        'air_eqpt', 'sizing', 'supp_htg_fuel', 'sys_abbr'}) | _CENTRAL_ERV_KEYS,
+        'air_eqpt', 'sizing', 'supp_htg_fuel', 'sys_abbr', 'terminal_backup'}) | _CENTRAL_ERV_KEYS,
     'ecm_hp_fancoils': frozenset({
         'air_eqpt', 'boiler_fuel', 'ground_loop_maximum_temperature',
         'ground_loop_minimum_temperature', 'plant_type', 'sizing', 'supp_htg_fuel',
@@ -336,7 +336,7 @@ FAMILY_CONFIG_KEYS = {
     'vav_reheat': frozenset({
         'baseboard_type', 'cooling', 'cooling_type', 'heating', 'heating_coil_type', 'sizing',
         'sys_abbr', 'terminal_type'}) | _CENTRAL_ERV_KEYS,
-    'vrf': frozenset({'zone_ventilation'}),
+    'vrf': frozenset({'terminal_backup', 'zone_ventilation'}),
     'wshp': frozenset({'boiler_fuel', 'heat_rejection', 'sizing', 'ventilation'}),
     'zone_ervs': _ERV_FIELD_KEYS,
     'zone_terminal': frozenset({

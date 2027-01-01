@@ -74,7 +74,7 @@ NATIVE_STRUCTURED_IDS = (
     "D-116", "D-117", "D-118", "D-119", "D-120", "D-121", "D-122", "D-123",
     "D-124", "D-125", "D-127", "D-128", "D-129", "D-130", "D-131",
     "D-132", "D-133", "D-134", "D-135", "D-136", "D-137", "D-138", "D-139",
-    "D-140", "D-141", "D-142",
+    "D-140", "D-141", "D-142", "D-143",
 )
 STRUCTURED_IDS = MIGRATED_IDS + NATIVE_STRUCTURED_IDS
 #: Phase D decisions moved from `unverified` to the structured form; the other
@@ -197,6 +197,7 @@ STRUCTURED_RUNTIME_SHA256 = {
     "D-140": "3045bf58d172f921d05d20aae3fe13b4ea06121879ee116df355c18cf61fd764",
     "D-141": "ef2edb27bc2f84b9f1fff8d636852354154cc739bcf6d417e6f908ce2869e7aa",
     "D-142": "63191da6d8d7cba2e5ae5c2fc6679eaa9b570b1a5ec35331e5b2b6258cac8e06",
+    "D-143": "477c1868607b1c09932ed74126b3d21c19550d29db4615ac23dd6ec4f85a01f5",
 }
 #: Each structured decision's requirement keys in AUTHORED order, as the
 #: sources record them. Phase C's 23 had them in legacy front matter; Phase
@@ -425,6 +426,7 @@ STRUCTURED_KEYS = {
     "D-140": ("system_5_two_pipe_idle_override",),
     "D-141": ("economizer_tower_regime", "reference_condenser_pumping"),
     "D-142": ("economizer_condenser_setpoint", "reference_tower_fan_control"),
+    "D-143": ("modulating_boiler_turndown",),
 }
 #: Each structured requirement as the sources record it: its label, then its
 #: NECB 2020 and NECB 2025 citations in authored order. A requirement the
@@ -1281,6 +1283,11 @@ STRUCTURED_REQUIREMENTS = {
         ("5.2.2.9.(1)", "8.4.4.12"),
         ("5.2.2.9.(1)", "8.4.5.12"),
     ),
+    "modulating_boiler_turndown": (
+        "Turndown of the reference's single modulating boiler above 352 kW",
+        ("8.4.4.9.(6)(d)",),
+        ("8.4.5.9.(6)(d)",),
+    ),
     "reference_tower_fan_control": (
         "Fan control of the reference building's cooling-tower cells",
         ("8.4.4.11.(6)",),
@@ -2017,11 +2024,12 @@ class TestTheCommittedProvisionView(unittest.TestCase):
     #: D-141 (#440 constant-speed reference condenser pumping and the
     #: economizer tower's free-convection regime) adds two, each governing both.
     #: D-142 (#443 29 C tower fan cycling and the economizer-loop condenser
-    #: setpoint) adds two, each governing both.
-    STRUCTURED, ESTABLISHED, HELD, INCLUDED, OMITTED = 100, 0, 3, 103, 38
-    SOURCE_ROWS = 318
-    GOVERNING_ROWS = 315
-    REQUIREMENTS = 166
+    #: setpoint) adds two, each governing both. D-143 (#449 the modulating
+    #: boiler's turndown is not an engine minimum) adds one governing both.
+    STRUCTURED, ESTABLISHED, HELD, INCLUDED, OMITTED = 101, 0, 3, 104, 38
+    SOURCE_ROWS = 320
+    GOVERNING_ROWS = 317
+    REQUIREMENTS = 167
 
     @classmethod
     def setUpClass(cls):

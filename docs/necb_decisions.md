@@ -190,6 +190,7 @@ audit are drained and archived — see `docs/README.md`.
 - **D-140** — The System 5 two-pipe plant also changes over when the zones call for only the other mode _(runtime)_
 - **D-141** — Reference cooling-tower loops are pumped at constant speed at the sentence (5) flow, and the economizer loop's tower has no free-convection regime _(runtime)_
 - **D-142** — Reference cooling towers hold 29 C by fan cycling, and the economizer loop departs from it only while the plant economizes _(runtime)_
+- **D-143** — A modulating reference boiler's 25 % turndown is not an engine minimum part-load ratio _(runtime)_
 
 <!-- TOC END -->
 
@@ -4714,6 +4715,19 @@ asserted).
   second condition rather than replacing that schedule. The resulting gap, no
   outdoor air outside cooling calls, is a build-time warning in
   `btap.modeling.build_system`.
+- **Amended (phylroy, #449).** 100% outdoor air now holds only at or above the
+  70 F (21.1 C) design supply temperature. Below it the media does no work,
+  and a core zone's cooling call on a cold afternoon blew outdoor air at down
+  to -27 C into the zone: `evap-elecbb` had 131 h of occupied unmet heating in
+  Yellowknife and 78.5 h in Toronto after the capacity increase, all within
+  two hours of an evap-on step. An EMS program now sets the controller's
+  minimum-fraction schedule to 1 at or above 21.1 C and to 0 below it, and a
+  FixedDryBulb economizer mixes return air to the supply setpoint, never below
+  the ventilation minimum. Unmet heating is 0 at both locations, cooling is
+  unchanged, and site energy falls 5-6 %. Outdoor-temperature lockouts were
+  rejected (the unmet hours move to cooling), and plain mixing was rejected
+  (above the return temperature it re-wets return air, and Toronto's unmet
+  cooling doubled).
 
 <a id="d-67"></a>
 
@@ -6693,7 +6707,10 @@ adopted:** it stages at `>=` thresholds where the Code says "greater than" and
    and in the lower bands both boilers return to the builder's state
    (`ConstantFlow`, defaulted minimum part-load ratio). The build-time pass
    reads the proposed's sizing and the next pass the reference's, so a plant
-   can cross 352 kW in either direction between them.
+   can cross 352 kW in either direction between them. (Amended by D-143:
+   the modulating band no longer writes its 25 % into the engine's minimum
+   part-load ratio, which forces delivered heat; every band leaves it
+   defaulted, and the band differs in flow mode and part-load class.)
 3. `prepare_for_resizing(model, audit, code)` returns `autosized` capacities
    to autosize before every re-sizing run, together with the tower fields
    hardened from autosized values (`btap_tower_hardened_fields`), in one info
@@ -12245,3 +12262,70 @@ rather than acted on:
   (`cooling_tower.fan_control`, 8.4.x.11.(6) coverage now `implemented`);
   `docs/NECB_AHJ_QUESTIONS.md` (AHJ-34).
 - **Who/when:** Copilot, ruled by phylroy (#443), 2026-12-31.
+
+<a id="d-143"></a>
+
+## D-143 — A modulating reference boiler's 25 % turndown is not an engine minimum (#449)
+
+**Code.** NECB 2020 8.4.4.9.(6)(d) and NECB 2025 8.4.5.9.(6)(d) are
+identical: "where the heating capacity exceeds 352 kW, the heating plant shall
+be modeled with a boiler that is fully modulating down to 25% of its
+capacity". The sentence says how far the boiler turns down. It does not say
+the boiler delivers at least 25 % of its capacity whatever the load.
+
+**What was wrong.** `_apply_boiler` (D-90's band state) wrote the 25 % into
+`Boiler:HotWater`'s Minimum Part Load Ratio. EnergyPlus 25.2 treats that field
+as a floor on delivered heat:
+
+- the plant dispatcher raises the boiler's load to the minimum times capacity
+  (`PlantCondLoopOperation.cc`, the `CompMinLoad` bound);
+- under locked flow the boiler delivers that load, and when the outlet would
+  exceed 99 C it trips to zero for the timestep (`Boilers.cc`,
+  `CalcBoilerModel`), while the reported part-load ratio still reads 0.25.
+
+D-89's second amendment had already measured the first half of this and
+refused to raise the minimum to close the curve's domain; the band state was
+the one place it was still raised.
+
+**What it did.** Measured in the #449 multi-climate annual sweep. Only
+plants above 352 kW are affected: 404-413 kW in Yellowknife, 372-374 kW in
+Fort McMurray, 354 kW in Edmonton (`hv` rows) and 353 kW in Montreal
+(`psz-hw-hwbb-gasboiler`); Toronto's plants are 232-266 kW, two boilers, and
+never reach the band.
+
+- Summer: coils drawing 0.01-0.05 kg/s against a 6.17 kg/s design flow made
+  every forced firing trip. The loop drifted to 23-35 C against a 60 C
+  setpoint. An air-loop hot-water coil asked for a fraction of a degree over
+  ~26 C mixed air then cooled it (-1.5 to -4.3 kW), and its controller raised
+  `FindRootSimpleController` Severe errors: `cvrh-hw-gasboiler` and
+  `psz-hw-gasboiler-perzone` in zones 7B and 8, `hv-hw-gasboiler-shared` in
+  7A-8, `psz-hw-hwbb-gasboiler` in 6-8.
+- Winter: the loop swung between 50 and 99 C (about 2,500 timesteps a year
+  above 95 C). The boiler reported 899 GJ delivered while the coils took
+  668 GJ; heating gas was 17-18 % high in every affected run, including those
+  without a Severe.
+
+**Decided.** The pass leaves the Minimum Part Load Ratio at the SDK's default
+of 0 in every band. A modulating primary keeps `LeavingSetpointModulated` and
+the modulating class, so its part-load efficiency below 25 % comes from the
+Code's own modulating curve (Table 8.4.5.2.-B / 8.4.6.2.-B, which runs below
+25 %). The turndown is recorded in the boiler's audit entry as
+`modulating_turndown` with this ruling. Setting the minimum to 0 removed every
+Severe in the affected runs and left Toronto bit-identical; unmet hours did
+not change in any run.
+
+**Alternatives measured and rejected.** A 25 % pump minimum flow, or a
+constant-speed pump, also removed the Severe, but both kept the forced firing
+(about 2,900 timesteps above 95 C with the pump minimum), and the
+constant-speed pump raised pump energy about 80 %. Whether the reference pump
+should be constant speed, as 8.4.x.9.(6)(e) says, is a separate question.
+
+**Not changed.** Chillers carry the same 0.25 (8.4.x.10.(6)(h), "fully
+modulating down to 25%") as both minimum part-load and minimum unloading
+ratio. EnergyPlus treats a chiller's minimum differently (false loading, not
+forced delivery), so it is examined separately rather than changed here.
+
+- **Files:** `btap/codes/necb/hvac/efficiency.py` (`_apply_boiler`),
+  `tests/necb/test_plant_capacity_ownership.py`,
+  `tests/necb/test_hvac_part_load_curves.py`.
+- **Who/when:** Claude with phylroy, 2027-01-01 (#449).

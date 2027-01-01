@@ -262,18 +262,32 @@ def add_zone_fancoil(model, zone):
     return fc
 
 
-def add_zone_vrf_terminal(model, zone, outdoor_unit, *, electric_backup=False):
+#: What a VRF terminal's supplemental heating coil can be (#449). EnergyPlus
+#: also accepts a fuel or steam coil; neither is offered, since a combustion
+#: or steam coil inside a zone terminal is not a design anyone builds.
+TERMINAL_BACKUP_TYPES = ('None', 'Electric', 'Hot Water')
+
+
+def add_zone_vrf_terminal(model, zone, outdoor_unit, *, backup='None', hw_loop=None):
     """VRF terminal unit attached to an outdoor VRF unit.
 
-    `electric_backup` gives the terminal an autosized electric supplemental
-    heating coil, the zonal electric backup ECM hs08/hs13 call for (#287).
+    `backup` gives the terminal an autosized supplemental heating coil:
+    'Electric' (the zonal electric backup ECM hs08/hs13 call for, #287) or
+    'Hot Water' on `hw_loop` (the legacy ECM's hot-water alternative, #449).
     EnergyPlus sizes a VRF terminal's heating coil as its COOLING capacity
-    times a sizing ratio, never from the zone heating load, so without it the
-    terminal carries no headroom over the unfactored heating load and the
-    zone's heating sizing factor never reaches any equipment. The backup
-    coil is autosized from the zone heating design load and runs only for
-    the load the heat-pump coil cannot meet.
+    times a sizing ratio, never from the zone heating load, so without a
+    backup the terminal carries no headroom over the unfactored heating load
+    and the zone's heating sizing factor never reaches any equipment; and
+    below the outdoor unit's minimum heating temperature (-25 C) nothing heats
+    the zone at all. The backup coil is autosized from the zone heating design
+    load and runs only for the load the heat-pump coil cannot meet.
     """
+    if backup not in TERMINAL_BACKUP_TYPES:
+        raise ValueError(f'{backup!r} is not a VRF terminal backup; use one of {TERMINAL_BACKUP_TYPES}')
+    if backup == 'Hot Water' and hw_loop is None:
+        raise ValueError(
+            "a Hot Water VRF terminal backup needs the row's boiler (needs_boiler: true); "
+            "a composite row cannot add one per call, so choose a row that builds it")
     always_off = model.alwaysOffDiscreteSchedule()
     clg = openstudio.model.CoilCoolingDXVariableRefrigerantFlow(model)
     clg.setName('CoilCoolingDXVariableRefrigerantFlow')
@@ -290,13 +304,27 @@ def add_zone_vrf_terminal(model, zone, outdoor_unit, *, electric_backup=False):
     terminal.setOutdoorAirFlowRateWhenNoCoolingorHeatingisNeeded(1.0e-6)
     terminal.setZoneTerminalUnitOffParasiticElectricEnergyUse(1.0e-6)
     terminal.setZoneTerminalUnitOnParasiticElectricEnergyUse(1.0e-6)
-    if electric_backup:
-        backup = openstudio.model.CoilHeatingElectric(
-            model, model.alwaysOnDiscreteSchedule())
-        backup.setName('CoilHeatingElectric')
-        if not terminal.setSupplementalHeatingCoil(backup):
+    if backup == 'Electric':
+        coil = openstudio.model.CoilHeatingElectric(model, model.alwaysOnDiscreteSchedule())
+        coil.setName('CoilHeatingElectric')
+    elif backup == 'Hot Water':
+        coil = openstudio.model.CoilHeatingWater(model, model.alwaysOnDiscreteSchedule())
+        coil.setName('CoilHeatingWater_VRF')
+    else:
+        coil = None
+    if coil is not None:
+        if not terminal.setSupplementalHeatingCoil(coil):
             raise RuntimeError(
-                f'{zone.nameString()}: VRF terminal refused its electric backup coil')
+                f'{zone.nameString()}: VRF terminal refused its {backup} backup coil')
+        if backup == 'Hot Water':
+            hw_loop.addDemandBranchForComponent(coil)
+            # EnergyPlus 25.2 sizes a cycling terminal fan's flow, with the
+            # compressor off, from the supplemental coil's part-load ratio,
+            # and its hot-water branch resets that ratio; below the outdoor
+            # unit's cutoff the fan never started and the coil never heated
+            # (580 unmet hours in Yellowknife, #449). A continuous fan keeps
+            # air across the coil.
+            terminal.setSupplyAirFanOperatingModeSchedule(model.alwaysOnDiscreteSchedule())
     terminal.addToThermalZone(zone)
     outdoor_unit.addTerminal(terminal)
     return terminal

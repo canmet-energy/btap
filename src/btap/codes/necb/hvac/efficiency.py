@@ -2699,6 +2699,7 @@ def _apply_boiler(boiler, tables, plant, audit, sizing_follows=False):
                           target=boiler.nameString())
 
     boiler_capacity = capacity_w
+    modulating = False
     # D-90: stage and rename from the base name, so a repeat pass neither
     # re-halves the plant nor appends a second capacity suffix
     name = _base_name(boiler)
@@ -2721,9 +2722,15 @@ def _apply_boiler(boiler, tables, plant, audit, sizing_follows=False):
         # passes; a lower band must not keep the modulating controls of (d). The
         # non-modulating state is the one the plant builder leaves: an explicit
         # ConstantFlow flow mode and a defaulted minimum part-load ratio.
+        # D-143: (6)(d)'s 25 % is how far the boiler turns down, not an
+        # engine minimum. EnergyPlus's minimum part-load ratio FORCES that
+        # much heat into the loop and trips the boiler above 99 C, so a
+        # modulating primary stays at the SDK's defaulted 0 like every other
+        # band; the modulating part-load curve carries the efficiency below
+        # 25 %, and the turndown is recorded in the audit.
+        boiler.resetMinimumPartLoadRatio()
         if modulating:
             boiler.setBoilerFlowMode('LeavingSetpointModulated')
-            boiler.setMinimumPartLoadRatio(plant['modulating_min_fraction'])
             # THE CLASS, not only the controls. (6)(d) names a MODULATING
             # boiler above the two-boiler threshold, and class resolution ran
             # later against the unchanged catalogue row — so a 400 kW primary
@@ -2739,7 +2746,6 @@ def _apply_boiler(boiler, tables, plant, audit, sizing_follows=False):
                 BAND_FORCED_CLASS_FEATURE, True)
         else:
             boiler.setBoilerFlowMode('ConstantFlow')
-            boiler.resetMinimumPartLoadRatio()
             # CROSSING DOWNWARD must clear it. One pass reads the proposed's
             # sizing and the next the reference's, so a plant can fall below
             # the threshold between passes, and a stale forced class would
@@ -2788,12 +2794,15 @@ def _apply_boiler(boiler, tables, plant, audit, sizing_follows=False):
                                   'capacity_source': capacity_source,
                                   'part_load_curve_class': klass,
                                   'class_source': class_source,
-                                  'curve': curve_label, 'form': curve_shape},
+                                  'curve': curve_label, 'form': curve_shape,
+                                  **({'modulating_turndown': plant['modulating_min_fraction']}
+                                     if modulating else {})},
                           value=f"thermal efficiency {ruby_round(thermal_eff, 3)} ({label}), "
                                 f"part-load curve {curve_label}",
                           evidence=f"{evidence}; the efficiency curve is evaluated on "
                                    "the EnteringBoiler temperature",
-                          article=article, ruling='D-89 D-90',
+                          article=article,
+                          ruling='D-89 D-90 D-143',
                           ahj=_boiler_class_ahj(klass, class_source,
                                                 boiler_capacity))
 

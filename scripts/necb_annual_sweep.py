@@ -54,10 +54,15 @@ when a row's `status` or `raw_status` (its first round's) differs, or a row
 appears or disappears. Unmet hours are recorded and printed, never gated:
 they move with most modelling changes. A row still over the limit after the
 capacity increase is tagged with its `known_cause` — a two-pipe changeover
-(D-131) or one shared unit over dissimilar zones (D-101) — and the run
-prints any over-limit row WITHOUT one. Shared units have their control zone
-elected after sizing, as the on-ramp does. The dispatch-only `annual-sweep` CI
-job runs `--check`.
+(D-131), one shared unit over dissimilar zones (D-101), or direct evaporative
+cooling over only in cooling (#449) — and the run prints any over-limit row
+WITHOUT one. Shared units have their control zone elected after sizing, as the
+on-ramp does.
+
+`--location` picks the CWEC 2020 weather, one location per NECB climate zone
+(`LOCATIONS`, #449); Toronto is the default. Each location has its own
+committed verdict (`verdict_path`), and `--check`/`--record` take it. The
+dispatch-only `annual-sweep` CI job runs `--check` at every location.
 
 Each EnergyPlus run takes an engine slot where the job limits are on (#314).
 Results go to `<out>/results.json`, one row per system.
@@ -67,6 +72,7 @@ from __future__ import annotations
 import argparse
 import contextlib
 import json
+import os
 import re
 import sqlite3
 import time
@@ -78,8 +84,22 @@ from pathlib import Path
 REPO = Path(__file__).resolve().parents[1]
 FIXTURE = REPO / "src/btap/modeling/hvac/data/5ZoneNoHVAC.osm"
 WEATHER = REPO / "tests/fixtures/weather"
-EPW = WEATHER / "CAN_ON_Toronto.Intl.AP.716240_CWEC2020.epw"
-DDY = WEATHER / "CAN_ON_Toronto.Intl.AP.716240_CWEC2020.ddy"
+#: One CWEC 2020 location per NECB climate zone (#449). Toronto is the
+#: committed gate the sizing sweeps share; the others find what only another
+#: climate exercises (deep cold, a mild marine winter). Each has its own
+#: committed verdict, `verdict_path(name)`.
+LOCATIONS = {
+    "vancouver": ("4", "CAN_BC_Vancouver.Intl.AP.718920_CWEC2020"),
+    "toronto": ("5", "CAN_ON_Toronto.Intl.AP.716240_CWEC2020"),
+    "montreal": ("6", "CAN_QC_Montreal-Trudeau.Intl.AP.716270_CWEC2020"),
+    "edmonton": ("7A", "CAN_AB_Edmonton.Intl.AP.711230_CWEC2020"),
+    "fort-mcmurray": ("7B", "CAN_AB_Fort.Mcmurray.AP.716890_CWEC2020"),
+    "yellowknife": ("8", "CAN_NT_Yellowknife.AP.719360_CWEC2020"),
+}
+DEFAULT_LOCATION = "toronto"
+_LOCATION = os.environ.get("BTAP_SWEEP_LOCATION", DEFAULT_LOCATION)
+EPW = WEATHER / f"{LOCATIONS[_LOCATION][1]}.epw"
+DDY = WEATHER / f"{LOCATIONS[_LOCATION][1]}.ddy"
 CODE = "necb2020"
 SPACE_MAP = {
     "Story 1 Core Space": ["Space Function", "Office open plan"],
@@ -93,6 +113,22 @@ STEP = 1.25
 ROUNDS = 3
 SEVERE = re.compile(r"\*\*\s+Severe\s+\*\*")
 FATAL = re.compile(r"\*\*\s+Fatal\s+\*\*")
+
+
+def use_location(name):
+    """Point the sweep at one of LOCATIONS. Workers are SPAWNED and re-import
+    this module, so the choice travels in the environment, not a global."""
+    global EPW, DDY
+    os.environ["BTAP_SWEEP_LOCATION"] = name
+    EPW = WEATHER / f"{LOCATIONS[name][1]}.epw"
+    DDY = WEATHER / f"{LOCATIONS[name][1]}.ddy"
+
+
+def verdict_path(name):
+    """Toronto keeps the original verdict file; each other location has its own."""
+    if name == DEFAULT_LOCATION:
+        return REPO / "tests/fixtures/annual_sweep_status.json"
+    return REPO / f"tests/fixtures/annual_sweep_status_{name}.json"
 
 
 def prepare(system_id, audit, zone_factors=None, pair=None):
@@ -274,6 +310,7 @@ def run_once(system_id, work, zone_factors, pair=None):
     # sizing run (D-101, #424); the sweep builds the same way, so it does too.
     import btap.modeling as modeling
     row["shared_units"] = len(modeling.elect_control_zones(model, audit=audit))
+    row["evaporative_cooling"] = len(model.getEvaporativeCoolerDirectResearchSpecials())
     with own_fan_curves(model), own_boiler_performance(model):
         hvac.efficiency.apply(model, code=CODE, audit=audit)
     row["efficiency_decisions"] = sum(
@@ -391,6 +428,7 @@ def next_factors(row, factors, global_factors):
 KNOWN_CAUSES = {
     "seasonal": "two-pipe: one mode at a time (D-131)",
     "shared": "one shared unit, one thermostat for dissimilar zones (D-101)",
+    "evaporative": "an evaporative cooler cannot meet every design day (#449)",
 }
 
 
@@ -406,6 +444,12 @@ def known_cause(row):
         return KNOWN_CAUSES["seasonal"]
     if row.get("shared_units"):
         return KNOWN_CAUSES["shared"]
+    # Only cooling is over: a larger evaporative cooler still cannot cool past
+    # the outdoor wet bulb, so the capacity increase cannot fix it (#449).
+    over = {mode for zone in (row.get("zone_unmet_h") or {}).values()
+            for mode, hours in zone.items() if hours > LIMIT_H}
+    if row.get("evaporative_cooling") and over == {"cooling"}:
+        return KNOWN_CAUSES["evaporative"]
     return None
 
 
@@ -462,8 +506,8 @@ def _one(system_id, out_root, rounds, pair, name):
     return row
 
 
-#: The committed verdict `--check` compares against and `--record` writes.
-VERDICT = REPO / "tests/fixtures/annual_sweep_status.json"
+#: The committed Toronto verdict; `verdict_path` names each location's.
+VERDICT = verdict_path(DEFAULT_LOCATION)
 #: Gated per row: a run that stops completing cleanly fails the check.
 GATED = ("status", "raw_status")
 #: Recorded for reading, never gated: they move with most modelling changes.
@@ -481,6 +525,7 @@ def verdict(rows):
     return {
         "provenance": {
             "script": "scripts/necb_annual_sweep.py", "code": CODE,
+            "location": os.environ.get("BTAP_SWEEP_LOCATION", DEFAULT_LOCATION),
             "epw": EPW.name, "ddy": DDY.name, "limit_h": LIMIT_H,
             "step": STEP, "rounds": ROUNDS, "source_revision": revision,
             "generated_utc": datetime.datetime.now(datetime.timezone.utc)
@@ -532,7 +577,12 @@ def main():
                     help="run folders to keep: all, or only rows not clean "
                          "or over the limit")
     ap.add_argument("--limit", type=int, help="first N tasks only (smoke)")
+    ap.add_argument("--location", choices=sorted(LOCATIONS), default=DEFAULT_LOCATION,
+                    help="CWEC 2020 weather (one per NECB climate zone); each "
+                         "location has its own committed verdict")
     args = ap.parse_args()
+    use_location(args.location)
+    verdict_file = verdict_path(args.location)
     if args.workers is None:
         import sys
         sys.path.insert(0, str(REPO))
@@ -581,10 +631,10 @@ def main():
           f"{sum(1 for row in rows if row.get('over_limit'))}, "
           f"of which without a known cause: {len(unexplained)} {unexplained}")
     if args.record:
-        VERDICT.write_text(json.dumps(verdict(rows), indent=2) + "\n")
-        print(f"wrote {VERDICT.relative_to(REPO)}")
+        verdict_file.write_text(json.dumps(verdict(rows), indent=2) + "\n")
+        print(f"wrote {verdict_file.relative_to(REPO)}")
     if args.check:
-        problems = compare(json.loads(VERDICT.read_text()), rows)
+        problems = compare(json.loads(verdict_file.read_text()), rows)
         for problem in problems:
             print(f"CHANGED {problem}")
         print(f"annual sweep: {len(rows)} systems, {len(problems)} gated change(s)")
