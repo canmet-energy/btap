@@ -666,7 +666,19 @@ delegation.
   -23.88 C, making it a cutoff rather than a rate. Sentences (5) (test-method
   certification) and (3) (specialized-exhaust exemption) are modeller/equipment
   scope.
-- **Who/when:** Claude under D-10 delegation, 2026-07-23.
+- **Amended 2027-01-01 (#227): the defrost rate is 0.012 /K.** The reference
+  rate in both editions, and in the catalogue's three exchanger profiles, moved
+  from the gem's 1.44 /K to the EnergyPlus IDD default, 0.012 /K. 1.44 took the
+  defrost fraction from 0.167 to 1.0 within 0.58 K below the threshold, so it
+  modelled a cutoff rather than a rate; Lennox's published defrost schedule
+  (3 min in 25 at -3 C, 7 in 15 at -35 C) gives about 0.0066 /K, within 2x of
+  the IDD default and about 120x below 1.44. Measured annually on the
+  catalogue's two central exchanger rows: Yellowknife heating fell 4-5 % and
+  site energy 3-4 %; Toronto moved about 0.03 %. The threshold (-23.3 C) and
+  initial fraction (0.167) are unchanged, and all three remain disclosed
+  modelling assumptions, not code values.
+- **Who/when:** Claude under D-10 delegation, 2026-07-23; amended by Claude
+  with phylroy, 2027-01-01 (#227).
 - **Evidence:** NECB 2020/2025 5.2.10.1 text via codes MCP; effectiveness_article/
   overshoot_article/modeling_note in reference_rules_{2020,2025}.json; the
   extended high-OA test (all 8 fields + (4)/(6) citations); audit decision now
@@ -12322,10 +12334,18 @@ constant-speed pump, also removed the Severe, but both kept the forced firing
 constant-speed pump raised pump energy about 80 %. Whether the reference pump
 should be constant speed, as 8.4.x.9.(6)(e) says, is a separate question.
 
-**Not changed.** Chillers carry the same 0.25 (8.4.x.10.(6)(h), "fully
-modulating down to 25%") as both minimum part-load and minimum unloading
-ratio. EnergyPlus treats a chiller's minimum differently (false loading, not
-forced delivery), so it is examined separately rather than changed here.
+**Not changed, and measured (#227).** Chillers carry the same 0.25
+(8.4.x.10.(6)(h), "fully modulating down to 25%") as both minimum part-load
+and minimum unloading ratio. The dispatcher raises a chiller's load to it as
+it does a boiler's, but a `Chiller:Electric:EIR` delivers only what its
+leaving-water setpoint asks for, so nothing is forced: on
+`vav-hw-hwbb-gasboiler-screwchiller` (Toronto, annual) delivered cooling was
+231.011 GJ both at 0.25 and at the EnergyPlus defaults (0.1 part-load, 0.2
+unloading). Below 0.25 the chiller cycles, which is what "fully modulating
+down to 25%" describes. The defaults instead false-load (hot-gas bypass) it:
+67 GJ of false load and 47 % more chiller electricity on that row, and 10-50 %
+(median 30 %) across all 49 catalogue chiller rows, with unmet hours and
+Severe errors unchanged.
 
 **Re-freeze.** No frozen scenario's heating plant reaches the modulating
 band (all are 352 kW or less), so no report moved; the re-freeze changed only

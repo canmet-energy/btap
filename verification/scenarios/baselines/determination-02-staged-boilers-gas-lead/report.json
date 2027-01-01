@@ -56,13 +56,13 @@
  },
  "reference": {
   "clean_run": true,
-  "total_site_kwh": 139947.2,
+  "total_site_kwh": 139936.1,
   "electricity_kwh": 56755.6,
-  "natural_gas_kwh": 83191.7,
+  "natural_gas_kwh": 83177.8,
   "district_heating_kwh": 0.0,
   "district_cooling_kwh": 0.0,
   "end_uses_kwh": {
-   "heating": 68594.4,
+   "heating": 68583.3,
    "cooling": 0.0,
    "fans": 24108.3,
    "pumps": 52.8,

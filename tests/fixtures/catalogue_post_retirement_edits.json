@@ -64,6 +64,44 @@
       "field": "sizing",
       "from": "necb_mau_hp",
       "to": "necb_mau_hp_mixed_air"
+    },
+    {
+      "id": "vav-hw-hwbb-erv-gasboiler-scrollchiller",
+      "field": "erv_profile",
+      "issue": "#227",
+      "from": {
+        "erv_heat_exchanger_type": "Rotary",
+        "erv_sensible_effectiveness": 0.75,
+        "erv_latent_effectiveness": 0.65,
+        "erv_frost_control_type": "ExhaustOnly",
+        "erv_frost_threshold_temperature": -23.3,
+        "erv_initial_defrost_time_fraction": 0.167,
+        "erv_defrost_time_fraction_increase_rate": 1.44,
+        "erv_economizer_lockout": true,
+        "erv_supply_air_outlet_temperature_control": true,
+        "erv_bypass_control_type": "BypassWhenOAFlowGreaterThanMinimum",
+        "erv_nominal_electric_power": 200.0
+      },
+      "to": "rotary_erv"
+    },
+    {
+      "id": "pvav-hw-hwbb-hrv-gasboiler",
+      "field": "erv_profile",
+      "issue": "#227",
+      "from": {
+        "erv_heat_exchanger_type": "Plate",
+        "erv_sensible_effectiveness": 0.75,
+        "erv_latent_effectiveness": 0.0,
+        "erv_frost_control_type": "ExhaustOnly",
+        "erv_frost_threshold_temperature": -23.3,
+        "erv_initial_defrost_time_fraction": 0.167,
+        "erv_defrost_time_fraction_increase_rate": 1.44,
+        "erv_economizer_lockout": true,
+        "erv_supply_air_outlet_temperature_control": true,
+        "erv_bypass_control_type": "BypassWhenOAFlowGreaterThanMinimum",
+        "erv_nominal_electric_power": 150.0
+      },
+      "to": "plate_hrv"
     }
   ]
 }

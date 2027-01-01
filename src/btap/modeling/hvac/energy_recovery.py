@@ -13,12 +13,11 @@ pure relocation, and `tests/modeling/test_energy_recovery_is_family_neutral.py`
 pins the two catalogue rows that already use them against a
 ForwardTranslator-level baseboard taken before the move.
 
-**`needs_erv` alone is not a recovery request this module can satisfy.**
-`validate_energy_recovery` requires all eleven `erv_*` parameters and raises
-otherwise, because an exchanger needs effectiveness, frost control, bypass
-behaviour and parasitic power — none of which a single boolean supplies. A
-caller that sets the flag without them FAILS rather than receiving a device
-built from invented defaults.
+**`needs_erv` alone gets a NAMED, cited profile, never invented values.**
+`resolve_energy_recovery` expands `erv_profile` (or the declared default
+profile) under any explicit `erv_*` keys and validates the result, and
+`validate_energy_recovery` runs the same resolution before a build; the
+audit records which profile a build used.
 """
 from __future__ import annotations
 
@@ -63,7 +62,8 @@ ERV_BOOLEAN_FIELDS = (
 #:   below the threshold and EnergyPlus caps it at 1, so above 10 /K it goes
 #:   from its initial value to 1 within 0.1 K, the resolution EPW weather
 #:   records dry-bulb in: a step, not a rate. The gem's 1.44 /K (a cutoff by
-#:   -23.88 C, D-15) is inside it; whether to keep it is #227's question.
+#:   -23.88 C) is inside it; the profiles and the NECB reference use the IDD
+#:   default 0.012 /K since #227 (D-15).
 ERV_NUMBER_BOUNDS = MappingProxyType({
     'erv_sensible_effectiveness': (0.0, 1.0),
     'erv_latent_effectiveness': (0.0, 1.0),
@@ -184,7 +184,10 @@ def validate_energy_recovery(config):
     """
     if not config.get('needs_erv'):
         return
-    _validate_recovery_fields(config)
+    # Resolved, not read raw: a row naming an `erv_profile` carries none of
+    # the eleven fields itself, and a raw check refused every such central
+    # row (#227).
+    resolve_energy_recovery(config)
 
 
 def _validate_recovery_fields(config):

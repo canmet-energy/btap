@@ -4331,7 +4331,7 @@
   "inputs": {
    "run_period": "full year",
    "clean_run": true,
-   "total_site_kwh": 164025,
+   "total_site_kwh": 164014,
    "unmet_heating_h": 0.0,
    "unmet_cooling_h": 0.0,
    "unmet_tolerance_c": {
@@ -4347,9 +4347,9 @@
   "action": "proposed EXCEEDS the building energy target",
   "inputs": {
    "proposed_kwh": 177550.0,
-   "reference_building_energy_target_kwh": 164025.0
+   "reference_building_energy_target_kwh": 164013.9
   },
-  "value": "margin -13525.0 kWh (-8.2%)",
+  "value": "margin -13536.1 kWh (-8.3%)",
   "article": "8.4.1.2.(2)",
   "level": "decision"
  },
@@ -4357,8 +4357,8 @@
   "step": "compliance",
   "action": "no energy performance tier achieved (over the target)",
   "inputs": {
-   "percent_of_target": 108.2,
-   "improvement_percent": -8.2
+   "percent_of_target": 108.3,
+   "improvement_percent": -8.3
   },
   "article": "10.1.2.1. (Table verified identical 2020/2025)",
   "level": "decision"

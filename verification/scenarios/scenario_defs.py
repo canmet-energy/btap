@@ -478,6 +478,11 @@ DETERMINATION_SCENARIOS = [
     # D-135 (#391) counts unmet hours at a 1.0 C reporting tolerance instead
     # of EnergyPlus's 0.2 C: reference cooling unmet 8.25 -> 0.0 h. No energy
     # moves (it changes the count, not the operation): still 108.2%.
+    #
+    # 108.2 -> 108.3 after #227 (D-15) moves the reference exchanger's defrost
+    # rate from the gem's 1.44 /K cutoff to 0.012 /K. Thermal Zone 5's
+    # reference unit (71.5% OA) gets a rotary HX; it now keeps recovering in
+    # the coldest hours, so the target falls and proposed/target rises.
     {"id": "determination-03-18-vav-hw-subset-reheat-annual",
      "lane": "parity", "kind": "cli", "replaces": [],
      "argv": ["<CORPUS>/18-vav-hw-subset-reheat.osm",
@@ -511,7 +516,7 @@ DETERMINATION_SCENARIOS = [
           "value": 0.0},
          # And the verdict is about the PROPOSED building.
          {"op": "json_equals", "file": "report.json",
-          "path": "percent_of_target", "value": 108.2},
+          "path": "percent_of_target", "value": 108.3},
          {"op": "json_equals", "file": "report.json", "path": "compliant",
           "value": False},
      ]},
@@ -1001,6 +1006,9 @@ SYSTEM_25_SCENARIOS = [
     # consequence of a leaner reference, so the pins follow it. The scenario
     # still witnesses what it exists for: the D-111 order and AHJ-26 in the
     # conditions, with reference unmet hours of 11.25 / 2.25 h.
+    # #227 (D-15): the reference exchanger's defrost rate moves from the
+    # gem's 1.44 /K cutoff to 0.012 /K; reference heating unmet hours move
+    # 11.25 -> 11.0 h. Still not compliant.
     {"id": "determination-07-system2-terminal-first-annual",
      "lane": "parity", "kind": "api", "replaces": [],
      "api_call": {"code": "necb2020", "simulate": "annual", "hdd": 3890,
@@ -1027,7 +1035,7 @@ SYSTEM_25_SCENARIOS = [
           "value": True},
          {"op": "json_equals", "file": "report.json",
           "path": "reference.unmet_occupied_hours",
-          "value": {"heating": 11.25, "cooling": 2.25}},
+          "value": {"heating": 11.0, "cooling": 2.25}},
          {"op": "json_equals", "file": "report.json",
           "path": "compliance_determination", "value": "conditional"},
          {"op": "json_equals", "file": "report.json",
@@ -1067,6 +1075,10 @@ SYSTEM_25_SCENARIOS = [
 #: control type sits on the outdoor-air controller rather than on the
 #: exchanger. Node names are deliberately NOT pinned — they move with any
 #: unrelated topology change.
+#:
+#: Since #227 the row names the `rotary_erv` profile: latent 0.74 and a -15 C
+#: wheel threshold (it carried the plate's -23.3 C inline), and the IDD
+#: defrost rate 0.012 /K instead of the gem's 1.44 /K.
 ERV_ROW = "vav-hw-hwbb-erv-gasboiler-scrollchiller"
 
 ERV_SEAL = ("python-only:first frozen to cover a catalogue needs_erv row "
@@ -1078,21 +1090,21 @@ _ERV_IDF_LINES = [
     f"  {ERV_ROW} | Thermal Zone 1 Rotary ERV, !- Name",
     "  0.75,                                   !- Sensible Effectiveness at "
     "100% Heating Air Flow {dimensionless}",
-    "  0.65,                                   !- Latent Effectiveness at "
+    "  0.74,                                   !- Latent Effectiveness at "
     "100% Heating Air Flow {dimensionless}",
     "  0.75,                                   !- Sensible Effectiveness at "
     "100% Cooling Air Flow {dimensionless}",
-    "  0.65,                                   !- Latent Effectiveness at "
+    "  0.74,                                   !- Latent Effectiveness at "
     "100% Cooling Air Flow {dimensionless}",
     "  200,                                    !- Nominal Electric Power {W}",
     "  Yes,                                    !- Supply Air Outlet "
     "Temperature Control",
     "  Rotary,                                 !- Heat Exchanger Type",
     "  ExhaustOnly,                            !- Frost Control Type",
-    "  -23.3,                                  !- Threshold Temperature {C}",
+    "  -15,                                    !- Threshold Temperature {C}",
     "  0.167,                                  !- Initial Defrost Time "
     "Fraction {dimensionless}",
-    "  1.44,                                   !- Rate of Defrost Time "
+    "  0.012,                                  !- Rate of Defrost Time "
     "Fraction Increase {1/K}",
     "  Yes,                                    !- Economizer Lockout",
     "  BypassWhenOAFlowGreaterThanMinimum,     !- Heat Recovery Bypass "
@@ -1183,6 +1195,10 @@ EDITION_SCENARIOS = [
     # cooling days: reference fans 20.9 -> 22.0 MWh displace gas heating
     # 64.0 -> 63.3 MWh, so the reference's GHG falls again and the proposed
     # is 104.6% of the GHG target. Energy 96.1 -> 95.8% of target, tier 1.
+    # #227 (D-15): the reference exchanger's defrost rate moves from the
+    # gem's 1.44 /K cutoff to 0.012 /K, so it keeps recovering in the coldest
+    # hours; the reference's gas falls and the proposed is 104.7% of the GHG
+    # target. Tier 1 and the compliant determination are unchanged.
     {"id": f"determination-01-baseboard-gas-{NECB2025_EDITION}",
      "lane": "parity", "kind": "api", "replaces": [],
      "api_call": {"code": NECB2025_EDITION, "simulate": "annual",
@@ -1211,7 +1227,7 @@ EDITION_SCENARIOS = [
          {"op": "json_equals", "file": "report.json", "path": "ghg.level",
           "value": None},
          {"op": "json_equals", "file": "report.json",
-          "path": "ghg.percent_of_ghg_target", "value": 104.6},
+          "path": "ghg.percent_of_ghg_target", "value": 104.7},
          {"op": "audit_entry", "step": "compliance", "level": "decision",
           "action": "proposed does not exceed the building energy target",
           "article": "8.4.1.2.(2)", "count": 1},

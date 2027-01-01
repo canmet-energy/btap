@@ -134,6 +134,20 @@ class TestTheFlagAloneIsNotARequest(unittest.TestCase):
         hx = model.getHeatExchangerAirToAirSensibleAndLatents()[0]
         self.assertEqual('ExhaustOnly', hx.frostControlType())
 
+    def test_every_family_builds_a_NAMED_profile(self):
+        # #227: VAV's preflight and loop naming read the eleven fields off
+        # the raw row, so a VAV row naming a profile was refused. `crah`
+        # builds no outdoor-air system to recover from (see above).
+        for family in OA_FAMILIES:
+            if family == 'crah':
+                continue
+            with self.subTest(family=family):
+                model = _build(_a_row_of(family), needs_erv=True,
+                               erv_profile='plate_hrv')
+                hx = model.getHeatExchangerAirToAirSensibleAndLatents()[0]
+                self.assertAlmostEqual(-13.3, hx.thresholdTemperature())
+                self.assertAlmostEqual(0.0, hx.latentEffectivenessat100HeatingAirFlow())
+
     def test_an_out_of_range_effectiveness_is_refused(self):
         with self.assertRaises(ValueError):
             _build(_a_row_of('psz'), **dict(ERV,

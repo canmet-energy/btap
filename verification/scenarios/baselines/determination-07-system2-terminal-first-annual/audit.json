@@ -4608,8 +4608,8 @@
   "inputs": {
    "run_period": "full year",
    "clean_run": true,
-   "total_site_kwh": 179158,
-   "unmet_heating_h": 11.25,
+   "total_site_kwh": 179131,
+   "unmet_heating_h": 11.0,
    "unmet_cooling_h": 2.25,
    "unmet_tolerance_c": {
     "heating": 1.0,
@@ -4624,9 +4624,9 @@
   "action": "proposed EXCEEDS the building energy target",
   "inputs": {
    "proposed_kwh": 180650.0,
-   "reference_building_energy_target_kwh": 179158.3
+   "reference_building_energy_target_kwh": 179130.6
   },
-  "value": "margin -1491.7 kWh (-0.8%)",
+  "value": "margin -1519.4 kWh (-0.8%)",
   "article": "8.4.1.2.(2)",
   "level": "decision"
  },
@@ -4669,7 +4669,7 @@
   "action": "unmet heating hours within 100 h for both buildings",
   "inputs": {
    "proposed_h": 0.0,
-   "reference_h": 11.25,
+   "reference_h": 11.0,
    "limit_h": 100,
    "basis": "worst heated block",
    "failing_blocks": null
