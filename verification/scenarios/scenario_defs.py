@@ -1188,6 +1188,10 @@ EDITION_SCENARIOS = [
     # cooling days: reference fans 20.9 -> 22.0 MWh displace gas heating
     # 64.0 -> 63.3 MWh, so the reference's GHG falls again and the proposed
     # is 104.6% of the GHG target. Energy 96.1 -> 95.8% of target, tier 1.
+    # #227 (D-15): the reference exchanger's defrost rate moves from the
+    # gem's 1.44 /K cutoff to 0.012 /K, so it keeps recovering in the coldest
+    # hours; the reference's gas falls and the proposed is 104.7% of the GHG
+    # target. Tier 1 and the compliant determination are unchanged.
     {"id": f"determination-01-baseboard-gas-{NECB2025_EDITION}",
      "lane": "parity", "kind": "api", "replaces": [],
      "api_call": {"code": NECB2025_EDITION, "simulate": "annual",
@@ -1216,7 +1220,7 @@ EDITION_SCENARIOS = [
          {"op": "json_equals", "file": "report.json", "path": "ghg.level",
           "value": None},
          {"op": "json_equals", "file": "report.json",
-          "path": "ghg.percent_of_ghg_target", "value": 104.6},
+          "path": "ghg.percent_of_ghg_target", "value": 104.7},
          {"op": "audit_entry", "step": "compliance", "level": "decision",
           "action": "proposed does not exceed the building energy target",
           "article": "8.4.1.2.(2)", "count": 1},
