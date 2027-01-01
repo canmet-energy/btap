@@ -478,6 +478,11 @@ DETERMINATION_SCENARIOS = [
     # D-135 (#391) counts unmet hours at a 1.0 C reporting tolerance instead
     # of EnergyPlus's 0.2 C: reference cooling unmet 8.25 -> 0.0 h. No energy
     # moves (it changes the count, not the operation): still 108.2%.
+    #
+    # 108.2 -> 108.3 after #227 (D-15) moves the reference exchanger's defrost
+    # rate from the gem's 1.44 /K cutoff to 0.012 /K. Thermal Zone 5's
+    # reference unit (71.5% OA) gets a rotary HX; it now keeps recovering in
+    # the coldest hours, so the target falls and proposed/target rises.
     {"id": "determination-03-18-vav-hw-subset-reheat-annual",
      "lane": "parity", "kind": "cli", "replaces": [],
      "argv": ["<CORPUS>/18-vav-hw-subset-reheat.osm",
@@ -511,7 +516,7 @@ DETERMINATION_SCENARIOS = [
           "value": 0.0},
          # And the verdict is about the PROPOSED building.
          {"op": "json_equals", "file": "report.json",
-          "path": "percent_of_target", "value": 108.2},
+          "path": "percent_of_target", "value": 108.3},
          {"op": "json_equals", "file": "report.json", "path": "compliant",
           "value": False},
      ]},
