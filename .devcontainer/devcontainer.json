@@ -18,9 +18,10 @@
 		"PYTEST_XDIST_AUTO_NUM_WORKERS": "8",
 		// Machine-wide limits on heavy local jobs, for every agent, terminal and
 		// worktree in this container (#314, btap/simulation/slots.py). Applied
-		// when the container is created. Off in CI and for users.
+		// when the container is created. Off in CI and for users. `auto` sizes
+		// the EnergyPlus pool from the host: cores, capped at installed GB / 2.
 		"BTAP_SUITE_SLOTS": "3",
-		"BTAP_ENGINE_SLOTS": "4"
+		"BTAP_ENGINE_SLOTS": "auto"
 	},
 	"customizations": {
 		"vscode": {
