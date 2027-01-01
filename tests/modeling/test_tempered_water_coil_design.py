@@ -102,6 +102,28 @@ class TestTemperedWaterCoilDesign(unittest.TestCase):
                              sizing.zoneCoolingDesignSupplyAirTemperatureInputMethod())
             self.assertAlmostEqual(0.0085, sizing.zoneCoolingDesignSupplyAirHumidityRatio())
 
+    @staticmethod
+    def _warmest_minimums(model):
+        return [m.to_SetpointManagerWarmest().get().minimumSetpointTemperature()
+                for loop in model.getAirLoopHVACs()
+                for m in loop.supplyOutletNode().setpointManagers()
+                if m.to_SetpointManagerWarmest().is_initialized()]
+
+    def test_a_MAU_reset_on_tempered_water_never_asks_for_air_colder_than_the_bound(self):
+        # #450: the MAU designs at a reachable 20 C, so its Sizing:System was
+        # left alone, but its Warmest reset fell to 13 C on 15 C water and the
+        # coil controller raised a Severe every summer.
+        model = _build('mau-fc4-gas-chw-gasboiler-scrollchiller', TEMPERED)
+        t_min, _ = self._bounds(model)
+        minimums = self._warmest_minimums(model)
+        self.assertTrue(minimums)
+        for value in minimums:
+            self.assertAlmostEqual(t_min, value)
+
+    def test_the_SAME_MAU_on_ordinary_chilled_water_keeps_its_13_C_reset(self):
+        self.assertEqual([13.0], self._warmest_minimums(
+            _build('mau-fc4-gas-chw-gasboiler-scrollchiller')))
+
     def test_a_VAV_coil_on_tempered_water_gets_a_reachable_design_AND_setpoint(self):
         model = _build('vav-hw-gasboiler-scrollchiller', TEMPERED)
         t_min, w_min = self._bounds(model)
