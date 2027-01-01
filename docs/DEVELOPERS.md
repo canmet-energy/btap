@@ -139,7 +139,11 @@ limits how many heavy jobs run at once (#314):
 | Variable | Devcontainer | Limits |
 |---|---|---|
 | `BTAP_SUITE_SLOTS` | 3 | parallel (pytest-xdist) runs, including `-n 1` |
-| `BTAP_ENGINE_SLOTS` | 4 | EnergyPlus simulations that btap's Python code runs locally |
+| `BTAP_ENGINE_SLOTS` | `auto` | EnergyPlus simulations that btap's Python code runs locally |
+
+`auto` sizes a pool from the host's hardware: one EnergyPlus run per usable
+core, capped at installed memory / 2 GB (32 on a 32-core, 123 GB host; 16 on a
+48-core, 32 GB one). Either variable also takes a whole number.
 
 Serial runs, `--collect-only`, and a pytest run started by another that already
 holds a slot do not take one.
