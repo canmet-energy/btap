@@ -2794,13 +2794,21 @@ def _apply_boiler(boiler, tables, plant, audit, sizing_follows=False):
                                   'capacity_source': capacity_source,
                                   'part_load_curve_class': klass,
                                   'class_source': class_source,
-                                  'curve': curve_label, 'form': curve_shape,
-                                  **({'modulating_turndown': plant['modulating_min_fraction']}
-                                     if modulating else {})},
+                                  'curve': curve_label, 'form': curve_shape},
                           value=f"thermal efficiency {ruby_round(thermal_eff, 3)} ({label}), "
                                 f"part-load curve {curve_label}",
+                          # The turndown rides in the evidence, not `inputs`:
+                          # the input FIELD SET is the choice's identity in
+                          # AHJ supersession (path.py), so a band-dependent
+                          # field would stop a later pass superseding an
+                          # earlier one across the 352 kW threshold.
                           evidence=f"{evidence}; the efficiency curve is evaluated on "
-                                   "the EnteringBoiler temperature",
+                                   "the EnteringBoiler temperature"
+                                   + (f"; modulating down to "
+                                      f"{plant['modulating_min_fraction']:.0%} of capacity "
+                                      "(8.4.x.9.(6)(d)), recorded rather than set as the "
+                                      "engine minimum part-load ratio"
+                                      if modulating else ""),
                           article=article,
                           ruling='D-89 D-90 D-143',
                           ahj=_boiler_class_ahj(klass, class_source,

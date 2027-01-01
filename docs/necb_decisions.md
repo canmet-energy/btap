@@ -12309,8 +12309,10 @@ never reach the band.
 of 0 in every band. A modulating primary keeps `LeavingSetpointModulated` and
 the modulating class, so its part-load efficiency below 25 % comes from the
 Code's own modulating curve (Table 8.4.5.2.-B / 8.4.6.2.-B, which runs below
-25 %). The turndown is recorded in the boiler's audit entry as
-`modulating_turndown` with this ruling. Setting the minimum to 0 removed every
+25 %). The turndown is recorded in the boiler audit entry's evidence, not as
+an input field: the input field set identifies a choice for AHJ supersession,
+and a band-only field stopped a later pass from retiring AHJ-14 when the plant
+crossed up past 352 kW. Setting the minimum to 0 removed every
 Severe in the affected runs and left Toronto bit-identical; unmet hours did
 not change in any run.
 

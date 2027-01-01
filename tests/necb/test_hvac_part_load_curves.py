@@ -574,7 +574,8 @@ class TestTheTableCoversEveryPermittedInput(unittest.TestCase):
         model, boiler = boiler_model(capacity_w=400_000.0)
         audit = apply_boiler(boiler)
         entry = [e for e in audit.entries if e['action'] == 'boiler efficiency applied'][-1]
-        self.assertEqual(0.25, entry['inputs']['modulating_turndown'])
+        self.assertIn('modulating down to 25% of capacity', entry['evidence'])
+        self.assertNotIn('modulating_turndown', entry['inputs'])
         self.assertIn('D-143', entry['ruling'])
         self.assertEqual('LeavingSetpointModulated', boiler.boilerFlowMode())
         self.assertEqual(0.0, boiler.minimumPartLoadRatio(),
