@@ -713,10 +713,12 @@ has its own verdict, `tests/fixtures/annual_sweep_status_<location>.json`
 record every location when a change moves any of them. The dispatch-only
 `annual-sweep` CI job runs `--check` once per location, in a matrix.
 
-For a one-off check beyond the catalogue, `--pairs` runs the 2622 plant-pair
-substitutions annually instead (with `--rounds 0 --keep failures` about
-40 min at 16 workers on a 48-vCPU host). `--check` and `--record` refuse it:
-the pairs have no committed annual verdict.
+`--pairs` runs the 2622 plant-pair substitutions annually instead, first
+round only (`PAIR_ROUNDS = 0`; about 40 min at 16 workers with
+`--keep failures`). It has its own committed verdict,
+`tests/fixtures/annual_pair_sweep_status.json`, recorded and checked at
+Toronto only: the six-location run found the same verdict everywhere (#450).
+`--check` fails at once for a location with no recorded verdict.
 
 ## Pinned oracle
 
@@ -759,7 +761,7 @@ attribution together. Never hand-edit a golden. Full instructions are in
 | `verify-sweeps` | catalogue and authored-sample sizing sweeps, re-run and diffed, beside `verify` |
 | `parity` | live pinned oracle, SmallOffice gate, optional golden export |
 | `parity-scenarios` | annual frozen scenarios, in parallel with `parity` |
-| `annual-sweep` | the annual NECB catalogue sweep, re-run and diffed (`--check`) |
+| `annual-sweep` | the annual NECB catalogue sweep at six locations, plus the plant-pair sweep at Toronto, re-run and diffed (`--check`) |
 | `main-red` | on a failed push run on `main`, opens/updates an assigned issue (D-94) |
 
 Beside it, `.github/workflows/decisions.yml` is a **separate path-unfiltered
