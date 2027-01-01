@@ -55,7 +55,8 @@ appears or disappears. Unmet hours are recorded and printed, never gated:
 they move with most modelling changes. A row still over the limit after the
 capacity increase is tagged with its `known_cause` — a two-pipe changeover
 (D-131), one shared unit over dissimilar zones (D-101), or direct evaporative
-cooling over only in cooling (#449) — and the run prints any over-limit row
+cooling over only in cooling, or VRF terminals without a backup coil over only
+in heating (#449) — and the run prints any over-limit row
 WITHOUT one. Shared units have their control zone elected after sizing, as the
 on-ramp does.
 
@@ -311,6 +312,9 @@ def run_once(system_id, work, zone_factors, pair=None):
     import btap.modeling as modeling
     row["shared_units"] = len(modeling.elect_control_zones(model, audit=audit))
     row["evaporative_cooling"] = len(model.getEvaporativeCoolerDirectResearchSpecials())
+    row["vrf_terminals_without_backup"] = sum(
+        not t.supplementalHeatingCoil().is_initialized()
+        for t in model.getZoneHVACTerminalUnitVariableRefrigerantFlows())
     with own_fan_curves(model), own_boiler_performance(model):
         hvac.efficiency.apply(model, code=CODE, audit=audit)
     row["efficiency_decisions"] = sum(
@@ -429,6 +433,8 @@ KNOWN_CAUSES = {
     "seasonal": "two-pipe: one mode at a time (D-131)",
     "shared": "one shared unit, one thermostat for dissimilar zones (D-101)",
     "evaporative": "an evaporative cooler cannot meet every design day (#449)",
+    "vrf_no_backup": "VRF terminals with no backup below the outdoor unit's -25 C "
+                     "cutoff; the terminal_backup option adds one (#449)",
 }
 
 
@@ -450,6 +456,8 @@ def known_cause(row):
             for mode, hours in zone.items() if hours > LIMIT_H}
     if row.get("evaporative_cooling") and over == {"cooling"}:
         return KNOWN_CAUSES["evaporative"]
+    if row.get("vrf_terminals_without_backup") and over == {"heating"}:
+        return KNOWN_CAUSES["vrf_no_backup"]
     return None
 
 

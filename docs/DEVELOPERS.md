@@ -698,7 +698,8 @@ or a row appears or disappears. Unmet hours are recorded and printed but never
 gated. Shared units have their control zone elected after sizing, as the
 `--hvac-system` on-ramp does, and a row still over 100 h is tagged with its
 known cause (two-pipe changeover, D-131; one shared unit, D-101; direct
-evaporative cooling over only in cooling, #449); the run prints any over-limit
+evaporative cooling over only in cooling, or VRF terminals without a backup coil
+over only in heating, #449); the run prints any over-limit
 row without one. Locally it is a heavy job: one annual run per system per
 round.
 

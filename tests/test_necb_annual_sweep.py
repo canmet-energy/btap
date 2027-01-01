@@ -58,6 +58,17 @@ class TestTheKnownCauses(unittest.TestCase):
             {"evaporative_cooling": 0, "zone_unmet_h": cooling}))
 
 
+    def test_a_vrf_without_backup_is_a_cause_only_when_heating_alone_is_over(self):
+        heating = {"Z1": {"heating": 950.0, "cooling": 40.0}}
+        both = {"Z1": {"heating": 950.0, "cooling": 140.0}}
+        self.assertIn("terminal_backup", sweep.known_cause(
+            {"vrf_terminals_without_backup": 5, "zone_unmet_h": heating}))
+        self.assertIsNone(sweep.known_cause(
+            {"vrf_terminals_without_backup": 5, "zone_unmet_h": both}))
+        self.assertIsNone(sweep.known_cause(
+            {"vrf_terminals_without_backup": 0, "zone_unmet_h": heating}))
+
+
 class TestTheLocations(unittest.TestCase):
     def test_every_location_ships_its_weather_and_toronto_keeps_its_verdict(self):
         for name, (_zone, stem) in sweep.LOCATIONS.items():

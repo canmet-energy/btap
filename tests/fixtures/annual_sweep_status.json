@@ -2,13 +2,14 @@
   "provenance": {
     "script": "scripts/necb_annual_sweep.py",
     "code": "necb2020",
+    "location": "toronto",
     "epw": "CAN_ON_Toronto.Intl.AP.716240_CWEC2020.epw",
     "ddy": "CAN_ON_Toronto.Intl.AP.716240_CWEC2020.ddy",
     "limit_h": 100.0,
     "step": 1.25,
     "rounds": 3,
-    "source_revision": "768e3c10a289e981b338f0dd14087639679c036e",
-    "generated_utc": "2026-12-31T19:52:31+00:00"
+    "source_revision": "faef5721a632e759c70433c115e3b3f5a3fd7250",
+    "generated_utc": "2027-01-01T01:18:39+00:00"
   },
   "systems": [
     {
@@ -564,9 +565,9 @@
       "severe": 0,
       "fatal": 0,
       "capacity_rounds": 0,
-      "raw_unmet_heat_occ_h": 78.5,
+      "raw_unmet_heat_occ_h": 0.0,
       "raw_unmet_cool_occ_h": 70.5,
-      "unmet_heat_occ_h": 78.5,
+      "unmet_heat_occ_h": 0.0,
       "unmet_cool_occ_h": 70.5,
       "over_limit": false,
       "known_cause": null
@@ -1189,15 +1190,15 @@
     },
     {
       "id": "psz-hw-hwbb-gasboiler",
-      "status": "simulation_error",
+      "status": "ok",
       "raw_status": "ok",
-      "severe": 2,
+      "severe": 0,
       "fatal": 0,
-      "capacity_rounds": 1,
+      "capacity_rounds": 3,
       "raw_unmet_heat_occ_h": 0.0,
       "raw_unmet_cool_occ_h": 967.5,
       "unmet_heat_occ_h": 0.0,
-      "unmet_cool_occ_h": 728.25,
+      "unmet_cool_occ_h": 265.5,
       "over_limit": true,
       "known_cause": "one shared unit, one thermostat for dissimilar zones (D-101)"
     },
