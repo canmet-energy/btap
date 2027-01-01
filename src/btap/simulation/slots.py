@@ -11,6 +11,11 @@ OFF unless the pool's variable is set, so CI and ordinary users are unaffected:
 * ``BTAP_SUITE_SLOTS``  -- parallel pytest runs (the root ``conftest.py``);
 * ``BTAP_SLOT_DIR``     -- the lock directory, if not the default.
 
+Either pool variable may be ``auto``: the pool is then sized from the
+machine's HARDWARE (`auto_limit`), not its current load, so every job on one
+machine agrees on the same count. A machine much larger or smaller than the
+one a fixed number was picked for then needs no edit.
+
 What makes it safe:
 
 * **The kernel releases a lock when its last holder exits**, however it dies,
@@ -47,15 +52,55 @@ DIRECTORY_VARIABLE = "BTAP_SLOT_DIR"
 POLL_SECONDS = 0.25
 
 
+#: `auto` sizing, per pool: (CPUs per slot, GB of installed memory per slot).
+#: An EnergyPlus run takes one core and, for the catalogue's and most
+#: compliance models, well under 2 GB. A parallel pytest run is `-n 8` SDK
+#: workers, each loading the OpenStudio SDK.
+AUTO = {ENGINE: (1, 2.0), SUITE: (8, 16.0)}
+
+
+def _usable_cpus():
+    try:
+        return len(os.sched_getaffinity(0))
+    except AttributeError:
+        return os.cpu_count() or 1
+
+
+def _total_gb():
+    try:
+        with open("/proc/meminfo", encoding="utf-8") as meminfo:
+            for line in meminfo:
+                if line.startswith("MemTotal:"):
+                    return int(line.split()[1]) / 1_048_576.0
+    except (OSError, ValueError, IndexError):
+        pass
+    return None
+
+
+def auto_limit(pool):
+    """The pool size `auto` means on this machine: the usable CPUs and the
+    INSTALLED memory each divided by the pool's share (`AUTO`), the smaller
+    of the two, at least 1. Installed rather than available memory and no
+    load average, so the count does not depend on when a job asks."""
+    cpus_each, gb_each = AUTO[pool]
+    count = _usable_cpus() // cpus_each
+    total = _total_gb()
+    if total is not None:
+        count = min(count, int(total // gb_each))
+    return max(count, 1)
+
+
 def limit(pool):
     """How many jobs the pool admits, or None when it is off. A bad value is
     refused: reading it as "off" would silently remove the protection."""
     raw = os.environ.get(VARIABLES[pool], "").strip()
     if not raw:
         return None
+    if raw.lower() == "auto":
+        return auto_limit(pool)
     if not (raw.isascii() and raw.isdigit()) or int(raw) < 1:
         raise ValueError(f"{VARIABLES[pool]}={raw!r}: use a whole number of at "
-                         "least 1, or unset it to turn the limit off")
+                         "least 1 or 'auto', or unset it to turn the limit off")
     return int(raw)
 
 

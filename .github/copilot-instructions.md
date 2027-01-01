@@ -27,7 +27,8 @@ approval. Three concurrent test suites plus two EnergyPlus runs were going
 when the 32 GB WSL2 VM went down on 2026-09-08 (recorded as out of memory).
 
 **The one exception: the job limits (#314).** They are on for YOUR job only if
-`echo "$BTAP_SUITE_SLOTS $BTAP_ENGINE_SLOTS"` prints two numbers, your tree
+`echo "$BTAP_SUITE_SLOTS $BTAP_ENGINE_SLOTS"` prints two values (numbers or
+`auto`, which sizes the pool from the machine's hardware), your tree
 has the root `conftest.py`, AND
 `"$PY" -c "import btap.simulation.slots as s; print(s.__file__)"` prints a
 path in your own tree. Run it with the `PYTHONPATH` your job will use, and set

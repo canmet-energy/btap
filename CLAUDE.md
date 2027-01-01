@@ -686,7 +686,11 @@ safe to parallelise). CI's 36-vCPU runner is where those lanes run with
 **The job limits are ON only where their variables are set (#314).** The
 devcontainer sets `BTAP_SUITE_SLOTS=3` (parallel pytest runs, taken by the
 root `conftest.py`) and `BTAP_ENGINE_SLOTS=4` (local EnergyPlus, taken by
-`Local.execute`). Extra jobs wait for a slot. A container created before #314
+`Local.execute`). Extra jobs wait for a slot. Either may be `auto`, sized
+from the machine's hardware (`slots.auto_limit`: one EnergyPlus run per core
+up to installed GB / 2, one suite per eight cores up to GB / 16), so a host
+much larger or smaller than the one a fixed number was picked for needs no
+edit. A container created before #314
 does not have the variables, and code from before #314 ignores them. CHECK
 BOTH, with the interpreter and `PYTHONPATH` your job will use. From a
 worktree, a script without its own `PYTHONPATH` imports the MAIN checkout's
