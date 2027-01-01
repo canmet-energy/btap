@@ -89,13 +89,15 @@ WEATHER = REPO / "tests/fixtures/weather"
 #: committed gate the sizing sweeps share; the others find what only another
 #: climate exercises (deep cold, a mild marine winter). Each has its own
 #: committed verdict, `verdict_path(name)`.
+#: Their weather sits in `weather/climates/`, out of the CLI's `--city`
+#: search, which reads only the top level of `tests/fixtures/weather/`.
 LOCATIONS = {
-    "vancouver": ("4", "CAN_BC_Vancouver.Intl.AP.718920_CWEC2020"),
+    "vancouver": ("4", "climates/CAN_BC_Vancouver.Intl.AP.718920_CWEC2020"),
     "toronto": ("5", "CAN_ON_Toronto.Intl.AP.716240_CWEC2020"),
-    "montreal": ("6", "CAN_QC_Montreal-Trudeau.Intl.AP.716270_CWEC2020"),
-    "edmonton": ("7A", "CAN_AB_Edmonton.Intl.AP.711230_CWEC2020"),
-    "fort-mcmurray": ("7B", "CAN_AB_Fort.Mcmurray.AP.716890_CWEC2020"),
-    "yellowknife": ("8", "CAN_NT_Yellowknife.AP.719360_CWEC2020"),
+    "montreal": ("6", "climates/CAN_QC_Montreal-Trudeau.Intl.AP.716270_CWEC2020"),
+    "edmonton": ("7A", "climates/CAN_AB_Edmonton.Intl.AP.711230_CWEC2020"),
+    "fort-mcmurray": ("7B", "climates/CAN_AB_Fort.Mcmurray.AP.716890_CWEC2020"),
+    "yellowknife": ("8", "climates/CAN_NT_Yellowknife.AP.719360_CWEC2020"),
 }
 DEFAULT_LOCATION = "toronto"
 _LOCATION = os.environ.get("BTAP_SWEEP_LOCATION", DEFAULT_LOCATION)

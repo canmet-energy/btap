@@ -706,7 +706,8 @@ round.
 `--location` runs the same sweep on CWEC 2020 weather for one location per
 NECB climate zone (#449): `vancouver` (4), `toronto` (5, the default),
 `montreal` (6), `edmonton` (7A), `fort-mcmurray` (7B) and `yellowknife` (8).
-Their weather is committed under `tests/fixtures/weather/`, and each location
+Their weather is committed under `tests/fixtures/weather/climates/` (out of
+the CLI's `--city` search), and each location
 has its own verdict, `tests/fixtures/annual_sweep_status_<location>.json`
 (Toronto keeps `annual_sweep_status.json`). `--check` and `--record` take it;
 record every location when a change moves any of them. The dispatch-only
