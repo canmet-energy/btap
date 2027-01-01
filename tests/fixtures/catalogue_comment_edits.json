@@ -35,6 +35,20 @@
    "issue": "#323",
    "from": "NECB reference heat pump sys1: 100% OA MAU with ASHP DX coils, CAV reheat terminals (fuel from name), baseboards",
    "to": "cvrh mixed-air ASHP with DX coils, CAV electric reheat, and electric baseboards"
+  },
+  {
+   "id": "vav-hw-hwbb-erv-gasboiler-scrollchiller",
+   "field": "comment",
+   "issue": "#227",
+   "from": "opt-in central VAV energy recovery with gas-boiler hydronic perimeter trim and explicit rotary-wheel effectiveness, frost, bypass, pretreat and parasitic-power inputs",
+   "to": "opt-in central VAV energy recovery with gas-boiler hydronic perimeter trim; the exchanger is the named rotary_erv profile (#227: before, eleven inline values carried the static-plate -23.3 C frost threshold on a wheel)"
+  },
+  {
+   "id": "pvav-hw-hwbb-hrv-gasboiler",
+   "field": "comment",
+   "issue": "#227",
+   "from": "opt-in packaged VAV sensible-only plate recovery with gas-boiler hydronic perimeter trim and explicit effectiveness, frost, bypass, pretreat and parasitic-power inputs",
+   "to": "opt-in packaged VAV sensible-only plate recovery with gas-boiler hydronic perimeter trim; the exchanger is the named plate_hrv profile (#227: before, eleven inline values carried the ERV's -23.3 C frost threshold on an HRV)"
   }
  ]
 }

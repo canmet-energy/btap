@@ -169,13 +169,14 @@ class TestVAVReheat(unittest.TestCase):
         self.assertAlmostEqual(
             0.75, exchanger.sensibleEffectivenessat100HeatingAirFlow(),
             delta=1e-9)
+        # #227: the row names the `rotary_erv` profile (0.75 / 0.74, -15 C).
         self.assertAlmostEqual(
-            0.65, exchanger.latentEffectivenessat100CoolingAirFlow(),
+            0.74, exchanger.latentEffectivenessat100CoolingAirFlow(),
             delta=1e-9)
         self.assertTrue(
             exchanger.latentEffectivenessofCoolingAirFlowCurve().is_initialized())
         self.assertEqual('ExhaustOnly', exchanger.frostControlType())
-        self.assertAlmostEqual(-23.3, exchanger.thresholdTemperature(), delta=1e-9)
+        self.assertAlmostEqual(-15.0, exchanger.thresholdTemperature(), delta=1e-9)
         self.assertTrue(exchanger.economizerLockout())
         self.assertTrue(exchanger.supplyAirOutletTemperatureControl())
         self.assertEqual(

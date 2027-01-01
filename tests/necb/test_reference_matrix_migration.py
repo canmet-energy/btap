@@ -19,8 +19,9 @@ Later decisions may change a golden VALUE (D-115: `energy_type` on the unheated
 rows). Each such edit is recorded in `golden_readjudications.json` and reversed
 here before the proofs run, so they still reproduce their recorded bytes and
 any unrecorded change still fails them. Later catalogue-row edits are likewise
-recorded and reversed: comments in `catalogue_comment_edits.json`, and aliases
-or sizing selectors in `catalogue_post_retirement_edits.json`.
+recorded and reversed: comments in `catalogue_comment_edits.json`, and aliases,
+sizing selectors or an exchanger moved onto a named profile (#227) in
+`catalogue_post_retirement_edits.json`.
 """
 
 from __future__ import annotations
@@ -75,10 +76,18 @@ def catalogue_before_retirement():
     for edit in reversed(CATALOGUE_EDITS):
         row = by_id.get(edit["id"])
         field = edit["field"]
-        if (row is None or field not in ("aliases", "sizing") or field not in row
-                or row[field] != edit["to"]):
+        if (row is None or field not in ("aliases", "sizing", "erv_profile")
+                or field not in row or row[field] != edit["to"]):
             raise AssertionError(f"{edit['id']}: unrecorded or invalid catalogue edit {edit}")
-        row[field] = edit["from"]
+        if field == "erv_profile":
+            # #227: a named profile replaced the row's inline exchanger
+            # fields; they go back in its place, in their recorded order.
+            items = [item for key, value in row.items()
+                     for item in (edit["from"].items() if key == field else [(key, value)])]
+            row.clear()
+            row.update(items)
+        else:
+            row[field] = edit["from"]
     for item in RETIREMENTS["retired"]:
         old = item["row"]
         added = [old["id"], old["legacy_name"], *old["aliases"]]
@@ -228,7 +237,14 @@ class TestNoRowsConfigurationMoved(unittest.TestCase):
             {"id": "cvrh-ashp-elecrh-elecbb", "field": "sizing",
              "from": "necb_mau_hp", "to": "necb_mau_hp_mixed_air"},
         ]
-        self.assertEqual(expected_edits, CATALOGUE_EDITS)
+        self.assertEqual(expected_edits, CATALOGUE_EDITS[:len(expected_edits)])
+        # #227: the two central exchanger rows name their profiles instead of
+        # eleven inline values; the values themselves are in the fixture.
+        self.assertEqual(
+            [("vav-hw-hwbb-erv-gasboiler-scrollchiller", "erv_profile", "#227", "rotary_erv"),
+             ("pvav-hw-hwbb-hrv-gasboiler", "erv_profile", "#227", "plate_hrv")],
+            [(e["id"], e["field"], e.get("issue"), e["to"])
+             for e in CATALOGUE_EDITS[len(expected_edits):]])
 
         expected_comments = {
             "cvrh-ashp-gasrh-hwbb-gasboiler": (
@@ -249,8 +265,10 @@ class TestNoRowsConfigurationMoved(unittest.TestCase):
             ),
         }
         comments_by_id = {edit["id"]: edit for edit in COMMENT_EDITS}
-        self.assertEqual({"zone-erv", *expected_comments}, set(comments_by_id))
-        self.assertEqual(len(expected_comments) + 1, len(COMMENT_EDITS))
+        profile_rows = {"vav-hw-hwbb-erv-gasboiler-scrollchiller", "pvav-hw-hwbb-hrv-gasboiler"}
+        self.assertEqual({"zone-erv", *expected_comments, *profile_rows}, set(comments_by_id))
+        self.assertEqual(len(expected_comments) + 1 + len(profile_rows), len(COMMENT_EDITS))
+        self.assertTrue(all(comments_by_id[i]["issue"] == "#227" for i in profile_rows))
         self.assertEqual(
             expected_comments,
             {system_id: (comments_by_id[system_id]["from"], comments_by_id[system_id]["to"])
