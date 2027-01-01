@@ -8,8 +8,8 @@
     "limit_h": 100.0,
     "step": 1.25,
     "rounds": 3,
-    "source_revision": "faef5721a632e759c70433c115e3b3f5a3fd7250",
-    "generated_utc": "2027-01-01T01:31:54+00:00"
+    "source_revision": "a1cf13e5a11005150a3e0646459d638ee48a2053",
+    "generated_utc": "2027-01-01T01:38:26+00:00"
   },
   "systems": [
     {
@@ -500,7 +500,7 @@
       "unmet_heat_occ_h": 618.75,
       "unmet_cool_occ_h": 4.5,
       "over_limit": true,
-      "known_cause": null
+      "known_cause": "VRF terminals with no backup below the outdoor unit's -25 C cutoff; the terminal_backup option adds one (#449)"
     },
     {
       "id": "doas-wshp-elec-gasboiler-fluidcooler",
@@ -1746,7 +1746,7 @@
       "unmet_heat_occ_h": 949.5,
       "unmet_cool_occ_h": 40.75,
       "over_limit": true,
-      "known_cause": null
+      "known_cause": "VRF terminals with no backup below the outdoor unit's -25 C cutoff; the terminal_backup option adds one (#449)"
     },
     {
       "id": "windowac-elecbb",
