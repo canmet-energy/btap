@@ -84,7 +84,8 @@ class TestStagingIsRepeatable(unittest.TestCase):
         self.assertAlmostEqual(400_000.0, primary.nominalCapacity().get(), delta=1.0)
         self.assertAlmostEqual(0.001, secondary.nominalCapacity().get(), delta=1e-6)
         self.assertEqual('LeavingSetpointModulated', primary.boilerFlowMode())
-        self.assertAlmostEqual(0.25, primary.minimumPartLoadRatio(), delta=1e-6)
+        # D-143: the 25 % turndown is not an engine minimum (it forces heat)
+        self.assertTrue(primary.isMinimumPartLoadRatioDefaulted())
 
     def test_single_boiler_plant_is_stable(self):
         model = plant(boiler_w=100_000.0)
@@ -261,7 +262,8 @@ class TestStagingBandCrossing(unittest.TestCase):
         primary, secondary = self.restage(100_000.0, 400_000.0)
         self.assertAlmostEqual(400_000.0, primary.nominalCapacity().get(), delta=1.0)
         self.assertEqual('LeavingSetpointModulated', primary.boilerFlowMode())
-        self.assertAlmostEqual(0.25, primary.minimumPartLoadRatio(), delta=1e-6)
+        # D-143: the 25 % turndown is not an engine minimum (it forces heat)
+        self.assertTrue(primary.isMinimumPartLoadRatioDefaulted())
         self.assertAlmostEqual(0.001, secondary.nominalCapacity().get(), delta=1e-6)
         self.assert_not_modulating(secondary)
 

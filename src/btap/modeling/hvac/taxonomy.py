@@ -112,6 +112,8 @@ FACETS = {
     "terminal_heating": ("gas", "electric", "hot_water", "heat_pump", "none"),
     "terminal_cooling": ("dx", "chilled_water", "heat_pump", "none"),
     "terminal_outdoor_air": ("yes", "no"),
+    # a supplemental coil inside the zone terminal (VRF, #449)
+    "terminal_backup": ("electric", "hot_water", "none"),
     "reheat": ("hot_water", "electric", "gas", "none"),
     "zone_heating": ("hw_baseboard", "elec_baseboard", "none"),
     # the plant
@@ -219,6 +221,12 @@ def _ecm(config):
     return match.group(1) if match else "none"
 
 
+def _terminal_backup(config, default):
+    """vrf.py / doas_vrf.py `terminal_backup`, each family with its own default."""
+    return {"None": "none", "Electric": "electric", "Hot Water": "hot_water"}[
+        config.get("terminal_backup", default)]
+
+
 def _base(config, system_type, **values):
     """A facet dict with every facet present; `values` overrides the blanks."""
     chw, kind, rejection = _chw(config)
@@ -229,7 +237,7 @@ def _base(config, system_type, **values):
         "ahu_heating": "none", "ahu_backup": "none", "ahu_cooling": "none",
         "outdoor_air": "none", "vent_heat_recovery": _erv(config),
         "terminal": "none", "terminal_heating": "none", "terminal_cooling": "none",
-        "terminal_outdoor_air": "no", "reheat": "none",
+        "terminal_outdoor_air": "no", "terminal_backup": "none", "reheat": "none",
         "zone_heating": _baseboard(config),
         "hw_plant": _hw_plant(config), "chw_plant": chw, "chiller_kind": kind,
         "heat_rejection": rejection, "distribution": "none", "scope": "per_zone",
@@ -413,6 +421,7 @@ def _family_facets(c, *, in_composite=False):
         return _base(c, "vrf", terminal="vrf", terminal_heating="heat_pump",
                      terminal_cooling="heat_pump",
                      terminal_outdoor_air="yes" if c.get("zone_ventilation", True) else "no",
+                     terminal_backup=_terminal_backup(c, "None"),
                      refrigerant_heat_recovery="yes")
     if family == "wshp":
         ground = c.get("heat_rejection") == "ground"
@@ -479,6 +488,7 @@ def _family_facets(c, *, in_composite=False):
                      ahu_backup=_fuel(c.get("supp_htg_fuel", "Electric")),
                      ahu_cooling="dx", outdoor_air="dedicated", terminal="vrf",
                      terminal_heating="heat_pump", terminal_cooling="heat_pump",
+                     terminal_backup=_terminal_backup(c, "Electric"),
                      refrigerant_heat_recovery="yes", scope="multizone")
     if family == "ecm_hp_fancoils":
         gshp = c.get("plant_type", "cawhp") == "gshp"
@@ -657,6 +667,8 @@ def mint_id(config):
             f["zone_heating"]])
     if f["vent_heat_recovery"] != "none" and t != "zone-erv":
         tokens.append(f["vent_heat_recovery"])
+    if f["terminal_backup"] != "none":
+        tokens.append(f"{_HEAT_TOKEN[f['terminal_backup']]}bk")
     if (t in ("ptac", "pthp", "windowac", "vrf")
             and f["terminal_outdoor_air"] == "no"):
         tokens.append("nooa")
@@ -811,6 +823,8 @@ def display_parts(config):
             words = f"cooling-only {words}"
         elif f["terminal"] == "unit_heater":
             words = f"{f['terminal_heating'].replace('_', ' ')} {words}"
+        if f["terminal_backup"] != "none":
+            words += f" with {f['terminal_backup'].replace('_', ' ')} backup coils"
         if f["terminal_outdoor_air"] == "yes" and f["terminal"] != "erv":
             words += " that ventilate"
         zone.append(words)

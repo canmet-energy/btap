@@ -43,7 +43,11 @@ class TestEveryRowIsPlaced(unittest.TestCase):
     #: template (D-117): no shipped row builds one, a caller selects it with
     #: `chw_plant=`. Its override is the template's OWN config, read from
     #: plants.json, so this proof cannot drift from what selection applies.
+    #: A hot-water VRF terminal backup (#449) is a `terminal_backup` option on
+    #: a row that also builds the boiler; no shipped row carries one.
     OVERRIDE_ONLY = {
+        ("terminal_backup", "hot_water"): ("vrf", {"terminal_backup": "Hot Water",
+                                                   "needs_boiler": True}),
         ("necb_lineage", "4"): ("psz-gas-hwbb-gasboiler", {"sys_abbr": "sys_4"}),
         ("chw_plant", "gshp"): ("mau-fc4-gas-gasboiler-scrollchiller", "chw-gshp"),
     }
@@ -131,6 +135,8 @@ class TestFacetsFollowTheirFields(unittest.TestCase):
         ("VAV chiller with gas boiler reheat and rotary ERV", "erv_latent_effectiveness", 0.0, "vent_heat_recovery"),
         ("hs12_ashp_baseboard", "air_eqpt", "ccashp", "ahu_heating"),
         ("VRF", "zone_ventilation", False, "terminal_outdoor_air"),
+        ("VRF", "terminal_backup", "Electric", "terminal_backup"),
+        ("hs08_ccashp_vrf", "terminal_backup", "None", "terminal_backup"),
         ("PTHP", "zone_ventilation", False, "terminal_outdoor_air"),
         ("PSZ RTU ASHP with Gas and ASHP with Gas Supp. Heat Coils and Hot Water Baseboard", "supp_htg_fuel", "Electric", "ahu_backup"),
         ("PSZ RTU ASHP with Gas and ASHP Coils and Hot Water Baseboard with Gas Reheat", "supp_htg_fuel", "Electric", "reheat"),

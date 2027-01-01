@@ -28,6 +28,7 @@ from types import MappingProxyType
 
 from btap.modeling.hvac import energy_recovery, equipment_class
 from btap.modeling.hvac.components.coils import HEATING_COIL_TYPES
+from btap.modeling.hvac.components.ecm_air import TERMINAL_BACKUP_TYPES
 from btap.modeling.hvac.systems import plant_loops
 from btap.modeling.hvac.systems.baseboards import BASEBOARD_TYPES
 from btap.modeling.hvac.systems.dual_duct import _DIRECT_HEAT, _HYDRONIC_HEAT
@@ -182,6 +183,7 @@ OPTION_VALUES = MappingProxyType({
     'unit_type': OneOf('ptac', 'pthp', 'window_ac'),
     'heat_rejection': OneOf('fluid_cooler', 'cooling_tower', 'ground'),
     'zone_ventilation': BOOL,
+    'terminal_backup': OneOf(*TERMINAL_BACKUP_TYPES),
     'vent_type': OneOf('doas', 'mixed'),
     'plant_type': OneOf('cawhp', 'gshp'),
     'ground_loop_minimum_temperature': Number(),

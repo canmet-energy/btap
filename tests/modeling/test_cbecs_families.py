@@ -138,15 +138,23 @@ class TestEvapCoolerLegacyControls(unittest.TestCase):
         return result, [str(w.message) for w in caught]
 
     def test_runs_on_full_outdoor_air_sized_at_its_supply_temperature(self):
+        """100% outdoor air at or above the 21.1 C supply temperature, return
+        air mixed below it (#449): an EMS program switches the minimum
+        fraction, and a dry-bulb economizer mixes to the supply setpoint."""
         model = load_fixture()
         zones = list(model.getThermalZones())
         result, _ = self._build(model, zones)
-        always_on = model.alwaysOnDiscreteSchedule().handle()
+        programs = {p.nameString(): p for p in model.getEnergyManagementSystemPrograms()}
         for loop in result.air_loops:
             controller = loop.airLoopHVACOutdoorAirSystem().get().getControllerOutdoorAir()
+            self.assertEqual('FixedDryBulb', controller.getEconomizerControlType())
             minimum = controller.minimumFractionofOutdoorAirSchedule()
             self.assertTrue(minimum.is_initialized(), loop.nameString())
-            self.assertEqual(always_on, minimum.get().handle())
+            name = minimum.get().nameString()
+            self.assertTrue(name.endswith('_FullOA'), name)
+            lines = programs[f'{name}Program'].lines()
+            self.assertEqual(f'IF {name.removesuffix("_FullOA")}_OAT >= {self.SUPPLY_C!r}',
+                             lines[0].strip())
             self.assertAlmostEqual(
                 self.SUPPLY_C,
                 loop.sizingSystem().centralCoolingDesignSupplyAirTemperature())
@@ -251,3 +259,5 @@ class TestEvapCoolerLegacyControls(unittest.TestCase):
             self.assertEqual([], left, getter)
         self.assertEqual([], [s.nameString() for s in model.getScheduleConstants()
                               if 'Evap_Cooling_Call' in s.nameString()])
+        self.assertEqual([], [s.nameString() for s in model.getScheduleConstants()
+                              if s.nameString().startswith('BTAP_Evap_')])

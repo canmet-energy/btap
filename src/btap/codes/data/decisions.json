@@ -5780,6 +5780,41 @@
           ]
         }
       ]
+    },
+    {
+      "id": "D-143",
+      "title": "A modulating reference boiler's 25 % turndown is not an engine minimum part-load ratio",
+      "kind": "runtime",
+      "editions": [
+        "necb2020",
+        "necb2025"
+      ],
+      "summary": "Sentence (6)(d) of Article 8.4.x.9 models a heating plant above 352 kW as one boiler 'fully modulating down to 25% of its capacity'. The efficiency pass had written that 25 % into the boiler's EnergyPlus minimum part-load ratio. EnergyPlus does not read that field as a turndown: it raises the boiler's load to 25 % of capacity and, when that would lift the outlet above 99 C, shuts the boiler off for the timestep. On a summer hot-water loop drawing a trickle, every firing tripped, the loop drifted to 23-35 C for weeks, and air-loop coils fed colder water than their air raised Severe controller errors in zones 7A to 8. In winter the same floor swung the loop between 50 and 99 C and inflated heating gas by 17-18 % on every plant above 352 kW. The pass now leaves the minimum at its default of 0 in every band, keeps the modulating flow mode and the Code's modulating part-load curve (Table 8.4.x.2.-B), and records the 25 % turndown in the audit. Ruled by phylroy (#449).",
+      "requirements": [
+        {
+          "id": "modulating_boiler_turndown",
+          "label": "Turndown of the reference's single modulating boiler above 352 kW",
+          "decided": "The 25 % turndown is recorded, not written as the engine's minimum part-load ratio, which would force that much heat into the loop.",
+          "sources": [
+            {
+              "code": "necb",
+              "edition": "2020",
+              "role": "governing",
+              "references": [
+                "8.4.4.9.(6)(d)"
+              ]
+            },
+            {
+              "code": "necb",
+              "edition": "2025",
+              "role": "governing",
+              "references": [
+                "8.4.5.9.(6)(d)"
+              ]
+            }
+          ]
+        }
+      ]
     }
   ]
 }

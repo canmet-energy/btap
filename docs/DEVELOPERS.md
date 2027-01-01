@@ -697,9 +697,21 @@ nothing, and fails when a row's `status` or first-round `raw_status` changes
 or a row appears or disappears. Unmet hours are recorded and printed but never
 gated. Shared units have their control zone elected after sizing, as the
 `--hvac-system` on-ramp does, and a row still over 100 h is tagged with its
-known cause (two-pipe changeover, D-131; one shared unit, D-101); the run
-prints any over-limit row without one. The dispatch-only `annual-sweep` CI job runs `--check`. Locally it is a
-heavy job: one annual run per system per round.
+known cause (two-pipe changeover, D-131; one shared unit, D-101; direct
+evaporative cooling over only in cooling, or VRF terminals without a backup coil
+over only in heating, #449); the run prints any over-limit
+row without one. Locally it is a heavy job: one annual run per system per
+round.
+
+`--location` runs the same sweep on CWEC 2020 weather for one location per
+NECB climate zone (#449): `vancouver` (4), `toronto` (5, the default),
+`montreal` (6), `edmonton` (7A), `fort-mcmurray` (7B) and `yellowknife` (8).
+Their weather is committed under `tests/fixtures/weather/climates/` (out of
+the CLI's `--city` search), and each location
+has its own verdict, `tests/fixtures/annual_sweep_status_<location>.json`
+(Toronto keeps `annual_sweep_status.json`). `--check` and `--record` take it;
+record every location when a change moves any of them. The dispatch-only
+`annual-sweep` CI job runs `--check` once per location, in a matrix.
 
 For a one-off check beyond the catalogue, `--pairs` runs the 2622 plant-pair
 substitutions annually instead (with `--rounds 0 --keep failures` about

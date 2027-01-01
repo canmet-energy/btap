@@ -1,7 +1,9 @@
 """ECM "hs08"/"hs13": DOAS + VRF (port of NECB ECMS add_ecm_hs08_ccashp_vrf /
 add_ecm_hs13_ashp_vrf topologies). An air-cooled outdoor VRF unit with heat recovery
-serves per-zone VRF terminal units, each with an electric backup coil (legacy's
-zonal electric backup, carried in the terminal as the PTHP rows carry theirs, #287);
+serves per-zone VRF terminal units, each with a backup coil (legacy's zonal
+backup, carried in the terminal as the PTHP rows carry theirs, #287): electric
+by default, or `terminal_backup` 'Hot Water' (with `needs_boiler: true`) or
+'None' (#449);
 a DOAS (CCASHP for hs08 or ASHP for hs13, with a supplemental coil) delivers
 ventilation at a constant 20C supply.
 
@@ -22,6 +24,7 @@ class DoasVrf(BaseSystem):
         air_eqpt = self.config.get('air_eqpt', 'ccashp')
         supp = ('coil_gas' if self.config.get('supp_htg_fuel', 'Electric') == 'Gas'
                 else 'coil_electric')
+        backup = self.config.get('terminal_backup', 'Electric')
 
         outdoor_unit = ecm_air.add_outdoor_vrf_unit(
             model, performance_profile=self.performance_profile)
@@ -44,7 +47,7 @@ class DoasVrf(BaseSystem):
             # heat, sized to its cooling capacity, and the five-zone fixture
             # ran 144.5 occupied unmet heating hours (NECB limit 100).
             ecm_air.add_zone_vrf_terminal(model, zone, outdoor_unit,
-                                          electric_backup=True)
+                                          backup=backup, hw_loop=hw_loop)
 
         naming.apply(namer, air_loop,
                      system_name=self.config['id'],
