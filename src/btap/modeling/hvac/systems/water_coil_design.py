@@ -79,9 +79,14 @@ rows, the make-up-air unit). Each rewrite is disclosed with a
 `TemperedWaterDesignWarning` naming the zone and the old and new design.
 
 On an air loop the supply-air SETPOINT is the coil's operating target as
-well as its design one; every value of a scheduled temperature setpoint at
-the loop's supply outlet that is colder than the bound is raised to it, on a
-copy of the schedule, because the original may serve other loops. A
+well as its design one, and it is bounded even where the design already is
+(#450: the make-up-air unit designs at 20 C and its Warmest reset fell to
+13 C, below 15 C water, tripping the coil controller every summer). Every
+value of a scheduled temperature setpoint at the loop's supply outlet that is
+colder than the bound is raised to it, on a copy of the schedule, because the
+original may serve other loops; a reset between authored limits (Warmest,
+SingleZoneReheat, OutdoorAirReset, FollowOutdoorAirTemperature) has each
+limit below the bound raised to it in place. A
 scheduled MAXIMUM humidity-ratio setpoint at the coil's outlet or the loop's
 supply outlet (the CRAH's) is raised, the same way, to saturation at that
 bound: a humidity-controlling coil controller shuts the water off when the
@@ -300,15 +305,66 @@ def _clamped_copy(model, schedule, floor, label):
     return copy
 
 
+#: Temperature setpoint managers that compute a supply setpoint between
+#: authored limits, with the getter/setter pairs of the limits that can put it
+#: below the bound. Raised IN PLACE: a manager belongs to one node. #450: the
+#: make-up-air unit's Warmest reset (13-20 C) on 15 C water left its coil
+#: controller chasing a setpoint the water cannot make every summer.
+_BOUNDED_MANAGERS = (
+    ('to_SetpointManagerWarmest',
+     (('minimumSetpointTemperature', 'setMinimumSetpointTemperature'),
+      ('maximumSetpointTemperature', 'setMaximumSetpointTemperature'))),
+    ('to_SetpointManagerWarmestTemperatureFlow',
+     (('minimumSetpointTemperature', 'setMinimumSetpointTemperature'),
+      ('maximumSetpointTemperature', 'setMaximumSetpointTemperature'))),
+    ('to_SetpointManagerSingleZoneReheat',
+     (('minimumSupplyAirTemperature', 'setMinimumSupplyAirTemperature'),
+      ('maximumSupplyAirTemperature', 'setMaximumSupplyAirTemperature'))),
+    ('to_SetpointManagerFollowOutdoorAirTemperature',
+     (('minimumSetpointTemperature', 'setMinimumSetpointTemperature'),
+      ('maximumSetpointTemperature', 'setMaximumSetpointTemperature'))),
+    ('to_SetpointManagerOutdoorAirReset',
+     (('setpointatOutdoorLowTemperature', 'setSetpointatOutdoorLowTemperature'),
+      ('setpointatOutdoorHighTemperature', 'setSetpointatOutdoorHighTemperature'))),
+)
+
+
+def _raise_bounded_manager(manager, t_min):
+    """Raise every limit of a bounded temperature manager that is below
+    `t_min` to it; True when one was raised, None when the type is not one."""
+    from btap._compat import opt
+    for cast, limits in _BOUNDED_MANAGERS:
+        typed = opt(getattr(manager, cast)())
+        if typed is None:
+            continue
+        raised = False
+        for getter, setter in limits:
+            if getattr(typed, getter)() < t_min:
+                if not getattr(typed, setter)(t_min):
+                    raise RuntimeError(
+                        f'could not raise {getter} of {typed.nameString()!r} to {t_min:g} C')
+                raised = True
+        return raised
+    return None
+
+
 def _raise_supply_setpoints(model, air_loop, t_min):
+    """Raise every temperature setpoint at the loop's supply outlet that can
+    fall below `t_min`: a scheduled one on a copy of its schedule, a bounded
+    reset in place. The coil's operating target, not only its design one."""
+    from btap._compat import opt
     raised = []
     for node in air_loop.supplyOutletNodes():
         for manager in node.setpointManagers():
-            scheduled = manager.to_SetpointManagerScheduled()
-            if not scheduled.is_initialized():
+            if manager.controlVariable() != 'Temperature':
                 continue
-            scheduled = scheduled.get()
-            if scheduled.controlVariable() != 'Temperature':
+            bounded = _raise_bounded_manager(manager, t_min)
+            if bounded is not None:
+                if bounded:
+                    raised.append(manager.nameString())
+                continue
+            scheduled = opt(manager.to_SetpointManagerScheduled())
+            if scheduled is None:
                 continue
             old = scheduled.schedule()
             values = schedule_values(old)
@@ -411,6 +467,17 @@ def bound_to_chilled_water(model, chw_loop, coils):
         system = air_loop.sizingSystem()
         if (system.centralCoolingDesignSupplyAirHumidityRatio() >= w_min
                 and system.centralCoolingDesignSupplyAirTemperature() >= t_min):
+            # #450: a reachable DESIGN does not make the operating setpoint
+            # reachable. The make-up-air unit designs at 20 C and resets down
+            # to 13 C.
+            raised = _raise_supply_setpoints(model, air_loop, t_min)
+            if raised:
+                warnings.warn(TemperedWaterDesignWarning(
+                    f"air loop '{air_loop.nameString()}': supply setpoint(s) "
+                    f"{', '.join(raised)} raised to no colder than {t_min:g} C "
+                    f"on a {exit_c:g} C chilled-water loop: a colder setpoint "
+                    "is one the water cannot make."), stacklevel=2)
+                changed.append((coil.nameString(), f'setpoint {", ".join(raised)}'))
             continue
         for zone in air_loop.thermalZones():
             _refuse_if_it_cannot_cool(zone, t_min, exit_c)
