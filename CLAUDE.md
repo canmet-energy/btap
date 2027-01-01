@@ -626,7 +626,9 @@ boundary; post-R6 freezes do not recreate cross-language evidence.
   It is a matrix over six CWEC 2020 locations, one per climate zone, each
   with its own `annual_sweep_status_<location>.json` (#449), plus one
   Toronto entry for the 2622 plant pairs (`--pairs`, first round only,
-  `annual_pair_sweep_status.json`, #450).
+  `annual_pair_sweep_status.json`, #450) and Toronto and Yellowknife entries
+  for catalogue rows built with the energy-recovery option (`--options`,
+  `annual_option_sweep_status[_yellowknife].json`, #227).
 - **`main-red`**: an incident lifecycle for `main`. A failed push run opens or
   updates an issue assigned to `vars.MAIN_RED_ASSIGNEE` (else the pusher),
   naming the run and which lane failed; a green push run closes it. D-94's

@@ -628,6 +628,38 @@
   "mau-fc4-gas-condgasboiler-scrollchiller": {
    "hot_water": "hw-gas-boiler-condensing",
    "chilled_water": "chw-scroll-water-cooled"
+  },
+  "doas-elec-erv": {
+   "hot_water": null,
+   "chilled_water": null
+  },
+  "doas-pthp-ashp-elecsupp-erv": {
+   "hot_water": null,
+   "chilled_water": null
+  },
+  "doas-vrf-ccashp-elecsupp-erv-elecbk": {
+   "hot_water": null,
+   "chilled_water": null
+  },
+  "doas-ptac-ccashp-elecsupp-elecbb-erv": {
+   "hot_water": null,
+   "chilled_water": null
+  },
+  "doas-fc4-hw-chw-erv-awhp-elecboiler": {
+   "hot_water": null,
+   "chilled_water": null
+  },
+  "doas-acb-elec-elecbb-erv-acscrollchiller": {
+   "hot_water": null,
+   "chilled_water": "chw-scroll-air-cooled-tempered"
+  },
+  "mau-ptac-hw-hwbb-erv-gasboiler": {
+   "hot_water": "hw-gas-boiler",
+   "chilled_water": null
+  },
+  "mau-fc4-gas-erv-gasboiler-scrollchiller": {
+   "hot_water": "hw-gas-boiler",
+   "chilled_water": "chw-scroll-water-cooled"
   }
  }
 }

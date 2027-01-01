@@ -19,9 +19,13 @@
     "sensible-only (HRV) or an enthalpy membrane (ERV); they are different",
     "products with different frost behaviour.",
     "",
-    "`erv_profile`, or supplies all eleven `erv_*` values itself. `needs_erv:",
-    "true` alone is refused, because effectiveness, frost control and parasitic",
-    "power cannot be inferred from a boolean.",
+    "A row names an `erv_profile`, or supplies the `erv_*` values itself; `needs_erv: true`",
+    "alone gets `default` below.",
+    "",
+    "Parasitic power is `erv_nominal_electric_power` (fixed, e.g. a wheel",
+    "motor) plus `erv_fan_power_per_flow` x the loop's design outdoor air, set",
+    "once the loop's zones are known (energy_recovery.apply_fan_power, #227).",
+    "A zone ERV takes only the fixed part: its own fans carry the pressure drop.",
     "",
     "`default` names the profile used when a caller asks for recovery without",
     "naming one (phylroy, 2026-11-14: a default so a user can move ahead to a",
@@ -55,7 +59,14 @@
         "Defrost rate 0.012 /K, the EnergyPlus 25.2 IDD default (#227). The gem's",
         "1.44 /K took the defrost fraction from 0.167 to 1.0 within 0.58 K below",
         "the threshold: a cutoff, not a rate. Lennox's published defrost",
-        "schedule gives about 0.0066 /K, within 2x of the IDD default."
+        "schedule gives about 0.0066 /K, within 2x of the IDD default.",
+        "Parasitic power (#227 item 4): erv_fan_power_per_flow 717.5 W per m3/s",
+        "of design outdoor air is the fan power to push the outdoor air",
+        "through 212.5 Pa and 0.9 of it back out through 162.5 Pa at a 0.5 fan",
+        "efficiency, PNNL-20405 p.96 (the surrogate the pinned gem and the",
+        "NECB reference recipe use). A fixed wattage was wrong for every loop",
+        "but the one it was picked for.",
+        "No fixed part: a static plate has no moving parts."
       ],
       "erv_heat_exchanger_type": "Plate",
       "erv_sensible_effectiveness": 0.755,
@@ -67,6 +78,7 @@
       "erv_economizer_lockout": true,
       "erv_supply_air_outlet_temperature_control": true,
       "erv_nominal_electric_power": 0.0,
+      "erv_fan_power_per_flow": 717.5,
       "erv_bypass_control_type": "BypassWhenOAFlowGreaterThanMinimum"
     },
     "rotary_erv": {
@@ -83,7 +95,15 @@
         "Defrost rate 0.012 /K, the EnergyPlus 25.2 IDD default (#227). The gem's",
         "1.44 /K took the defrost fraction from 0.167 to 1.0 within 0.58 K below",
         "the threshold: a cutoff, not a rate. Lennox's published defrost",
-        "schedule gives about 0.0066 /K, within 2x of the IDD default."
+        "schedule gives about 0.0066 /K, within 2x of the IDD default.",
+        "Parasitic power (#227 item 4): erv_fan_power_per_flow 717.5 W per m3/s",
+        "of design outdoor air is the fan power to push the outdoor air",
+        "through 212.5 Pa and 0.9 of it back out through 162.5 Pa at a 0.5 fan",
+        "efficiency, PNNL-20405 p.96 (the surrogate the pinned gem and the",
+        "NECB reference recipe use). A fixed wattage was wrong for every loop",
+        "but the one it was picked for.",
+        "Fixed part 50 W, the wheel's drive motor, from the same source (the",
+        "catalogue carried an uncited 200 W, added with the #112 rows)."
       ],
       "erv_heat_exchanger_type": "Rotary",
       "erv_sensible_effectiveness": 0.75,
@@ -94,7 +114,8 @@
       "erv_defrost_time_fraction_increase_rate": 0.012,
       "erv_economizer_lockout": true,
       "erv_supply_air_outlet_temperature_control": true,
-      "erv_nominal_electric_power": 200.0,
+      "erv_nominal_electric_power": 50.0,
+      "erv_fan_power_per_flow": 717.5,
       "erv_bypass_control_type": "BypassWhenOAFlowGreaterThanMinimum"
     },
     "plate_hrv": {
@@ -108,7 +129,16 @@
         "Defrost rate 0.012 /K, the EnergyPlus 25.2 IDD default (#227). The gem's",
         "1.44 /K took the defrost fraction from 0.167 to 1.0 within 0.58 K below",
         "the threshold: a cutoff, not a rate. Lennox's published defrost",
-        "schedule gives about 0.0066 /K, within 2x of the IDD default."
+        "schedule gives about 0.0066 /K, within 2x of the IDD default.",
+        "Parasitic power (#227 item 4): erv_fan_power_per_flow 717.5 W per m3/s",
+        "of design outdoor air is the fan power to push the outdoor air",
+        "through 212.5 Pa and 0.9 of it back out through 162.5 Pa at a 0.5 fan",
+        "efficiency, PNNL-20405 p.96 (the surrogate the pinned gem and the",
+        "NECB reference recipe use). A fixed wattage was wrong for every loop",
+        "but the one it was picked for.",
+        "No fixed part: a static plate has no moving parts. The uncited 150 W",
+        "it carried since the #112 rows stood in for the fan penalty now",
+        "counted per flow."
       ],
       "erv_heat_exchanger_type": "Plate",
       "erv_sensible_effectiveness": 0.75,
@@ -119,7 +149,8 @@
       "erv_defrost_time_fraction_increase_rate": 0.012,
       "erv_economizer_lockout": true,
       "erv_supply_air_outlet_temperature_control": true,
-      "erv_nominal_electric_power": 150.0,
+      "erv_nominal_electric_power": 0.0,
+      "erv_fan_power_per_flow": 717.5,
       "erv_bypass_control_type": "BypassWhenOAFlowGreaterThanMinimum"
     }
   },

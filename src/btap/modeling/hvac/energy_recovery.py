@@ -71,7 +71,12 @@ ERV_NUMBER_BOUNDS = MappingProxyType({
     'erv_initial_defrost_time_fraction': (0.0, 1.0),
     'erv_defrost_time_fraction_increase_rate': (0.0, 10.0),
     'erv_nominal_electric_power': (0.0, None),
+    'erv_fan_power_per_flow': (0.0, None),
 })
+#: Records on a central exchanger how its `nominalElectricPower` was derived
+#: (#227), as JSON: the fixed part, the per-flow part and the design outdoor
+#: air it was multiplied by.
+ENERGY_RECOVERY_POWER_FEATURE = 'btap_energy_recovery_power'
 ENERGY_RECOVERY_SOURCE_FEATURE = 'btap_energy_recovery_source'
 ENERGY_RECOVERY_SOURCE_CATALOG = 'catalog'
 
@@ -129,14 +134,11 @@ def default_profile_name():
 def resolve_energy_recovery(config):
     """`config` with a named `erv_profile` expanded, then validated.
 
-    There is no implicit default. A caller either names a profile or supplies
-    the eleven `erv_*` values itself; `needs_erv: true` alone raises, because
-    effectiveness, frost control and parasitic power cannot be inferred from a
-    boolean — the rule that kept #217 from spreading a fabrication across
-    eleven families.
+    Without `erv_profile` the declared default profile is used (phylroy,
+    2026-11-14), a named and cited product rather than invented values.
 
     An explicit `erv_*` key OVERRIDES the profile, so a row can take a product
-    and change one field without restating the other ten.
+    and change one field without restating the rest.
 
     :returns: a plain dict of the merged values, carrying
         `erv_profile_used` so a caller and the audit can report WHICH profile
@@ -185,7 +187,7 @@ def validate_energy_recovery(config):
     if not config.get('needs_erv'):
         return
     # Resolved, not read raw: a row naming an `erv_profile` carries none of
-    # the eleven fields itself, and a raw check refused every such central
+    # the `erv_*` fields itself, and a raw check refused every such central
     # row (#227).
     resolve_energy_recovery(config)
 
@@ -241,7 +243,10 @@ def _apply_exchanger_fields(exchanger, config, *, name):
     Shared by the central and zonal paths, which build the same
     `HeatExchangerAirToAirSensibleAndLatent`. `erv_bypass_control_type` is NOT
     here: it is set on the outdoor-air controller, which a zone ERV has none
-    of, so it is the one value of the eleven that is central-only.
+    of. Nor is `erv_fan_power_per_flow`: it is the pressure drop the LOOP's
+    fans push the outdoor and relief air through, applied by
+    `apply_fan_power` once the loop's zones are known. A zone ERV's own fans
+    carry that pressure drop themselves.
     """
     model = exchanger.model()
     sensible = float(config['erv_sensible_effectiveness'])
@@ -340,6 +345,82 @@ def add_energy_recovery(model, oa_system, config, *, name):
     oa_system.getControllerOutdoorAir().setHeatRecoveryBypassControlType(
         config['erv_bypass_control_type'])
     return exchanger
+
+
+def design_outdoor_air_flow(zone):
+    """The zone's design outdoor-air flow in m3/s, from its spaces' own
+    `DesignSpecificationOutdoorAir`: what a loop's autosized minimum outdoor
+    air is summed from, known before any sizing run.
+
+    Each space's components (per person, per floor area, absolute, air
+    changes) are added for `Sum` and the largest taken for `Maximum`, as
+    EnergyPlus does. A space with no specification contributes nothing.
+    """
+    total = 0.0
+    for space in zone.spaces():
+        spec = opt(space.designSpecificationOutdoorAir())
+        if spec is None:
+            continue
+        parts = (spec.outdoorAirFlowperPerson() * space.numberOfPeople(),
+                 spec.outdoorAirFlowperFloorArea() * space.floorArea(),
+                 spec.outdoorAirFlowRate(),
+                 spec.outdoorAirFlowAirChangesperHour() * space.volume() / 3600.0)
+        flow = max(parts) if spec.outdoorAirMethod() == 'Maximum' else sum(parts)
+        total += flow * space.multiplier()
+    return total
+
+
+def apply_fan_power(air_loops, config):
+    """Set each new central exchanger's parasitic power from its loop's flow.
+
+    An exchanger is not free: its core adds a pressure drop to the outdoor
+    air AND the relief air, and fans pay for both. That cost scales with the
+    air moved, so a fixed wattage is wrong for every loop but the one it was
+    picked for (#227 item 4, which is why the NECB reference recipe scales
+    its surrogate with the sized outdoor air). So the power is
+
+        erv_nominal_electric_power + erv_fan_power_per_flow x design OA
+
+    the first the fixed part (a wheel's drive motor), the second the fan
+    penalty per m3/s of outdoor air. EnergyPlus cannot autosize this field,
+    so the flow is the loops' zones' design outdoor air
+    (`design_outdoor_air_flow`), known at build time. Called by the builder
+    once a family has attached its zones.
+
+    Only exchangers this build made (tagged `ENERGY_RECOVERY_SOURCE_CATALOG`
+    and not yet carrying `ENERGY_RECOVERY_POWER_FEATURE`) are touched, so a
+    device a model already had keeps its power. The basis is recorded on the
+    exchanger as `ENERGY_RECOVERY_POWER_FEATURE`.
+    """
+    import json
+
+    if not config.get('needs_erv'):
+        return
+    resolved = resolve_energy_recovery(config)
+    fixed = float(resolved['erv_nominal_electric_power'])
+    per_flow = float(resolved['erv_fan_power_per_flow'])
+    for air_loop in air_loops:
+        oa_system = opt(air_loop.airLoopHVACOutdoorAirSystem())
+        if oa_system is None:
+            continue
+        for component in oa_system.oaComponents():
+            exchanger = opt(component.to_HeatExchangerAirToAirSensibleAndLatent())
+            if exchanger is None or not exchanger.hasAdditionalProperties():
+                continue
+            properties = exchanger.additionalProperties()
+            source = opt(properties.getFeatureAsString(ENERGY_RECOVERY_SOURCE_FEATURE))
+            if (source != ENERGY_RECOVERY_SOURCE_CATALOG
+                    or properties.hasFeature(ENERGY_RECOVERY_POWER_FEATURE)):
+                continue
+            flow = sum(design_outdoor_air_flow(zone)
+                       for zone in air_loop.thermalZones())
+            power = fixed + per_flow * flow
+            exchanger.setNominalElectricPower(power)
+            properties.setFeature(ENERGY_RECOVERY_POWER_FEATURE, json.dumps(
+                {'fixed_w': fixed, 'per_flow_w_per_m3_s': per_flow,
+                 'design_outdoor_air_m3_s': round(flow, 6),
+                 'nominal_electric_power_w': round(power, 3)},
+                sort_keys=True))
 
 
 # ---------------- zone-level recovery ----------------

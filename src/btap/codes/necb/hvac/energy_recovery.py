@@ -162,6 +162,31 @@ def annual_availability_hours(air_loop):
                for d in days)
 
 
+def _flow_ratio_table(model, name, at_75, at_100):
+    """Effectiveness against flow ratio, normalised to its 100% value: what
+    OpenStudio 3.8+'s deprecated at-75% setters build, reproduced exactly."""
+    independent = openstudio.model.TableIndependentVariable(model)
+    independent.setName(f'{name}_IndependentVariable')
+    independent.setInterpolationMethod('Linear')
+    independent.setExtrapolationMethod('Linear')
+    independent.setMinimumValue(0.0)
+    independent.setMaximumValue(10.0)
+    independent.setUnitType('Dimensionless')
+    independent.addValue(0.75)
+    independent.addValue(1.0)
+    table = openstudio.model.TableLookup(model)
+    table.setName(name)
+    table.addIndependentVariable(independent)
+    table.setNormalizationMethod('DivisorOnly')
+    table.setNormalizationDivisor(at_100)
+    table.setMinimumOutput(0.0)
+    table.setMaximumOutput(10.0)
+    table.setOutputUnitType('Dimensionless')
+    table.addOutputValue(at_75)
+    table.addOutputValue(at_100)
+    return table
+
+
 def _add_energy_recovery(air_loop, oa_system, rule):
     """Legacy air_loop_hvac_apply_energy_recovery_ventilator recipe: rotary HX, 50%
     effectiveness at all conditions, economizer lockout, ExhaustOnly frost control,
@@ -179,11 +204,16 @@ def _add_energy_recovery(air_loop, oa_system, rule):
     erv.setLatentEffectivenessat100HeatingAirFlow(eff)
     erv.setSensibleEffectivenessat100CoolingAirFlow(eff)
     erv.setLatentEffectivenessat100CoolingAirFlow(eff)
-    if hasattr(erv, 'setSensibleEffectivenessat75HeatingAirFlow'):
-        erv.setSensibleEffectivenessat75HeatingAirFlow(eff)
-        erv.setLatentEffectivenessat75HeatingAirFlow(eff)
-        erv.setSensibleEffectivenessat75CoolingAirFlow(eff)
-        erv.setLatentEffectivenessat75CoolingAirFlow(eff)
+    # The 75%-flow effectiveness, as the flow-ratio curves EnergyPlus 24.1
+    # replaced those fields with (#227 item 4). These are the tables
+    # OpenStudio's deprecated `set...Effectivenessat75...AirFlow` setters
+    # built, field for field and name for name, so the IDF is unchanged.
+    for field, token in (('SensibleEffectivenessofHeatingAirFlowCurve', 'SensHeatEff'),
+                         ('LatentEffectivenessofHeatingAirFlowCurve', 'LatHeatEff'),
+                         ('SensibleEffectivenessofCoolingAirFlowCurve', 'SensCoolEff'),
+                         ('LatentEffectivenessofCoolingAirFlowCurve', 'LatCoolEff')):
+        getattr(erv, f'set{field}')(
+            _flow_ratio_table(model, f'{erv.nameString()}_{token}', eff, eff))
     erv.setThresholdTemperature(hx['threshold_temperature_c'])
     erv.setInitialDefrostTimeFraction(hx['initial_defrost_time_fraction'])
     erv.setRateofDefrostTimeFractionIncrease(hx['rate_of_defrost_increase'])

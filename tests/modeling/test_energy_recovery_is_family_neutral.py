@@ -43,7 +43,12 @@ ERV = {
 # `doas.build_dehumidifying_doas`, a SECOND module-level attach site that
 # migrating only `DOAS.build` left behind — so a chilled-beam system
 # requesting recovery silently got none until that was fixed too.
+#
+# The three `ecm_*` families assemble their loops in `components/ecm_air`
+# and were left out, so `ecm_ashp_baseboard`, which attached its outdoor air
+# without the shared step, refused `needs_erv` unnoticed (#227).
 OA_FAMILIES = ('chilled_beams', 'crah', 'doas', 'doas_pthp', 'dual_duct',
+               'ecm_ashp_baseboard', 'ecm_doas_vrf', 'ecm_hp_fancoils',
                'evap_cooler', 'fan_coils', 'furnace', 'mau_ptac', 'psz',
                'vav_reheat')
 
@@ -190,14 +195,15 @@ class TestTheFlagAloneIsNotARequest(unittest.TestCase):
 class TestTheTwoCatalogueRowsAreUnchanged(unittest.TestCase):
     """The safety property of the whole change.
 
-    Only two shipped rows set `needs_erv`, both `vav_reheat`. Their output was
-    compared at the ForwardTranslator level before and after the move and was
-    byte-identical; these assertions are what a future reader can run.
+    Two shipped rows set `needs_erv` at #217, both `vav_reheat`. Their output
+    was compared at the ForwardTranslator level before and after the move and
+    was byte-identical; these assertions are what a future reader can run.
+    #227 added eight named DOAS and make-up-air rows, held to the same test.
     """
 
     def test_each_shipped_ERV_row_still_builds_one_exchanger(self):
         rows = [r['id'] for r in catalog.rows() if r.get('needs_erv')]
-        self.assertEqual(2, len(rows), 'the shipped ERV row count moved')
+        self.assertEqual(10, len(rows), 'the shipped ERV row count moved')
         for name in rows:
             with self.subTest(row=name):
                 model = _build(name)
@@ -218,6 +224,100 @@ class TestTheTwoCatalogueRowsAreUnchanged(unittest.TestCase):
         self.assertTrue(source.is_initialized())
         self.assertEqual(
             energy_recovery.ENERGY_RECOVERY_SOURCE_CATALOG, source.get())
+
+
+@needs_sdk
+class TestTheParasiticPowerScalesWithTheOutdoorAir(unittest.TestCase):
+    """#227 item 4: an exchanger's fan penalty is paid per unit of air moved,
+    so a fixed wattage was right for one loop only."""
+
+    def _power(self, model):
+        import json
+
+        hx = model.getHeatExchangerAirToAirSensibleAndLatents()[0]
+        basis = json.loads(hx.additionalProperties().getFeatureAsString(
+            energy_recovery.ENERGY_RECOVERY_POWER_FEATURE).get())
+        return hx.nominalElectricPower(), basis
+
+    def test_the_power_is_fixed_plus_per_flow_times_the_design_outdoor_air(self):
+        model = _build('doas-elec', needs_erv=True, erv_profile='rotary_erv')
+        expected_flow = sum(energy_recovery.design_outdoor_air_flow(z)
+                            for z in sorted_zones(model))
+        self.assertGreater(expected_flow, 0.0)
+        power, basis = self._power(model)
+        self.assertAlmostEqual(expected_flow, basis['design_outdoor_air_m3_s'], places=6)
+        self.assertAlmostEqual(50.0 + 717.5 * expected_flow, power, places=6)
+
+    def test_twice_the_outdoor_air_costs_twice_the_fan_penalty(self):
+        base = load_fixture()
+        for spec in base.getDesignSpecificationOutdoorAirs():
+            spec.setOutdoorAirFlowperFloorArea(2 * spec.outdoorAirFlowperFloorArea())
+            spec.setOutdoorAirFlowperPerson(2 * spec.outdoorAirFlowperPerson())
+        build_system(base, 'doas-elec', sorted_zones(base), config={'needs_erv': True})
+        doubled, _ = self._power(base)
+        single, _ = self._power(_build('doas-elec', needs_erv=True))
+        self.assertAlmostEqual(2 * single, doubled, places=6)
+
+    def test_an_explicit_per_flow_value_overrides_the_profile(self):
+        power, basis = self._power(_build('doas-elec', needs_erv=True,
+                                          erv_fan_power_per_flow=0.0,
+                                          erv_nominal_electric_power=75.0))
+        self.assertAlmostEqual(75.0, power)
+        self.assertEqual(0.0, basis['per_flow_w_per_m3_s'])
+
+
+@needs_sdk
+class TestARowPlusTheOptionIsTheNamedRow(unittest.TestCase):
+    """#227: the option and the named row build the same system, so the
+    build result and the audit name the row either way."""
+
+    def test_the_option_reports_the_named_row(self):
+        import btap.modeling as modeling
+        from btap.audit import AuditLog
+
+        for base, named in (('doas-elec', 'doas-elec-erv'),
+                            ('doas-vrf-ccashp-elecsupp',
+                             'doas-vrf-ccashp-elecsupp-erv-elecbk'),
+                            ('mau-fc4-gas-gasboiler-scrollchiller',
+                             'mau-fc4-gas-erv-gasboiler-scrollchiller')):
+            with self.subTest(base=base):
+                model = load_fixture()
+                audit = AuditLog()
+                result = modeling.build_system(
+                    model, base, sorted_zones(model),
+                    config={'needs_erv': True, 'erv_profile': 'plate_erv'},
+                    audit=audit)
+                self.assertEqual((named, True),
+                                 (result.canonical_id, result.canonical_is_row))
+                self.assertIn(f'this configuration of {base} builds {named}',
+                              [e['action'] for e in audit.entries])
+
+    def test_a_configuration_no_row_names_is_said_to_be_one(self):
+        import btap.modeling as modeling
+        from btap.audit import AuditLog
+
+        model = load_fixture()
+        audit = AuditLog()
+        result = modeling.build_system(model, 'psz-hw-hwbb-gasboiler',
+                                       sorted_zones(model),
+                                       config={'needs_erv': True}, audit=audit)
+        self.assertEqual(('psz-hw-hwbb-erv-gasboiler', False),
+                         (result.canonical_id, result.canonical_is_row))
+        self.assertTrue(any(e['action'].endswith('which is not a catalogue row')
+                            for e in audit.entries))
+
+    def test_building_units_per_zone_is_not_another_system(self):
+        """The on-ramp builds every single-zone row per zone (D-101)."""
+        import btap.modeling as modeling
+        from btap.audit import AuditLog
+
+        model = load_fixture()
+        audit = AuditLog()
+        result = modeling.build_system(model, 'psz-hw-hwbb-gasboiler',
+                                       sorted_zones(model),
+                                       config={'per_zone': True}, audit=audit)
+        self.assertEqual('psz-hw-hwbb-gasboiler', result.canonical_id)
+        self.assertFalse(any('builds' in e['action'] for e in audit.entries))
 
 
 @needs_sdk

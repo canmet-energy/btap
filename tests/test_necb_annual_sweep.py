@@ -78,6 +78,8 @@ class TestTheLocations(unittest.TestCase):
         self.assertEqual("annual_sweep_status.json",
                          sweep.verdict_path(sweep.DEFAULT_LOCATION).name)
         self.assertTrue(sweep.verdict_path(sweep.DEFAULT_LOCATION, pairs=True).is_file())
+        for name in ("toronto", "yellowknife"):
+            self.assertTrue(sweep.verdict_path(name, options=True).is_file(), name)
         self.assertEqual(["4", "5", "6", "7A", "7B", "8"],
                          sorted(zone for zone, _stem in sweep.LOCATIONS.values()))
 
@@ -150,6 +152,44 @@ class TestRealisticSetup(unittest.TestCase):
                                   len(plain.getHeatPumpPlantLoopEIRHeatings())))
         self.assertEqual((1, 1), (len(paired.getBoilerHotWaters()),
                                   len(paired.getHeatPumpPlantLoopEIRHeatings())))
+
+
+class TestTheOptionCases(unittest.TestCase):
+    """#227: the recovery option was built only by unit tests and never
+    simulated, so a family that could not build it went unnoticed."""
+
+    def test_every_family_that_accepts_recovery_has_a_case(self):
+        from btap.modeling.hvac import builder, catalog
+
+        covered = {catalog.resolve(base)["family"]
+                   for base, options in sweep.OPTION_CASES.values()
+                   if options.get("needs_erv")}
+        # A named ERV row is simulated by the catalogue lane already.
+        covered |= {row["family"] for row in catalog.rows() if row.get("needs_erv")}
+        accepting = {family for family, keys in builder.FAMILY_CONFIG_KEYS.items()
+                     if "needs_erv" in keys}
+        self.assertEqual(set(), accepting - covered)
+        self.assertIn("composite", covered)
+
+    def test_no_case_repeats_a_named_row(self):
+        """A case that equals a shipped row re-runs the catalogue lane."""
+        from btap.modeling.hvac import catalog, taxonomy
+
+        for name, (base, options) in sweep.OPTION_CASES.items():
+            with self.subTest(case=name):
+                config = {**catalog.resolve(base), **options}
+                if catalog.resolve(base)["family"] == "composite":
+                    continue
+                self.assertFalse(taxonomy.canonical_id(config)[1],
+                                 f"{name} builds a catalogue row")
+
+    @needs_sdk
+    def test_a_case_builds_its_option(self):
+        from btap.audit import AuditLog
+
+        base, options = sweep.OPTION_CASES["psz-hw-hwbb-gasboiler+needs_erv"]
+        model = sweep.prepare(base, AuditLog(), None, None, options)[0]
+        self.assertEqual(1, len(model.getHeatExchangerAirToAirSensibleAndLatents()))
 
 
 class TestTheOneOffOptions(unittest.TestCase):

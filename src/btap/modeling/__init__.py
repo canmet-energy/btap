@@ -749,6 +749,15 @@ def _record_hvac_build(system_name, zones, result, kwargs, audit, *, replaced):
     if message:
         audit.warn("hvac", message, target=system_id,
                    inputs={"zones": len(zones)})
+    canonical = getattr(result, "canonical_id", None)
+    if kwargs.get("config") and canonical and canonical != system_id:
+        # #227: a row plus options can build what another row names, and the
+        # trail names that row so two routes to one system read the same.
+        is_row = getattr(result, "canonical_is_row", False)
+        audit.info("hvac", f"this configuration of {system_id} builds {canonical}"
+                   + ("" if is_row else ", which is not a catalogue row"),
+                   target=system_id,
+                   inputs={"canonical_id": canonical, "catalogue_row": is_row})
     air_loops = getattr(result, "air_loops", None)
     # The IDD states 100 characters; EnergyPlus 25.2 measured clean at 132.
     # A long ZONE name is the user's, so the name is reported, never shortened

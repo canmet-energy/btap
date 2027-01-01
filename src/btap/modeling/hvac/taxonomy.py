@@ -909,3 +909,50 @@ def tree(rows=None):
         cat: {t: types[t] for t in TYPES if t in types}
         for cat, types in out.items() if types
     }
+
+
+#: Facets that record a row's provenance, not the equipment it builds.
+_LINEAGE_FACETS = ("necb_lineage", "ecm", "origin")
+
+
+def canonical_id(config):
+    """The id of what a build configuration BUILDS (#227).
+
+    A row plus options can build exactly what another row names: `doas-elec`
+    with `needs_erv` is `doas-elec-erv`. The answer is the catalogue row whose
+    facets equal the configuration's, the requested row first when it still
+    matches, so an id frozen before the minting rules moved is kept. With no
+    matching row it is the id `mint_id` proposes, which names the
+    configuration in the catalogue's own vocabulary but is no shipped row.
+
+    Only the equipment facets are compared. The lineage facets
+    (`_LINEAGE_FACETS`) say where a row CAME FROM, and a row derived from an
+    ECM row builds the same equipment whatever its origin. `scope` is
+    compared last: one unit per zone or one shared is how a system is
+    ARRANGED over the zones it is given (the on-ramp builds every single-zone
+    row per zone, D-101), so a same-scope match is preferred but not required.
+
+    :returns: `(id, is_catalogue_row)`
+    :raises TaxonomyUnsupported: when the configuration has no facets.
+    """
+    def equipment(config):
+        out = facets(config)
+        for key in _LINEAGE_FACETS:
+            out.pop(key)
+        return out, out.pop("scope")
+
+    wanted, scope = equipment(config)
+    matches = []
+    for row in catalog.rows():
+        try:
+            theirs, their_scope = equipment(row)
+        except TaxonomyUnsupported:
+            continue
+        same_scope = their_scope == scope
+        if theirs == wanted:
+            matches.append((0 if same_scope else 1, row["id"]))
+    if config.get("id") in {name for _, name in matches}:
+        return config["id"], True
+    if matches:
+        return min(matches)[1], True
+    return mint_id(config), False

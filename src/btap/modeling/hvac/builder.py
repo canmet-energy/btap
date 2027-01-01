@@ -68,6 +68,13 @@ class Result:
     #: Main plant loops built or reused by this result. The availability
     #: control pass expands this list to connected and newly-created loops.
     plant_loops: list = field(default_factory=list)
+    #: What the build BUILT, as a catalogue id (#227): the row whose facets
+    #: match the configuration, so a row plus options that equals another row
+    #: reports that row. None when the configuration has no facets.
+    canonical_id: object = None
+    #: Whether `canonical_id` is a shipped catalogue row (and so has been
+    #: through the catalogue sweeps) or only a minted name.
+    canonical_is_row: bool = True
 
 
 _ZONE_EQUIPMENT_AVAILABILITY_TYPES = (
@@ -280,6 +287,7 @@ _CHW_PLANT_KEYS = frozenset({'chiller_type', 'chw_source', 'chilled_water_profil
 _ERV_FIELD_KEYS = frozenset({
     'erv_profile', 'erv_bypass_control_type',
     'erv_defrost_time_fraction_increase_rate', 'erv_economizer_lockout',
+    'erv_fan_power_per_flow',
     'erv_frost_control_type', 'erv_frost_threshold_temperature',
     'erv_heat_exchanger_type', 'erv_initial_defrost_time_fraction',
     'erv_latent_effectiveness', 'erv_nominal_electric_power',
@@ -311,7 +319,7 @@ FAMILY_CONFIG_KEYS = {
         'sys_abbr'}) | _CENTRAL_ERV_KEYS,
     'ecm_ashp_baseboard': frozenset({
         'air_eqpt', 'baseboard_type', 'sizing', 'supp_htg_fuel', 'sys_abbr',
-        'vent_type'}),
+        'vent_type'}) | _CENTRAL_ERV_KEYS,
     'ecm_doas_vrf': frozenset({
         'air_eqpt', 'sizing', 'supp_htg_fuel', 'sys_abbr', 'terminal_backup'}) | _CENTRAL_ERV_KEYS,
     'ecm_hp_fancoils': frozenset({
@@ -968,6 +976,7 @@ def _build_system(model, system_name, zones, control_zone=None, remove_existing=
             verdict = _sizing_basis(verdict, performance_profile, _adoption)
             verdict['ground_loops'] = _connect_ground_source(model)
             _record_build(air_loops, system_name, resolved, zones, config, selection)
+            verdict.update(_canonical(resolved, config))
         return Result(system_name=system_name, family='composite',
                       air_loops=air_loops, control_zone=control_zone,
                       plant_loops=plant_loops, **verdict)
@@ -1032,6 +1041,10 @@ def _build_system(model, system_name, zones, control_zone=None, remove_existing=
     # designed for air its water can make. A no-op unless the loop declares a
     # chilled-water profile too warm for the design supply humidity; coils a
     # model already had are never touched.
+    # #227: an exchanger's fan penalty scales with the outdoor air it
+    # handles, which is known only once the family has attached its zones.
+    from btap.modeling.hvac import energy_recovery
+    energy_recovery.apply_fan_power(air_loops, resolved)
     if chw_loop is not None:
         from btap.modeling.hvac.systems import water_coil_design
         new_coils = [c for c in water_coil_design.demand_coils(chw_loop)
@@ -1063,11 +1076,25 @@ def _build_system(model, system_name, zones, control_zone=None, remove_existing=
         verdict = _sizing_basis(verdict, performance_profile, _adoption)
         verdict['ground_loops'] = _connect_ground_source(model)
         _record_build(air_loops, system_name, resolved, zones, config, selection)
+        verdict.update(_canonical(resolved, config))
     return Result(system_name=system_name, family=resolved['family'],
                   air_loops=air_loops, control_zone=control_zone,
                   grouping_evidence=getattr(system, 'grouping_evidence', None),
                   plant_loops=[loop for loop in (hw_loop, chw_loop) if loop is not None],
                   **verdict)
+
+
+def _canonical(resolved, config):
+    """`Result.canonical_id` and `canonical_is_row` for a top-level build.
+    Without `config` the build is the row itself."""
+    if not config:
+        return {'canonical_id': resolved['id'], 'canonical_is_row': True}
+    from btap.modeling.hvac import taxonomy
+    try:
+        canonical, is_row = taxonomy.canonical_id(resolved)
+    except taxonomy.TaxonomyUnsupported:
+        return {'canonical_id': None, 'canonical_is_row': False}
+    return {'canonical_id': canonical, 'canonical_is_row': is_row}
 
 
 def _record_build(air_loops, system_name, resolved, zones, config, selection):
