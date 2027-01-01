@@ -17,6 +17,10 @@ from btap.modeling.hvac import catalog
 
 ROWS = catalog.rows()
 
+# #227: the named DOAS and make-up-air energy-recovery rows take a profile by
+# name, never the inline erv_* values.
+_NAMED_ERV = ('needs_erv', 'erv_profile')
+
 # family => every key any row of that family may carry (frozen from the data)
 FAMILY_KEYS = {
     # 'boiler_type' / 'hot_water_profile' since #291: the condensing rows
@@ -28,38 +32,39 @@ FAMILY_KEYS = {
                       'chilled_water_profile', 'chiller_type', 'chw_source',
                       'comment', 'dewpoint_margin', 'doas_maximum_humidity_ratio',
                       'doas_supply_air_temperature', 'family', 'id', 'legacy_name', 'aliases',
-                      'needs_boiler', 'needs_chiller', 'origin', 'sizing', 'sys_abbr'],
+                      'needs_boiler', 'needs_chiller', 'origin', 'sizing', 'sys_abbr',
+                      *_NAMED_ERV],
     'composite': ['comment', 'family', 'id', 'legacy_name', 'aliases', 'needs_boiler', 'origin', 'parts'],
     # 'cooling' since #259: `cooling: false` builds no DX coil (with
     # `heating_type: 'None'`, a ventilation-only loop).
     'doas': ['comment', 'cooling', 'family', 'heating_type', 'id', 'legacy_name', 'aliases', 'needs_boiler',
-             'origin', 'sizing'],
+             'origin', 'sizing', *_NAMED_ERV],
     'doas_pthp': ['comment', 'family', 'id', 'legacy_name', 'aliases', 'needs_boiler', 'origin', 'sizing',
-                  'supp_htg_fuel', 'sys_abbr'],
+                  'supp_htg_fuel', 'sys_abbr', *_NAMED_ERV],
     # 'heating_type'/'cooling_type' since #259: a direct-fired hot deck and a
     # DX cold deck instead of the hydronic coils.
     'dual_duct': ['boiler_fuel', 'chiller_type', 'comment', 'cooling_type', 'family', 'heating_type', 'id',
                   'legacy_name', 'aliases', 'needs_boiler', 'needs_chiller', 'origin', 'sizing', 'sys_abbr'],
     'ecm_ashp_baseboard': ['air_eqpt', 'baseboard_type', 'comment', 'family', 'id', 'legacy_name', 'aliases',
                            'needs_boiler', 'origin', 'sizing', 'supp_htg_fuel',
-                           'sys_abbr', 'vent_type'],
+                           'sys_abbr', 'vent_type', *_NAMED_ERV],
     'ecm_doas_vrf': ['air_eqpt', 'comment', 'family', 'id', 'legacy_name', 'aliases', 'needs_boiler', 'origin',
-                     'sizing', 'supp_htg_fuel', 'sys_abbr'],
+                     'sizing', 'supp_htg_fuel', 'sys_abbr', *_NAMED_ERV],
     'ecm_hp_fancoils': ['air_eqpt', 'boiler_fuel', 'comment', 'family', 'id', 'legacy_name', 'aliases',
                         'needs_boiler', 'origin', 'plant_type', 'sizing',
-                        'supp_htg_fuel', 'sys_abbr'],
+                        'supp_htg_fuel', 'sys_abbr', *_NAMED_ERV],
     'evap_cooler': ['family', 'id', 'legacy_name', 'aliases', 'needs_boiler', 'origin'],
     'fan_coils': ['boiler_fuel', 'boiler_type', 'chiller_type', 'comment', 'family', 'fan_coil_type',
                   'hot_water_profile', 'hw_controls', 'hw_source',
                   'mau_cooling_type', 'mau_heating_coil_type', 'id', 'legacy_name', 'aliases', 'needs_boiler',
-                  'needs_chiller', 'origin', 'sizing', 'sys_abbr'],
+                  'needs_chiller', 'origin', 'sizing', 'sys_abbr', *_NAMED_ERV],
     # 'all_outdoor_air' since #259: the unit RUNS on 100% outdoor air.
     'furnace': ['all_outdoor_air', 'comment', 'cooling', 'equipment_class', 'family', 'heating',
                 'heating_type', 'id', 'legacy_name', 'aliases', 'needs_boiler', 'origin', 'per_zone',
                 'reheat', 'ventilation'],
     'mau_ptac': ['baseboard_type', 'comment', 'family', 'mau_heating_coil_type', 'id', 'legacy_name', 'aliases',
                  'needs_boiler', 'origin', 'ptac_heating_type', 'reference_hp',
-                 'sizing', 'supp_htg_fuel', 'sys_abbr'],
+                 'sizing', 'supp_htg_fuel', 'sys_abbr', *_NAMED_ERV],
     # 'heat_source' is the reference-ASHP marker (was: heating_coil_type 'DX').
     # 'all_outdoor_air' since #259: the unit RUNS on 100% outdoor air.
     'psz': ['all_outdoor_air', 'baseboard_type', 'boiler_fuel', 'comment', 'family', 'heat_source',

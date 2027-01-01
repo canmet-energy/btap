@@ -8,8 +8,8 @@
     "limit_h": 100.0,
     "step": 1.25,
     "rounds": 3,
-    "source_revision": "a1cf13e5a11005150a3e0646459d638ee48a2053",
-    "generated_utc": "2027-01-01T01:38:26+00:00"
+    "source_revision": "9372813fabe8d6875c75290c9bd52eaded2490a2",
+    "generated_utc": "2027-01-01T19:08:28+00:00"
   },
   "systems": [
     {
@@ -251,7 +251,35 @@
       "known_cause": null
     },
     {
+      "id": "doas-acb-elec-elecbb-erv-acscrollchiller",
+      "status": "ok",
+      "raw_status": "ok",
+      "severe": 0,
+      "fatal": 0,
+      "capacity_rounds": 0,
+      "raw_unmet_heat_occ_h": 0.0,
+      "raw_unmet_cool_occ_h": 0.0,
+      "unmet_heat_occ_h": 0.0,
+      "unmet_cool_occ_h": 0.0,
+      "over_limit": false,
+      "known_cause": null
+    },
+    {
       "id": "doas-elec",
+      "status": "ok",
+      "raw_status": "ok",
+      "severe": 0,
+      "fatal": 0,
+      "capacity_rounds": 0,
+      "raw_unmet_heat_occ_h": 0.0,
+      "raw_unmet_cool_occ_h": 0.0,
+      "unmet_heat_occ_h": 0.0,
+      "unmet_cool_occ_h": 0.0,
+      "over_limit": false,
+      "known_cause": null
+    },
+    {
+      "id": "doas-elec-erv",
       "status": "ok",
       "raw_status": "ok",
       "severe": 0,
@@ -377,6 +405,20 @@
       "known_cause": null
     },
     {
+      "id": "doas-fc4-hw-chw-erv-awhp-elecboiler",
+      "status": "ok",
+      "raw_status": "ok",
+      "severe": 0,
+      "fatal": 0,
+      "capacity_rounds": 0,
+      "raw_unmet_heat_occ_h": 0.0,
+      "raw_unmet_cool_occ_h": 0.0,
+      "unmet_heat_occ_h": 0.0,
+      "unmet_cool_occ_h": 0.0,
+      "over_limit": false,
+      "known_cause": null
+    },
+    {
       "id": "doas-fc4-hw-chw-gshp-elecboiler",
       "status": "ok",
       "raw_status": "ok",
@@ -433,7 +475,35 @@
       "known_cause": null
     },
     {
+      "id": "doas-ptac-ccashp-elecsupp-elecbb-erv",
+      "status": "ok",
+      "raw_status": "ok",
+      "severe": 0,
+      "fatal": 0,
+      "capacity_rounds": 0,
+      "raw_unmet_heat_occ_h": 0.0,
+      "raw_unmet_cool_occ_h": 0.0,
+      "unmet_heat_occ_h": 0.0,
+      "unmet_cool_occ_h": 0.0,
+      "over_limit": false,
+      "known_cause": null
+    },
+    {
       "id": "doas-pthp-ashp-elecsupp",
+      "status": "ok",
+      "raw_status": "ok",
+      "severe": 0,
+      "fatal": 0,
+      "capacity_rounds": 0,
+      "raw_unmet_heat_occ_h": 0.0,
+      "raw_unmet_cool_occ_h": 0.0,
+      "unmet_heat_occ_h": 0.0,
+      "unmet_cool_occ_h": 0.0,
+      "over_limit": false,
+      "known_cause": null
+    },
+    {
+      "id": "doas-pthp-ashp-elecsupp-erv",
       "status": "ok",
       "raw_status": "ok",
       "severe": 0,
@@ -476,6 +546,20 @@
     },
     {
       "id": "doas-vrf-ccashp-elecsupp",
+      "status": "ok",
+      "raw_status": "ok",
+      "severe": 0,
+      "fatal": 0,
+      "capacity_rounds": 0,
+      "raw_unmet_heat_occ_h": 0.0,
+      "raw_unmet_cool_occ_h": 6.0,
+      "unmet_heat_occ_h": 0.0,
+      "unmet_cool_occ_h": 6.0,
+      "over_limit": false,
+      "known_cause": null
+    },
+    {
+      "id": "doas-vrf-ccashp-elecsupp-erv-elecbk",
       "status": "ok",
       "raw_status": "ok",
       "severe": 0,
@@ -853,6 +937,20 @@
       "known_cause": null
     },
     {
+      "id": "mau-fc4-gas-erv-gasboiler-scrollchiller",
+      "status": "ok",
+      "raw_status": "ok",
+      "severe": 0,
+      "fatal": 0,
+      "capacity_rounds": 0,
+      "raw_unmet_heat_occ_h": 0.0,
+      "raw_unmet_cool_occ_h": 0.0,
+      "unmet_heat_occ_h": 0.0,
+      "unmet_cool_occ_h": 0.0,
+      "over_limit": false,
+      "known_cause": null
+    },
+    {
       "id": "mau-fc4-gas-gasboiler-centrifchiller",
       "status": "ok",
       "raw_status": "ok",
@@ -938,6 +1036,20 @@
     },
     {
       "id": "mau-ptac-hw-elecbb-gasboiler",
+      "status": "ok",
+      "raw_status": "ok",
+      "severe": 0,
+      "fatal": 0,
+      "capacity_rounds": 0,
+      "raw_unmet_heat_occ_h": 0.0,
+      "raw_unmet_cool_occ_h": 0.0,
+      "unmet_heat_occ_h": 0.0,
+      "unmet_cool_occ_h": 0.0,
+      "over_limit": false,
+      "known_cause": null
+    },
+    {
+      "id": "mau-ptac-hw-hwbb-erv-gasboiler",
       "status": "ok",
       "raw_status": "ok",
       "severe": 0,

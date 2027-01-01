@@ -1078,7 +1078,10 @@ SYSTEM_25_SCENARIOS = [
 #:
 #: Since #227 the row names the `rotary_erv` profile: latent 0.74 and a -15 C
 #: wheel threshold (it carried the plate's -23.3 C inline), and the IDD
-#: defrost rate 0.012 /K instead of the gem's 1.44 /K.
+#: defrost rate 0.012 /K instead of the gem's 1.44 /K. #227 item 4 then
+#: flow-scaled its parasitic power: 50 W fixed plus 717.5 W per m3/s of design
+#: outdoor air (the PNNL-20405 surrogate the reference recipe uses), 297.8532 W
+#: on this seed, where the uncited 200 W stood.
 ERV_ROW = "vav-hw-hwbb-erv-gasboiler-scrollchiller"
 
 ERV_SEAL = ("python-only:first frozen to cover a catalogue needs_erv row "
@@ -1096,7 +1099,7 @@ _ERV_IDF_LINES = [
     "100% Cooling Air Flow {dimensionless}",
     "  0.74,                                   !- Latent Effectiveness at "
     "100% Cooling Air Flow {dimensionless}",
-    "  200,                                    !- Nominal Electric Power {W}",
+    "  297.8532,                               !- Nominal Electric Power {W}",
     "  Yes,                                    !- Supply Air Outlet "
     "Temperature Control",
     "  Rotary,                                 !- Heat Exchanger Type",

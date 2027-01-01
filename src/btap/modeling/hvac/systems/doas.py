@@ -161,9 +161,14 @@ class Doas(BaseSystem):
             clg.addToNode(supply_inlet_node)
         self.add_oa_system(model, supply_inlet_node)
 
-        if htg is not None or clg is not None:
+        if htg is not None or clg is not None or self.config.get('needs_erv'):
             # The setpoint is what the coils control to. A loop with no coil
-            # has nothing to control, so it gets no manager.
+            # has nothing to control, so it gets no manager — unless it
+            # carries an exchanger, whose supply-outlet temperature control
+            # and pretreat manager follow this setpoint; without one
+            # EnergyPlus stops on a missing reference setpoint (#227, found
+            # by the annual sweep's option lane). The exchanger is then the
+            # only thing that tempers the air.
             spm = openstudio.model.SetpointManagerScheduled(
                 model,
                 schedules.constant_ruleset(model, 'DOAS Neutral Supply Air Temp', 20.0))

@@ -720,6 +720,15 @@ round only (`PAIR_ROUNDS = 0`; about 40 min at 16 workers with
 Toronto only: the six-location run found the same verdict everywhere (#450).
 `--check` fails at once for a location with no recorded verdict.
 
+`--options` runs `OPTION_CASES`: a catalogue row built with an option no row
+of its family carries, one case per family that accepts central energy
+recovery (`needs_erv`, #227), so the option is simulated and not only built
+by unit tests. Its verdict is `annual_option_sweep_status.json` (Toronto) and
+`annual_option_sweep_status_yellowknife.json`, where exchanger frost control
+acts; the `annual-sweep` matrix checks both. A family that gains the option
+needs a case (`tests/test_necb_annual_sweep.py` checks), unless it ships a
+named ERV row the catalogue lane already runs.
+
 ## Pinned oracle
 
 `legacy_pin/REF` pins one full `openstudio-standards` SHA. Python-prepared models

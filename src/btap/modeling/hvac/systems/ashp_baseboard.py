@@ -37,7 +37,10 @@ class AshpBaseboard(BaseSystem):
             supply_fan_type=('variable_volume' if not doas and multizone
                              else 'constant_volume'),
             return_fan=not doas and multizone,
-            hw_loop=hw_loop)[0]
+            hw_loop=hw_loop,
+            # #227: through the shared attach step, so `needs_erv` reaches
+            # this family as it does every other with outdoor air.
+            attach_oa=self.attach_oa_system)[0]
         self.apply_system_sizing(air_loop)
 
         diffuser_type = ('single_duct_uncontrolled' if doas or not multizone

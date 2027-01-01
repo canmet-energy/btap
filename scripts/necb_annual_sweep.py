@@ -67,6 +67,15 @@ on-ramp does.
 committed verdict (`verdict_path`), and `--check`/`--record` take it. The
 dispatch-only `annual-sweep` CI job runs `--check` at every location.
 
+`--options` sweeps `OPTION_CASES`: a catalogue row built with an option a
+row does not carry, one case per family that accepts it (#227). Today the
+option is central energy recovery (`needs_erv`), which any family with an
+outdoor-air stream accepts; without these cases the option was built only by
+unit tests and never simulated. `--id` then takes case ids (`row+needs_erv`).
+Its verdict is `annual_option_sweep_status[_<location>].json`; the
+`annual-sweep` matrix checks it at Toronto and Yellowknife, where frost
+control acts.
+
 With `--pairs`, `--check`/`--record` use the pair sweep's own verdict,
 `tests/fixtures/annual_pair_sweep_status.json` for Toronto (#450). The
 `annual-sweep` matrix checks it at Toronto only: the six-location run found
@@ -126,6 +135,31 @@ ROUNDS = 3
 #: year cleanly (`GATED`), which the first round decides; a fourfold run of
 #: 2622 pairs would buy unmet hours that are never gated (#450).
 PAIR_ROUNDS = 0
+#: `--options`: a catalogue row plus an option no row of its family carries,
+#: one case per family that accepts central energy recovery (#227). A family
+#: with a named ERV row gets a DIFFERENT row here, so the lane widens what is
+#: simulated rather than repeating the named row; `doas_pthp` has no other
+#: row, so its named row is its only case. `crah` has outdoor air only
+#: with `ventilation`. Two composites, because their options are routed to
+#: the parts (`builder._route_composite_config`).
+ERV = {"needs_erv": True}
+OPTION_CASES = {f"{row}+needs_erv": (row, options) for row, options in (
+    ("doas-pcb-elec-elecbb-acscrollchiller", ERV),
+    ("doas-vrf-elec", ERV),
+    ("doas-wshp-elec-gasboiler-tower", ERV),
+    ("crah-acscrollchiller", {**ERV, "ventilation": True}),
+    ("doas-untempered", ERV),
+    ("ddvav-hw-gasboiler-scrollchiller", ERV),
+    ("doas-ptac-ashp-elecsupp-elecbb", ERV),
+    ("doas-vrf-ashp-elecsupp", ERV),
+    ("doas-fc4-hw-chw-gshp-elecboiler", ERV),
+    ("evap", ERV),
+    ("mau-fc4-gas-chw-gasboiler-scrollchiller", ERV),
+    ("furnace-gas", ERV),
+    ("mau-ptac-elec-elecbb", ERV),
+    ("psz-hw-hwbb-gasboiler", ERV),
+    ("vav-elec-elecbb-scrollchiller", ERV),
+)}
 SEVERE = re.compile(r"\*\*\s+Severe\s+\*\*")
 FATAL = re.compile(r"\*\*\s+Fatal\s+\*\*")
 
@@ -139,16 +173,19 @@ def use_location(name):
     DDY = WEATHER / f"{LOCATIONS[name][1]}.ddy"
 
 
-def verdict_path(name, pairs=False):
+def verdict_path(name, pairs=False, options=False):
     """Toronto keeps the original verdict file; each other location has its
-    own. The plant-pair sweep (`pairs`) has its own beside them (#450)."""
-    stem = "annual_pair_sweep_status" if pairs else "annual_sweep_status"
+    own. The plant-pair sweep (`pairs`, #450) and the option sweep
+    (`options`, #227) have their own beside them."""
+    stem = ("annual_pair_sweep_status" if pairs
+            else "annual_option_sweep_status" if options
+            else "annual_sweep_status")
     if name == DEFAULT_LOCATION:
         return REPO / f"tests/fixtures/{stem}.json"
     return REPO / f"tests/fixtures/{stem}_{name}.json"
 
 
-def prepare(system_id, audit, zone_factors=None, pair=None):
+def prepare(system_id, audit, zone_factors=None, pair=None, options=None):
     import openstudio
 
     import btap.modeling as modeling
@@ -172,6 +209,8 @@ def prepare(system_id, audit, zone_factors=None, pair=None):
     kiva = ground_with_kiva(model)
     with _pair_catalogue(pair):
         config = onramp_hvac_config(system_id)
+        if options:
+            config = {**(config or {}), **options}
         zones = sorted(model.getThermalZones(), key=lambda z: z.nameString())
         modeling.build_system(model, system_id, zones, config=config)
         changeover = restrict_thermostats(model, system_id)
@@ -308,14 +347,15 @@ def err_counts(err_path):
             "completed": tail is not None, "first_error": first}
 
 
-def run_once(system_id, work, zone_factors, pair=None):
+def run_once(system_id, work, zone_factors, pair=None, options=None):
     from btap.audit import AuditLog
     from btap.codes.necb import hvac
     from btap.simulation import runner
 
     row = {}
     audit = AuditLog()
-    model, hdd, config, changeover, kiva = prepare(system_id, audit, zone_factors, pair)
+    model, hdd, config, changeover, kiva = prepare(system_id, audit, zone_factors, pair,
+                                                   options)
     row.update(hdd=hdd, changeover=changeover, per_zone=bool(config),
                air_loops=len(model.getAirLoopHVACs()),
                plant_loops=len(model.getPlantLoops()), kiva_floors=len(kiva))
@@ -478,29 +518,37 @@ def known_cause(row):
 
 
 def one(task, out_root, rounds=ROUNDS, keep="all"):
-    """`task` is a catalogue id, or a plant pair dict (`--pairs`)."""
+    """`task` is a catalogue id, a plant pair dict (`--pairs`) or an
+    `OPTION_CASES` id (`--options`)."""
     import shutil
 
     pair = task if isinstance(task, dict) else None
-    system_id = pair["base"] if pair else task
-    name = pair["id"] if pair else task
-    row = _one(system_id, out_root, rounds, pair, name)
+    options = None
+    if pair:
+        system_id, name = pair["base"], pair["id"]
+    elif task in OPTION_CASES:
+        (system_id, options), name = OPTION_CASES[task], task
+    else:
+        system_id = name = task
+    row = _one(system_id, out_root, rounds, pair, name, options)
     if keep == "failures" and row.get("status") == "ok" and not row.get("over_limit"):
         shutil.rmtree(Path(out_root) / re.sub(r"[^A-Za-z0-9._-]+", "_", name),
                       ignore_errors=True)
     return row
 
 
-def _one(system_id, out_root, rounds, pair, name):
+def _one(system_id, out_root, rounds, pair, name, options=None):
     started = time.time()
     row = {"id": name}
     if pair:
         row.update(base=pair["base"], substitution=pair["substitution"])
+    if options:
+        row.update(base=system_id, options=options)
     work = Path(out_root) / re.sub(r"[^A-Za-z0-9._-]+", "_", name)
     try:
         factors, history = {}, []
         for index in range(rounds + 1):
-            result = run_once(system_id, work / f"round{index}", factors, pair)
+            result = run_once(system_id, work / f"round{index}", factors, pair, options)
             history.append({"factors": factors, "status": result["status"],
                             "severe": result.get("severe"),
                             "unmet_heat_occ_h": result.get("unmet_heat_occ_h"),
@@ -592,9 +640,13 @@ def main():
                            "against the committed verdict; writes nothing")
     mode.add_argument("--record", action="store_true",
                       help="re-run every system and write the committed verdict")
-    ap.add_argument("--pairs", action="store_true",
-                    help="the supported plant pairs (simulate_plant_pairs.py's "
-                         "set) instead of the catalogue rows")
+    lane = ap.add_mutually_exclusive_group()
+    lane.add_argument("--pairs", action="store_true",
+                      help="the supported plant pairs (simulate_plant_pairs.py's "
+                           "set) instead of the catalogue rows")
+    lane.add_argument("--options", action="store_true",
+                      help="OPTION_CASES: catalogue rows built with an option "
+                           "(#227) instead of the catalogue rows")
     ap.add_argument("--rounds", type=int, default=None,
                     help=f"capacity-increase rounds (default {ROUNDS}, "
                          f"{PAIR_ROUNDS} with --pairs)")
@@ -607,7 +659,7 @@ def main():
                          "location has its own committed verdict")
     args = ap.parse_args()
     use_location(args.location)
-    verdict_file = verdict_path(args.location, pairs=args.pairs)
+    verdict_file = verdict_path(args.location, pairs=args.pairs, options=args.options)
     default_rounds = PAIR_ROUNDS if args.pairs else ROUNDS
     if args.workers is None:
         import sys
@@ -634,6 +686,8 @@ def main():
         ids = plant_pairs.pairs_to_size()
         if args.id:
             ids = [p for p in ids if p["id"] in args.id]
+    elif args.options:
+        ids = [case for case in OPTION_CASES if not args.id or case in args.id]
     else:
         catalogue = json.loads((REPO / "tests/fixtures/system_simulation_status.json")
                                .read_text())["systems"]

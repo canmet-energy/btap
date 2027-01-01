@@ -45196,5 +45196,2679 @@
         "blocks": 1
       }
     ]
+  },
+  {
+    "id": "doas-elec-erv",
+    "catalog_groups": [
+      {
+        "zones": 5,
+        "family": "doas",
+        "heated": true,
+        "cooled": true,
+        "heat_fuels": [
+          "Electricity"
+        ],
+        "cool_fuels": [
+          "Electricity"
+        ],
+        "hp": false,
+        "hp_sources": []
+      }
+    ],
+    "family": "doas",
+    "catalog_general_2storey": [
+      {
+        "system": 3,
+        "action": "build",
+        "energy_type": "electric",
+        "catalog": "psz-elec-elecbb",
+        "blocks": 1
+      },
+      {
+        "system": 3,
+        "action": "build",
+        "energy_type": "electric",
+        "catalog": "psz-elec-elecbb",
+        "blocks": 1
+      },
+      {
+        "system": 3,
+        "action": "build",
+        "energy_type": "electric",
+        "catalog": "psz-elec-elecbb",
+        "blocks": 1
+      },
+      {
+        "system": 3,
+        "action": "build",
+        "energy_type": "electric",
+        "catalog": "psz-elec-elecbb",
+        "blocks": 1
+      },
+      {
+        "system": 3,
+        "action": "build",
+        "energy_type": "electric",
+        "catalog": "psz-elec-elecbb",
+        "blocks": 1
+      }
+    ],
+    "catalog_general_3storey": [
+      {
+        "system": 6,
+        "action": "build",
+        "energy_type": "electric",
+        "catalog": "vav-elec-elecbb-scrollchiller",
+        "blocks": 1
+      },
+      {
+        "system": 6,
+        "action": "build",
+        "energy_type": "electric",
+        "catalog": "vav-elec-elecbb-scrollchiller",
+        "blocks": 1
+      },
+      {
+        "system": 6,
+        "action": "build",
+        "energy_type": "electric",
+        "catalog": "vav-elec-elecbb-scrollchiller",
+        "blocks": 1
+      },
+      {
+        "system": 6,
+        "action": "build",
+        "energy_type": "electric",
+        "catalog": "vav-elec-elecbb-scrollchiller",
+        "blocks": 1
+      },
+      {
+        "system": 6,
+        "action": "build",
+        "energy_type": "electric",
+        "catalog": "vav-elec-elecbb-scrollchiller",
+        "blocks": 1
+      }
+    ],
+    "catalog_residential": [
+      {
+        "system": 1,
+        "action": "through_the_wall",
+        "energy_type": "electric",
+        "catalog": "mau-ptac-elec-elecbb",
+        "blocks": 1
+      },
+      {
+        "system": 1,
+        "action": "through_the_wall",
+        "energy_type": "electric",
+        "catalog": "mau-ptac-elec-elecbb",
+        "blocks": 1
+      },
+      {
+        "system": 1,
+        "action": "through_the_wall",
+        "energy_type": "electric",
+        "catalog": "mau-ptac-elec-elecbb",
+        "blocks": 1
+      },
+      {
+        "system": 1,
+        "action": "through_the_wall",
+        "energy_type": "electric",
+        "catalog": "mau-ptac-elec-elecbb",
+        "blocks": 1
+      },
+      {
+        "system": 1,
+        "action": "through_the_wall",
+        "energy_type": "electric",
+        "catalog": "mau-ptac-elec-elecbb",
+        "blocks": 1
+      }
+    ],
+    "catalog_data_processing": [
+      {
+        "system": 1,
+        "action": "build",
+        "energy_type": "electric",
+        "catalog": "mau-ptac-elec-elecbb",
+        "blocks": 1
+      },
+      {
+        "system": 1,
+        "action": "build",
+        "energy_type": "electric",
+        "catalog": "mau-ptac-elec-elecbb",
+        "blocks": 1
+      },
+      {
+        "system": 1,
+        "action": "build",
+        "energy_type": "electric",
+        "catalog": "mau-ptac-elec-elecbb",
+        "blocks": 1
+      },
+      {
+        "system": 1,
+        "action": "build",
+        "energy_type": "electric",
+        "catalog": "mau-ptac-elec-elecbb",
+        "blocks": 1
+      },
+      {
+        "system": 1,
+        "action": "build",
+        "energy_type": "electric",
+        "catalog": "mau-ptac-elec-elecbb",
+        "blocks": 1
+      }
+    ],
+    "scrubbed_groups": [
+      {
+        "zones": 5,
+        "family": "central_doas_or_cv",
+        "heated": true,
+        "cooled": true,
+        "heat_fuels": [
+          "Electricity"
+        ],
+        "cool_fuels": [
+          "Electricity"
+        ],
+        "hp": false,
+        "hp_sources": []
+      }
+    ],
+    "scrubbed_general_2storey": [
+      {
+        "system": 3,
+        "action": "build",
+        "energy_type": "electric",
+        "catalog": "psz-elec-elecbb",
+        "blocks": 1
+      },
+      {
+        "system": 3,
+        "action": "build",
+        "energy_type": "electric",
+        "catalog": "psz-elec-elecbb",
+        "blocks": 1
+      },
+      {
+        "system": 3,
+        "action": "build",
+        "energy_type": "electric",
+        "catalog": "psz-elec-elecbb",
+        "blocks": 1
+      },
+      {
+        "system": 3,
+        "action": "build",
+        "energy_type": "electric",
+        "catalog": "psz-elec-elecbb",
+        "blocks": 1
+      },
+      {
+        "system": 3,
+        "action": "build",
+        "energy_type": "electric",
+        "catalog": "psz-elec-elecbb",
+        "blocks": 1
+      }
+    ],
+    "scrubbed_general_3storey": [
+      {
+        "system": 6,
+        "action": "build",
+        "energy_type": "electric",
+        "catalog": "vav-elec-elecbb-scrollchiller",
+        "blocks": 1
+      },
+      {
+        "system": 6,
+        "action": "build",
+        "energy_type": "electric",
+        "catalog": "vav-elec-elecbb-scrollchiller",
+        "blocks": 1
+      },
+      {
+        "system": 6,
+        "action": "build",
+        "energy_type": "electric",
+        "catalog": "vav-elec-elecbb-scrollchiller",
+        "blocks": 1
+      },
+      {
+        "system": 6,
+        "action": "build",
+        "energy_type": "electric",
+        "catalog": "vav-elec-elecbb-scrollchiller",
+        "blocks": 1
+      },
+      {
+        "system": 6,
+        "action": "build",
+        "energy_type": "electric",
+        "catalog": "vav-elec-elecbb-scrollchiller",
+        "blocks": 1
+      }
+    ],
+    "scrubbed_residential": [
+      {
+        "system": 1,
+        "action": "through_the_wall",
+        "energy_type": "electric",
+        "catalog": "mau-ptac-elec-elecbb",
+        "blocks": 1
+      },
+      {
+        "system": 1,
+        "action": "through_the_wall",
+        "energy_type": "electric",
+        "catalog": "mau-ptac-elec-elecbb",
+        "blocks": 1
+      },
+      {
+        "system": 1,
+        "action": "through_the_wall",
+        "energy_type": "electric",
+        "catalog": "mau-ptac-elec-elecbb",
+        "blocks": 1
+      },
+      {
+        "system": 1,
+        "action": "through_the_wall",
+        "energy_type": "electric",
+        "catalog": "mau-ptac-elec-elecbb",
+        "blocks": 1
+      },
+      {
+        "system": 1,
+        "action": "through_the_wall",
+        "energy_type": "electric",
+        "catalog": "mau-ptac-elec-elecbb",
+        "blocks": 1
+      }
+    ],
+    "scrubbed_data_processing": [
+      {
+        "system": 1,
+        "action": "build",
+        "energy_type": "electric",
+        "catalog": "mau-ptac-elec-elecbb",
+        "blocks": 1
+      },
+      {
+        "system": 1,
+        "action": "build",
+        "energy_type": "electric",
+        "catalog": "mau-ptac-elec-elecbb",
+        "blocks": 1
+      },
+      {
+        "system": 1,
+        "action": "build",
+        "energy_type": "electric",
+        "catalog": "mau-ptac-elec-elecbb",
+        "blocks": 1
+      },
+      {
+        "system": 1,
+        "action": "build",
+        "energy_type": "electric",
+        "catalog": "mau-ptac-elec-elecbb",
+        "blocks": 1
+      },
+      {
+        "system": 1,
+        "action": "build",
+        "energy_type": "electric",
+        "catalog": "mau-ptac-elec-elecbb",
+        "blocks": 1
+      }
+    ]
+  },
+  {
+    "id": "doas-pthp-ashp-elecsupp-erv",
+    "family": "doas_pthp",
+    "catalog_groups": [
+      {
+        "zones": 5,
+        "family": "doas_pthp",
+        "heated": true,
+        "cooled": true,
+        "heat_fuels": [
+          "Electricity"
+        ],
+        "cool_fuels": [
+          "Electricity"
+        ],
+        "hp": true,
+        "hp_sources": [
+          "air"
+        ]
+      }
+    ],
+    "catalog_general_2storey": [
+      {
+        "system": "hp",
+        "action": "build",
+        "energy_type": "electric",
+        "catalog": "psz-ashp-elecsupp-elecbb",
+        "blocks": 1
+      },
+      {
+        "system": "hp",
+        "action": "build",
+        "energy_type": "electric",
+        "catalog": "psz-ashp-elecsupp-elecbb",
+        "blocks": 1
+      },
+      {
+        "system": "hp",
+        "action": "build",
+        "energy_type": "electric",
+        "catalog": "psz-ashp-elecsupp-elecbb",
+        "blocks": 1
+      },
+      {
+        "system": "hp",
+        "action": "build",
+        "energy_type": "electric",
+        "catalog": "psz-ashp-elecsupp-elecbb",
+        "blocks": 1
+      },
+      {
+        "system": "hp",
+        "action": "build",
+        "energy_type": "electric",
+        "catalog": "psz-ashp-elecsupp-elecbb",
+        "blocks": 1
+      }
+    ],
+    "catalog_general_3storey": [
+      {
+        "system": "hp",
+        "action": "build",
+        "energy_type": "electric",
+        "catalog": "psz-ashp-elecsupp-elecbb",
+        "blocks": 1
+      },
+      {
+        "system": "hp",
+        "action": "build",
+        "energy_type": "electric",
+        "catalog": "psz-ashp-elecsupp-elecbb",
+        "blocks": 1
+      },
+      {
+        "system": "hp",
+        "action": "build",
+        "energy_type": "electric",
+        "catalog": "psz-ashp-elecsupp-elecbb",
+        "blocks": 1
+      },
+      {
+        "system": "hp",
+        "action": "build",
+        "energy_type": "electric",
+        "catalog": "psz-ashp-elecsupp-elecbb",
+        "blocks": 1
+      },
+      {
+        "system": "hp",
+        "action": "build",
+        "energy_type": "electric",
+        "catalog": "psz-ashp-elecsupp-elecbb",
+        "blocks": 1
+      }
+    ],
+    "catalog_residential": [
+      {
+        "system": "hp",
+        "action": "build",
+        "energy_type": "electric",
+        "catalog": "psz-ashp-elecsupp-elecbb",
+        "blocks": 1
+      },
+      {
+        "system": "hp",
+        "action": "build",
+        "energy_type": "electric",
+        "catalog": "psz-ashp-elecsupp-elecbb",
+        "blocks": 1
+      },
+      {
+        "system": "hp",
+        "action": "build",
+        "energy_type": "electric",
+        "catalog": "psz-ashp-elecsupp-elecbb",
+        "blocks": 1
+      },
+      {
+        "system": "hp",
+        "action": "build",
+        "energy_type": "electric",
+        "catalog": "psz-ashp-elecsupp-elecbb",
+        "blocks": 1
+      },
+      {
+        "system": "hp",
+        "action": "build",
+        "energy_type": "electric",
+        "catalog": "psz-ashp-elecsupp-elecbb",
+        "blocks": 1
+      }
+    ],
+    "catalog_data_processing": [
+      {
+        "system": "hp",
+        "action": "build",
+        "energy_type": "electric",
+        "catalog": "psz-ashp-elecsupp-elecbb",
+        "blocks": 1
+      },
+      {
+        "system": "hp",
+        "action": "build",
+        "energy_type": "electric",
+        "catalog": "psz-ashp-elecsupp-elecbb",
+        "blocks": 1
+      },
+      {
+        "system": "hp",
+        "action": "build",
+        "energy_type": "electric",
+        "catalog": "psz-ashp-elecsupp-elecbb",
+        "blocks": 1
+      },
+      {
+        "system": "hp",
+        "action": "build",
+        "energy_type": "electric",
+        "catalog": "psz-ashp-elecsupp-elecbb",
+        "blocks": 1
+      },
+      {
+        "system": "hp",
+        "action": "build",
+        "energy_type": "electric",
+        "catalog": "psz-ashp-elecsupp-elecbb",
+        "blocks": 1
+      }
+    ],
+    "scrubbed_groups": [
+      {
+        "zones": 5,
+        "family": "central_doas_or_cv",
+        "heated": true,
+        "cooled": true,
+        "heat_fuels": [
+          "Electricity"
+        ],
+        "cool_fuels": [
+          "Electricity"
+        ],
+        "hp": true,
+        "hp_sources": [
+          "air"
+        ]
+      }
+    ],
+    "scrubbed_general_2storey": [
+      {
+        "system": "hp",
+        "action": "build",
+        "energy_type": "electric",
+        "catalog": "psz-ashp-elecsupp-elecbb",
+        "blocks": 1
+      },
+      {
+        "system": "hp",
+        "action": "build",
+        "energy_type": "electric",
+        "catalog": "psz-ashp-elecsupp-elecbb",
+        "blocks": 1
+      },
+      {
+        "system": "hp",
+        "action": "build",
+        "energy_type": "electric",
+        "catalog": "psz-ashp-elecsupp-elecbb",
+        "blocks": 1
+      },
+      {
+        "system": "hp",
+        "action": "build",
+        "energy_type": "electric",
+        "catalog": "psz-ashp-elecsupp-elecbb",
+        "blocks": 1
+      },
+      {
+        "system": "hp",
+        "action": "build",
+        "energy_type": "electric",
+        "catalog": "psz-ashp-elecsupp-elecbb",
+        "blocks": 1
+      }
+    ],
+    "scrubbed_general_3storey": [
+      {
+        "system": "hp",
+        "action": "build",
+        "energy_type": "electric",
+        "catalog": "psz-ashp-elecsupp-elecbb",
+        "blocks": 1
+      },
+      {
+        "system": "hp",
+        "action": "build",
+        "energy_type": "electric",
+        "catalog": "psz-ashp-elecsupp-elecbb",
+        "blocks": 1
+      },
+      {
+        "system": "hp",
+        "action": "build",
+        "energy_type": "electric",
+        "catalog": "psz-ashp-elecsupp-elecbb",
+        "blocks": 1
+      },
+      {
+        "system": "hp",
+        "action": "build",
+        "energy_type": "electric",
+        "catalog": "psz-ashp-elecsupp-elecbb",
+        "blocks": 1
+      },
+      {
+        "system": "hp",
+        "action": "build",
+        "energy_type": "electric",
+        "catalog": "psz-ashp-elecsupp-elecbb",
+        "blocks": 1
+      }
+    ],
+    "scrubbed_residential": [
+      {
+        "system": "hp",
+        "action": "build",
+        "energy_type": "electric",
+        "catalog": "psz-ashp-elecsupp-elecbb",
+        "blocks": 1
+      },
+      {
+        "system": "hp",
+        "action": "build",
+        "energy_type": "electric",
+        "catalog": "psz-ashp-elecsupp-elecbb",
+        "blocks": 1
+      },
+      {
+        "system": "hp",
+        "action": "build",
+        "energy_type": "electric",
+        "catalog": "psz-ashp-elecsupp-elecbb",
+        "blocks": 1
+      },
+      {
+        "system": "hp",
+        "action": "build",
+        "energy_type": "electric",
+        "catalog": "psz-ashp-elecsupp-elecbb",
+        "blocks": 1
+      },
+      {
+        "system": "hp",
+        "action": "build",
+        "energy_type": "electric",
+        "catalog": "psz-ashp-elecsupp-elecbb",
+        "blocks": 1
+      }
+    ],
+    "scrubbed_data_processing": [
+      {
+        "system": "hp",
+        "action": "build",
+        "energy_type": "electric",
+        "catalog": "psz-ashp-elecsupp-elecbb",
+        "blocks": 1
+      },
+      {
+        "system": "hp",
+        "action": "build",
+        "energy_type": "electric",
+        "catalog": "psz-ashp-elecsupp-elecbb",
+        "blocks": 1
+      },
+      {
+        "system": "hp",
+        "action": "build",
+        "energy_type": "electric",
+        "catalog": "psz-ashp-elecsupp-elecbb",
+        "blocks": 1
+      },
+      {
+        "system": "hp",
+        "action": "build",
+        "energy_type": "electric",
+        "catalog": "psz-ashp-elecsupp-elecbb",
+        "blocks": 1
+      },
+      {
+        "system": "hp",
+        "action": "build",
+        "energy_type": "electric",
+        "catalog": "psz-ashp-elecsupp-elecbb",
+        "blocks": 1
+      }
+    ]
+  },
+  {
+    "id": "doas-vrf-ccashp-elecsupp-erv-elecbk",
+    "family": "ecm_doas_vrf",
+    "catalog_groups": [
+      {
+        "zones": 5,
+        "family": "ecm_doas_vrf",
+        "heated": true,
+        "cooled": true,
+        "heat_fuels": [
+          "Electricity"
+        ],
+        "cool_fuels": [
+          "Electricity"
+        ],
+        "hp": true,
+        "hp_sources": [
+          "air"
+        ]
+      }
+    ],
+    "catalog_general_2storey": [
+      {
+        "system": "hp",
+        "action": "build",
+        "energy_type": "electric",
+        "catalog": "psz-ashp-elecsupp-elecbb",
+        "blocks": 1
+      },
+      {
+        "system": "hp",
+        "action": "build",
+        "energy_type": "electric",
+        "catalog": "psz-ashp-elecsupp-elecbb",
+        "blocks": 1
+      },
+      {
+        "system": "hp",
+        "action": "build",
+        "energy_type": "electric",
+        "catalog": "psz-ashp-elecsupp-elecbb",
+        "blocks": 1
+      },
+      {
+        "system": "hp",
+        "action": "build",
+        "energy_type": "electric",
+        "catalog": "psz-ashp-elecsupp-elecbb",
+        "blocks": 1
+      },
+      {
+        "system": "hp",
+        "action": "build",
+        "energy_type": "electric",
+        "catalog": "psz-ashp-elecsupp-elecbb",
+        "blocks": 1
+      }
+    ],
+    "catalog_general_3storey": [
+      {
+        "system": "hp",
+        "action": "build",
+        "energy_type": "electric",
+        "catalog": "psz-ashp-elecsupp-elecbb",
+        "blocks": 1
+      },
+      {
+        "system": "hp",
+        "action": "build",
+        "energy_type": "electric",
+        "catalog": "psz-ashp-elecsupp-elecbb",
+        "blocks": 1
+      },
+      {
+        "system": "hp",
+        "action": "build",
+        "energy_type": "electric",
+        "catalog": "psz-ashp-elecsupp-elecbb",
+        "blocks": 1
+      },
+      {
+        "system": "hp",
+        "action": "build",
+        "energy_type": "electric",
+        "catalog": "psz-ashp-elecsupp-elecbb",
+        "blocks": 1
+      },
+      {
+        "system": "hp",
+        "action": "build",
+        "energy_type": "electric",
+        "catalog": "psz-ashp-elecsupp-elecbb",
+        "blocks": 1
+      }
+    ],
+    "catalog_residential": [
+      {
+        "system": "hp",
+        "action": "build",
+        "energy_type": "electric",
+        "catalog": "psz-ashp-elecsupp-elecbb",
+        "blocks": 1
+      },
+      {
+        "system": "hp",
+        "action": "build",
+        "energy_type": "electric",
+        "catalog": "psz-ashp-elecsupp-elecbb",
+        "blocks": 1
+      },
+      {
+        "system": "hp",
+        "action": "build",
+        "energy_type": "electric",
+        "catalog": "psz-ashp-elecsupp-elecbb",
+        "blocks": 1
+      },
+      {
+        "system": "hp",
+        "action": "build",
+        "energy_type": "electric",
+        "catalog": "psz-ashp-elecsupp-elecbb",
+        "blocks": 1
+      },
+      {
+        "system": "hp",
+        "action": "build",
+        "energy_type": "electric",
+        "catalog": "psz-ashp-elecsupp-elecbb",
+        "blocks": 1
+      }
+    ],
+    "catalog_data_processing": [
+      {
+        "system": "hp",
+        "action": "build",
+        "energy_type": "electric",
+        "catalog": "psz-ashp-elecsupp-elecbb",
+        "blocks": 1
+      },
+      {
+        "system": "hp",
+        "action": "build",
+        "energy_type": "electric",
+        "catalog": "psz-ashp-elecsupp-elecbb",
+        "blocks": 1
+      },
+      {
+        "system": "hp",
+        "action": "build",
+        "energy_type": "electric",
+        "catalog": "psz-ashp-elecsupp-elecbb",
+        "blocks": 1
+      },
+      {
+        "system": "hp",
+        "action": "build",
+        "energy_type": "electric",
+        "catalog": "psz-ashp-elecsupp-elecbb",
+        "blocks": 1
+      },
+      {
+        "system": "hp",
+        "action": "build",
+        "energy_type": "electric",
+        "catalog": "psz-ashp-elecsupp-elecbb",
+        "blocks": 1
+      }
+    ],
+    "scrubbed_groups": [
+      {
+        "zones": 5,
+        "family": "central_doas_or_cv",
+        "heated": true,
+        "cooled": true,
+        "heat_fuels": [
+          "Electricity"
+        ],
+        "cool_fuels": [
+          "Electricity"
+        ],
+        "hp": true,
+        "hp_sources": [
+          "air"
+        ]
+      }
+    ],
+    "scrubbed_general_2storey": [
+      {
+        "system": "hp",
+        "action": "build",
+        "energy_type": "electric",
+        "catalog": "psz-ashp-elecsupp-elecbb",
+        "blocks": 1
+      },
+      {
+        "system": "hp",
+        "action": "build",
+        "energy_type": "electric",
+        "catalog": "psz-ashp-elecsupp-elecbb",
+        "blocks": 1
+      },
+      {
+        "system": "hp",
+        "action": "build",
+        "energy_type": "electric",
+        "catalog": "psz-ashp-elecsupp-elecbb",
+        "blocks": 1
+      },
+      {
+        "system": "hp",
+        "action": "build",
+        "energy_type": "electric",
+        "catalog": "psz-ashp-elecsupp-elecbb",
+        "blocks": 1
+      },
+      {
+        "system": "hp",
+        "action": "build",
+        "energy_type": "electric",
+        "catalog": "psz-ashp-elecsupp-elecbb",
+        "blocks": 1
+      }
+    ],
+    "scrubbed_general_3storey": [
+      {
+        "system": "hp",
+        "action": "build",
+        "energy_type": "electric",
+        "catalog": "psz-ashp-elecsupp-elecbb",
+        "blocks": 1
+      },
+      {
+        "system": "hp",
+        "action": "build",
+        "energy_type": "electric",
+        "catalog": "psz-ashp-elecsupp-elecbb",
+        "blocks": 1
+      },
+      {
+        "system": "hp",
+        "action": "build",
+        "energy_type": "electric",
+        "catalog": "psz-ashp-elecsupp-elecbb",
+        "blocks": 1
+      },
+      {
+        "system": "hp",
+        "action": "build",
+        "energy_type": "electric",
+        "catalog": "psz-ashp-elecsupp-elecbb",
+        "blocks": 1
+      },
+      {
+        "system": "hp",
+        "action": "build",
+        "energy_type": "electric",
+        "catalog": "psz-ashp-elecsupp-elecbb",
+        "blocks": 1
+      }
+    ],
+    "scrubbed_residential": [
+      {
+        "system": "hp",
+        "action": "build",
+        "energy_type": "electric",
+        "catalog": "psz-ashp-elecsupp-elecbb",
+        "blocks": 1
+      },
+      {
+        "system": "hp",
+        "action": "build",
+        "energy_type": "electric",
+        "catalog": "psz-ashp-elecsupp-elecbb",
+        "blocks": 1
+      },
+      {
+        "system": "hp",
+        "action": "build",
+        "energy_type": "electric",
+        "catalog": "psz-ashp-elecsupp-elecbb",
+        "blocks": 1
+      },
+      {
+        "system": "hp",
+        "action": "build",
+        "energy_type": "electric",
+        "catalog": "psz-ashp-elecsupp-elecbb",
+        "blocks": 1
+      },
+      {
+        "system": "hp",
+        "action": "build",
+        "energy_type": "electric",
+        "catalog": "psz-ashp-elecsupp-elecbb",
+        "blocks": 1
+      }
+    ],
+    "scrubbed_data_processing": [
+      {
+        "system": "hp",
+        "action": "build",
+        "energy_type": "electric",
+        "catalog": "psz-ashp-elecsupp-elecbb",
+        "blocks": 1
+      },
+      {
+        "system": "hp",
+        "action": "build",
+        "energy_type": "electric",
+        "catalog": "psz-ashp-elecsupp-elecbb",
+        "blocks": 1
+      },
+      {
+        "system": "hp",
+        "action": "build",
+        "energy_type": "electric",
+        "catalog": "psz-ashp-elecsupp-elecbb",
+        "blocks": 1
+      },
+      {
+        "system": "hp",
+        "action": "build",
+        "energy_type": "electric",
+        "catalog": "psz-ashp-elecsupp-elecbb",
+        "blocks": 1
+      },
+      {
+        "system": "hp",
+        "action": "build",
+        "energy_type": "electric",
+        "catalog": "psz-ashp-elecsupp-elecbb",
+        "blocks": 1
+      }
+    ]
+  },
+  {
+    "id": "doas-ptac-ccashp-elecsupp-elecbb-erv",
+    "family": "ecm_ashp_baseboard",
+    "catalog_groups": [
+      {
+        "zones": 5,
+        "family": "ecm_ashp_baseboard",
+        "heated": true,
+        "cooled": true,
+        "heat_fuels": [
+          "Electricity"
+        ],
+        "cool_fuels": [
+          "Electricity"
+        ],
+        "hp": true,
+        "hp_sources": [
+          "air"
+        ]
+      }
+    ],
+    "catalog_general_2storey": [
+      {
+        "system": "hp",
+        "action": "build",
+        "energy_type": "electric",
+        "catalog": "psz-ashp-elecsupp-elecbb",
+        "blocks": 1
+      },
+      {
+        "system": "hp",
+        "action": "build",
+        "energy_type": "electric",
+        "catalog": "psz-ashp-elecsupp-elecbb",
+        "blocks": 1
+      },
+      {
+        "system": "hp",
+        "action": "build",
+        "energy_type": "electric",
+        "catalog": "psz-ashp-elecsupp-elecbb",
+        "blocks": 1
+      },
+      {
+        "system": "hp",
+        "action": "build",
+        "energy_type": "electric",
+        "catalog": "psz-ashp-elecsupp-elecbb",
+        "blocks": 1
+      },
+      {
+        "system": "hp",
+        "action": "build",
+        "energy_type": "electric",
+        "catalog": "psz-ashp-elecsupp-elecbb",
+        "blocks": 1
+      }
+    ],
+    "catalog_general_3storey": [
+      {
+        "system": "hp",
+        "action": "build",
+        "energy_type": "electric",
+        "catalog": "psz-ashp-elecsupp-elecbb",
+        "blocks": 1
+      },
+      {
+        "system": "hp",
+        "action": "build",
+        "energy_type": "electric",
+        "catalog": "psz-ashp-elecsupp-elecbb",
+        "blocks": 1
+      },
+      {
+        "system": "hp",
+        "action": "build",
+        "energy_type": "electric",
+        "catalog": "psz-ashp-elecsupp-elecbb",
+        "blocks": 1
+      },
+      {
+        "system": "hp",
+        "action": "build",
+        "energy_type": "electric",
+        "catalog": "psz-ashp-elecsupp-elecbb",
+        "blocks": 1
+      },
+      {
+        "system": "hp",
+        "action": "build",
+        "energy_type": "electric",
+        "catalog": "psz-ashp-elecsupp-elecbb",
+        "blocks": 1
+      }
+    ],
+    "catalog_residential": [
+      {
+        "system": "hp",
+        "action": "build",
+        "energy_type": "electric",
+        "catalog": "psz-ashp-elecsupp-elecbb",
+        "blocks": 1
+      },
+      {
+        "system": "hp",
+        "action": "build",
+        "energy_type": "electric",
+        "catalog": "psz-ashp-elecsupp-elecbb",
+        "blocks": 1
+      },
+      {
+        "system": "hp",
+        "action": "build",
+        "energy_type": "electric",
+        "catalog": "psz-ashp-elecsupp-elecbb",
+        "blocks": 1
+      },
+      {
+        "system": "hp",
+        "action": "build",
+        "energy_type": "electric",
+        "catalog": "psz-ashp-elecsupp-elecbb",
+        "blocks": 1
+      },
+      {
+        "system": "hp",
+        "action": "build",
+        "energy_type": "electric",
+        "catalog": "psz-ashp-elecsupp-elecbb",
+        "blocks": 1
+      }
+    ],
+    "catalog_data_processing": [
+      {
+        "system": "hp",
+        "action": "build",
+        "energy_type": "electric",
+        "catalog": "psz-ashp-elecsupp-elecbb",
+        "blocks": 1
+      },
+      {
+        "system": "hp",
+        "action": "build",
+        "energy_type": "electric",
+        "catalog": "psz-ashp-elecsupp-elecbb",
+        "blocks": 1
+      },
+      {
+        "system": "hp",
+        "action": "build",
+        "energy_type": "electric",
+        "catalog": "psz-ashp-elecsupp-elecbb",
+        "blocks": 1
+      },
+      {
+        "system": "hp",
+        "action": "build",
+        "energy_type": "electric",
+        "catalog": "psz-ashp-elecsupp-elecbb",
+        "blocks": 1
+      },
+      {
+        "system": "hp",
+        "action": "build",
+        "energy_type": "electric",
+        "catalog": "psz-ashp-elecsupp-elecbb",
+        "blocks": 1
+      }
+    ],
+    "scrubbed_groups": [
+      {
+        "zones": 5,
+        "family": "central_doas_or_cv",
+        "heated": true,
+        "cooled": true,
+        "heat_fuels": [
+          "Electricity"
+        ],
+        "cool_fuels": [
+          "Electricity"
+        ],
+        "hp": true,
+        "hp_sources": [
+          "air"
+        ]
+      }
+    ],
+    "scrubbed_general_2storey": [
+      {
+        "system": "hp",
+        "action": "build",
+        "energy_type": "electric",
+        "catalog": "psz-ashp-elecsupp-elecbb",
+        "blocks": 1
+      },
+      {
+        "system": "hp",
+        "action": "build",
+        "energy_type": "electric",
+        "catalog": "psz-ashp-elecsupp-elecbb",
+        "blocks": 1
+      },
+      {
+        "system": "hp",
+        "action": "build",
+        "energy_type": "electric",
+        "catalog": "psz-ashp-elecsupp-elecbb",
+        "blocks": 1
+      },
+      {
+        "system": "hp",
+        "action": "build",
+        "energy_type": "electric",
+        "catalog": "psz-ashp-elecsupp-elecbb",
+        "blocks": 1
+      },
+      {
+        "system": "hp",
+        "action": "build",
+        "energy_type": "electric",
+        "catalog": "psz-ashp-elecsupp-elecbb",
+        "blocks": 1
+      }
+    ],
+    "scrubbed_general_3storey": [
+      {
+        "system": "hp",
+        "action": "build",
+        "energy_type": "electric",
+        "catalog": "psz-ashp-elecsupp-elecbb",
+        "blocks": 1
+      },
+      {
+        "system": "hp",
+        "action": "build",
+        "energy_type": "electric",
+        "catalog": "psz-ashp-elecsupp-elecbb",
+        "blocks": 1
+      },
+      {
+        "system": "hp",
+        "action": "build",
+        "energy_type": "electric",
+        "catalog": "psz-ashp-elecsupp-elecbb",
+        "blocks": 1
+      },
+      {
+        "system": "hp",
+        "action": "build",
+        "energy_type": "electric",
+        "catalog": "psz-ashp-elecsupp-elecbb",
+        "blocks": 1
+      },
+      {
+        "system": "hp",
+        "action": "build",
+        "energy_type": "electric",
+        "catalog": "psz-ashp-elecsupp-elecbb",
+        "blocks": 1
+      }
+    ],
+    "scrubbed_residential": [
+      {
+        "system": "hp",
+        "action": "build",
+        "energy_type": "electric",
+        "catalog": "psz-ashp-elecsupp-elecbb",
+        "blocks": 1
+      },
+      {
+        "system": "hp",
+        "action": "build",
+        "energy_type": "electric",
+        "catalog": "psz-ashp-elecsupp-elecbb",
+        "blocks": 1
+      },
+      {
+        "system": "hp",
+        "action": "build",
+        "energy_type": "electric",
+        "catalog": "psz-ashp-elecsupp-elecbb",
+        "blocks": 1
+      },
+      {
+        "system": "hp",
+        "action": "build",
+        "energy_type": "electric",
+        "catalog": "psz-ashp-elecsupp-elecbb",
+        "blocks": 1
+      },
+      {
+        "system": "hp",
+        "action": "build",
+        "energy_type": "electric",
+        "catalog": "psz-ashp-elecsupp-elecbb",
+        "blocks": 1
+      }
+    ],
+    "scrubbed_data_processing": [
+      {
+        "system": "hp",
+        "action": "build",
+        "energy_type": "electric",
+        "catalog": "psz-ashp-elecsupp-elecbb",
+        "blocks": 1
+      },
+      {
+        "system": "hp",
+        "action": "build",
+        "energy_type": "electric",
+        "catalog": "psz-ashp-elecsupp-elecbb",
+        "blocks": 1
+      },
+      {
+        "system": "hp",
+        "action": "build",
+        "energy_type": "electric",
+        "catalog": "psz-ashp-elecsupp-elecbb",
+        "blocks": 1
+      },
+      {
+        "system": "hp",
+        "action": "build",
+        "energy_type": "electric",
+        "catalog": "psz-ashp-elecsupp-elecbb",
+        "blocks": 1
+      },
+      {
+        "system": "hp",
+        "action": "build",
+        "energy_type": "electric",
+        "catalog": "psz-ashp-elecsupp-elecbb",
+        "blocks": 1
+      }
+    ]
+  },
+  {
+    "id": "doas-fc4-hw-chw-erv-awhp-elecboiler",
+    "family": "ecm_hp_fancoils",
+    "catalog_groups": [
+      {
+        "zones": 5,
+        "family": "ecm_hp_fancoils",
+        "heated": true,
+        "cooled": true,
+        "heat_fuels": [
+          "Electricity"
+        ],
+        "cool_fuels": [
+          "Electricity"
+        ],
+        "hp": true,
+        "hp_sources": [
+          "air"
+        ]
+      }
+    ],
+    "catalog_general_2storey": [
+      {
+        "system": "hp",
+        "action": "build",
+        "energy_type": "electric",
+        "catalog": "psz-ashp-elecsupp-elecbb",
+        "blocks": 1
+      },
+      {
+        "system": "hp",
+        "action": "build",
+        "energy_type": "electric",
+        "catalog": "psz-ashp-elecsupp-elecbb",
+        "blocks": 1
+      },
+      {
+        "system": "hp",
+        "action": "build",
+        "energy_type": "electric",
+        "catalog": "psz-ashp-elecsupp-elecbb",
+        "blocks": 1
+      },
+      {
+        "system": "hp",
+        "action": "build",
+        "energy_type": "electric",
+        "catalog": "psz-ashp-elecsupp-elecbb",
+        "blocks": 1
+      },
+      {
+        "system": "hp",
+        "action": "build",
+        "energy_type": "electric",
+        "catalog": "psz-ashp-elecsupp-elecbb",
+        "blocks": 1
+      }
+    ],
+    "catalog_general_3storey": [
+      {
+        "system": "hp",
+        "action": "build",
+        "energy_type": "electric",
+        "catalog": "psz-ashp-elecsupp-elecbb",
+        "blocks": 1
+      },
+      {
+        "system": "hp",
+        "action": "build",
+        "energy_type": "electric",
+        "catalog": "psz-ashp-elecsupp-elecbb",
+        "blocks": 1
+      },
+      {
+        "system": "hp",
+        "action": "build",
+        "energy_type": "electric",
+        "catalog": "psz-ashp-elecsupp-elecbb",
+        "blocks": 1
+      },
+      {
+        "system": "hp",
+        "action": "build",
+        "energy_type": "electric",
+        "catalog": "psz-ashp-elecsupp-elecbb",
+        "blocks": 1
+      },
+      {
+        "system": "hp",
+        "action": "build",
+        "energy_type": "electric",
+        "catalog": "psz-ashp-elecsupp-elecbb",
+        "blocks": 1
+      }
+    ],
+    "catalog_residential": [
+      {
+        "system": "hp",
+        "action": "build",
+        "energy_type": "electric",
+        "catalog": "psz-ashp-elecsupp-elecbb",
+        "blocks": 1
+      },
+      {
+        "system": "hp",
+        "action": "build",
+        "energy_type": "electric",
+        "catalog": "psz-ashp-elecsupp-elecbb",
+        "blocks": 1
+      },
+      {
+        "system": "hp",
+        "action": "build",
+        "energy_type": "electric",
+        "catalog": "psz-ashp-elecsupp-elecbb",
+        "blocks": 1
+      },
+      {
+        "system": "hp",
+        "action": "build",
+        "energy_type": "electric",
+        "catalog": "psz-ashp-elecsupp-elecbb",
+        "blocks": 1
+      },
+      {
+        "system": "hp",
+        "action": "build",
+        "energy_type": "electric",
+        "catalog": "psz-ashp-elecsupp-elecbb",
+        "blocks": 1
+      }
+    ],
+    "catalog_data_processing": [
+      {
+        "system": "hp",
+        "action": "build",
+        "energy_type": "electric",
+        "catalog": "psz-ashp-elecsupp-elecbb",
+        "blocks": 1
+      },
+      {
+        "system": "hp",
+        "action": "build",
+        "energy_type": "electric",
+        "catalog": "psz-ashp-elecsupp-elecbb",
+        "blocks": 1
+      },
+      {
+        "system": "hp",
+        "action": "build",
+        "energy_type": "electric",
+        "catalog": "psz-ashp-elecsupp-elecbb",
+        "blocks": 1
+      },
+      {
+        "system": "hp",
+        "action": "build",
+        "energy_type": "electric",
+        "catalog": "psz-ashp-elecsupp-elecbb",
+        "blocks": 1
+      },
+      {
+        "system": "hp",
+        "action": "build",
+        "energy_type": "electric",
+        "catalog": "psz-ashp-elecsupp-elecbb",
+        "blocks": 1
+      }
+    ],
+    "scrubbed_groups": [
+      {
+        "zones": 5,
+        "family": "central_doas_or_cv",
+        "heated": true,
+        "cooled": true,
+        "heat_fuels": [
+          "Electricity"
+        ],
+        "cool_fuels": [
+          "Electricity"
+        ],
+        "hp": true,
+        "hp_sources": [
+          "air"
+        ]
+      }
+    ],
+    "scrubbed_general_2storey": [
+      {
+        "system": "hp",
+        "action": "build",
+        "energy_type": "electric",
+        "catalog": "psz-ashp-elecsupp-elecbb",
+        "blocks": 1
+      },
+      {
+        "system": "hp",
+        "action": "build",
+        "energy_type": "electric",
+        "catalog": "psz-ashp-elecsupp-elecbb",
+        "blocks": 1
+      },
+      {
+        "system": "hp",
+        "action": "build",
+        "energy_type": "electric",
+        "catalog": "psz-ashp-elecsupp-elecbb",
+        "blocks": 1
+      },
+      {
+        "system": "hp",
+        "action": "build",
+        "energy_type": "electric",
+        "catalog": "psz-ashp-elecsupp-elecbb",
+        "blocks": 1
+      },
+      {
+        "system": "hp",
+        "action": "build",
+        "energy_type": "electric",
+        "catalog": "psz-ashp-elecsupp-elecbb",
+        "blocks": 1
+      }
+    ],
+    "scrubbed_general_3storey": [
+      {
+        "system": "hp",
+        "action": "build",
+        "energy_type": "electric",
+        "catalog": "psz-ashp-elecsupp-elecbb",
+        "blocks": 1
+      },
+      {
+        "system": "hp",
+        "action": "build",
+        "energy_type": "electric",
+        "catalog": "psz-ashp-elecsupp-elecbb",
+        "blocks": 1
+      },
+      {
+        "system": "hp",
+        "action": "build",
+        "energy_type": "electric",
+        "catalog": "psz-ashp-elecsupp-elecbb",
+        "blocks": 1
+      },
+      {
+        "system": "hp",
+        "action": "build",
+        "energy_type": "electric",
+        "catalog": "psz-ashp-elecsupp-elecbb",
+        "blocks": 1
+      },
+      {
+        "system": "hp",
+        "action": "build",
+        "energy_type": "electric",
+        "catalog": "psz-ashp-elecsupp-elecbb",
+        "blocks": 1
+      }
+    ],
+    "scrubbed_residential": [
+      {
+        "system": "hp",
+        "action": "build",
+        "energy_type": "electric",
+        "catalog": "psz-ashp-elecsupp-elecbb",
+        "blocks": 1
+      },
+      {
+        "system": "hp",
+        "action": "build",
+        "energy_type": "electric",
+        "catalog": "psz-ashp-elecsupp-elecbb",
+        "blocks": 1
+      },
+      {
+        "system": "hp",
+        "action": "build",
+        "energy_type": "electric",
+        "catalog": "psz-ashp-elecsupp-elecbb",
+        "blocks": 1
+      },
+      {
+        "system": "hp",
+        "action": "build",
+        "energy_type": "electric",
+        "catalog": "psz-ashp-elecsupp-elecbb",
+        "blocks": 1
+      },
+      {
+        "system": "hp",
+        "action": "build",
+        "energy_type": "electric",
+        "catalog": "psz-ashp-elecsupp-elecbb",
+        "blocks": 1
+      }
+    ],
+    "scrubbed_data_processing": [
+      {
+        "system": "hp",
+        "action": "build",
+        "energy_type": "electric",
+        "catalog": "psz-ashp-elecsupp-elecbb",
+        "blocks": 1
+      },
+      {
+        "system": "hp",
+        "action": "build",
+        "energy_type": "electric",
+        "catalog": "psz-ashp-elecsupp-elecbb",
+        "blocks": 1
+      },
+      {
+        "system": "hp",
+        "action": "build",
+        "energy_type": "electric",
+        "catalog": "psz-ashp-elecsupp-elecbb",
+        "blocks": 1
+      },
+      {
+        "system": "hp",
+        "action": "build",
+        "energy_type": "electric",
+        "catalog": "psz-ashp-elecsupp-elecbb",
+        "blocks": 1
+      },
+      {
+        "system": "hp",
+        "action": "build",
+        "energy_type": "electric",
+        "catalog": "psz-ashp-elecsupp-elecbb",
+        "blocks": 1
+      }
+    ]
+  },
+  {
+    "id": "doas-acb-elec-elecbb-erv-acscrollchiller",
+    "family": "chilled_beams",
+    "catalog_groups": [
+      {
+        "zones": 5,
+        "family": "chilled_beams",
+        "heated": true,
+        "cooled": true,
+        "heat_fuels": [
+          "Electricity"
+        ],
+        "cool_fuels": [
+          "Electricity"
+        ],
+        "hp": false,
+        "hp_sources": []
+      }
+    ],
+    "catalog_general_2storey": [
+      {
+        "system": 3,
+        "action": "build",
+        "energy_type": "electric",
+        "catalog": "psz-elec-elecbb",
+        "blocks": 1
+      },
+      {
+        "system": 3,
+        "action": "build",
+        "energy_type": "electric",
+        "catalog": "psz-elec-elecbb",
+        "blocks": 1
+      },
+      {
+        "system": 3,
+        "action": "build",
+        "energy_type": "electric",
+        "catalog": "psz-elec-elecbb",
+        "blocks": 1
+      },
+      {
+        "system": 3,
+        "action": "build",
+        "energy_type": "electric",
+        "catalog": "psz-elec-elecbb",
+        "blocks": 1
+      },
+      {
+        "system": 3,
+        "action": "build",
+        "energy_type": "electric",
+        "catalog": "psz-elec-elecbb",
+        "blocks": 1
+      }
+    ],
+    "catalog_general_3storey": [
+      {
+        "system": 6,
+        "action": "build",
+        "energy_type": "electric",
+        "catalog": "vav-elec-elecbb-scrollchiller",
+        "blocks": 1
+      },
+      {
+        "system": 6,
+        "action": "build",
+        "energy_type": "electric",
+        "catalog": "vav-elec-elecbb-scrollchiller",
+        "blocks": 1
+      },
+      {
+        "system": 6,
+        "action": "build",
+        "energy_type": "electric",
+        "catalog": "vav-elec-elecbb-scrollchiller",
+        "blocks": 1
+      },
+      {
+        "system": 6,
+        "action": "build",
+        "energy_type": "electric",
+        "catalog": "vav-elec-elecbb-scrollchiller",
+        "blocks": 1
+      },
+      {
+        "system": 6,
+        "action": "build",
+        "energy_type": "electric",
+        "catalog": "vav-elec-elecbb-scrollchiller",
+        "blocks": 1
+      }
+    ],
+    "catalog_residential": [
+      {
+        "system": 1,
+        "action": "through_the_wall",
+        "energy_type": "electric",
+        "catalog": "mau-ptac-elec-elecbb",
+        "blocks": 1
+      },
+      {
+        "system": 1,
+        "action": "through_the_wall",
+        "energy_type": "electric",
+        "catalog": "mau-ptac-elec-elecbb",
+        "blocks": 1
+      },
+      {
+        "system": 1,
+        "action": "through_the_wall",
+        "energy_type": "electric",
+        "catalog": "mau-ptac-elec-elecbb",
+        "blocks": 1
+      },
+      {
+        "system": 1,
+        "action": "through_the_wall",
+        "energy_type": "electric",
+        "catalog": "mau-ptac-elec-elecbb",
+        "blocks": 1
+      },
+      {
+        "system": 1,
+        "action": "through_the_wall",
+        "energy_type": "electric",
+        "catalog": "mau-ptac-elec-elecbb",
+        "blocks": 1
+      }
+    ],
+    "catalog_data_processing": [
+      {
+        "system": 1,
+        "action": "build",
+        "energy_type": "electric",
+        "catalog": "mau-ptac-elec-elecbb",
+        "blocks": 1
+      },
+      {
+        "system": 1,
+        "action": "build",
+        "energy_type": "electric",
+        "catalog": "mau-ptac-elec-elecbb",
+        "blocks": 1
+      },
+      {
+        "system": 1,
+        "action": "build",
+        "energy_type": "electric",
+        "catalog": "mau-ptac-elec-elecbb",
+        "blocks": 1
+      },
+      {
+        "system": 1,
+        "action": "build",
+        "energy_type": "electric",
+        "catalog": "mau-ptac-elec-elecbb",
+        "blocks": 1
+      },
+      {
+        "system": 1,
+        "action": "build",
+        "energy_type": "electric",
+        "catalog": "mau-ptac-elec-elecbb",
+        "blocks": 1
+      }
+    ],
+    "scrubbed_groups": [
+      {
+        "zones": 5,
+        "family": "chilled_beam",
+        "heated": true,
+        "cooled": true,
+        "heat_fuels": [
+          "Electricity"
+        ],
+        "cool_fuels": [
+          "Electricity"
+        ],
+        "hp": false,
+        "hp_sources": []
+      }
+    ],
+    "scrubbed_general_2storey": [
+      {
+        "system": 3,
+        "action": "build",
+        "energy_type": "electric",
+        "catalog": "psz-elec-elecbb",
+        "blocks": 1
+      },
+      {
+        "system": 3,
+        "action": "build",
+        "energy_type": "electric",
+        "catalog": "psz-elec-elecbb",
+        "blocks": 1
+      },
+      {
+        "system": 3,
+        "action": "build",
+        "energy_type": "electric",
+        "catalog": "psz-elec-elecbb",
+        "blocks": 1
+      },
+      {
+        "system": 3,
+        "action": "build",
+        "energy_type": "electric",
+        "catalog": "psz-elec-elecbb",
+        "blocks": 1
+      },
+      {
+        "system": 3,
+        "action": "build",
+        "energy_type": "electric",
+        "catalog": "psz-elec-elecbb",
+        "blocks": 1
+      }
+    ],
+    "scrubbed_general_3storey": [
+      {
+        "system": 6,
+        "action": "build",
+        "energy_type": "electric",
+        "catalog": "vav-elec-elecbb-scrollchiller",
+        "blocks": 1
+      },
+      {
+        "system": 6,
+        "action": "build",
+        "energy_type": "electric",
+        "catalog": "vav-elec-elecbb-scrollchiller",
+        "blocks": 1
+      },
+      {
+        "system": 6,
+        "action": "build",
+        "energy_type": "electric",
+        "catalog": "vav-elec-elecbb-scrollchiller",
+        "blocks": 1
+      },
+      {
+        "system": 6,
+        "action": "build",
+        "energy_type": "electric",
+        "catalog": "vav-elec-elecbb-scrollchiller",
+        "blocks": 1
+      },
+      {
+        "system": 6,
+        "action": "build",
+        "energy_type": "electric",
+        "catalog": "vav-elec-elecbb-scrollchiller",
+        "blocks": 1
+      }
+    ],
+    "scrubbed_residential": [
+      {
+        "system": 1,
+        "action": "through_the_wall",
+        "energy_type": "electric",
+        "catalog": "mau-ptac-elec-elecbb",
+        "blocks": 1
+      },
+      {
+        "system": 1,
+        "action": "through_the_wall",
+        "energy_type": "electric",
+        "catalog": "mau-ptac-elec-elecbb",
+        "blocks": 1
+      },
+      {
+        "system": 1,
+        "action": "through_the_wall",
+        "energy_type": "electric",
+        "catalog": "mau-ptac-elec-elecbb",
+        "blocks": 1
+      },
+      {
+        "system": 1,
+        "action": "through_the_wall",
+        "energy_type": "electric",
+        "catalog": "mau-ptac-elec-elecbb",
+        "blocks": 1
+      },
+      {
+        "system": 1,
+        "action": "through_the_wall",
+        "energy_type": "electric",
+        "catalog": "mau-ptac-elec-elecbb",
+        "blocks": 1
+      }
+    ],
+    "scrubbed_data_processing": [
+      {
+        "system": 1,
+        "action": "build",
+        "energy_type": "electric",
+        "catalog": "mau-ptac-elec-elecbb",
+        "blocks": 1
+      },
+      {
+        "system": 1,
+        "action": "build",
+        "energy_type": "electric",
+        "catalog": "mau-ptac-elec-elecbb",
+        "blocks": 1
+      },
+      {
+        "system": 1,
+        "action": "build",
+        "energy_type": "electric",
+        "catalog": "mau-ptac-elec-elecbb",
+        "blocks": 1
+      },
+      {
+        "system": 1,
+        "action": "build",
+        "energy_type": "electric",
+        "catalog": "mau-ptac-elec-elecbb",
+        "blocks": 1
+      },
+      {
+        "system": 1,
+        "action": "build",
+        "energy_type": "electric",
+        "catalog": "mau-ptac-elec-elecbb",
+        "blocks": 1
+      }
+    ]
+  },
+  {
+    "id": "mau-ptac-hw-hwbb-erv-gasboiler",
+    "family": "mau_ptac",
+    "catalog_groups": [
+      {
+        "zones": 5,
+        "family": "mau_ptac",
+        "heated": true,
+        "cooled": true,
+        "heat_fuels": [
+          "Electricity",
+          "NaturalGas"
+        ],
+        "cool_fuels": [
+          "Electricity"
+        ],
+        "hp": false,
+        "hp_sources": []
+      }
+    ],
+    "catalog_general_2storey": [
+      {
+        "system": 3,
+        "action": "build",
+        "energy_type": "gas",
+        "catalog": "psz-gas-hwbb-gasboiler",
+        "blocks": 1
+      },
+      {
+        "system": 3,
+        "action": "build",
+        "energy_type": "gas",
+        "catalog": "psz-gas-hwbb-gasboiler",
+        "blocks": 1
+      },
+      {
+        "system": 3,
+        "action": "build",
+        "energy_type": "gas",
+        "catalog": "psz-gas-hwbb-gasboiler",
+        "blocks": 1
+      },
+      {
+        "system": 3,
+        "action": "build",
+        "energy_type": "gas",
+        "catalog": "psz-gas-hwbb-gasboiler",
+        "blocks": 1
+      },
+      {
+        "system": 3,
+        "action": "build",
+        "energy_type": "gas",
+        "catalog": "psz-gas-hwbb-gasboiler",
+        "blocks": 1
+      }
+    ],
+    "catalog_general_3storey": [
+      {
+        "system": 6,
+        "action": "build",
+        "energy_type": "gas",
+        "catalog": "vav-hw-hwbb-gasboiler-scrollchiller",
+        "blocks": 1
+      },
+      {
+        "system": 6,
+        "action": "build",
+        "energy_type": "gas",
+        "catalog": "vav-hw-hwbb-gasboiler-scrollchiller",
+        "blocks": 1
+      },
+      {
+        "system": 6,
+        "action": "build",
+        "energy_type": "gas",
+        "catalog": "vav-hw-hwbb-gasboiler-scrollchiller",
+        "blocks": 1
+      },
+      {
+        "system": 6,
+        "action": "build",
+        "energy_type": "gas",
+        "catalog": "vav-hw-hwbb-gasboiler-scrollchiller",
+        "blocks": 1
+      },
+      {
+        "system": 6,
+        "action": "build",
+        "energy_type": "gas",
+        "catalog": "vav-hw-hwbb-gasboiler-scrollchiller",
+        "blocks": 1
+      }
+    ],
+    "catalog_residential": [
+      {
+        "system": null,
+        "action": "copy_proposed",
+        "energy_type": null,
+        "catalog": null,
+        "blocks": 1
+      },
+      {
+        "system": null,
+        "action": "copy_proposed",
+        "energy_type": null,
+        "catalog": null,
+        "blocks": 1
+      },
+      {
+        "system": null,
+        "action": "copy_proposed",
+        "energy_type": null,
+        "catalog": null,
+        "blocks": 1
+      },
+      {
+        "system": null,
+        "action": "copy_proposed",
+        "energy_type": null,
+        "catalog": null,
+        "blocks": 1
+      },
+      {
+        "system": null,
+        "action": "copy_proposed",
+        "energy_type": null,
+        "catalog": null,
+        "blocks": 1
+      }
+    ],
+    "catalog_data_processing": [
+      {
+        "system": 1,
+        "action": "build",
+        "energy_type": "gas",
+        "catalog": "mau-ptac-hw-hwbb-gasboiler",
+        "blocks": 1
+      },
+      {
+        "system": 1,
+        "action": "build",
+        "energy_type": "gas",
+        "catalog": "mau-ptac-hw-hwbb-gasboiler",
+        "blocks": 1
+      },
+      {
+        "system": 1,
+        "action": "build",
+        "energy_type": "gas",
+        "catalog": "mau-ptac-hw-hwbb-gasboiler",
+        "blocks": 1
+      },
+      {
+        "system": 1,
+        "action": "build",
+        "energy_type": "gas",
+        "catalog": "mau-ptac-hw-hwbb-gasboiler",
+        "blocks": 1
+      },
+      {
+        "system": 1,
+        "action": "build",
+        "energy_type": "gas",
+        "catalog": "mau-ptac-hw-hwbb-gasboiler",
+        "blocks": 1
+      }
+    ],
+    "scrubbed_groups": [
+      {
+        "zones": 5,
+        "family": "central_doas_or_cv",
+        "heated": true,
+        "cooled": true,
+        "heat_fuels": [
+          "Electricity",
+          "NaturalGas"
+        ],
+        "cool_fuels": [
+          "Electricity"
+        ],
+        "hp": false,
+        "hp_sources": []
+      }
+    ],
+    "scrubbed_general_2storey": [
+      {
+        "system": 3,
+        "action": "build",
+        "energy_type": "gas",
+        "catalog": "psz-gas-hwbb-gasboiler",
+        "blocks": 1
+      },
+      {
+        "system": 3,
+        "action": "build",
+        "energy_type": "gas",
+        "catalog": "psz-gas-hwbb-gasboiler",
+        "blocks": 1
+      },
+      {
+        "system": 3,
+        "action": "build",
+        "energy_type": "gas",
+        "catalog": "psz-gas-hwbb-gasboiler",
+        "blocks": 1
+      },
+      {
+        "system": 3,
+        "action": "build",
+        "energy_type": "gas",
+        "catalog": "psz-gas-hwbb-gasboiler",
+        "blocks": 1
+      },
+      {
+        "system": 3,
+        "action": "build",
+        "energy_type": "gas",
+        "catalog": "psz-gas-hwbb-gasboiler",
+        "blocks": 1
+      }
+    ],
+    "scrubbed_general_3storey": [
+      {
+        "system": 6,
+        "action": "build",
+        "energy_type": "gas",
+        "catalog": "vav-hw-hwbb-gasboiler-scrollchiller",
+        "blocks": 1
+      },
+      {
+        "system": 6,
+        "action": "build",
+        "energy_type": "gas",
+        "catalog": "vav-hw-hwbb-gasboiler-scrollchiller",
+        "blocks": 1
+      },
+      {
+        "system": 6,
+        "action": "build",
+        "energy_type": "gas",
+        "catalog": "vav-hw-hwbb-gasboiler-scrollchiller",
+        "blocks": 1
+      },
+      {
+        "system": 6,
+        "action": "build",
+        "energy_type": "gas",
+        "catalog": "vav-hw-hwbb-gasboiler-scrollchiller",
+        "blocks": 1
+      },
+      {
+        "system": 6,
+        "action": "build",
+        "energy_type": "gas",
+        "catalog": "vav-hw-hwbb-gasboiler-scrollchiller",
+        "blocks": 1
+      }
+    ],
+    "scrubbed_residential": [
+      {
+        "system": null,
+        "action": "copy_proposed",
+        "energy_type": null,
+        "catalog": null,
+        "blocks": 1
+      },
+      {
+        "system": null,
+        "action": "copy_proposed",
+        "energy_type": null,
+        "catalog": null,
+        "blocks": 1
+      },
+      {
+        "system": null,
+        "action": "copy_proposed",
+        "energy_type": null,
+        "catalog": null,
+        "blocks": 1
+      },
+      {
+        "system": null,
+        "action": "copy_proposed",
+        "energy_type": null,
+        "catalog": null,
+        "blocks": 1
+      },
+      {
+        "system": null,
+        "action": "copy_proposed",
+        "energy_type": null,
+        "catalog": null,
+        "blocks": 1
+      }
+    ],
+    "scrubbed_data_processing": [
+      {
+        "system": 1,
+        "action": "build",
+        "energy_type": "gas",
+        "catalog": "mau-ptac-hw-hwbb-gasboiler",
+        "blocks": 1
+      },
+      {
+        "system": 1,
+        "action": "build",
+        "energy_type": "gas",
+        "catalog": "mau-ptac-hw-hwbb-gasboiler",
+        "blocks": 1
+      },
+      {
+        "system": 1,
+        "action": "build",
+        "energy_type": "gas",
+        "catalog": "mau-ptac-hw-hwbb-gasboiler",
+        "blocks": 1
+      },
+      {
+        "system": 1,
+        "action": "build",
+        "energy_type": "gas",
+        "catalog": "mau-ptac-hw-hwbb-gasboiler",
+        "blocks": 1
+      },
+      {
+        "system": 1,
+        "action": "build",
+        "energy_type": "gas",
+        "catalog": "mau-ptac-hw-hwbb-gasboiler",
+        "blocks": 1
+      }
+    ]
+  },
+  {
+    "id": "mau-fc4-gas-erv-gasboiler-scrollchiller",
+    "family": "fan_coils",
+    "catalog_groups": [
+      {
+        "zones": 5,
+        "family": "fan_coils",
+        "heated": true,
+        "cooled": true,
+        "heat_fuels": [
+          "NaturalGas"
+        ],
+        "cool_fuels": [
+          "Electricity"
+        ],
+        "hp": false,
+        "hp_sources": []
+      }
+    ],
+    "catalog_general_2storey": [
+      {
+        "system": 3,
+        "action": "build",
+        "energy_type": "gas",
+        "catalog": "psz-gas-hwbb-gasboiler",
+        "blocks": 1
+      },
+      {
+        "system": 3,
+        "action": "build",
+        "energy_type": "gas",
+        "catalog": "psz-gas-hwbb-gasboiler",
+        "blocks": 1
+      },
+      {
+        "system": 3,
+        "action": "build",
+        "energy_type": "gas",
+        "catalog": "psz-gas-hwbb-gasboiler",
+        "blocks": 1
+      },
+      {
+        "system": 3,
+        "action": "build",
+        "energy_type": "gas",
+        "catalog": "psz-gas-hwbb-gasboiler",
+        "blocks": 1
+      },
+      {
+        "system": 3,
+        "action": "build",
+        "energy_type": "gas",
+        "catalog": "psz-gas-hwbb-gasboiler",
+        "blocks": 1
+      }
+    ],
+    "catalog_general_3storey": [
+      {
+        "system": 6,
+        "action": "build",
+        "energy_type": "gas",
+        "catalog": "vav-hw-hwbb-gasboiler-scrollchiller",
+        "blocks": 1
+      },
+      {
+        "system": 6,
+        "action": "build",
+        "energy_type": "gas",
+        "catalog": "vav-hw-hwbb-gasboiler-scrollchiller",
+        "blocks": 1
+      },
+      {
+        "system": 6,
+        "action": "build",
+        "energy_type": "gas",
+        "catalog": "vav-hw-hwbb-gasboiler-scrollchiller",
+        "blocks": 1
+      },
+      {
+        "system": 6,
+        "action": "build",
+        "energy_type": "gas",
+        "catalog": "vav-hw-hwbb-gasboiler-scrollchiller",
+        "blocks": 1
+      },
+      {
+        "system": 6,
+        "action": "build",
+        "energy_type": "gas",
+        "catalog": "vav-hw-hwbb-gasboiler-scrollchiller",
+        "blocks": 1
+      }
+    ],
+    "catalog_residential": [
+      {
+        "system": null,
+        "action": "copy_proposed",
+        "energy_type": null,
+        "catalog": null,
+        "blocks": 1
+      },
+      {
+        "system": null,
+        "action": "copy_proposed",
+        "energy_type": null,
+        "catalog": null,
+        "blocks": 1
+      },
+      {
+        "system": null,
+        "action": "copy_proposed",
+        "energy_type": null,
+        "catalog": null,
+        "blocks": 1
+      },
+      {
+        "system": null,
+        "action": "copy_proposed",
+        "energy_type": null,
+        "catalog": null,
+        "blocks": 1
+      },
+      {
+        "system": null,
+        "action": "copy_proposed",
+        "energy_type": null,
+        "catalog": null,
+        "blocks": 1
+      }
+    ],
+    "catalog_data_processing": [
+      {
+        "system": 1,
+        "action": "build",
+        "energy_type": "gas",
+        "catalog": "mau-ptac-hw-hwbb-gasboiler",
+        "blocks": 1
+      },
+      {
+        "system": 1,
+        "action": "build",
+        "energy_type": "gas",
+        "catalog": "mau-ptac-hw-hwbb-gasboiler",
+        "blocks": 1
+      },
+      {
+        "system": 1,
+        "action": "build",
+        "energy_type": "gas",
+        "catalog": "mau-ptac-hw-hwbb-gasboiler",
+        "blocks": 1
+      },
+      {
+        "system": 1,
+        "action": "build",
+        "energy_type": "gas",
+        "catalog": "mau-ptac-hw-hwbb-gasboiler",
+        "blocks": 1
+      },
+      {
+        "system": 1,
+        "action": "build",
+        "energy_type": "gas",
+        "catalog": "mau-ptac-hw-hwbb-gasboiler",
+        "blocks": 1
+      }
+    ],
+    "scrubbed_groups": [
+      {
+        "zones": 5,
+        "family": "central_doas_or_cv",
+        "heated": true,
+        "cooled": true,
+        "heat_fuels": [
+          "NaturalGas"
+        ],
+        "cool_fuels": [
+          "Electricity"
+        ],
+        "hp": false,
+        "hp_sources": []
+      }
+    ],
+    "scrubbed_general_2storey": [
+      {
+        "system": 3,
+        "action": "build",
+        "energy_type": "gas",
+        "catalog": "psz-gas-hwbb-gasboiler",
+        "blocks": 1
+      },
+      {
+        "system": 3,
+        "action": "build",
+        "energy_type": "gas",
+        "catalog": "psz-gas-hwbb-gasboiler",
+        "blocks": 1
+      },
+      {
+        "system": 3,
+        "action": "build",
+        "energy_type": "gas",
+        "catalog": "psz-gas-hwbb-gasboiler",
+        "blocks": 1
+      },
+      {
+        "system": 3,
+        "action": "build",
+        "energy_type": "gas",
+        "catalog": "psz-gas-hwbb-gasboiler",
+        "blocks": 1
+      },
+      {
+        "system": 3,
+        "action": "build",
+        "energy_type": "gas",
+        "catalog": "psz-gas-hwbb-gasboiler",
+        "blocks": 1
+      }
+    ],
+    "scrubbed_general_3storey": [
+      {
+        "system": 6,
+        "action": "build",
+        "energy_type": "gas",
+        "catalog": "vav-hw-hwbb-gasboiler-scrollchiller",
+        "blocks": 1
+      },
+      {
+        "system": 6,
+        "action": "build",
+        "energy_type": "gas",
+        "catalog": "vav-hw-hwbb-gasboiler-scrollchiller",
+        "blocks": 1
+      },
+      {
+        "system": 6,
+        "action": "build",
+        "energy_type": "gas",
+        "catalog": "vav-hw-hwbb-gasboiler-scrollchiller",
+        "blocks": 1
+      },
+      {
+        "system": 6,
+        "action": "build",
+        "energy_type": "gas",
+        "catalog": "vav-hw-hwbb-gasboiler-scrollchiller",
+        "blocks": 1
+      },
+      {
+        "system": 6,
+        "action": "build",
+        "energy_type": "gas",
+        "catalog": "vav-hw-hwbb-gasboiler-scrollchiller",
+        "blocks": 1
+      }
+    ],
+    "scrubbed_residential": [
+      {
+        "system": null,
+        "action": "copy_proposed",
+        "energy_type": null,
+        "catalog": null,
+        "blocks": 1
+      },
+      {
+        "system": null,
+        "action": "copy_proposed",
+        "energy_type": null,
+        "catalog": null,
+        "blocks": 1
+      },
+      {
+        "system": null,
+        "action": "copy_proposed",
+        "energy_type": null,
+        "catalog": null,
+        "blocks": 1
+      },
+      {
+        "system": null,
+        "action": "copy_proposed",
+        "energy_type": null,
+        "catalog": null,
+        "blocks": 1
+      },
+      {
+        "system": null,
+        "action": "copy_proposed",
+        "energy_type": null,
+        "catalog": null,
+        "blocks": 1
+      }
+    ],
+    "scrubbed_data_processing": [
+      {
+        "system": 1,
+        "action": "build",
+        "energy_type": "gas",
+        "catalog": "mau-ptac-hw-hwbb-gasboiler",
+        "blocks": 1
+      },
+      {
+        "system": 1,
+        "action": "build",
+        "energy_type": "gas",
+        "catalog": "mau-ptac-hw-hwbb-gasboiler",
+        "blocks": 1
+      },
+      {
+        "system": 1,
+        "action": "build",
+        "energy_type": "gas",
+        "catalog": "mau-ptac-hw-hwbb-gasboiler",
+        "blocks": 1
+      },
+      {
+        "system": 1,
+        "action": "build",
+        "energy_type": "gas",
+        "catalog": "mau-ptac-hw-hwbb-gasboiler",
+        "blocks": 1
+      },
+      {
+        "system": 1,
+        "action": "build",
+        "energy_type": "gas",
+        "catalog": "mau-ptac-hw-hwbb-gasboiler",
+        "blocks": 1
+      }
+    ]
   }
 ]

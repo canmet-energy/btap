@@ -677,6 +677,20 @@ delegation.
   site energy 3-4 %; Toronto moved about 0.03 %. The threshold (-23.3 C) and
   initial fraction (0.167) are unchanged, and all three remain disclosed
   modelling assumptions, not code values.
+- **Amended 2027-01-01 (#227 item 4): the reference recipe is kept, and the
+  catalogue takes its power model.** The reference path keeps its own recipe
+  rather than calling the catalogue's, as phylroy ruled. Its effectiveness is
+  the same either way — OpenStudio 3.11's deprecated at-75% setters build the
+  same normalised flow-ratio tables the catalogue builds, a constant 50% —
+  so those setters were replaced by the tables themselves, the IDF unchanged
+  byte for byte. The recipes differed in parasitic power, and the reference
+  was the better one: its PNNL-20405 surrogate scales with the sized outdoor
+  air, where the catalogue's profiles carried fixed wattages (0, 150 and
+  200 W, uncited since #112) that fit one loop size. The catalogue profiles
+  now carry `erv_fan_power_per_flow` = 717.5 W per m3/s ((212.5 + 0.9 x
+  162.5) Pa / 0.5) beside a fixed part (the wheel's 50 W; a plate's 0), taken
+  at build time from the served zones' design outdoor air because EnergyPlus
+  cannot autosize the field.
 - **Who/when:** Claude under D-10 delegation, 2026-07-23; amended by Claude
   with phylroy, 2027-01-01 (#227).
 - **Evidence:** NECB 2020/2025 5.2.10.1 text via codes MCP; effectiveness_article/

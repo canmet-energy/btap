@@ -6,7 +6,7 @@ simulates. Four engines: the footprint wizards and the bar engine (verbatim
 ports from openstudio-standards), a 3D viewer (ported from
 canmet-energy/campus) and a per-storey 2D floor-plan renderer — plus, since
 the by-nature refactor (D-77), the **HVAC authoring machinery**: the
-127-system topology catalog, `build_system` / `replace_system`, the system
+135-system topology catalog, `build_system` / `replace_system`, the system
 builders, coil/curve/schedule components, `classify.characterize`,
 teardown, and the envelope authoring pieces (constructions, the
 exposed-surface census).
@@ -16,7 +16,7 @@ exposed-surface census).
 ```
 btap/modeling/
   geometry/   wizards, bar engine, footprints, plans, 3D render
-  hvac/       127-system catalog + builders (systems/, components/, data/)
+  hvac/       135-system catalog + builders (systems/, components/, data/)
   envelope/   constructions + surface census
 ```
 
@@ -140,7 +140,7 @@ copied-fan assumptions are not design settings.
 
 ## Finding a system
 
-The HVAC catalogue's 127 systems are organised the way a mechanical engineer
+The HVAC catalogue's 135 systems are organised the way a mechanical engineer
 browses them: **category, then system type, then variants**. Variants within a
 type differ by *facets*: what the air handler heats and cools with, the zone
 terminals, the hot- and chilled-water plant, outdoor air, heat recovery, and
@@ -642,6 +642,28 @@ comparator records 468.75 heating unmet hours while the recovery rows include
 new perimeter baseboards. The rows prove that their heat exchangers operate
 and that their complete topologies condition this fixture; they are not an
 isolated A/B proof that heat recovery caused the comfort result.
+
+Any family with an outdoor-air stream takes `needs_erv`, alone (the
+`plate_erv` default profile) or with a named `erv_profile`. Eight dedicated
+outdoor-air and make-up-air rows, where recovery is the normal design, also
+ship as named variants carrying an `erv` token: `doas-elec-erv`,
+`doas-pthp-ashp-elecsupp-erv`, `doas-vrf-ccashp-elecsupp-erv-elecbk`,
+`doas-ptac-ccashp-elecsupp-elecbb-erv`, `doas-fc4-hw-chw-erv-awhp-elecboiler`,
+`doas-acb-elec-elecbb-erv-acscrollchiller`, `mau-ptac-hw-hwbb-erv-gasboiler`
+and `mau-fc4-gas-erv-gasboiler-scrollchiller` (#227). A row plus the option
+builds what the named row builds, and the build result's `canonical_id` and
+the audit name that row either way; a configuration no row names is reported
+as such.
+
+An exchanger's parasitic power is its profile's fixed part (a wheel's 50 W
+drive motor; a plate has none) plus `erv_fan_power_per_flow`, 717.5 W per
+m3/s of the loop's design outdoor air: the PNNL-20405 fan penalty for the
+core's pressure drop on the outdoor and relief streams, the surrogate the
+NECB reference recipe also uses. The flow is read from the served zones'
+outdoor-air specifications when the system is built, because EnergyPlus
+cannot autosize the field. The annual sweep's option lane
+(`scripts/necb_annual_sweep.py --options`) simulates one row per family with
+the option, at Toronto and Yellowknife.
 
 A hydronic-radiant candidate was retired rather than shipped under a misleading
 name. On the same annual fixture, its PTAC DX coils delivered 18,680 kWh versus

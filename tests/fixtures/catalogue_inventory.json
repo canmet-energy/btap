@@ -991,6 +991,54 @@
    "legacy_name": "mau-fc4-gas-condgasboiler-scrollchiller",
    "aliases": [],
    "d58_record_sha256": "20dc6b6572750e622c5a110f0bd909d965d9805c4b558525a2591f3f2e4cb77c"
+  },
+  {
+   "id": "doas-elec-erv",
+   "legacy_name": "doas-elec-erv",
+   "aliases": [],
+   "d58_record_sha256": "8cd682e8169d58157ab16da31b287e502e36c5cfa2639d73e8032550fa1cacfb"
+  },
+  {
+   "id": "doas-pthp-ashp-elecsupp-erv",
+   "legacy_name": "doas-pthp-ashp-elecsupp-erv",
+   "aliases": [],
+   "d58_record_sha256": "122acd8248fde0b4b8c9a8c54f94450ef68bdb7a5120165894072bf3c345c3d6"
+  },
+  {
+   "id": "doas-vrf-ccashp-elecsupp-erv-elecbk",
+   "legacy_name": "doas-vrf-ccashp-elecsupp-erv-elecbk",
+   "aliases": [],
+   "d58_record_sha256": "022b117c397eec406467af16cb987745fc9304d3de64e74a6039d3ea5054096c"
+  },
+  {
+   "id": "doas-ptac-ccashp-elecsupp-elecbb-erv",
+   "legacy_name": "doas-ptac-ccashp-elecsupp-elecbb-erv",
+   "aliases": [],
+   "d58_record_sha256": "1bdf298da8230557d6e59e453e5964a067ec62acb5a3f507ea8a975ae352864f"
+  },
+  {
+   "id": "doas-fc4-hw-chw-erv-awhp-elecboiler",
+   "legacy_name": "doas-fc4-hw-chw-erv-awhp-elecboiler",
+   "aliases": [],
+   "d58_record_sha256": "3bd864ffed54ee68165a50516efe148c1774251b59f5c6b6bcf557d6d2a4e323"
+  },
+  {
+   "id": "doas-acb-elec-elecbb-erv-acscrollchiller",
+   "legacy_name": "doas-acb-elec-elecbb-erv-acscrollchiller",
+   "aliases": [],
+   "d58_record_sha256": "d213a609128bebd0712fc3682dadeae71de3f0da6efeb1ef77303e3f2fd26ce3"
+  },
+  {
+   "id": "mau-ptac-hw-hwbb-erv-gasboiler",
+   "legacy_name": "mau-ptac-hw-hwbb-erv-gasboiler",
+   "aliases": [],
+   "d58_record_sha256": "450196e32a2d957d83abe2aece03c4e2bd08ec5658acfbdbbeb7ae52ff4aad67"
+  },
+  {
+   "id": "mau-fc4-gas-erv-gasboiler-scrollchiller",
+   "legacy_name": "mau-fc4-gas-erv-gasboiler-scrollchiller",
+   "aliases": [],
+   "d58_record_sha256": "20dc6b6572750e622c5a110f0bd909d965d9805c4b558525a2591f3f2e4cb77c"
   }
  ],
  "presets": [

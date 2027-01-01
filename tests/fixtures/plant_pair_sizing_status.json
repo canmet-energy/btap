@@ -11,19 +11,19 @@
   "fixture": "5ZoneNoHVAC.osm",
   "epw": "CAN_ON_Toronto.Intl.AP.716240_CWEC2020.epw",
   "ddy": "CAN_ON_Toronto.Intl.AP.716240_CWEC2020.ddy",
-  "sources_sha256": "bfc162fab835785bde8ce580d49ac1af8e510bbfd01a4199e61af43e5a2eb17b",
-  "catalogue_sha256": "675f9d124adbbd5d76a9259cff6bf1f03b15f5a0fd8bc291e0b628dcf64bfbd9",
+  "sources_sha256": "62b0b0de47ed8e60ae5d200c85b61e3aaec7cdeae5c05e61779202447c2b515d",
+  "catalogue_sha256": "82146173351dcb6e3aa9abd87026bb7bd1814ebaf81cc2e4e08dd05fd0523cb8",
   "plants_sha256": "2f219af86ad844815474a63d325c1cc77cbf87e30577da578f482edfbffcfb49",
-  "selection_sha256": "de061e14a9a97b9943f8aa998fbc44ed93c4e9df871fec053038d50f25ba0ef9",
+  "selection_sha256": "2e01e92ccb33c784e5225d053e0d05c2b0d417de74e8e89d9c510a2606179e59",
   "fixture_sha256": "532d43e6fedb08425f4bb0450c7f2bb1219d53f1db74d4ba09f8db6d39c38aed",
   "epw_sha256": "b062d77fec9ae2cba62909507bab80c83572a2cb2aa9d92e0000d0cb6b2ac4bc",
   "ddy_sha256": "39a3a0bbcf759b36d2545d1348afa47f9bbbd74dce02f478cc68052634c75238",
-  "runtime_basis_sha256": "e8860d0cfd4116bcff5122b08936e10c884e1e81d47ee1a0ff61e145ec8dbefb",
+  "runtime_basis_sha256": "a98faef96d5fd24643c95513a43728c2ea4e2d3b13cb8228063a90f058adf423",
   "withheld_skipped": 0,
   "withheld_reason": "withheld outcomes await adjudication (#267); they are not sized until they are supported",
-  "source_revision": "6f9134ad69b1b1e7bd41357ed362d7d7c5e0ba9f",
+  "source_revision": "29f54c958da3a645aacbfe3d712f4790a480f213",
   "source_dirty": false,
-  "generated_utc": "2027-01-01T14:35:27+00:00"
+  "generated_utc": "2027-01-01T18:44:55+00:00"
  },
  "pairs": [
   {
@@ -13709,6 +13709,463 @@
    "completed": true
   },
   {
+   "id": "mau-fc4-gas-erv-gasboiler-scrollchiller|chilled_water=chw-centrifugal-water-cooled",
+   "base": "mau-fc4-gas-erv-gasboiler-scrollchiller",
+   "substitution": {
+    "chilled_water": "chw-centrifugal-water-cooled"
+   },
+   "status": "ok",
+   "severe": 0,
+   "fatal": 0,
+   "completed": true
+  },
+  {
+   "id": "mau-fc4-gas-erv-gasboiler-scrollchiller|chilled_water=chw-centrifugal-water-cooled+hot_water=hw-awhp-elec-backup-lift",
+   "base": "mau-fc4-gas-erv-gasboiler-scrollchiller",
+   "substitution": {
+    "hot_water": "hw-awhp-elec-backup-lift",
+    "chilled_water": "chw-centrifugal-water-cooled"
+   },
+   "status": "ok",
+   "severe": 0,
+   "fatal": 0,
+   "completed": true
+  },
+  {
+   "id": "mau-fc4-gas-erv-gasboiler-scrollchiller|chilled_water=chw-centrifugal-water-cooled+hot_water=hw-awhp-gas-backup-lift",
+   "base": "mau-fc4-gas-erv-gasboiler-scrollchiller",
+   "substitution": {
+    "hot_water": "hw-awhp-gas-backup-lift",
+    "chilled_water": "chw-centrifugal-water-cooled"
+   },
+   "status": "ok",
+   "severe": 0,
+   "fatal": 0,
+   "completed": true
+  },
+  {
+   "id": "mau-fc4-gas-erv-gasboiler-scrollchiller|chilled_water=chw-centrifugal-water-cooled+hot_water=hw-district",
+   "base": "mau-fc4-gas-erv-gasboiler-scrollchiller",
+   "substitution": {
+    "hot_water": "hw-district",
+    "chilled_water": "chw-centrifugal-water-cooled"
+   },
+   "status": "ok",
+   "severe": 0,
+   "fatal": 0,
+   "completed": true
+  },
+  {
+   "id": "mau-fc4-gas-erv-gasboiler-scrollchiller|chilled_water=chw-centrifugal-water-cooled+hot_water=hw-gas-boiler-condensing",
+   "base": "mau-fc4-gas-erv-gasboiler-scrollchiller",
+   "substitution": {
+    "hot_water": "hw-gas-boiler-condensing",
+    "chilled_water": "chw-centrifugal-water-cooled"
+   },
+   "status": "ok",
+   "severe": 0,
+   "fatal": 0,
+   "completed": true
+  },
+  {
+   "id": "mau-fc4-gas-erv-gasboiler-scrollchiller|chilled_water=chw-district",
+   "base": "mau-fc4-gas-erv-gasboiler-scrollchiller",
+   "substitution": {
+    "chilled_water": "chw-district"
+   },
+   "status": "ok",
+   "severe": 0,
+   "fatal": 0,
+   "completed": true
+  },
+  {
+   "id": "mau-fc4-gas-erv-gasboiler-scrollchiller|chilled_water=chw-district+hot_water=hw-awhp-elec-backup-lift",
+   "base": "mau-fc4-gas-erv-gasboiler-scrollchiller",
+   "substitution": {
+    "hot_water": "hw-awhp-elec-backup-lift",
+    "chilled_water": "chw-district"
+   },
+   "status": "ok",
+   "severe": 0,
+   "fatal": 0,
+   "completed": true
+  },
+  {
+   "id": "mau-fc4-gas-erv-gasboiler-scrollchiller|chilled_water=chw-district+hot_water=hw-awhp-gas-backup-lift",
+   "base": "mau-fc4-gas-erv-gasboiler-scrollchiller",
+   "substitution": {
+    "hot_water": "hw-awhp-gas-backup-lift",
+    "chilled_water": "chw-district"
+   },
+   "status": "ok",
+   "severe": 0,
+   "fatal": 0,
+   "completed": true
+  },
+  {
+   "id": "mau-fc4-gas-erv-gasboiler-scrollchiller|chilled_water=chw-district+hot_water=hw-district",
+   "base": "mau-fc4-gas-erv-gasboiler-scrollchiller",
+   "substitution": {
+    "hot_water": "hw-district",
+    "chilled_water": "chw-district"
+   },
+   "status": "ok",
+   "severe": 0,
+   "fatal": 0,
+   "completed": true
+  },
+  {
+   "id": "mau-fc4-gas-erv-gasboiler-scrollchiller|chilled_water=chw-district+hot_water=hw-gas-boiler-condensing",
+   "base": "mau-fc4-gas-erv-gasboiler-scrollchiller",
+   "substitution": {
+    "hot_water": "hw-gas-boiler-condensing",
+    "chilled_water": "chw-district"
+   },
+   "status": "ok",
+   "severe": 0,
+   "fatal": 0,
+   "completed": true
+  },
+  {
+   "id": "mau-fc4-gas-erv-gasboiler-scrollchiller|chilled_water=chw-gshp",
+   "base": "mau-fc4-gas-erv-gasboiler-scrollchiller",
+   "substitution": {
+    "chilled_water": "chw-gshp"
+   },
+   "status": "ok",
+   "severe": 0,
+   "fatal": 0,
+   "completed": true
+  },
+  {
+   "id": "mau-fc4-gas-erv-gasboiler-scrollchiller|chilled_water=chw-gshp+hot_water=hw-awhp-elec-backup-lift",
+   "base": "mau-fc4-gas-erv-gasboiler-scrollchiller",
+   "substitution": {
+    "hot_water": "hw-awhp-elec-backup-lift",
+    "chilled_water": "chw-gshp"
+   },
+   "status": "ok",
+   "severe": 0,
+   "fatal": 0,
+   "completed": true
+  },
+  {
+   "id": "mau-fc4-gas-erv-gasboiler-scrollchiller|chilled_water=chw-gshp+hot_water=hw-awhp-gas-backup-lift",
+   "base": "mau-fc4-gas-erv-gasboiler-scrollchiller",
+   "substitution": {
+    "hot_water": "hw-awhp-gas-backup-lift",
+    "chilled_water": "chw-gshp"
+   },
+   "status": "ok",
+   "severe": 0,
+   "fatal": 0,
+   "completed": true
+  },
+  {
+   "id": "mau-fc4-gas-erv-gasboiler-scrollchiller|chilled_water=chw-gshp+hot_water=hw-district",
+   "base": "mau-fc4-gas-erv-gasboiler-scrollchiller",
+   "substitution": {
+    "hot_water": "hw-district",
+    "chilled_water": "chw-gshp"
+   },
+   "status": "ok",
+   "severe": 0,
+   "fatal": 0,
+   "completed": true
+  },
+  {
+   "id": "mau-fc4-gas-erv-gasboiler-scrollchiller|chilled_water=chw-gshp+hot_water=hw-gas-boiler-condensing",
+   "base": "mau-fc4-gas-erv-gasboiler-scrollchiller",
+   "substitution": {
+    "hot_water": "hw-gas-boiler-condensing",
+    "chilled_water": "chw-gshp"
+   },
+   "status": "ok",
+   "severe": 0,
+   "fatal": 0,
+   "completed": true
+  },
+  {
+   "id": "mau-fc4-gas-erv-gasboiler-scrollchiller|chilled_water=chw-reciprocating-water-cooled",
+   "base": "mau-fc4-gas-erv-gasboiler-scrollchiller",
+   "substitution": {
+    "chilled_water": "chw-reciprocating-water-cooled"
+   },
+   "status": "ok",
+   "severe": 0,
+   "fatal": 0,
+   "completed": true
+  },
+  {
+   "id": "mau-fc4-gas-erv-gasboiler-scrollchiller|chilled_water=chw-reciprocating-water-cooled+hot_water=hw-awhp-elec-backup-lift",
+   "base": "mau-fc4-gas-erv-gasboiler-scrollchiller",
+   "substitution": {
+    "hot_water": "hw-awhp-elec-backup-lift",
+    "chilled_water": "chw-reciprocating-water-cooled"
+   },
+   "status": "ok",
+   "severe": 0,
+   "fatal": 0,
+   "completed": true
+  },
+  {
+   "id": "mau-fc4-gas-erv-gasboiler-scrollchiller|chilled_water=chw-reciprocating-water-cooled+hot_water=hw-awhp-gas-backup-lift",
+   "base": "mau-fc4-gas-erv-gasboiler-scrollchiller",
+   "substitution": {
+    "hot_water": "hw-awhp-gas-backup-lift",
+    "chilled_water": "chw-reciprocating-water-cooled"
+   },
+   "status": "ok",
+   "severe": 0,
+   "fatal": 0,
+   "completed": true
+  },
+  {
+   "id": "mau-fc4-gas-erv-gasboiler-scrollchiller|chilled_water=chw-reciprocating-water-cooled+hot_water=hw-district",
+   "base": "mau-fc4-gas-erv-gasboiler-scrollchiller",
+   "substitution": {
+    "hot_water": "hw-district",
+    "chilled_water": "chw-reciprocating-water-cooled"
+   },
+   "status": "ok",
+   "severe": 0,
+   "fatal": 0,
+   "completed": true
+  },
+  {
+   "id": "mau-fc4-gas-erv-gasboiler-scrollchiller|chilled_water=chw-reciprocating-water-cooled+hot_water=hw-gas-boiler-condensing",
+   "base": "mau-fc4-gas-erv-gasboiler-scrollchiller",
+   "substitution": {
+    "hot_water": "hw-gas-boiler-condensing",
+    "chilled_water": "chw-reciprocating-water-cooled"
+   },
+   "status": "ok",
+   "severe": 0,
+   "fatal": 0,
+   "completed": true
+  },
+  {
+   "id": "mau-fc4-gas-erv-gasboiler-scrollchiller|chilled_water=chw-screw-water-cooled",
+   "base": "mau-fc4-gas-erv-gasboiler-scrollchiller",
+   "substitution": {
+    "chilled_water": "chw-screw-water-cooled"
+   },
+   "status": "ok",
+   "severe": 0,
+   "fatal": 0,
+   "completed": true
+  },
+  {
+   "id": "mau-fc4-gas-erv-gasboiler-scrollchiller|chilled_water=chw-screw-water-cooled+hot_water=hw-awhp-elec-backup-lift",
+   "base": "mau-fc4-gas-erv-gasboiler-scrollchiller",
+   "substitution": {
+    "hot_water": "hw-awhp-elec-backup-lift",
+    "chilled_water": "chw-screw-water-cooled"
+   },
+   "status": "ok",
+   "severe": 0,
+   "fatal": 0,
+   "completed": true
+  },
+  {
+   "id": "mau-fc4-gas-erv-gasboiler-scrollchiller|chilled_water=chw-screw-water-cooled+hot_water=hw-awhp-gas-backup-lift",
+   "base": "mau-fc4-gas-erv-gasboiler-scrollchiller",
+   "substitution": {
+    "hot_water": "hw-awhp-gas-backup-lift",
+    "chilled_water": "chw-screw-water-cooled"
+   },
+   "status": "ok",
+   "severe": 0,
+   "fatal": 0,
+   "completed": true
+  },
+  {
+   "id": "mau-fc4-gas-erv-gasboiler-scrollchiller|chilled_water=chw-screw-water-cooled+hot_water=hw-district",
+   "base": "mau-fc4-gas-erv-gasboiler-scrollchiller",
+   "substitution": {
+    "hot_water": "hw-district",
+    "chilled_water": "chw-screw-water-cooled"
+   },
+   "status": "ok",
+   "severe": 0,
+   "fatal": 0,
+   "completed": true
+  },
+  {
+   "id": "mau-fc4-gas-erv-gasboiler-scrollchiller|chilled_water=chw-screw-water-cooled+hot_water=hw-gas-boiler-condensing",
+   "base": "mau-fc4-gas-erv-gasboiler-scrollchiller",
+   "substitution": {
+    "hot_water": "hw-gas-boiler-condensing",
+    "chilled_water": "chw-screw-water-cooled"
+   },
+   "status": "ok",
+   "severe": 0,
+   "fatal": 0,
+   "completed": true
+  },
+  {
+   "id": "mau-fc4-gas-erv-gasboiler-scrollchiller|chilled_water=chw-scroll-air-cooled",
+   "base": "mau-fc4-gas-erv-gasboiler-scrollchiller",
+   "substitution": {
+    "chilled_water": "chw-scroll-air-cooled"
+   },
+   "status": "ok",
+   "severe": 0,
+   "fatal": 0,
+   "completed": true
+  },
+  {
+   "id": "mau-fc4-gas-erv-gasboiler-scrollchiller|chilled_water=chw-scroll-air-cooled+hot_water=hw-awhp-elec-backup-lift",
+   "base": "mau-fc4-gas-erv-gasboiler-scrollchiller",
+   "substitution": {
+    "hot_water": "hw-awhp-elec-backup-lift",
+    "chilled_water": "chw-scroll-air-cooled"
+   },
+   "status": "ok",
+   "severe": 0,
+   "fatal": 0,
+   "completed": true
+  },
+  {
+   "id": "mau-fc4-gas-erv-gasboiler-scrollchiller|chilled_water=chw-scroll-air-cooled+hot_water=hw-awhp-gas-backup-lift",
+   "base": "mau-fc4-gas-erv-gasboiler-scrollchiller",
+   "substitution": {
+    "hot_water": "hw-awhp-gas-backup-lift",
+    "chilled_water": "chw-scroll-air-cooled"
+   },
+   "status": "ok",
+   "severe": 0,
+   "fatal": 0,
+   "completed": true
+  },
+  {
+   "id": "mau-fc4-gas-erv-gasboiler-scrollchiller|chilled_water=chw-scroll-air-cooled+hot_water=hw-district",
+   "base": "mau-fc4-gas-erv-gasboiler-scrollchiller",
+   "substitution": {
+    "hot_water": "hw-district",
+    "chilled_water": "chw-scroll-air-cooled"
+   },
+   "status": "ok",
+   "severe": 0,
+   "fatal": 0,
+   "completed": true
+  },
+  {
+   "id": "mau-fc4-gas-erv-gasboiler-scrollchiller|chilled_water=chw-scroll-air-cooled+hot_water=hw-gas-boiler-condensing",
+   "base": "mau-fc4-gas-erv-gasboiler-scrollchiller",
+   "substitution": {
+    "hot_water": "hw-gas-boiler-condensing",
+    "chilled_water": "chw-scroll-air-cooled"
+   },
+   "status": "ok",
+   "severe": 0,
+   "fatal": 0,
+   "completed": true
+  },
+  {
+   "id": "mau-fc4-gas-erv-gasboiler-scrollchiller|chilled_water=chw-scroll-air-cooled-tempered",
+   "base": "mau-fc4-gas-erv-gasboiler-scrollchiller",
+   "substitution": {
+    "chilled_water": "chw-scroll-air-cooled-tempered"
+   },
+   "status": "ok",
+   "severe": 0,
+   "fatal": 0,
+   "completed": true
+  },
+  {
+   "id": "mau-fc4-gas-erv-gasboiler-scrollchiller|chilled_water=chw-scroll-air-cooled-tempered+hot_water=hw-awhp-elec-backup-lift",
+   "base": "mau-fc4-gas-erv-gasboiler-scrollchiller",
+   "substitution": {
+    "hot_water": "hw-awhp-elec-backup-lift",
+    "chilled_water": "chw-scroll-air-cooled-tempered"
+   },
+   "status": "ok",
+   "severe": 0,
+   "fatal": 0,
+   "completed": true
+  },
+  {
+   "id": "mau-fc4-gas-erv-gasboiler-scrollchiller|chilled_water=chw-scroll-air-cooled-tempered+hot_water=hw-awhp-gas-backup-lift",
+   "base": "mau-fc4-gas-erv-gasboiler-scrollchiller",
+   "substitution": {
+    "hot_water": "hw-awhp-gas-backup-lift",
+    "chilled_water": "chw-scroll-air-cooled-tempered"
+   },
+   "status": "ok",
+   "severe": 0,
+   "fatal": 0,
+   "completed": true
+  },
+  {
+   "id": "mau-fc4-gas-erv-gasboiler-scrollchiller|chilled_water=chw-scroll-air-cooled-tempered+hot_water=hw-district",
+   "base": "mau-fc4-gas-erv-gasboiler-scrollchiller",
+   "substitution": {
+    "hot_water": "hw-district",
+    "chilled_water": "chw-scroll-air-cooled-tempered"
+   },
+   "status": "ok",
+   "severe": 0,
+   "fatal": 0,
+   "completed": true
+  },
+  {
+   "id": "mau-fc4-gas-erv-gasboiler-scrollchiller|chilled_water=chw-scroll-air-cooled-tempered+hot_water=hw-gas-boiler-condensing",
+   "base": "mau-fc4-gas-erv-gasboiler-scrollchiller",
+   "substitution": {
+    "hot_water": "hw-gas-boiler-condensing",
+    "chilled_water": "chw-scroll-air-cooled-tempered"
+   },
+   "status": "ok",
+   "severe": 0,
+   "fatal": 0,
+   "completed": true
+  },
+  {
+   "id": "mau-fc4-gas-erv-gasboiler-scrollchiller|hot_water=hw-awhp-elec-backup-lift",
+   "base": "mau-fc4-gas-erv-gasboiler-scrollchiller",
+   "substitution": {
+    "hot_water": "hw-awhp-elec-backup-lift"
+   },
+   "status": "ok",
+   "severe": 0,
+   "fatal": 0,
+   "completed": true
+  },
+  {
+   "id": "mau-fc4-gas-erv-gasboiler-scrollchiller|hot_water=hw-awhp-gas-backup-lift",
+   "base": "mau-fc4-gas-erv-gasboiler-scrollchiller",
+   "substitution": {
+    "hot_water": "hw-awhp-gas-backup-lift"
+   },
+   "status": "ok",
+   "severe": 0,
+   "fatal": 0,
+   "completed": true
+  },
+  {
+   "id": "mau-fc4-gas-erv-gasboiler-scrollchiller|hot_water=hw-district",
+   "base": "mau-fc4-gas-erv-gasboiler-scrollchiller",
+   "substitution": {
+    "hot_water": "hw-district"
+   },
+   "status": "ok",
+   "severe": 0,
+   "fatal": 0,
+   "completed": true
+  },
+  {
+   "id": "mau-fc4-gas-erv-gasboiler-scrollchiller|hot_water=hw-gas-boiler-condensing",
+   "base": "mau-fc4-gas-erv-gasboiler-scrollchiller",
+   "substitution": {
+    "hot_water": "hw-gas-boiler-condensing"
+   },
+   "status": "ok",
+   "severe": 0,
+   "fatal": 0,
+   "completed": true
+  },
+  {
    "id": "mau-fc4-gas-gasboiler-centrifchiller|chilled_water=chw-district",
    "base": "mau-fc4-gas-gasboiler-centrifchiller",
    "substitution": {
@@ -15525,6 +15982,94 @@
   {
    "id": "mau-ptac-hw-elecbb-gasboiler|hot_water=hw-gshp-gas-backup",
    "base": "mau-ptac-hw-elecbb-gasboiler",
+   "substitution": {
+    "hot_water": "hw-gshp-gas-backup"
+   },
+   "status": "ok",
+   "severe": 0,
+   "fatal": 0,
+   "completed": true
+  },
+  {
+   "id": "mau-ptac-hw-hwbb-erv-gasboiler|hot_water=hw-awhp-elec-backup",
+   "base": "mau-ptac-hw-hwbb-erv-gasboiler",
+   "substitution": {
+    "hot_water": "hw-awhp-elec-backup"
+   },
+   "status": "ok",
+   "severe": 0,
+   "fatal": 0,
+   "completed": true
+  },
+  {
+   "id": "mau-ptac-hw-hwbb-erv-gasboiler|hot_water=hw-awhp-elec-backup-lift",
+   "base": "mau-ptac-hw-hwbb-erv-gasboiler",
+   "substitution": {
+    "hot_water": "hw-awhp-elec-backup-lift"
+   },
+   "status": "ok",
+   "severe": 0,
+   "fatal": 0,
+   "completed": true
+  },
+  {
+   "id": "mau-ptac-hw-hwbb-erv-gasboiler|hot_water=hw-awhp-gas-backup",
+   "base": "mau-ptac-hw-hwbb-erv-gasboiler",
+   "substitution": {
+    "hot_water": "hw-awhp-gas-backup"
+   },
+   "status": "ok",
+   "severe": 0,
+   "fatal": 0,
+   "completed": true
+  },
+  {
+   "id": "mau-ptac-hw-hwbb-erv-gasboiler|hot_water=hw-awhp-gas-backup-lift",
+   "base": "mau-ptac-hw-hwbb-erv-gasboiler",
+   "substitution": {
+    "hot_water": "hw-awhp-gas-backup-lift"
+   },
+   "status": "ok",
+   "severe": 0,
+   "fatal": 0,
+   "completed": true
+  },
+  {
+   "id": "mau-ptac-hw-hwbb-erv-gasboiler|hot_water=hw-district",
+   "base": "mau-ptac-hw-hwbb-erv-gasboiler",
+   "substitution": {
+    "hot_water": "hw-district"
+   },
+   "status": "ok",
+   "severe": 0,
+   "fatal": 0,
+   "completed": true
+  },
+  {
+   "id": "mau-ptac-hw-hwbb-erv-gasboiler|hot_water=hw-gas-boiler-condensing",
+   "base": "mau-ptac-hw-hwbb-erv-gasboiler",
+   "substitution": {
+    "hot_water": "hw-gas-boiler-condensing"
+   },
+   "status": "ok",
+   "severe": 0,
+   "fatal": 0,
+   "completed": true
+  },
+  {
+   "id": "mau-ptac-hw-hwbb-erv-gasboiler|hot_water=hw-gshp-elec-backup",
+   "base": "mau-ptac-hw-hwbb-erv-gasboiler",
+   "substitution": {
+    "hot_water": "hw-gshp-elec-backup"
+   },
+   "status": "ok",
+   "severe": 0,
+   "fatal": 0,
+   "completed": true
+  },
+  {
+   "id": "mau-ptac-hw-hwbb-erv-gasboiler|hot_water=hw-gshp-gas-backup",
+   "base": "mau-ptac-hw-hwbb-erv-gasboiler",
    "substitution": {
     "hot_water": "hw-gshp-gas-backup"
    },

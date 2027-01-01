@@ -125,6 +125,46 @@
       "id": "mau-fc4-gas-condgasboiler-scrollchiller",
       "date": "2026-12-01",
       "pr": "condensing gas boiler plant (#291)"
+    },
+    {
+      "id": "doas-elec-erv",
+      "date": "2027-01-01",
+      "pr": "named DOAS and MAU energy-recovery rows (#227)"
+    },
+    {
+      "id": "doas-pthp-ashp-elecsupp-erv",
+      "date": "2027-01-01",
+      "pr": "named DOAS and MAU energy-recovery rows (#227)"
+    },
+    {
+      "id": "doas-vrf-ccashp-elecsupp-erv-elecbk",
+      "date": "2027-01-01",
+      "pr": "named DOAS and MAU energy-recovery rows (#227)"
+    },
+    {
+      "id": "doas-ptac-ccashp-elecsupp-elecbb-erv",
+      "date": "2027-01-01",
+      "pr": "named DOAS and MAU energy-recovery rows (#227)"
+    },
+    {
+      "id": "doas-fc4-hw-chw-erv-awhp-elecboiler",
+      "date": "2027-01-01",
+      "pr": "named DOAS and MAU energy-recovery rows (#227)"
+    },
+    {
+      "id": "doas-acb-elec-elecbb-erv-acscrollchiller",
+      "date": "2027-01-01",
+      "pr": "named DOAS and MAU energy-recovery rows (#227)"
+    },
+    {
+      "id": "mau-ptac-hw-hwbb-erv-gasboiler",
+      "date": "2027-01-01",
+      "pr": "named DOAS and MAU energy-recovery rows (#227)"
+    },
+    {
+      "id": "mau-fc4-gas-erv-gasboiler-scrollchiller",
+      "date": "2027-01-01",
+      "pr": "named DOAS and MAU energy-recovery rows (#227)"
     }
   ]
 }
