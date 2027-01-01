@@ -1056,19 +1056,9 @@
       "needs_boiler": true,
       "needs_chiller": true,
       "needs_erv": true,
-      "erv_heat_exchanger_type": "Rotary",
-      "erv_sensible_effectiveness": 0.75,
-      "erv_latent_effectiveness": 0.65,
-      "erv_frost_control_type": "ExhaustOnly",
-      "erv_frost_threshold_temperature": -23.3,
-      "erv_initial_defrost_time_fraction": 0.167,
-      "erv_defrost_time_fraction_increase_rate": 1.44,
-      "erv_economizer_lockout": true,
-      "erv_supply_air_outlet_temperature_control": true,
-      "erv_bypass_control_type": "BypassWhenOAFlowGreaterThanMinimum",
-      "erv_nominal_electric_power": 200.0,
+      "erv_profile": "rotary_erv",
       "origin": "generic",
-      "comment": "opt-in central VAV energy recovery with gas-boiler hydronic perimeter trim and explicit rotary-wheel effectiveness, frost, bypass, pretreat and parasitic-power inputs"
+      "comment": "opt-in central VAV energy recovery with gas-boiler hydronic perimeter trim; the exchanger is the named rotary_erv profile (#227: before, eleven inline values carried the static-plate -23.3 C frost threshold on a wheel)"
     },
     {
       "id": "psz-ashp-gassupp-hwbb-gasboiler",
@@ -1356,19 +1346,9 @@
       "needs_boiler": true,
       "needs_chiller": false,
       "needs_erv": true,
-      "erv_heat_exchanger_type": "Plate",
-      "erv_sensible_effectiveness": 0.75,
-      "erv_latent_effectiveness": 0.0,
-      "erv_frost_control_type": "ExhaustOnly",
-      "erv_frost_threshold_temperature": -23.3,
-      "erv_initial_defrost_time_fraction": 0.167,
-      "erv_defrost_time_fraction_increase_rate": 1.44,
-      "erv_economizer_lockout": true,
-      "erv_supply_air_outlet_temperature_control": true,
-      "erv_bypass_control_type": "BypassWhenOAFlowGreaterThanMinimum",
-      "erv_nominal_electric_power": 150.0,
+      "erv_profile": "plate_hrv",
       "origin": "generic",
-      "comment": "opt-in packaged VAV sensible-only plate recovery with gas-boiler hydronic perimeter trim and explicit effectiveness, frost, bypass, pretreat and parasitic-power inputs"
+      "comment": "opt-in packaged VAV sensible-only plate recovery with gas-boiler hydronic perimeter trim; the exchanger is the named plate_hrv profile (#227: before, eleven inline values carried the ERV's -23.3 C frost threshold on an HRV)"
     },
     {
       "id": "pvav-hw-hwbb-gasboiler",

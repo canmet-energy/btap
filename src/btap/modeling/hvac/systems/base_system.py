@@ -285,12 +285,10 @@ class BaseSystem:
         is attached to a supply node. So the shared step is create-AND-attach,
         which is what this is.
 
-        `needs_erv` alone does not get a device.
-        `energy_recovery.validate_energy_recovery` requires all eleven `erv_*`
-        parameters and raises otherwise, because effectiveness, frost control,
-        bypass behaviour and parasitic power cannot be inferred from a
-        boolean. A caller that sets the flag without them FAILS here rather
-        than receiving an exchanger built from invented defaults.
+        `needs_erv` alone gets the declared default profile, a named and
+        cited product rather than invented values; `erv_profile` names
+        another, and explicit `erv_*` keys override it
+        (`energy_recovery.resolve_energy_recovery`).
 
         :returns: the attached ``AirLoopHVACOutdoorAirSystem``.
         """

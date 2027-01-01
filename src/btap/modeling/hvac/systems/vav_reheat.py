@@ -33,6 +33,7 @@ COMPASS = ('N', 'E', 'S', 'W')
 # exported because `validate_energy_recovery` and `add_energy_recovery` were
 # importable from here and the move must not break a caller.
 from btap.modeling.hvac.energy_recovery import (  # noqa: E402
+    resolve_energy_recovery,
     validate_energy_recovery,
 )
 
@@ -281,7 +282,7 @@ class VAVReheat(BaseSystem):
         heat_recovery = 'none'
         if self.config.get('needs_erv'):
             heat_recovery = (
-                'erv' if self.config['erv_latent_effectiveness'] > 0.0
+                'erv' if resolve_energy_recovery(self.config)['erv_latent_effectiveness'] > 0.0
                 else 'hrv')
         naming.apply(namer, air_loop,
                      system_name=self.config['id'],

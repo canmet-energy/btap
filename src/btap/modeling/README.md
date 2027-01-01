@@ -603,9 +603,9 @@ changing the existing rows:
 - active and passive chilled beams use a dehumidifying/reheating 100% OA DOAS,
   electric baseboards, and 15/18 C tempered chilled water;
 - rotary ERV VAV and sensible-only plate HRV PVAV variants use a central
-  air-to-air exchanger, pretreat setpoint control, explicit frost/bypass
-  inputs, current-SDK effectiveness curves, and gas-boiler hydronic perimeter
-  trim; and
+  air-to-air exchanger from the named `rotary_erv` and `plate_hrv` profiles
+  (`data/energy_recovery.json`, #227), pretreat setpoint control,
+  current-SDK effectiveness curves, and gas-boiler hydronic perimeter trim; and
 - true dual-duct VAV uses independent 35 C hot and 13 C cold decks with one
   `AirTerminalDualDuctVAV` per zone.
 
