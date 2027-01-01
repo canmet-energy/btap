@@ -2,7 +2,7 @@
  "version": 2,
  "spec_sha256": "f7d5cb76db9e77c526024a6545047ba19f6517332372b39242c64682168be76c",
  "provenance": {
-  "commit": "5982b24a56b9d7603d788b02dc5f409d3666dd01",
+  "commit": "3db67be93866ce772476be2ef098cc5bfaba2a52",
   "dirty": false,
   "openstudio_cli": "3.11.0+241b8abb4d",
   "producer": {
@@ -3275,7 +3275,7 @@
    "last_cross_language_run_url": "https://github.com/canmet-energy/btap/actions/runs/33544573991",
    "seal_transition_reason": "Ruby product retired by D-84 after the final Ruby/Leg A attestation",
    "baseline_sha256": {
-    "stderr.txt": "7a2b88739f1883dfeb1fd801c8d3ec2b3276d8fd33682b2126b998ecd7491032",
+    "stderr.txt": "f8cd8def3446546134699c4bc0c598450c2873b8190d0f458d23c193aa0f1437",
     "stdout.txt": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
    },
    "produced_by": {
@@ -3292,7 +3292,7 @@
     },
     "openstudio_cli": "3.11.0+241b8abb4d",
     "source": {
-     "commit": "5982b24a56b9d7603d788b02dc5f409d3666dd01",
+     "commit": "3db67be93866ce772476be2ef098cc5bfaba2a52",
      "dirty": false
     },
     "backend": "remote",
