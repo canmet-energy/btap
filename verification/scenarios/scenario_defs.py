@@ -1006,6 +1006,9 @@ SYSTEM_25_SCENARIOS = [
     # consequence of a leaner reference, so the pins follow it. The scenario
     # still witnesses what it exists for: the D-111 order and AHJ-26 in the
     # conditions, with reference unmet hours of 11.25 / 2.25 h.
+    # #227 (D-15): the reference exchanger's defrost rate moves from the
+    # gem's 1.44 /K cutoff to 0.012 /K; reference heating unmet hours move
+    # 11.25 -> 11.0 h. Still not compliant.
     {"id": "determination-07-system2-terminal-first-annual",
      "lane": "parity", "kind": "api", "replaces": [],
      "api_call": {"code": "necb2020", "simulate": "annual", "hdd": 3890,
@@ -1032,7 +1035,7 @@ SYSTEM_25_SCENARIOS = [
           "value": True},
          {"op": "json_equals", "file": "report.json",
           "path": "reference.unmet_occupied_hours",
-          "value": {"heating": 11.25, "cooling": 2.25}},
+          "value": {"heating": 11.0, "cooling": 2.25}},
          {"op": "json_equals", "file": "report.json",
           "path": "compliance_determination", "value": "conditional"},
          {"op": "json_equals", "file": "report.json",
