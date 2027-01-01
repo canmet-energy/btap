@@ -483,6 +483,12 @@ jobs:
       fail-fast: false
       matrix:
         location: [vancouver, toronto, montreal, edmonton, fort-mcmurray, yellowknife]
+        sweep: [catalogue]
+        # #450: the 2622 plant pairs, first round only, at Toronto alone — six
+        # locations gave the same verdict, so the other five buy nothing.
+        include:
+          - location: toronto
+            sweep: pairs
     runs-on: ${{ vars.CI_RUNNER != '' && format('codebuild-{0}-{1}-{2}', vars.CI_RUNNER, github.run_id, github.run_attempt) || 'ubuntu-latest' }}
     permissions:
       contents: read
@@ -502,11 +508,12 @@ jobs:
           BTAP_ENERGYPLUS=/usr/local/openstudio-3.11.0/EnergyPlus/energyplus \
             /opt/btap-ci/venv/bin/python \
             scripts/necb_annual_sweep.py --check --location ${{ matrix.location }} \
+            ${{ matrix.sweep == 'pairs' && '--pairs --keep failures' || '' }} \
             --workers 16 --out annual-sweep
       - uses: actions/upload-artifact@v6
         if: always()
         with:
-          name: annual-sweep-results-${{ matrix.location }}
+          name: annual-sweep-results-${{ matrix.sweep }}-${{ matrix.location }}
           path: annual-sweep/results.json
           retention-days: 30
 
