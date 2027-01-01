@@ -112,6 +112,22 @@ class TestTheSlots(SlotCase):
                     with slots.slot(pool):
                         pass
 
+    def test_auto_sizes_each_pool_from_the_hardware(self):
+        with mock.patch.object(slots, "_usable_cpus", return_value=32), \
+                mock.patch.object(slots, "_total_gb", return_value=123.0):
+            for variable, pool, expected in (("BTAP_ENGINE_SLOTS", slots.ENGINE, 32),
+                                             ("BTAP_SUITE_SLOTS", slots.SUITE, 4)):
+                with self.subTest(pool=pool), self.patched(**{variable: "auto"}):
+                    self.assertEqual(expected, slots.limit(pool))
+
+    def test_auto_is_capped_by_installed_memory_and_never_zero(self):
+        # The 48-core, 32 GB WSL2 machine of 2026-09-08 gets 16 engines.
+        for cpus, gb, expected in ((48, 32.0, 16), (1, 0.5, 1)):
+            with self.subTest(cpus=cpus, gb=gb), \
+                    mock.patch.object(slots, "_usable_cpus", return_value=cpus), \
+                    mock.patch.object(slots, "_total_gb", return_value=gb):
+                self.assertEqual(expected, slots.auto_limit(slots.ENGINE))
+
     def test_a_bad_lock_directory_is_refused(self):
         real, link, file = self.tmp / "real", self.tmp / "link", self.tmp / "file"
         real.mkdir()
@@ -393,7 +409,7 @@ class TestWhereTheLimitsAreSet(unittest.TestCase):
     def test_the_devcontainer_sets_them_and_CI_does_not(self):
         devcontainer = (REPO_ROOT / ".devcontainer" / "devcontainer.json").read_text("utf-8")
         for variable in slots.VARIABLES.values():
-            self.assertRegex(devcontainer, rf'"{variable}": "[1-9]\d*"')
+            self.assertRegex(devcontainer, rf'"{variable}": "(auto|[1-9]\d*)"')
             for workflow in (REPO_ROOT / ".github" / "workflows").glob("*.yml"):
                 with self.subTest(variable=variable, workflow=workflow.name):
                     self.assertNotIn(variable, workflow.read_text("utf-8"))

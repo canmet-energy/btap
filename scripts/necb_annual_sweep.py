@@ -695,7 +695,7 @@ def main():
     ids = ids[:args.limit] if args.limit else ids
     out = Path(args.out or tempfile.mkdtemp(prefix="necb-annual-sweep-"))
     out.mkdir(parents=True, exist_ok=True)
-    print(f"runs in {out}", flush=True)
+    print(f"runs in {out}, {args.workers} worker(s)", flush=True)
     rows = []
     with ProcessPoolExecutor(max_workers=args.workers,
                              mp_context=get_context("spawn")) as pool:
