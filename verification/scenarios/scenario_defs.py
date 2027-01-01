@@ -1075,6 +1075,10 @@ SYSTEM_25_SCENARIOS = [
 #: control type sits on the outdoor-air controller rather than on the
 #: exchanger. Node names are deliberately NOT pinned — they move with any
 #: unrelated topology change.
+#:
+#: Since #227 the row names the `rotary_erv` profile: latent 0.74 and a -15 C
+#: wheel threshold (it carried the plate's -23.3 C inline), and the IDD
+#: defrost rate 0.012 /K instead of the gem's 1.44 /K.
 ERV_ROW = "vav-hw-hwbb-erv-gasboiler-scrollchiller"
 
 ERV_SEAL = ("python-only:first frozen to cover a catalogue needs_erv row "
@@ -1086,21 +1090,21 @@ _ERV_IDF_LINES = [
     f"  {ERV_ROW} | Thermal Zone 1 Rotary ERV, !- Name",
     "  0.75,                                   !- Sensible Effectiveness at "
     "100% Heating Air Flow {dimensionless}",
-    "  0.65,                                   !- Latent Effectiveness at "
+    "  0.74,                                   !- Latent Effectiveness at "
     "100% Heating Air Flow {dimensionless}",
     "  0.75,                                   !- Sensible Effectiveness at "
     "100% Cooling Air Flow {dimensionless}",
-    "  0.65,                                   !- Latent Effectiveness at "
+    "  0.74,                                   !- Latent Effectiveness at "
     "100% Cooling Air Flow {dimensionless}",
     "  200,                                    !- Nominal Electric Power {W}",
     "  Yes,                                    !- Supply Air Outlet "
     "Temperature Control",
     "  Rotary,                                 !- Heat Exchanger Type",
     "  ExhaustOnly,                            !- Frost Control Type",
-    "  -23.3,                                  !- Threshold Temperature {C}",
+    "  -15,                                    !- Threshold Temperature {C}",
     "  0.167,                                  !- Initial Defrost Time "
     "Fraction {dimensionless}",
-    "  1.44,                                   !- Rate of Defrost Time "
+    "  0.012,                                  !- Rate of Defrost Time "
     "Fraction Increase {1/K}",
     "  Yes,                                    !- Economizer Lockout",
     "  BypassWhenOAFlowGreaterThanMinimum,     !- Heat Recovery Bypass "
