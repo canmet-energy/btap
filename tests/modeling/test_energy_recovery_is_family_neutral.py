@@ -106,6 +106,16 @@ class TestEveryOABearingFamilyCanCarryRecovery(unittest.TestCase):
             ]
         self.assertTrue(found, 'no exchanger on any outdoor-air stream')
 
+    def test_an_untempered_DOAS_gives_its_exchanger_a_setpoint(self):
+        """#227: with no coil the loop had no supply setpoint, and the
+        exchanger's pretreat manager stopped EnergyPlus on a missing reference
+        setpoint. Without recovery it still gets none."""
+        for config, managers in (({}, 0), ({'needs_erv': True}, 1)):
+            with self.subTest(config=config):
+                model = _build('doas-untempered', **config)
+                loop = model.getAirLoopHVACs()[0]
+                self.assertEqual(managers, len(loop.supplyOutletNode().setpointManagers()))
+
     def test_a_family_that_has_no_outdoor_air_builds_none(self):
         """`crah` without ventilation has no OA stream, so HX=0 is CORRECT —
         the comment in `crah.py` says a CRAH recirculates room air. With
