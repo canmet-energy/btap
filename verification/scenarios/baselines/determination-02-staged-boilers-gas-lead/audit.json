@@ -4286,7 +4286,7 @@
   "inputs": {
    "run_period": "full year",
    "clean_run": true,
-   "total_site_kwh": 139947,
+   "total_site_kwh": 139936,
    "unmet_heating_h": 0.0,
    "unmet_cooling_h": 1829.0,
    "unmet_tolerance_c": {
@@ -4302,9 +4302,9 @@
   "action": "proposed does not exceed the building energy target",
   "inputs": {
    "proposed_kwh": 118647.2,
-   "reference_building_energy_target_kwh": 139947.2
+   "reference_building_energy_target_kwh": 139936.1
   },
-  "value": "margin 21300.0 kWh (15.2%)",
+  "value": "margin 21288.9 kWh (15.2%)",
   "article": "8.4.1.2.(2)",
   "level": "decision"
  },

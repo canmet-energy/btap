@@ -4313,7 +4313,7 @@
   "inputs": {
    "run_period": "full year",
    "clean_run": true,
-   "total_site_kwh": 132525,
+   "total_site_kwh": 132514,
    "unmet_heating_h": 0.0,
    "unmet_cooling_h": 1846.75,
    "unmet_tolerance_c": {
@@ -4329,9 +4329,9 @@
   "action": "proposed does not exceed the building energy target",
   "inputs": {
    "proposed_kwh": 127022.2,
-   "reference_building_energy_target_kwh": 132525.0
+   "reference_building_energy_target_kwh": 132513.9
   },
-  "value": "margin 5502.8 kWh (4.2%)",
+  "value": "margin 5491.7 kWh (4.1%)",
   "article": "8.4.1.2.(2)",
   "level": "decision"
  },
@@ -4339,8 +4339,8 @@
   "step": "compliance",
   "action": "energy performance Tier 1 achieved",
   "inputs": {
-   "percent_of_target": 95.8,
-   "improvement_percent": 4.2
+   "percent_of_target": 95.9,
+   "improvement_percent": 4.1
   },
   "article": "10.1.2.1. (Table verified identical 2020/2025)",
   "level": "decision"
@@ -4406,8 +4406,8 @@
   "action": "no GHG performance level (over the reference GHG target)",
   "inputs": {
    "proposed_kg_co2e": 18395.0,
-   "reference_kg_co2e": 17578.9,
-   "percent_of_ghg_target": 104.6
+   "reference_kg_co2e": 17576.3,
+   "percent_of_ghg_target": 104.7
   },
   "article": "11.4.1.1.; 11.4.2.1. (NECB 2025)",
   "level": "decision"

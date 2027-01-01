@@ -56,13 +56,13 @@
  },
  "reference": {
   "clean_run": true,
-  "total_site_kwh": 179158.3,
+  "total_site_kwh": 179130.6,
   "electricity_kwh": 94236.1,
-  "natural_gas_kwh": 84922.2,
+  "natural_gas_kwh": 84894.4,
   "district_heating_kwh": 0.0,
   "district_cooling_kwh": 0.0,
   "end_uses_kwh": {
-   "heating": 84922.2,
+   "heating": 84894.4,
    "cooling": 4761.1,
    "fans": 45583.3,
    "pumps": 8158.3,
@@ -73,7 +73,7 @@
   "floor_area_m2": 800.0,
   "eui_kwh_per_m2": 223.9,
   "unmet_occupied_hours": {
-   "heating": 11.25,
+   "heating": 11.0,
    "cooling": 2.25
   },
   "unmet_tolerance_c": {
@@ -98,7 +98,7 @@
     "cooling": 0.0
    },
    "THERMAL ZONE 5": {
-    "heating": 11.25,
+    "heating": 11.0,
     "cooling": 2.25
    }
   }
