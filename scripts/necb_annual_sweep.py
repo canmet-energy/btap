@@ -191,8 +191,23 @@ def verdict_path(name, pairs=False, options=False):
     return REPO / f"tests/fixtures/{stem}_{name}.json"
 
 
+_FIXTURE_MASTER = None
+
+
+def _fixture():
+    """A private clone of the fixture, loaded once per process (#312's
+    pattern): a load is about 1.4 s of a 4.25 s row, a clone milliseconds.
+    A clone iterates zones in a different order, so callers sort by name."""
+    global _FIXTURE_MASTER
+    if _FIXTURE_MASTER is None:
+        import openstudio
+
+        _FIXTURE_MASTER = openstudio.osversion.VersionTranslator().loadModel(
+            openstudio.path(str(FIXTURE))).get()
+    return _FIXTURE_MASTER.clone(True).to_Model()
+
+
 def prepare(system_id, audit, zone_factors=None, pair=None, options=None):
-    import openstudio
 
     import btap.modeling as modeling
     from btap.codes import resolve
@@ -202,8 +217,7 @@ def prepare(system_id, audit, zone_factors=None, pair=None, options=None):
     from btap.simulation import runner
 
     ruleset = resolve(CODE)
-    model = openstudio.osversion.VersionTranslator().loadModel(
-        openstudio.path(str(FIXTURE))).get()
+    model = _fixture()
     runner.attach_weather(model, epw=str(EPW), ddy=str(DDY))
     for zone in model.getThermalZones():
         zone.resetThermostatSetpointDualSetpoint()
