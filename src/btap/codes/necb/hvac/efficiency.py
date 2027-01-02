@@ -16,6 +16,7 @@ Requires a SIZED model (capacities read from hard or autosized values).
 
 from __future__ import annotations
 
+import hashlib
 import math
 import re
 from datetime import date, datetime
@@ -697,13 +698,27 @@ def _ems_object(getter, name, factory):
     return created
 
 
+def _pump_floor_prefix(pump_name):
+    """The EMS name prefix of one pump's floor objects, from the pump's NAME.
+
+    Not its handle: the reference is a clone, which re-rolls every handle, so
+    a handle-derived name differs between two builds of the same model and
+    defeats any comparison of them (#460). The name is reduced to EMS-legal
+    characters and capped so the longest suffix stays within EnergyPlus's
+    100-character field; the hash of the ORIGINAL name keeps two names that
+    reduce alike ("Pump 1", "Pump_1") apart, since `_ems_object` would
+    otherwise hand the second pump the first pump's objects."""
+    token = re.sub(r'[^A-Za-z0-9_]', '_', pump_name)[:48]
+    digest = hashlib.sha256(pump_name.encode('utf-8')).hexdigest()[:8]
+    return f'BTAP_NECB_PumpFloor_{token}_{digest}'
+
+
 def _apply_reference_pump_floor(pump, coefficients, floor_flow_fraction,
                                 floor_power_fraction, idle_fraction, rated_power):
     """Meter the below-D power supplement without changing pump hydraulics."""
     model = pump.model()
-    token = re.sub(r'[^A-Za-z0-9_]', '_', str(pump.handle()))
-    prefix = f'BTAP_NECB_PumpFloor_{token}'
     pump_name = pump.nameString()
+    prefix = _pump_floor_prefix(pump_name)
     em = openstudio.model
 
     def sensor(name, variable, key):

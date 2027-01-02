@@ -9,6 +9,7 @@ schedule; zones with no proposed air system keep the builder default."""
 
 from __future__ import annotations
 
+import re
 import tempfile
 import unittest
 from pathlib import Path
@@ -157,6 +158,13 @@ class TestNecbPumpRules(unittest.TestCase):
         self.assertEqual('NECB Reference Pump Table Floor', meter.endUseSubcategory())
         self.assertEqual('J', meter.units())
         self.assertIn('SET BTAP_NECB_PumpFloor_', lines[0])
+        # #460: named from the pump, never its handle, which a clone re-rolls.
+        prefix = efficiency._pump_floor_prefix(pump.nameString())
+        self.assertEqual(f'{prefix}_Program', programs['Program'].nameString())
+        handle = re.compile(r'[0-9a-f]{8}[-_][0-9a-f]{4}[-_][0-9a-f]{4}[-_][0-9a-f]{4}[-_][0-9a-f]{12}')
+        ems = [o.nameString() for o in model.getModelObjects()
+               if o.iddObjectType().valueName().startswith('OS_EnergyManagementSystem')]
+        self.assertFalse([name for name in ems if handle.search(name)])
         managers = {m.callingPoint(): [p.nameString() for p in m.programs()]
                     for m in model.getEnergyManagementSystemProgramCallingManagers()}
         self.assertEqual({'EndOfSystemTimestepBeforeHVACReporting': [programs['Program'].nameString()]},
@@ -1578,6 +1586,18 @@ class TestNecbPumpRules(unittest.TestCase):
 
 
 @needs_sdk
+class TestThePumpFloorNames(unittest.TestCase):
+    def test_names_that_reduce_alike_stay_apart_and_each_is_stable(self):
+        a, b = efficiency._pump_floor_prefix('Pump 1'), efficiency._pump_floor_prefix('Pump_1')
+        self.assertNotEqual(a, b)
+        self.assertEqual(a, efficiency._pump_floor_prefix('Pump 1'))
+        self.assertRegex(a, r'^[A-Za-z][A-Za-z0-9_]*$')
+
+    def test_a_long_name_keeps_every_EMS_name_within_the_field_limit(self):
+        prefix = efficiency._pump_floor_prefix('x' * 300)
+        self.assertLessEqual(len(f'{prefix}_ProgramManager'), 100)
+
+
 class TestNecbOperatingSchedules(unittest.TestCase):
     """D-14 (8.4.3.2.(1)): reference air systems inherit the PROPOSED operating
     schedule; zones with no proposed air system keep the builder default."""
