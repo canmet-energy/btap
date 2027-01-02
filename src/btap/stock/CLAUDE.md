@@ -74,6 +74,26 @@ thermostats it was about to receive. A RESOLVED group is always built — it
 names an identified system, not a guess — and unresolved groups proceed only
 when their schema-3 fingerprint yields a unique, fully determined plan.
 
+## Which ratings a vintage set can reach (#183)
+
+`docs/PERFORMANCE_SETTER_MAP.md` lists every scalar rating field of every SDK
+class the catalogue, the recipe or the NECB rules reach, and who can set it:
+a performance-profile key, a `build_system(config=)` key, this package's
+recipe, or the NECB reference. A vintage performance set is authored against
+it; the rows marked ⚠ are ratings nothing but the NECB rules can set today,
+so a recipe cannot carry them yet. It is generated statically by
+`scripts/generate_performance_map.py`, and its `--check` (run by
+`tests/test_generate_performance_map.py`) fails when a rating setter is
+added, moved or removed anywhere in `btap` without the map being regenerated,
+and when a new site's class cannot be inferred and is not authored. A builder
+field with no site keeps its SDK default: most catalogue equipment is built
+at IDD defaults and rated only by the recipe or the reference rules.
+
+The ComStock column names the HBIX `building-stock` (`comstock-2024`) metric
+that can supply a rating. Those are MODELLED values for northern US stock,
+assigned by ComStock's own vintage templates, not measurements; a set that
+uses one records the query, the statistic and the model count behind it.
+
 ## A recorded value must reach the model, or be listed (#226)
 
 The shape of #216 and #219, three more times: the writer recorded a value and

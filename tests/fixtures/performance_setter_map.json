@@ -1,0 +1,1780 @@
+{
+  "schema": 1,
+  "generated_by": "scripts/generate_performance_map.py",
+  "fields": {
+    "AirConditionerVariableRefrigerantFlow": [
+      "setEvaporativeCondenserEffectiveness",
+      "setGrossRatedCoolingCOP",
+      "setMinimumHeatPumpPartLoadRatio",
+      "setRatedCoolingCOP",
+      "setRatedHeatingCOP"
+    ],
+    "BoilerHotWater": [
+      "setMaximumPartLoadRatio",
+      "setMinimumPartLoadRatio",
+      "setNominalThermalEfficiency",
+      "setOptimumPartLoadRatio"
+    ],
+    "ChillerAbsorption": [
+      "setMaximumPartLoadRatio",
+      "setMinimumPartLoadRatio",
+      "setOptimumPartLoadRatio"
+    ],
+    "ChillerAbsorptionIndirect": [
+      "setMaximumPartLoadRatio",
+      "setMinimumPartLoadRatio",
+      "setOptimumPartLoadRatio"
+    ],
+    "ChillerElectricEIR": [
+      "setMaximumPartLoadRatio",
+      "setMinimumPartLoadRatio",
+      "setOptimumPartLoadRatio",
+      "setReferenceCOP"
+    ],
+    "CoilCoolingDXMultiSpeedStageData": [
+      "setEvaporativeCondenserEffectiveness",
+      "setGrossRatedCoolingCOP"
+    ],
+    "CoilCoolingDXSingleSpeed": [
+      "setEvaporativeCondenserEffectiveness",
+      "setRatedCOP"
+    ],
+    "CoilCoolingDXTwoSpeed": [
+      "setHighSpeedEvaporativeCondenserEffectiveness",
+      "setLowSpeedEvaporativeCondenserEffectiveness",
+      "setRatedHighSpeedCOP",
+      "setRatedLowSpeedCOP"
+    ],
+    "CoilCoolingDXVariableSpeedSpeedData": [
+      "setReferenceUnitGrossRatedCoolingCOP",
+      "setReferenceUnitRatedPadEffectivenessofEvapPrecooling"
+    ],
+    "CoilCoolingWaterToAirHeatPumpEquationFit": [
+      "setRatedCoolingCoefficientofPerformance"
+    ],
+    "CoilHeatingDXMultiSpeedStageData": [
+      "setGrossRatedHeatingCOP"
+    ],
+    "CoilHeatingDXSingleSpeed": [
+      "setRatedCOP"
+    ],
+    "CoilHeatingDXVariableSpeedSpeedData": [
+      "setReferenceUnitGrossRatedHeatingCOP"
+    ],
+    "CoilHeatingElectric": [
+      "setEfficiency"
+    ],
+    "CoilHeatingGas": [
+      "setGasBurnerEfficiency"
+    ],
+    "CoilHeatingGasMultiStageStageData": [
+      "setGasBurnerEfficiency"
+    ],
+    "CoilHeatingWaterToAirHeatPumpEquationFit": [
+      "setRatedHeatingCoefficientofPerformance"
+    ],
+    "CoilWaterHeatingAirToWaterHeatPump": [
+      "setRatedCOP"
+    ],
+    "CoilWaterHeatingDesuperheater": [
+      "setRatedHeatReclaimRecoveryEfficiency"
+    ],
+    "EvaporativeCoolerDirectResearchSpecial": [
+      "setCoolerDesignEffectiveness",
+      "setCoolerEffectiveness"
+    ],
+    "FanComponentModel": [
+      "setEulerNumberatMaximumFanStaticEfficiency",
+      "setMaximumFanStaticEfficiency"
+    ],
+    "FanConstantVolume": [
+      "setFanEfficiency",
+      "setFanTotalEfficiency",
+      "setMotorEfficiency",
+      "setPressureRise"
+    ],
+    "FanOnOff": [
+      "setFanEfficiency",
+      "setFanTotalEfficiency",
+      "setMotorEfficiency",
+      "setPressureRise"
+    ],
+    "FanSystemModel": [
+      "setDesignPressureRise",
+      "setFanTotalEfficiency",
+      "setMotorEfficiency",
+      "setNightVentilationModePressureRise"
+    ],
+    "FanVariableVolume": [
+      "setFanEfficiency",
+      "setFanTotalEfficiency",
+      "setMotorEfficiency",
+      "setPressureRise"
+    ],
+    "FanZoneExhaust": [
+      "setFanEfficiency",
+      "setFanTotalEfficiency",
+      "setPressureRise"
+    ],
+    "HeaderedPumpsConstantSpeed": [
+      "setMotorEfficiency"
+    ],
+    "HeaderedPumpsVariableSpeed": [
+      "setMotorEfficiency"
+    ],
+    "HeatExchangerAirToAirSensibleAndLatent": [
+      "setLatentEffectivenessat100CoolingAirFlow",
+      "setLatentEffectivenessat100HeatingAirFlow",
+      "setLatentEffectivenessat75CoolingAirFlow",
+      "setLatentEffectivenessat75HeatingAirFlow",
+      "setSensibleEffectivenessat100CoolingAirFlow",
+      "setSensibleEffectivenessat100HeatingAirFlow",
+      "setSensibleEffectivenessat75CoolingAirFlow",
+      "setSensibleEffectivenessat75HeatingAirFlow"
+    ],
+    "HeatPumpPlantLoopEIRCooling": [
+      "setMinimumPartLoadRatio",
+      "setReferenceCoefficientofPerformance"
+    ],
+    "HeatPumpPlantLoopEIRHeating": [
+      "setMinimumPartLoadRatio",
+      "setReferenceCoefficientofPerformance"
+    ],
+    "HeatPumpWaterToWaterEquationFitCooling": [
+      "setReferenceCoefficientofPerformance"
+    ],
+    "HeatPumpWaterToWaterEquationFitHeating": [
+      "setReferenceCoefficientofPerformance"
+    ],
+    "HumidifierSteamGas": [
+      "setThermalEfficiency"
+    ],
+    "PumpConstantSpeed": [
+      "setMotorEfficiency"
+    ],
+    "PumpVariableSpeed": [
+      "setMotorEfficiency"
+    ],
+    "WaterHeaterMixed": [
+      "setHeaterThermalEfficiency",
+      "setSourceSideEffectiveness",
+      "setUseSideEffectiveness"
+    ],
+    "WaterHeaterStratified": [
+      "setHeaterThermalEfficiency",
+      "setSourceSideEffectiveness",
+      "setUseSideEffectiveness"
+    ],
+    "ZoneHVACBaseboardConvectiveElectric": [
+      "setEfficiency"
+    ],
+    "ZoneHVACBaseboardRadiantConvectiveElectric": [
+      "setEfficiency"
+    ]
+  },
+  "out_of_scope": {
+    "SizingZone": "zone sizing parameters (ventilation efficiency, air distribution effectiveness), not equipment ratings",
+    "ZoneHVACIdealLoadsAirSystem": "an ideal-loads stand-in has no equipment to rate"
+  },
+  "profile_keys": {
+    "dx_cooling_capacity_temperature_curve": "curve: the DX cooling coil capacity f(temperature) curve, by curve-library name",
+    "dx_cooling_capacity_flow_curve": "curve: the DX cooling coil capacity f(flow) curve, by curve-library name",
+    "dx_cooling_eir_temperature_curve": "curve: the DX cooling coil EIR f(temperature) curve, by curve-library name",
+    "dx_cooling_eir_flow_curve": "curve: the DX cooling coil EIR f(flow) curve, by curve-library name",
+    "dx_cooling_part_load_fraction_curve": "curve: the DX cooling coil part-load fraction curve, by curve-library name",
+    "dx_heating_capacity_temperature_curve": "curve: the DX heating coil capacity f(temperature) curve, by curve-library name",
+    "dx_heating_capacity_flow_curve": "curve: the DX heating coil capacity f(flow) curve, by curve-library name",
+    "dx_heating_eir_temperature_curve": "curve: the DX heating coil EIR f(temperature) curve, by curve-library name",
+    "dx_heating_eir_flow_curve": "curve: the DX heating coil EIR f(flow) curve, by curve-library name",
+    "dx_heating_part_load_fraction_curve": "curve: the DX heating coil part-load fraction curve, by curve-library name",
+    "vrf_rated_heating_cop": "field AirConditionerVariableRefrigerantFlow.RatedHeatingCOP",
+    "vrf_gross_rated_cooling_cop": "field AirConditionerVariableRefrigerantFlow.GrossRatedCoolingCOP",
+    "window_ac_eer_btu_per_w_h": "field CoilCoolingDXSingleSpeed.RatedCOP of a window air conditioner, converted from EER",
+    "evaporative_cooler_design_effectiveness": "field EvaporativeCoolerDirectResearchSpecial.CoolerDesignEffectiveness",
+    "plant_heating_heat_pump_minimum_part_load_ratio": "field HeatPumpPlantLoopEIRHeating.MinimumPartLoadRatio",
+    "plant_cooling_heat_pump_minimum_part_load_ratio": "field HeatPumpPlantLoopEIRCooling.MinimumPartLoadRatio",
+    "ptac_fan_pressure_rise_pa": "field FanOnOff.PressureRise of a PTAC supply fan",
+    "pthp_dx_cooling_minimum_outdoor_dry_bulb_temperature_c": "a control, not a rating: the PTHP DX cooling lockout temperature"
+  },
+  "sites": {
+    "src/btap/codes/necb/hvac/_vrf_efficiency.py::apply::setGrossRatedCoolingCOP": {
+      "classes": [
+        "AirConditionerVariableRefrigerantFlow"
+      ]
+    },
+    "src/btap/codes/necb/hvac/efficiency.py::_apply_chiller::setMinimumPartLoadRatio": {
+      "classes": [
+        "ChillerElectricEIR"
+      ]
+    },
+    "src/btap/codes/necb/hvac/efficiency.py::_apply_dx_cooling::setRatedCOP": {
+      "classes": [
+        "CoilCoolingDXSingleSpeed"
+      ]
+    },
+    "src/btap/codes/necb/hvac/efficiency.py::_apply_dx_cooling_multi::setGrossRatedCoolingCOP": {
+      "classes": [
+        "CoilCoolingDXMultiSpeedStageData"
+      ]
+    },
+    "src/btap/codes/necb/hvac/efficiency.py::_apply_dx_heating::setRatedCOP": {
+      "classes": [
+        "CoilHeatingDXSingleSpeed"
+      ]
+    },
+    "src/btap/codes/necb/hvac/efficiency.py::_apply_gas_coil::setGasBurnerEfficiency": {
+      "classes": [
+        "CoilHeatingGas"
+      ]
+    },
+    "src/btap/codes/necb/hvac/efficiency.py::_apply_gas_multi::setGasBurnerEfficiency": {
+      "classes": [
+        "CoilHeatingGasMultiStageStageData"
+      ]
+    },
+    "src/btap/modeling/hvac/efficiency.py::set_fan_efficiency::setFanTotalEfficiency": {
+      "classes": [
+        "FanConstantVolume",
+        "FanOnOff",
+        "FanSystemModel",
+        "FanVariableVolume",
+        "FanZoneExhaust"
+      ]
+    },
+    "src/btap/modeling/hvac/efficiency.py::set_fan_efficiency::setMotorEfficiency": {
+      "classes": [
+        "FanConstantVolume",
+        "FanOnOff",
+        "FanSystemModel",
+        "FanVariableVolume"
+      ]
+    },
+    "src/btap/modeling/hvac/efficiency.py::set_pump_efficiency::setMotorEfficiency": {
+      "classes": [
+        "HeaderedPumpsConstantSpeed",
+        "HeaderedPumpsVariableSpeed",
+        "PumpConstantSpeed",
+        "PumpVariableSpeed"
+      ]
+    },
+    "src/btap/modeling/shw.py::set_water_heater_efficiency::setHeaterThermalEfficiency": {
+      "classes": [
+        "WaterHeaterMixed",
+        "WaterHeaterStratified"
+      ]
+    }
+  },
+  "ratings": {
+    "AirConditionerVariableRefrigerantFlow.setEvaporativeCondenserEffectiveness": {
+      "kind": "device",
+      "note": "evaporatively cooled condensers only; the catalogue builds air-cooled",
+      "builder": [],
+      "recipe": [],
+      "necb": []
+    },
+    "AirConditionerVariableRefrigerantFlow.setGrossRatedCoolingCOP": {
+      "kind": "rating",
+      "comstock": "out.params.heat_pump_cooling_average_cop..cop",
+      "builder": [
+        "src/btap/modeling/hvac/components/ecm_air.py::add_outdoor_vrf_unit::setGrossRatedCoolingCOP"
+      ],
+      "recipe": [],
+      "necb": [
+        "src/btap/codes/necb/hvac/_vrf_efficiency.py::apply::setGrossRatedCoolingCOP"
+      ]
+    },
+    "AirConditionerVariableRefrigerantFlow.setMinimumHeatPumpPartLoadRatio": {
+      "kind": "device",
+      "note": "an operating limit of the machine, not a rating",
+      "builder": [
+        "src/btap/modeling/hvac/components/ecm_air.py::add_outdoor_vrf_unit::setMinimumHeatPumpPartLoadRatio"
+      ],
+      "recipe": [],
+      "necb": []
+    },
+    "AirConditionerVariableRefrigerantFlow.setRatedCoolingCOP": {
+      "kind": "alias",
+      "note": "deprecated alias of GrossRatedCoolingCOP",
+      "builder": [],
+      "recipe": [],
+      "necb": []
+    },
+    "AirConditionerVariableRefrigerantFlow.setRatedHeatingCOP": {
+      "kind": "rating",
+      "comstock": "out.params.heat_pump_heating_average_cop..cop",
+      "builder": [
+        "src/btap/modeling/hvac/components/ecm_air.py::add_outdoor_vrf_unit::setRatedHeatingCOP"
+      ],
+      "recipe": [],
+      "necb": [
+        "src/btap/codes/necb/hvac/_vrf_efficiency.py::apply::setRatedHeatingCOP"
+      ]
+    },
+    "BoilerHotWater.setMaximumPartLoadRatio": {
+      "kind": "device",
+      "builder": [],
+      "recipe": [],
+      "necb": []
+    },
+    "BoilerHotWater.setMinimumPartLoadRatio": {
+      "kind": "device",
+      "builder": [],
+      "recipe": [],
+      "necb": []
+    },
+    "BoilerHotWater.setNominalThermalEfficiency": {
+      "kind": "rating",
+      "comstock": "out.params.boiler_average_efficiency",
+      "builder": [
+        "src/btap/modeling/hvac/systems/plant_loops.py::_condense::setNominalThermalEfficiency"
+      ],
+      "recipe": [
+        "src/btap/stock/reader.py::_apply_equipment::setNominalThermalEfficiency"
+      ],
+      "necb": [
+        "src/btap/codes/necb/hvac/efficiency.py::_apply_boiler::setNominalThermalEfficiency"
+      ]
+    },
+    "BoilerHotWater.setOptimumPartLoadRatio": {
+      "kind": "device",
+      "builder": [],
+      "recipe": [],
+      "necb": []
+    },
+    "ChillerAbsorption.setMaximumPartLoadRatio": {
+      "kind": "device",
+      "builder": [],
+      "recipe": [],
+      "necb": []
+    },
+    "ChillerAbsorption.setMinimumPartLoadRatio": {
+      "kind": "device",
+      "builder": [],
+      "recipe": [],
+      "necb": []
+    },
+    "ChillerAbsorption.setOptimumPartLoadRatio": {
+      "kind": "device",
+      "builder": [],
+      "recipe": [],
+      "necb": []
+    },
+    "ChillerAbsorptionIndirect.setMaximumPartLoadRatio": {
+      "kind": "device",
+      "builder": [],
+      "recipe": [],
+      "necb": []
+    },
+    "ChillerAbsorptionIndirect.setMinimumPartLoadRatio": {
+      "kind": "device",
+      "builder": [],
+      "recipe": [],
+      "necb": []
+    },
+    "ChillerAbsorptionIndirect.setOptimumPartLoadRatio": {
+      "kind": "device",
+      "builder": [],
+      "recipe": [],
+      "necb": []
+    },
+    "ChillerElectricEIR.setMaximumPartLoadRatio": {
+      "kind": "device",
+      "builder": [],
+      "recipe": [],
+      "necb": []
+    },
+    "ChillerElectricEIR.setMinimumPartLoadRatio": {
+      "kind": "device",
+      "builder": [],
+      "recipe": [],
+      "necb": [
+        "src/btap/codes/necb/hvac/efficiency.py::_apply_chiller::setMinimumPartLoadRatio"
+      ]
+    },
+    "ChillerElectricEIR.setOptimumPartLoadRatio": {
+      "kind": "device",
+      "builder": [],
+      "recipe": [],
+      "necb": []
+    },
+    "ChillerElectricEIR.setReferenceCOP": {
+      "kind": "rating",
+      "comstock": "out.params.design_chiller_cop..cop",
+      "builder": [],
+      "recipe": [
+        "src/btap/stock/reader.py::_apply_equipment::setReferenceCOP"
+      ],
+      "necb": [
+        "src/btap/codes/necb/hvac/efficiency.py::_apply_chiller::setReferenceCOP",
+        "src/btap/codes/necb/hvac/reference.py::_reference_hvac::setReferenceCOP"
+      ]
+    },
+    "CoilCoolingDXMultiSpeedStageData.setEvaporativeCondenserEffectiveness": {
+      "kind": "device",
+      "note": "evaporatively cooled condensers only",
+      "builder": [],
+      "recipe": [],
+      "necb": []
+    },
+    "CoilCoolingDXMultiSpeedStageData.setGrossRatedCoolingCOP": {
+      "kind": "rating",
+      "comstock": "out.params.dx_cooling_design_cop..cop",
+      "builder": [],
+      "recipe": [],
+      "necb": [
+        "src/btap/codes/necb/hvac/efficiency.py::_apply_dx_cooling_multi::setGrossRatedCoolingCOP"
+      ]
+    },
+    "CoilCoolingDXSingleSpeed.setEvaporativeCondenserEffectiveness": {
+      "kind": "device",
+      "note": "evaporatively cooled condensers only",
+      "builder": [],
+      "recipe": [],
+      "necb": []
+    },
+    "CoilCoolingDXSingleSpeed.setRatedCOP": {
+      "kind": "rating",
+      "comstock": "out.params.dx_cooling_design_cop..cop",
+      "builder": [
+        "src/btap/modeling/hvac/systems/zone_terminal.py::ZoneTerminal._add_window_ac::setRatedCOP"
+      ],
+      "recipe": [
+        "src/btap/stock/reader.py::_apply_equipment::setRatedCOP"
+      ],
+      "necb": [
+        "src/btap/codes/necb/hvac/efficiency.py::_apply_dx_cooling::setRatedCOP"
+      ]
+    },
+    "CoilCoolingDXTwoSpeed.setHighSpeedEvaporativeCondenserEffectiveness": {
+      "kind": "device",
+      "note": "evaporatively cooled condensers only",
+      "builder": [],
+      "recipe": [],
+      "necb": []
+    },
+    "CoilCoolingDXTwoSpeed.setLowSpeedEvaporativeCondenserEffectiveness": {
+      "kind": "device",
+      "note": "evaporatively cooled condensers only",
+      "builder": [],
+      "recipe": [],
+      "necb": []
+    },
+    "CoilCoolingDXTwoSpeed.setRatedHighSpeedCOP": {
+      "kind": "rating",
+      "comstock": "out.params.dx_cooling_design_cop..cop",
+      "builder": [],
+      "recipe": [
+        "src/btap/stock/reader.py::_apply_equipment::setRatedHighSpeedCOP"
+      ],
+      "necb": []
+    },
+    "CoilCoolingDXTwoSpeed.setRatedLowSpeedCOP": {
+      "kind": "rating",
+      "comstock": "out.params.dx_cooling_design_cop..cop",
+      "builder": [],
+      "recipe": [
+        "src/btap/stock/reader.py::_apply_equipment::setRatedLowSpeedCOP"
+      ],
+      "necb": []
+    },
+    "CoilCoolingDXVariableSpeedSpeedData.setReferenceUnitGrossRatedCoolingCOP": {
+      "kind": "rating",
+      "comstock": "out.params.dx_cooling_design_cop..cop",
+      "builder": [],
+      "recipe": [],
+      "necb": []
+    },
+    "CoilCoolingDXVariableSpeedSpeedData.setReferenceUnitRatedPadEffectivenessofEvapPrecooling": {
+      "kind": "device",
+      "builder": [],
+      "recipe": [],
+      "necb": []
+    },
+    "CoilCoolingWaterToAirHeatPumpEquationFit.setRatedCoolingCoefficientofPerformance": {
+      "kind": "rating",
+      "comstock": "out.params.heat_pump_cooling_average_cop..cop",
+      "builder": [
+        "src/btap/modeling/hvac/systems/wshp.py::_legacy_coils::setRatedCoolingCoefficientofPerformance"
+      ],
+      "recipe": [],
+      "necb": []
+    },
+    "CoilHeatingDXMultiSpeedStageData.setGrossRatedHeatingCOP": {
+      "kind": "rating",
+      "comstock": "out.params.dx_heating_design_cop..cop",
+      "builder": [],
+      "recipe": [],
+      "necb": [
+        "src/btap/codes/necb/hvac/efficiency.py::_apply_dx_heating_multi::setGrossRatedHeatingCOP"
+      ]
+    },
+    "CoilHeatingDXSingleSpeed.setRatedCOP": {
+      "kind": "rating",
+      "comstock": "out.params.dx_heating_design_cop..cop",
+      "builder": [],
+      "recipe": [],
+      "necb": [
+        "src/btap/codes/necb/hvac/efficiency.py::_apply_dx_heating::setRatedCOP"
+      ]
+    },
+    "CoilHeatingDXVariableSpeedSpeedData.setReferenceUnitGrossRatedHeatingCOP": {
+      "kind": "rating",
+      "comstock": "out.params.dx_heating_design_cop..cop",
+      "builder": [
+        "src/btap/modeling/hvac/components/ecm_air.py::ccashp_heating_speeds::setReferenceUnitGrossRatedHeatingCOP"
+      ],
+      "recipe": [],
+      "necb": []
+    },
+    "CoilHeatingElectric.setEfficiency": {
+      "kind": "device",
+      "note": "electric resistance is 1.0 at the point of use",
+      "builder": [],
+      "recipe": [],
+      "necb": []
+    },
+    "CoilHeatingGas.setGasBurnerEfficiency": {
+      "kind": "rating",
+      "comstock": "out.params.primary_gas_coil_average_efficiency",
+      "builder": [],
+      "recipe": [],
+      "necb": [
+        "src/btap/codes/necb/hvac/efficiency.py::_apply_gas_coil::setGasBurnerEfficiency"
+      ]
+    },
+    "CoilHeatingGasMultiStageStageData.setGasBurnerEfficiency": {
+      "kind": "rating",
+      "comstock": "out.params.primary_gas_coil_average_efficiency",
+      "builder": [],
+      "recipe": [],
+      "necb": [
+        "src/btap/codes/necb/hvac/efficiency.py::_apply_gas_multi::setGasBurnerEfficiency"
+      ]
+    },
+    "CoilHeatingWaterToAirHeatPumpEquationFit.setRatedHeatingCoefficientofPerformance": {
+      "kind": "rating",
+      "comstock": "out.params.heat_pump_heating_average_cop..cop",
+      "builder": [
+        "src/btap/modeling/hvac/systems/wshp.py::_legacy_coils::setRatedHeatingCoefficientofPerformance"
+      ],
+      "recipe": [],
+      "necb": []
+    },
+    "CoilWaterHeatingAirToWaterHeatPump.setRatedCOP": {
+      "kind": "rating",
+      "builder": [],
+      "recipe": [],
+      "necb": [
+        "src/btap/codes/necb/shw/efficiency.py::_apply_heat_pump_efficiency::setRatedCOP",
+        "src/btap/codes/necb/shw/efficiency.py::_apply_solar_pool_minimums::setRatedCOP"
+      ]
+    },
+    "CoilWaterHeatingDesuperheater.setRatedHeatReclaimRecoveryEfficiency": {
+      "kind": "rating",
+      "builder": [],
+      "recipe": [],
+      "necb": []
+    },
+    "EvaporativeCoolerDirectResearchSpecial.setCoolerDesignEffectiveness": {
+      "kind": "rating",
+      "builder": [
+        "src/btap/modeling/hvac/systems/evap_cooler.py::EvapCooler.build::setCoolerDesignEffectiveness"
+      ],
+      "recipe": [],
+      "necb": []
+    },
+    "EvaporativeCoolerDirectResearchSpecial.setCoolerEffectiveness": {
+      "kind": "alias",
+      "note": "deprecated alias of CoolerDesignEffectiveness",
+      "builder": [],
+      "recipe": [],
+      "necb": []
+    },
+    "FanComponentModel.setEulerNumberatMaximumFanStaticEfficiency": {
+      "kind": "device",
+      "note": "the component model describes its fan aerodynamically; a scalar total efficiency does not apply",
+      "builder": [],
+      "recipe": [],
+      "necb": []
+    },
+    "FanComponentModel.setMaximumFanStaticEfficiency": {
+      "kind": "device",
+      "note": "as above",
+      "builder": [],
+      "recipe": [],
+      "necb": []
+    },
+    "FanConstantVolume.setFanEfficiency": {
+      "kind": "alias",
+      "note": "deprecated alias of FanTotalEfficiency",
+      "builder": [],
+      "recipe": [],
+      "necb": []
+    },
+    "FanConstantVolume.setFanTotalEfficiency": {
+      "kind": "rating",
+      "comstock": "out.params.air_system_fan_total_efficiency",
+      "builder": [],
+      "recipe": [
+        "src/btap/modeling/hvac/efficiency.py::set_fan_efficiency::setFanTotalEfficiency"
+      ],
+      "necb": [
+        "src/btap/codes/necb/hvac/reference.py::_apply_zone_fan_rules::setFanTotalEfficiency",
+        "src/btap/modeling/hvac/efficiency.py::set_fan_efficiency::setFanTotalEfficiency"
+      ]
+    },
+    "FanConstantVolume.setMotorEfficiency": {
+      "kind": "rating",
+      "builder": [],
+      "recipe": [
+        "src/btap/modeling/hvac/efficiency.py::set_fan_efficiency::setMotorEfficiency"
+      ],
+      "necb": [
+        "src/btap/modeling/hvac/efficiency.py::set_fan_efficiency::setMotorEfficiency"
+      ]
+    },
+    "FanConstantVolume.setPressureRise": {
+      "kind": "rating",
+      "builder": [
+        "src/btap/modeling/hvac/systems/unit_heaters.py::UnitHeaters.build::setPressureRise"
+      ],
+      "recipe": [
+        "src/btap/modeling/hvac/efficiency.py::set_fan_pressure_rise::setPressureRise"
+      ],
+      "necb": [
+        "src/btap/codes/necb/hvac/reference.py::_apply_zone_fan_rules::setPressureRise"
+      ]
+    },
+    "FanOnOff.setFanEfficiency": {
+      "kind": "alias",
+      "note": "deprecated alias of FanTotalEfficiency",
+      "builder": [],
+      "recipe": [],
+      "necb": []
+    },
+    "FanOnOff.setFanTotalEfficiency": {
+      "kind": "rating",
+      "comstock": "out.params.air_system_fan_total_efficiency",
+      "builder": [],
+      "recipe": [
+        "src/btap/modeling/hvac/efficiency.py::set_fan_efficiency::setFanTotalEfficiency"
+      ],
+      "necb": [
+        "src/btap/codes/necb/hvac/reference.py::_apply_zone_fan_rules::setFanTotalEfficiency",
+        "src/btap/modeling/hvac/efficiency.py::set_fan_efficiency::setFanTotalEfficiency"
+      ]
+    },
+    "FanOnOff.setMotorEfficiency": {
+      "kind": "rating",
+      "builder": [],
+      "recipe": [
+        "src/btap/modeling/hvac/efficiency.py::set_fan_efficiency::setMotorEfficiency"
+      ],
+      "necb": [
+        "src/btap/modeling/hvac/efficiency.py::set_fan_efficiency::setMotorEfficiency"
+      ]
+    },
+    "FanOnOff.setPressureRise": {
+      "kind": "rating",
+      "builder": [
+        "src/btap/modeling/hvac/systems/mau_ptac.py::MauPtac._add_ptac::setPressureRise"
+      ],
+      "recipe": [
+        "src/btap/modeling/hvac/efficiency.py::set_fan_pressure_rise::setPressureRise"
+      ],
+      "necb": [
+        "src/btap/codes/necb/hvac/reference.py::_apply_zone_fan_rules::setPressureRise"
+      ]
+    },
+    "FanSystemModel.setDesignPressureRise": {
+      "kind": "rating",
+      "builder": [],
+      "recipe": [
+        "src/btap/modeling/hvac/efficiency.py::set_fan_pressure_rise::setDesignPressureRise"
+      ],
+      "necb": []
+    },
+    "FanSystemModel.setFanTotalEfficiency": {
+      "kind": "rating",
+      "comstock": "out.params.air_system_fan_total_efficiency",
+      "builder": [],
+      "recipe": [
+        "src/btap/modeling/hvac/efficiency.py::set_fan_efficiency::setFanTotalEfficiency"
+      ],
+      "necb": [
+        "src/btap/modeling/hvac/efficiency.py::set_fan_efficiency::setFanTotalEfficiency"
+      ]
+    },
+    "FanSystemModel.setMotorEfficiency": {
+      "kind": "rating",
+      "builder": [],
+      "recipe": [
+        "src/btap/modeling/hvac/efficiency.py::set_fan_efficiency::setMotorEfficiency"
+      ],
+      "necb": [
+        "src/btap/modeling/hvac/efficiency.py::set_fan_efficiency::setMotorEfficiency"
+      ]
+    },
+    "FanSystemModel.setNightVentilationModePressureRise": {
+      "kind": "device",
+      "builder": [],
+      "recipe": [],
+      "necb": []
+    },
+    "FanVariableVolume.setFanEfficiency": {
+      "kind": "alias",
+      "note": "deprecated alias of FanTotalEfficiency",
+      "builder": [],
+      "recipe": [],
+      "necb": []
+    },
+    "FanVariableVolume.setFanTotalEfficiency": {
+      "kind": "rating",
+      "comstock": "out.params.air_system_fan_total_efficiency",
+      "builder": [],
+      "recipe": [
+        "src/btap/modeling/hvac/efficiency.py::set_fan_efficiency::setFanTotalEfficiency"
+      ],
+      "necb": [
+        "src/btap/codes/necb/hvac/reference.py::_apply_zone_fan_rules::setFanTotalEfficiency",
+        "src/btap/modeling/hvac/efficiency.py::set_fan_efficiency::setFanTotalEfficiency"
+      ]
+    },
+    "FanVariableVolume.setMotorEfficiency": {
+      "kind": "rating",
+      "builder": [],
+      "recipe": [
+        "src/btap/modeling/hvac/efficiency.py::set_fan_efficiency::setMotorEfficiency"
+      ],
+      "necb": [
+        "src/btap/modeling/hvac/efficiency.py::set_fan_efficiency::setMotorEfficiency"
+      ]
+    },
+    "FanVariableVolume.setPressureRise": {
+      "kind": "rating",
+      "builder": [],
+      "recipe": [
+        "src/btap/modeling/hvac/efficiency.py::set_fan_pressure_rise::setPressureRise"
+      ],
+      "necb": [
+        "src/btap/codes/necb/hvac/reference.py::_apply_fan_rules::setPressureRise",
+        "src/btap/codes/necb/hvac/reference.py::_apply_zone_fan_rules::setPressureRise"
+      ]
+    },
+    "FanZoneExhaust.setFanEfficiency": {
+      "kind": "alias",
+      "note": "deprecated alias of FanTotalEfficiency",
+      "builder": [],
+      "recipe": [],
+      "necb": []
+    },
+    "FanZoneExhaust.setFanTotalEfficiency": {
+      "kind": "rating",
+      "comstock": "out.params.air_system_fan_total_efficiency",
+      "builder": [],
+      "recipe": [
+        "src/btap/modeling/hvac/efficiency.py::set_fan_efficiency::setFanTotalEfficiency"
+      ],
+      "necb": [
+        "src/btap/modeling/hvac/efficiency.py::set_fan_efficiency::setFanTotalEfficiency"
+      ]
+    },
+    "FanZoneExhaust.setPressureRise": {
+      "kind": "rating",
+      "builder": [],
+      "recipe": [
+        "src/btap/modeling/hvac/efficiency.py::set_fan_pressure_rise::setPressureRise"
+      ],
+      "necb": []
+    },
+    "HeaderedPumpsConstantSpeed.setMotorEfficiency": {
+      "kind": "rating",
+      "builder": [],
+      "recipe": [
+        "src/btap/modeling/hvac/efficiency.py::set_pump_efficiency::setMotorEfficiency"
+      ],
+      "necb": [
+        "src/btap/modeling/hvac/efficiency.py::set_pump_efficiency::setMotorEfficiency"
+      ]
+    },
+    "HeaderedPumpsVariableSpeed.setMotorEfficiency": {
+      "kind": "rating",
+      "builder": [],
+      "recipe": [
+        "src/btap/modeling/hvac/efficiency.py::set_pump_efficiency::setMotorEfficiency"
+      ],
+      "necb": [
+        "src/btap/modeling/hvac/efficiency.py::set_pump_efficiency::setMotorEfficiency"
+      ]
+    },
+    "HeatExchangerAirToAirSensibleAndLatent.setLatentEffectivenessat100CoolingAirFlow": {
+      "kind": "rating",
+      "builder": [
+        "src/btap/modeling/hvac/energy_recovery.py::_apply_exchanger_fields::setLatentEffectivenessat100CoolingAirFlow"
+      ],
+      "recipe": [],
+      "necb": [
+        "src/btap/codes/necb/hvac/energy_recovery.py::_add_energy_recovery::setLatentEffectivenessat100CoolingAirFlow"
+      ]
+    },
+    "HeatExchangerAirToAirSensibleAndLatent.setLatentEffectivenessat100HeatingAirFlow": {
+      "kind": "rating",
+      "builder": [
+        "src/btap/modeling/hvac/energy_recovery.py::_apply_exchanger_fields::setLatentEffectivenessat100HeatingAirFlow"
+      ],
+      "recipe": [],
+      "necb": [
+        "src/btap/codes/necb/hvac/energy_recovery.py::_add_energy_recovery::setLatentEffectivenessat100HeatingAirFlow"
+      ]
+    },
+    "HeatExchangerAirToAirSensibleAndLatent.setLatentEffectivenessat75CoolingAirFlow": {
+      "kind": "alias",
+      "note": "deprecated: EnergyPlus 24.1 replaced the 75% fields with flow-ratio curves",
+      "builder": [],
+      "recipe": [],
+      "necb": []
+    },
+    "HeatExchangerAirToAirSensibleAndLatent.setLatentEffectivenessat75HeatingAirFlow": {
+      "kind": "alias",
+      "note": "deprecated: EnergyPlus 24.1 replaced the 75% fields with flow-ratio curves",
+      "builder": [],
+      "recipe": [],
+      "necb": []
+    },
+    "HeatExchangerAirToAirSensibleAndLatent.setSensibleEffectivenessat100CoolingAirFlow": {
+      "kind": "rating",
+      "builder": [
+        "src/btap/modeling/hvac/energy_recovery.py::_apply_exchanger_fields::setSensibleEffectivenessat100CoolingAirFlow"
+      ],
+      "recipe": [],
+      "necb": [
+        "src/btap/codes/necb/hvac/energy_recovery.py::_add_energy_recovery::setSensibleEffectivenessat100CoolingAirFlow"
+      ]
+    },
+    "HeatExchangerAirToAirSensibleAndLatent.setSensibleEffectivenessat100HeatingAirFlow": {
+      "kind": "rating",
+      "builder": [
+        "src/btap/modeling/hvac/energy_recovery.py::_apply_exchanger_fields::setSensibleEffectivenessat100HeatingAirFlow"
+      ],
+      "recipe": [],
+      "necb": [
+        "src/btap/codes/necb/hvac/energy_recovery.py::_add_energy_recovery::setSensibleEffectivenessat100HeatingAirFlow"
+      ]
+    },
+    "HeatExchangerAirToAirSensibleAndLatent.setSensibleEffectivenessat75CoolingAirFlow": {
+      "kind": "alias",
+      "note": "deprecated: EnergyPlus 24.1 replaced the 75% fields with flow-ratio curves",
+      "builder": [],
+      "recipe": [],
+      "necb": []
+    },
+    "HeatExchangerAirToAirSensibleAndLatent.setSensibleEffectivenessat75HeatingAirFlow": {
+      "kind": "alias",
+      "note": "deprecated: EnergyPlus 24.1 replaced the 75% fields with flow-ratio curves",
+      "builder": [],
+      "recipe": [],
+      "necb": []
+    },
+    "HeatPumpPlantLoopEIRCooling.setMinimumPartLoadRatio": {
+      "kind": "device",
+      "note": "an operating limit of the machine, not a rating; the profile carries it because the legacy pinned it",
+      "builder": [
+        "src/btap/modeling/hvac/systems/hp_plant_fancoils.py::HpPlantFanCoils._build_chw_plant::setMinimumPartLoadRatio"
+      ],
+      "recipe": [],
+      "necb": []
+    },
+    "HeatPumpPlantLoopEIRCooling.setReferenceCoefficientofPerformance": {
+      "kind": "rating",
+      "comstock": "out.params.heat_pump_cooling_average_cop..cop",
+      "builder": [
+        "src/btap/modeling/hvac/systems/ground_source.py::_eir_heat_pump::setReferenceCoefficientofPerformance",
+        "src/btap/modeling/hvac/systems/hp_plant_fancoils.py::HpPlantFanCoils._build_chw_plant::setReferenceCoefficientofPerformance"
+      ],
+      "recipe": [],
+      "necb": []
+    },
+    "HeatPumpPlantLoopEIRHeating.setMinimumPartLoadRatio": {
+      "kind": "device",
+      "note": "an operating limit of the machine, not a rating; the profile carries it because the legacy pinned it",
+      "builder": [
+        "src/btap/modeling/hvac/systems/hp_plant_fancoils.py::HpPlantFanCoils._build_hw_plant::setMinimumPartLoadRatio",
+        "src/btap/modeling/hvac/systems/plant_loops.py::_air_to_water_heat_pump_hot_water::setMinimumPartLoadRatio"
+      ],
+      "recipe": [],
+      "necb": []
+    },
+    "HeatPumpPlantLoopEIRHeating.setReferenceCoefficientofPerformance": {
+      "kind": "rating",
+      "comstock": "out.params.heat_pump_heating_average_cop..cop",
+      "builder": [
+        "src/btap/modeling/hvac/systems/ground_source.py::_eir_heat_pump::setReferenceCoefficientofPerformance",
+        "src/btap/modeling/hvac/systems/hp_plant_fancoils.py::HpPlantFanCoils._build_hw_plant::setReferenceCoefficientofPerformance",
+        "src/btap/modeling/hvac/systems/plant_loops.py::_air_to_water_heat_pump_hot_water::setReferenceCoefficientofPerformance"
+      ],
+      "recipe": [],
+      "necb": []
+    },
+    "HeatPumpWaterToWaterEquationFitCooling.setReferenceCoefficientofPerformance": {
+      "kind": "rating",
+      "comstock": "out.params.heat_pump_cooling_average_cop..cop",
+      "builder": [],
+      "recipe": [],
+      "necb": []
+    },
+    "HeatPumpWaterToWaterEquationFitHeating.setReferenceCoefficientofPerformance": {
+      "kind": "rating",
+      "comstock": "out.params.heat_pump_heating_average_cop..cop",
+      "builder": [],
+      "recipe": [],
+      "necb": []
+    },
+    "HumidifierSteamGas.setThermalEfficiency": {
+      "kind": "rating",
+      "builder": [],
+      "recipe": [],
+      "necb": []
+    },
+    "PumpConstantSpeed.setMotorEfficiency": {
+      "kind": "rating",
+      "builder": [],
+      "recipe": [
+        "src/btap/modeling/hvac/efficiency.py::set_pump_efficiency::setMotorEfficiency"
+      ],
+      "necb": [
+        "src/btap/codes/necb/hvac/reference.py::_apply_constant_speed_condenser_pumps::setMotorEfficiency",
+        "src/btap/modeling/hvac/efficiency.py::set_pump_efficiency::setMotorEfficiency"
+      ]
+    },
+    "PumpVariableSpeed.setMotorEfficiency": {
+      "kind": "rating",
+      "builder": [],
+      "recipe": [
+        "src/btap/modeling/hvac/efficiency.py::set_pump_efficiency::setMotorEfficiency"
+      ],
+      "necb": [
+        "src/btap/modeling/hvac/efficiency.py::set_pump_efficiency::setMotorEfficiency"
+      ]
+    },
+    "WaterHeaterMixed.setHeaterThermalEfficiency": {
+      "kind": "rating",
+      "builder": [],
+      "recipe": [
+        "src/btap/modeling/shw.py::set_water_heater_efficiency::setHeaterThermalEfficiency"
+      ],
+      "necb": [
+        "src/btap/modeling/shw.py::set_water_heater_efficiency::setHeaterThermalEfficiency"
+      ]
+    },
+    "WaterHeaterMixed.setSourceSideEffectiveness": {
+      "kind": "device",
+      "builder": [],
+      "recipe": [],
+      "necb": []
+    },
+    "WaterHeaterMixed.setUseSideEffectiveness": {
+      "kind": "device",
+      "builder": [],
+      "recipe": [],
+      "necb": []
+    },
+    "WaterHeaterStratified.setHeaterThermalEfficiency": {
+      "kind": "rating",
+      "builder": [],
+      "recipe": [
+        "src/btap/modeling/shw.py::set_water_heater_efficiency::setHeaterThermalEfficiency"
+      ],
+      "necb": [
+        "src/btap/modeling/shw.py::set_water_heater_efficiency::setHeaterThermalEfficiency"
+      ]
+    },
+    "WaterHeaterStratified.setSourceSideEffectiveness": {
+      "kind": "device",
+      "builder": [],
+      "recipe": [],
+      "necb": []
+    },
+    "WaterHeaterStratified.setUseSideEffectiveness": {
+      "kind": "device",
+      "builder": [],
+      "recipe": [],
+      "necb": []
+    },
+    "ZoneHVACBaseboardConvectiveElectric.setEfficiency": {
+      "kind": "device",
+      "note": "electric resistance is 1.0 at the point of use",
+      "builder": [],
+      "recipe": [],
+      "necb": []
+    },
+    "ZoneHVACBaseboardRadiantConvectiveElectric.setEfficiency": {
+      "kind": "device",
+      "note": "electric resistance is 1.0 at the point of use",
+      "builder": [],
+      "recipe": [],
+      "necb": []
+    }
+  },
+  "derived_sites": {
+    "src/btap/codes/necb/hvac/_vrf_efficiency.py::apply::setGrossRatedCoolingCOP": {
+      "classes": [
+        "AirConditionerVariableRefrigerantFlow"
+      ],
+      "layers": [
+        "necb"
+      ],
+      "source": [
+        "computed"
+      ],
+      "profile": [],
+      "config": []
+    },
+    "src/btap/codes/necb/hvac/_vrf_efficiency.py::apply::setRatedHeatingCOP": {
+      "classes": [
+        "AirConditionerVariableRefrigerantFlow"
+      ],
+      "layers": [
+        "necb"
+      ],
+      "source": [
+        "computed"
+      ],
+      "profile": [],
+      "config": []
+    },
+    "src/btap/codes/necb/hvac/efficiency.py::_apply_boiler::setNominalThermalEfficiency": {
+      "classes": [
+        "BoilerHotWater"
+      ],
+      "layers": [
+        "necb"
+      ],
+      "source": [
+        "computed"
+      ],
+      "profile": [],
+      "config": []
+    },
+    "src/btap/codes/necb/hvac/efficiency.py::_apply_chiller::setMinimumPartLoadRatio": {
+      "classes": [
+        "ChillerElectricEIR"
+      ],
+      "layers": [
+        "necb"
+      ],
+      "source": [
+        "argument"
+      ],
+      "profile": [],
+      "config": []
+    },
+    "src/btap/codes/necb/hvac/efficiency.py::_apply_chiller::setReferenceCOP": {
+      "classes": [
+        "ChillerElectricEIR"
+      ],
+      "layers": [
+        "necb"
+      ],
+      "source": [
+        "computed"
+      ],
+      "profile": [],
+      "config": []
+    },
+    "src/btap/codes/necb/hvac/efficiency.py::_apply_dx_cooling::setRatedCOP": {
+      "classes": [
+        "CoilCoolingDXSingleSpeed"
+      ],
+      "layers": [
+        "necb"
+      ],
+      "source": [
+        "computed"
+      ],
+      "profile": [],
+      "config": []
+    },
+    "src/btap/codes/necb/hvac/efficiency.py::_apply_dx_cooling_multi::setGrossRatedCoolingCOP": {
+      "classes": [
+        "CoilCoolingDXMultiSpeedStageData"
+      ],
+      "layers": [
+        "necb"
+      ],
+      "source": [
+        "computed"
+      ],
+      "profile": [],
+      "config": []
+    },
+    "src/btap/codes/necb/hvac/efficiency.py::_apply_dx_heating::setRatedCOP": {
+      "classes": [
+        "CoilHeatingDXSingleSpeed"
+      ],
+      "layers": [
+        "necb"
+      ],
+      "source": [
+        "computed"
+      ],
+      "profile": [],
+      "config": []
+    },
+    "src/btap/codes/necb/hvac/efficiency.py::_apply_dx_heating_multi::setGrossRatedHeatingCOP": {
+      "classes": [
+        "CoilHeatingDXMultiSpeedStageData"
+      ],
+      "layers": [
+        "necb"
+      ],
+      "source": [
+        "computed"
+      ],
+      "profile": [],
+      "config": []
+    },
+    "src/btap/codes/necb/hvac/efficiency.py::_apply_gas_coil::setGasBurnerEfficiency": {
+      "classes": [
+        "CoilHeatingGas"
+      ],
+      "layers": [
+        "necb"
+      ],
+      "source": [
+        "computed"
+      ],
+      "profile": [],
+      "config": []
+    },
+    "src/btap/codes/necb/hvac/efficiency.py::_apply_gas_multi::setGasBurnerEfficiency": {
+      "classes": [
+        "CoilHeatingGasMultiStageStageData"
+      ],
+      "layers": [
+        "necb"
+      ],
+      "source": [
+        "computed"
+      ],
+      "profile": [],
+      "config": []
+    },
+    "src/btap/codes/necb/hvac/energy_recovery.py::_add_energy_recovery::setLatentEffectivenessat100CoolingAirFlow": {
+      "classes": [
+        "HeatExchangerAirToAirSensibleAndLatent"
+      ],
+      "layers": [
+        "necb"
+      ],
+      "source": [
+        "computed"
+      ],
+      "profile": [],
+      "config": []
+    },
+    "src/btap/codes/necb/hvac/energy_recovery.py::_add_energy_recovery::setLatentEffectivenessat100HeatingAirFlow": {
+      "classes": [
+        "HeatExchangerAirToAirSensibleAndLatent"
+      ],
+      "layers": [
+        "necb"
+      ],
+      "source": [
+        "computed"
+      ],
+      "profile": [],
+      "config": []
+    },
+    "src/btap/codes/necb/hvac/energy_recovery.py::_add_energy_recovery::setSensibleEffectivenessat100CoolingAirFlow": {
+      "classes": [
+        "HeatExchangerAirToAirSensibleAndLatent"
+      ],
+      "layers": [
+        "necb"
+      ],
+      "source": [
+        "computed"
+      ],
+      "profile": [],
+      "config": []
+    },
+    "src/btap/codes/necb/hvac/energy_recovery.py::_add_energy_recovery::setSensibleEffectivenessat100HeatingAirFlow": {
+      "classes": [
+        "HeatExchangerAirToAirSensibleAndLatent"
+      ],
+      "layers": [
+        "necb"
+      ],
+      "source": [
+        "computed"
+      ],
+      "profile": [],
+      "config": []
+    },
+    "src/btap/codes/necb/hvac/reference.py::_apply_constant_speed_condenser_pumps::setMotorEfficiency": {
+      "classes": [
+        "PumpConstantSpeed"
+      ],
+      "layers": [
+        "necb"
+      ],
+      "source": [
+        "computed"
+      ],
+      "profile": [],
+      "config": []
+    },
+    "src/btap/codes/necb/hvac/reference.py::_apply_fan_rules::setPressureRise": {
+      "classes": [
+        "FanVariableVolume"
+      ],
+      "layers": [
+        "necb"
+      ],
+      "source": [
+        "computed"
+      ],
+      "profile": [],
+      "config": []
+    },
+    "src/btap/codes/necb/hvac/reference.py::_apply_zone_fan_rules::setFanTotalEfficiency": {
+      "classes": [
+        "FanConstantVolume",
+        "FanOnOff",
+        "FanVariableVolume"
+      ],
+      "layers": [
+        "necb"
+      ],
+      "source": [
+        "computed"
+      ],
+      "profile": [],
+      "config": []
+    },
+    "src/btap/codes/necb/hvac/reference.py::_apply_zone_fan_rules::setPressureRise": {
+      "classes": [
+        "FanConstantVolume",
+        "FanOnOff",
+        "FanVariableVolume"
+      ],
+      "layers": [
+        "necb"
+      ],
+      "source": [
+        "computed"
+      ],
+      "profile": [],
+      "config": []
+    },
+    "src/btap/codes/necb/hvac/reference.py::_reference_hvac::setReferenceCOP": {
+      "classes": [
+        "ChillerElectricEIR"
+      ],
+      "layers": [
+        "necb"
+      ],
+      "source": [
+        "computed"
+      ],
+      "profile": [],
+      "config": []
+    },
+    "src/btap/codes/necb/shw/efficiency.py::_apply_heat_pump_efficiency::setRatedCOP": {
+      "classes": [
+        "CoilWaterHeatingAirToWaterHeatPump"
+      ],
+      "layers": [
+        "necb"
+      ],
+      "source": [
+        "computed"
+      ],
+      "profile": [],
+      "config": []
+    },
+    "src/btap/codes/necb/shw/efficiency.py::_apply_solar_pool_minimums::setRatedCOP": {
+      "classes": [
+        "CoilWaterHeatingAirToWaterHeatPump"
+      ],
+      "layers": [
+        "necb"
+      ],
+      "source": [
+        "computed"
+      ],
+      "profile": [],
+      "config": []
+    },
+    "src/btap/modeling/hvac/components/ecm_air.py::add_outdoor_vrf_unit::setGrossRatedCoolingCOP": {
+      "classes": [
+        "AirConditionerVariableRefrigerantFlow"
+      ],
+      "layers": [
+        "builder"
+      ],
+      "source": [
+        "profile"
+      ],
+      "profile": [
+        "vrf_gross_rated_cooling_cop"
+      ],
+      "config": []
+    },
+    "src/btap/modeling/hvac/components/ecm_air.py::add_outdoor_vrf_unit::setMinimumHeatPumpPartLoadRatio": {
+      "classes": [
+        "AirConditionerVariableRefrigerantFlow"
+      ],
+      "layers": [
+        "builder"
+      ],
+      "source": [
+        "literal"
+      ],
+      "profile": [],
+      "config": []
+    },
+    "src/btap/modeling/hvac/components/ecm_air.py::add_outdoor_vrf_unit::setRatedHeatingCOP": {
+      "classes": [
+        "AirConditionerVariableRefrigerantFlow"
+      ],
+      "layers": [
+        "builder"
+      ],
+      "source": [
+        "profile"
+      ],
+      "profile": [
+        "vrf_rated_heating_cop"
+      ],
+      "config": []
+    },
+    "src/btap/modeling/hvac/components/ecm_air.py::ccashp_heating_speeds::setReferenceUnitGrossRatedHeatingCOP": {
+      "classes": [
+        "CoilHeatingDXVariableSpeedSpeedData"
+      ],
+      "layers": [
+        "builder"
+      ],
+      "source": [
+        "data"
+      ],
+      "profile": [],
+      "config": []
+    },
+    "src/btap/modeling/hvac/efficiency.py::set_fan_efficiency::setFanTotalEfficiency": {
+      "classes": [
+        "FanConstantVolume",
+        "FanOnOff",
+        "FanSystemModel",
+        "FanVariableVolume",
+        "FanZoneExhaust"
+      ],
+      "layers": [
+        "necb",
+        "recipe"
+      ],
+      "source": [
+        "argument"
+      ],
+      "profile": [],
+      "config": []
+    },
+    "src/btap/modeling/hvac/efficiency.py::set_fan_efficiency::setMotorEfficiency": {
+      "classes": [
+        "FanConstantVolume",
+        "FanOnOff",
+        "FanSystemModel",
+        "FanVariableVolume"
+      ],
+      "layers": [
+        "necb",
+        "recipe"
+      ],
+      "source": [
+        "argument"
+      ],
+      "profile": [],
+      "config": []
+    },
+    "src/btap/modeling/hvac/efficiency.py::set_fan_pressure_rise::setDesignPressureRise": {
+      "classes": [
+        "FanSystemModel"
+      ],
+      "layers": [
+        "recipe"
+      ],
+      "source": [
+        "argument"
+      ],
+      "profile": [],
+      "config": []
+    },
+    "src/btap/modeling/hvac/efficiency.py::set_fan_pressure_rise::setPressureRise": {
+      "classes": [
+        "FanConstantVolume",
+        "FanOnOff",
+        "FanVariableVolume",
+        "FanZoneExhaust"
+      ],
+      "layers": [
+        "recipe"
+      ],
+      "source": [
+        "argument"
+      ],
+      "profile": [],
+      "config": []
+    },
+    "src/btap/modeling/hvac/efficiency.py::set_pump_efficiency::setMotorEfficiency": {
+      "classes": [
+        "HeaderedPumpsConstantSpeed",
+        "HeaderedPumpsVariableSpeed",
+        "PumpConstantSpeed",
+        "PumpVariableSpeed"
+      ],
+      "layers": [
+        "necb",
+        "recipe"
+      ],
+      "source": [
+        "argument"
+      ],
+      "profile": [],
+      "config": []
+    },
+    "src/btap/modeling/hvac/energy_recovery.py::_apply_exchanger_fields::setLatentEffectivenessat100CoolingAirFlow": {
+      "classes": [
+        "HeatExchangerAirToAirSensibleAndLatent"
+      ],
+      "layers": [
+        "builder"
+      ],
+      "source": [
+        "config"
+      ],
+      "profile": [],
+      "config": [
+        "erv_latent_effectiveness"
+      ]
+    },
+    "src/btap/modeling/hvac/energy_recovery.py::_apply_exchanger_fields::setLatentEffectivenessat100HeatingAirFlow": {
+      "classes": [
+        "HeatExchangerAirToAirSensibleAndLatent"
+      ],
+      "layers": [
+        "builder"
+      ],
+      "source": [
+        "config"
+      ],
+      "profile": [],
+      "config": [
+        "erv_latent_effectiveness"
+      ]
+    },
+    "src/btap/modeling/hvac/energy_recovery.py::_apply_exchanger_fields::setSensibleEffectivenessat100CoolingAirFlow": {
+      "classes": [
+        "HeatExchangerAirToAirSensibleAndLatent"
+      ],
+      "layers": [
+        "builder"
+      ],
+      "source": [
+        "config"
+      ],
+      "profile": [],
+      "config": [
+        "erv_sensible_effectiveness"
+      ]
+    },
+    "src/btap/modeling/hvac/energy_recovery.py::_apply_exchanger_fields::setSensibleEffectivenessat100HeatingAirFlow": {
+      "classes": [
+        "HeatExchangerAirToAirSensibleAndLatent"
+      ],
+      "layers": [
+        "builder"
+      ],
+      "source": [
+        "config"
+      ],
+      "profile": [],
+      "config": [
+        "erv_sensible_effectiveness"
+      ]
+    },
+    "src/btap/modeling/hvac/systems/evap_cooler.py::EvapCooler.build::setCoolerDesignEffectiveness": {
+      "classes": [
+        "EvaporativeCoolerDirectResearchSpecial"
+      ],
+      "layers": [
+        "builder"
+      ],
+      "source": [
+        "profile"
+      ],
+      "profile": [
+        "evaporative_cooler_design_effectiveness"
+      ],
+      "config": []
+    },
+    "src/btap/modeling/hvac/systems/ground_source.py::_eir_heat_pump::setReferenceCoefficientofPerformance": {
+      "classes": [
+        "HeatPumpPlantLoopEIRCooling",
+        "HeatPumpPlantLoopEIRHeating"
+      ],
+      "layers": [
+        "builder"
+      ],
+      "source": [
+        "data"
+      ],
+      "profile": [],
+      "config": []
+    },
+    "src/btap/modeling/hvac/systems/hp_plant_fancoils.py::HpPlantFanCoils._build_chw_plant::setMinimumPartLoadRatio": {
+      "classes": [
+        "HeatPumpPlantLoopEIRCooling"
+      ],
+      "layers": [
+        "builder"
+      ],
+      "source": [
+        "profile"
+      ],
+      "profile": [
+        "plant_cooling_heat_pump_minimum_part_load_ratio"
+      ],
+      "config": []
+    },
+    "src/btap/modeling/hvac/systems/hp_plant_fancoils.py::HpPlantFanCoils._build_chw_plant::setReferenceCoefficientofPerformance": {
+      "classes": [
+        "HeatPumpPlantLoopEIRCooling"
+      ],
+      "layers": [
+        "builder"
+      ],
+      "source": [
+        "literal"
+      ],
+      "profile": [],
+      "config": []
+    },
+    "src/btap/modeling/hvac/systems/hp_plant_fancoils.py::HpPlantFanCoils._build_hw_plant::setMinimumPartLoadRatio": {
+      "classes": [
+        "HeatPumpPlantLoopEIRHeating"
+      ],
+      "layers": [
+        "builder"
+      ],
+      "source": [
+        "profile"
+      ],
+      "profile": [
+        "plant_heating_heat_pump_minimum_part_load_ratio"
+      ],
+      "config": []
+    },
+    "src/btap/modeling/hvac/systems/hp_plant_fancoils.py::HpPlantFanCoils._build_hw_plant::setReferenceCoefficientofPerformance": {
+      "classes": [
+        "HeatPumpPlantLoopEIRHeating"
+      ],
+      "layers": [
+        "builder"
+      ],
+      "source": [
+        "literal"
+      ],
+      "profile": [],
+      "config": []
+    },
+    "src/btap/modeling/hvac/systems/mau_ptac.py::MauPtac._add_ptac::setPressureRise": {
+      "classes": [
+        "FanOnOff"
+      ],
+      "layers": [
+        "builder"
+      ],
+      "source": [
+        "profile"
+      ],
+      "profile": [
+        "ptac_fan_pressure_rise_pa"
+      ],
+      "config": []
+    },
+    "src/btap/modeling/hvac/systems/plant_loops.py::_air_to_water_heat_pump_hot_water::setMinimumPartLoadRatio": {
+      "classes": [
+        "HeatPumpPlantLoopEIRHeating"
+      ],
+      "layers": [
+        "builder"
+      ],
+      "source": [
+        "argument"
+      ],
+      "profile": [],
+      "config": []
+    },
+    "src/btap/modeling/hvac/systems/plant_loops.py::_air_to_water_heat_pump_hot_water::setReferenceCoefficientofPerformance": {
+      "classes": [
+        "HeatPumpPlantLoopEIRHeating"
+      ],
+      "layers": [
+        "builder"
+      ],
+      "source": [
+        "literal"
+      ],
+      "profile": [],
+      "config": []
+    },
+    "src/btap/modeling/hvac/systems/plant_loops.py::_condense::setNominalThermalEfficiency": {
+      "classes": [
+        "BoilerHotWater"
+      ],
+      "layers": [
+        "builder"
+      ],
+      "source": [
+        "data"
+      ],
+      "profile": [],
+      "config": []
+    },
+    "src/btap/modeling/hvac/systems/unit_heaters.py::UnitHeaters.build::setPressureRise": {
+      "classes": [
+        "FanConstantVolume"
+      ],
+      "layers": [
+        "builder"
+      ],
+      "source": [
+        "literal"
+      ],
+      "profile": [],
+      "config": []
+    },
+    "src/btap/modeling/hvac/systems/wshp.py::_legacy_coils::setRatedCoolingCoefficientofPerformance": {
+      "classes": [
+        "CoilCoolingWaterToAirHeatPumpEquationFit"
+      ],
+      "layers": [
+        "builder"
+      ],
+      "source": [
+        "literal"
+      ],
+      "profile": [],
+      "config": []
+    },
+    "src/btap/modeling/hvac/systems/wshp.py::_legacy_coils::setRatedHeatingCoefficientofPerformance": {
+      "classes": [
+        "CoilHeatingWaterToAirHeatPumpEquationFit"
+      ],
+      "layers": [
+        "builder"
+      ],
+      "source": [
+        "literal"
+      ],
+      "profile": [],
+      "config": []
+    },
+    "src/btap/modeling/hvac/systems/zone_terminal.py::ZoneTerminal._add_window_ac::setRatedCOP": {
+      "classes": [
+        "CoilCoolingDXSingleSpeed"
+      ],
+      "layers": [
+        "builder"
+      ],
+      "source": [
+        "profile"
+      ],
+      "profile": [
+        "window_ac_eer_btu_per_w_h"
+      ],
+      "config": []
+    },
+    "src/btap/modeling/shw.py::set_water_heater_efficiency::setHeaterThermalEfficiency": {
+      "classes": [
+        "WaterHeaterMixed",
+        "WaterHeaterStratified"
+      ],
+      "layers": [
+        "necb",
+        "recipe"
+      ],
+      "source": [
+        "computed"
+      ],
+      "profile": [],
+      "config": []
+    },
+    "src/btap/stock/reader.py::_apply_equipment::setNominalThermalEfficiency": {
+      "classes": [
+        "BoilerHotWater"
+      ],
+      "layers": [
+        "recipe"
+      ],
+      "source": [
+        "computed"
+      ],
+      "profile": [],
+      "config": []
+    },
+    "src/btap/stock/reader.py::_apply_equipment::setRatedCOP": {
+      "classes": [
+        "CoilCoolingDXSingleSpeed"
+      ],
+      "layers": [
+        "recipe"
+      ],
+      "source": [
+        "argument"
+      ],
+      "profile": [],
+      "config": []
+    },
+    "src/btap/stock/reader.py::_apply_equipment::setRatedHighSpeedCOP": {
+      "classes": [
+        "CoilCoolingDXTwoSpeed"
+      ],
+      "layers": [
+        "recipe"
+      ],
+      "source": [
+        "argument"
+      ],
+      "profile": [],
+      "config": []
+    },
+    "src/btap/stock/reader.py::_apply_equipment::setRatedLowSpeedCOP": {
+      "classes": [
+        "CoilCoolingDXTwoSpeed"
+      ],
+      "layers": [
+        "recipe"
+      ],
+      "source": [
+        "argument"
+      ],
+      "profile": [],
+      "config": []
+    },
+    "src/btap/stock/reader.py::_apply_equipment::setReferenceCOP": {
+      "classes": [
+        "ChillerElectricEIR"
+      ],
+      "layers": [
+        "recipe"
+      ],
+      "source": [
+        "computed"
+      ],
+      "profile": [],
+      "config": []
+    }
+  }
+}
