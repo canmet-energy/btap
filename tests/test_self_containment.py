@@ -97,6 +97,12 @@ ALLOWLIST = {
         "why": ("the surviving sweep asks the pinned oracle generator under "
                 "verification/ to produce proposed archetypes"),
     },
+    "scripts/generate_performance_map.py": {
+        "refs": ["legacy_pin"],
+        "retires": "R6-oracle-boundary",
+        "why": ("reads the pin to re-read the legacy vintage envelope tables "
+                "it records as evidence, only under --legacy"),
+    },
     "scripts/generate_necb_legacy_space_types.py": {
         "refs": ["legacy_pin"],
         "retires": "R6-oracle-boundary",

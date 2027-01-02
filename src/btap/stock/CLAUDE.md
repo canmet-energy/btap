@@ -89,6 +89,15 @@ and when a new site's class cannot be inferred and is not authored. A builder
 field with no site keeps its SDK default: most catalogue equipment is built
 at IDD defaults and rated only by the recipe or the reference rules.
 
+Its ENVELOPE section has one row per assembly (walls, roofs, exposed floors,
+windows, skylights, doors, each ground-contact class, Kiva foundations,
+infiltration rate and coefficients). Whether the recipe can carry each one is
+derived from the writer's `ENVELOPE_BOUNDARIES` and the reader's infiltration
+call, so recording `Foundation` boundaries or passing `coefficients=` flips its
+row, and a new boundary needs a row. The pinned legacy vintage tables
+(`BTAPPRE1980`, `BTAP1980TO2010`) are committed with their `legacy_pin/REF`
+and re-read with `--legacy CHECKOUT`; they are evidence, not authority.
+
 The ComStock column names the HBIX `building-stock` (`comstock-2024`) metric
 that can supply a rating. Those are MODELLED values for northern US stock,
 assigned by ComStock's own vintage templates, not measurements; a set that

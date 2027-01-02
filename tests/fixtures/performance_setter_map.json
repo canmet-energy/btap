@@ -1776,5 +1776,471 @@
       "profile": [],
       "config": []
     }
+  },
+  "envelope": {
+    "legacy": {
+      "ref": "f01da13a6b89e45761d1ede481fedb1c1aeb6ea0",
+      "source": "lib/openstudio-standards/standards/necb/<dataset>/data/<file>",
+      "vintages": {
+        "BTAPPRE1980": {
+          "outdoors/wall": {
+            "3000": 0.994,
+            "4000": 0.9,
+            "5000": 0.823,
+            "6000": 0.772,
+            "7000": 0.772,
+            "9999": 0.71
+          },
+          "outdoors/roofceiling": {
+            "3000": 0.363,
+            "4000": 0.296,
+            "5000": 0.267,
+            "6000": 0.227,
+            "7000": 0.227,
+            "9999": 0.176
+          },
+          "outdoors/floor": {
+            "3000": 3.822,
+            "4000": 3.822,
+            "5000": 3.822,
+            "6000": 3.822,
+            "7000": 3.822,
+            "9999": 3.822
+          },
+          "outdoors/window": {
+            "3000": 4.09,
+            "4000": 3.35,
+            "5000": 2.95,
+            "6000": 2.95,
+            "7000": 2.95,
+            "9999": 2.95
+          },
+          "outdoors/skylight": {
+            "3000": 4.09,
+            "4000": 3.35,
+            "5000": 2.95,
+            "6000": 2.95,
+            "7000": 2.95,
+            "9999": 2.95
+          },
+          "outdoors/door": {
+            "3000": 4.09,
+            "4000": 3.35,
+            "5000": 2.95,
+            "6000": 2.95,
+            "7000": 2.95,
+            "9999": 2.95
+          },
+          "ground/wall": {
+            "3000": 0.678,
+            "4000": 0.678,
+            "5000": 0.678,
+            "6000": 0.678,
+            "7000": 0.678,
+            "9999": 0.678
+          },
+          "ground/roofceiling": {
+            "3000": 0.678,
+            "4000": 0.678,
+            "5000": 0.678,
+            "6000": 0.678,
+            "7000": 0.678,
+            "9999": 0.678
+          },
+          "ground/floor": {
+            "3000": 0.678,
+            "4000": 0.678,
+            "5000": 0.678,
+            "6000": 0.678,
+            "7000": 0.678,
+            "9999": 0.678
+          },
+          "shgc": [
+            "( hdd < 5000) ? 0.39 : ( hdd < 7000) ? 0.49 : 0.41"
+          ],
+          "infiltration": {
+            "infiltration_rate_m3_per_s_per_m2": 0.001116,
+            "infiltration_constant_term_coefficient": 0.0,
+            "infiltration_temperature_term_coefficient": 0.0,
+            "infiltration_velocity_term_coefficient": 0.224,
+            "infiltration_velocity_squared_term_coefficient": 0.0
+          }
+        },
+        "BTAP1980TO2010": {
+          "outdoors/wall": {
+            "3000": 0.568,
+            "4000": 0.682,
+            "5000": 0.426,
+            "6000": 0.346,
+            "7000": 0.346,
+            "9999": 0.267
+          },
+          "outdoors/roofceiling": {
+            "3000": 0.363,
+            "4000": 0.296,
+            "5000": 0.267,
+            "6000": 0.227,
+            "7000": 0.227,
+            "9999": 0.176
+          },
+          "outdoors/floor": {
+            "3000": 3.822,
+            "4000": 3.822,
+            "5000": 3.822,
+            "6000": 3.822,
+            "7000": 3.822,
+            "9999": 3.822
+          },
+          "outdoors/window": {
+            "3000": 4.09,
+            "4000": 3.35,
+            "5000": 2.95,
+            "6000": 2.95,
+            "7000": 2.95,
+            "9999": 2.95
+          },
+          "outdoors/skylight": {
+            "3000": 4.09,
+            "4000": 3.35,
+            "5000": 2.95,
+            "6000": 2.95,
+            "7000": 2.95,
+            "9999": 2.95
+          },
+          "outdoors/door": {
+            "3000": 4.09,
+            "4000": 3.35,
+            "5000": 2.95,
+            "6000": 2.95,
+            "7000": 2.95,
+            "9999": 2.95
+          },
+          "ground/wall": {
+            "3000": 0.606,
+            "4000": 0.547,
+            "5000": 0.459,
+            "6000": 0.425,
+            "7000": 0.425,
+            "9999": 0.347
+          },
+          "ground/roofceiling": {
+            "3000": 0.678,
+            "4000": 0.678,
+            "5000": 0.678,
+            "6000": 0.678,
+            "7000": 0.678,
+            "9999": 0.678
+          },
+          "ground/floor": {
+            "3000": 0.678,
+            "4000": 0.678,
+            "5000": 0.678,
+            "6000": 0.678,
+            "7000": 0.678,
+            "9999": 0.678
+          },
+          "shgc": [
+            "( hdd < 5000) ? 0.39 : ( hdd < 7000) ? 0.49 : 0.41"
+          ],
+          "infiltration": {
+            "infiltration_rate_m3_per_s_per_m2": 0.001116,
+            "infiltration_constant_term_coefficient": 0.0,
+            "infiltration_temperature_term_coefficient": 0.0,
+            "infiltration_velocity_term_coefficient": 0.224,
+            "infiltration_velocity_squared_term_coefficient": 0.0
+          }
+        }
+      }
+    },
+    "facts": {
+      "boundaries": [
+        "Outdoors",
+        "Ground",
+        "GroundFCfactorMethod",
+        "GroundSlabPreprocessorAverage",
+        "GroundSlabPreprocessorCore",
+        "GroundSlabPreprocessorPerimeter",
+        "GroundBasementPreprocessorAverageWall",
+        "GroundBasementPreprocessorAverageFloor",
+        "GroundBasementPreprocessorUpperWall",
+        "GroundBasementPreprocessorLowerWall"
+      ],
+      "infiltration_written": [
+        "infiltration_design_flow_rate_m3_per_s",
+        "infiltration_flow_per_space_m3_per_s_m2",
+        "infiltration_flow_per_exterior_area_m3_per_s_m2",
+        "infiltration_flow_per_exterior_wall_area_m3_per_s_m2",
+        "infiltration_air_changes_per_hour"
+      ],
+      "infiltration_read": [
+        "infiltration_air_changes_per_hour",
+        "infiltration_flow_per_exterior_area_m3_per_s_m2",
+        "infiltration_flow_per_space_m3_per_s_m2",
+        "infiltration_flow_per_exterior_wall_area_m3_per_s_m2",
+        "infiltration_design_flow_rate_m3_per_s"
+      ],
+      "infiltration_coefficients": false
+    },
+    "rows": [
+      {
+        "id": "wall_outdoors",
+        "assembly": "Above-grade exterior wall",
+        "recipe": {
+          "kind": "opaque",
+          "boundaries": [
+            "Outdoors"
+          ],
+          "keys": [
+            "Wall:Outdoors"
+          ]
+        },
+        "comstock": [
+          "out.params.average_wall_u_value..btu_per_ft2_f_hr",
+          "in.wall_construction_type"
+        ],
+        "legacy": [
+          "outdoors/wall"
+        ],
+        "note": "The recipe U includes air films; the reader re-solves the insulation layer of the existing construction to hit it, so where the mass sits relative to the insulation (exterior or cavity) stays as the base construction has it. The legacy 1980–2010 wall U is not monotonic in HDD: 0.568 below 3000, 0.682 at 3000–4000.",
+        "reachable": true,
+        "why": ""
+      },
+      {
+        "id": "roof_outdoors",
+        "assembly": "Roof",
+        "recipe": {
+          "kind": "opaque",
+          "boundaries": [
+            "Outdoors"
+          ],
+          "keys": [
+            "RoofCeiling:Outdoors"
+          ]
+        },
+        "comstock": [
+          "out.params.average_roof_u_value..btu_per_ft2_f_hr"
+        ],
+        "legacy": [
+          "outdoors/roofceiling"
+        ],
+        "reachable": true,
+        "why": ""
+      },
+      {
+        "id": "floor_outdoors",
+        "assembly": "Exposed floor (over outdoors)",
+        "recipe": {
+          "kind": "opaque",
+          "boundaries": [
+            "Outdoors"
+          ],
+          "keys": [
+            "Floor:Outdoors"
+          ]
+        },
+        "comstock": [],
+        "legacy": [
+          "outdoors/floor"
+        ],
+        "reachable": true,
+        "why": ""
+      },
+      {
+        "id": "windows",
+        "assembly": "Windows and glass doors: U, SHGC, VT",
+        "recipe": {
+          "kind": "fenestration",
+          "boundaries": [
+            "Outdoors"
+          ],
+          "keys": [
+            "FixedWindow:Outdoors",
+            "OperableWindow:Outdoors",
+            "GlassDoor:Outdoors"
+          ]
+        },
+        "comstock": [
+          "out.params.average_window_u_value..btu_per_ft2_f_hr",
+          "out.params.average_window_shgc",
+          "out.params.average_window_vlt",
+          "out.params.window_to_wall_ratio",
+          "in.window_type"
+        ],
+        "legacy": [
+          "outdoors/window",
+          "shgc"
+        ],
+        "note": "The legacy SHGC formula is not monotonic in HDD (0.39, 0.49, 0.41).",
+        "reachable": true,
+        "why": ""
+      },
+      {
+        "id": "skylights",
+        "assembly": "Skylights and tubular daylighting",
+        "recipe": {
+          "kind": "fenestration",
+          "boundaries": [
+            "Outdoors"
+          ],
+          "keys": [
+            "Skylight:Outdoors",
+            "TubularDaylightDome:Outdoors",
+            "TubularDaylightDiffuser:Outdoors"
+          ]
+        },
+        "comstock": [],
+        "legacy": [
+          "outdoors/skylight"
+        ],
+        "reachable": true,
+        "why": ""
+      },
+      {
+        "id": "doors",
+        "assembly": "Opaque doors",
+        "recipe": {
+          "kind": "opaque",
+          "boundaries": [
+            "Outdoors"
+          ],
+          "keys": [
+            "Door:Outdoors",
+            "OverheadDoor:Outdoors"
+          ]
+        },
+        "comstock": [],
+        "legacy": [
+          "outdoors/door"
+        ],
+        "note": "The legacy door value is its window value, a simplification of the gem, not an opaque-door U.",
+        "reachable": true,
+        "why": ""
+      },
+      {
+        "id": "ground_wall",
+        "assembly": "Below-grade wall",
+        "recipe": {
+          "kind": "opaque",
+          "boundaries": [
+            "Ground",
+            "GroundFCfactorMethod",
+            "GroundBasementPreprocessorAverageWall",
+            "GroundBasementPreprocessorUpperWall",
+            "GroundBasementPreprocessorLowerWall"
+          ],
+          "keys": [
+            "Wall:Ground",
+            "Wall:GroundFCfactorMethod",
+            "Wall:GroundBasementPreprocessor*"
+          ]
+        },
+        "comstock": [],
+        "legacy": [
+          "ground/wall"
+        ],
+        "note": "ComStock carries no ground-contact assembly.",
+        "reachable": true,
+        "why": ""
+      },
+      {
+        "id": "ground_floor",
+        "assembly": "Slab and basement floor",
+        "recipe": {
+          "kind": "opaque",
+          "boundaries": [
+            "Ground",
+            "GroundFCfactorMethod",
+            "GroundSlabPreprocessorAverage",
+            "GroundSlabPreprocessorCore",
+            "GroundSlabPreprocessorPerimeter",
+            "GroundBasementPreprocessorAverageFloor"
+          ],
+          "keys": [
+            "Floor:Ground",
+            "Floor:GroundFCfactorMethod",
+            "Floor:GroundSlabPreprocessor*",
+            "Floor:GroundBasementPreprocessorAverageFloor"
+          ]
+        },
+        "comstock": [],
+        "legacy": [
+          "ground/floor"
+        ],
+        "note": "One U per surface class cannot say where slab-edge or basement insulation is, how deep, or whether inside or outside. The legacy value is one flat equivalent U at every HDD, in both vintages.",
+        "reachable": true,
+        "why": ""
+      },
+      {
+        "id": "ground_roof",
+        "assembly": "Below-grade roof",
+        "recipe": {
+          "kind": "opaque",
+          "boundaries": [
+            "Ground"
+          ],
+          "keys": [
+            "RoofCeiling:Ground"
+          ]
+        },
+        "comstock": [],
+        "legacy": [
+          "ground/roofceiling"
+        ],
+        "reachable": true,
+        "why": ""
+      },
+      {
+        "id": "kiva_foundation",
+        "assembly": "Kiva foundation (slab/basement insulation, depth, placement)",
+        "recipe": {
+          "kind": "opaque",
+          "boundaries": [
+            "Foundation"
+          ],
+          "keys": [
+            "<surface>:Foundation"
+          ]
+        },
+        "comstock": [],
+        "legacy": [],
+        "note": "Kiva is btap's default ground model where supported. A vintage set needs its insulation fields (R-value, depth or width, interior or exterior), not a U.",
+        "reachable": false,
+        "why": "boundary Foundation is not recorded by the writer"
+      },
+      {
+        "id": "infiltration_rate",
+        "assembly": "Infiltration rate",
+        "recipe": {
+          "kind": "infiltration_rate",
+          "keys": [
+            "infiltration_air_changes_per_hour",
+            "infiltration_flow_per_exterior_area_m3_per_s_m2",
+            "infiltration_flow_per_space_m3_per_s_m2",
+            "infiltration_flow_per_exterior_wall_area_m3_per_s_m2",
+            "infiltration_design_flow_rate_m3_per_s"
+          ]
+        },
+        "comstock": [],
+        "legacy": [
+          "infiltration"
+        ],
+        "note": "ComStock carries no infiltration. A rate means nothing without its coefficients and the pressure it is stated at.",
+        "reachable": true,
+        "why": ""
+      },
+      {
+        "id": "infiltration_coefficients",
+        "assembly": "Infiltration coefficients (constant, temperature, wind, wind squared)",
+        "recipe": {
+          "kind": "infiltration_coefficients"
+        },
+        "comstock": [],
+        "legacy": [
+          "infiltration"
+        ],
+        "reachable": false,
+        "why": "the writer records no coefficients and the reader passes none to set_infiltration"
+      }
+    ]
   }
 }
