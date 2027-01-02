@@ -681,88 +681,123 @@ def build_for_remote(spec):
 #: Concurrent uploads and result fetches: network waits, not CPU.
 TRANSFERS = 16
 POLL_S = 15
+#: Annual runs per bulk submission while the build phase is still going. A
+#: chunk goes to HBIX as soon as it is built, so its instances start while
+#: the rest build: each batch otherwise waits on AWS Batch scaling up from
+#: zero (about 4 min) AFTER the whole build phase.
+CHUNK = 100
 
 
-def remote_annual(idfs, provenance):
-    """Run each `{name: idf}` as an annual EnergyPlus job in HBIX bulk
-    batches. Each job's `eplusout.err` and `.sql`
-    land in `<idf dir>/run`. Returns `{name: error or None}`."""
-    from concurrent.futures import ThreadPoolExecutor
+class RemoteBatch:
+    """One round's annual runs on HBIX. `add` uploads an IDF as soon as it is
+    built and submits every `CHUNK`; `wait` submits the rest, waits for every
+    bulk, and downloads each job's `eplusout.err` and `.sql` into
+    `<idf dir>/run`, returning `{name: error or None}`."""
 
-    from btap._mcp import MCPClient
-    from btap.simulation import Remote
+    def __init__(self, provenance):
+        from concurrent.futures import ThreadPoolExecutor
 
-    pp = _plant_pairs()
-    # Bulk submission takes an engine VERSION only ("exact builds require
-    # individual simulation submissions"); `run_remote` then checks every
-    # run's recorded provenance against PINNED_BUILD.
-    remote = Remote(provenance_path=str(provenance))
-    if not remote.is_configured():
-        raise SystemExit("--backend remote needs HBIX_SIM_ENDPOINT and HBIX_API_KEY "
-                         "exported (set -a && source .env && set +a)")
-    remote._guard_engine_version()
-    client = MCPClient("simulation")
-    weather = remote._upload_weather(EPW)
-    with ThreadPoolExecutor(TRANSFERS) as pool:
-        model_ids = dict(zip(idfs, pool.map(
-            lambda idf: remote._upload(Path(idf).read_bytes(), "in.idf"),
-            idfs.values())))
-    name_of = {model_id: name for name, model_id in model_ids.items()}
-    names = list(model_ids)
-    bulks = {}
-    for start in range(0, len(names), pp.MAX_BATCH):
-        chunk = names[start:start + pp.MAX_BATCH]
-        items = [{"model_id": model_ids[name], "weather_s3_key": weather,
-                  "workflow_type": "energyplus",
-                  "engine_version": remote._engine_version(), "queue": "auto"}
-                 for name in chunk]
+        from btap._mcp import MCPClient
+        from btap.simulation import Remote
+
+        self.pp = _plant_pairs()
+        # Bulk submission takes an engine VERSION only ("exact builds require
+        # individual simulation submissions"); `run_remote` then checks every
+        # run's recorded provenance against PINNED_BUILD.
+        self.remote = Remote(provenance_path=str(provenance))
+        if not self.remote.is_configured():
+            raise SystemExit("--backend remote needs HBIX_SIM_ENDPOINT and HBIX_API_KEY "
+                             "exported (set -a && source .env && set +a)")
+        self.remote._guard_engine_version()
+        self.client = MCPClient("simulation")
+        self.weather = self.remote._upload_weather(EPW)
+        self.transfers = ThreadPoolExecutor(TRANSFERS)
+        self.idfs, self.uploads, self.waiting, self.bulks = {}, {}, [], {}
+        self.name_of = {}
+
+    def add(self, name, idf):
+        self.idfs[name] = idf
+        self.uploads[name] = self.transfers.submit(
+            lambda: self.remote._upload(Path(idf).read_bytes(), "in.idf"))
+        self.waiting.append(name)
+        if len(self.waiting) >= CHUNK:
+            self._submit()
+
+    def _submit(self):
+        chunk, self.waiting = self.waiting[:self.pp.MAX_BATCH], self.waiting[self.pp.MAX_BATCH:]
+        if not chunk:
+            return
+        items = []
+        for name in chunk:
+            model_id = self.uploads[name].result()
+            self.name_of[model_id] = name
+            items.append({"model_id": model_id, "weather_s3_key": self.weather,
+                          "workflow_type": "energyplus",
+                          "engine_version": self.remote._engine_version(), "queue": "auto"})
         # Once only: a resubmission after a timeout can duplicate the batch.
-        reply = client.call("submit_bulk_simulation", {"items": items}, attempts=1)
+        reply = self.client.call("submit_bulk_simulation", {"items": items}, attempts=1)
         bulk_id = reply.get("bulk_id") if isinstance(reply, dict) else None
         if not bulk_id:
             raise RuntimeError(f"submit_bulk_simulation returned no bulk_id: {str(reply)[:300]}")
-        bulks[bulk_id] = len(chunk)
+        self.bulks[bulk_id] = len(chunk)
         print(f"  submitted bulk {bulk_id}: {len(chunk)} annual run(s)", flush=True)
-    jobs, started, open_bulks = {}, time.time(), set(bulks)
-    while open_bulks:
-        states = {}
-        for bulk_id in sorted(open_bulks):
+
+    def wait(self):
+        while self.waiting:
+            self._submit()
+        jobs, started, open_bulks = {}, time.time(), set(self.bulks)
+        while open_bulks:
+            states = {}
+            for bulk_id in sorted(open_bulks):
+                try:
+                    status = self.client.call("get_bulk_simulation_status",
+                                              {"bulk_id": bulk_id})
+                except Exception:                             # noqa: BLE001
+                    continue        # transient; the batch is still out there
+                children = self.pp._children(status)
+                for model_id, job_id, state in children:
+                    states[state] = states.get(state, 0) + 1
+                    if model_id in self.name_of and job_id:
+                        jobs[self.name_of[model_id]] = (job_id, state)
+                dispatched = len(children) + len(status.get("dispatch_errors") or [])
+                if dispatched >= self.bulks[bulk_id] and all(
+                        state in self.pp.TERMINAL for _, _, state in children):
+                    open_bulks.discard(bulk_id)
+            print(f"  {time.time() - started:5.0f}s {dict(sorted(states.items()))}", flush=True)
+            if open_bulks:
+                time.sleep(POLL_S)
+
+        def fetch(name):
+            job_id, state = jobs[name]
             try:
-                status = client.call("get_bulk_simulation_status", {"bulk_id": bulk_id})
-            except Exception:                                 # noqa: BLE001
-                continue            # transient; the batch is still out there
-            children = pp._children(status)
-            for model_id, job_id, state in children:
-                states[state] = states.get(state, 0) + 1
-                if model_id in name_of and job_id:
-                    jobs[name_of[model_id]] = (job_id, state)
-            dispatched = len(children) + len(status.get("dispatch_errors") or [])
-            if dispatched >= bulks[bulk_id] and all(
-                    state in pp.TERMINAL for _, _, state in children):
-                open_bulks.discard(bulk_id)
-        print(f"  {time.time() - started:5.0f}s {dict(sorted(states.items()))}", flush=True)
-        if open_bulks:
-            time.sleep(POLL_S)
+                # `_download` records the job's engine provenance, then fetches.
+                self.remote._download(job_id, Path(self.idfs[name]).parent)
+            except Exception as error:                        # noqa: BLE001
+                return name, f"remote job {job_id} {state}: {error}"[:300]
+            return name, None if state == "completed" else f"remote job {job_id} {state}"
 
-    def fetch(name):
-        job_id, state = jobs[name]
-        try:
-            # `_download` records the job's engine provenance, then fetches.
-            remote._download(job_id, Path(idfs[name]).parent)
-        except Exception as error:                            # noqa: BLE001
-            return name, f"remote job {job_id} {state}: {error}"[:300]
-        return name, None if state == "completed" else f"remote job {job_id} {state}"
+        errors = dict(self.transfers.map(fetch, list(jobs)))
+        self.transfers.shutdown()
+        for name in self.idfs.keys() - jobs.keys():
+            errors[name] = "not dispatched by the service"
+        return errors
 
-    with ThreadPoolExecutor(TRANSFERS) as pool:
-        errors = dict(pool.map(fetch, list(jobs)))
-    for name in idfs.keys() - jobs.keys():
-        errors[name] = "not dispatched by the service"
-    return errors
+
+def _built(specs, workers):
+    """Each spec's `build_for_remote` result, as soon as it is ready."""
+    if workers == 1:
+        yield from (build_for_remote(spec) for spec in specs)
+        return
+    from concurrent.futures import as_completed
+
+    with ProcessPoolExecutor(max_workers=workers, mp_context=get_context("spawn")) as pool:
+        for future in as_completed([pool.submit(build_for_remote, spec) for spec in specs]):
+            yield future.result()
 
 
 def run_remote(tasks, out_root, rounds, workers, keep):
-    """Every task's rounds, each round a local build phase and one remote
-    annual batch. Returns the rows in task order."""
+    """Every task's rounds, each round a local build phase streaming into one
+    remote annual batch. Returns the rows in task order."""
     import sys
 
     from btap.simulation.engine import PINNED_BUILD
@@ -784,15 +819,11 @@ def run_remote(tasks, out_root, rounds, workers, keep):
         specs = [(name, state[name]["system_id"], state[name]["pair"],
                   state[name]["options"], str(_work(out_root, name) / f"round{index}"),
                   state[name]["factors"]) for name in pending]
-        phase = time.time()
-        if workers == 1:
-            built = [build_for_remote(spec) for spec in specs]
-        else:
-            with ProcessPoolExecutor(max_workers=workers,
-                                     mp_context=get_context("spawn")) as pool:
-                built = list(pool.map(build_for_remote, specs))
-        idfs = {}
-        for name, partial, idf, error in built:
+        provenance = Path(out_root) / f"remote-provenance-round{index}.jsonl"
+        provenance.unlink(missing_ok=True)
+        batch = RemoteBatch(provenance)
+        phase, idfs = time.time(), {}
+        for name, partial, idf, error in _built(specs, workers):
             if error:
                 row = state[name]["row"]
                 row.update(status="build_error", detail=error[0], traceback=error[1])
@@ -800,13 +831,10 @@ def run_remote(tasks, out_root, rounds, workers, keep):
             else:
                 state[name]["partial"] = partial
                 idfs[name] = idf
+                batch.add(name, idf)
         print(f"round {index}: {len(idfs)}/{len(specs)} built locally in "
-              f"{time.time() - phase:.0f}s; annual runs to HBIX", flush=True)
-        if not idfs:
-            break
-        provenance = Path(out_root) / f"remote-provenance-round{index}.jsonl"
-        provenance.unlink(missing_ok=True)
-        errors = remote_annual(idfs, provenance)
+              f"{time.time() - phase:.0f}s", flush=True)
+        errors = batch.wait() if idfs else {}
         if provenance.exists():
             # Every downloaded run must attest to the pinned engine build.
             read_engine_records(provenance, PINNED_BUILD, f"annual round {index}")

@@ -227,9 +227,19 @@ class TestTheRemoteRounds(unittest.TestCase):
         import tempfile
         from unittest import mock
 
+        class Batch:
+            def __init__(self, provenance):
+                self.provenance, self.idfs = provenance, {}
+
+            def add(self, name, idf):
+                self.idfs[name] = idf
+
+            def wait(self):
+                return annual(self.idfs, self.provenance)
+
         with tempfile.TemporaryDirectory() as out, \
                 mock.patch.object(sweep, "build_for_remote", build), \
-                mock.patch.object(sweep, "remote_annual", annual), \
+                mock.patch.object(sweep, "RemoteBatch", Batch), \
                 mock.patch.object(sweep, "_finish", finish):
             return {row["id"]: row for row in sweep.run_remote(
                 ["needs-a-round", "clean", "broken"], out, sweep.ROUNDS, 1, "all")}
