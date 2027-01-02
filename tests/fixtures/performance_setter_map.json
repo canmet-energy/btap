@@ -2130,6 +2130,9 @@
         "GroundBasementPreprocessorUpperWall",
         "GroundBasementPreprocessorLowerWall"
       ],
+      "disclosed": [
+        "Foundation"
+      ],
       "infiltration_written": [
         "infiltration_design_flow_rate_m3_per_s",
         "infiltration_flow_per_space_m3_per_s_m2",
@@ -2368,9 +2371,9 @@
         },
         "comstock": [],
         "legacy": [],
-        "note": "Kiva is btap's default ground model where supported. A vintage set needs its insulation fields (R-value, depth or width, interior or exterior), not a U.",
+        "note": "Kiva is btap's default ground model where supported. A vintage set would need its insulation fields (R-value, depth or width, interior or exterior), not a U. Ruled option (a) on #183: neither vintage source (legacy tables, ComStock) supplies them, so the recipe keeps one equivalent U per Ground assembly and lists Foundation surfaces under not_carried with an audit warning.",
         "reachable": false,
-        "why": "boundary Foundation is not recorded by the writer"
+        "why": "boundary Foundation is disclosed by the writer (listed under not_carried, with an audit warning) but not carried"
       },
       {
         "id": "infiltration_rate",

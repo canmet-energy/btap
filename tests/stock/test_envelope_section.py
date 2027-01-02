@@ -245,6 +245,37 @@ class TestWhatItExcludesAndRefuses(unittest.TestCase):
         self.assertNotIn('Adiabatic', ENVELOPE_BOUNDARIES)
         del exterior
 
+    def test_a_KIVA_floor_is_DISCLOSED_as_not_carried(self):
+        """#183 option (a): the recipe has no Kiva insulation fields, so a
+        Foundation surface is listed and warned about, never averaged into a
+        ground U (its construction excludes the soil) and never dropped."""
+        import openstudio
+
+        from btap.modeling.envelope import foundations
+
+        model = openstudio.model.Model()
+        space = openstudio.model.Space(model)
+        _wall(model, space, _opaque_construction(model, 'Ext'))
+        slab = openstudio.model.Surface(_square(), model)
+        slab.setSpace(space)
+        slab.setSurfaceType('Floor')
+        slab.setOutsideBoundaryCondition('Ground')
+        slab.setConstruction(_opaque_construction(model, 'Slab'))
+        slab.setName('Kiva Slab')
+        foundations.create_kiva_foundation(model, slab, name='Kiva Fdn')
+        self.assertEqual('Foundation', slab.outsideBoundaryCondition())
+        audit = AuditLog()
+
+        section = envelope_section(model, audit=audit)
+
+        self.assertEqual(['Wall:Outdoors'], list(section['opaque']))
+        self.assertEqual([{'surface': 'Kiva Slab', 'surface_type': 'Floor',
+                           'boundary': 'Foundation', 'area_m2': 16.0,
+                           'foundation': 'Kiva Fdn'}], section['not_carried'])
+        (warning,) = [e for e in audit.entries if 'NOT CARRIED' in e['action']]
+        self.assertEqual('warning', warning['level'])
+        self.assertEqual(['Kiva Slab'], warning['inputs']['surfaces'])
+
     def test_an_unreadable_surface_is_LISTED_not_defaulted(self):
         """A recipe that quietly fills in a plausible number is worse than one
         that says it does not know, because a reader cannot tell them apart."""

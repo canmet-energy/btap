@@ -165,7 +165,7 @@ One row per assembly a vintage set describes. **Recipe** is what `btap.stock` re
 | Below-grade wall | `Wall:Ground`<br>`Wall:GroundFCfactorMethod`<br>`Wall:GroundBasementPreprocessor*` | — | 0.678 at every HDD | 0.347–0.606 by HDD |
 | Slab and basement floor | `Floor:Ground`<br>`Floor:GroundFCfactorMethod`<br>`Floor:GroundSlabPreprocessor*`<br>`Floor:GroundBasementPreprocessorAverageFloor` | — | 0.678 at every HDD | 0.678 at every HDD |
 | Below-grade roof | `RoofCeiling:Ground` | — | 0.678 at every HDD | 0.678 at every HDD |
-| Kiva foundation (slab/basement insulation, depth, placement) | **not carried** ⚠ — boundary Foundation is not recorded by the writer | — | — | — |
+| Kiva foundation (slab/basement insulation, depth, placement) | **not carried** ⚠ — boundary Foundation is disclosed by the writer (listed under not_carried, with an audit warning) but not carried | — | — | — |
 | Infiltration rate | `infiltration_air_changes_per_hour`<br>`infiltration_flow_per_exterior_area_m3_per_s_m2`<br>`infiltration_flow_per_space_m3_per_s_m2`<br>`infiltration_flow_per_exterior_wall_area_m3_per_s_m2`<br>`infiltration_design_flow_rate_m3_per_s` | — | 0.001116 m³/s per m² exterior; constant 0.0, temperature 0.0, velocity 0.224, velocity_squared 0.0 | 0.001116 m³/s per m² exterior; constant 0.0, temperature 0.0, velocity 0.224, velocity_squared 0.0 |
 | Infiltration coefficients (constant, temperature, wind, wind squared) |  | — | 0.001116 m³/s per m² exterior; constant 0.0, temperature 0.0, velocity 0.224, velocity_squared 0.0 | 0.001116 m³/s per m² exterior; constant 0.0, temperature 0.0, velocity 0.224, velocity_squared 0.0 |
 
@@ -174,5 +174,5 @@ One row per assembly a vintage set describes. **Recipe** is what `btap.stock` re
 - **Opaque doors**: The legacy door value is its window value, a simplification of the gem, not an opaque-door U.
 - **Below-grade wall**: ComStock carries no ground-contact assembly.
 - **Slab and basement floor**: One U per surface class cannot say where slab-edge or basement insulation is, how deep, or whether inside or outside. The legacy value is one flat equivalent U at every HDD, in both vintages.
-- **Kiva foundation (slab/basement insulation, depth, placement)**: Kiva is btap's default ground model where supported. A vintage set needs its insulation fields (R-value, depth or width, interior or exterior), not a U.
+- **Kiva foundation (slab/basement insulation, depth, placement)**: Kiva is btap's default ground model where supported. A vintage set would need its insulation fields (R-value, depth or width, interior or exterior), not a U. Ruled option (a) on #183: neither vintage source (legacy tables, ComStock) supplies them, so the recipe keeps one equivalent U per Ground assembly and lists Foundation surfaces under not_carried with an audit warning.
 - **Infiltration rate**: ComStock carries no infiltration. A rate means nothing without its coefficients and the pressure it is stated at.
