@@ -923,6 +923,8 @@ def _apply_equipment(model, equipment, applied, skipped, audit):
                 count += 1
         if count:
             applied.append(f'chiller COP {chiller_cop} on {count} chiller(s)')
+        elif not model.getChillerElectricEIRs():
+            skipped.append('chiller COP: no target chillers')
     _apply_rated(model, equipment, applied, skipped, audit)
 
     stratified = model.getWaterHeaterStratifieds()

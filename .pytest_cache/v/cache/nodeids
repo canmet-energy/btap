@@ -1,4 +1,13 @@
 [
+  "tests/stock/test_worked_vintage_set.py::TestTheWorkedSetIsApplied::test_equipment_the_archetype_lacks_is_skipped_not_invented",
+  "tests/stock/test_worked_vintage_set.py::TestTheWorkedSetIsApplied::test_infiltration_and_its_coefficients_reach_the_space_type",
+  "tests/stock/test_worked_vintage_set.py::TestTheWorkedSetIsApplied::test_nothing_is_refused",
+  "tests/stock/test_worked_vintage_set.py::TestTheWorkedSetIsApplied::test_the_envelope_the_archetype_has_is_the_sets",
+  "tests/stock/test_worked_vintage_set.py::TestTheWorkedSetIsApplied::test_the_equipment_ratings_reach_the_systems",
+  "tests/test_author_vintage_set.py::TestWorkedVintageSets::test_the_committed_sets_are_current",
+  "tests/test_author_vintage_set.py::TestWorkedVintageSets::test_the_hdd_bin_is_the_legacy_gems_strict_below",
+  "tests/test_author_vintage_set.py::TestWorkedVintageSets::test_the_schema_is_the_writers",
+  "tests/test_author_vintage_set.py::TestWorkedVintageSets::test_the_shgc_formula_is_parsed_not_evaluated",
   "tests/test_generate_performance_map.py::TestALiteralRatingIsCaught::test_a_foundation_boundary_the_writer_stops_disclosing_is_named",
   "tests/test_generate_performance_map.py::TestALiteralRatingIsCaught::test_a_literal_burner_efficiency_is_placed_on_the_gas_coil",
   "tests/test_generate_performance_map.py::TestALiteralRatingIsCaught::test_a_new_recipe_boundary_needs_an_envelope_row",
@@ -6,5 +15,9 @@
   "tests/test_generate_performance_map.py::TestALiteralRatingIsCaught::test_dropping_the_coefficients_makes_the_row_unreachable",
   "tests/test_generate_performance_map.py::TestALiteralRatingIsCaught::test_recording_kiva_foundations_makes_the_row_reachable",
   "tests/test_generate_performance_map.py::TestALiteralRatingIsCaught::test_the_unmodified_copy_reproduces_the_committed_map",
-  "tests/test_generate_performance_map.py::TestTheMap::test_the_committed_map_and_document_are_current"
+  "tests/test_generate_performance_map.py::TestTheMap::test_the_committed_map_and_document_are_current",
+  "tests/test_self_containment.py::TestSelfContainment::test_every_allowlist_entry_names_a_retirement_phase",
+  "tests/test_self_containment.py::TestSelfContainment::test_no_stale_allowlist_entries",
+  "tests/test_self_containment.py::TestSelfContainment::test_no_unallowlisted_cross_tree_references",
+  "tests/test_self_containment.py::TestSelfContainment::test_scan_is_not_vacuous"
 ]
