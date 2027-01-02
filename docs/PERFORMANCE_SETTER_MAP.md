@@ -149,3 +149,30 @@ The performance profile (`btap.modeling.hvac.performance`) also carries keys tha
 - **HeatPumpPlantLoopEIRHeating.setMinimumPartLoadRatio**: an operating limit of the machine, not a rating; the profile carries it because the legacy pinned it
 - **ZoneHVACBaseboardConvectiveElectric.setEfficiency**: electric resistance is 1.0 at the point of use
 - **ZoneHVACBaseboardRadiantConvectiveElectric.setEfficiency**: electric resistance is 1.0 at the point of use
+
+## Envelope
+
+One row per assembly a vintage set describes. **Recipe** is what `btap.stock` records and re-applies, and whether it can (derived from the writer and reader, so closing a gap flips the row). **Legacy** is the pinned openstudio-standards vintage table (`f01da13a6b89`, `lib/openstudio-standards/standards/necb/<vintage>/data/<file>`; NREL TP-5500-46861 Tables 19–25), evidence of an approach and not an authority. A recipe U includes air films; whether a source's U is clear-field or already includes thermal bridging must be stated with it, or bridging is counted twice or not at all.
+
+| Assembly | Recipe | ComStock | Legacy pre-1980 | Legacy 1980–2010 |
+|---|---|---|---|---|
+| Above-grade exterior wall | `Wall:Outdoors` | `out.params.average_wall_u_value..btu_per_ft2_f_hr`<br>`in.wall_construction_type` | 0.71–0.994 by HDD | 0.267–0.682 by HDD |
+| Roof | `RoofCeiling:Outdoors` | `out.params.average_roof_u_value..btu_per_ft2_f_hr` | 0.176–0.363 by HDD | 0.176–0.363 by HDD |
+| Exposed floor (over outdoors) | `Floor:Outdoors` | — | 3.822 at every HDD | 3.822 at every HDD |
+| Windows and glass doors: U, SHGC, VT | `FixedWindow:Outdoors`<br>`OperableWindow:Outdoors`<br>`GlassDoor:Outdoors` | `out.params.average_window_u_value..btu_per_ft2_f_hr`<br>`out.params.average_window_shgc`<br>`out.params.average_window_vlt`<br>`out.params.window_to_wall_ratio`<br>`in.window_type` | 2.95–4.09 by HDD<br>SHGC `( hdd < 5000) ? 0.39 : ( hdd < 7000) ? 0.49 : 0.41` | 2.95–4.09 by HDD<br>SHGC `( hdd < 5000) ? 0.39 : ( hdd < 7000) ? 0.49 : 0.41` |
+| Skylights and tubular daylighting | `Skylight:Outdoors`<br>`TubularDaylightDome:Outdoors`<br>`TubularDaylightDiffuser:Outdoors` | — | 2.95–4.09 by HDD | 2.95–4.09 by HDD |
+| Opaque doors | `Door:Outdoors`<br>`OverheadDoor:Outdoors` | — | 2.95–4.09 by HDD | 2.95–4.09 by HDD |
+| Below-grade wall | `Wall:Ground`<br>`Wall:GroundFCfactorMethod`<br>`Wall:GroundBasementPreprocessor*` | — | 0.678 at every HDD | 0.347–0.606 by HDD |
+| Slab and basement floor | `Floor:Ground`<br>`Floor:GroundFCfactorMethod`<br>`Floor:GroundSlabPreprocessor*`<br>`Floor:GroundBasementPreprocessorAverageFloor` | — | 0.678 at every HDD | 0.678 at every HDD |
+| Below-grade roof | `RoofCeiling:Ground` | — | 0.678 at every HDD | 0.678 at every HDD |
+| Kiva foundation (slab/basement insulation, depth, placement) | **not carried** ⚠ — boundary Foundation is not recorded by the writer | — | — | — |
+| Infiltration rate | `infiltration_air_changes_per_hour`<br>`infiltration_flow_per_exterior_area_m3_per_s_m2`<br>`infiltration_flow_per_space_m3_per_s_m2`<br>`infiltration_flow_per_exterior_wall_area_m3_per_s_m2`<br>`infiltration_design_flow_rate_m3_per_s` | — | 0.001116 m³/s per m² exterior; constant 0.0, temperature 0.0, velocity 0.224, velocity_squared 0.0 | 0.001116 m³/s per m² exterior; constant 0.0, temperature 0.0, velocity 0.224, velocity_squared 0.0 |
+| Infiltration coefficients (constant, temperature, wind, wind squared) | **not carried** ⚠ — the writer records no coefficients and the reader passes none to set_infiltration | — | 0.001116 m³/s per m² exterior; constant 0.0, temperature 0.0, velocity 0.224, velocity_squared 0.0 | 0.001116 m³/s per m² exterior; constant 0.0, temperature 0.0, velocity 0.224, velocity_squared 0.0 |
+
+- **Above-grade exterior wall**: The recipe U includes air films; the reader re-solves the insulation layer of the existing construction to hit it, so where the mass sits relative to the insulation (exterior or cavity) stays as the base construction has it. The legacy 1980–2010 wall U is not monotonic in HDD: 0.568 below 3000, 0.682 at 3000–4000.
+- **Windows and glass doors: U, SHGC, VT**: The legacy SHGC formula is not monotonic in HDD (0.39, 0.49, 0.41).
+- **Opaque doors**: The legacy door value is its window value, a simplification of the gem, not an opaque-door U.
+- **Below-grade wall**: ComStock carries no ground-contact assembly.
+- **Slab and basement floor**: One U per surface class cannot say where slab-edge or basement insulation is, how deep, or whether inside or outside. The legacy value is one flat equivalent U at every HDD, in both vintages.
+- **Kiva foundation (slab/basement insulation, depth, placement)**: Kiva is btap's default ground model where supported. A vintage set needs its insulation fields (R-value, depth or width, interior or exterior), not a U.
+- **Infiltration rate**: ComStock carries no infiltration. A rate means nothing without its coefficients and the pressure it is stated at.

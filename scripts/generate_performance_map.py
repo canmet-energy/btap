@@ -1,6 +1,12 @@
 #!/usr/bin/env python3
 """Generate the performance setter map (#183): the checklist a vintage set fills.
 
+It has two parts: the equipment RATINGS (below) and the ENVELOPE, one row per
+assembly, whose recipe reachability is derived from `btap.stock`'s writer and
+reader (the recorded boundaries, the infiltration fields, and whether
+coefficients reach `set_infiltration`) and whose legacy vintage values are
+re-read with ``--legacy CHECKOUT`` from the pinned openstudio-standards.
+
 A vintage (or retrofit) performance set replaces the NECB-derived ratings the
 catalogue builds with. This map answers, for every scalar RATING field of every
 SDK class `btap.modeling` constructs, who can set it:
@@ -488,7 +494,127 @@ def derive(fields, authored):
     return rows, derived_sites, unplaced, dynamic
 
 
-def build(authored, fields):
+#: The ComStock 2024 `building-stock` fields that describe the envelope. The
+#: U-values are in Btu/(h ft2 F): multiply by 5.678 for W/(m2 K).
+COMSTOCK_ENVELOPE = (
+    'out.params.average_wall_u_value..btu_per_ft2_f_hr',
+    'out.params.average_roof_u_value..btu_per_ft2_f_hr',
+    'out.params.average_window_u_value..btu_per_ft2_f_hr',
+    'out.params.average_window_shgc',
+    'out.params.average_window_vlt',
+    'out.params.window_to_wall_ratio',
+    'in.wall_construction_type',
+    'in.window_type',
+)
+LEGACY_DATA = 'lib/openstudio-standards/standards/necb/{vintage}/data/{file}'
+LEGACY_VINTAGES = ('BTAPPRE1980', 'BTAP1980TO2010')
+
+
+def _literal(path: Path, name: str):
+    """A module-level literal assignment, evaluated."""
+    for node in ast.parse(path.read_text(encoding='utf-8')).body:
+        if (isinstance(node, ast.Assign)
+                and getattr(node.targets[0], 'id', None) == name):
+            return ast.literal_eval(node.value)
+    raise SystemExit(f'{name} not found in {_rel(path)}')
+
+
+def envelope_facts() -> dict:
+    """What the recipe can carry for the envelope, read from the code."""
+    stock = SRC / 'stock'
+    boundaries = list(_literal(stock / 'envelope.py', 'ENVELOPE_BOUNDARIES'))
+    written = [field for _, field in _literal(stock / 'loads.py', '_INFILTRATION_READERS')]
+    read, coefficients = [], False
+    for node in ast.walk(ast.parse((stock / 'reader.py').read_text(encoding='utf-8'))):
+        if isinstance(node, ast.For) and isinstance(node.iter, ast.Tuple):
+            for item in node.iter.elts:
+                if (isinstance(item, ast.Tuple) and isinstance(item.elts[0], ast.Constant)
+                        and str(item.elts[0].value).startswith('infiltration_')):
+                    read.append(item.elts[0].value)
+        if (isinstance(node, ast.Call) and isinstance(node.func, ast.Attribute)
+                and node.func.attr == 'set_infiltration'):
+            coefficients |= any(k.arg == 'coefficients' for k in node.keywords)
+    return {'boundaries': boundaries, 'infiltration_written': written,
+            'infiltration_read': read, 'infiltration_coefficients': coefficients}
+
+
+def legacy_values(checkout: Path) -> dict:
+    """The pinned gem's vintage envelope tables, from a git checkout that
+    holds `legacy_pin/REF` (read with `git show`, so no worktree switch)."""
+    import subprocess
+
+    ref = (ROOT / 'legacy_pin' / 'REF').read_text(encoding='utf-8').strip()
+
+    def show(vintage, file):
+        path = LEGACY_DATA.format(vintage=vintage, file=file)
+        return json.loads(subprocess.run(
+            ['git', '-C', str(checkout), 'show', f'{ref}:{path}'],
+            check=True, capture_output=True, text=True).stdout)
+
+    out = {'ref': ref, 'source': LEGACY_DATA.format(vintage='<vintage>', file='<file>'),
+           'vintages': {}}
+    for vintage in LEGACY_VINTAGES:
+        table = show(vintage, 'surface_thermal_transmittance.json')[
+            'tables']['surface_thermal_transmittance']['table']
+        values = {f'{b}/{s}': by_hdd for b, surfaces in table.items()
+                  for s, by_hdd in surfaces.items()}
+        shgc = show(vintage, 'window_characteristics.json')['tables']['SHGC']['table']
+        values['shgc'] = [row['formula'] for row in shgc]
+        constants = show(vintage, 'constants.json')
+        constants = constants.get('constants', constants)
+        values['infiltration'] = {
+            k: (v['value'] if isinstance(v, dict) else v)
+            for k, v in constants.items() if k.startswith('infiltration')}
+        out['vintages'][vintage] = values
+    return out
+
+
+def envelope(authored: dict, facts: dict) -> tuple[dict, list[str]]:
+    """The envelope rows with their derived reachability, and any problems."""
+    section = authored.get('envelope', {})
+    rows, problems = [], []
+    covered = set()
+    legacy = section.get('legacy', {}).get('vintages', {})
+    for row in section.get('rows', []):
+        row = dict(row)
+        kind = row['recipe']['kind']
+        if kind in ('opaque', 'fenestration'):
+            wanted = row['recipe']['boundaries']
+            covered |= set(wanted)
+            missing = [b for b in wanted if b not in facts['boundaries']]
+            row['reachable'] = not missing
+            row['why'] = (f'boundary {", ".join(missing)} is not recorded by the writer'
+                          if missing else '')
+        elif kind == 'infiltration_rate':
+            row['reachable'] = bool(facts['infiltration_read'])
+            row['recipe']['keys'] = facts['infiltration_read']
+            row['why'] = '' if row['reachable'] else 'no infiltration field is read'
+        elif kind == 'infiltration_coefficients':
+            row['reachable'] = facts['infiltration_coefficients']
+            row['why'] = ('' if row['reachable'] else
+                          'the writer records no coefficients and the reader '
+                          'passes none to set_infiltration')
+        else:
+            problems.append(f'envelope row {row["id"]}: unknown recipe kind {kind}')
+            continue
+        for metric in row.get('comstock', []):
+            if metric not in COMSTOCK_ENVELOPE:
+                problems.append(f'envelope row {row["id"]}: unknown ComStock field {metric}')
+        for key in row.get('legacy', []):
+            for vintage in LEGACY_VINTAGES:
+                if key not in legacy.get(vintage, {}):
+                    problems.append(f'envelope row {row["id"]}: no legacy {key} in {vintage}')
+        rows.append(row)
+    problems += [f'recipe boundary {b} is covered by no envelope row'
+                 for b in facts['boundaries'] if b not in covered]
+    if set(facts['infiltration_written']) != set(facts['infiltration_read']):
+        problems.append('the writer records infiltration fields the reader does '
+                        f'not read, or the reverse: {facts["infiltration_written"]} '
+                        f'against {facts["infiltration_read"]}')
+    return {'legacy': section.get('legacy', {}), 'facts': facts, 'rows': rows}, problems
+
+
+def build(authored, fields, legacy=None):
     rows, sites, unplaced, dynamic = derive(fields, authored)
     authored_rows = authored.get('ratings', {})
     problems = [f'a getattr f-string setter the map cannot expand: {k}'
@@ -525,6 +651,13 @@ def build(authored, fields):
         'ratings': {},
         'derived_sites': sites,
     }
+    section = dict(authored.get('envelope', {}))
+    if legacy is not None:
+        section['legacy'] = legacy
+    section['rows'] = [{k: v for k, v in row.items() if k not in ('reachable', 'why')}
+                       for row in section.get('rows', [])]
+    out['envelope'], envelope_problems = envelope({'envelope': section}, envelope_facts())
+    problems += envelope_problems
     for key in sorted(rows):
         row = {field: authored_rows.get(key, {})[field] for field in AUTHORED
                if field in authored_rows.get(key, {})}
@@ -546,6 +679,53 @@ def _cell(sites, derived, with_source):
             label += f' ({how})'
         parts.append(label)
     return '<br>'.join(parts) or '—'
+
+
+def _legacy_cell(value) -> str:
+    if isinstance(value, dict) and all(k.isdigit() for k in value):
+        numbers = sorted(set(value.values()))
+        if len(numbers) == 1:
+            return f'{numbers[0]} at every HDD'
+        return f'{numbers[0]}–{numbers[-1]} by HDD'
+    if isinstance(value, list):
+        return '<br>'.join(f'SHGC `{formula}`' for formula in value)
+    if isinstance(value, dict):
+        rate = value.get('infiltration_rate_m3_per_s_per_m2')
+        terms = [f'{k.removeprefix("infiltration_").removesuffix("_term_coefficient")} {v}'
+                 for k, v in value.items() if k.endswith('_coefficient')]
+        return f'{rate} m³/s per m² exterior; ' + ', '.join(terms)
+    return str(value)
+
+
+def render_envelope(section) -> list[str]:
+    legacy = section['legacy']
+    lines = ['', '## Envelope', '',
+             'One row per assembly a vintage set describes. **Recipe** is what '
+             '`btap.stock` records and re-applies, and whether it can '
+             '(derived from the writer and reader, so closing a gap flips the '
+             'row). **Legacy** is the pinned openstudio-standards vintage table '
+             f'(`{legacy["ref"][:12]}`, `{legacy["source"]}`; NREL '
+             'TP-5500-46861 Tables 19–25), evidence of an approach and not an '
+             'authority. A recipe U includes air films; whether a source\'s U is '
+             'clear-field or already includes thermal bridging must be stated '
+             'with it, or bridging is counted twice or not at all.', '',
+             '| Assembly | Recipe | ComStock | Legacy pre-1980 | Legacy 1980–2010 |',
+             '|---|---|---|---|---|']
+    vintages = legacy['vintages']
+    for row in section['rows']:
+        keys = '<br>'.join(f'`{k}`' for k in row['recipe'].get('keys', []))
+        recipe = keys if row['reachable'] else f'**not carried** ⚠ — {row["why"]}'
+        comstock = '<br>'.join(f'`{m}`' for m in row['comstock']) or '—'
+        cells = []
+        for vintage in LEGACY_VINTAGES:
+            cells.append('<br>'.join(_legacy_cell(vintages[vintage][key])
+                                     for key in row['legacy']) or '—')
+        lines.append(f'| {row["assembly"]} | {recipe} | {comstock} | {cells[0]} | {cells[1]} |')
+    notes = [(row['assembly'], row['note']) for row in section['rows'] if row.get('note')]
+    if notes:
+        lines += ['']
+        lines += [f'- **{assembly}**: {note}' for assembly, note in notes]
+    return lines
 
 
 def render(data) -> str:
@@ -600,6 +780,7 @@ def render(data) -> str:
     if notes:
         lines += ['', '## Notes', '']
         lines += [f'- **{k}**: {n}' for k, n in notes]
+    lines += render_envelope(data['envelope'])
     return '\n'.join(lines) + '\n'
 
 
@@ -607,6 +788,10 @@ def main(argv=None) -> int:
     parser = argparse.ArgumentParser(description=__doc__.split('\n')[0])
     parser.add_argument('--check', action='store_true',
                         help='fail if the map or its document has drifted')
+    parser.add_argument('--legacy', type=Path, metavar='CHECKOUT',
+                        help='re-read the legacy vintage envelope tables from a '
+                             'git checkout of openstudio-standards holding '
+                             'legacy_pin/REF (otherwise the committed values stand)')
     args = parser.parse_args(argv)
     authored = json.loads(MAP.read_text(encoding='utf-8')) if MAP.exists() else {}
     if HEADERS.is_dir():
@@ -620,7 +805,8 @@ def main(argv=None) -> int:
     else:
         print(f'SDK headers not found at {HEADERS}', file=sys.stderr)
         return 1
-    data, problems = build(authored, fields)
+    legacy = legacy_values(args.legacy) if args.legacy else None
+    data, problems = build(authored, fields, legacy)
     for problem in problems:
         print(problem, file=sys.stderr)
     text = json.dumps(data, indent=2, ensure_ascii=False) + '\n'

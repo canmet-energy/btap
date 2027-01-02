@@ -206,7 +206,7 @@ python3 scripts/generate_necb_8_4_coverage.py
 python3 scripts/generate_necb_edition_delta.py --check
 python3 scripts/generate_necb_vintage_match.py --check
 python3 scripts/generate_decisions.py --check
-python3 scripts/generate_performance_map.py --check   # who sets each rating (#183)
+python3 scripts/generate_performance_map.py --check   # who sets each rating and envelope assembly (#183)
 python3 scripts/legacy_whatsnew.py
 # SDK API lookups, from the files the image ships — no import, network or MCP
 python3 scripts/sdk_api.py tree LayeredConstruction --subclasses

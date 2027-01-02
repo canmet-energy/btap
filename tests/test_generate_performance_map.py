@@ -5,6 +5,9 @@ field of every SDK class the three layers reach and who can set it. The map is
 only worth having if it cannot fall behind the code, so:
 
 * the committed map and document must equal a regeneration; and
+* closing an envelope gap (recording Kiva foundations, carrying the
+  infiltration coefficients) flips its row, and a new recipe boundary needs
+  a row;
 * a rating set in a builder from a bare literal -- the way the heat-pump COPs
   arrived outside the profile after #209 -- must change the map, so it fails
   ``--check`` until someone records it.
@@ -91,6 +94,44 @@ class TestALiteralRatingIsCaught(unittest.TestCase):
 
         self.assertIn(f"unplaced call site (author its classes under \"sites\"): "
                       f"{GAS_COIL}::_stray::setRatedCOP", problems)
+
+
+    def _envelope(self):
+        data, problems = self._build()
+        self.assertEqual(problems, [])
+        return {row["id"]: row for row in data["envelope"]["rows"]}
+
+    def test_recording_kiva_foundations_makes_the_row_reachable(self):
+        self.assertFalse(self._envelope()["kiva_foundation"]["reachable"])
+        path = gen.SRC / "stock" / "envelope.py"
+        text = path.read_text(encoding="utf-8")
+        path.write_text(text.replace("    'Outdoors',\n", "    'Outdoors',\n    'Foundation',\n", 1),
+                        encoding="utf-8")
+
+        self.assertTrue(self._envelope()["kiva_foundation"]["reachable"])
+
+    def test_passing_coefficients_makes_the_row_reachable(self):
+        self.assertFalse(self._envelope()["infiltration_coefficients"]["reachable"])
+        path = gen.SRC / "stock" / "reader.py"
+        text = path.read_text(encoding="utf-8")
+        old = "Loads.set_infiltration(space_type, audit=audit, **{kwarg: value})"
+        self.assertIn(old, text)
+        path.write_text(text.replace(
+            old, "Loads.set_infiltration(space_type, audit=audit, coefficients=None, "
+                 "**{kwarg: value})"), encoding="utf-8")
+
+        self.assertTrue(self._envelope()["infiltration_coefficients"]["reachable"])
+
+    def test_a_new_recipe_boundary_needs_an_envelope_row(self):
+        path = gen.SRC / "stock" / "envelope.py"
+        text = path.read_text(encoding="utf-8")
+        path.write_text(text.replace("    'Outdoors',\n", "    'Outdoors',\n    'OtherSideCoefficients',\n", 1),
+                        encoding="utf-8")
+
+        _, problems = self._build()
+
+        self.assertIn("recipe boundary OtherSideCoefficients is covered by no envelope row",
+                      problems)
 
 
 if __name__ == "__main__":
