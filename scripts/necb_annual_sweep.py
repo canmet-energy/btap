@@ -82,6 +82,12 @@ With `--pairs`, `--check`/`--record` use the pair sweep's own verdict,
 the same verdict at every location, so the other five would buy nothing for
 about 40 minutes each.
 
+`--backend remote` (#456) runs each round in phases: build and size every
+pending row here, submit all their annual runs as one HBIX bulk batch, and
+repeat with the rows that need another capacity round (`run_remote`). Every
+run must report the pinned EnergyPlus build. It needs HBIX_SIM_ENDPOINT and
+HBIX_API_KEY exported.
+
 Each EnergyPlus run takes an engine slot where the job limits are on (#314).
 Results go to `<out>/results.json`, one row per system.
 """
@@ -347,7 +353,9 @@ def err_counts(err_path):
             "completed": tail is not None, "first_error": first}
 
 
-def run_once(system_id, work, zone_factors, pair=None, options=None):
+def _sized(system_id, work, zone_factors, pair=None, options=None):
+    """One round up to the annual run: build, size, elect, and apply the
+    NECB efficiencies. Returns the round's row so far and the model."""
     from btap.audit import AuditLog
     from btap.codes.necb import hvac
     from btap.simulation import runner
@@ -379,12 +387,24 @@ def run_once(system_id, work, zone_factors, pair=None, options=None):
     row["efficiency_warnings"] = sum(
         1 for e in audit.entries if e.get("step") == "efficiency"
         and e.get("level") == "warning")
+    return row, model
+
+
+def run_once(system_id, work, zone_factors, pair=None, options=None):
+    from btap.simulation import runner
+
+    row, model = _sized(system_id, work, zone_factors, pair, options)
     try:
         run_dir = Path(runner.run_energyplus(model, str(work / "annual")))
     except Exception as error:                                # noqa: BLE001
         row["run_exception"] = f"{type(error).__name__}: {error}"[:300]
         run_dir = next((p.parent for p in (work / "annual").rglob("eplusout.err")),
                        work / "annual")
+    return _finish(row, run_dir)
+
+
+def _finish(row, run_dir):
+    """The round's verdict from its annual run's `eplusout.err` and `.sql`."""
     row.update(err_counts(run_dir / "eplusout.err"))
     sql = run_dir / "eplusout.sql"
     if row.get("completed") and sql.exists():
@@ -522,60 +542,325 @@ def one(task, out_root, rounds=ROUNDS, keep="all"):
     `OPTION_CASES` id (`--options`)."""
     import shutil
 
-    pair = task if isinstance(task, dict) else None
-    options = None
-    if pair:
-        system_id, name = pair["base"], pair["id"]
-    elif task in OPTION_CASES:
-        (system_id, options), name = OPTION_CASES[task], task
-    else:
-        system_id = name = task
+    name, system_id, pair, options = _task(task)
     row = _one(system_id, out_root, rounds, pair, name, options)
     if keep == "failures" and row.get("status") == "ok" and not row.get("over_limit"):
-        shutil.rmtree(Path(out_root) / re.sub(r"[^A-Za-z0-9._-]+", "_", name),
-                      ignore_errors=True)
+        shutil.rmtree(_work(out_root, name), ignore_errors=True)
     return row
 
 
-def _one(system_id, out_root, rounds, pair, name, options=None):
-    started = time.time()
+def _task(task):
+    """`(name, system_id, pair, options)` for a catalogue id, a plant pair
+    dict or an `OPTION_CASES` id."""
+    if isinstance(task, dict):
+        return task["id"], task["base"], task, None
+    if task in OPTION_CASES:
+        system_id, options = OPTION_CASES[task]
+        return task, system_id, None, options
+    return task, task, None, None
+
+
+def _work(out_root, name):
+    return Path(out_root) / re.sub(r"[^A-Za-z0-9._-]+", "_", name)
+
+
+def _new_row(name, system_id, pair, options):
     row = {"id": name}
     if pair:
         row.update(base=pair["base"], substitution=pair["substitution"])
     if options:
         row.update(base=system_id, options=options)
-    work = Path(out_root) / re.sub(r"[^A-Za-z0-9._-]+", "_", name)
+    return row
+
+
+def _round_done(row, history, index, factors, result, rounds):
+    """Record round `index`; return the next round's zone factors, or None
+    when the row is finished. Shared by the local and remote paths."""
+    history.append({"factors": factors, "status": result["status"],
+                    "severe": result.get("severe"),
+                    "unmet_heat_occ_h": result.get("unmet_heat_occ_h"),
+                    "unmet_cool_occ_h": result.get("unmet_cool_occ_h")})
+    if index == 0:
+        # A Severe that appears only once capacity is raised is a
+        # finding in itself, so the first round's state is kept.
+        row["raw_status"] = result["status"]
+        row["raw_unmet_heat_occ_h"] = result.get("unmet_heat_occ_h")
+        row["raw_unmet_cool_occ_h"] = result.get("unmet_cool_occ_h")
+    if result["status"] != "ok" or index == rounds:
+        return None
+    return next_factors(result, factors, result["global_sizing"])
+
+
+def _conclude(row, result, history):
+    row.update(result)
+    row["over_limit"] = over_limit(row)
+    row["known_cause"] = known_cause(row) if row["over_limit"] else None
+    row["capacity_rounds"] = len(history) - 1
+    row["capacity_history"] = history
+    return row
+
+
+def _build_error(row, error):
+    row.update(status="build_error",
+               detail=f"{type(error).__name__}: {error}"[:400],
+               traceback=traceback.format_exc()[-800:])
+    return row
+
+
+def _one(system_id, out_root, rounds, pair, name, options=None):
+    started = time.time()
+    row = _new_row(name, system_id, pair, options)
+    work = _work(out_root, name)
     try:
         factors, history = {}, []
         for index in range(rounds + 1):
             result = run_once(system_id, work / f"round{index}", factors, pair, options)
-            history.append({"factors": factors, "status": result["status"],
-                            "severe": result.get("severe"),
-                            "unmet_heat_occ_h": result.get("unmet_heat_occ_h"),
-                            "unmet_cool_occ_h": result.get("unmet_cool_occ_h")})
-            if index == 0:
-                # A Severe that appears only once capacity is raised is a
-                # finding in itself, so the first round's state is kept.
-                row["raw_status"] = result["status"]
-                row["raw_unmet_heat_occ_h"] = result.get("unmet_heat_occ_h")
-                row["raw_unmet_cool_occ_h"] = result.get("unmet_cool_occ_h")
-            if result["status"] != "ok" or index == rounds:
-                break
-            raised = next_factors(result, factors, result["global_sizing"])
+            raised = _round_done(row, history, index, factors, result, rounds)
             if raised is None:
                 break
             factors = raised
-        row.update(result)
-        row["over_limit"] = over_limit(row)
-        row["known_cause"] = known_cause(row) if row["over_limit"] else None
-        row["capacity_rounds"] = len(history) - 1
-        row["capacity_history"] = history
+        _conclude(row, result, history)
     except Exception as error:                                # noqa: BLE001
-        row.update(status="build_error",
-                   detail=f"{type(error).__name__}: {error}"[:400],
-                   traceback=traceback.format_exc()[-800:])
+        _build_error(row, error)
     row["seconds"] = round(time.time() - started, 1)
     return row
+
+
+# ---- --backend remote (#456) ----------------------------------------------
+#
+# A row is a chain (size, elect, efficiency, annual, then capacity rounds),
+# and a remote run pays the service's upload, queue and fetch latency on each
+# run, so submitting each row's annual run on its own loses to local
+# (`src/btap/simulation/CLAUDE.md`, Traps). The remote path runs every row's
+# round in PHASES instead: build and size each pending row locally, submit all
+# their annual runs as one HBIX bulk batch, read the results, and repeat with
+# only the rows that need another capacity round. The round logic is the local
+# path's own (`_round_done`, `_conclude`), so the verdict cannot drift.
+
+_PLANT_PAIRS = None
+
+
+def _plant_pairs():
+    """`simulate_plant_pairs.py`, which owns the IDF capture backend and the
+    bulk-status reader. Imported, not moved: that file is an input of the
+    sealed pair sizing verdict (`SOURCE_FILES`)."""
+    global _PLANT_PAIRS
+    if _PLANT_PAIRS is None:
+        import importlib.util
+        import sys
+
+        sys.path.insert(0, str(REPO))
+        spec = importlib.util.spec_from_file_location(
+            "simulate_plant_pairs", REPO / "scripts/simulate_plant_pairs.py")
+        module = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(module)
+        _PLANT_PAIRS = module
+    return _PLANT_PAIRS
+
+
+def build_for_remote(spec):
+    """Worker: one round up to the annual run, writing the annual IDF instead
+    of running it. Returns `(name, row, idf, error)`; never raises."""
+    name, system_id, pair, options, work, factors = spec
+    from btap.simulation import runner
+
+    pp = _plant_pairs()
+    try:
+        row, model = _sized(system_id, Path(work), factors, pair, options)
+        annual = Path(work) / "annual"
+        try:
+            runner.run_energyplus(model, str(annual), backend=pp._capture_backend())
+        except pp._Prepared:
+            pass
+        return name, row, str(next(annual.rglob("in.idf"))), None
+    except Exception as error:                                # noqa: BLE001
+        return name, None, None, (f"{type(error).__name__}: {error}"[:400],
+                                  traceback.format_exc()[-800:])
+
+
+#: Concurrent uploads and result fetches: network waits, not CPU.
+TRANSFERS = 16
+POLL_S = 15
+#: Annual runs per bulk submission while the build phase is still going. A
+#: chunk goes to HBIX as soon as it is built, so its instances start while
+#: the rest build: each batch otherwise waits on AWS Batch scaling up from
+#: zero (about 4 min) AFTER the whole build phase.
+CHUNK = 100
+
+
+class RemoteBatch:
+    """One round's annual runs on HBIX. `add` uploads an IDF as soon as it is
+    built and submits every `CHUNK`; `wait` submits the rest, waits for every
+    bulk, and downloads each job's `eplusout.err` and `.sql` into
+    `<idf dir>/run`, returning `{name: error or None}`."""
+
+    def __init__(self, provenance):
+        from concurrent.futures import ThreadPoolExecutor
+
+        from btap._mcp import MCPClient
+        from btap.simulation import Remote
+
+        self.pp = _plant_pairs()
+        # Bulk submission takes an engine VERSION only ("exact builds require
+        # individual simulation submissions"); `run_remote` then checks every
+        # run's recorded provenance against PINNED_BUILD.
+        self.remote = Remote(provenance_path=str(provenance))
+        if not self.remote.is_configured():
+            raise SystemExit("--backend remote needs HBIX_SIM_ENDPOINT and HBIX_API_KEY "
+                             "exported (set -a && source .env && set +a)")
+        self.remote._guard_engine_version()
+        self.client = MCPClient("simulation")
+        self.weather = self.remote._upload_weather(EPW)
+        self.transfers = ThreadPoolExecutor(TRANSFERS)
+        self.idfs, self.uploads, self.waiting, self.bulks = {}, {}, [], {}
+        self.name_of = {}
+
+    def add(self, name, idf):
+        self.idfs[name] = idf
+        self.uploads[name] = self.transfers.submit(
+            lambda: self.remote._upload(Path(idf).read_bytes(), "in.idf"))
+        self.waiting.append(name)
+        if len(self.waiting) >= CHUNK:
+            self._submit()
+
+    def _submit(self):
+        chunk, self.waiting = self.waiting[:self.pp.MAX_BATCH], self.waiting[self.pp.MAX_BATCH:]
+        if not chunk:
+            return
+        items = []
+        for name in chunk:
+            model_id = self.uploads[name].result()
+            self.name_of[model_id] = name
+            items.append({"model_id": model_id, "weather_s3_key": self.weather,
+                          "workflow_type": "energyplus",
+                          "engine_version": self.remote._engine_version(), "queue": "auto"})
+        # Once only: a resubmission after a timeout can duplicate the batch.
+        reply = self.client.call("submit_bulk_simulation", {"items": items}, attempts=1)
+        bulk_id = reply.get("bulk_id") if isinstance(reply, dict) else None
+        if not bulk_id:
+            raise RuntimeError(f"submit_bulk_simulation returned no bulk_id: {str(reply)[:300]}")
+        self.bulks[bulk_id] = len(chunk)
+        print(f"  submitted bulk {bulk_id}: {len(chunk)} annual run(s)", flush=True)
+
+    def wait(self):
+        while self.waiting:
+            self._submit()
+        jobs, started, open_bulks = {}, time.time(), set(self.bulks)
+        while open_bulks:
+            states = {}
+            for bulk_id in sorted(open_bulks):
+                try:
+                    status = self.client.call("get_bulk_simulation_status",
+                                              {"bulk_id": bulk_id})
+                except Exception:                             # noqa: BLE001
+                    continue        # transient; the batch is still out there
+                children = self.pp._children(status)
+                for model_id, job_id, state in children:
+                    states[state] = states.get(state, 0) + 1
+                    if model_id in self.name_of and job_id:
+                        jobs[self.name_of[model_id]] = (job_id, state)
+                dispatched = len(children) + len(status.get("dispatch_errors") or [])
+                if dispatched >= self.bulks[bulk_id] and all(
+                        state in self.pp.TERMINAL for _, _, state in children):
+                    open_bulks.discard(bulk_id)
+            print(f"  {time.time() - started:5.0f}s {dict(sorted(states.items()))}", flush=True)
+            if open_bulks:
+                time.sleep(POLL_S)
+
+        def fetch(name):
+            job_id, state = jobs[name]
+            try:
+                # `_download` records the job's engine provenance, then fetches.
+                self.remote._download(job_id, Path(self.idfs[name]).parent)
+            except Exception as error:                        # noqa: BLE001
+                return name, f"remote job {job_id} {state}: {error}"[:300]
+            return name, None if state == "completed" else f"remote job {job_id} {state}"
+
+        errors = dict(self.transfers.map(fetch, list(jobs)))
+        self.transfers.shutdown()
+        for name in self.idfs.keys() - jobs.keys():
+            errors[name] = "not dispatched by the service"
+        return errors
+
+
+def _built(specs, workers):
+    """Each spec's `build_for_remote` result, as soon as it is ready."""
+    if workers == 1:
+        yield from (build_for_remote(spec) for spec in specs)
+        return
+    from concurrent.futures import as_completed
+
+    with ProcessPoolExecutor(max_workers=workers, mp_context=get_context("spawn")) as pool:
+        for future in as_completed([pool.submit(build_for_remote, spec) for spec in specs]):
+            yield future.result()
+
+
+def run_remote(tasks, out_root, rounds, workers, keep):
+    """Every task's rounds, each round a local build phase streaming into one
+    remote annual batch. Returns the rows in task order."""
+    import sys
+
+    from btap.simulation.engine import PINNED_BUILD
+    sys.path.insert(0, str(REPO))
+    from scripts._simulation_batch import read_engine_records
+
+    started = time.time()
+    state, order = {}, []
+    for task in tasks:
+        name, system_id, pair, options = _task(task)
+        order.append(name)
+        state[name] = {"row": _new_row(name, system_id, pair, options),
+                       "system_id": system_id, "pair": pair, "options": options,
+                       "factors": {}, "history": []}
+    rows, pending = {}, list(order)
+    for index in range(rounds + 1):
+        if not pending:
+            break
+        specs = [(name, state[name]["system_id"], state[name]["pair"],
+                  state[name]["options"], str(_work(out_root, name) / f"round{index}"),
+                  state[name]["factors"]) for name in pending]
+        provenance = Path(out_root) / f"remote-provenance-round{index}.jsonl"
+        provenance.unlink(missing_ok=True)
+        batch = RemoteBatch(provenance)
+        phase, idfs = time.time(), {}
+        for name, partial, idf, error in _built(specs, workers):
+            if error:
+                row = state[name]["row"]
+                row.update(status="build_error", detail=error[0], traceback=error[1])
+                rows[name] = row
+            else:
+                state[name]["partial"] = partial
+                idfs[name] = idf
+                batch.add(name, idf)
+        print(f"round {index}: {len(idfs)}/{len(specs)} built locally in "
+              f"{time.time() - phase:.0f}s", flush=True)
+        errors = batch.wait() if idfs else {}
+        if provenance.exists():
+            # Every downloaded run must attest to the pinned engine build.
+            read_engine_records(provenance, PINNED_BUILD, f"annual round {index}")
+        pending = []
+        for name, idf in idfs.items():
+            entry = state[name]
+            partial = entry.pop("partial")
+            if errors.get(name):
+                partial["run_exception"] = errors[name]
+            result = _finish(partial, Path(idf).parent / "run")
+            raised = _round_done(entry["row"], entry["history"], index,
+                                 entry["factors"], result, rounds)
+            if raised is None:
+                rows[name] = _conclude(entry["row"], result, entry["history"])
+            else:
+                entry["factors"] = raised
+                pending.append(name)
+    out = []
+    for name in order:
+        row = rows[name]
+        row["seconds"] = round(time.time() - started, 1)
+        if keep == "failures" and row.get("status") == "ok" and not row.get("over_limit"):
+            import shutil
+            shutil.rmtree(_work(out_root, name), ignore_errors=True)
+        out.append(row)
+    return out
 
 
 #: The committed Toronto verdict; `verdict_path` names each location's.
@@ -588,18 +873,25 @@ REPORTED = ("severe", "fatal", "capacity_rounds", "raw_unmet_heat_occ_h",
             "over_limit", "known_cause")
 
 
-def verdict(rows, rounds=ROUNDS):
+def verdict(rows, rounds=ROUNDS, backend="local"):
     import datetime
     import subprocess
 
     revision = subprocess.run(["git", "rev-parse", "HEAD"], cwd=REPO,
                               capture_output=True, text=True).stdout.strip()
+    engine = {}
+    if backend == "remote":
+        from btap.simulation.engine import PINNED_BUILD
+
+        # Every row's annual run attested this build (`run_remote`).
+        engine = {"backend": "remote",
+                  "energyplus": f"EnergyPlus, Version {PINNED_BUILD}"}
     return {
         "provenance": {
             "script": "scripts/necb_annual_sweep.py", "code": CODE,
             "location": os.environ.get("BTAP_SWEEP_LOCATION", DEFAULT_LOCATION),
             "epw": EPW.name, "ddy": DDY.name, "limit_h": LIMIT_H,
-            "step": STEP, "rounds": rounds, "source_revision": revision,
+            "step": STEP, "rounds": rounds, **engine, "source_revision": revision,
             "generated_utc": datetime.datetime.now(datetime.timezone.utc)
             .isoformat(timespec="seconds"),
         },
@@ -634,6 +926,10 @@ def main():
                     help="default: sized from the free CPUs and memory, or "
                          "BTAP_SWEEP_WORKERS")
     ap.add_argument("--out", help="run directory (default: a temporary one)")
+    ap.add_argument("--backend", choices=("local", "remote"), default="local",
+                    help="local runs every annual run here; remote builds and "
+                         "sizes here and runs each round's annual runs as one "
+                         "HBIX bulk batch (#456)")
     mode = ap.add_mutually_exclusive_group()
     mode.add_argument("--check", action="store_true",
                       help="re-run every system and diff the gated fields "
@@ -676,14 +972,7 @@ def main():
         ap.error(f"no committed verdict to check against: "
                  f"{verdict_file.relative_to(REPO)} (record it with --record)")
     if args.pairs:
-        import importlib.util
-        import sys
-        sys.path.insert(0, str(REPO))
-        spec = importlib.util.spec_from_file_location(
-            "simulate_plant_pairs", REPO / "scripts/simulate_plant_pairs.py")
-        plant_pairs = importlib.util.module_from_spec(spec)
-        spec.loader.exec_module(plant_pairs)
-        ids = plant_pairs.pairs_to_size()
+        ids = _plant_pairs().pairs_to_size()
         if args.id:
             ids = [p for p in ids if p["id"] in args.id]
     elif args.options:
@@ -695,28 +984,38 @@ def main():
     ids = ids[:args.limit] if args.limit else ids
     out = Path(args.out or tempfile.mkdtemp(prefix="necb-annual-sweep-"))
     out.mkdir(parents=True, exist_ok=True)
-    print(f"runs in {out}, {args.workers} worker(s)", flush=True)
+    print(f"runs in {out}, {args.workers} worker(s), backend {args.backend}", flush=True)
     rows = []
-    with ProcessPoolExecutor(max_workers=args.workers,
-                             mp_context=get_context("spawn")) as pool:
-        n = len(ids)
-        for i, row in enumerate(pool.map(one, ids, [str(out / "runs")] * n,
-                                          [args.rounds] * n, [args.keep] * n), 1):
-            rows.append(row)
-            print(f"[{i:3d}/{len(ids)}] {row['status']:16s} {row['seconds']:6.1f}s "
-                  f"{row['id']}  heat={row.get('raw_unmet_heat_occ_h')}"
-                  f"->{row.get('unmet_heat_occ_h')} "
-                  f"cool={row.get('raw_unmet_cool_occ_h')}"
-                  f"->{row.get('unmet_cool_occ_h')} "
-                  f"rounds={row.get('capacity_rounds')}", flush=True)
-            (out / "results.json").write_text(json.dumps(rows, indent=1))
+
+    def report(i, row):
+        rows.append(row)
+        print(f"[{i:3d}/{len(ids)}] {row['status']:16s} {row['seconds']:6.1f}s "
+              f"{row['id']}  heat={row.get('raw_unmet_heat_occ_h')}"
+              f"->{row.get('unmet_heat_occ_h')} "
+              f"cool={row.get('raw_unmet_cool_occ_h')}"
+              f"->{row.get('unmet_cool_occ_h')} "
+              f"rounds={row.get('capacity_rounds')}", flush=True)
+        (out / "results.json").write_text(json.dumps(rows, indent=1))
+
+    if args.backend == "remote":
+        for i, row in enumerate(run_remote(ids, str(out / "runs"), args.rounds,
+                                           args.workers, args.keep), 1):
+            report(i, row)
+    else:
+        with ProcessPoolExecutor(max_workers=args.workers,
+                                 mp_context=get_context("spawn")) as pool:
+            n = len(ids)
+            for i, row in enumerate(pool.map(one, ids, [str(out / "runs")] * n,
+                                              [args.rounds] * n, [args.keep] * n), 1):
+                report(i, row)
     unexplained = sorted(row["id"] for row in rows
                          if row.get("over_limit") and not row.get("known_cause"))
     print(f"over {LIMIT_H:g} h after the capacity increase: "
           f"{sum(1 for row in rows if row.get('over_limit'))}, "
           f"of which without a known cause: {len(unexplained)} {unexplained}")
     if args.record:
-        verdict_file.write_text(json.dumps(verdict(rows, args.rounds), indent=2) + "\n")
+        verdict_file.write_text(json.dumps(verdict(rows, args.rounds, args.backend),
+                                           indent=2) + "\n")
         print(f"wrote {verdict_file.relative_to(REPO)}")
     if args.check:
         problems = compare(json.loads(verdict_file.read_text()), rows)
