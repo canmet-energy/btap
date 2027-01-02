@@ -36,6 +36,18 @@ _INFILTRATION_READERS = (
     ('airChangesperHour', 'infiltration_air_changes_per_hour'),
 )
 
+# The four wind-and-stack coefficients, in EnergyPlus's (and
+# `set_infiltration`'s) order. A rate means little without them: the legacy
+# vintage form is wind-driven (velocity 0.224, the rest 0), where the usual
+# modelling default is the weather-independent (1, 0, 0, 0).
+INFILTRATION_COEFFICIENTS = (
+    ('constantTermCoefficient', 'infiltration_constant_term_coefficient'),
+    ('temperatureTermCoefficient', 'infiltration_temperature_term_coefficient'),
+    ('velocityTermCoefficient', 'infiltration_velocity_term_coefficient'),
+    ('velocitySquaredTermCoefficient',
+     'infiltration_velocity_squared_term_coefficient'),
+)
+
 
 def _num(value):
     """A float from a plain number or an optional, or None."""
@@ -157,6 +169,10 @@ def _infiltration(space_type):
     if out:
         out['infiltration_calculation_method'] = sorted(
             {r.designFlowRateCalculationMethod() for r in rows})
+        for reader, field in INFILTRATION_COEFFICIENTS:
+            agg = _aggregate([_num(getattr(r, reader)()) for r in rows])
+            if agg is not None:
+                out[field] = agg
     return out or None
 
 

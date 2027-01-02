@@ -5,15 +5,15 @@
 
 Every scalar rating field of every SDK class the catalogue builders construct, and who can set it (#183). A vintage performance set fills the `rating` rows; `device` rows are equipment physics a vintage does not change. **Builder** shows where the catalogue takes the value from: a performance-profile key, a `build_system(config=)` key, `data` (a shipped table), `literal` (a value in code, not overridable), `argument` (passed in by the caller) or `computed`; **—** means the builder never sets it, so the field keeps its SDK (IDD) default. **Recipe** is what `btap.stock` can apply after the build; **NECB** is what the reference rules set. **ComStock** is the `building-stock` metric (HBIX `comstock-2024`) that can supply it: a modelled value for northern US stock from ComStock's own vintage templates, not a measurement.
 
-**89 fields**, 48 ratings. **16 ratings** (⚠) can be set by no profile key, build-config key or recipe: a vintage set cannot reach them today.
+**89 fields**, 48 ratings. **3 ratings** (⚠) can be set by no profile key, build-config key or recipe: a vintage set cannot reach them today.
 
 | Class | Field | Kind | Builder | Recipe | NECB | ComStock |
 |---|---|---|---|---|---|---|
 | AirConditionerVariableRefrigerantFlow | EvaporativeCondenserEffectiveness | device | — | — | — | — |
-| AirConditionerVariableRefrigerantFlow | GrossRatedCoolingCOP | rating | `ecm_air.py` add_outdoor_vrf_unit (`vrf_gross_rated_cooling_cop`) | — | `_vrf_efficiency.py` apply | `out.params.heat_pump_cooling_average_cop..cop` |
+| AirConditionerVariableRefrigerantFlow | GrossRatedCoolingCOP | rating | `ecm_air.py` add_outdoor_vrf_unit (`vrf_gross_rated_cooling_cop`) | `reader.py` _apply_rated | `_vrf_efficiency.py` apply | `out.params.heat_pump_cooling_average_cop..cop` |
 | AirConditionerVariableRefrigerantFlow | MinimumHeatPumpPartLoadRatio | device | `ecm_air.py` add_outdoor_vrf_unit (literal) | — | — | — |
 | AirConditionerVariableRefrigerantFlow | RatedCoolingCOP | alias | — | — | — | — |
-| AirConditionerVariableRefrigerantFlow | RatedHeatingCOP | rating | `ecm_air.py` add_outdoor_vrf_unit (`vrf_rated_heating_cop`) | — | `_vrf_efficiency.py` apply | `out.params.heat_pump_heating_average_cop..cop` |
+| AirConditionerVariableRefrigerantFlow | RatedHeatingCOP | rating | `ecm_air.py` add_outdoor_vrf_unit (`vrf_rated_heating_cop`) | `reader.py` _apply_rated | `_vrf_efficiency.py` apply | `out.params.heat_pump_heating_average_cop..cop` |
 | BoilerHotWater | MaximumPartLoadRatio | device | — | — | — | — |
 | BoilerHotWater | MinimumPartLoadRatio | device | — | — | — | — |
 | BoilerHotWater | NominalThermalEfficiency | rating | `plant_loops.py` _condense (data) | `reader.py` _apply_equipment | `efficiency.py` _apply_boiler | `out.params.boiler_average_efficiency` |
@@ -29,23 +29,23 @@ Every scalar rating field of every SDK class the catalogue builders construct, a
 | ChillerElectricEIR | OptimumPartLoadRatio | device | — | — | — | — |
 | ChillerElectricEIR | ReferenceCOP | rating | — | `reader.py` _apply_equipment | `efficiency.py` _apply_chiller<br>`reference.py` _reference_hvac | `out.params.design_chiller_cop..cop` |
 | CoilCoolingDXMultiSpeedStageData | EvaporativeCondenserEffectiveness | device | — | — | — | — |
-| CoilCoolingDXMultiSpeedStageData | **GrossRatedCoolingCOP** ⚠ | rating | — | — | `efficiency.py` _apply_dx_cooling_multi | `out.params.dx_cooling_design_cop..cop` |
+| CoilCoolingDXMultiSpeedStageData | GrossRatedCoolingCOP | rating | — | `reader.py` _apply_rated | `efficiency.py` _apply_dx_cooling_multi | `out.params.dx_cooling_design_cop..cop` |
 | CoilCoolingDXSingleSpeed | EvaporativeCondenserEffectiveness | device | — | — | — | — |
 | CoilCoolingDXSingleSpeed | RatedCOP | rating | `zone_terminal.py` _add_window_ac (`window_ac_eer_btu_per_w_h`) | `reader.py` _apply_equipment | `efficiency.py` _apply_dx_cooling | `out.params.dx_cooling_design_cop..cop` |
 | CoilCoolingDXTwoSpeed | HighSpeedEvaporativeCondenserEffectiveness | device | — | — | — | — |
 | CoilCoolingDXTwoSpeed | LowSpeedEvaporativeCondenserEffectiveness | device | — | — | — | — |
 | CoilCoolingDXTwoSpeed | RatedHighSpeedCOP | rating | — | `reader.py` _apply_equipment | — | `out.params.dx_cooling_design_cop..cop` |
 | CoilCoolingDXTwoSpeed | RatedLowSpeedCOP | rating | — | `reader.py` _apply_equipment | — | `out.params.dx_cooling_design_cop..cop` |
-| CoilCoolingDXVariableSpeedSpeedData | **ReferenceUnitGrossRatedCoolingCOP** ⚠ | rating | — | — | — | `out.params.dx_cooling_design_cop..cop` |
+| CoilCoolingDXVariableSpeedSpeedData | ReferenceUnitGrossRatedCoolingCOP | rating | — | `reader.py` _apply_rated | — | `out.params.dx_cooling_design_cop..cop` |
 | CoilCoolingDXVariableSpeedSpeedData | ReferenceUnitRatedPadEffectivenessofEvapPrecooling | device | — | — | — | — |
-| CoilCoolingWaterToAirHeatPumpEquationFit | **RatedCoolingCoefficientofPerformance** ⚠ | rating | `wshp.py` _legacy_coils (literal) | — | — | `out.params.heat_pump_cooling_average_cop..cop` |
-| CoilHeatingDXMultiSpeedStageData | **GrossRatedHeatingCOP** ⚠ | rating | — | — | `efficiency.py` _apply_dx_heating_multi | `out.params.dx_heating_design_cop..cop` |
-| CoilHeatingDXSingleSpeed | **RatedCOP** ⚠ | rating | — | — | `efficiency.py` _apply_dx_heating | `out.params.dx_heating_design_cop..cop` |
-| CoilHeatingDXVariableSpeedSpeedData | **ReferenceUnitGrossRatedHeatingCOP** ⚠ | rating | `ecm_air.py` ccashp_heating_speeds (data) | — | — | `out.params.dx_heating_design_cop..cop` |
+| CoilCoolingWaterToAirHeatPumpEquationFit | RatedCoolingCoefficientofPerformance | rating | `wshp.py` _legacy_coils (literal) | `reader.py` _apply_rated | — | `out.params.heat_pump_cooling_average_cop..cop` |
+| CoilHeatingDXMultiSpeedStageData | GrossRatedHeatingCOP | rating | — | `reader.py` _apply_rated | `efficiency.py` _apply_dx_heating_multi | `out.params.dx_heating_design_cop..cop` |
+| CoilHeatingDXSingleSpeed | RatedCOP | rating | — | `reader.py` _apply_rated | `efficiency.py` _apply_dx_heating | `out.params.dx_heating_design_cop..cop` |
+| CoilHeatingDXVariableSpeedSpeedData | ReferenceUnitGrossRatedHeatingCOP | rating | `ecm_air.py` ccashp_heating_speeds (data) | `reader.py` _apply_rated | — | `out.params.dx_heating_design_cop..cop` |
 | CoilHeatingElectric | Efficiency | device | — | — | — | — |
-| CoilHeatingGas | **GasBurnerEfficiency** ⚠ | rating | — | — | `efficiency.py` _apply_gas_coil | `out.params.primary_gas_coil_average_efficiency` |
-| CoilHeatingGasMultiStageStageData | **GasBurnerEfficiency** ⚠ | rating | — | — | `efficiency.py` _apply_gas_multi | `out.params.primary_gas_coil_average_efficiency` |
-| CoilHeatingWaterToAirHeatPumpEquationFit | **RatedHeatingCoefficientofPerformance** ⚠ | rating | `wshp.py` _legacy_coils (literal) | — | — | `out.params.heat_pump_heating_average_cop..cop` |
+| CoilHeatingGas | GasBurnerEfficiency | rating | — | `reader.py` _apply_rated | `efficiency.py` _apply_gas_coil | `out.params.primary_gas_coil_average_efficiency` |
+| CoilHeatingGasMultiStageStageData | GasBurnerEfficiency | rating | — | `reader.py` _apply_rated | `efficiency.py` _apply_gas_multi | `out.params.primary_gas_coil_average_efficiency` |
+| CoilHeatingWaterToAirHeatPumpEquationFit | RatedHeatingCoefficientofPerformance | rating | `wshp.py` _legacy_coils (literal) | `reader.py` _apply_rated | — | `out.params.heat_pump_heating_average_cop..cop` |
 | CoilWaterHeatingAirToWaterHeatPump | **RatedCOP** ⚠ | rating | — | — | `efficiency.py` _apply_heat_pump_efficiency<br>`efficiency.py` _apply_solar_pool_minimums | — |
 | CoilWaterHeatingDesuperheater | **RatedHeatReclaimRecoveryEfficiency** ⚠ | rating | — | — | — | — |
 | EvaporativeCoolerDirectResearchSpecial | CoolerDesignEffectiveness | rating | `evap_cooler.py` build (`evaporative_cooler_design_effectiveness`) | — | — | — |
@@ -82,11 +82,11 @@ Every scalar rating field of every SDK class the catalogue builders construct, a
 | HeatExchangerAirToAirSensibleAndLatent | SensibleEffectivenessat75CoolingAirFlow | alias | — | — | — | — |
 | HeatExchangerAirToAirSensibleAndLatent | SensibleEffectivenessat75HeatingAirFlow | alias | — | — | — | — |
 | HeatPumpPlantLoopEIRCooling | MinimumPartLoadRatio | device | `hp_plant_fancoils.py` _build_chw_plant (`plant_cooling_heat_pump_minimum_part_load_ratio`) | — | — | — |
-| HeatPumpPlantLoopEIRCooling | **ReferenceCoefficientofPerformance** ⚠ | rating | `ground_source.py` _eir_heat_pump (data)<br>`hp_plant_fancoils.py` _build_chw_plant (literal) | — | — | `out.params.heat_pump_cooling_average_cop..cop` |
+| HeatPumpPlantLoopEIRCooling | ReferenceCoefficientofPerformance | rating | `ground_source.py` _eir_heat_pump (data)<br>`hp_plant_fancoils.py` _build_chw_plant (literal) | `reader.py` _apply_rated | — | `out.params.heat_pump_cooling_average_cop..cop` |
 | HeatPumpPlantLoopEIRHeating | MinimumPartLoadRatio | device | `hp_plant_fancoils.py` _build_hw_plant (`plant_heating_heat_pump_minimum_part_load_ratio`)<br>`plant_loops.py` _air_to_water_heat_pump_hot_water (argument) | — | — | — |
-| HeatPumpPlantLoopEIRHeating | **ReferenceCoefficientofPerformance** ⚠ | rating | `ground_source.py` _eir_heat_pump (data)<br>`hp_plant_fancoils.py` _build_hw_plant (literal)<br>`plant_loops.py` _air_to_water_heat_pump_hot_water (literal) | — | — | `out.params.heat_pump_heating_average_cop..cop` |
-| HeatPumpWaterToWaterEquationFitCooling | **ReferenceCoefficientofPerformance** ⚠ | rating | — | — | — | `out.params.heat_pump_cooling_average_cop..cop` |
-| HeatPumpWaterToWaterEquationFitHeating | **ReferenceCoefficientofPerformance** ⚠ | rating | — | — | — | `out.params.heat_pump_heating_average_cop..cop` |
+| HeatPumpPlantLoopEIRHeating | ReferenceCoefficientofPerformance | rating | `ground_source.py` _eir_heat_pump (data)<br>`hp_plant_fancoils.py` _build_hw_plant (literal)<br>`plant_loops.py` _air_to_water_heat_pump_hot_water (literal) | `reader.py` _apply_rated | — | `out.params.heat_pump_heating_average_cop..cop` |
+| HeatPumpWaterToWaterEquationFitCooling | ReferenceCoefficientofPerformance | rating | — | `reader.py` _apply_rated | — | `out.params.heat_pump_cooling_average_cop..cop` |
+| HeatPumpWaterToWaterEquationFitHeating | ReferenceCoefficientofPerformance | rating | — | `reader.py` _apply_rated | — | `out.params.heat_pump_heating_average_cop..cop` |
 | HumidifierSteamGas | **ThermalEfficiency** ⚠ | rating | — | — | — | — |
 | PumpConstantSpeed | MotorEfficiency | rating | — | `efficiency.py` set_pump_efficiency | `reference.py` _apply_constant_speed_condenser_pumps<br>`efficiency.py` set_pump_efficiency | — |
 | PumpVariableSpeed | MotorEfficiency | rating | — | `efficiency.py` set_pump_efficiency | `efficiency.py` set_pump_efficiency | — |
@@ -167,7 +167,7 @@ One row per assembly a vintage set describes. **Recipe** is what `btap.stock` re
 | Below-grade roof | `RoofCeiling:Ground` | — | 0.678 at every HDD | 0.678 at every HDD |
 | Kiva foundation (slab/basement insulation, depth, placement) | **not carried** ⚠ — boundary Foundation is not recorded by the writer | — | — | — |
 | Infiltration rate | `infiltration_air_changes_per_hour`<br>`infiltration_flow_per_exterior_area_m3_per_s_m2`<br>`infiltration_flow_per_space_m3_per_s_m2`<br>`infiltration_flow_per_exterior_wall_area_m3_per_s_m2`<br>`infiltration_design_flow_rate_m3_per_s` | — | 0.001116 m³/s per m² exterior; constant 0.0, temperature 0.0, velocity 0.224, velocity_squared 0.0 | 0.001116 m³/s per m² exterior; constant 0.0, temperature 0.0, velocity 0.224, velocity_squared 0.0 |
-| Infiltration coefficients (constant, temperature, wind, wind squared) | **not carried** ⚠ — the writer records no coefficients and the reader passes none to set_infiltration | — | 0.001116 m³/s per m² exterior; constant 0.0, temperature 0.0, velocity 0.224, velocity_squared 0.0 | 0.001116 m³/s per m² exterior; constant 0.0, temperature 0.0, velocity 0.224, velocity_squared 0.0 |
+| Infiltration coefficients (constant, temperature, wind, wind squared) |  | — | 0.001116 m³/s per m² exterior; constant 0.0, temperature 0.0, velocity 0.224, velocity_squared 0.0 | 0.001116 m³/s per m² exterior; constant 0.0, temperature 0.0, velocity 0.224, velocity_squared 0.0 |
 
 - **Above-grade exterior wall**: The recipe U includes air films; the reader re-solves the insulation layer of the existing construction to hit it, so where the mass sits relative to the insulation (exterior or cavity) stays as the base construction has it. The legacy 1980–2010 wall U is not monotonic in HDD: 0.568 below 3000, 0.682 at 3000–4000.
 - **Windows and glass doors: U, SHGC, VT**: The legacy SHGC formula is not monotonic in HDD (0.39, 0.49, 0.41).

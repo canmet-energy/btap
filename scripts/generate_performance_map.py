@@ -326,19 +326,43 @@ def _expand(joined: ast.JoinedStr, fn: _Function) -> list[str] | None:
     return options
 
 
-def _setter_tables(path: Path, setters) -> dict[str, list[tuple[str, str]]]:
-    """Module-level dispatch tables: `{'ClassName': (..., 'setX'), ...}`."""
+def _setter_tables(path: Path, fields) -> dict[str, list[tuple[str, str]]]:
+    """Module-level dispatch tables naming (class, rating setter) pairs:
+
+    * a dict ``{'ClassName': (..., 'setX'), ...}``; or
+    * a tuple of rows, each naming a model getter (``'getXs'``) and a setter,
+      as `btap.stock.equipment.RATED` does. A staged row's setter belongs to
+      its stage class (``XStageData``/``XSpeedData``), so the pair is placed
+      on whichever of the three declares it.
+    """
+    setters = {s for names in fields.values() for s in names}
     tables = {}
     for node in ast.parse(path.read_text(encoding='utf-8')).body:
         target = (node.targets[0] if isinstance(node, ast.Assign)
                   else node.target if isinstance(node, ast.AnnAssign) else None)
-        if not isinstance(target, ast.Name) or not isinstance(node.value, ast.Dict):
+        if not isinstance(target, ast.Name):
             continue
-        pairs = [(key.value, sub.value)
-                 for key, value in zip(node.value.keys, node.value.values)
-                 if isinstance(key, ast.Constant) and isinstance(key.value, str)
-                 for sub in ast.walk(value)
-                 if isinstance(sub, ast.Constant) and sub.value in setters]
+        pairs = []
+        if isinstance(node.value, ast.Dict):
+            pairs = [(key.value, sub.value)
+                     for key, value in zip(node.value.keys, node.value.values)
+                     if isinstance(key, ast.Constant) and isinstance(key.value, str)
+                     for sub in ast.walk(value)
+                     if isinstance(sub, ast.Constant) and sub.value in setters]
+        elif isinstance(node.value, (ast.Tuple, ast.List)):
+            for row in node.value.elts:
+                if not isinstance(row, (ast.Tuple, ast.List)):
+                    continue
+                strings = [e.value for e in row.elts
+                           if isinstance(e, ast.Constant) and isinstance(e.value, str)]
+                getters = [x[3:] for x in strings if x.startswith('get')]
+                for setter in (x for x in strings if x in setters):
+                    for getter in getters:
+                        stem = getter[:-1] if getter.endswith('s') else getter
+                        for cls in (stem, getter, f'{stem}StageData', f'{stem}SpeedData'):
+                            if setter in fields.get(cls, ()):
+                                pairs.append((cls, setter))
+                                break
         if pairs:
             tables[target.id] = pairs
     return tables
@@ -366,7 +390,11 @@ def call_sites(fields):
         else:
             site['receivers'] |= _receiver_classes(receiver, fn, classes, line)
 
-    tables = {path: _setter_tables(path, setters) for path in _modules()}
+    # Keyed by name across modules: `btap.stock.reader` dispatches through
+    # `RATED`, which `btap.stock.equipment` defines.
+    tables = {}
+    for path in _modules():
+        tables.update(_setter_tables(path, fields))
 
     for fn in functions:
         own = {id(n) for inner in ast.walk(fn.node)
@@ -374,7 +402,7 @@ def call_sites(fields):
                and inner is not fn.node for n in ast.walk(inner)}
         # getattr(obj, name)(value), where `name` comes from a setter table
         # this function reads: every (class, setter) pair in the table
-        used = [t for name, t in tables[fn.path].items() if name in fn.hints]
+        used = [t for name, t in tables.items() if name in fn.hints]
         if used and any(
                 isinstance(n, ast.Call) and n.args and isinstance(n.func, ast.Call)
                 and getattr(n.func.func, 'id', '') == 'getattr'

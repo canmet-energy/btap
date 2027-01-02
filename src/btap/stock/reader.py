@@ -50,6 +50,8 @@ from btap.modeling.envelope import constructions
 from btap.modeling.hvac import efficiency as Efficiency
 from btap.modeling.hvac import thermostats as Thermostats
 from btap.modeling.hvac import ventilation as Ventilation
+from btap.stock.equipment import RATED
+from btap.stock.loads import INFILTRATION_COEFFICIENTS
 from btap.stock.writer import SCHEMA
 
 
@@ -128,6 +130,110 @@ def _apply_dx_cop(field, label, coils, setter, applied, skipped, audit):
         applied.append(f'{label} {value} on {count} coil(s)')
 
 
+def _rated_value(field, label, skipped, audit, target):
+    """A recipe rating as a finite positive float, or None (listed)."""
+    try:
+        raw = _value(field)
+        value = float(raw)
+        if isinstance(raw, bool) or not math.isfinite(value) or value <= 0:
+            raise ValueError
+    except (TypeError, ValueError, OverflowError):
+        message = f'{label}: must be numeric, finite and positive'
+        skipped.append(message)
+        if audit is not None:
+            audit.warn('recipe', message, target=target)
+        return None
+    _warn_if_lossy(field, label, audit)
+    _warn_if_unweighted(field, label, audit, target)
+    return value
+
+
+def _stage_mean(stages, value_name, capacity_name):
+    """A staged coil's own summary: the capacity-weighted harmonic mean of its
+    stages, or their arithmetic mean when any stage has no capacity -- the
+    rule the writer uses, so a round trip reproduces the recorded value."""
+    values = [float(getattr(stage, value_name)()) for stage in stages]
+    capacities = [_value_or_none(getattr(stage, capacity_name)())
+                  for stage in stages]
+    if any(c is None or c <= 0 for c in capacities):
+        return math.fsum(values) / len(values)
+    return math.fsum(capacities) / math.fsum(
+        c / v for c, v in zip(capacities, values))
+
+
+def _value_or_none(raw):
+    from btap._compat import opt
+
+    value = opt(raw) if hasattr(raw, 'is_initialized') else raw
+    try:
+        value = float(value)
+    except (TypeError, ValueError):
+        return None
+    return value if math.isfinite(value) else None
+
+
+def _apply_rated(model, equipment, applied, skipped, audit):
+    """The `RATED` ratings (#183): heating, staged coils and heat pumps.
+
+    A single-value class takes the recipe's value. A staged coil's stages are
+    scaled by ONE factor, the recipe value over the coil's own summary, so the
+    target keeps its stage profile; if any scaled stage would pass the rating's
+    maximum (a burner efficiency above 1) or its setter refuses it, every stage
+    is restored and the coil listed.
+    """
+    reported = set()
+    for (key, field, getter, stages, value_name, capacity_name, _name,
+         label, setter, maximum) in RATED:
+        section = equipment.get(key, {})
+        target = f'equipment.{key}'
+        if key != 'cooling' and key not in reported:
+            reported.add(key)
+            for record in section.get('not_mapped', []):
+                message = f"{record['field']} omitted: {record['why']}"
+                skipped.append(message)
+                if audit is not None:
+                    audit.warn('recipe', message, target=target)
+        if section.get(field) is None:
+            continue
+        value = _rated_value(section[field], label, skipped, audit, target)
+        if value is None:
+            continue
+        if maximum is not None and value > maximum:
+            skipped.append(f'{label}: {value} is above {maximum}')
+            continue
+        objects = sorted_by_name(getattr(model, getter)())
+        if not objects:
+            skipped.append(f'{label}: no target equipment')
+            continue
+        count = 0
+        for obj in objects:
+            if stages is None:
+                if getattr(obj, setter)(value):
+                    count += 1
+                else:
+                    skipped.append(f'{label}: {obj.nameString()} refused {value}')
+                continue
+            parts = list(getattr(obj, stages)())
+            if not parts:
+                skipped.append(f'{label}: {obj.nameString()} has no {stages}')
+                continue
+            before = [float(getattr(part, value_name)()) for part in parts]
+            factor = value / _stage_mean(parts, value_name, capacity_name)
+            scaled = [old * factor for old in before]
+            if ((maximum is None or max(scaled) <= maximum)
+                    and all(getattr(part, setter)(new)
+                            for part, new in zip(parts, scaled))):
+                count += 1
+                continue
+            for part, old in zip(parts, before):
+                getattr(part, setter)(old)
+            skipped.append(
+                f'{label}: {obj.nameString()} refused its {stages} scaled by '
+                f'{round(factor, 4)}; left as it was')
+        if count:
+            applied.append(f'{label} {value} on {count} object(s)')
+
+
 def _apply_space_type_loads(space_type, entry, applied, skipped, audit):
     lighting = entry.get('lighting', {})
     lpd = _value(lighting.get('lighting_power_density_w_m2'))
@@ -190,8 +296,17 @@ def _apply_space_type_loads(space_type, entry, applied, skipped, audit):
         value = _value(infiltration.get(field))
         if value is None:
             continue
-        Loads.set_infiltration(space_type, audit=audit, **{kwarg: value})
-        applied.append(f'{space_type.nameString()}: infiltration ({field})')
+        coefficients = [_value(infiltration.get(name))
+                        for _reader, name in INFILTRATION_COEFFICIENTS]
+        if any(c is None for c in coefficients):
+            if any(c is not None for c in coefficients):
+                skipped.append(f'{space_type.nameString()}: infiltration '
+                               'coefficients incomplete, none applied')
+            coefficients = None
+        Loads.set_infiltration(space_type, audit=audit,
+                               coefficients=coefficients, **{kwarg: value})
+        applied.append(f'{space_type.nameString()}: infiltration ({field})'
+                       + (' with its coefficients' if coefficients else ''))
         break
 
 
@@ -808,6 +923,7 @@ def _apply_equipment(model, equipment, applied, skipped, audit):
                 count += 1
         if count:
             applied.append(f'chiller COP {chiller_cop} on {count} chiller(s)')
+    _apply_rated(model, equipment, applied, skipped, audit)
 
     stratified = model.getWaterHeaterStratifieds()
     for heater in sorted_by_name(stratified):

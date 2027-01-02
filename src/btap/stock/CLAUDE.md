@@ -98,6 +98,18 @@ row, and a new boundary needs a row. The pinned legacy vintage tables
 (`BTAPPRE1980`, `BTAP1980TO2010`) are committed with their `legacy_pin/REF`
 and re-read with `--legacy CHECKOUT`; they are evidence, not authority.
 
+The equipment ratings beyond the original cooling COPs travel through ONE
+table, `equipment.RATED`, which both the writer and the reader iterate: gas
+and multi-stage gas burner efficiency, DX heating COP (single, multi-speed,
+variable-speed), multi- and variable-speed DX cooling COP, and the
+water-to-air, plant-loop, water-to-water and VRF heat-pump COPs. A staged
+coil's stages are scaled by ONE factor, so the target keeps its own stage
+profile and takes the recipe's capacity-weighted mean; the factor is applied
+all-or-nothing. An efficiency's `maximum` of 1.0 is checked by the reader
+because the SDK accepts 1.07. Infiltration carries its four coefficients
+(`loads.INFILTRATION_COEFFICIENTS`) with the rate; a partial set is refused,
+and a recipe without them leaves the target's as they were.
+
 The ComStock column names the HBIX `building-stock` (`comstock-2024`) metric
 that can supply a rating. Those are MODELLED values for northern US stock,
 assigned by ComStock's own vintage templates, not measurements; a set that

@@ -278,7 +278,9 @@
       "builder": [
         "src/btap/modeling/hvac/components/ecm_air.py::add_outdoor_vrf_unit::setGrossRatedCoolingCOP"
       ],
-      "recipe": [],
+      "recipe": [
+        "src/btap/stock/reader.py::_apply_rated::setGrossRatedCoolingCOP"
+      ],
       "necb": [
         "src/btap/codes/necb/hvac/_vrf_efficiency.py::apply::setGrossRatedCoolingCOP"
       ]
@@ -305,7 +307,9 @@
       "builder": [
         "src/btap/modeling/hvac/components/ecm_air.py::add_outdoor_vrf_unit::setRatedHeatingCOP"
       ],
-      "recipe": [],
+      "recipe": [
+        "src/btap/stock/reader.py::_apply_rated::setRatedHeatingCOP"
+      ],
       "necb": [
         "src/btap/codes/necb/hvac/_vrf_efficiency.py::apply::setRatedHeatingCOP"
       ]
@@ -420,7 +424,9 @@
       "kind": "rating",
       "comstock": "out.params.dx_cooling_design_cop..cop",
       "builder": [],
-      "recipe": [],
+      "recipe": [
+        "src/btap/stock/reader.py::_apply_rated::setGrossRatedCoolingCOP"
+      ],
       "necb": [
         "src/btap/codes/necb/hvac/efficiency.py::_apply_dx_cooling_multi::setGrossRatedCoolingCOP"
       ]
@@ -481,7 +487,9 @@
       "kind": "rating",
       "comstock": "out.params.dx_cooling_design_cop..cop",
       "builder": [],
-      "recipe": [],
+      "recipe": [
+        "src/btap/stock/reader.py::_apply_rated::setReferenceUnitGrossRatedCoolingCOP"
+      ],
       "necb": []
     },
     "CoilCoolingDXVariableSpeedSpeedData.setReferenceUnitRatedPadEffectivenessofEvapPrecooling": {
@@ -496,14 +504,18 @@
       "builder": [
         "src/btap/modeling/hvac/systems/wshp.py::_legacy_coils::setRatedCoolingCoefficientofPerformance"
       ],
-      "recipe": [],
+      "recipe": [
+        "src/btap/stock/reader.py::_apply_rated::setRatedCoolingCoefficientofPerformance"
+      ],
       "necb": []
     },
     "CoilHeatingDXMultiSpeedStageData.setGrossRatedHeatingCOP": {
       "kind": "rating",
       "comstock": "out.params.dx_heating_design_cop..cop",
       "builder": [],
-      "recipe": [],
+      "recipe": [
+        "src/btap/stock/reader.py::_apply_rated::setGrossRatedHeatingCOP"
+      ],
       "necb": [
         "src/btap/codes/necb/hvac/efficiency.py::_apply_dx_heating_multi::setGrossRatedHeatingCOP"
       ]
@@ -512,7 +524,9 @@
       "kind": "rating",
       "comstock": "out.params.dx_heating_design_cop..cop",
       "builder": [],
-      "recipe": [],
+      "recipe": [
+        "src/btap/stock/reader.py::_apply_rated::setRatedCOP"
+      ],
       "necb": [
         "src/btap/codes/necb/hvac/efficiency.py::_apply_dx_heating::setRatedCOP"
       ]
@@ -523,7 +537,9 @@
       "builder": [
         "src/btap/modeling/hvac/components/ecm_air.py::ccashp_heating_speeds::setReferenceUnitGrossRatedHeatingCOP"
       ],
-      "recipe": [],
+      "recipe": [
+        "src/btap/stock/reader.py::_apply_rated::setReferenceUnitGrossRatedHeatingCOP"
+      ],
       "necb": []
     },
     "CoilHeatingElectric.setEfficiency": {
@@ -537,7 +553,9 @@
       "kind": "rating",
       "comstock": "out.params.primary_gas_coil_average_efficiency",
       "builder": [],
-      "recipe": [],
+      "recipe": [
+        "src/btap/stock/reader.py::_apply_rated::setGasBurnerEfficiency"
+      ],
       "necb": [
         "src/btap/codes/necb/hvac/efficiency.py::_apply_gas_coil::setGasBurnerEfficiency"
       ]
@@ -546,7 +564,9 @@
       "kind": "rating",
       "comstock": "out.params.primary_gas_coil_average_efficiency",
       "builder": [],
-      "recipe": [],
+      "recipe": [
+        "src/btap/stock/reader.py::_apply_rated::setGasBurnerEfficiency"
+      ],
       "necb": [
         "src/btap/codes/necb/hvac/efficiency.py::_apply_gas_multi::setGasBurnerEfficiency"
       ]
@@ -557,7 +577,9 @@
       "builder": [
         "src/btap/modeling/hvac/systems/wshp.py::_legacy_coils::setRatedHeatingCoefficientofPerformance"
       ],
-      "recipe": [],
+      "recipe": [
+        "src/btap/stock/reader.py::_apply_rated::setRatedHeatingCoefficientofPerformance"
+      ],
       "necb": []
     },
     "CoilWaterHeatingAirToWaterHeatPump.setRatedCOP": {
@@ -891,7 +913,9 @@
         "src/btap/modeling/hvac/systems/ground_source.py::_eir_heat_pump::setReferenceCoefficientofPerformance",
         "src/btap/modeling/hvac/systems/hp_plant_fancoils.py::HpPlantFanCoils._build_chw_plant::setReferenceCoefficientofPerformance"
       ],
-      "recipe": [],
+      "recipe": [
+        "src/btap/stock/reader.py::_apply_rated::setReferenceCoefficientofPerformance"
+      ],
       "necb": []
     },
     "HeatPumpPlantLoopEIRHeating.setMinimumPartLoadRatio": {
@@ -912,21 +936,27 @@
         "src/btap/modeling/hvac/systems/hp_plant_fancoils.py::HpPlantFanCoils._build_hw_plant::setReferenceCoefficientofPerformance",
         "src/btap/modeling/hvac/systems/plant_loops.py::_air_to_water_heat_pump_hot_water::setReferenceCoefficientofPerformance"
       ],
-      "recipe": [],
+      "recipe": [
+        "src/btap/stock/reader.py::_apply_rated::setReferenceCoefficientofPerformance"
+      ],
       "necb": []
     },
     "HeatPumpWaterToWaterEquationFitCooling.setReferenceCoefficientofPerformance": {
       "kind": "rating",
       "comstock": "out.params.heat_pump_cooling_average_cop..cop",
       "builder": [],
-      "recipe": [],
+      "recipe": [
+        "src/btap/stock/reader.py::_apply_rated::setReferenceCoefficientofPerformance"
+      ],
       "necb": []
     },
     "HeatPumpWaterToWaterEquationFitHeating.setReferenceCoefficientofPerformance": {
       "kind": "rating",
       "comstock": "out.params.heat_pump_heating_average_cop..cop",
       "builder": [],
-      "recipe": [],
+      "recipe": [
+        "src/btap/stock/reader.py::_apply_rated::setReferenceCoefficientofPerformance"
+      ],
       "necb": []
     },
     "HumidifierSteamGas.setThermalEfficiency": {
@@ -1775,6 +1805,141 @@
       ],
       "profile": [],
       "config": []
+    },
+    "src/btap/stock/reader.py::_apply_rated::setGasBurnerEfficiency": {
+      "classes": [
+        "CoilHeatingGas",
+        "CoilHeatingGasMultiStageStageData"
+      ],
+      "layers": [
+        "recipe"
+      ],
+      "source": [
+        "argument"
+      ],
+      "profile": [],
+      "config": []
+    },
+    "src/btap/stock/reader.py::_apply_rated::setGrossRatedCoolingCOP": {
+      "classes": [
+        "AirConditionerVariableRefrigerantFlow",
+        "CoilCoolingDXMultiSpeedStageData"
+      ],
+      "layers": [
+        "recipe"
+      ],
+      "source": [
+        "argument"
+      ],
+      "profile": [],
+      "config": []
+    },
+    "src/btap/stock/reader.py::_apply_rated::setGrossRatedHeatingCOP": {
+      "classes": [
+        "CoilHeatingDXMultiSpeedStageData"
+      ],
+      "layers": [
+        "recipe"
+      ],
+      "source": [
+        "argument"
+      ],
+      "profile": [],
+      "config": []
+    },
+    "src/btap/stock/reader.py::_apply_rated::setRatedCOP": {
+      "classes": [
+        "CoilHeatingDXSingleSpeed"
+      ],
+      "layers": [
+        "recipe"
+      ],
+      "source": [
+        "argument"
+      ],
+      "profile": [],
+      "config": []
+    },
+    "src/btap/stock/reader.py::_apply_rated::setRatedCoolingCoefficientofPerformance": {
+      "classes": [
+        "CoilCoolingWaterToAirHeatPumpEquationFit"
+      ],
+      "layers": [
+        "recipe"
+      ],
+      "source": [
+        "argument"
+      ],
+      "profile": [],
+      "config": []
+    },
+    "src/btap/stock/reader.py::_apply_rated::setRatedHeatingCOP": {
+      "classes": [
+        "AirConditionerVariableRefrigerantFlow"
+      ],
+      "layers": [
+        "recipe"
+      ],
+      "source": [
+        "argument"
+      ],
+      "profile": [],
+      "config": []
+    },
+    "src/btap/stock/reader.py::_apply_rated::setRatedHeatingCoefficientofPerformance": {
+      "classes": [
+        "CoilHeatingWaterToAirHeatPumpEquationFit"
+      ],
+      "layers": [
+        "recipe"
+      ],
+      "source": [
+        "argument"
+      ],
+      "profile": [],
+      "config": []
+    },
+    "src/btap/stock/reader.py::_apply_rated::setReferenceCoefficientofPerformance": {
+      "classes": [
+        "HeatPumpPlantLoopEIRCooling",
+        "HeatPumpPlantLoopEIRHeating",
+        "HeatPumpWaterToWaterEquationFitCooling",
+        "HeatPumpWaterToWaterEquationFitHeating"
+      ],
+      "layers": [
+        "recipe"
+      ],
+      "source": [
+        "argument"
+      ],
+      "profile": [],
+      "config": []
+    },
+    "src/btap/stock/reader.py::_apply_rated::setReferenceUnitGrossRatedCoolingCOP": {
+      "classes": [
+        "CoilCoolingDXVariableSpeedSpeedData"
+      ],
+      "layers": [
+        "recipe"
+      ],
+      "source": [
+        "argument"
+      ],
+      "profile": [],
+      "config": []
+    },
+    "src/btap/stock/reader.py::_apply_rated::setReferenceUnitGrossRatedHeatingCOP": {
+      "classes": [
+        "CoilHeatingDXVariableSpeedSpeedData"
+      ],
+      "layers": [
+        "recipe"
+      ],
+      "source": [
+        "argument"
+      ],
+      "profile": [],
+      "config": []
     }
   },
   "envelope": {
@@ -1979,7 +2144,7 @@
         "infiltration_flow_per_exterior_wall_area_m3_per_s_m2",
         "infiltration_design_flow_rate_m3_per_s"
       ],
-      "infiltration_coefficients": false
+      "infiltration_coefficients": true
     },
     "rows": [
       {
@@ -2238,8 +2403,8 @@
         "legacy": [
           "infiltration"
         ],
-        "reachable": false,
-        "why": "the writer records no coefficients and the reader passes none to set_infiltration"
+        "reachable": true,
+        "why": ""
       }
     ]
   }

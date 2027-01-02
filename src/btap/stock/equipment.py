@@ -2,7 +2,8 @@
 
 Covers osruby's `ecm_fans`, `ecm_pumps`, `ecm_dhw`, `ecm_hotwater_boilers`,
 `ecm_cooling_cop`, `ecm_sizing` and `ecm_exhaust_fans`, and campus's three
-motor/fan efficiency measures and `upgrade_dhw_plant`.
+motor/fan efficiency measures and `upgrade_dhw_plant`; and, from `RATED`, the
+heating, staged-coil and heat-pump ratings a vintage set needs (#183).
 
 Grouped BY CLASS rather than by object, per phylroy's constraint: forty fans
 in a building are one `fan_total_eff` in a recipe, not forty. The spread is
@@ -686,6 +687,141 @@ def _cooling(model):
     return out or None
 
 
+#: The ratings beyond `_cooling`'s, one record per equipment class (#183):
+#: ``(section, field, model getter, stages accessor, value accessor,
+#: capacity accessor, capacity name, label, setter, maximum)``; ``maximum`` is
+#: 1.0 for an efficiency, which the SDK does NOT enforce (it accepts 1.07). A class with a
+#: ``stages`` accessor is a staged coil: each stage is one row, weighted by
+#: its own capacity, and the reader scales every stage of a target coil by
+#: one factor, which keeps that coil's stage profile rather than flattening
+#: it. Each is a capacity-weighted harmonic mean, as the cooling COPs are.
+RATED = (
+    ('heating', 'gas_coil_burner_eff', 'getCoilHeatingGass', None,
+     'gasBurnerEfficiency', 'nominalCapacity', 'nominal_capacity_w',
+     'gas coil burner efficiency', 'setGasBurnerEfficiency', 1.0),
+    ('heating', 'gas_multi_stage_burner_eff', 'getCoilHeatingGasMultiStages',
+     'stages', 'gasBurnerEfficiency', 'nominalCapacity',
+     'stage_nominal_capacity_w', 'multi-stage gas coil burner efficiency',
+     'setGasBurnerEfficiency', 1.0),
+    ('heating', 'dx_heating_single_speed_cop', 'getCoilHeatingDXSingleSpeeds',
+     None, 'ratedCOP', 'ratedTotalHeatingCapacity',
+     'rated_total_heating_capacity_w', 'DX heating single-speed COP',
+     'setRatedCOP', None),
+    ('heating', 'dx_heating_multi_speed_cop', 'getCoilHeatingDXMultiSpeeds',
+     'stages', 'grossRatedHeatingCOP', 'grossRatedHeatingCapacity',
+     'stage_gross_rated_heating_capacity_w', 'DX heating multi-speed COP',
+     'setGrossRatedHeatingCOP', None),
+    ('heating', 'dx_heating_variable_speed_cop',
+     'getCoilHeatingDXVariableSpeeds', 'speeds',
+     'referenceUnitGrossRatedHeatingCOP',
+     'referenceUnitGrossRatedHeatingCapacity',
+     'speed_reference_unit_gross_rated_heating_capacity_w',
+     'DX heating variable-speed COP', 'setReferenceUnitGrossRatedHeatingCOP', None),
+    ('cooling', 'dx_multi_speed_cop', 'getCoilCoolingDXMultiSpeeds', 'stages',
+     'grossRatedCoolingCOP', 'grossRatedTotalCoolingCapacity',
+     'stage_gross_rated_total_cooling_capacity_w', 'DX multi-speed COP',
+     'setGrossRatedCoolingCOP', None),
+    ('cooling', 'dx_variable_speed_cop', 'getCoilCoolingDXVariableSpeeds',
+     'speeds', 'referenceUnitGrossRatedCoolingCOP',
+     'referenceUnitGrossRatedTotalCoolingCapacity',
+     'speed_reference_unit_gross_rated_total_cooling_capacity_w',
+     'DX variable-speed COP', 'setReferenceUnitGrossRatedCoolingCOP', None),
+    ('heat_pumps', 'wshp_cooling_cop',
+     'getCoilCoolingWaterToAirHeatPumpEquationFits', None,
+     'ratedCoolingCoefficientofPerformance', 'ratedTotalCoolingCapacity',
+     'rated_total_cooling_capacity_w', 'water-to-air heat pump cooling COP',
+     'setRatedCoolingCoefficientofPerformance', None),
+    ('heat_pumps', 'wshp_heating_cop',
+     'getCoilHeatingWaterToAirHeatPumpEquationFits', None,
+     'ratedHeatingCoefficientofPerformance', 'ratedHeatingCapacity',
+     'rated_heating_capacity_w', 'water-to-air heat pump heating COP',
+     'setRatedHeatingCoefficientofPerformance', None),
+    ('heat_pumps', 'plant_hp_cooling_cop', 'getHeatPumpPlantLoopEIRCoolings',
+     None, 'referenceCoefficientofPerformance', 'referenceCapacity',
+     'reference_capacity_w', 'plant heat pump cooling COP',
+     'setReferenceCoefficientofPerformance', None),
+    ('heat_pumps', 'plant_hp_heating_cop', 'getHeatPumpPlantLoopEIRHeatings',
+     None, 'referenceCoefficientofPerformance', 'referenceCapacity',
+     'reference_capacity_w', 'plant heat pump heating COP',
+     'setReferenceCoefficientofPerformance', None),
+    ('heat_pumps', 'wwhp_cooling_cop',
+     'getHeatPumpWaterToWaterEquationFitCoolings', None,
+     'referenceCoefficientofPerformance', 'ratedCoolingCapacity',
+     'rated_cooling_capacity_w', 'water-to-water heat pump cooling COP',
+     'setReferenceCoefficientofPerformance', None),
+    ('heat_pumps', 'wwhp_heating_cop',
+     'getHeatPumpWaterToWaterEquationFitHeatings', None,
+     'referenceCoefficientofPerformance', 'ratedHeatingCapacity',
+     'rated_heating_capacity_w', 'water-to-water heat pump heating COP',
+     'setReferenceCoefficientofPerformance', None),
+    ('heat_pumps', 'vrf_cooling_cop',
+     'getAirConditionerVariableRefrigerantFlows', None,
+     'grossRatedCoolingCOP', 'grossRatedTotalCoolingCapacity',
+     'gross_rated_total_cooling_capacity_w', 'VRF outdoor unit cooling COP',
+     'setGrossRatedCoolingCOP', None),
+    ('heat_pumps', 'vrf_heating_cop',
+     'getAirConditionerVariableRefrigerantFlows', None,
+     'ratedHeatingCOP', 'grossRatedHeatingCapacity',
+     'gross_rated_heating_capacity_w', 'VRF outdoor unit heating COP',
+     'setRatedHeatingCOP', None),
+)
+
+
+def _rated_rows(objects, stages, value_name, capacity_name_accessor, label,
+                capacity_name):
+    """One `(name, value, capacity, error)` row per object, or per stage."""
+    rows = []
+    for obj in sorted_by_name(objects):
+        parts = ([(obj.nameString(), obj)] if stages is None else
+                 [(f'{obj.nameString()} / {stages} {index + 1}', part)
+                  for index, part in enumerate(getattr(obj, stages)())])
+        for name, part in parts:
+            errors = []
+            try:
+                value = getattr(part, value_name)()
+            except (AttributeError, RuntimeError, TypeError, ValueError,
+                    OverflowError):
+                value = None
+                errors.append(f'{label} is unreadable')
+            try:
+                raw = getattr(part, capacity_name_accessor)()
+                if isinstance(raw, bool):
+                    raise ValueError('boolean capacity')
+                capacity = _num(raw)
+            except (AttributeError, RuntimeError, TypeError, ValueError,
+                    OverflowError):
+                capacity = None
+                errors.append(f'{capacity_name} is unreadable')
+            rows.append((name, value, capacity, '; '.join(errors)))
+    return rows
+
+
+def _rated(model, section):
+    """The `RATED` records of every class present in the model, into
+    `section` (a dict of sub-sections), with the omitted ones listed."""
+    for (key, field, getter, stages, value_name, capacity_accessor,
+         capacity_name, label, _setter, _maximum) in RATED:
+        objects = list(getattr(model, getter)())
+        if not objects:
+            continue
+        rows = _rated_rows(objects, stages, value_name, capacity_accessor,
+                           label, capacity_name)
+        if not rows:
+            continue
+        aggregate, problems = _capacity_weighted_harmonic(
+            rows, label, capacity_name)
+        sub = section.setdefault(key, {})
+        if aggregate is not None:
+            if stages is not None:
+                aggregate['from']['staged'] = (
+                    f'{len(objects)} coil(s), {len(rows)} {stages}; the '
+                    'reader scales each target coil\'s stages by one factor')
+            sub[field] = aggregate
+        if problems:
+            sub.setdefault('not_mapped', []).append(
+                {'field': field, 'why': '; '.join(problems)})
+
+
 def _sizing(model):
     sizing = model.getSizingParameters()
     out = {}
@@ -729,7 +865,17 @@ def equipment_section(model, audit=None):
         got = reader(model)
         if got is not None:
             section[key] = got
+    _rated(model, section)
     if audit is not None:
+        for key in sorted({entry[0] for entry in RATED} - {'cooling'}):
+            for record in section.get(key, {}).get('not_mapped', []):
+                audit.warn('recipe', f"{record['field']} omitted: {record['why']}",
+                           target=f'equipment.{key}')
+        for key, field, *_rest in RATED:
+            weighting = section.get(key, {}).get(field, {}).get(
+                'from', {}).get('weighting', '')
+            if weighting.startswith('UNWEIGHTED'):
+                audit.warn('recipe', weighting, target=f'equipment.{key}')
         for key in ('fans', 'pumps', 'water_heaters'):
             subsection = section.get(key, {})
             for record in subsection.get('not_mapped', []):
