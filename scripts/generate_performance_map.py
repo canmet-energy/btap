@@ -551,6 +551,7 @@ def envelope_facts() -> dict:
     """What the recipe can carry for the envelope, read from the code."""
     stock = SRC / 'stock'
     boundaries = list(_literal(stock / 'envelope.py', 'ENVELOPE_BOUNDARIES'))
+    disclosed = list(_literal(stock / 'envelope.py', 'DISCLOSED_BOUNDARIES'))
     written = [field for _, field in _literal(stock / 'loads.py', '_INFILTRATION_READERS')]
     read, coefficients = [], False
     for node in ast.walk(ast.parse((stock / 'reader.py').read_text(encoding='utf-8'))):
@@ -562,7 +563,8 @@ def envelope_facts() -> dict:
         if (isinstance(node, ast.Call) and isinstance(node.func, ast.Attribute)
                 and node.func.attr == 'set_infiltration'):
             coefficients |= any(k.arg == 'coefficients' for k in node.keywords)
-    return {'boundaries': boundaries, 'infiltration_written': written,
+    return {'boundaries': boundaries, 'disclosed': disclosed,
+            'infiltration_written': written,
             'infiltration_read': read, 'infiltration_coefficients': coefficients}
 
 
@@ -611,7 +613,11 @@ def envelope(authored: dict, facts: dict) -> tuple[dict, list[str]]:
             covered |= set(wanted)
             missing = [b for b in wanted if b not in facts['boundaries']]
             row['reachable'] = not missing
-            row['why'] = (f'boundary {", ".join(missing)} is not recorded by the writer'
+            silent = [b for b in missing if b not in facts['disclosed']]
+            row['why'] = (f'boundary {", ".join(silent)} is not recorded by the writer'
+                          if silent else
+                          f'boundary {", ".join(missing)} is disclosed by the writer '
+                          '(listed under not_carried, with an audit warning) but not carried'
                           if missing else '')
         elif kind == 'infiltration_rate':
             row['reachable'] = bool(facts['infiltration_read'])
@@ -634,7 +640,7 @@ def envelope(authored: dict, facts: dict) -> tuple[dict, list[str]]:
                     problems.append(f'envelope row {row["id"]}: no legacy {key} in {vintage}')
         rows.append(row)
     problems += [f'recipe boundary {b} is covered by no envelope row'
-                 for b in facts['boundaries'] if b not in covered]
+                 for b in facts['boundaries'] + facts['disclosed'] if b not in covered]
     if set(facts['infiltration_written']) != set(facts['infiltration_read']):
         problems.append('the writer records infiltration fields the reader does '
                         f'not read, or the reverse: {facts["infiltration_written"]} '

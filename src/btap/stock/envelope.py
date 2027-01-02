@@ -25,6 +25,18 @@ ENVELOPE_BOUNDARIES = (
     'GroundBasementPreprocessorLowerWall',
 )
 
+# Envelope boundaries the recipe DISCLOSES but does not carry (#183, option
+# (a)). A `Foundation` surface is ground contact through a Kiva object: its
+# construction excludes the soil, and the Kiva insulation (R-value, depth or
+# width, interior or exterior) is what a vintage set would have to carry.
+# Neither vintage source supplies those fields — the legacy tables and
+# ComStock both give one U per ground assembly — so the recipe keeps the
+# equivalent-U model and LISTS these surfaces under ``not_carried`` with an
+# audit warning, rather than averaging a soil-less U or dropping them silently.
+DISCLOSED_BOUNDARIES = (
+    'Foundation',
+)
+
 # Above this, one number is a poor summary of the set and the section says so
 # rather than leaving it to be noticed.
 SPREAD_WARNING_RATIO = 1.5
@@ -256,13 +268,28 @@ def envelope_section(model, audit=None):
     reader can tell an exterior wall from a ground-contact one without
     inferring it from the number.
 
-    :returns: ``{'opaque': {...}, 'fenestration': {...}, 'unreadable': [...]}``
+    Surfaces on a `DISCLOSED_BOUNDARIES` boundary are listed under
+    ``not_carried`` (name, type, boundary, area and Kiva foundation) and
+    contribute to no aggregate.
+
+    :returns: ``{'opaque': {...}, 'fenestration': {...}, 'unreadable': [...],
+        'not_carried': [...]}``
     """
-    opaque_rows, glazed_rows, unreadable = {}, {}, []
+    opaque_rows, glazed_rows, unreadable, not_carried = {}, {}, [], []
     shgc_rows = _shgc_census(model, unreadable)
 
     for surface in sorted_by_name(model.getSurfaces()):
         boundary = surface.outsideBoundaryCondition()
+        if boundary in DISCLOSED_BOUNDARIES:
+            foundation = opt(surface.adjacentFoundation())
+            not_carried.append({
+                'surface': surface.nameString(),
+                'surface_type': surface.surfaceType(),
+                'boundary': boundary,
+                'area_m2': round(surface.grossArea(), 1),
+                'foundation': foundation.nameString() if foundation else None,
+            })
+            continue
         if boundary not in ENVELOPE_BOUNDARIES:
             continue
         surface_type = surface.surfaceType()
@@ -318,6 +345,7 @@ def envelope_section(model, audit=None):
             key: _aggregate(rows, extras=('visible_transmittance',))
             for key, rows in sorted(glazed_rows.items())},
         'unreadable': unreadable,
+        'not_carried': not_carried,
     }
     for key, entry in section['fenestration'].items():
         if entry is not None:
@@ -328,4 +356,12 @@ def envelope_section(model, audit=None):
                    'unavailable and OMITTED from the recipe rather than defaulted',
                    inputs={'surfaces': [u['surface'] for u in unreadable][:20],
                            'fields': [u.get('field', 'u_si') for u in unreadable][:20]})
+    if audit is not None and not_carried:
+        audit.warn('recipe',
+                   f'{len(not_carried)} Kiva foundation surface(s) are NOT CARRIED: '
+                   'the recipe records one equivalent U per ground assembly and '
+                   'has no Kiva insulation fields, so a model built from it keeps '
+                   'whatever ground representation the target already has',
+                   inputs={'surfaces': [n['surface'] for n in not_carried][:20],
+                           'area_m2': round(sum(n['area_m2'] for n in not_carried), 1)})
     return section

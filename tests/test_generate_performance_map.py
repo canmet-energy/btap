@@ -110,6 +110,17 @@ class TestALiteralRatingIsCaught(unittest.TestCase):
 
         self.assertTrue(self._envelope()["kiva_foundation"]["reachable"])
 
+    def test_a_foundation_boundary_the_writer_stops_disclosing_is_named(self):
+        row = self._envelope()["kiva_foundation"]
+        self.assertIn("disclosed by the writer", row["why"])
+        path = gen.SRC / "stock" / "envelope.py"
+        text = path.read_text(encoding="utf-8")
+        path.write_text(text.replace("    'Foundation',\n)", ")", 1), encoding="utf-8")
+
+        row = self._envelope()["kiva_foundation"]
+        self.assertFalse(row["reachable"])
+        self.assertEqual("boundary Foundation is not recorded by the writer", row["why"])
+
     def test_dropping_the_coefficients_makes_the_row_unreachable(self):
         self.assertTrue(self._envelope()["infiltration_coefficients"]["reachable"])
         path = gen.SRC / "stock" / "reader.py"

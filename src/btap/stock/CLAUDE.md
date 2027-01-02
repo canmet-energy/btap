@@ -94,8 +94,18 @@ windows, skylights, doors, each ground-contact class, Kiva foundations,
 infiltration rate and coefficients). Whether the recipe can carry each one is
 derived from the writer's `ENVELOPE_BOUNDARIES` and the reader's infiltration
 call, so recording `Foundation` boundaries or passing `coefficients=` flips its
-row, and a new boundary needs a row. The pinned legacy vintage tables
-(`BTAPPRE1980`, `BTAP1980TO2010`) are committed with their `legacy_pin/REF`
+row, and a new boundary needs a row.
+
+Kiva foundations are DISCLOSED, not carried (ruled option (a), #183). Neither
+vintage source supplies Kiva insulation (R-value, depth or width, interior or
+exterior): the legacy tables and ComStock give one U per ground assembly. So
+the recipe keeps the equivalent-U model, and a surface on a
+`DISCLOSED_BOUNDARIES` boundary (`Foundation`) is listed under the envelope's
+`not_carried` with an audit warning. It is never averaged into a ground U,
+because its construction excludes the soil, and it is never dropped silently.
+Carrying Kiva fields is follow-up work for when a source supplies them.
+
+The pinned legacy vintage tables (`BTAPPRE1980`, `BTAP1980TO2010`) are committed with their `legacy_pin/REF`
 and re-read with `--legacy CHECKOUT`; they are evidence, not authority.
 
 The equipment ratings beyond the original cooling COPs travel through ONE

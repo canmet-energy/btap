@@ -1,0 +1,10 @@
+[
+  "tests/test_generate_performance_map.py::TestALiteralRatingIsCaught::test_a_foundation_boundary_the_writer_stops_disclosing_is_named",
+  "tests/test_generate_performance_map.py::TestALiteralRatingIsCaught::test_a_literal_burner_efficiency_is_placed_on_the_gas_coil",
+  "tests/test_generate_performance_map.py::TestALiteralRatingIsCaught::test_a_new_recipe_boundary_needs_an_envelope_row",
+  "tests/test_generate_performance_map.py::TestALiteralRatingIsCaught::test_a_setter_on_an_unplaceable_receiver_is_a_problem",
+  "tests/test_generate_performance_map.py::TestALiteralRatingIsCaught::test_dropping_the_coefficients_makes_the_row_unreachable",
+  "tests/test_generate_performance_map.py::TestALiteralRatingIsCaught::test_recording_kiva_foundations_makes_the_row_reachable",
+  "tests/test_generate_performance_map.py::TestALiteralRatingIsCaught::test_the_unmodified_copy_reproduces_the_committed_map",
+  "tests/test_generate_performance_map.py::TestTheMap::test_the_committed_map_and_document_are_current"
+]
