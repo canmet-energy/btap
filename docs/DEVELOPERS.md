@@ -729,6 +729,16 @@ acts; the `annual-sweep` matrix checks both. A family that gains the option
 needs a case (`tests/test_necb_annual_sweep.py` checks), unless it ships a
 named ERV row the catalogue lane already runs.
 
+`--backend remote` (#456) sends the annual runs to HBIX, which suits a small
+machine. Each round builds and sizes every pending row locally (seconds a
+row), submits all their annual runs as one HBIX bulk batch, and resubmits only
+the rows that need another capacity round. A batch takes about as long as its
+slowest annual run, about 3.5 min for the 135 catalogue rows, whatever its
+size, so it pays for whole lanes and not for one row. Every run must
+report the pinned EnergyPlus build, and `--record` writes `backend` and
+`energyplus` into the verdict's provenance. Export the HBIX variables first
+(`set -a && source .env && set +a`). It uses HBIX credits; CI stays local.
+
 ## Pinned oracle
 
 `legacy_pin/REF` pins one full `openstudio-standards` SHA. Python-prepared models

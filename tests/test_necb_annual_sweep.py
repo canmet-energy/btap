@@ -219,6 +219,65 @@ class TestTheOneOffOptions(unittest.TestCase):
 
 
 @needs_sdk
+class TestTheRemoteRounds(unittest.TestCase):
+    """`--backend remote` (#456) runs each round as a local build phase and
+    one remote batch; the round logic must be the local path's."""
+
+    def run_remote(self, build, annual, finish):
+        import tempfile
+        from unittest import mock
+
+        with tempfile.TemporaryDirectory() as out, \
+                mock.patch.object(sweep, "build_for_remote", build), \
+                mock.patch.object(sweep, "remote_annual", annual), \
+                mock.patch.object(sweep, "_finish", finish):
+            return {row["id"]: row for row in sweep.run_remote(
+                ["needs-a-round", "clean", "broken"], out, sweep.ROUNDS, 1, "all")}
+
+    def test_only_rows_that_need_a_round_are_resubmitted_with_raised_factors(self):
+        builds, batches = [], []
+
+        def build(spec):
+            name, _, _, _, work, factors = spec
+            builds.append((name, factors))
+            if name == "broken":
+                return name, None, None, ("RuntimeError: no zones", "traceback")
+            return name, {"global_sizing": {"heating": 1.0, "cooling": 1.0}}, \
+                f"{work}/annual/in.idf", None
+
+        def annual(idfs, _provenance):
+            batches.append(sorted(idfs))
+            return dict.fromkeys(idfs)
+
+        def finish(row, run_dir):
+            raised = "round1" in str(run_dir)
+            hours = 150.0 if "needs-a-round" in str(run_dir) and not raised else 50.0
+            return {**row, "status": "ok", "completed": True, "severe": 0,
+                    "unmet_heat_occ_h": hours, "unmet_cool_occ_h": 0.0,
+                    "zone_unmet_h": {"Zone 1": {"heating": hours, "cooling": 0.0}}}
+
+        rows = self.run_remote(build, annual, finish)
+        self.assertEqual([["clean", "needs-a-round"], ["needs-a-round"]], batches)
+        self.assertEqual(("needs-a-round", {"ZONE 1": {"heating": 1.25}}), builds[-1])
+        self.assertEqual((1, 150.0, 50.0), tuple(rows["needs-a-round"][k] for k in (
+            "capacity_rounds", "raw_unmet_heat_occ_h", "unmet_heat_occ_h")))
+        self.assertEqual((0, "ok"), (rows["clean"]["capacity_rounds"], rows["clean"]["status"]))
+        self.assertEqual("build_error", rows["broken"]["status"])
+
+    def test_a_remote_failure_reaches_the_row(self):
+        def build(spec):
+            return spec[0], {"global_sizing": {"heating": 1.0, "cooling": 1.0}}, \
+                f"{spec[4]}/annual/in.idf", None
+
+        def finish(row, _run_dir):
+            return {**row, "status": "simulation_error", "completed": False}
+
+        rows = self.run_remote(build, lambda idfs, _p: dict.fromkeys(idfs, "remote job j failed"),
+                               finish)
+        self.assertEqual({"simulation_error"}, {row["raw_status"] for row in rows.values()})
+        self.assertEqual({"remote job j failed"}, {row["run_exception"] for row in rows.values()})
+
+
 class TestTheFanCurve(unittest.TestCase):
     def test_a_VAV_fan_keeps_its_own_curve_through_the_NECB_efficiency_pass(self):
         """8.4.x.17's curve models the REFERENCE's fans; under it the PFP rows
