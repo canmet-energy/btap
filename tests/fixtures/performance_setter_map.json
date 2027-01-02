@@ -1780,7 +1780,7 @@
   "envelope": {
     "legacy": {
       "ref": "f01da13a6b89e45761d1ede481fedb1c1aeb6ea0",
-      "source": "lib/openstudio-standards/standards/necb/<vintage>/data/<file>",
+      "source": "lib/openstudio-standards/standards/necb/<dataset>/data/<file>",
       "vintages": {
         "BTAPPRE1980": {
           "outdoors/wall": {

@@ -152,7 +152,7 @@ The performance profile (`btap.modeling.hvac.performance`) also carries keys tha
 
 ## Envelope
 
-One row per assembly a vintage set describes. **Recipe** is what `btap.stock` records and re-applies, and whether it can (derived from the writer and reader, so closing a gap flips the row). **Legacy** is the pinned openstudio-standards vintage table (`f01da13a6b89`, `lib/openstudio-standards/standards/necb/<vintage>/data/<file>`; NREL TP-5500-46861 Tables 19–25), evidence of an approach and not an authority. A recipe U includes air films; whether a source's U is clear-field or already includes thermal bridging must be stated with it, or bridging is counted twice or not at all.
+One row per assembly a vintage set describes. **Recipe** is what `btap.stock` records and re-applies, and whether it can (derived from the writer and reader, so closing a gap flips the row). **Legacy** is the pinned openstudio-standards vintage table (`f01da13a6b89`, `lib/openstudio-standards/standards/necb/<dataset>/data/<file>`; NREL TP-5500-46861 Tables 19–25), evidence of an approach and not an authority. A recipe U includes air films; whether a source's U is clear-field or already includes thermal bridging must be stated with it, or bridging is counted twice or not at all.
 
 | Assembly | Recipe | ComStock | Legacy pre-1980 | Legacy 1980–2010 |
 |---|---|---|---|---|

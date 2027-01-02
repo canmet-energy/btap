@@ -506,7 +506,7 @@ COMSTOCK_ENVELOPE = (
     'in.wall_construction_type',
     'in.window_type',
 )
-LEGACY_DATA = 'lib/openstudio-standards/standards/necb/{vintage}/data/{file}'
+LEGACY_DATA = 'lib/openstudio-standards/standards/necb/{dataset}/data/{file}'
 LEGACY_VINTAGES = ('BTAPPRE1980', 'BTAP1980TO2010')
 
 
@@ -545,13 +545,13 @@ def legacy_values(checkout: Path) -> dict:
 
     ref = (ROOT / 'legacy_pin' / 'REF').read_text(encoding='utf-8').strip()
 
-    def show(vintage, file):
-        path = LEGACY_DATA.format(vintage=vintage, file=file)
+    def show(dataset, file):
+        path = LEGACY_DATA.format(dataset=dataset, file=file)
         return json.loads(subprocess.run(
             ['git', '-C', str(checkout), 'show', f'{ref}:{path}'],
             check=True, capture_output=True, text=True).stdout)
 
-    out = {'ref': ref, 'source': LEGACY_DATA.format(vintage='<vintage>', file='<file>'),
+    out = {'ref': ref, 'source': LEGACY_DATA.format(dataset='<dataset>', file='<file>'),
            'vintages': {}}
     for vintage in LEGACY_VINTAGES:
         table = show(vintage, 'surface_thermal_transmittance.json')[
