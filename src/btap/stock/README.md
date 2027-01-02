@@ -86,6 +86,33 @@ reported as partial/unknown and cannot establish a complete plant match.
 Unsupported source configurations are disclosed rather than matched to a
 catalogue default.
 
+## Vintage sets
+
+A recipe doesn't have to come from a model. A *vintage set* is a hand-authored,
+partial recipe. It carries an envelope, infiltration and equipment ratings for
+a building type and era, and the reader applies whichever sections it holds.
+The library ships none. The worked example,
+`docs/reference/vintage_sets/medium_office_1970s_toronto.json`, draws on two
+sources:
+
+- the envelope and infiltration come from the legacy `BTAPPRE1980` tables at
+  Toronto's heating degree-days;
+- the equipment ratings come from NREL ComStock's 1970–1979 MediumOffice
+  models.
+
+Every value names its source, statistic and model count.
+
+```python
+import json
+from btap import stock
+
+vintage_set = json.load(open("docs/reference/vintage_sets/medium_office_1970s_toronto.json"))
+account = stock.build_from_recipe(vintage_set, model)
+```
+
+Equipment the target doesn't have, such as a boiler or chiller rating on a
+packaged-unit building, is listed in `skipped`.
+
 ## Limits
 
 - Boiler thermal efficiency is a harmonic mean weighted by authored nominal

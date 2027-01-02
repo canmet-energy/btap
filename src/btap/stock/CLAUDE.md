@@ -125,6 +125,18 @@ that can supply a rating. Those are MODELLED values for northern US stock,
 assigned by ComStock's own vintage templates, not measurements; a set that
 uses one records the query, the statistic and the model count behind it.
 
+A worked set is `docs/reference/vintage_sets/medium_office_1970s_toronto.json`,
+written by `scripts/author_vintage_set.py` (`--refresh` queries HBIX,
+`--check` rebuilds offline from the recorded query and is run by
+`tests/test_author_vintage_set.py`). It is a PARTIAL recipe with one source
+per field: envelope and infiltration from the legacy tables at the set's HDD,
+equipment ratings from ComStock. Where the other source has a value it is
+recorded as `alternative`, never averaged in; the two disagree sharply on
+windows (3.35 against 5.16 W/m2K, SHGC 0.39 against 0.65).
+`scripts/run_vintage_set_example.py` simulates it against the untouched
+archetype, and `tests/stock/test_worked_vintage_set.py` reads every applied
+value back through the writer.
+
 ## A recorded value must reach the model, or be listed (#226)
 
 The shape of #216 and #219, three more times: the writer recorded a value and
