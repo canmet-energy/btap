@@ -98,6 +98,19 @@ class TestTheBuildIsAudited(unittest.TestCase):
         self.assertEqual(1, built[0]["inputs"]["zones"])
         self.assertEqual(1, built[0]["value"]["air_loops"])
         self.assertEqual("decision", built[0]["level"])
+        self.assertEqual("default", built[0]["inputs"]["performance_profile"])
+
+    def test_a_non_default_profile_is_named_key_by_key(self):
+        audit = AuditLog()
+        model = load_fixture()
+        modeling.build_system(
+            model, DEFAULT_SHARED, _zones(model)[:1], audit=audit,
+            performance_profile={"ptac_fan_pressure_rise_pa": 500.0,
+                                 "vrf_rated_heating_cop": 4.0})
+        (built,) = [e for e in audit.entries if e["action"] == f"built {DEFAULT_SHARED}"]
+        self.assertEqual({"ptac_fan_pressure_rise_pa": 500.0},
+                         built["inputs"]["performance_profile"],
+                         "a key restating its default is not an override")
 
     def test_the_warning_lands_in_the_audit_too(self):
         audit = AuditLog()
@@ -113,8 +126,9 @@ class TestTheBuildIsAudited(unittest.TestCase):
         zones = _zones(model)[:1]
         modeling.build_system(model, DEFAULT_SHARED, zones)
         modeling.replace_system(model, EXPLICIT_SHARED, zones, audit=audit)
-        self.assertTrue(any(e["action"] == f"replaced with {EXPLICIT_SHARED}"
-                            for e in audit.entries), audit.entries)
+        (replaced,) = [e for e in audit.entries
+                       if e["action"] == f"replaced with {EXPLICIT_SHARED}"]
+        self.assertEqual("default", replaced["inputs"]["performance_profile"])
 
     def test_no_audit_is_still_accepted(self):
         model = load_fixture()

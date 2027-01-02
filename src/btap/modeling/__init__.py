@@ -555,7 +555,8 @@ def build_system(model, system_name, zones, *, performance_profile=None,
         model, system_name, zones,
         performance_profile=performance_profile, **kwargs)
     _record_hvac_build(system_name, zones, result, kwargs, audit,
-                       replaced=bool(kwargs.get("remove_existing")))
+                       replaced=bool(kwargs.get("remove_existing")),
+                       performance_profile=performance_profile)
     return result
 
 
@@ -708,7 +709,8 @@ def _unverified_combination(system_name, result):
             f"unmet hours and Severe errors")
 
 
-def _record_hvac_build(system_name, zones, result, kwargs, audit, *, replaced):
+def _record_hvac_build(system_name, zones, result, kwargs, audit, *, replaced,
+                       performance_profile=None):
     import warnings
     message = _shared_by_default(system_name, zones, kwargs.get("config"),
                                  kwargs.get("control_zone"))
@@ -772,9 +774,24 @@ def _record_hvac_build(system_name, zones, result, kwargs, audit, *, replaced):
                    inputs={"zones": len(zones),
                            "control_zone": _control_zone_label(kwargs.get("control_zone")),
                            **{k: kwargs[k] for k in ("hw_plant", "chw_plant")
-                              if kwargs.get(k) is not None}},
+                              if kwargs.get(k) is not None},
+                           # #183 phase 4: the ratings the build used. The
+                           # NECB-derived default is named as such; anything
+                           # else lists only the keys that differ from it.
+                           "performance_profile": _profile_label(performance_profile)},
                    value={"air_loops": len(list(air_loops)) if air_loops is not None
                           else None})
+
+
+def _profile_label(performance_profile):
+    """``"default"``, or the sorted keys whose resolved value differs from
+    the NECB-derived default. Resolved (and so validated) as the build
+    resolves it, so what the audit reports is what was built. Kept here, not
+    in ``hvac/performance.py``, so the sized-pair runtime basis does not move."""
+    from btap.modeling.hvac.performance import DEFAULT_PERFORMANCE_PROFILE, resolve
+    resolved = resolve(performance_profile)
+    return {key: resolved[key] for key in sorted(resolved)
+            if resolved[key] != DEFAULT_PERFORMANCE_PROFILE[key]} or "default"
 
 
 def remove_hvac_from_zones(model, zones):
@@ -807,7 +824,8 @@ def replace_system(model, system_name, zones, *, performance_profile=None,
     result = builder.build_system(
         model, system_name, zones, **kwargs, remove_existing=True,
         performance_profile=performance_profile)
-    _record_hvac_build(system_name, zones, result, kwargs, audit, replaced=True)
+    _record_hvac_build(system_name, zones, result, kwargs, audit, replaced=True,
+                       performance_profile=performance_profile)
     return result
 
 
